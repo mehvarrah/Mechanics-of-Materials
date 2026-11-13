@@ -1,0 +1,6 @@
+{
+  "name": "MecMovies 4.0",
+  "description": "Interactive learning environment for Mechanics of Materials by Timothy A. Philpot, featuring animations, examples, concept checkpoints, and exercises.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
