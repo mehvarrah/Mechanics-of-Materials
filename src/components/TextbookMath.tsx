@@ -688,6 +688,8 @@ function astToLatex(node: AstNode): string {
   }
 }
 
+const LATEX_CMD_RE = /\\(?:dfrac|frac|text|mathrm|mathbf|bar|tilde|hat|left|right|sqrt|pi|sigma|tau|varepsilon|gamma|delta|Delta|theta|varphi|rho|nu|alpha|omega|mu|sum|int|approx|le|ge|neq|pm|mp|Rightarrow|leftrightarrow|cdot|times|max|min)\b/;
+
 export function expressionToLatex(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
@@ -697,8 +699,8 @@ export function expressionToLatex(raw: string): string {
     (trimmed.startsWith('\\(') && trimmed.endsWith('\\)')) ||
     (trimmed.startsWith('\\[') && trimmed.endsWith('\\]'));
   const cleaned = preNormalize(trimmed);
-  if (cleaned.startsWith('\\') || (hasDelimiters && cleaned.includes('\\'))) {
-    return cleaned;
+  if (cleaned.startsWith('\\') || (hasDelimiters && cleaned.includes('\\')) || LATEX_CMD_RE.test(trimmed)) {
+    return hasDelimiters ? trimmed.replace(/^\$\$?|^\\\(|^\\\[|\$\$?$|\\\)$|\\\]$/g, '').trim() : trimmed;
   }
   const tokens = tokenize(cleaned);
   if (!tokens.length) return cleaned;

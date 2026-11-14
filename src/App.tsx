@@ -17,6 +17,8 @@ import { ChapterStudyGuide } from './components/ChapterStudyGuide';
 import { EngineeringDiagram } from './components/EngineeringDiagram';
 import { NativeModulePlayer } from './components/NativeModulePlayer';
 import { NativeAssignmentsView, AssignmentTab } from './components/NativeAssignmentsView';
+import { AppendicesReference } from './components/AppendicesReference';
+import { MechanicsIntroView } from './components/MechanicsIntroView';
 import { TextbookMath, RichMathText } from './components/TextbookMath';
 import { getModuleSpec } from './data/module_specs';
 import {
@@ -33,6 +35,10 @@ import {
   Play,
   Layers,
   Sigma,
+  TableProperties,
+  GraduationCap,
+  BookOpenCheck,
+  BookOpen,
 } from 'lucide-react';
 
 export interface Movie {
@@ -58,7 +64,7 @@ export interface AssignmentItem {
 }
 
 type Theme = 'light' | 'dark';
-type ActiveView = 'home' | 'chapters' | 'chapter' | 'assignments' | 'saved' | 'player';
+type ActiveView = 'home' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'saved' | 'player';
 
 const STORAGE_COMPLETED = 'mecmovies_completed_v1';
 const STORAGE_SAVED = 'mecmovies_saved_v1';
@@ -112,10 +118,12 @@ export default function App() {
   const [activeMovie, setActiveMovie] = useState<Movie | null>(null);
   const [activeMovieIdx, setActiveMovieIdx] = useState<number | undefined>(undefined);
   const [playerInitialScene, setPlayerInitialScene] = useState<number | undefined>(undefined);
+  const [playerInitialPracticeTab, setPlayerInitialPracticeTab] = useState<'tryone' | 'checkpoint' | 'game' | undefined>(undefined);
   const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>('calendar');
   const [heroAnimPhase, setHeroAnimPhase] = useState<number>(0.25);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const formulasSectionRef = useRef<HTMLDivElement>(null);
 
   const isRtl = langMode !== 'en';
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
@@ -193,9 +201,16 @@ export default function App() {
       const hash = window.location.hash.replace('#', '');
       if (!hash || hash === 'home') {
         setActiveView('home');
+      } else if (hash === 'intro') {
+        setActiveView('intro');
       } else if (hash === 'chapters') {
         setActiveView('chapters');
+      } else if (hash === 'appendices') {
+        setActiveView('appendices');
       } else if (hash === 'assignments') {
+        setActiveView('assignments');
+      } else if (hash === 'solved') {
+        setActiveAssignmentTab('solved');
         setActiveView('assignments');
       } else if (hash === 'saved') {
         setActiveView('saved');
@@ -286,9 +301,14 @@ export default function App() {
         langMode === 'en'
           ? 'All 16 Chapters · MecMovies 4.0'
           : 'کل ۱۶ فصل مقاومت مصالح · MecMovies 4.0';
+    } else if (activeView === 'appendices') {
+      document.title =
+        langMode === 'en'
+          ? 'Engineering Appendices · MecMovies 4.0'
+          : 'ضمائم کامل مقاومت مصالح · MecMovies 4.0';
     } else if (activeView === 'assignments') {
       document.title =
-        langMode === 'en' ? 'Assignments · MecMovies 4.0' : 'تکالیف و برنامه ترمی · MecMovies 4.0';
+        langMode === 'en' ? 'Exams & Assignments · MecMovies 4.0' : 'آزمون‌ها و تکالیف · MecMovies 4.0';
     } else if (activeView === 'saved') {
       document.title =
         langMode === 'en' ? 'Saved Modules · MecMovies 4.0' : 'نشان‌شده‌ها · MecMovies 4.0';
@@ -347,6 +367,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openIntro = () => {
+    setActiveView('intro');
+    setActiveMovie(null);
+    setActiveMovieIdx(undefined);
+    setPlayerInitialScene(undefined);
+    setIsMobileChaptersOpen(false);
+    window.history.pushState(null, '', '#intro');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const openChaptersOverview = () => {
     setActiveView('chapters');
     setActiveMovie(null);
@@ -370,6 +400,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openAppendices = () => {
+    setActiveView('appendices');
+    setActiveMovie(null);
+    setActiveMovieIdx(undefined);
+    setPlayerInitialScene(undefined);
+    setIsMobileChaptersOpen(false);
+    window.history.pushState(null, '', '#appendices');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const openAssignments = (tab?: AssignmentTab) => {
     if (tab) setActiveAssignmentTab(tab);
     setActiveView('assignments');
@@ -377,7 +417,7 @@ export default function App() {
     setActiveMovieIdx(undefined);
     setPlayerInitialScene(undefined);
     setIsMobileChaptersOpen(false);
-    window.history.pushState(null, '', '#assignments');
+    window.history.pushState(null, '', tab === 'solved' ? '#solved' : '#assignments');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -391,12 +431,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openMoviePlayer = (chId: string, movie: Movie, idx?: number, initialScene?: number) => {
+  const openMoviePlayer = (
+    chId: string,
+    movie: Movie,
+    idx?: number,
+    initialScene?: number,
+    initialPracticeTab?: 'tryone' | 'checkpoint' | 'game'
+  ) => {
     document.cookie = `mec_lang=${langMode}; path=/; max-age=31536000`;
     setSelectedChapterId(chId);
     setActiveMovie(movie);
     setActiveMovieIdx(idx);
     setPlayerInitialScene(initialScene);
+    setPlayerInitialPracticeTab(initialPracticeTab);
     setActiveView('player');
     setIsSearchOpen(false);
     window.scrollTo({ top: 0 });
@@ -424,6 +471,32 @@ export default function App() {
       );
     });
   }, [allChaptersSearch, data.chapters]);
+
+  // Category counts for the selected chapter filter pills
+  const categoryCounts = useMemo(() => {
+    const counts = {
+      all: currentChapter.movies.length,
+      example: 0,
+      tryone: 0,
+      checkpoint: 0,
+      theory: 0,
+    };
+    currentChapter.movies.forEach((m) => {
+      const cat = m.category.toLowerCase();
+      if (cat.includes('example')) counts.example += 1;
+      if (cat.includes('try one')) counts.tryone += 1;
+      if (cat.includes('checkpoint')) counts.checkpoint += 1;
+      if (
+        cat.includes('theory') ||
+        cat.includes('game') ||
+        cat.includes('learning') ||
+        cat.includes('illustration')
+      ) {
+        counts.theory += 1;
+      }
+    });
+    return counts;
+  }, [currentChapter]);
 
   // Filtered movies in selected chapter
   const filteredMovies = useMemo(() => {
@@ -531,6 +604,8 @@ export default function App() {
         hasPrevModule={hasPrev}
         hasNextModule={hasNext}
         initialScene={playerInitialScene}
+        initialPracticeTab={playerInitialPracticeTab}
+        theme={theme}
         onSelectAdjacentModule={(delta) => {
           const targetIdx = currentIdx + delta;
           const targetMovie = currentChapter.movies[targetIdx];
@@ -559,7 +634,7 @@ export default function App() {
             {langMode === 'en' ? 'MecMovies 4.0' : 'مقاومت مصالح · MecMovies'}
           </button>
 
-          {/* Zone 2: 4 Concise Single-line Nav Links */}
+          {/* Zone 2: 5 Concise Single-line Nav Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
             <button
               type="button"
@@ -585,6 +660,17 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={openAppendices}
+              className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
+                activeView === 'appendices'
+                  ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
+                  : ''
+              }`}
+            >
+              {uiLang === 'fa' ? 'ضمائم و جداول' : 'Appendices'}
+            </button>
+            <button
+              type="button"
               onClick={() => openAssignments()}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
                 activeView === 'assignments'
@@ -592,7 +678,7 @@ export default function App() {
                   : ''
               }`}
             >
-              {uiLang === 'fa' ? 'تکالیف' : 'Assignments'}
+              {uiLang === 'fa' ? 'آزمون و تکالیف' : 'Exams & Tasks'}
             </button>
             <button
               type="button"
@@ -718,6 +804,47 @@ export default function App() {
             </div>
 
             <ul className="space-y-0.5">
+              <li className="pb-1.5 mb-1.5 border-b border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={openIntro}
+                  className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeView === 'intro'
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'bg-teal-50/70 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 hover:bg-teal-100/80 dark:hover:bg-teal-950/50 font-medium'
+                  }`}
+                >
+                  <span className="flex items-start gap-2 min-w-0">
+                    <span
+                      className={`font-mono-tabular text-xs shrink-0 mt-0.5 ${
+                        activeView === 'intro' ? 'text-amber-300' : 'text-teal-700 dark:text-teal-400 font-semibold'
+                      }`}
+                    >
+                      00.
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate">
+                        {langMode === 'en' ? 'What Is Mechanics of Materials?' : 'مقدمه: مقاومت مصالح چیست؟'}
+                      </span>
+                      {langMode === 'bi' && (
+                        <span
+                          className={`block truncate text-[11px] ${
+                            activeView === 'intro' ? 'text-teal-100' : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          What Is Mechanics of Materials?
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  <BookOpen
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      activeView === 'intro' ? 'text-amber-300' : 'text-teal-700 dark:text-teal-400'
+                    }`}
+                  />
+                </button>
+              </li>
+
               {data.chapters.map((ch) => {
                 const isActive = activeView === 'chapter' && selectedChapterId === ch.id;
                 const { done, total } = getChapterProgress(ch);
@@ -770,12 +897,54 @@ export default function App() {
                 );
               })}
 
-              <li className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800">
+              <li className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
                 <button
                   type="button"
-                  onClick={() => openAssignments()}
+                  onClick={openAppendices}
                   className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                    activeView === 'assignments'
+                    activeView === 'appendices'
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <TableProperties
+                      className={`w-4 h-4 shrink-0 ${
+                        activeView === 'appendices' ? 'text-white' : 'text-teal-700 dark:text-teal-400'
+                      }`}
+                    />
+                    <span className="truncate">{t('ضمائم و جداول', 'Appendices Tables')}</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">4</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openAssignments('solved')}
+                  className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeView === 'assignments' && activeAssignmentTab === 'solved'
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <BookOpenCheck
+                      className={`w-4 h-4 shrink-0 ${
+                        activeView === 'assignments' && activeAssignmentTab === 'solved'
+                          ? 'text-white'
+                          : 'text-emerald-600 dark:text-emerald-400'
+                      }`}
+                    />
+                    <span className="truncate">{t('مسائل حل‌شده گام‌به‌گام', '34 Solved Problems')}</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">34</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openAssignments('finalexam')}
+                  className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeView === 'assignments' && activeAssignmentTab !== 'solved'
                       ? 'bg-amber-600 text-white font-semibold'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
                   }`}
@@ -783,12 +952,14 @@ export default function App() {
                   <span className="flex items-center gap-2 min-w-0">
                     <Calendar
                       className={`w-4 h-4 shrink-0 ${
-                        activeView === 'assignments' ? 'text-white' : 'text-amber-600 dark:text-amber-400'
+                        activeView === 'assignments' && activeAssignmentTab !== 'solved'
+                          ? 'text-white'
+                          : 'text-amber-600 dark:text-amber-400'
                       }`}
                     />
-                    <span className="truncate">{t('تکالیف و امتحانات', 'Assignments')}</span>
+                    <span className="truncate">{t('آزمون و تکالیف', 'Exams & Tasks')}</span>
                   </span>
-                  <span className="font-mono-tabular text-[11px] opacity-75">4</span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">5</span>
                 </button>
               </li>
             </ul>
@@ -839,6 +1010,15 @@ export default function App() {
                     <div className="flex flex-wrap items-center gap-3 pt-2">
                       <button
                         type="button"
+                        onClick={openIntro}
+                        className="px-4 py-2.5 rounded-lg text-sm font-semibold border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-950/70 text-teal-900 dark:text-teal-200 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                      >
+                        <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                        <span>{t('مقدمه: مقاومت مصالح چیست؟', 'Start Here: Intro')}</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={openChaptersOverview}
                         className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
@@ -848,11 +1028,29 @@ export default function App() {
 
                       <button
                         type="button"
-                        onClick={() => openChapter('ch01')}
-                        className="px-5 py-2.5 rounded-lg text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                        onClick={openAppendices}
+                        className="px-4 py-2.5 rounded-lg text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
-                        <Play className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                        <span>{t('شروع از فصل ۱', 'Start Chapter 1')}</span>
+                        <TableProperties className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                        <span>{t('ضمائم: خیز، مرکز سطح، اینرسی', 'Appendices & Tables')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openAssignments('solved')}
+                        className="px-4 py-2.5 rounded-lg text-sm font-semibold border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                      >
+                        <BookOpenCheck className="w-4 h-4" />
+                        <span>{t('۳۴ مسئله حل‌شده', '34 Solved Problems')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openAssignments('finalexam')}
+                        className="px-4 py-2.5 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                      >
+                        <GraduationCap className="w-4 h-4" />
+                        <span>{t('آزمون‌های درجه‌بندی‌شده', 'Graded Exams')}</span>
                       </button>
                     </div>
                   </div>
@@ -867,6 +1065,42 @@ export default function App() {
                       />
                     </div>
                   </div>
+                </section>
+
+                {/* Spotlight Banner: Chapter 0 Introduction */}
+                <section
+                  onClick={openIntro}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openIntro();
+                    }
+                  }}
+                  className="bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800/70 hover:border-teal-500 rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors cursor-pointer"
+                >
+                  <div className="space-y-1.5 max-w-3xl">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400">
+                      <BookOpen className="w-4 h-4" />
+                      <span>{t('فصل صفر · ویژه تازه‌واردها', 'Chapter 0 · Start Here First')}</span>
+                    </div>
+                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                      {t(
+                        'اصلاً «مقاومت مصالح» چیست و چه فرقی با استاتیک دارد؟',
+                        'What Is Mechanics of Materials & How Does It Differ from Statics?'
+                      )}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {langMode === 'en'
+                        ? 'Try our live rigid-vs-deformable rod comparison lab, see the 3 pillars of design (Strength, Stiffness, Stability), and explore the 4 loading modes.'
+                        : 'با شبیه‌ساز مقایسه زنده جسم صلب و جسم واقعی، تغییر شکل میله، تنش درونی، ضریب اطمینان و نقشه راه کل ۱۶ فصل را در چند دقیقه با شهود کامل یاد بگیرید.'}
+                    </p>
+                  </div>
+                  <span className="shrink-0 px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white flex items-center gap-1.5 whitespace-nowrap">
+                    <span>{t('باز کردن بخش مقدمه', 'Open Introduction')}</span>
+                    {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                  </span>
                 </section>
 
                 {/* Complete 16-Chapter Curriculum Grid */}
@@ -1228,34 +1462,235 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Interactive Segmented Filter Bar */}
-                  <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg w-fit">
-                    {[
-                      { id: 'all', fa: 'همه', en: 'All' },
-                      { id: 'example', fa: 'مثال‌ها', en: 'Examples' },
-                      { id: 'tryone', fa: 'حل تمرین (Try One)', en: 'Try One' },
-                      { id: 'checkpoint', fa: 'چک‌پوینت', en: 'Checkpoints' },
-                      { id: 'theory', fa: 'تئوری و بازی', en: 'Theory & Games' },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setCategoryFilter(tab.id)}
-                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                          categoryFilter === tab.id
-                            ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                        }`}
-                      >
-                        {uiLang === 'fa' ? tab.fa : tab.en}
-                      </button>
-                    ))}
+                  {/* Interactive Segmented Filter Bar + Quick Jump to Formulas */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg">
+                      {(
+                        [
+                          { id: 'all', fa: 'همه', en: 'All', count: categoryCounts.all },
+                          { id: 'example', fa: 'مثال‌ها', en: 'Examples', count: categoryCounts.example },
+                          { id: 'tryone', fa: 'حل تمرین (Try One)', en: 'Try One', count: categoryCounts.tryone },
+                          { id: 'checkpoint', fa: 'چک‌پوینت', en: 'Checkpoints', count: categoryCounts.checkpoint },
+                          { id: 'theory', fa: 'تئوری و بازی', en: 'Theory & Games', count: categoryCounts.theory },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setCategoryFilter(tab.id)}
+                          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                            categoryFilter === tab.id
+                              ? 'bg-teal-700 text-white shadow-xs font-semibold'
+                              : tab.count === 0
+                              ? 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
+                          <span
+                            className={`font-mono-tabular text-[10px] px-1.5 py-0.5 rounded ${
+                              categoryFilter === tab.id
+                                ? 'bg-white/20 text-white'
+                                : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-mono-tabular">
+                        {uiLang === 'fa'
+                          ? `نمایش ${filteredMovies.length} از ${currentChapter.movies.length} ماژول`
+                          : `Showing ${filteredMovies.length} of ${currentChapter.movies.length}`}
+                      </span>
+                      {CHAPTERS_RICH[currentChapter.id] && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!showFormulas) setShowFormulas(true);
+                            setTimeout(() => {
+                              formulasSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 60);
+                          }}
+                          className="px-2.5 py-1 rounded-md border border-teal-600/30 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30 font-semibold cursor-pointer whitespace-nowrap"
+                        >
+                          {uiLang === 'fa' ? 'درسنامه و شبیه‌ساز ↓' : 'Study Guide & Lab ↓'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
 
+                {/* Modules Grid (Placed directly below Filter Bar for immediate visual response!) */}
+                {filteredMovies.length === 0 ? (
+                  <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                      {uiLang === 'fa'
+                        ? 'در این فصل ماژولی با این دسته‌بندی وجود ندارد.'
+                        : 'No modules match this category in this chapter.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategoryFilter('all');
+                        setChapterSearch('');
+                      }}
+                      className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer"
+                    >
+                      {uiLang === 'fa' ? 'نمایش همه ماژول‌ها' : 'Reset Filters'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {filteredMovies.map(({ movie, idx }) => {
+                      const disp = getMovieDisplay(currentChapter.id, movie, idx);
+                      const modKey = getModuleKey(currentChapter.id, movie.file, idx);
+                      const modSpec = getModuleSpec(modKey);
+                      const isDone = completedIds.includes(modKey);
+                      const isSaved = savedIds.includes(modKey);
+                      const targetScene =
+                        categoryFilter === 'tryone' || categoryFilter === 'checkpoint'
+                          ? 2
+                          : categoryFilter === 'theory' && modSpec.gameType
+                          ? 2
+                          : categoryFilter === 'example'
+                          ? 1
+                          : undefined;
+                      const targetSubTab =
+                        categoryFilter === 'tryone'
+                          ? ('tryone' as const)
+                          : categoryFilter === 'checkpoint'
+                          ? ('checkpoint' as const)
+                          : categoryFilter === 'theory' && modSpec.gameType
+                          ? ('game' as const)
+                          : undefined;
+
+                      return (
+                        <article
+                          key={`${movie.file}-${idx}`}
+                          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-teal-600/70 dark:hover:border-teal-500/70 rounded-xl overflow-hidden transition-colors flex flex-col"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openMoviePlayer(currentChapter.id, movie, idx, targetScene, targetSubTab)}
+                            className="block w-full aspect-[380/220] bg-slate-50 dark:bg-[#0C161A] border-b border-slate-100 dark:border-slate-800 overflow-hidden relative group cursor-pointer"
+                          >
+                            <div className="w-full h-full group-hover:scale-[1.02] transition-transform duration-300">
+                              <EngineeringDiagram
+                                diagram={modSpec.diagram}
+                                modKey={modKey}
+                                mode="thumb"
+                                langMode={langMode}
+                              />
+                            </div>
+                          </button>
+
+                          <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                            <div className="space-y-2">
+                              <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+                                <span>{disp.primaryCategory}</span>
+                                {isDone && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                      {uiLang === 'fa' ? 'تکمیل‌شده' : 'Completed'}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+
+                              <h2 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                                <button
+                                  type="button"
+                                  onClick={() => openMoviePlayer(currentChapter.id, movie, idx, targetScene, targetSubTab)}
+                                  className="text-start hover:text-teal-700 dark:hover:text-teal-400 transition-colors cursor-pointer"
+                                >
+                                  {disp.primaryTitle}
+                                </button>
+                              </h2>
+
+                              {disp.secondaryTitle && (
+                                <div className="text-xs font-medium text-teal-700/85 dark:text-teal-400/85" dir="ltr">
+                                  {disp.secondaryTitle}
+                                </div>
+                              )}
+
+                              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                {disp.primaryComment}
+                              </p>
+
+                              {disp.secondaryComment && (
+                                <p className="text-xs text-slate-400 dark:text-slate-500 leading-relaxed" dir="ltr">
+                                  {disp.secondaryComment}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                              <button
+                                type="button"
+                                onClick={() => openMoviePlayer(currentChapter.id, movie, idx, targetScene, targetSubTab)}
+                                className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                              >
+                                <Play className="w-3.5 h-3.5" />
+                                <span>
+                                  {categoryFilter === 'tryone'
+                                    ? uiLang === 'fa'
+                                      ? 'شروع حل تمرین (Try One)'
+                                      : 'Launch Try One'
+                                    : categoryFilter === 'checkpoint'
+                                    ? uiLang === 'fa'
+                                      ? 'شروع چک‌پوینت'
+                                      : 'Start Checkpoint'
+                                    : categoryFilter === 'example'
+                                    ? uiLang === 'fa'
+                                      ? 'مشاهده مثال عددی'
+                                      : 'Open Example'
+                                    : disp.actionLabel}
+                                </span>
+                              </button>
+
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={(e) => toggleCompleted(modKey, e)}
+                                  title={uiLang === 'fa' ? 'علامت‌گذاری به عنوان تکمیل‌شده' : 'Mark completed'}
+                                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                                    isDone
+                                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
+                                      : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  <CheckCircle2 className="w-4 h-4" />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={(e) => toggleSaved(modKey, e)}
+                                  title={uiLang === 'fa' ? 'نشان‌گذاری ماژول' : 'Bookmark module'}
+                                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                                    isSaved
+                                      ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40'
+                                      : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  <Bookmark className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+
                 {/* Chapter Textbook Study Guide + Bilingual Equations + Interactive Two-Zone Sandbox */}
                 {showFormulas && CHAPTERS_RICH[currentChapter.id] && (
-                  <div className="space-y-5">
+                  <div ref={formulasSectionRef} className="space-y-5 pt-2">
                     <ChapterStudyGuide
                       chapterMeta={CHAPTERS_RICH[currentChapter.id]}
                       langMode={langMode}
@@ -1297,135 +1732,61 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Modules Grid */}
-                {filteredMovies.length === 0 ? (
-                  <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                      {uiLang === 'fa' ? 'ماژولی با این فیلتر پیدا نشد.' : 'No modules match this filter.'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCategoryFilter('all');
-                        setChapterSearch('');
-                      }}
-                      className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer"
-                    >
-                      {uiLang === 'fa' ? 'نمایش همه ماژول‌ها' : 'Reset Filters'}
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {filteredMovies.map(({ movie, idx }) => {
-                      const disp = getMovieDisplay(currentChapter.id, movie, idx);
-                      const modKey = getModuleKey(currentChapter.id, movie.file, idx);
-                      const isDone = completedIds.includes(modKey);
-                      const isSaved = savedIds.includes(modKey);
-
-                      return (
-                        <article
-                          key={`${movie.file}-${idx}`}
-                          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-teal-600/70 dark:hover:border-teal-500/70 rounded-xl overflow-hidden transition-colors flex flex-col"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => openMoviePlayer(currentChapter.id, movie, idx)}
-                            className="block w-full aspect-[380/220] bg-slate-50 dark:bg-[#0C161A] border-b border-slate-100 dark:border-slate-800 overflow-hidden relative group cursor-pointer"
-                          >
-                            <div className="w-full h-full group-hover:scale-[1.02] transition-transform duration-300">
-                              <EngineeringDiagram
-                                diagram={getModuleSpec(modKey).diagram}
-                                mode="thumb"
-                                langMode={langMode}
-                              />
-                            </div>
-                          </button>
-
-                          <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                            <div className="space-y-2">
-                              <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
-                                <span>{disp.primaryCategory}</span>
-                                {isDone && (
-                                  <>
-                                    <span aria-hidden="true">·</span>
-                                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                                      {uiLang === 'fa' ? 'تکمیل‌شده' : 'Completed'}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-
-                              <h2 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
-                                <button
-                                  type="button"
-                                  onClick={() => openMoviePlayer(currentChapter.id, movie, idx)}
-                                  className="text-start hover:text-teal-700 dark:hover:text-teal-400 transition-colors cursor-pointer"
-                                >
-                                  {disp.primaryTitle}
-                                </button>
-                              </h2>
-
-                              {disp.secondaryTitle && (
-                                <div className="text-xs font-medium text-teal-700/85 dark:text-teal-400/85" dir="ltr">
-                                  {disp.secondaryTitle}
-                                </div>
-                              )}
-
-                              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                                {disp.primaryComment}
-                              </p>
-
-                              {disp.secondaryComment && (
-                                <p className="text-xs text-slate-400 dark:text-slate-500 leading-relaxed" dir="ltr">
-                                  {disp.secondaryComment}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                              <button
-                                type="button"
-                                onClick={() => openMoviePlayer(currentChapter.id, movie, idx)}
-                                className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                              >
-                                <Play className="w-3.5 h-3.5" />
-                                <span>{disp.actionLabel}</span>
-                              </button>
-
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={(e) => toggleCompleted(modKey, e)}
-                                  title={uiLang === 'fa' ? 'علامت‌گذاری به عنوان تکمیل‌شده' : 'Mark completed'}
-                                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                                    isDone
-                                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
-                                      : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                  }`}
-                                >
-                                  <CheckCircle2 className="w-4 h-4" />
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={(e) => toggleSaved(modKey, e)}
-                                  title={uiLang === 'fa' ? 'نشان‌گذاری ماژول' : 'Bookmark module'}
-                                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                                    isSaved
-                                      ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40'
-                                      : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                  }`}
-                                >
-                                  <Bookmark className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
+                {/* Embedded Full Appendices Tables & Composite Section Builder inside Chapter 16 */}
+                {currentChapter.id === 'ch16' && (
+                  <AppendicesReference langMode={langMode} />
                 )}
+              </motion.div>
+            )}
+
+            {/* VIEW: INTRODUCTION (What Is Mechanics of Materials?) */}
+            {activeView === 'intro' && (
+              <motion.div
+                key="intro"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+              >
+                <MechanicsIntroView
+                  langMode={langMode}
+                  onOpenChapter={openChapter}
+                  onOpenChapters={openChaptersOverview}
+                  onBackHome={openHome}
+                />
+              </motion.div>
+            )}
+
+            {/* VIEW: COMPLETE APPENDICES (Beam Deflections, Centroids, Moments of Inertia & Composite Builder) */}
+            {activeView === 'appendices' && (
+              <motion.div
+                key="appendices"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="space-y-5"
+              >
+                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                    <button type="button" onClick={openHome} className="hover:text-teal-700 cursor-pointer">
+                      {uiLang === 'fa' ? 'خانه' : 'Home'}
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <span className="text-slate-800 dark:text-slate-200 font-medium">
+                      {t('ضمائم و جداول جامع مهندسی', 'Engineering Reference Appendices')}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openAssignments('finalexam')}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer"
+                  >
+                    {t('آزمون از فرمول‌های ضمائم ←', 'Test Yourself on Appendices →')}
+                  </button>
+                </div>
+
+                <AppendicesReference langMode={langMode} />
               </motion.div>
             )}
 
@@ -1441,10 +1802,12 @@ export default function App() {
                 <NativeAssignmentsView
                   chapters={data.chapters}
                   langMode={langMode}
+                  theme={theme}
                   completedIds={completedIds}
                   activeTab={activeAssignmentTab}
                   onChangeTab={setActiveAssignmentTab}
                   onOpenModule={(chId, movie, idx, scene) => openMoviePlayer(chId, movie, idx, scene)}
+                  onOpenChapter={(chId) => openChapter(chId)}
                   onBackHome={openHome}
                 />
               </motion.div>
@@ -1499,7 +1862,7 @@ export default function App() {
                           className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center gap-4"
                         >
                           <div className="w-28 aspect-[380/220] rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
-                            <EngineeringDiagram diagram={getModuleSpec(key).diagram} mode="thumb" langMode={langMode} />
+                            <EngineeringDiagram diagram={getModuleSpec(key).diagram} modKey={key} mode="thumb" langMode={langMode} />
                           </div>
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1623,7 +1986,7 @@ export default function App() {
                         className="w-full text-start p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-3 cursor-pointer"
                       >
                         <div className="w-16 aspect-[380/220] rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
-                          <EngineeringDiagram diagram={getModuleSpec(modKey).diagram} mode="thumb" langMode={langMode} />
+                          <EngineeringDiagram diagram={getModuleSpec(modKey).diagram} modKey={modKey} mode="thumb" langMode={langMode} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-bold text-slate-900 dark:text-white truncate">

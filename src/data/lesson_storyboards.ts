@@ -117,35 +117,77 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
     ];
   }
 
-  // Punch shear / Bolted flange / Key / Axial stress (Ch1)
+  // Punch shear / Bolted flange / Shear key / Two-bar truss / Axial stress (Ch1)
   if (d === 'punch_shear' || d === 'bolted_flange' || d === 'axial_bar') {
     const isPunch = d === 'punch_shear';
     const isFlange = d === 'bolted_flange';
+    const isKey = spec.key.includes('m01_09');
+    const isTwoBar = spec.key.includes('m01_04');
     return [
       {
         id: 'ch1-1',
         animScene: 'overview',
-        titleFa: 'گام ۱: تحلیل بارگذاری و هندسه اتصال',
-        titleEn: 'Step 1: Loading & Structural Geometry',
+        titleFa: isKey
+          ? 'گام ۱: انتقال گشتاور شفت به توپی چرخ‌دنده از طریق خار'
+          : isTwoBar
+          ? 'گام ۱: سازه خرپایی دو عضوی و مسیر نیروی گره'
+          : 'گام ۱: تحلیل بارگذاری و هندسه اتصال',
+        titleEn: isKey
+          ? 'Step 1: Torque Transfer Through Shaft, Key & Gear Hub'
+          : isTwoBar
+          ? 'Step 1: Two-Bar Pin Assembly & Joint Load Path'
+          : 'Step 1: Loading & Structural Geometry',
         narrationFa: spec.problemFa,
         narrationEn: spec.problemEn,
-        calloutFa: isPunch ? 'جداره استوانه‌ای به ارتفاع t در حال برش خوردن است.' : isFlange ? 'مجموع پیچ‌ها نیروی برشی را بین دو فلنج تقسیم می‌کنند.' : 'نیروی محوری در راستای محور طولی عضو اعمال می‌شود.',
-        calloutEn: isPunch ? 'Cylindrical perimeter π·d over thickness t resists punching.' : isFlange ? 'Bolt group shares shear force equally across n circular shanks.' : 'Internal axial resultant aligns perpendicular to cross-section.',
+        calloutFa: isPunch
+          ? 'جداره استوانه‌ای به ارتفاع t در حال برش خوردن است.'
+          : isKey
+          ? 'نیروی مماسی روی جداره خار برابر F = T / r است.'
+          : isTwoBar
+          ? 'هر دو عضو فقط نیروی محوری (کشش یا فشار) تحمل می‌کنند.'
+          : isFlange
+          ? 'مجموع پیچ‌ها نیروی برشی را بین دو فلنج تقسیم می‌کنند.'
+          : 'نیروی محوری در راستای محور طولی عضو اعمال می‌شود.',
+        calloutEn: isPunch
+          ? 'Cylindrical perimeter π·d over thickness t resists punching.'
+          : isKey
+          ? 'Tangential shear force transmitted by the key equals F = T / r.'
+          : isTwoBar
+          ? 'Pin-ended two-force members carry purely axial tension or compression.'
+          : isFlange
+          ? 'Bolt group shares shear force equally across n circular shanks.'
+          : 'Internal axial resultant aligns perpendicular to cross-section.',
         eq: spec.theorySteps[0]?.eq,
       },
       {
         id: 'ch1-2',
-        animScene: isPunch ? 'shear_cut' : 'cut_gross',
-        titleFa: 'گام ۲: مقطع‌زنی و نمایش مساحت مقاوم در برابر برش/کشش',
-        titleEn: 'Step 2: Section Cut & Exposed Resisting Area',
+        animScene: isPunch || isKey ? 'shear_cut' : 'cut_gross',
+        titleFa: isKey
+          ? 'گام ۲: صفحه برش افقی در میانه خار مستطیلی'
+          : 'گام ۲: مقطع‌زنی و نمایش مساحت مقاوم در برابر برش/کشش',
+        titleEn: isKey
+          ? 'Step 2: Horizontal Shear Plane Across Rectangular Key'
+          : 'Step 2: Section Cut & Exposed Resisting Area',
         narrationFa: isPunch
           ? 'با پایین آمدن سنبه پانچ، قرص دایره‌ای به بیرون رانده می‌شود و سطح استوانه‌ای جانبی با مساحت A_v = π · d · t تحت برش مستقیم قرار می‌گیرد.'
+          : isKey
+          ? 'گشتاور چرخ‌دنده بخش بالایی خار را نسبت به شفت می‌لغزاند و سطح مستطیلی b × L در میانه خار تحت برش مستقیم τ = F/(b·L) قرار می‌گیرد.'
           : 'با زدن برش فرضی و نمایش مساحت مقطع A، می‌بینیم که تنش میانگین نسبت نیرو به این مساحت هاشورخورده است.',
         narrationEn: isPunch
           ? 'As the cylindrical punch descends, a circular slug shears out along the cylindrical wall area A_v = π · d · t.'
+          : isKey
+          ? 'Gear torque tries to slide the upper half of the key past the shaft along rectangular plane b × L, creating direct shear τ = F/(b·L).'
           : 'Cutting across the member reveals the hatched resisting area A carrying uniformly distributed internal stress.',
-        calloutFa: isPunch ? 'مساحت برش پانچ محیط سوراخ × ضخامت ورق است (نه مساحت دایره)!' : 'در تبدیل یکاها دقت کنید: 1 kN = 1000 N و 1 N/mm² = 1 MPa.',
-        calloutEn: isPunch ? 'Punch shear area is circumference × thickness (π·d·t), NOT circular face area!' : 'Remember: 1 N/mm² is identically 1 MPa.',
+        calloutFa: isPunch
+          ? 'مساحت برش پانچ محیط سوراخ × ضخامت ورق است (نه مساحت دایره)!'
+          : isKey
+          ? 'سطح برشی خار همان مستطیل افقی طول L در عرض b است.'
+          : 'در تبدیل یکاها دقت کنید: 1 kN = 1000 N و 1 N/mm² = 1 MPa.',
+        calloutEn: isPunch
+          ? 'Punch shear area is circumference × thickness (π·d·t), NOT circular face area!'
+          : isKey
+          ? 'Key shear plane area is key width b times key length L.'
+          : 'Remember: 1 N/mm² is identically 1 MPa.',
         eq: spec.theorySteps[1]?.eq || spec.fields[0]?.formulaStr,
       },
       {
@@ -373,23 +415,56 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
   }
 
   // Torsion, Axial Ch5, FS Ch4, Pressure Vessel Ch14, Combined 3D Ch15
+  const isSphere = d === 'pressure_vessel' && spec.key.includes('m14_01');
+  const isHelical = d === 'pressure_vessel' && spec.key.includes('m14_03');
+  const isPipe = d === 'torsion_shaft' && spec.key.includes('m06_04');
+  const isCoaxTorsion = d === 'coaxial_torsion';
+  const isGear = d === 'gear_train';
   return [
     {
       id: 'gen-1',
       animScene: 'overview',
-      titleFa: 'گام ۱: مدل فیزیکی، نیروها و شرایط تکیه‌گاهی',
-      titleEn: 'Step 1: Physical System & Applied Loading',
+      titleFa: isSphere
+        ? 'گام ۱: مخزن کروی جدارنازک تحت فشار یکنواخت داخلی p'
+        : isHelical
+        ? 'گام ۱: درز جوش مارپیچی روی مخزن استوانه‌ای تحت فشار'
+        : isPipe
+        ? 'گام ۱: شفت لوله‌ای توخالی (r_i تا r_o) تحت گشتاور پیچشی T'
+        : isGear
+        ? 'گام ۱: قطار چرخ‌دنده‌ها و انتقال سرعت/گشتاور بین محورها'
+        : 'گام ۱: مدل فیزیکی، نیروها و شرایط تکیه‌گاهی',
+      titleEn: isSphere
+        ? 'Step 1: Thin-Walled Spherical Pressure Vessel'
+        : isHelical
+        ? 'Step 1: Cylindrical Tank with Helical Weld Seam'
+        : isPipe
+        ? 'Step 1: Hollow Pipe Shaft Under Applied Torque T'
+        : isGear
+        ? 'Step 1: Meshing Gear Train Kinematics & Torque Ratio'
+        : 'Step 1: Physical System & Applied Loading',
       narrationFa: spec.problemFa,
       narrationEn: spec.problemEn,
-      calloutFa: 'ابتدا نیروهای داخلی و مساحت یا ممان اینرسی مؤثر هر بخش را تعیین کنید.',
-      calloutEn: 'Start by isolating internal force/torque/pressure resultants.',
+      calloutFa: isCoaxTorsion
+        ? 'در شفت هم‌محور، زاویه پیچش مغزی و پوسته یکسان است (φ₁ = φ₂).'
+        : 'ابتدا نیروهای داخلی و مساحت یا ممان اینرسی مؤثر هر بخش را تعیین کنید.',
+      calloutEn: isCoaxTorsion
+        ? 'In a coaxial shaft, core and sleeve twist by the exact same angle (φ₁ = φ₂).'
+        : 'Start by isolating internal force/torque/pressure resultants.',
       eq: spec.theorySteps[0]?.eq,
     },
     {
       id: 'gen-2',
       animScene: d === 'torsion_shaft' || d === 'gear_train' || d === 'coaxial_torsion' ? 'torsion_twist' : d === 'pressure_vessel' || d === 'combined_3d' ? 'vessel_cut' : 'wedge_fbd',
-      titleFa: 'گام ۲: انیمیشن مکانیزم تغییرشکل و توزیع تنش داخلی',
-      titleEn: 'Step 2: Animated Deformation & Internal Stress Mechanism',
+      titleFa: isSphere
+        ? 'گام ۲: برش نیم‌کره و تعادل فشار داخلی با دیواره حلقوی'
+        : isHelical
+        ? 'گام ۲: تبدیل تنش حلقوی و محوری روی صفحه جوش با زاویه β'
+        : 'گام ۲: انیمیشن مکانیزم تغییرشکل و توزیع تنش داخلی',
+      titleEn: isSphere
+        ? 'Step 2: Hemisphere Free-Body Cut & Pressure Equilibrium'
+        : isHelical
+        ? 'Step 2: Normal & Shear Stress on Helical Weld Plane'
+        : 'Step 2: Animated Deformation & Internal Stress Mechanism',
       narrationFa: spec.theorySteps[0]?.bodyFa || spec.problemFa,
       narrationEn: spec.theorySteps[0]?.bodyEn || spec.problemEn,
       calloutFa: spec.theorySteps[1]?.bodyFa || 'برهم‌نهی و تبدیل تنش پاسخ نهایی در نقطه بحرانی را می‌سازد.',
@@ -399,10 +474,10 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
     {
       id: 'gen-3',
       animScene: 'live_lab',
-      titleFa: 'گام ۳: آزمایشگاه زنده پارامترها و مقایسه نتایج',
-      titleEn: 'Step 3: Live Parametric Interactive Lab',
-      narrationFa: 'اسلایدرها را حرکت دهید تا تغییر لحظه‌ای تنش‌ها و تغییرشکل‌ها را در نمودار و دیاگرام مهندسی بررسی کنید.',
-      narrationEn: 'Vary parameters with the sliders below to see real-time response across the engineering diagram and outputs.',
+      titleFa: 'گام ۳: آزمایشگاه زنده پارامترها و نمودار پاسخ مهندسی',
+      titleEn: 'Step 3: Live Parametric Interactive Lab & Response Plot',
+      narrationFa: 'اسلایدرها را حرکت دهید تا تغییر لحظه‌ای تنش‌ها و تغییرشکل‌ها را هم روی مدل سازه و هم در نمودار پاسخ سمت راست بررسی کنید.',
+      narrationEn: 'Vary parameters with the sliders below to inspect live changes on both the structural diagram and the synchronized response plot.',
       calloutFa: 'مقادیر عددی محاسبه‌شده مستقیماً با فرمول‌های استاندارد چک می‌شوند.',
       calloutEn: 'All outputs update continuously in exact engineering units.',
       eq: spec.fields[spec.fields.length - 1]?.formulaStr,

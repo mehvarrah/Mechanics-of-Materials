@@ -1,21 +1,33 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Award,
   Calendar,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
   Gamepad2,
   GraduationCap,
+  Layers,
   Play,
   RefreshCw,
   Search,
   XCircle,
+  BookOpenCheck,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { FA_CHAPTERS, FA_MOVIES, translateCategory } from '../data/translations_fa';
 import { getModuleSpec } from '../data/module_specs';
+import {
+  DifficultyLevel,
+  ExamQuestion,
+  GRADED_EXAM_BANK,
+  LEVEL_LABELS,
+  computeGradeTier,
+} from '../data/exams_bank';
+import { RichMathText, TextbookMath } from './TextbookMath';
+import { SolvedProblemsBank } from './SolvedProblemsBank';
 
-export type AssignmentTab = 'calendar' | 'exercises' | 'checkpoints' | 'finalexam';
+export type AssignmentTab = 'calendar' | 'exercises' | 'checkpoints' | 'finalexam' | 'solved';
 
 interface AssignmentMovie {
   file: string;
@@ -35,10 +47,12 @@ interface AssignmentChapter {
 interface NativeAssignmentsViewProps {
   chapters: AssignmentChapter[];
   langMode: LangMode;
+  theme?: 'light' | 'dark';
   completedIds: string[];
   activeTab: AssignmentTab;
   onChangeTab: (t: AssignmentTab) => void;
   onOpenModule: (chId: string, movie: AssignmentMovie, idx: number, initialScene?: number) => void;
+  onOpenChapter?: (chId: string) => void;
   onBackHome: () => void;
 }
 
@@ -69,20 +83,41 @@ const SEMESTER_WEEKS: {
 export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
   chapters,
   langMode,
+  theme = 'light',
   completedIds,
   activeTab,
   onChangeTab,
   onOpenModule,
+  onOpenChapter,
   onBackHome,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [exFilterCh, setExFilterCh] = useState<string>('all');
   const [exQuery, setExQuery] = useState<string>('');
 
-  // Final exam generator seed
+  // Graded Exam & Quiz Center state
   const [examSeed, setExamSeed] = useState<number>(1);
-  const [examAnswers, setExamAnswers] = useState<Record<number, number>>({});
+  const [examScope, setExamScope] = useState<string>('all'); // 'all' | 'ch01'..'ch16'
+  const [examLevel, setExamLevel] = useState<'all' | DifficultyLevel>('all');
+  const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
+  const [numInputs, setNumInputs] = useState<Record<string, string>>({});
   const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
+  const [elapsedSec, setElapsedSec] = useState<number>(0);
+  const [examHistory, setExamHistory] = useState<
+    { id: number; dateStr: string; scope: string; level: string; score20: number; letter: string; correct: number; total: number }[]
+  >(() => {
+    try {
+      return JSON.parse(localStorage.getItem('mecmovies_exam_history_v1') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (activeTab !== 'finalexam' || examSubmitted) return;
+    const timer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [activeTab, examSubmitted]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -151,53 +186,138 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
     return list;
   }, [chapters]);
 
-  // 10-question randomized Final Exam across chapters
-  const finalExamQuestions = useMemo(() => {
-    const pool: {
-      chId: string;
-      chTitleFa: string;
-      chTitleEn: string;
-      qFa: string;
-      qEn: string;
-      options: { fa: string; en: string }[];
-      answerIdx: number;
-      explainFa: string;
-      explainEn: string;
-    }[] = [];
-
-    chapters.forEach((ch) => {
-      const m = ch.movies[0];
-      if (!m) return;
-      const key = getModKey(ch.id, m.file, 0);
-      const spec = getModuleSpec(key);
-      spec.checkpoints.forEach((cp) => {
-        pool.push({
-          chId: ch.id,
-          chTitleFa: FA_CHAPTERS[ch.id] || ch.title,
-          chTitleEn: ch.title,
-          ...cp,
-        });
-      });
+  // Tiered & Mixed (MCQ + Numeric) Exam Generator
+  const activeExamQuestions = useMemo(() => {
+    const curated: (ExamQuestion & { chTitleFa: string; chTitleEn: string })[] = GRADED_EXAM_BANK.filter((q) => {
+      if (examScope !== 'all' && q.chId !== examScope) return false;
+      if (examLevel !== 'all' && q.level !== examLevel) return false;
+      return true;
+    }).map((q) => {
+      const chObj = chapters.find((c) => c.id === q.chId);
+      return {
+        ...q,
+        chTitleFa: FA_CHAPTERS[q.chId] || chObj?.title || q.chId,
+        chTitleEn: chObj?.title || q.chId,
+      };
     });
 
-    // Deterministic shuffle based on examSeed
-    const copy = [...pool];
+    // If single chapter selected and curated pool is smaller than 6, augment with module checkpoints from that chapter
+    if (examScope !== 'all' && curated.length < 6 && (examLevel === 'all' || examLevel === 1)) {
+      const targetCh = chapters.find((c) => c.id === examScope);
+      if (targetCh) {
+        const seenQ = new Set<string>(curated.map((c) => c.qEn));
+        targetCh.movies.forEach((m, idx) => {
+          if (curated.length >= 8) return;
+          const spec = getModuleSpec(getModKey(targetCh.id, m.file, idx));
+          spec.checkpoints.forEach((cp, cIdx) => {
+            if (seenQ.has(cp.qEn) || curated.length >= 8) return;
+            seenQ.add(cp.qEn);
+            curated.push({
+              id: `cp_${targetCh.id}_${idx}_${cIdx}`,
+              chId: targetCh.id,
+              chTitleFa: FA_CHAPTERS[targetCh.id] || targetCh.title,
+              chTitleEn: targetCh.title,
+              level: 1,
+              kind: 'mcq',
+              qFa: cp.qFa,
+              qEn: cp.qEn,
+              options: cp.options,
+              answerIdx: cp.answerIdx,
+              formulaTex: spec.fields[0]?.formulaStr || spec.theorySteps[0]?.eq || '',
+              explainFa: cp.explainFa,
+              explainEn: cp.explainEn,
+            });
+          });
+        });
+      }
+    }
+
+    // Deterministic shuffle based on examSeed while keeping balanced difficulty
+    const copy = [...curated];
     for (let i = copy.length - 1; i > 0; i--) {
       const j = ((i + 3) * (examSeed * 7 + 11)) % (i + 1);
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-    return copy.slice(0, Math.min(10, copy.length));
-  }, [chapters, examSeed]);
+    return copy.slice(0, Math.min(12, copy.length));
+  }, [chapters, examSeed, examScope, examLevel]);
 
-  const examScore = useMemo(() => {
-    return finalExamQuestions.filter((q, idx) => examAnswers[idx] === q.answerIdx).length;
-  }, [finalExamQuestions, examAnswers]);
+  const isQuestionCorrect = (q: ExamQuestion): boolean => {
+    if (q.kind === 'mcq') {
+      return mcqAnswers[q.id] === q.answerIdx;
+    }
+    const raw = (numInputs[q.id] || '').trim();
+    const val = parseFloat(raw);
+    if (Number.isNaN(val) || typeof q.correctValue !== 'number') return false;
+    const tol = q.tolerance ?? Math.max(Math.abs(q.correctValue) * 0.03, 0.25);
+    return Math.abs(val - q.correctValue) <= tol;
+  };
+
+  const examScore = useMemo(
+    () => activeExamQuestions.filter((q) => isQuestionCorrect(q)).length,
+    [activeExamQuestions, mcqAnswers, numInputs]
+  );
+
+  const tierStats = useMemo(() => {
+    const out: Record<DifficultyLevel, { total: number; correct: number }> = {
+      1: { total: 0, correct: 0 },
+      2: { total: 0, correct: 0 },
+      3: { total: 0, correct: 0 },
+    };
+    activeExamQuestions.forEach((q) => {
+      out[q.level].total += 1;
+      if (isQuestionCorrect(q)) out[q.level].correct += 1;
+    });
+    return out;
+  }, [activeExamQuestions, mcqAnswers, numInputs]);
+
+  const gradeInfo = useMemo(
+    () => computeGradeTier(examScore, activeExamQuestions.length),
+    [examScore, activeExamQuestions.length]
+  );
+
+  const handleResetExam = (nextSeed?: number) => {
+    setExamSeed((s) => (typeof nextSeed === 'number' ? nextSeed : s + 1));
+    setMcqAnswers({});
+    setNumInputs({});
+    setExamSubmitted(false);
+    setElapsedSec(0);
+  };
+
+  const handleGradeExam = () => {
+    setExamSubmitted(true);
+    const entry = {
+      id: Date.now(),
+      dateStr: new Date().toLocaleTimeString(uiLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
+      scope: examScope === 'all' ? (uiLang === 'fa' ? 'آزمون جامع کل کتاب' : 'Comprehensive') : FA_CHAPTERS[examScope] || examScope,
+      level: examLevel === 'all' ? (uiLang === 'fa' ? 'همه سطوح' : 'All Tiers') : LEVEL_LABELS[examLevel][uiLang],
+      score20: gradeInfo.score20,
+      letter: gradeInfo.letter,
+      correct: examScore,
+      total: activeExamQuestions.length,
+    };
+    setExamHistory((prev) => {
+      const updated = [entry, ...prev].slice(0, 6);
+      try {
+        localStorage.setItem('mecmovies_exam_history_v1', JSON.stringify(updated));
+      } catch {
+        // ignore storage quota errors
+      }
+      return updated;
+    });
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const tabs: { id: AssignmentTab; fa: string; en: string; icon: React.ReactNode }[] = [
     { id: 'calendar', fa: 'برنامه ۱۵ هفته‌ای ترم', en: 'Semester Calendar', icon: <Calendar className="w-3.5 h-3.5" /> },
     { id: 'exercises', fa: 'فهرست تمرین‌ها و Try One', en: 'Exercises Matrix', icon: <ClipboardCheck className="w-3.5 h-3.5" /> },
+    { id: 'solved', fa: 'بانک ۳۴ مسئله حل‌شده', en: '34 Solved Problems', icon: <BookOpenCheck className="w-3.5 h-3.5" /> },
     { id: 'checkpoints', fa: 'چک‌پوینت‌ها و بازی‌ها', en: 'Checkpoints & Games', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
-    { id: 'finalexam', fa: 'شبیه‌ساز آزمون پایان‌ترم', en: 'Final Exam Simulator', icon: <GraduationCap className="w-3.5 h-3.5" /> },
+    { id: 'finalexam', fa: 'آزمون‌های درجه‌بندی‌شده', en: 'Graded Tiered Exams', icon: <GraduationCap className="w-3.5 h-3.5" /> },
   ];
 
   return (
@@ -393,108 +513,373 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
         </div>
       )}
 
-      {/* TAB 4: FINAL EXAM SIMULATOR */}
+      {/* TAB 4: GRADED & TIERED EXAM CENTER */}
       {activeTab === 'finalexam' && (
         <div className="space-y-5">
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                <Award className="w-5 h-5" />
+          {/* Controls & Configuration Card */}
+          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    {t('آزمون‌های درجه‌بندی‌شده مقاومت مصالح (چندگزینه‌ای و محاسباتی)', 'Graded & Tiered Mechanics Exams (MCQ + Numeric)')}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {t(
+                      'فصل و سطح سختی (سطح ۱ پایه، سطح ۲ محاسباتی، سطح ۳ پیشرفته) را انتخاب کنید و کارنامه با نمره از ۲۰ دریافت نمایید.',
+                      'Select scope and difficulty tier (Levels 1–3), solve MCQ & numeric problems, and earn a graded report card.'
+                    )}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  {t('آزمون جامع شبیه‌سازی‌شده پایان‌ترم (۱۰ سوال از فصول ۱ تا ۱۶)', 'Comprehensive Final Exam Simulator (10 Questions)')}
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {examSubmitted
-                    ? `${uiLang === 'fa' ? 'نمره شما:' : 'Score:'} ${examScore} / ${finalExamQuestions.length}`
-                    : uiLang === 'fa'
-                    ? 'گزینه صحیح را برای هر سوال انتخاب کرده و سپس دکمه تصحیح را بزنید.'
-                    : 'Select answers across chapters and grade your attempt.'}
-                </p>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setExamSeed((s) => s + 1);
-                  setExamAnswers({});
-                  setExamSubmitted(false);
-                }}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? 'آزمون جدید' : 'New Exam'}</span>
-              </button>
+              <div className="flex items-center gap-2.5">
+                <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                  <span>{formatTimer(elapsedSec)}</span>
+                </div>
 
-              {!examSubmitted && (
                 <button
                   type="button"
-                  onClick={() => setExamSubmitted(true)}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer"
+                  onClick={() => handleResetExam()}
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
                 >
-                  {uiLang === 'fa' ? 'تصحیح و نمایش کارنامه' : 'Grade Final Exam'}
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>{uiLang === 'fa' ? 'تست جدید' : 'New Test'}</span>
                 </button>
-              )}
+
+                {!examSubmitted && activeExamQuestions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleGradeExam}
+                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer"
+                  >
+                    {uiLang === 'fa' ? 'ثبت و صدور کارنامه' : 'Grade & Report Card'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Scope + Difficulty Tier Selectors */}
+            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Layers className="w-3.5 h-3.5 text-slate-400" />
+                <select
+                  value={examScope}
+                  onChange={(e) => {
+                    setExamScope(e.target.value);
+                    setMcqAnswers({});
+                    setNumInputs({});
+                    setExamSubmitted(false);
+                    setElapsedSec(0);
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] text-slate-900 dark:text-white"
+                >
+                  <option value="all">{uiLang === 'fa' ? 'آزمون جامع کل کتاب (فصول ۱ تا ۱۶)' : 'Comprehensive Exam (Ch 1–16)'}</option>
+                  {chapters.map((ch) => (
+                    <option key={ch.id} value={ch.id}>
+                      {uiLang === 'fa' ? FA_CHAPTERS[ch.id] || ch.title : ch.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+                {(
+                  [
+                    { id: 'all', fa: 'همه سطوح (۱ تا ۳)', en: 'All Tiers (1–3)' },
+                    { id: 1, fa: 'سطح ۱ · پایه', en: 'Level 1 · Basic' },
+                    { id: 2, fa: 'سطح ۲ · محاسباتی', en: 'Level 2 · Standard' },
+                    { id: 3, fa: 'سطح ۳ · پیشرفته', en: 'Level 3 · Advanced' },
+                  ] as const
+                ).map((lv) => (
+                  <button
+                    key={String(lv.id)}
+                    type="button"
+                    onClick={() => {
+                      setExamLevel(lv.id);
+                      setMcqAnswers({});
+                      setNumInputs({});
+                      setExamSubmitted(false);
+                      setElapsedSec(0);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      examLevel === lv.id
+                        ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? lv.fa : lv.en}
+                  </button>
+                ))}
+              </div>
+
+              <span className="font-mono-tabular text-xs text-slate-500 dark:text-slate-400 ms-auto">
+                {activeExamQuestions.length} {uiLang === 'fa' ? 'سوال فعال' : 'questions'}
+              </span>
             </div>
           </div>
 
-          <div className="space-y-4">
-            {finalExamQuestions.map((q, qIdx) => {
-              const chosen = examAnswers[qIdx];
-              return (
-                <div key={qIdx} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-                  <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
-                    {uiLang === 'fa' ? `سوال ${qIdx + 1} · ${q.chTitleFa}` : `Question ${qIdx + 1} · ${q.chTitleEn}`}
+          {/* Post-Grading Report Card */}
+          {examSubmitted && (
+            <div className={`border rounded-2xl p-5 sm:p-6 space-y-4 ${gradeInfo.toneClass}`}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="text-xs font-bold opacity-85">
+                    {uiLang === 'fa' ? 'کارنامه نهایی و درجه‌بندی علمی' : 'Graded Exam Report Card'}
                   </div>
-                  {langMode !== 'en' && <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">{q.qFa}</h3>}
-                  {langMode !== 'fa' && (
-                    <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300" dir="ltr">
-                      {q.qEn}
-                    </p>
-                  )}
+                  <h3 className="text-xl sm:text-2xl font-bold">
+                    {langMode === 'bi' ? `${gradeInfo.titleFa} · ${gradeInfo.titleEn}` : langMode === 'fa' ? gradeInfo.titleFa : gradeInfo.titleEn}
+                  </h3>
+                  <p className="text-xs sm:text-sm opacity-90">
+                    {langMode === 'en' ? gradeInfo.feedbackEn : gradeInfo.feedbackFa}
+                  </p>
+                </div>
 
-                  <div className="grid grid-cols-1 gap-2">
-                    {q.options.map((opt, optIdx) => {
-                      const isSelected = chosen === optIdx;
-                      const isAnswer = optIdx === q.answerIdx;
-                      return (
-                        <button
-                          key={optIdx}
-                          type="button"
-                          disabled={examSubmitted}
-                          onClick={() => setExamAnswers((prev) => ({ ...prev, [qIdx]: optIdx }))}
-                          className={`text-start p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default transition-colors ${
-                            examSubmitted && isAnswer
-                              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 font-semibold'
-                              : examSubmitted && isSelected && !isAnswer
-                              ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30'
-                              : isSelected
-                              ? 'border-teal-700 bg-teal-50 dark:bg-teal-950/30 font-semibold'
-                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] hover:border-teal-600'
+                <div className="flex items-center gap-4 shrink-0">
+                  <div className="text-center px-4 py-2 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-current/20">
+                    <div className="text-[10px] font-semibold opacity-75">{uiLang === 'fa' ? 'رتبه' : 'Grade'}</div>
+                    <div className="text-2xl font-extrabold font-mono-tabular">{gradeInfo.letter}</div>
+                  </div>
+                  <div className="text-center px-4 py-2 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-current/20">
+                    <div className="text-[10px] font-semibold opacity-75">{uiLang === 'fa' ? 'نمره از ۲۰' : 'Score / 20'}</div>
+                    <div className="text-2xl font-extrabold font-mono-tabular" dir="ltr">
+                      {gradeInfo.score20}
+                    </div>
+                  </div>
+                  <div className="text-center px-4 py-2 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-current/20">
+                    <div className="text-[10px] font-semibold opacity-75">{uiLang === 'fa' ? 'پاسخ صحیح' : 'Correct'}</div>
+                    <div className="text-xl font-bold font-mono-tabular" dir="ltr">
+                      {examScore}/{activeExamQuestions.length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Breakdown by Difficulty Tier */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                {([1, 2, 3] as DifficultyLevel[]).map((lv) => {
+                  const st = tierStats[lv];
+                  const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : null;
+                  return (
+                    <div
+                      key={lv}
+                      className="rounded-xl bg-white/70 dark:bg-slate-900/50 border border-current/15 px-3.5 py-2.5 flex items-center justify-between text-xs"
+                    >
+                      <span className="font-semibold">{LEVEL_LABELS[lv][uiLang]}</span>
+                      <span className="font-mono-tabular font-bold" dir="ltr">
+                        {st.total > 0 ? `${st.correct}/${st.total} (${pct}%)` : '—'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Questions List */}
+          {activeExamQuestions.length === 0 ? (
+            <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-3">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {uiLang === 'fa'
+                  ? 'برای این فصل و سطح فیلتر خاص سوالی یافت نشد؛ فیلتر سطح را روی «همه سطوح» قرار دهید.'
+                  : 'No questions matched this exact chapter and tier filter. Switch tier to "All Tiers".'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setExamLevel('all')}
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer"
+              >
+                {uiLang === 'fa' ? 'نمایش همه سطوح' : 'Show All Tiers'}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {activeExamQuestions.map((q, qIdx) => {
+                const chosenMcq = mcqAnswers[q.id];
+                const rawNum = numInputs[q.id] || '';
+                const ok = examSubmitted ? isQuestionCorrect(q) : false;
+
+                return (
+                  <div key={q.id} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
+                        {uiLang === 'fa' ? `سوال ${qIdx + 1} · ${q.chTitleFa}` : `Question ${qIdx + 1} · ${q.chTitleEn}`}
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] font-semibold">
+                        <span
+                          className={`px-2 py-0.5 rounded border ${
+                            q.level === 3
+                              ? 'border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/30'
+                              : q.level === 2
+                              ? 'border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30'
+                              : 'border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30'
                           }`}
                         >
-                          <span>{langMode === 'bi' ? `${opt.fa} · ${opt.en}` : langMode === 'fa' ? opt.fa : opt.en}</span>
-                          {examSubmitted && isAnswer && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
-                          {examSubmitted && isSelected && !isAnswer && <XCircle className="w-4 h-4 text-rose-600 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {examSubmitted && (
-                    <div className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#0D171B] rounded-lg p-3">
-                      {langMode !== 'en' && <p>{q.explainFa}</p>}
-                      {langMode !== 'fa' && <p dir="ltr">{q.explainEn}</p>}
+                          {LEVEL_LABELS[q.level][uiLang]}
+                        </span>
+                        <span className="text-slate-400 font-mono-tabular">
+                          {q.kind === 'numeric' ? (uiLang === 'fa' ? 'محاسباتی عددی' : 'Numeric') : uiLang === 'fa' ? 'چهارگزینه‌ای' : 'MCQ'}
+                        </span>
+                      </div>
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+
+                    {langMode !== 'en' && (
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
+                        <RichMathText text={q.qFa} />
+                      </h3>
+                    )}
+                    {langMode !== 'fa' && (
+                      <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed" dir="ltr">
+                        <RichMathText text={q.qEn} />
+                      </p>
+                    )}
+
+                    {/* MCQ Options */}
+                    {q.kind === 'mcq' && q.options && (
+                      <div className="grid grid-cols-1 gap-2">
+                        {q.options.map((opt, optIdx) => {
+                          const isSelected = chosenMcq === optIdx;
+                          const isAnswer = optIdx === q.answerIdx;
+                          return (
+                            <button
+                              key={optIdx}
+                              type="button"
+                              disabled={examSubmitted}
+                              onClick={() => setMcqAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+                              className={`text-start p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default transition-colors ${
+                                examSubmitted && isAnswer
+                                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 font-semibold'
+                                  : examSubmitted && isSelected && !isAnswer
+                                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30'
+                                  : isSelected
+                                  ? 'border-teal-700 bg-teal-50 dark:bg-teal-950/30 font-semibold'
+                                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] hover:border-teal-600'
+                              }`}
+                            >
+                              <span>
+                                <RichMathText
+                                  text={langMode === 'bi' ? `${opt.fa} · ${opt.en}` : langMode === 'fa' ? opt.fa : opt.en}
+                                />
+                              </span>
+                              {examSubmitted && isAnswer && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                              {examSubmitted && isSelected && !isAnswer && <XCircle className="w-4 h-4 text-rose-600 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Numeric Input */}
+                    {q.kind === 'numeric' && (
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <input
+                          type="number"
+                          step="any"
+                          dir="ltr"
+                          disabled={examSubmitted}
+                          value={rawNum}
+                          onChange={(e) => setNumInputs((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                          placeholder={uiLang === 'fa' ? 'پاسخ عددی...' : 'Enter value...'}
+                          className={`w-48 px-3.5 py-2 rounded-xl border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0D171B] focus:outline-none ${
+                            examSubmitted
+                              ? ok
+                                ? 'border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                : 'border-rose-500 text-rose-700 dark:text-rose-300'
+                              : 'border-slate-200 dark:border-slate-700 focus:border-teal-600'
+                          }`}
+                        />
+                        {q.unit && (
+                          <span dir="ltr" className="font-mono-tabular text-xs font-bold text-slate-600 dark:text-slate-300">
+                            {q.unit}
+                          </span>
+                        )}
+                        {examSubmitted && (
+                          <div className="flex items-center gap-1.5 text-xs font-mono-tabular font-bold">
+                            {ok ? (
+                              <span className="text-emerald-600 flex items-center gap-1">
+                                <CheckCircle2 className="w-4 h-4" /> {uiLang === 'fa' ? 'صحیح' : 'Correct'}
+                              </span>
+                            ) : (
+                              <span className="text-rose-600 flex items-center gap-1" dir="ltr">
+                                <XCircle className="w-4 h-4" /> Ans: {q.correctValue} {q.unit}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Solution Explanation & Formula after grading */}
+                    {examSubmitted && (
+                      <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                        {q.formulaTex && (
+                          <div dir="ltr" className="text-teal-800 dark:text-teal-300 flex justify-center overflow-x-auto py-1">
+                            <TextbookMath expr={q.formulaTex} displayMode size="sm" />
+                          </div>
+                        )}
+                        <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1 leading-relaxed">
+                          {langMode !== 'en' && (
+                            <p>
+                              <RichMathText text={q.explainFa} />
+                            </p>
+                          )}
+                          {langMode !== 'fa' && (
+                            <p dir="ltr">
+                              <RichMathText text={q.explainEn} />
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Saved Exam History */}
+          {examHistory.length > 0 && (
+            <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+              <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                {t('سابقه آزمون‌های ثبت‌شده اخیر', 'Recent Exam History')}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {examHistory.map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] px-3.5 py-2.5 flex items-center justify-between text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-800 dark:text-slate-100 truncate">{h.scope}</div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {h.level} · {h.dateStr}
+                      </div>
+                    </div>
+                    <div className="text-end shrink-0 font-mono-tabular">
+                      <div className="font-extrabold text-teal-700 dark:text-teal-400">{h.letter}</div>
+                      <div className="text-[11px] text-slate-500" dir="ltr">
+                        {h.score20}/20 ({h.correct}/{h.total})
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
+      )}
+
+      {/* TAB 5: 34 ENGINEER4FREE SOLVED PROBLEMS BANK */}
+      {activeTab === 'solved' && (
+        <SolvedProblemsBank
+          langMode={langMode}
+          theme={theme}
+          onOpenChapter={onOpenChapter}
+        />
       )}
     </div>
   );

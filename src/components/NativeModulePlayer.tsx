@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   BookOpen,
+  Box,
   CheckCircle2,
   Circle,
   ChevronLeft,
@@ -21,6 +22,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { AnimatedLessonCanvas } from './AnimatedLessonCanvas';
+import { Mechanics3DViewer, mapDiagramTo3DMode } from './Mechanics3DViewer';
 import { ChapterStudyGuide } from './ChapterStudyGuide';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { CHAPTERS_RICH } from '../data/chapters_rich';
@@ -57,6 +59,8 @@ interface NativeModulePlayerProps {
   hasPrevModule?: boolean;
   hasNextModule?: boolean;
   initialScene?: number;
+  initialPracticeTab?: PracticeSubTab;
+  theme?: 'light' | 'dark';
 }
 
 type PracticeSubTab = 'tryone' | 'checkpoint' | 'game';
@@ -95,6 +99,8 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
   hasPrevModule,
   hasNextModule,
   initialScene,
+  initialPracticeTab,
+  theme = 'light',
 }) => {
   const spec = useMemo(() => getModuleSpec(modKey), [modKey]);
   const storyboard = useMemo(() => buildStoryboardForModule(spec), [spec]);
@@ -122,19 +128,23 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
   }, [initialScene]);
 
   const defaultPracticeTab = useMemo<PracticeSubTab>(() => {
+    if (initialPracticeTab) return initialPracticeTab;
     if (spec.gameType) return 'game';
     if (categoryEn.toLowerCase().includes('checkpoint')) return 'checkpoint';
     return 'tryone';
-  }, [spec.gameType, categoryEn]);
+  }, [initialPracticeTab, spec.gameType, categoryEn]);
 
   const [sceneIdx, setSceneIdx] = useState<number>(resolvedInitialScene);
   const [practiceTab, setPracticeTab] = useState<PracticeSubTab>(defaultPracticeTab);
 
-  // Storyboard slide state
+  // Storyboard slide state (manual step progression by default; user can opt-in to Auto-Advance)
   const [slideIdx, setSlideIdx] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [autoAdvance, setAutoAdvance] = useState<boolean>(false);
+  const [stageView, setStageView] = useState<'2d' | '3d'>('2d');
   const [animSpeed, setAnimSpeed] = useState<number>(1);
   const [slideProgress, setSlideProgress] = useState<number>(0); // 0..1
+  const slideProgressRef = useRef<number>(0);
 
   // Live interactive parameters
   const [simParams, setSimParams] = useState<Record<string, number>>(() => {
@@ -184,7 +194,11 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
     setGameFeedback(null);
   }, [modKey, spec, resolvedInitialScene, defaultPracticeTab]);
 
-  // Smooth slide animation runner (plays 0 -> 1 over ~4.2s at 1x speed, looping subtly on overview/live_lab or settling cleanly at 1.0 on cut scenes)
+  useEffect(() => {
+    slideProgressRef.current = slideProgress;
+  }, [slideProgress]);
+
+  // Smooth slide animation runner (plays 0 -> 1 over ~4.2s at 1x speed; stays on current step unless user enables Auto-Advance)
   const activeSlide = storyboard[slideIdx] || storyboard[0];
   const shouldLoopSlide = activeSlide?.animScene === 'overview' || activeSlide?.animScene === 'live_lab' || activeSlide?.animScene === 'beam_sweep' || activeSlide?.animScene === 'torsion_twist' || activeSlide?.animScene === 'curve_trace';
 
@@ -194,26 +208,40 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
     let lastTime = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      const dt = Math.min(0.08, (now - lastTime) / 1000);
       lastTime = now;
-      setSlideProgress((prev) => {
-        const next = prev + dt * 0.24 * animSpeed;
-        if (next >= 1) {
-          if (shouldLoopSlide) return next - 1;
-          setIsPlaying(false);
-          return 1;
+      const next = slideProgressRef.current + dt * 0.24 * animSpeed;
+      if (next >= 1) {
+        if (autoAdvance && slideIdx < storyboard.length - 1) {
+          slideProgressRef.current = 0;
+          setSlideProgress(0);
+          setSlideIdx((s) => Math.min(storyboard.length - 1, s + 1));
+          return;
         }
-        return next;
-      });
+        if (shouldLoopSlide) {
+          const wrapped = next - Math.floor(next);
+          slideProgressRef.current = wrapped;
+          setSlideProgress(wrapped);
+        } else {
+          slideProgressRef.current = 1;
+          setSlideProgress(1);
+          setIsPlaying(false);
+          return;
+        }
+      } else {
+        slideProgressRef.current = next;
+        setSlideProgress(next);
+      }
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, animSpeed, sceneIdx, shouldLoopSlide]);
+  }, [isPlaying, animSpeed, sceneIdx, shouldLoopSlide, autoAdvance, slideIdx, storyboard.length]);
 
   const goToSlide = (targetIdx: number) => {
     const bounded = Math.max(0, Math.min(storyboard.length - 1, targetIdx));
+    slideProgressRef.current = 0;
     setSlideIdx(bounded);
     setSlideProgress(0);
     setIsPlaying(true);
@@ -454,14 +482,74 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               {/* Interactive Animated Visual Canvas (7 cols) */}
               <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+                {/* 2D Animation vs 3D Three.js Stage Switcher */}
+                <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/75 dark:bg-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setStageView('2d')}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                        stageView === '2d'
+                          ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? 'انیمیشن ۲بعدی گام‌به‌گام' : '2D Step Animation'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStageView('3d')}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        stageView === '3d'
+                          ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <Box className="w-3.5 h-3.5" />
+                      <span>{uiLang === 'fa' ? 'مدل تعاملی سه‌بعدی (3D)' : '3D Stress Model'}</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setAutoAdvance((a) => !a)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      autoAdvance
+                        ? 'border-teal-600/60 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {autoAdvance
+                      ? uiLang === 'fa'
+                        ? 'پخش زنجیره‌ای گام‌ها: روشن'
+                        : 'Auto-Advance: ON'
+                      : uiLang === 'fa'
+                      ? 'پخش زنجیره‌ای: خاموش'
+                      : 'Auto-Advance: OFF'}
+                  </button>
+                </div>
+
                 <div className="aspect-[460/250] w-full">
-                  <AnimatedLessonCanvas
-                    diagram={spec.diagram}
-                    animScene={activeSlide.animScene}
-                    params={simParams}
-                    t={slideProgress}
-                    langMode={langMode}
-                  />
+                  {stageView === '2d' ? (
+                    <AnimatedLessonCanvas
+                      diagram={spec.diagram}
+                      modKey={modKey}
+                      animScene={activeSlide.animScene}
+                      params={simParams}
+                      t={slideProgress}
+                      langMode={langMode}
+                    />
+                  ) : (
+                    <Mechanics3DViewer
+                      mode={mapDiagramTo3DMode(spec.diagram, modKey)}
+                      diagram={spec.diagram}
+                      modKey={modKey}
+                      params={simParams}
+                      langMode={langMode}
+                      externalPhase={slideProgress}
+                      isDarkTheme={theme === 'dark'}
+                    />
+                  )}
                 </div>
 
                 {/* Movie Playback Control Deck */}
@@ -747,7 +835,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                <EngineeringDiagram diagram={spec.diagram} params={simParams} animPhase={0.65} mode="stage" langMode={langMode} />
+                <EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={simParams} animPhase={0.65} mode="stage" langMode={langMode} />
               </div>
 
               <div className="space-y-2">
@@ -898,7 +986,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   </div>
 
                   <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                    <EngineeringDiagram diagram={spec.diagram} params={tryParams} animPhase={0.5} mode="stage" langMode={langMode} />
+                    <EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={tryParams} animPhase={0.5} mode="stage" langMode={langMode} />
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -1012,11 +1100,13 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                           {uiLang === 'fa' ? `پرسش مفهومی ${idx + 1}` : `Concept Question ${idx + 1}`}
                         </div>
                         {langMode !== 'en' && (
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">{cp.qFa}</h3>
+                          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                            <RichMathText text={cp.qFa} />
+                          </h3>
                         )}
                         {langMode !== 'fa' && (
                           <p className="text-sm font-medium text-slate-600 dark:text-slate-300" dir="ltr">
-                            {cp.qEn}
+                            <RichMathText text={cp.qEn} />
                           </p>
                         )}
                       </div>
@@ -1042,7 +1132,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                               }`}
                             >
                               <span>
-                                {langMode === 'bi' ? `${opt.fa} · ${opt.en}` : langMode === 'fa' ? opt.fa : opt.en}
+                                <RichMathText
+                                  text={langMode === 'bi' ? `${opt.fa} · ${opt.en}` : langMode === 'fa' ? opt.fa : opt.en}
+                                />
                               </span>
                               {answered && isAnswer && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
                               {answered && isSelected && !isAnswer && <XCircle className="w-4 h-4 text-rose-600 shrink-0" />}
@@ -1053,10 +1145,14 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
                       {answered && (
                         <div className={`rounded-xl p-3.5 text-xs leading-relaxed ${isOk ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200' : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200'}`}>
-                          {langMode !== 'en' && <p>{cp.explainFa}</p>}
+                          {langMode !== 'en' && (
+                            <p>
+                              <RichMathText text={cp.explainFa} />
+                            </p>
+                          )}
                           {langMode !== 'fa' && (
                             <p dir="ltr" className="mt-1 opacity-85">
-                              {cp.explainEn}
+                              <RichMathText text={cp.explainEn} />
                             </p>
                           )}
                         </div>
@@ -1367,10 +1463,14 @@ const EngineeringGameStage: React.FC<GameStageProps> = ({
       </div>
 
       <div className="space-y-1.5">
-        {langMode !== 'en' && <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.promptFa}</h3>}
+        {langMode !== 'en' && (
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <RichMathText text={item.promptFa} />
+          </h3>
+        )}
         {langMode !== 'fa' && (
           <p className="text-sm font-medium text-slate-600 dark:text-slate-300" dir="ltr">
-            {item.promptEn}
+            <RichMathText text={item.promptEn} />
           </p>
         )}
       </div>
@@ -1384,7 +1484,9 @@ const EngineeringGameStage: React.FC<GameStageProps> = ({
             onClick={() => onAnswer(idx === item.answerIdx, item.explainFa, item.explainEn)}
             className="text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] hover:border-teal-600 transition-colors text-sm font-medium cursor-pointer disabled:cursor-default"
           >
-            {langMode === 'bi' ? `${ch.fa} · ${ch.en}` : langMode === 'fa' ? ch.fa : ch.en}
+            <RichMathText
+              text={langMode === 'bi' ? `${ch.fa} · ${ch.en}` : langMode === 'fa' ? ch.fa : ch.en}
+            />
           </button>
         ))}
       </div>
@@ -1398,10 +1500,14 @@ const EngineeringGameStage: React.FC<GameStageProps> = ({
           }`}
         >
           <div className="text-xs leading-relaxed">
-            {langMode !== 'en' && <p className="font-semibold">{gameFeedback.fa}</p>}
+            {langMode !== 'en' && (
+              <p className="font-semibold">
+                <RichMathText text={gameFeedback.fa} />
+              </p>
+            )}
             {langMode !== 'fa' && (
               <p dir="ltr" className="opacity-85 mt-0.5">
-                {gameFeedback.en}
+                <RichMathText text={gameFeedback.en} />
               </p>
             )}
           </div>
