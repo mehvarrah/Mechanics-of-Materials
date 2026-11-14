@@ -17,6 +17,7 @@ import { ChapterStudyGuide } from './components/ChapterStudyGuide';
 import { EngineeringDiagram } from './components/EngineeringDiagram';
 import { NativeModulePlayer } from './components/NativeModulePlayer';
 import { NativeAssignmentsView, AssignmentTab } from './components/NativeAssignmentsView';
+import { TextbookMath, RichMathText } from './components/TextbookMath';
 import { getModuleSpec } from './data/module_specs';
 import {
   Search,
@@ -1082,14 +1083,14 @@ export default function App() {
                                 {rich.formulas.map((f, i) => (
                                   <div
                                     key={i}
-                                    className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2"
+                                    className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                                   >
                                     <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                      {langMode === 'en' ? f.labelEn : f.labelFa}
+                                      <RichMathText text={langMode === 'en' ? f.labelEn : f.labelFa} />
                                     </span>
-                                    <code dir="ltr" className="font-mono-tabular text-xs font-semibold text-teal-700 dark:text-teal-400">
-                                      {f.eq}
-                                    </code>
+                                    <div dir="ltr" className="text-teal-800 dark:text-teal-300">
+                                      <TextbookMath expr={f.eq} displayMode size="xs" />
+                                    </div>
                                   </div>
                                 ))}
                               </div>
@@ -1268,21 +1269,25 @@ export default function App() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                              {langMode === 'bi'
-                                ? `${f.labelFa} · ${f.labelEn}`
-                                : langMode === 'fa'
-                                ? f.labelFa
-                                : f.labelEn}
+                              <RichMathText
+                                text={
+                                  langMode === 'bi'
+                                    ? `${f.labelFa} · ${f.labelEn}`
+                                    : langMode === 'fa'
+                                    ? f.labelFa
+                                    : f.labelEn
+                                }
+                              />
                             </span>
                           </div>
                           <div
                             dir="ltr"
-                            className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 font-mono-tabular text-sm font-semibold text-teal-700 dark:text-teal-400"
+                            className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                           >
-                            {f.eq}
+                            <TextbookMath expr={f.eq} displayMode size="md" />
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            {langMode === 'en' ? f.varsEn : f.varsFa}
+                            <RichMathText text={langMode === 'en' ? f.varsEn : f.varsFa} />
                           </div>
                         </div>
                       ))}

@@ -112,7 +112,7 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
         narrationEn: 'Drag the interactive sliders below to observe how changing load P, plate width b, thickness t, or pin diameter d shifts all four failure stresses live.',
         calloutFa: 'حالت بحرانی‌تر را از روی نمودار مقایسه‌ای تشخیص دهید.',
         calloutEn: 'Compare all four calculated stresses live to spot the governing failure mode.',
-        eq: 'Max Stress Controls Safe Load P_max',
+        eq: 'σ_max ≤ σ_allow  ,  τ_max ≤ τ_allow',
       },
     ];
   }
@@ -196,7 +196,7 @@ export function buildStoryboardForModule(spec: NativeModuleSpec): LessonSlide[] 
         narrationEn: 'Slide angle θ across 10°–75° to see normal stress drop smoothly while shear stress reaches its exact peak σ₀/2 at θ = 45°.',
         calloutFa: 'بسیاری از مواد شکل‌پذیر تحت کشش دقیقاً در زاویه ۴۵ درجه (صفحه بیشینه برش) تسلیم می‌شوند.',
         calloutEn: 'Ductile metals often form Lüders slip bands at 45° due to this maximum shear stress.',
-        eq: 'τ_max = σ₀ / 2  at  θ = 45°',
+        eq: 'τ_max = σ₀ / 2  ,  θ = 45°',
       },
     ];
   }

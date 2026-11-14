@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { RichMathText, SvgSymText } from './TextbookMath';
 
 export type LangMode = 'bi' | 'fa' | 'en';
 
@@ -41,7 +42,9 @@ function SliderControl({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-slate-700 dark:text-slate-300 truncate">{title}</span>
+        <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
+          <RichMathText text={title} />
+        </span>
         <span className="font-mono-tabular font-semibold text-teal-700 dark:text-teal-400 shrink-0" dir="ltr">
           {value} {unit}
         </span>
@@ -71,7 +74,9 @@ function MetricRow({ labelFa, labelEn, value, langMode, highlight }: MetricRowPr
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-slate-800/80 last:border-b-0 text-xs">
       <span className="text-slate-600 dark:text-slate-400 truncate">
-        {langMode === 'bi' ? `${labelFa} (${labelEn})` : langMode === 'fa' ? labelFa : labelEn}
+        <RichMathText
+          text={langMode === 'bi' ? `${labelFa} (${labelEn})` : langMode === 'fa' ? labelFa : labelEn}
+        />
       </span>
       <span
         dir="ltr"
@@ -186,7 +191,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <text x="275" y="83" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">P={P} kN</text>
               <text x="148" y="48" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">θ = {theta}°</text>
               <text x="108" y="155" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
-                σ_θ = {sigmaTheta.toFixed(1)} MPa · |τ_θ| = {Math.abs(tauTheta).toFixed(1)} MPa
+                <SvgSymText text={`σ_θ = ${sigmaTheta.toFixed(1)} MPa · |τ_θ| = ${Math.abs(tauTheta).toFixed(1)} MPa`} />
               </text>
             </svg>
           ),
@@ -298,7 +303,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <line x1={35 + (270 * 66.7) / 100} y1="54" x2={35 + (270 * 66.7) / 100} y2="104" className="stroke-amber-500" strokeWidth="2" strokeDasharray="3 2" />
               <text x="175" y="47" className="fill-amber-600 dark:fill-amber-400 text-[10px] font-mono">FS = 1.5 Limit</text>
               <text x="35" y="128" className="fill-slate-700 dark:fill-slate-200 text-[12px] font-mono">
-                σ_actual = {sigmaActual.toFixed(1)} MPa / σ_Y = {sigmaY} MPa
+                <SvgSymText text={`σ_actual = ${sigmaActual.toFixed(1)} MPa / σ_Y = ${sigmaY} MPa`} />
               </text>
               <text x="35" y="152" className="fill-slate-600 dark:fill-slate-300 text-[12px] font-mono">
                 Factor of Safety (FS) = {fs.toFixed(2)}
@@ -350,10 +355,10 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <rect x="210" y="72" width={Math.max(4, Math.min(35, deltaMech * 8))} height="40" className="fill-sky-500/40 stroke-sky-600" strokeWidth="1.5" />
               <rect x={210 + Math.max(4, Math.min(35, deltaMech * 8))} y="72" width={Math.max(4, Math.min(35, deltaTherm * 8))} height="40" className="fill-amber-500/45 stroke-amber-600" strokeWidth="1.5" />
               <text x="65" y="142" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
-                δ_mech = {deltaMech.toFixed(2)} mm + δ_T = {deltaTherm.toFixed(2)} mm
+                <SvgSymText text={`δ_mech = ${deltaMech.toFixed(2)} mm + δ_T = ${deltaTherm.toFixed(2)} mm`} />
               </text>
               <text x="95" y="166" className="fill-teal-700 dark:fill-teal-400 text-[12px] font-mono font-bold">
-                δ_total = {deltaTotal.toFixed(2)} mm
+                <SvgSymText text={`δ_total = ${deltaTotal.toFixed(2)} mm`} />
               </text>
             </svg>
           ),
@@ -388,7 +393,9 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <line x1="115" y1="95" x2="171" y2="95" className="stroke-slate-400" strokeWidth="1" />
               <line x1="115" y1="95" x2="115" y2="39" className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2" />
               <polygon points="115,95 171,95 171,52" className="fill-amber-500/20 stroke-amber-600 dark:stroke-amber-400" strokeWidth="1.5" />
-              <text x="195" y="75" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">τ_max = {tauMax.toFixed(1)} MPa</text>
+              <text x="195" y="75" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+                <SvgSymText text={`τ_max = ${tauMax.toFixed(1)} MPa`} />
+              </text>
               <text x="195" y="100" className="fill-teal-700 dark:fill-teal-400 text-[11px] font-mono">φ = {phiDeg.toFixed(2)}°</text>
               <text x="195" y="125" className="fill-slate-500 text-[10px] font-mono">r = {r} mm · L = {L} m</text>
             </svg>
@@ -430,7 +437,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               {/* Moment Diagram */}
               <polygon points={`40,155 ${xLoad},${155 - Math.min(55, (Mmax / 120) * 55)} 300,155`} className="fill-teal-600/25 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <text x="120" y="178" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
-                M_max = {Mmax.toFixed(1)} kN·m · R_A={Ra.toFixed(1)} kN
+                <SvgSymText text={`M_max = ${Mmax.toFixed(1)} kN·m · R_A = ${Ra.toFixed(1)} kN`} />
               </text>
             </svg>
           ),
@@ -495,7 +502,9 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <rect x="45" y="40" width="56" height="110" className="fill-slate-100 dark:fill-slate-800 stroke-slate-600 dark:stroke-slate-300" strokeWidth="2" />
               <path d="M 155 40 Q 260 95 155 150 Z" className="fill-amber-500/25 stroke-amber-600 dark:stroke-amber-400" strokeWidth="2" />
               <line x1="40" y1="95" x2="260" y2="95" className="stroke-slate-400" strokeDasharray="3 3" strokeWidth="1" />
-              <text x="215" y="90" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">τ_max = {tauMax.toFixed(2)} MPa</text>
+              <text x="215" y="90" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">
+                <SvgSymText text={`τ_max = ${tauMax.toFixed(2)} MPa`} />
+              </text>
               <text x="155" y="172" className="fill-slate-500 text-[10px] font-mono">Parabolic distribution (3V / 2bh)</text>
             </svg>
           ),
@@ -538,7 +547,13 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               {isCh11 && <rect x="32" y="45" width="8" height="40" className="fill-slate-600" />}
               <circle cx="300" cy="72" r="5" className="fill-teal-700 dark:fill-teal-400" />
               <text x="65" y="152" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
-                {isCh11 ? `R_B = ${Rb11.toFixed(1)} kN · M_A = ${Ma11.toFixed(1)} kN·m` : `δ_max = ${deflSS.toFixed(2)} mm (PL³/48EI)`}
+                <SvgSymText
+                  text={
+                    isCh11
+                      ? `R_B = ${Rb11.toFixed(1)} kN · M_A = ${Ma11.toFixed(1)} kN·m`
+                      : `δ_max = ${deflSS.toFixed(2)} mm (PL³/48EI)`
+                  }
+                />
               </text>
             </svg>
           ),
@@ -635,8 +650,12 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <ellipse cx="95" cy="95" rx="22" ry="48" className="fill-teal-50 dark:fill-teal-950/60 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <path d="M 95 47 L 245 47 A 22 48 0 0 1 245 143 L 95 143" className="fill-teal-50/40 dark:fill-teal-950/30 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <rect x="155" y="80" width="32" height="30" className="fill-amber-500/20 stroke-amber-600 dark:stroke-amber-400" strokeWidth="1.5" />
-              <text x="125" y="34" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">σ_hoop = {hoop.toFixed(1)} MPa</text>
-              <text x="125" y="168" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">σ_axial = {axial.toFixed(1)} MPa</text>
+              <text x="125" y="34" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">
+                <SvgSymText text={`σ_hoop = ${hoop.toFixed(1)} MPa`} />
+              </text>
+              <text x="125" y="168" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+                <SvgSymText text={`σ_axial = ${axial.toFixed(1)} MPa`} />
+              </text>
             </svg>
           ),
           controls: (
@@ -674,10 +693,10 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <rect x="65" y="70" width="210" height="50" rx="6" className="fill-teal-50 dark:fill-teal-950/60 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <rect x="155" y="82" width="26" height="26" className="fill-amber-500/25 stroke-amber-600 dark:stroke-amber-400" strokeWidth="1.5" />
               <text x="55" y="45" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
-                σ_x = {sigma.toFixed(1)} MPa · τ_xy = {tau.toFixed(1)} MPa (d=60 mm)
+                <SvgSymText text={`σ_x = ${sigma.toFixed(1)} MPa · τ_xy = ${tau.toFixed(1)} MPa (d=60 mm)`} />
               </text>
               <text x="55" y="155" className="fill-teal-700 dark:fill-teal-400 text-[11px] font-mono">
-                σ₁ = {s1.toFixed(1)} MPa · σ₂ = {s2.toFixed(1)} MPa · τ_max = {R.toFixed(1)} MPa
+                <SvgSymText text={`σ₁ = ${s1.toFixed(1)} MPa · σ₂ = ${s2.toFixed(1)} MPa · τ_max = ${R.toFixed(1)} MPa`} />
               </text>
             </svg>
           ),
@@ -719,7 +738,9 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <rect x={115 - tw * 0.35} y={30 + tf * 0.7} width={tw * 0.7} height={hw * 0.55} className="fill-teal-50 dark:fill-teal-950/70 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <line x1="40" y1={30 + tf * 0.7 + hw * 0.55 - ybar * 0.55} x2="210" y2={30 + tf * 0.7 + hw * 0.55 - ybar * 0.55} className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2" strokeDasharray="4 2" />
               <text x="215" y="75" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">ȳ = {ybar.toFixed(1)} mm</text>
-              <text x="215" y="102" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">I_x = {(Ix / 1e6).toFixed(2)}×10⁶</text>
+              <text x="215" y="102" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+                <SvgSymText text={`I_x = ${(Ix / 1e6).toFixed(2)}×10⁶`} />
+              </text>
             </svg>
           ),
           controls: (

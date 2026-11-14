@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { DiagramType } from '../data/module_specs';
 import type { LangMode } from './ChapterSandbox';
+import { SvgSymText } from './TextbookMath';
 
 interface EngineeringDiagramProps {
   diagram: DiagramType;
@@ -143,7 +144,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
                     : `اتصال تک‌برشی (d = ${p.d} mm, t = ${p.t} mm)`}
                 </text>
                 <text x="148" y="176" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-semibold">
-                  τ_pin = {((p.P * 1000) / ((isDouble ? 2 : 1) * ((Math.PI * p.d * p.d) / 4))).toFixed(1)} MPa
+                  <SvgSymText text={`τ_pin = ${((p.P * 1000) / ((isDouble ? 2 : 1) * ((Math.PI * p.d * p.d) / 4))).toFixed(1)} MPa`} />
                 </text>
               </>
             )}
@@ -179,7 +180,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
             </g>
             {showLabels && (
               <text x="190" y="198" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-semibold">
-                A_v = π·d·t = {(Math.PI * p.d * p.t).toFixed(0)} mm²  ·  τ = {((p.P * 1000) / (Math.PI * p.d * p.t)).toFixed(1)} MPa
+                <SvgSymText text={`A_v = π·d·t = ${(Math.PI * p.d * p.t).toFixed(0)} mm²  ·  τ = ${((p.P * 1000) / (Math.PI * p.d * p.t)).toFixed(1)} MPa`} />
               </text>
             )}
           </g>
@@ -238,7 +239,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
             {showLabels && (
               <>
                 <text x="190" y="34" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 font-mono-tabular text-[12px] font-bold">
-                  θ = {thetaDeg}° · σ_θ = {sTheta.toFixed(1)} MPa · |τ_θ| = {tTheta.toFixed(1)} MPa
+                  <SvgSymText text={`θ = ${thetaDeg}° · σ_θ = ${sTheta.toFixed(1)} MPa · |τ_θ| = ${tTheta.toFixed(1)} MPa`} />
                 </text>
                 <text x="42" y="98" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
                   P = {p.P} kN
@@ -335,10 +336,10 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
             {showLabels && (
               <>
                 <text x="188" y="62" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[12px] font-bold">
-                  ΔT = +{p.dT} °C  ·  δ_T = {(12e-6 * p.dT * p.L * 1000).toFixed(2)} mm
+                  <SvgSymText text={`ΔT = +${p.dT} °C  ·  δ_T = ${(12e-6 * p.dT * p.L * 1000).toFixed(2)} mm`} />
                 </text>
                 <text x="188" y="156" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-semibold">
-                  |σ_constrained| = {(p.E * 1000 * 12e-6 * p.dT).toFixed(1)} MPa
+                  <SvgSymText text={`|σ_constrained| = ${(p.E * 1000 * 12e-6 * p.dT).toFixed(1)} MPa`} />
                 </text>
               </>
             )}
@@ -392,7 +393,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
                   T = {p.T} N·m · c = {p.c} mm
                 </text>
                 <text x="165" y="168" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-semibold">
-                  τ_max = {((2 * p.T * 1000) / (Math.PI * p.c ** 3)).toFixed(1)} MPa
+                  <SvgSymText text={`τ_max = ${((2 * p.T * 1000) / (Math.PI * p.c ** 3)).toFixed(1)} MPa`} />
                 </text>
               </>
             )}
@@ -435,9 +436,13 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
                 <line x1="190" y1="68" x2="190" y2={68 + sag * 1.1} strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="2" />
                 {showLabels && (
                   <text x="190" y="168" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-semibold">
-                    {diagram === 'indeterminate_beam'
-                      ? `R_B = ${(0.375 * (p.w || 16) * L).toFixed(1)} kN  ·  M_A = ${(((p.w || 16) * L * L) / 8).toFixed(1)} kN·m`
-                      : `δ_max = ${(((p.P * 1e3 * L ** 3) / (48 * p.EI * 1e6)) * 1000).toFixed(2)} mm`}
+                    <SvgSymText
+                      text={
+                        diagram === 'indeterminate_beam'
+                          ? `R_B = ${(0.375 * (p.w || 16) * L).toFixed(1)} kN  ·  M_A = ${(((p.w || 16) * L * L) / 8).toFixed(1)} kN·m`
+                          : `δ_max = ${(((p.P * 1e3 * L ** 3) / (48 * p.EI * 1e6)) * 1000).toFixed(2)} mm`
+                      }
+                    />
                   </text>
                 )}
               </>
@@ -451,7 +456,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
                 <polygon points={`56,184 ${xLoad},148 324,184`} className="fill-amber-500/25 stroke-amber-600 dark:stroke-amber-400" strokeWidth="1.8" />
                 {showLabels && (
                   <text x="190" y="206" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
-                    M_max = {(((p.P * (L - a)) / L) * a).toFixed(1)} kN·m · L = {L} m
+                    <SvgSymText text={`M_max = ${(((p.P * (L - a)) / L) * a).toFixed(1)} kN·m · L = ${L} m`} />
                   </text>
                 )}
               </>
@@ -489,9 +494,13 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
                   N.A. (ȳ)
                 </text>
                 <text x="190" y="196" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-semibold">
-                  {diagram === 'centroid_t_u'
-                    ? `b_f=${p.bf}  h_w=${p.hw}  t_f=${p.tf} mm`
-                    : `M = ${p.M} kN·m · σ = -M·y / I`}
+                  <SvgSymText
+                    text={
+                      diagram === 'centroid_t_u'
+                        ? `b_f=${p.bf}  h_w=${p.hw}  t_f=${p.tf} mm`
+                        : `M = ${p.M} kN·m · σ = -M·y / I`
+                    }
+                  />
                 </text>
               </>
             )}
@@ -522,9 +531,13 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
             />
             {showLabels && (
               <text x="190" y="196" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-semibold">
-                {diagram === 'fastener_shear_flow'
-                  ? `q = VQ/I = ${((p.V * 1000 * p.Q * 1e3) / (p.I * 1e6)).toFixed(1)} N/mm`
-                  : `τ_max = 1.5(V/A) = ${((1.5 * p.V * 1000) / (p.b * p.h)).toFixed(2)} MPa`}
+                <SvgSymText
+                  text={
+                    diagram === 'fastener_shear_flow'
+                      ? `q = VQ/I = ${((p.V * 1000 * p.Q * 1e3) / (p.I * 1e6)).toFixed(1)} N/mm`
+                      : `τ_max = 1.5(V/A) = ${((1.5 * p.V * 1000) / (p.b * p.h)).toFixed(2)} MPa`
+                  }
+                />
               </text>
             )}
           </g>
@@ -591,7 +604,7 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
             <line x1="190" y1="108" x2="190" y2="142" className="stroke-rose-500" strokeWidth="2" markerEnd={`url(#${arrowRose})`} />
             {showLabels && (
               <text x="190" y="190" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-semibold">
-                p = {p.p} MPa · σ_hoop = {hoop.toFixed(1)} MPa · σ_axial = {axial.toFixed(1)} MPa
+                <SvgSymText text={`p = ${p.p} MPa · σ_hoop = ${hoop.toFixed(1)} MPa · σ_axial = ${axial.toFixed(1)} MPa`} />
               </text>
             )}
           </g>

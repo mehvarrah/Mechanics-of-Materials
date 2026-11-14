@@ -152,7 +152,7 @@ function makePinClevisSpec(key: string, doubleShear: boolean, focusLabelFa: stri
         labelFa: 'تنش برشی پین',
         labelEn: 'Pin Shear Stress τ_pin',
         unit: 'MPa',
-        formulaStr: `τ_pin = (P × 1000) / (${n} · π · d² / 4)`,
+        formulaStr: `τ_pin = (P × 1000) / (${n} · (π · d² / 4))`,
         compute: (p) => (p.P * 1000) / (n * ((Math.PI * p.d * p.d) / 4)),
       },
       {
@@ -341,7 +341,7 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           titleEn: 'Compute Average Stress',
           bodyFa: 'با تبدیل نیرو به نیوتن و مساحت به میلی‌متر مربع، تنش مستقیماً بر حسب مگاپاسکال (MPa) حاصل می‌شود.',
           bodyEn: 'Converting force to Newtons (kN × 1000) and area to mm² yields stress directly in MPa.',
-          eq: isPunch || isFlange || isKey ? 'τ_avg = V / A_v (MPa)' : 'σ_avg = P / A (MPa)',
+          eq: isPunch || isFlange || isKey ? 'τ_avg = V / A_v' : 'σ_avg = P / A',
         },
       ],
       params: isPunch
@@ -428,7 +428,7 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           bodyEn: isShear
             ? 'Shear strain measures angular distortion in radians between two originally perpendicular edges.'
             : 'Normal strain is the ratio of elongation δ to initial length L, commonly reported in microstrain (με).',
-          eq: isShear ? 'γ ≈ tan(γ) = Δx / h (rad)' : 'ε = δ / L  ,  ε(με) = (δ / L) × 10⁶',
+          eq: isShear ? 'γ ≈ tan(γ) = Δx / h' : 'ε = δ / L  ,  ε_μ = (δ / L) × 10⁶',
         },
       ],
       params: isShear
@@ -616,7 +616,7 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           titleEn: 'Axial & Thermal Deformation Relation',
           bodyFa: 'جمع جبری تغییرطول قطعات به همراه انبساط یا انقباض حرارتی، تغییرطول نهایی عضو را تعیین می‌کند.',
           bodyEn: 'Sum component deformations NL/(AE) along with thermal strain α·ΔT·L.',
-          eq: 'δ = Σ(N_i · L_i / (A_i · E_i)) + α · ΔT · L',
+          eq: 'δ = Σ[(N_i · L_i) / (A_i · E_i)] + α · ΔT · L',
         },
         {
           titleFa: isThermal ? 'تنش حرارتی در تکیه‌گاه صلب' : 'سازگاری تغییرشکل در اعضای نامعین',
@@ -627,7 +627,7 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           bodyEn: isThermal
             ? 'When rigid walls completely block free thermal expansion (δ_total = 0), compressive stress σ_T = −E·α·ΔT develops.'
             : 'Rigid-bar rotation or joint displacement geometry relates individual bar elongations δ_i.',
-          eq: isThermal ? 'σ_T = -E · α · ΔT' : 'δ_1 / a = δ_2 / b  (Rigid Bar)',
+          eq: isThermal ? 'σ_T = -E · α · ΔT' : 'δ_1 / a = δ_2 / b',
         },
       ],
       params: isThermal
@@ -725,7 +725,7 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           bodyEn: isGear
             ? 'At the mating gear pitch point, tangential contact forces are equal and pitch-circle arc displacements match.'
             : 'Elastic twist angle φ in radians is converted to degrees via multiplying by 180/π.',
-          eq: isGear ? 'T_2 / T_1 = r_2 / r_1  ,  r_1 · φ_1 = r_2 · φ_2' : 'φ = (T · L) / (G · J)  [rad]',
+          eq: isGear ? 'T_2 / T_1 = r_2 / r_1  ,  r_1 · φ_1 = r_2 · φ_2' : 'φ = (T · L) / (G · J)',
         },
       ],
       params: isGear
@@ -810,14 +810,14 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
           titleEn: 'Shear Diagram Integration Laws',
           bodyFa: 'شیب نمودار برش برابر شدت بار گسترده است و در محل بار متمرکز، نمودار به اندازه همان بار جهش می‌کند.',
           bodyEn: 'dV/dx = w(x), and a concentrated force causes an abrupt jump ΔV.',
-          eq: 'ΔV = ∫ w(x) dx  (Area under load)',
+          eq: 'ΔV = -∫ w(x) dx',
         },
         {
           titleFa: 'قوانین تغییر لنگر خمشی M',
           titleEn: 'Moment Diagram Integration Laws',
           bodyFa: 'شیب نمودار لنگر در هر نقطه برابر مقدار برش V در آن نقطه است. محل V=0 نقطه اکسترمم لنگر است.',
           bodyEn: 'dM/dx = V(x), so local maxima of M occur where V crosses zero.',
-          eq: 'ΔM = ∫ V(x) dx  (Area under shear diagram)',
+          eq: 'ΔM = ∫ V(x) dx',
         },
       ],
       params: [

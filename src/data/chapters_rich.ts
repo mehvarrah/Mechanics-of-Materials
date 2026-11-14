@@ -429,7 +429,7 @@ export const CHAPTERS_RICH: Record<string, ChapterRichMeta> = {
       {
         labelFa: 'تغییرطول محوری و حرارتی',
         labelEn: 'Mechanical & Thermal Deformation',
-        eq: 'δ = Σ(N_i · L_i) / (A_i · E_i) + α · ΔT · L',
+        eq: 'δ = Σ[(N_i · L_i) / (A_i · E_i)] + α · ΔT · L',
         varsFa: 'α: ضریب انبساط حرارتی (1/°C) · ΔT: تغییر دما',
         varsEn: 'α: thermal expansion coefficient · ΔT: temperature change',
       },
@@ -585,9 +585,9 @@ export const CHAPTERS_RICH: Record<string, ChapterRichMeta> = {
       {
         labelFa: 'جهش در نقاط بار متمرکز و کوپل',
         labelEn: 'Discontinuity Jumps',
-        eq: 'ΔV = +F_upward  ,  ΔM = +M_CW (moving left to right)',
-        varsFa: 'کوپل ساعت‌گرد موجب پرش مثبت و پادساعت‌گرد موجب پرش منفی در M می‌شود',
-        varsEn: 'Clockwise couple jumps M upward; counter-clockwise jumps M downward',
+        eq: 'ΔV = +F_upward  ,  ΔM = +M_CW',
+        varsFa: 'در حرکت چپ به راست: کوپل ساعت‌گرد موجب پرش مثبت و پادساعت‌گرد موجب پرش منفی در M می‌شود',
+        varsEn: 'Moving left to right: clockwise couple jumps M upward; CCW jumps downward',
       },
     ],
   },
@@ -870,8 +870,8 @@ export const CHAPTERS_RICH: Record<string, ChapterRichMeta> = {
       {
         labelFa: 'شرط سازگاری در تکیه‌گاه اضافی',
         labelEn: 'Compatibility Condition at Redundant Support',
-        eq: 'δ_load + δ_reaction = 0  (یا فنر: δ_down - δ_up = R_B / k)',
-        varsFa: 'خیز کل ناشی از بارگذاری و عکس‌العمل اضافی برابر صفر (یا نشست فنر)',
+        eq: 'δ_load + δ_reaction = 0  ,  δ_down - δ_up = R_B / k',
+        varsFa: 'خیز کل برابر صفر در تکیه‌گاه صلب، یا برابر نشست فنر R_B / k در تکیه‌گاه فنری',
         varsEn: 'Superposed deflection from loads and redundant equals zero or −R/k',
       },
       {
@@ -952,9 +952,9 @@ export const CHAPTERS_RICH: Record<string, ChapterRichMeta> = {
       {
         labelFa: 'بیشینه تنش برشی مطلق سه‌بعدی (σ₃ = 0)',
         labelEn: 'Absolute Maximum Shear Stress (3D)',
-        eq: 'τ_max,abs = (σ_max − σ_min) / 2  (from {σ₁, σ₂, 0})',
-        varsFa: 'اگر σ₁ و σ₂ هم‌علامت باشند: τ_max,abs = max(|σ₁|, |σ₂|) / 2 > R',
-        varsEn: 'If σ₁ & σ₂ share sign: τ_max,abs = max(|σ₁|, |σ₂|)/2 > R',
+        eq: 'τ_max,abs = (σ_max - σ_min) / 2',
+        varsFa: 'از مجموعه {σ₁, σ₂, 0} · اگر هم‌علامت باشند: τ_max,abs = max(|σ₁|, |σ₂|) / 2 > R',
+        varsEn: 'From {σ₁, σ₂, 0} · If σ₁ & σ₂ share sign: τ_max,abs = max(|σ₁|, |σ₂|)/2 > R',
       },
     ],
   },
@@ -1101,7 +1101,7 @@ export const CHAPTERS_RICH: Record<string, ChapterRichMeta> = {
       {
         labelFa: 'بیشینه تنش برشی مطلق (۳بعدی) و کرنش محیطی',
         labelEn: 'Absolute Max Shear & Hoop Strain',
-        eq: 'τ_max,abs(cyl) = (p · r) / (2t)  ,  ε_hoop = (p · r / (E · t)) · (1 - ν / 2)',
+        eq: 'τ_max,abs = (p · r) / (2t)  ,  ε_hoop = (p · r / (E · t)) · (1 - ν / 2)',
         varsFa: 'توجه: برش داخل صفحه استوانه pr/(4t) اما برش مطلق ۳بعدی pr/(2t) است',
         varsEn: 'Note: in-plane cylinder shear is pr/(4t), absolute 3D max shear is pr/(2t)',
       },

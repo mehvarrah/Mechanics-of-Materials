@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { ChapterRichMeta } from '../data/chapters_rich';
 import type { LangMode } from './ChapterSandbox';
+import { RichMathText } from './TextbookMath';
 
 interface ChapterStudyGuideProps {
   chapterMeta: ChapterRichMeta;
@@ -111,7 +112,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
 
               {langMode !== 'en' && (
                 <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {chapterMeta.overviewFa}
+                  <RichMathText text={chapterMeta.overviewFa} />
                 </p>
               )}
 
@@ -124,7 +125,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   }`}
                   dir="ltr"
                 >
-                  {chapterMeta.overviewEn}
+                  <RichMathText text={chapterMeta.overviewEn} />
                 </p>
               )}
             </div>
@@ -175,11 +176,11 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                     </span>
                     <div className="space-y-0.5 min-w-0">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                        {langMode === 'en' ? st.titleEn : st.titleFa}
+                        <RichMathText text={langMode === 'en' ? st.titleEn : st.titleFa} />
                       </h3>
                       {langMode === 'bi' && (
                         <div className="text-[11px] font-semibold text-teal-700 dark:text-teal-400" dir="ltr">
-                          {st.titleEn}
+                          <RichMathText text={st.titleEn} />
                         </div>
                       )}
                     </div>
@@ -187,7 +188,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
 
                   {langMode !== 'en' && (
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {st.detailFa}
+                      <RichMathText text={st.detailFa} />
                     </p>
                   )}
                   {langMode !== 'fa' && (
@@ -199,7 +200,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                       }`}
                       dir="ltr"
                     >
-                      {st.detailEn}
+                      <RichMathText text={st.detailEn} />
                     </p>
                   )}
                 </div>
@@ -228,7 +229,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                     </div>
                     {langMode !== 'en' && (
                       <p className="text-xs sm:text-sm text-rose-950 dark:text-rose-100 leading-relaxed">
-                        {pf.mistakeFa}
+                        <RichMathText text={pf.mistakeFa} />
                       </p>
                     )}
                     {langMode !== 'fa' && (
@@ -236,7 +237,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                         className={langMode === 'bi' ? 'text-xs text-rose-700/85 dark:text-rose-300/80' : 'text-xs sm:text-sm text-rose-950 dark:text-rose-100'}
                         dir="ltr"
                       >
-                        {pf.mistakeEn}
+                        <RichMathText text={pf.mistakeEn} />
                       </p>
                     )}
                   </div>
@@ -249,7 +250,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                     </div>
                     {langMode !== 'en' && (
                       <p className="text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 leading-relaxed">
-                        {pf.fixFa}
+                        <RichMathText text={pf.fixFa} />
                       </p>
                     )}
                     {langMode !== 'fa' && (
@@ -257,7 +258,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                         className={langMode === 'bi' ? 'text-xs text-emerald-700/85 dark:text-emerald-300/80' : 'text-xs sm:text-sm text-emerald-950 dark:text-emerald-100'}
                         dir="ltr"
                       >
-                        {pf.fixEn}
+                        <RichMathText text={pf.fixEn} />
                       </p>
                     )}
                   </div>
@@ -276,7 +277,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
               </div>
               {langMode !== 'en' && (
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {chapterMeta.conventionsFa}
+                  <RichMathText text={chapterMeta.conventionsFa} />
                 </p>
               )}
               {langMode !== 'fa' && (
@@ -284,7 +285,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   className={langMode === 'bi' ? 'text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800' : 'text-xs sm:text-sm text-slate-700 dark:text-slate-200'}
                   dir="ltr"
                 >
-                  {chapterMeta.conventionsEn}
+                  <RichMathText text={chapterMeta.conventionsEn} />
                 </p>
               )}
             </div>

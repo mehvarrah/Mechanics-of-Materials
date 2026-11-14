@@ -22,6 +22,7 @@ import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { AnimatedLessonCanvas } from './AnimatedLessonCanvas';
 import { ChapterStudyGuide } from './ChapterStudyGuide';
+import { TextbookMath, RichMathText } from './TextbookMath';
 import { CHAPTERS_RICH } from '../data/chapters_rich';
 import { GameType, NativeModuleSpec, getModuleSpec } from '../data/module_specs';
 import { buildStoryboardForModule } from '../data/lesson_storyboards';
@@ -562,28 +563,32 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   </div>
 
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                    {langMode === 'bi'
-                      ? `${activeSlide.titleFa}`
-                      : langMode === 'fa'
-                      ? activeSlide.titleFa
-                      : activeSlide.titleEn}
+                    <RichMathText
+                      text={
+                        langMode === 'bi'
+                          ? `${activeSlide.titleFa}`
+                          : langMode === 'fa'
+                          ? activeSlide.titleFa
+                          : activeSlide.titleEn
+                      }
+                    />
                   </h2>
 
                   {langMode === 'bi' && (
                     <div className="text-xs font-semibold text-teal-700 dark:text-teal-400" dir="ltr">
-                      {activeSlide.titleEn}
+                      <RichMathText text={activeSlide.titleEn} />
                     </div>
                   )}
 
                   {langMode !== 'en' && (
                     <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                      {activeSlide.narrationFa}
+                      <RichMathText text={activeSlide.narrationFa} />
                     </p>
                   )}
 
                   {langMode !== 'fa' && (
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed" dir="ltr">
-                      {activeSlide.narrationEn}
+                      <RichMathText text={activeSlide.narrationEn} />
                     </p>
                   )}
 
@@ -595,12 +600,12 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                     </div>
                     {langMode !== 'en' && (
                       <div className="text-xs text-slate-800 dark:text-slate-200 font-medium">
-                        {activeSlide.calloutFa}
+                        <RichMathText text={activeSlide.calloutFa} />
                       </div>
                     )}
                     {langMode !== 'fa' && (
                       <div className="text-xs text-slate-600 dark:text-slate-400" dir="ltr">
-                        {activeSlide.calloutEn}
+                        <RichMathText text={activeSlide.calloutEn} />
                       </div>
                     )}
                   </div>
@@ -609,9 +614,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   {activeSlide.eq && (
                     <div
                       dir="ltr"
-                      className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 font-mono-tabular text-sm font-bold text-teal-700 dark:text-teal-300 text-center"
+                      className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                     >
-                      {activeSlide.eq}
+                      <TextbookMath expr={activeSlide.eq} displayMode size="md" />
                     </div>
                   )}
                 </div>
@@ -679,11 +684,15 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                     <div key={pm.key} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-slate-700 dark:text-slate-200">
-                          {langMode === 'bi'
-                            ? `${pm.labelFa} · ${pm.labelEn}`
-                            : langMode === 'fa'
-                            ? pm.labelFa
-                            : pm.labelEn}
+                          <RichMathText
+                            text={
+                              langMode === 'bi'
+                                ? `${pm.labelFa} · ${pm.labelEn}`
+                                : langMode === 'fa'
+                                ? pm.labelFa
+                                : pm.labelEn
+                            }
+                          />
                         </span>
                         <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                           {simParams[pm.key]} {pm.unit}
@@ -712,7 +721,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   {computedLiveValues.map((item) => (
                     <div key={item.id} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-700 dark:text-slate-200">{item.label}</span>
+                        <span className="font-medium text-slate-700 dark:text-slate-200">
+                          <RichMathText text={item.label} />
+                        </span>
                         <span dir="ltr" className="font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
                           {item.value.toFixed(2)} {item.unit}
                         </span>
@@ -794,12 +805,19 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                           <span className="font-mono-tabular text-teal-700 dark:text-teal-400 me-2">
                             {uiLang === 'fa' ? `گام ${idx + 1}:` : `Step ${idx + 1}:`}
                           </span>
-                          {langMode === 'bi' ? `${f.labelFa} · ${f.labelEn}` : langMode === 'fa' ? f.labelFa : f.labelEn}
+                          <RichMathText
+                            text={
+                              langMode === 'bi' ? `${f.labelFa} · ${f.labelEn}` : langMode === 'fa' ? f.labelFa : f.labelEn
+                            }
+                          />
                         </span>
                       </div>
 
-                      <div dir="ltr" className="font-mono-tabular text-xs text-slate-500 dark:text-slate-400">
-                        {f.formulaStr}
+                      <div
+                        dir="ltr"
+                        className="bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2.5 flex items-center justify-center text-slate-800 dark:text-slate-100 overflow-x-auto"
+                      >
+                        <TextbookMath expr={f.formulaStr} displayMode size="sm" />
                       </div>
 
                       <div className="flex items-center justify-between pt-1">
@@ -917,7 +935,11 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       return (
                         <div key={f.id} className="space-y-1.5">
                           <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
-                            {langMode === 'bi' ? `${f.labelFa} · ${f.labelEn}` : langMode === 'fa' ? f.labelFa : f.labelEn}
+                            <RichMathText
+                              text={
+                                langMode === 'bi' ? `${f.labelFa} · ${f.labelEn}` : langMode === 'fa' ? f.labelFa : f.labelEn
+                              }
+                            />
                           </label>
                           <div className="flex items-center gap-2">
                             <input
@@ -942,8 +964,14 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                             {st === 'wrong' && <XCircle className="w-5 h-5 text-rose-500 shrink-0" />}
                           </div>
                           {showTrySolution && (
-                            <div className="text-xs text-teal-700 dark:text-teal-300 font-mono-tabular" dir="ltr">
-                              Solution: {f.formulaStr} = {expected.toFixed(2)} {f.unit}
+                            <div
+                              className="bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-teal-800 dark:text-teal-200"
+                              dir="ltr"
+                            >
+                              <TextbookMath expr={f.formulaStr} displayMode={false} size="sm" />
+                              <span className="font-mono-tabular text-xs font-bold">
+                                = {expected.toFixed(2)} {f.unit}
+                              </span>
                             </div>
                           )}
                         </div>
@@ -1082,16 +1110,21 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                     {langMode === 'bi' ? `${step.titleFa} · ${step.titleEn}` : langMode === 'fa' ? step.titleFa : step.titleEn}
                   </h3>
                   {langMode !== 'en' && (
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{step.bodyFa}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <RichMathText text={step.bodyFa} />
+                    </p>
                   )}
                   {langMode !== 'fa' && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" dir="ltr">
-                      {step.bodyEn}
+                      <RichMathText text={step.bodyEn} />
                     </p>
                   )}
                   {step.eq && (
-                    <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 font-mono-tabular text-sm font-semibold text-teal-700 dark:text-teal-400">
-                      {step.eq}
+                    <div
+                      dir="ltr"
+                      className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                    >
+                      <TextbookMath expr={step.eq} displayMode size="md" />
                     </div>
                   )}
                 </div>
@@ -1109,20 +1142,24 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2"
                     >
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {langMode === 'bi'
-                          ? `${f.labelFa} · ${f.labelEn}`
-                          : langMode === 'fa'
-                          ? f.labelFa
-                          : f.labelEn}
+                        <RichMathText
+                          text={
+                            langMode === 'bi'
+                              ? `${f.labelFa} · ${f.labelEn}`
+                              : langMode === 'fa'
+                              ? f.labelFa
+                              : f.labelEn
+                          }
+                        />
                       </div>
                       <div
                         dir="ltr"
-                        className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 font-mono-tabular text-sm font-semibold text-teal-700 dark:text-teal-400"
+                        className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                       >
-                        {f.eq}
+                        <TextbookMath expr={f.eq} displayMode size="md" />
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        {langMode === 'en' ? f.varsEn : f.varsFa}
+                        <RichMathText text={langMode === 'en' ? f.varsEn : f.varsFa} />
                       </div>
                     </div>
                   ))}

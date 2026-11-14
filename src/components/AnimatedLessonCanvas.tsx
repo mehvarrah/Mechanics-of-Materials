@@ -3,6 +3,7 @@ import { DiagramType } from '../data/module_specs';
 import { AnimSceneKind } from '../data/lesson_storyboards';
 import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
+import { SvgSymText } from './TextbookMath';
 
 interface AnimatedLessonCanvasProps {
   diagram: DiagramType;
@@ -241,10 +242,16 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           </g>
 
           <text x="230" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[13px] font-bold">
-            {isEn ? `Gross Area Exposed: A_gross = ${p.b} × ${p.t} = ${p.b * p.t} mm²` : `مقطع برش کامل (ناخالص): A_gross = ${p.b} × ${p.t} = ${p.b * p.t} mm²`}
+            <SvgSymText
+              text={
+                isEn
+                  ? `Gross Area Exposed: A_gross = ${p.b} × ${p.t} = ${p.b * p.t} mm²`
+                  : `مقطع برش کامل (ناخالص): A_gross = ${p.b} × ${p.t} = ${p.b * p.t} mm²`
+              }
+            />
           </text>
           <text x="230" y="222" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[13px] font-bold">
-            σ_gross = P / (b·t) = {sGross.toFixed(1)} MPa
+            <SvgSymText text={`σ_gross = P / (b·t) = ${sGross.toFixed(1)} MPa`} />
           </text>
         </svg>
       );
@@ -289,10 +296,16 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           </g>
 
           <text x="230" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[13px] font-bold">
-            {isEn ? `Net Section Missing Hole d=${p.d}mm: A_net = (${p.b}-${p.d})×${p.t} = ${(p.b - p.d) * p.t} mm²` : `مقطع خالص پس از کسر سوراخ d=${p.d}mm: دو نوار مجزا به مساحت ${(p.b - p.d) * p.t} mm²`}
+            <SvgSymText
+              text={
+                isEn
+                  ? `Net Section Missing Hole d=${p.d}mm: A_net = (${p.b}-${p.d})×${p.t} = ${(p.b - p.d) * p.t} mm²`
+                  : `مقطع خالص پس از کسر سوراخ d=${p.d}mm: دو نوار مجزا به مساحت ${(p.b - p.d) * p.t} mm²`
+              }
+            />
           </text>
           <text x="230" y="222" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[13px] font-bold">
-            σ_net = {sNet.toFixed(1)} MPa  &gt;  σ_gross ({sGross.toFixed(1)} MPa)
+            <SvgSymText text={`σ_net = ${sNet.toFixed(1)} MPa  >  σ_gross (${sGross.toFixed(1)} MPa)`} />
           </text>
         </svg>
       );
@@ -333,12 +346,16 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           {isDouble && <line x1="195" y1="152" x2="152" y2="152" className="stroke-rose-500" strokeWidth="2.4" markerEnd={`url(#${arrRose})`} />}
 
           <text x="230" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[13px] font-bold">
-            {isEn
-              ? `${isDouble ? 'Double Shear (2 Circular Faces)' : 'Single Shear (1 Circular Face)'}: A_pin = πd²/4 = ${((Math.PI * p.d * p.d) / 4).toFixed(0)} mm²`
-              : `برش عرضی پین در ${nShear} مقطع دایره‌ای: A_pin = ${((Math.PI * p.d * p.d) / 4).toFixed(0)} mm²`}
+            <SvgSymText
+              text={
+                isEn
+                  ? `${isDouble ? 'Double Shear (2 Circular Faces)' : 'Single Shear (1 Circular Face)'}: A_pin = πd²/4 = ${((Math.PI * p.d * p.d) / 4).toFixed(0)} mm²`
+                  : `برش عرضی پین در ${nShear} مقطع دایره‌ای: A_pin = ${((Math.PI * p.d * p.d) / 4).toFixed(0)} mm²`
+              }
+            />
           </text>
           <text x="230" y="226" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[13px] font-bold">
-            τ_pin = {tauPin.toFixed(1)} MPa
+            <SvgSymText text={`τ_pin = ${tauPin.toFixed(1)} MPa`} />
           </text>
         </svg>
       );
@@ -387,10 +404,16 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           </g>
 
           <text x="230" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[13px] font-bold">
-            {isEn ? `Projected Bearing Rectangle: A_b = d × t = ${p.d} × ${p.t} = ${p.d * p.t} mm²` : `سطح تصویر اتکایی (له‌شدگی): A_b = d × t = ${p.d * p.t} mm²`}
+            <SvgSymText
+              text={
+                isEn
+                  ? `Projected Bearing Rectangle: A_b = d × t = ${p.d} × ${p.t} = ${p.d * p.t} mm²`
+                  : `سطح تصویر اتکایی (له‌شدگی): A_b = d × t = ${p.d * p.t} mm²`
+              }
+            />
           </text>
           <text x="230" y="222" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[13px] font-bold">
-            σ_b = P / (d·t) = {sBearing.toFixed(1)} MPa
+            <SvgSymText text={`σ_b = P / (d·t) = ${sBearing.toFixed(1)} MPa`} />
           </text>
         </svg>
       );
@@ -450,7 +473,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           N = P·cos({deg}°) = {N.toFixed(1)} kN  ·  V = P·sin({deg}°) = {V.toFixed(1)} kN
         </text>
         <text x="230" y="220" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[12px] font-bold">
-          σ_θ = {(s0 * Math.cos(rad) ** 2).toFixed(1)} MPa  ·  |τ_θ| = {(s0 * Math.sin(rad) * Math.cos(rad)).toFixed(1)} MPa
+          <SvgSymText text={`σ_θ = ${(s0 * Math.cos(rad) ** 2).toFixed(1)} MPa  ·  |τ_θ| = ${(s0 * Math.sin(rad) * Math.cos(rad)).toFixed(1)} MPa`} />
         </text>
       </svg>
     );
@@ -598,7 +621,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
         <path d={`M 392,54 Q 442,111 392,168 Z`} className="fill-rose-500/25 stroke-rose-500" strokeWidth="2" />
 
         <text x="230" y="218" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[12px] font-bold">
-          Q = A′ · ȳ′   ⇒   τ_max = {((1.5 * p.V * 1000) / ((params.b || 100) * (params.h || 200))).toFixed(2)} MPa
+          <SvgSymText text={`Q = A′ · ȳ′   ⇒   τ_max = ${((1.5 * p.V * 1000) / ((params.b || 100) * (params.h || 200))).toFixed(2)} MPa`} />
         </text>
       </svg>
     );
@@ -634,7 +657,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           strokeWidth="2.2"
         />
         <text x="230" y="220" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[12px] font-bold">
-          ȳ = Σ(ỹ_i·A_i) / ΣA_i   ·   σ(y) = -(M·y) / I_x
+          <SvgSymText text="ȳ = Σ(ỹ_i·A_i) / ΣA_i   ·   σ(y) = -(M·y) / I_x" />
         </text>
       </svg>
     );
@@ -670,7 +693,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           />
         ))}
         <text x="230" y="216" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[12px] font-bold">
-          φ(x) = T·x / (G·J)   ·   τ_max = T·c / J = {tauMax.toFixed(1)} MPa
+          <SvgSymText text={`φ(x) = T·x / (G·J)   ·   τ_max = T·c / J = ${tauMax.toFixed(1)} MPa`} />
         </text>
       </svg>
     );
@@ -701,7 +724,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           </>
         )}
         <text x="230" y="218" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[12px] font-bold">
-          2(σ_hoop · t · L) = p · (2r · L)  ⇒  σ_hoop = {hoop.toFixed(1)} MPa
+          <SvgSymText text={`2(σ_hoop · t · L) = p · (2r · L)  ⇒  σ_hoop = ${hoop.toFixed(1)} MPa`} />
         </text>
       </svg>
     );
