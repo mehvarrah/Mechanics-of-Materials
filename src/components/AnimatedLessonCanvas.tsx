@@ -22,6 +22,344 @@ function seg(t: number, start: number, end: number) {
   return clamp01((t - start) / Math.max(0.0001, end - start));
 }
 
+interface TopicCanvasMeta {
+  shortTitleFa: string;
+  shortTitleEn: string;
+  overviewHeader: string;
+  overviewFooter: string;
+  fbdFooter: string;
+  stressFooter: string;
+  labModelCaption: string;
+  labGaugeFooter: string;
+}
+
+function getTopicCanvasMeta(
+  v: DiagramSubVariant,
+  diagram: DiagramType,
+  p: Record<string, number>,
+  isEn: boolean
+): TopicCanvasMeta {
+  const safeA = Math.max(40, p.A || p.b * p.t || 500);
+  const safeL = Math.max(0.5, p.L || 2);
+  const sAx = (p.P * 1000) / safeA;
+
+  if (diagram === 'thermal_axial' || v === 'thermal_axial') {
+    const E = p.E || 200;
+    const dT = p.dT || 60;
+    const sigT = E * 1000 * 12e-6 * dT;
+    return {
+      shortTitleFa: 'کرنش و تنش حرارتی مقید',
+      shortTitleEn: 'Restrained Thermal Strain & Stress',
+      overviewHeader: isEn
+        ? `Thermal Restrained Member · ΔT = +${dT}°C, E = ${E} GPa`
+        : `عضو محوری مقید تحت تغییر دما · ΔT = +${dT}°C و E = ${E} GPa`,
+      overviewFooter: `δ_T = α·ΔT·L · σ_T = -E·α·ΔT = -${sigT.toFixed(1)} MPa`,
+      fbdFooter: `δ_total = α·ΔT·L − R·L/(A·E) = 0  ⇒  σ_T = -${sigT.toFixed(1)} MPa`,
+      stressFooter: `ε_T = α·ΔT = ${(12e-6 * dT * 1000).toFixed(2)}×10⁻³  ·  σ_T = -${sigT.toFixed(1)} MPa`,
+      labModelCaption: `ΔT = ${dT}°C · α = 12×10⁻⁶ /°C · L = ${safeL} m`,
+      labGaugeFooter: `σ_T = E·α·ΔT = ${sigT.toFixed(1)} MPa`,
+    };
+  }
+
+  if (diagram === 'tension_test' || v === 'tension_test' || diagram === 'hooke_poisson' || v === 'hooke_poisson') {
+    const E = p.E || 200;
+    const nu = p.nu || 0.3;
+    const G = E / (2 * (1 + nu));
+    const sig = p.sigma || sAx;
+    const epsMicro = (sig / (E * 1000)) * 1e6;
+    const isPoisson = diagram === 'hooke_poisson' || v === 'hooke_poisson';
+    return {
+      shortTitleFa: isPoisson ? 'قانون هوک تعمیم‌یافته و نسبت پواسون' : 'آزمایش کشش و منحنی تنش-کرنش',
+      shortTitleEn: isPoisson ? "Generalized Hooke's Law & Poisson's Ratio" : 'Tensile Test & σ–ε Curve',
+      overviewHeader: isEn
+        ? `${isPoisson ? 'Tri-Axial Elastic Contraction' : 'Standard Tensile Specimen'} · E = ${E} GPa, ν = ${nu}`
+        : `${isPoisson ? 'قانون هوک و انقباض عرضی پواسون' : 'نمونه استاندارد آزمایش کشش'} · E = ${E} GPa و ν = ${nu}`,
+      overviewFooter: `G = E / [2(1+ν)] = ${G.toFixed(1)} GPa  ·  ε_lat = -ν·ε_long`,
+      fbdFooter: `ΣF_x = 0 ⇒ σ = P / A₀ = ${sig.toFixed(1)} MPa · ε = ${epsMicro.toFixed(0)} με`,
+      stressFooter: `σ = E·ε = ${sig.toFixed(1)} MPa  ·  ε_lat = -${(nu * epsMicro).toFixed(0)} με`,
+      labModelCaption: `E = ${E} GPa · ν = ${nu} · G = ${G.toFixed(1)} GPa`,
+      labGaugeFooter: `G = E / 2(1+ν) = ${G.toFixed(1)} GPa`,
+    };
+  }
+
+  if (diagram === 'shear_strain_plate' || v === 'shear_strain_plate') {
+    const gamRad = ((p.dx || 0.8) / Math.max(10, p.h || 200)) * 1000;
+    const G = (p.E || 75) / (2 * (1 + (p.nu || 0.3)));
+    return {
+      shortTitleFa: 'کرنش برشی زاویه‌ای و قانون هوک برشی',
+      shortTitleEn: 'Shear Strain Distortion & Shear Modulus G',
+      overviewHeader: isEn
+        ? `Angular Corner Distortion · Δx = ${p.dx} mm, G = ${G.toFixed(1)} GPa`
+        : `تغییر زاویه المان برشی · Δx = ${p.dx} mm و G = ${G.toFixed(1)} GPa`,
+      overviewFooter: `γ_xy = Δx / h = ${gamRad.toFixed(2)} mrad  ·  τ = G·γ`,
+      fbdFooter: `ΣF_x = 0 · ΣM_z = 0 ⇒ τ_xy = τ_yx · γ_xy = π/2 − θ′`,
+      stressFooter: `γ_xy = ${gamRad.toFixed(2)}×10⁻³ rad  ·  τ = G·γ`,
+      labModelCaption: `Δx = ${p.dx} mm · h = ${p.h} mm · γ = ${gamRad.toFixed(2)} mrad`,
+      labGaugeFooter: `τ = G·γ  ·  γ = ${gamRad.toFixed(2)} mrad`,
+    };
+  }
+
+  if (diagram === 'strain_bars' || diagram === 'strain_linkage' || v === 'strain_bars' || v === 'strain_truss' || v === 'rotating_mechanism') {
+    const epsMill = ((p.delta || 1.8) / safeL);
+    return {
+      shortTitleFa: 'کرنش نرمال، تغییر طول و سازگاری سینماتیکی',
+      shortTitleEn: 'Normal Strain & Kinematic Compatibility',
+      overviewHeader: isEn
+        ? `Axial Deformation & Displacement Geometry · L = ${safeL} m, δ = ${p.delta} mm`
+        : `تغییر شکل محوری و سینماتیک جابجایی · L = ${safeL} m و δ = ${p.delta} mm`,
+      overviewFooter: `ε = δ / L = ${epsMill.toFixed(2)} mm/m (×10⁻³)  ·  L′ = L(1 + ε)`,
+      fbdFooter: `Compatibility: ΔL = L′ − L = ${p.delta} mm  ·  ε = ΔL / L`,
+      stressFooter: `ε = ΔL / L = ${epsMill.toFixed(2)}×10⁻³  ·  σ = E·ε`,
+      labModelCaption: `L = ${safeL} m · ΔL = ${p.delta} mm · ε = ${epsMill.toFixed(2)} mm/m`,
+      labGaugeFooter: `ε = ${epsMill.toFixed(2)}×10⁻³ (mm/m)`,
+    };
+  }
+
+  if (v === 'rigid_bar_rods' || v === 'rigid_bar_opposing' || v === 'right_angle_bar' || diagram === 'rigid_bar_rods') {
+    return {
+      shortTitleFa: 'تیر صلب و میله‌های تغییرشکل‌پذیر (نامعین)',
+      shortTitleEn: 'Rigid Bar & Deformable Axial Rods',
+      overviewHeader: isEn
+        ? `Rigid Lever Rotation + Axial Rod Elongation · P = ${p.P} kN`
+        : `چرخش تیر صلب و هم‌سازگاری تغییر طول میله‌ها · P = ${p.P} kN`,
+      overviewFooter: `ΣM_pin = 0  ·  Compatible Triangles: δ_B / a = δ_C / b`,
+      fbdFooter: `ΣM_O = 0 (F₁·a + F₂·b = P·L)  &  δ_B / a = δ_C / b`,
+      stressFooter: `F_i = (A_i·E_i / L_i)·δ_i  ·  σ_i = F_i / A_i`,
+      labModelCaption: `P = ${p.P} kN · L = ${safeL} m · A = ${safeA} mm²`,
+      labGaugeFooter: `σ_rod = F / A = ${sAx.toFixed(1)} MPa`,
+    };
+  }
+
+  if (diagram === 'coaxial_axial' || v === 'coaxial_axial' || v === 'rod_and_post' || v === 'misfit_bar' || diagram === 'compound_axial' || v === 'compound_axial') {
+    const isCoax = diagram === 'coaxial_axial' || v === 'coaxial_axial';
+    const isMisfit = v === 'misfit_bar';
+    return {
+      shortTitleFa: isCoax ? 'استوانه و هسته هم‌محور (بارگذاری موازی)' : isMisfit ? 'میله با خطای مونتاژ (Misfit)' : 'میله پله‌ای و اتصال سری محوری',
+      shortTitleEn: isCoax ? 'Coaxial Core & Sleeve Compatibility' : isMisfit ? 'Indeterminate Misfit Assembly' : 'Stepped / Series Axial Member',
+      overviewHeader: isEn
+        ? `${isCoax ? 'Parallel Coaxial Assembly' : isMisfit ? 'Initial Gap Assembly' : 'Multi-Segment Axial Bar'} · P = ${p.P} kN`
+        : `${isCoax ? 'مجموعه هم‌محور موازی' : isMisfit ? 'مونتاژ با لقی اولیه' : 'میله چندمقطعی سری'} · P = ${p.P} kN`,
+      overviewFooter: isCoax
+        ? `δ_core = δ_tube  ·  F_core + F_tube = P = ${p.P} kN`
+        : isMisfit
+        ? `δ_1 + δ_2 = Δ_gap  ·  ΣF_x = 0`
+        : `δ_total = Σ(N_i·L_i / A_i·E_i)  ·  P = ${p.P} kN`,
+      fbdFooter: isCoax
+        ? `F₁ + F₂ = ${p.P} kN  &  F₁L/(A₁E₁) = F₂L/(A₂E₂)`
+        : `Section Balance: N_i = ${p.P} kN  ·  δ = Σ(N_i·L_i / A_i·E_i)`,
+      stressFooter: `σ_i = N_i / A_i  ·  δ_total = Σ[N_i·L_i / (A_i·E_i)]`,
+      labModelCaption: `P = ${p.P} kN · L = ${safeL} m · A = ${safeA} mm²`,
+      labGaugeFooter: `σ_ref = P / A = ${sAx.toFixed(1)} MPa`,
+    };
+  }
+
+  if (diagram === 'pin_clevis' || diagram === 'double_shear') {
+    const nShear = diagram === 'double_shear' ? 2 : 1;
+    const tauPin = (p.P * 1000) / (nShear * ((Math.PI * p.d * p.d) / 4));
+    const sBear = (p.P * 1000) / Math.max(20, p.d * p.t);
+    return {
+      shortTitleFa: diagram === 'double_shear' ? 'پین و چنگک (برش مضاعف و اتکایی)' : 'اتصال پینی (تنش نرمال، برشی و اتکایی)',
+      shortTitleEn: diagram === 'double_shear' ? 'Double-Shear Clevis & Bearing' : 'Pin Clevis: Tension, Shear & Bearing',
+      overviewHeader: isEn
+        ? `Pin Connection · P = ${p.P} kN, d = ${p.d} mm, t = ${p.t} mm`
+        : `اتصال پینی (${nShear === 2 ? 'دوبرشی' : 'تک‌برشی'}) · P = ${p.P} kN و d = ${p.d} mm`,
+      overviewFooter: `τ_pin = ${tauPin.toFixed(1)} MPa · σ_b = ${sBear.toFixed(1)} MPa`,
+      fbdFooter: `V_pin = P / ${nShear} = ${(p.P / nShear).toFixed(1)} kN · σ_b = P/(d·t) = ${sBear.toFixed(1)} MPa`,
+      stressFooter: `τ_pin = ${tauPin.toFixed(1)} MPa · σ_b = ${sBear.toFixed(1)} MPa`,
+      labModelCaption: `d = ${p.d} mm · b = ${p.b} mm · t = ${p.t} mm (${nShear}V)`,
+      labGaugeFooter: `σ_b = ${sBear.toFixed(1)} MPa · τ = ${tauPin.toFixed(1)} MPa`,
+    };
+  }
+
+  if (diagram === 'punch_shear' || v === 'punch_shear') {
+    const aV = Math.PI * p.d * p.t;
+    const tauPunch = (p.P * 1000) / Math.max(30, aV);
+    return {
+      shortTitleFa: 'برش پانچ ورق (تنش برشی محیطی)',
+      shortTitleEn: 'Plate Punching Shear Stress',
+      overviewHeader: isEn
+        ? `Cylindrical Punch Surface · d = ${p.d} mm, t = ${p.t} mm`
+        : `سطح جانبی استوانه پانچ · d = ${p.d} mm و t = ${p.t} mm`,
+      overviewFooter: `A_v = π·d·t = ${aV.toFixed(0)} mm²  ⇒  τ = ${tauPunch.toFixed(1)} MPa`,
+      fbdFooter: `ΣF_y = 0 ⇒ V_wall = P = ${p.P} kN  on  A_v = π·d·t`,
+      stressFooter: `τ_punch = P / (π·d·t) = ${tauPunch.toFixed(1)} MPa`,
+      labModelCaption: `d = ${p.d} mm · t = ${p.t} mm · A_v = ${aV.toFixed(0)} mm²`,
+      labGaugeFooter: `τ_punch = P/(πdt) = ${tauPunch.toFixed(1)} MPa`,
+    };
+  }
+
+  if (v === 'shear_key_gear' || diagram === 'bolted_flange') {
+    const tauKey = (p.P * 1000) / Math.max(40, p.b * p.t);
+    const isFlange = v === 'bolted_flange' || v === 'bolted_splice';
+    return {
+      shortTitleFa: isFlange ? 'اتصال پیچ‌شده و تنش برشی مستقیم' : 'خار شفت و چرخ‌دنده (برش افقی)',
+      shortTitleEn: isFlange ? 'Bolted Joint Direct Shear' : 'Shaft Key Direct Shear',
+      overviewHeader: isEn
+        ? `${isFlange ? 'Multi-Bolt Shear Transfer' : 'Shaft-Hub Key Torque Transfer'} · P = ${p.P} kN`
+        : `${isFlange ? 'انتقال برش در پیچ‌های اتصال' : 'انتقال نیرو از شفت به خار'} · P = ${p.P} kN`,
+      overviewFooter: isFlange
+        ? `V_bolt = P / n  ·  τ = V_bolt / (πd²/4)`
+        : `F = T/r = ${p.P} kN  ·  τ_key = F/(b·L) = ${tauKey.toFixed(1)} MPa`,
+      fbdFooter: isFlange
+        ? `ΣF = 0 ⇒ ΣV_bolts = P = ${p.P} kN`
+        : `ΣM_axis = 0 ⇒ F_key·r = T  ·  τ = F / (b·L)`,
+      stressFooter: isFlange
+        ? `τ_bolt = V_bolt / A_bolt · σ_b = V_bolt / (d·t)`
+        : `τ_key = F / (b·L) = ${tauKey.toFixed(1)} MPa`,
+      labModelCaption: `P = ${p.P} kN · b = ${p.b} mm · t = ${p.t} mm`,
+      labGaugeFooter: `τ_avg = ${tauKey.toFixed(1)} MPa · σ_g = ${sAx.toFixed(1)} MPa`,
+    };
+  }
+
+  if (diagram === 'inclined_plane') {
+    const th = p.theta || 30;
+    const rad = (th * Math.PI) / 180;
+    const s0 = (p.P * 1000) / safeA;
+    const sTh = s0 * Math.cos(rad) ** 2;
+    const tTh = s0 * Math.sin(rad) * Math.cos(rad);
+    return {
+      shortTitleFa: 'تنش نرمال و برشی روی صفحه مایل',
+      shortTitleEn: 'Normal & Shear Stress on Inclined Plane',
+      overviewHeader: isEn
+        ? `Oblique Section Cut · P = ${p.P} kN, θ = ${th}°`
+        : `برش تحت زاویه مایل · P = ${p.P} kN و θ = ${th}°`,
+      overviewFooter: `σ_θ = ${sTh.toFixed(1)} MPa · |τ_θ| = ${tTh.toFixed(1)} MPa`,
+      fbdFooter: `N = P·cos(${th}°) , V = -P·sin(${th}°)  on  A_θ = A/cos(θ)`,
+      stressFooter: `σ_θ = σ₀·cos²θ = ${sTh.toFixed(1)} MPa · |τ_θ| = ${tTh.toFixed(1)} MPa`,
+      labModelCaption: `θ = ${th}° · σ₀ = ${s0.toFixed(1)} MPa · A = ${safeA} mm²`,
+      labGaugeFooter: `θ = ${th}° · Peak τ at 45°`,
+    };
+  }
+
+  if (diagram === 'torsion_shaft' || diagram === 'gear_train' || diagram === 'coaxial_torsion') {
+    const tauMax = (2 * p.T * 1000) / (Math.PI * Math.max(10, p.c) ** 3);
+    return {
+      shortTitleFa: diagram === 'gear_train' ? 'قطار چرخ‌دنده‌ها و انتقال گشتاور' : diagram === 'coaxial_torsion' ? 'شفت هم‌محور نامعین پیچشی' : 'پیچش شفت دایره‌ای',
+      shortTitleEn: diagram === 'gear_train' ? 'Gear Train Torque Ratio' : diagram === 'coaxial_torsion' ? 'Coaxial Torsional Compatibility' : 'Circular Shaft Torsion',
+      overviewHeader: isEn
+        ? `Torsional Torque Flow · T = ${p.T} N·m, c = ${p.c} mm`
+        : `انتقال گشتاور پیچشی · T = ${p.T} N·m و شعاع c = ${p.c} mm`,
+      overviewFooter: `τ_max = T·c / J = ${tauMax.toFixed(1)} MPa  ·  φ = T·L / (G·J)`,
+      fbdFooter: `ΣT_x = 0 ⇒ T_int = ${p.T} N·m  ·  τ(ρ) = (T·ρ)/J`,
+      stressFooter: `τ_max = ${tauMax.toFixed(1)} MPa  ·  φ = T·L / (G·J)`,
+      labModelCaption: `T = ${p.T} N·m · c = ${p.c} mm · τ_max = ${tauMax.toFixed(1)} MPa`,
+      labGaugeFooter: `τ_max = ${tauMax.toFixed(1)} MPa`,
+    };
+  }
+
+  if (diagram === 'beam_diagrams' || diagram === 'beam_deflection' || diagram === 'indeterminate_beam') {
+    const L = p.L || 6;
+    const a = Math.min(p.a || 2, L - 0.5);
+    const Mmax = ((p.P * (L - a)) / L) * a;
+    return {
+      shortTitleFa: diagram === 'beam_diagrams' ? 'نمودارهای برش V(x) و لنگر M(x)' : diagram === 'indeterminate_beam' ? 'تیر نامعین استاتیکی (برهم‌نهی)' : 'خیز و شیب منحنی الاستیک تیر',
+      shortTitleEn: diagram === 'beam_diagrams' ? 'Beam Shear & Moment Diagrams' : diagram === 'indeterminate_beam' ? 'Statically Indeterminate Beam' : 'Beam Elastic Deflection Curve',
+      overviewHeader: isEn
+        ? `Flexural Beam Span · L = ${L} m, P = ${p.P} kN`
+        : `دهانه تیر خمشی · طول L = ${L} m و بار P = ${p.P} kN`,
+      overviewFooter: `V = dM/dx  ·  M_max = ${Mmax.toFixed(1)} kN·m  ·  EI·v″ = M(x)`,
+      fbdFooter: `ΣF_y = 0, ΣM_A = 0 ⇒ V(x), M(x)  (M_max = ${Mmax.toFixed(1)} kN·m)`,
+      stressFooter: `σ = -M·y / I  ·  EI·(d²v/dx²) = M(x)`,
+      labModelCaption: `L = ${L} m · P = ${p.P} kN · M_max = ${Mmax.toFixed(1)} kN·m`,
+      labGaugeFooter: `M_max = ${Mmax.toFixed(1)} kN·m`,
+    };
+  }
+
+  if (diagram === 'centroid_t_u' || diagram === 'beam_flexure' || diagram === 'composite_beam' || diagram === 'eccentric_c_clamp') {
+    return {
+      shortTitleFa: diagram === 'centroid_t_u' ? 'مرکز سطح و ممان اینرسی مقطع' : diagram === 'composite_beam' ? 'تیر مرکب (مقطع تبدیل‌یافته)' : diagram === 'eccentric_c_clamp' ? 'بارگذاری محوری خارج از مرکز' : 'خمش خالص و توزیع خطی تنش',
+      shortTitleEn: diagram === 'centroid_t_u' ? 'Centroid & Moment of Inertia' : diagram === 'composite_beam' ? 'Composite Transformed Section' : diagram === 'eccentric_c_clamp' ? 'Eccentric Axial + Bending' : 'Pure Flexure Stress Distribution',
+      overviewHeader: isEn
+        ? `Cross-Section Geometry & Neutral Axis · M = ${p.M} kN·m`
+        : `هندسه مقطع عرضی و محور خنثی · M = ${p.M} kN·m`,
+      overviewFooter: `ȳ = Σ(ỹ_i·A_i)/ΣA_i  ·  I = Σ(Ī + A·d²)  ·  σ = -My/I`,
+      fbdFooter: `ΣF_x = 0 (∫σ dA = P)  &  ΣM_NA = M = ${p.M} kN·m`,
+      stressFooter: `σ(y) = -(M·y) / I_x  ·  M = ${p.M} kN·m`,
+      labModelCaption: `M = ${p.M} kN·m · P = ${p.P} kN · I = ${(p.I / 1e6).toFixed(1)}×10⁶`,
+      labGaugeFooter: `M = ${p.M} kN·m · σ = -My/I`,
+    };
+  }
+
+  if (diagram === 'transverse_shear' || diagram === 'fastener_shear_flow') {
+    const isFlow = diagram === 'fastener_shear_flow';
+    const tauRect = (1.5 * p.V * 1000) / Math.max(100, (p.b || 100) * (p.h || 200));
+    const qFlow = (p.V * 1000 * (p.Q || 300) * 1e3) / Math.max(1e6, p.I * 1e6);
+    return {
+      shortTitleFa: isFlow ? 'جریان برش q و فاصله میخ/پیچ' : 'تنش برشی عرضی جوراوسکی در تیر',
+      shortTitleEn: isFlow ? 'Shear Flow q & Fastener Spacing' : 'Transverse Shear Stress τ = VQ/(It)',
+      overviewHeader: isEn
+        ? `${isFlow ? 'Built-Up Fastener Shear Flow' : 'Transverse Shear Distribution'} · V = ${p.V} kN`
+        : `${isFlow ? 'جریان برش در تیر مرکب میخ‌کوبی' : 'توزیع برش عرضی جوراوسکی'} · V = ${p.V} kN`,
+      overviewFooter: isFlow
+        ? `q = V·Q / I = ${qFlow.toFixed(1)} N/mm  ·  s = n·F_nail / q`
+        : `τ(y) = V·Q / (I·t)  ·  τ_rect,max = ${tauRect.toFixed(2)} MPa`,
+      fbdFooter: `Horizontal Shear Balance: ΔH = ΔM·Q / I ⇒ q = V·Q / I`,
+      stressFooter: isFlow ? `q = ${qFlow.toFixed(1)} N/mm` : `τ_max = ${tauRect.toFixed(2)} MPa`,
+      labModelCaption: `V = ${p.V} kN · Q = A′·ȳ′ · ${isFlow ? `q = ${qFlow.toFixed(1)} N/mm` : `τ_max = ${tauRect.toFixed(2)} MPa`}`,
+      labGaugeFooter: isFlow ? `q = ${qFlow.toFixed(1)} N/mm` : `V = ${p.V} kN · Peak at N.A.`,
+    };
+  }
+
+  if (diagram === 'stress_element' || diagram === 'mohr_circle' || diagram === 'strain_rosette' || diagram === 'inertia_mohr') {
+    const a = diagram === 'inertia_mohr' ? p.Ix : diagram === 'strain_rosette' ? p.ex : p.sx;
+    const b = diagram === 'inertia_mohr' ? p.Iy : diagram === 'strain_rosette' ? p.ey : p.sy;
+    const cVal = diagram === 'inertia_mohr' ? p.Ixy : diagram === 'strain_rosette' ? p.gxy / 2 : p.txy;
+    const C = (a + b) / 2;
+    const R = Math.sqrt(((a - b) / 2) ** 2 + cVal ** 2);
+    return {
+      shortTitleFa: diagram === 'inertia_mohr' ? 'تبدیل ممان اینرسی و محورهای اصلی' : diagram === 'strain_rosette' ? 'روزت کرنش و تبدیل کرنش' : 'تبدیل تنش و دایره مور',
+      shortTitleEn: diagram === 'inertia_mohr' ? 'Inertia Transformation & Principal Axes' : diagram === 'strain_rosette' ? 'Strain Rosette & Strain Mohr Circle' : "Stress Transformation & Mohr's Circle",
+      overviewHeader: isEn
+        ? `Rotated Element & Mohr Coordinates · θ = ${p.theta || 30}°`
+        : `المان چرخیده و مختصات دایره مور · θ = ${p.theta || 30}°`,
+      overviewFooter: `C = ${C.toFixed(1)} · R = ${R.toFixed(1)} · Max = ${(C + R).toFixed(1)}`,
+      fbdFooter: `Wedge Equilibrium: σ_x′, τ_x′y′ at rotation angle 2θ`,
+      stressFooter: `Principal Limits: C ± R = ${(C + R).toFixed(1)}, ${(C - R).toFixed(1)}`,
+      labModelCaption: `C = ${C.toFixed(1)} · R = ${R.toFixed(1)} · θ = ${p.theta || 30}°`,
+      labGaugeFooter: `C=${C.toFixed(1)} · R=${R.toFixed(1)}`,
+    };
+  }
+
+  if (diagram === 'pressure_vessel' || diagram === 'combined_3d') {
+    const hoop = (p.p * p.r) / (p.t || 12);
+    const isVessel = diagram === 'pressure_vessel';
+    return {
+      shortTitleFa: isVessel ? 'مخزن جدار نازک تحت فشار' : 'بارگذاری ترکیبی سه‌بعدی و برهم‌نهی',
+      shortTitleEn: isVessel ? 'Thin-Walled Pressure Vessel' : '3D Combined Loading Superposition',
+      overviewHeader: isEn
+        ? isVessel ? `Thin-Wall Membrane · p = ${p.p} MPa, r/t = ${(p.r / (p.t || 12)).toFixed(1)}` : `Combined P + M + T at Point K`
+        : isVessel ? `پوسته جدار نازک · p = ${p.p} MPa و r/t = ${(p.r / (p.t || 12)).toFixed(1)}` : `برهم‌نهی بارهای P + M + T در نقطه K`,
+      overviewFooter: isVessel
+        ? `σ_hoop = p·r/t = ${hoop.toFixed(1)} MPa  ·  σ_axial = ${(hoop / 2).toFixed(1)} MPa`
+        : `σ_K = P/A ± M·c/I  ·  τ_K = T·c/J + V·Q/(I·t)`,
+      fbdFooter: isVessel
+        ? `Fluid Balance: 2(σ_hoop·t·L) = p·(2r·L) ⇒ σ_h = ${hoop.toFixed(1)} MPa`
+        : `Section Cut at K: ΣF = P, ΣM_z = M, ΣT_x = T`,
+      stressFooter: isVessel
+        ? `τ_max,abs = σ_1 / 2 = ${(hoop / 2).toFixed(1)} MPa`
+        : `σ_1,2 = (σ_K/2) ± √[(σ_K/2)² + τ_K²]`,
+      labModelCaption: isVessel
+        ? `p = ${p.p} MPa · r = ${p.r} mm · t = ${p.t} mm`
+        : `P = ${p.P} kN · M = ${p.M} kN·m · T = ${p.T} N·m`,
+      labGaugeFooter: isVessel ? `σ_hoop = ${hoop.toFixed(1)} MPa` : `Combined σ_1 & τ_max`,
+    };
+  }
+
+  // Fallback for axial_bar / beam_strut_fs / three_bar_truss
+  return {
+    shortTitleFa: 'تنش نرمال محوری و طراحی ایمن',
+    shortTitleEn: 'Axial Normal Stress & Safety Design',
+    overviewHeader: isEn
+      ? `Prismatic Axial Member · P = ${p.P} kN, A = ${safeA} mm²`
+      : `عضو منشوری تحت بار محوری · P = ${p.P} kN و A = ${safeA} mm²`,
+    overviewFooter: `σ = P / A = ${sAx.toFixed(1)} MPa  ·  FS = σ_fail / σ`,
+    fbdFooter: `ΣF_x = 0 ⇒ N_int = P = ${p.P} kN  ⇒  σ = ${sAx.toFixed(1)} MPa`,
+    stressFooter: `σ = P / A = ${sAx.toFixed(1)} MPa  ·  δ = P·L / (A·E)`,
+    labModelCaption: `P = ${p.P} kN · A = ${safeA} mm² · σ = ${sAx.toFixed(1)} MPa`,
+    labGaugeFooter: `σ = P / A = ${sAx.toFixed(1)} MPa`,
+  };
+}
+
 export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
   diagram,
   modKey,
@@ -89,6 +427,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
   const isEn = langMode === 'en';
   const v: DiagramSubVariant = resolveSubVariant(diagram, modKey);
   const isDouble = diagram === 'double_shear';
+  const topicMeta = getTopicCanvasMeta(v, diagram, p, isEn);
 
   // ---------------------------------------------------------------------------
   // 1. LIVE LAB SPLIT DIAGNOSTIC STAGE (Slide 3 - NEVER repeats Slide 1!)
@@ -102,6 +441,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
       t,
       isEn,
       langMode,
+      topicMeta,
       gridId,
       hatchId,
       arrTeal,
@@ -392,7 +732,7 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
       <svg viewBox="0 0 460 250" className="w-full h-full select-none">
         {renderDefs(gridId, hatchId, arrTeal, arrAmber, arrRose, arrBlue)}
         <text x="230" y="22" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[12px] font-bold">
-          {isEn ? 'Step 1 · Physical System, Boundary Supports & Force Path' : 'گام ۱ · مدل فیزیکی، تکیه‌گاه‌ها و مسیر انتقال نیرو'}
+          <SvgSymText text={topicMeta.overviewHeader} />
         </text>
 
         {/* Embedded sub-variant structure inside wide overview frame (exact 380:220 ratio) */}
@@ -408,15 +748,15 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
           />
         </g>
 
-        {/* Animated MecMovies Load-Flow Particles & Equilibrium Ring */}
+        {/* Animated MecMovies Load-Flow Particles & Governing Quantity */}
         <g opacity={seg(t, 0.12, 0.45)}>
           <line x1="56" y1="224" x2="404" y2="224" className="stroke-teal-700/35 dark:stroke-teal-400/35" strokeWidth="3" strokeLinecap="round" />
           {[0, 1, 2, 3].map((i) => {
             const px = 62 + ((flow * 6.8 + i * 86) % 336);
             return <circle key={i} cx={px} cy="224" r={3 + pulse * 1.2} className="fill-amber-500" />;
           })}
-          <text x="230" y="241" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
-            {isEn ? 'External Load → Internal Stress Resultant → Support Reactions (ΣF=0, ΣM=0)' : 'بارگذاری خارجی ⟵ تنش داخلی در مقطع ⟵ عکس‌العمل تکیه‌گاه‌ها (تعادل استاتیکی)'}
+          <text x="230" y="241" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-bold">
+            <SvgSymText text={topicMeta.overviewFooter} />
           </text>
         </g>
       </svg>
@@ -1246,6 +1586,357 @@ export const AnimatedLessonCanvas: React.FC<AnimatedLessonCanvasProps> = ({
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // 14. FREE-BODY DIAGRAM & EQUILIBRIUM ISOLATION ('fbd_forces')
+  // ---------------------------------------------------------------------------
+  if (animScene === 'fbd_forces') {
+    const rev = seg(t, 0.08, 0.78);
+    const eqPulse = 0.55 + 0.45 * Math.sin(t * Math.PI * 2);
+    const isBeamFamily =
+      diagram === 'beam_diagrams' ||
+      diagram === 'beam_deflection' ||
+      diagram === 'indeterminate_beam' ||
+      diagram === 'transverse_shear' ||
+      diagram === 'fastener_shear_flow';
+    const isTorsionFamily =
+      diagram === 'torsion_shaft' || diagram === 'gear_train' || diagram === 'coaxial_torsion';
+    const isMohrFamily =
+      diagram === 'stress_element' ||
+      diagram === 'mohr_circle' ||
+      diagram === 'strain_rosette' ||
+      diagram === 'inertia_mohr';
+    const isVesselFamily = diagram === 'pressure_vessel' || diagram === 'combined_3d';
+    const isStrainFamily =
+      diagram === 'strain_bars' ||
+      diagram === 'strain_linkage' ||
+      diagram === 'shear_strain_plate' ||
+      diagram === 'tension_test' ||
+      diagram === 'hooke_poisson';
+
+    return (
+      <svg viewBox="0 0 460 250" className="w-full h-full select-none">
+        {renderDefs(gridId, hatchId, arrTeal, arrAmber, arrRose, arrBlue)}
+        <text x="230" y="24" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[12px] font-bold">
+          {isEn
+            ? `FBD & Equilibrium Cut · ${topicMeta.shortTitleEn}`
+            : `نمودار جسم آزاد (FBD) · ${topicMeta.shortTitleFa}`}
+        </text>
+
+        {isBeamFamily ? (
+          <g>
+            {/* Isolated beam segment with cut internal (V, M) */}
+            <rect x="64" y="96" width="218" height="22" rx="3" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <line x1="282" y1="68" x2="282" y2="146" strokeDasharray="5 3" className="stroke-rose-500" strokeWidth="2.2" />
+            {/* Support reaction R_A up */}
+            <line x1="72" y1="164" x2="72" y2={164 - 42 * rev} className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="3.2" markerEnd={`url(#${arrTeal})`} />
+            <text x="72" y="182" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-bold">
+              R_A
+            </text>
+            {/* Applied load P or w down */}
+            <line x1="164" y1="48" x2="164" y2={48 + 44 * rev} className="stroke-amber-600" strokeWidth="3.2" markerEnd={`url(#${arrAmber})`} />
+            <text x="164" y="42" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
+              P = {p.P} kN
+            </text>
+            {/* Internal Shear V(x) & Bending Moment M(x) on cut face */}
+            <line x1="296" y1="88" x2="296" y2={88 + 42 * rev} className="stroke-rose-500" strokeWidth="2.8" markerEnd={`url(#${arrRose})`} />
+            <text x="328" y="114" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-bold">
+              V(x)
+            </text>
+            <path d="M 304,132 A 22,22 0 0 0 326,88" fill="none" className="stroke-rose-500" strokeWidth="2.6" markerEnd={`url(#${arrRose})`} opacity={rev} />
+            <text x="358" y="92" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-bold">
+              M(x)
+            </text>
+          </g>
+        ) : isTorsionFamily ? (
+          <g>
+            {/* Shaft cut showing external T vs internal resisting torque T_int */}
+            <rect x="74" y="88" width="180" height="68" rx="6" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <ellipse cx="254" cy="122" rx="18" ry="34" fill={`url(#${hatchId})`} className="stroke-rose-500" strokeWidth="2.4" />
+            <path d="M 118,62 A 28,44 0 0 0 118,182" fill="none" className="stroke-amber-600" strokeWidth="3.2" markerEnd={`url(#${arrAmber})`} opacity={rev} />
+            <text x="96" y="54" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
+              T_ext = {p.T} N·m
+            </text>
+            <path d="M 278,176 A 26,42 0 0 0 278,68" fill="none" className="stroke-rose-500" strokeWidth="3.2" markerEnd={`url(#${arrRose})`} opacity={rev} />
+            <text x="336" y="126" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-bold">
+              T_int = ΣT = 0
+            </text>
+          </g>
+        ) : isMohrFamily ? (
+          <g>
+            {/* Rotated wedge cut equilibrium */}
+            <polygon points="108,68 232,174 108,174" fill={`url(#${hatchId})`} className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <line x1="56" y1="126" x2={56 + 46 * rev} y2="126" className="stroke-amber-600" strokeWidth="3" markerEnd={`url(#${arrAmber})`} />
+            <line x1="162" y1="212" x2="162" y2={212 - 34 * rev} className="stroke-amber-600" strokeWidth="3" markerEnd={`url(#${arrAmber})`} />
+            <line x1="176" y1="124" x2={176 + 52 * rev} y2={124 - 44 * rev} className="stroke-rose-500" strokeWidth="3" markerEnd={`url(#${arrRose})`} />
+            <line x1="176" y1="124" x2={176 + 44 * rev} y2={124 + 38 * rev} className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="3" markerEnd={`url(#${arrTeal})`} />
+            <text x="275" y="108" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-bold">
+              <SvgSymText text="σ_x′ · ΔA" />
+            </text>
+            <text x="268" y="156" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-bold">
+              <SvgSymText text="τ_x′y′ · ΔA" />
+            </text>
+          </g>
+        ) : isVesselFamily ? (
+          <g>
+            {/* Half-cylinder fluid pressure balance */}
+            <path d="M 106,158 A 124,78 0 0 1 354,158 Z" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.4" />
+            {[-72, -36, 0, 36, 72].map((dx, i) => (
+              <line key={i} x1={230 + dx} y1="158" x2={230 + dx} y2={158 - 44 * rev} className="stroke-amber-600" strokeWidth="2.4" markerEnd={`url(#${arrAmber})`} />
+            ))}
+            <line x1="106" y1="158" x2="106" y2={158 + 38 * rev} className="stroke-rose-500" strokeWidth="3.2" markerEnd={`url(#${arrRose})`} />
+            <line x1="354" y1="158" x2="354" y2={158 + 38 * rev} className="stroke-rose-500" strokeWidth="3.2" markerEnd={`url(#${arrRose})`} />
+            <text x="230" y="66" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
+              p = {p.p} MPa (Fluid Force = p · 2rL)
+            </text>
+          </g>
+        ) : isStrainFamily ? (
+          <g>
+            {/* Axial tensile bar + displacement triangle */}
+            <rect x="64" y="96" width="210" height="44" rx="4" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <rect x={274} y="96" width={48 * rev} height="44" fill={`url(#${hatchId})`} className="stroke-amber-600" strokeWidth="2" />
+            <line x1="274" y1="118" x2={342 + 34 * rev} y2="118" className="stroke-amber-600" strokeWidth="3.2" markerEnd={`url(#${arrAmber})`} />
+            <line x1="64" y1="118" x2="24" y2="118" className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="3.2" markerEnd={`url(#${arrTeal})`} />
+            <text x="298" y="84" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
+              ΔL
+            </text>
+          </g>
+        ) : (
+          <g>
+            {/* Generic axial / cut section equilibrium */}
+            <rect x="86" y="90" width="160" height="62" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <polygon points="246,90 266,78 266,140 246,152" fill={`url(#${hatchId})`} className="stroke-rose-500" strokeWidth="2.2" />
+            <line x1="86" y1="121" x2="36" y2="121" className="stroke-amber-600" strokeWidth="3.2" markerEnd={`url(#${arrAmber})`} />
+            <line x1="256" y1="121" x2={256 + 64 * rev} y2="121" className="stroke-rose-500" strokeWidth="3.2" markerEnd={`url(#${arrRose})`} />
+            <text x="342" y="125" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[11px] font-bold">
+              N_int = {p.P} kN
+            </text>
+          </g>
+        )}
+
+        <rect x="34" y="200" width="392" height="32" rx="8" className="fill-teal-700/10 dark:fill-teal-400/10 stroke-teal-700/40" strokeWidth="1.2" opacity={eqPulse} />
+        <text x="230" y="220" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 font-mono-tabular text-[11px] font-bold">
+          <SvgSymText text={topicMeta.fbdFooter} />
+        </text>
+      </svg>
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 15. CROSS-SECTIONAL STRESS / STRAIN PROFILE & DERIVATION ('stress_profile')
+  // ---------------------------------------------------------------------------
+  if (animScene === 'stress_profile') {
+    const grow = seg(t, 0.08, 0.85);
+    const isTorsionFamily =
+      diagram === 'torsion_shaft' || diagram === 'gear_train' || diagram === 'coaxial_torsion';
+    const isShearFamily = diagram === 'transverse_shear' || diagram === 'fastener_shear_flow';
+    const isFlexureFamily =
+      diagram === 'beam_diagrams' ||
+      diagram === 'beam_flexure' ||
+      diagram === 'centroid_t_u' ||
+      diagram === 'composite_beam' ||
+      diagram === 'eccentric_c_clamp' ||
+      diagram === 'beam_deflection' ||
+      diagram === 'indeterminate_beam';
+    const isMohrOrVessel =
+      diagram === 'stress_element' ||
+      diagram === 'mohr_circle' ||
+      diagram === 'strain_rosette' ||
+      diagram === 'inertia_mohr' ||
+      diagram === 'pressure_vessel' ||
+      diagram === 'combined_3d';
+
+    return (
+      <svg viewBox="0 0 460 250" className="w-full h-full select-none">
+        {renderDefs(gridId, hatchId, arrTeal, arrAmber, arrRose, arrBlue)}
+        <text x="230" y="24" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[12px] font-bold">
+          {isEn
+            ? 'Internal Stress / Strain Distribution Across Cross-Section'
+            : 'توزیع تنش و کرنش در ضخامت مقطع عرضی و استخراج روابط'}
+        </text>
+
+        {isTorsionFamily ? (
+          <g>
+            {/* Circular cross section + linear radial triangle tau(rho) */}
+            <circle cx="136" cy="122" r="56" className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <circle cx="136" cy="122" r="4" className="fill-slate-600" />
+            <line x1="286" y1="62" x2="286" y2="182" className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="2" />
+            <line x1="230" y1="122" x2="368" y2="122" strokeDasharray="4 3" className="stroke-slate-400" strokeWidth="1.2" />
+            <polygon
+              points={`286,62 ${286 + 68 * grow},62 286,122 ${286 - 68 * grow},182 286,182`}
+              className="fill-rose-500/25 stroke-rose-500"
+              strokeWidth="2.4"
+            />
+            <text x="230" y="220" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[12px] font-bold">
+              <SvgSymText text="τ(ρ) = (T · ρ) / J   (Zero at Center, Peak τ_max at Outer Surface)" />
+            </text>
+          </g>
+        ) : isShearFamily ? (
+          <g>
+            {/* Rectangular/I section + parabolic Jourawski distribution */}
+            <rect x="92" y="58" width="76" height="128" className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <line x1="72" y1="122" x2="388" y2="122" strokeDasharray="5 3" className="stroke-amber-500" strokeWidth="1.6" />
+            <line x1="252" y1="58" x2="252" y2="186" className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="2" />
+            <path
+              d={`M 252,58 Q ${252 + 128 * grow},122 252,186 Z`}
+              className="fill-rose-500/25 stroke-rose-500"
+              strokeWidth="2.4"
+            />
+            <text x="230" y="220" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[12px] font-bold">
+              <SvgSymText text="τ(y) = V·Q(y) / (I·t)   (Zero at Free Edges, Peak at Neutral Axis)" />
+            </text>
+          </g>
+        ) : isFlexureFamily ? (
+          <g>
+            {/* Beam cross-section + linear bowtie compression/tension */}
+            <rect x="92" y="58" width="72" height="128" className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <line x1="72" y1="122" x2="394" y2="122" strokeDasharray="5 3" className="stroke-amber-500" strokeWidth="1.8" />
+            <line x1="290" y1="58" x2="290" y2="186" className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="2" />
+            <polygon
+              points={`290,58 ${290 - 72 * grow},58 290,122 ${290 + 72 * grow},186 290,186`}
+              className="fill-amber-500/25 stroke-amber-600 dark:stroke-amber-400"
+              strokeWidth="2.4"
+            />
+            <text x="250" y="48" className="fill-sky-600 dark:fill-sky-400 font-mono-tabular text-[10px] font-bold">
+              −σ (Comp)
+            </text>
+            <text x="330" y="198" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
+              +σ (Tens)
+            </text>
+            <text x="230" y="224" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[12px] font-bold">
+              <SvgSymText text="σ(y) = -(M · y) / I_x   ·   ε(y) = -y / ρ" />
+            </text>
+          </g>
+        ) : isMohrOrVessel ? (
+          <g>
+            {/* Principal / Combined stress block */}
+            <g transform={`translate(144, 122) rotate(${-18 * grow})`}>
+              <rect x="-34" y="-34" width="68" height="68" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.4" />
+              <line x1="34" y1="0" x2={34 + 44 * grow} y2="0" className="stroke-rose-500" strokeWidth="3" markerEnd={`url(#${arrRose})`} />
+              <line x1="-34" y1="0" x2={-34 - 44 * grow} y2="0" className="stroke-rose-500" strokeWidth="3" markerEnd={`url(#${arrRose})`} />
+              <line x1="0" y1="-34" x2="0" y2={-34 - 32 * grow} className="stroke-amber-600" strokeWidth="2.6" markerEnd={`url(#${arrAmber})`} />
+              <line x1="0" y1="34" x2="0" y2={34 + 32 * grow} className="stroke-amber-600" strokeWidth="2.6" markerEnd={`url(#${arrAmber})`} />
+            </g>
+            <text x="328" y="102" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[12px] font-bold">
+              <SvgSymText text="σ₁, σ₂ = C ± R" />
+            </text>
+            <text x="328" y="132" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
+              <SvgSymText text="τ_max,abs = max(|σ₁−σ₂|,|σ₁|,|σ₂|)/2" />
+            </text>
+            <text x="230" y="220" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[12px] font-bold">
+              <SvgSymText text="Principal Axes Orientation (τ_x′y′ = 0) & von Mises Envelope" />
+            </text>
+          </g>
+        ) : (
+          <g>
+            {/* Uniform axial stress block across rectangular cut */}
+            <rect x="86" y="64" width="68" height="116" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.2" />
+            <line x1="256" y1="64" x2="256" y2="180" className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="2" />
+            <rect x="256" y="64" width={88 * grow} height="116" className="fill-amber-500/25 stroke-amber-600 dark:stroke-amber-400" strokeWidth="2.2" />
+            {[78, 102, 126, 150, 170].map((yy, idx) => (
+              <line key={idx} x1="256" y1={yy} x2={256 + 86 * grow} y2={yy} className="stroke-amber-600" strokeWidth="2" markerEnd={`url(#${arrAmber})`} />
+            ))}
+            <text x="230" y="220" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[12px] font-bold">
+              <SvgSymText text={topicMeta.stressFooter} />
+            </text>
+          </g>
+        )}
+      </svg>
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 16. ELASTIC UNLOADING RECOVERY, PERMANENT SET & TOUGHNESS ('elastic_unload')
+  // ---------------------------------------------------------------------------
+  if (animScene === 'elastic_unload') {
+    const loadProg = seg(t, 0.0, 0.45);
+    const unloadProg = seg(t, 0.48, 0.92);
+    const ox = 74;
+    const oy = 188;
+    // Key curve coordinates in SVG space: yield (118, 92), peak plastic unload point (238, 66), fracture (372, 98)
+    // Elastic recovery slope E parallels origin->yield: dx/dy = (118-74)/(188-92) = 44/96 ≈ 0.4583
+    // So from (238, 66) down to oy=188 (dy=122), permanent set x = 238 - 122*(44/96) = 182.1
+    const permX = 182;
+    const ux = 238 - (238 - permX) * unloadProg;
+    const uy = 66 + (oy - 66) * unloadProg;
+
+    return (
+      <svg viewBox="0 0 460 250" className="w-full h-full select-none">
+        {renderDefs(gridId, hatchId, arrTeal, arrAmber, arrRose, arrBlue)}
+        <text x="230" y="24" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[12px] font-bold">
+          {isEn
+            ? 'Elastic Recovery Parallel to E, Permanent Set ε_p, u_r & u_T'
+            : 'باربرداری الاستیک موازی شیب E، کرنش ماندگار ε_p و چقرمگی'}
+        </text>
+
+        {/* Axes */}
+        <line x1={ox} y1={oy} x2="404" y2={oy} className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="1.8" markerEnd={`url(#${arrTeal})`} />
+        <line x1={ox} y1={oy} x2={ox} y2="42" className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="1.8" markerEnd={`url(#${arrTeal})`} />
+        <text x="412" y={oy + 4} className="fill-slate-700 dark:fill-slate-300 font-mono-tabular text-[11px] font-bold">ε</text>
+        <text x={ox - 12} y="46" className="fill-slate-700 dark:fill-slate-300 font-mono-tabular text-[11px] font-bold">σ</text>
+
+        {/* Modulus of Resilience u_r shaded triangle under linear elastic region */}
+        <polygon
+          points={`${ox},${oy} 118,92 118,${oy}`}
+          className="fill-teal-600/20 dark:fill-teal-400/20"
+          opacity={0.35 + 0.55 * loadProg}
+        />
+        <text x="104" y="168" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
+          <SvgSymText text="u_r" />
+        </text>
+
+        {/* Full Engineering Stress-Strain Curve ghost */}
+        <path
+          d={`M ${ox},${oy} L 118,92 Q 165,78 238,66 Q 312,56 372,96`}
+          fill="none"
+          className="stroke-slate-400/50 dark:stroke-slate-600"
+          strokeWidth="2.2"
+          strokeDasharray="5 3"
+        />
+
+        {/* Active loading path up to P */}
+        <path
+          d={`M ${ox},${oy} L 118,92 Q 165,78 238,66`}
+          fill="none"
+          className="stroke-amber-600 dark:stroke-amber-400"
+          strokeWidth="3"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - loadProg)}
+        />
+
+        {/* Unloading line parallel to initial elastic slope E */}
+        {unloadProg > 0.02 && (
+          <line
+            x1="238"
+            y1="66"
+            x2={ux}
+            y2={uy}
+            className="stroke-rose-500"
+            strokeWidth="3"
+          />
+        )}
+
+        {/* Recovered elastic strain & permanent plastic strain brackets */}
+        {unloadProg > 0.7 && (
+          <>
+            <line x1="238" y1="66" x2="238" y2={oy} strokeDasharray="3 3" className="stroke-slate-400" strokeWidth="1.2" />
+            <line x1={ox} y1={oy + 14} x2={permX} y2={oy + 14} className="stroke-rose-500" strokeWidth="2.2" />
+            <text x={(ox + permX) / 2} y={oy + 28} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
+              <SvgSymText text="ε_p (Permanent)" />
+            </text>
+            <line x1={permX} y1={oy + 14} x2="238" y2={oy + 14} className="stroke-teal-600" strokeWidth="2.2" />
+            <text x={(permX + 238) / 2} y={oy + 28} textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
+              <SvgSymText text="ε_e = σ/E" />
+            </text>
+          </>
+        )}
+
+        {/* Moving state dot */}
+        <circle cx={unloadProg > 0.02 ? ux : ox + (238 - ox) * loadProg} cy={unloadProg > 0.02 ? uy : oy - (oy - 66) * loadProg} r="5.5" className="fill-rose-500 stroke-white dark:stroke-slate-900" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+
   return <EngineeringDiagram diagram={diagram} modKey={modKey} params={params} animPhase={t} mode="stage" langMode={langMode} />;
 };
 
@@ -1260,6 +1951,7 @@ function renderLiveLabSplit({
   t,
   isEn,
   langMode,
+  topicMeta,
   gridId,
   hatchId,
   arrTeal,
@@ -1274,6 +1966,7 @@ function renderLiveLabSplit({
   t: number;
   isEn: boolean;
   langMode: LangMode;
+  topicMeta: TopicCanvasMeta;
   gridId: string;
   hatchId: string;
   arrTeal: string;
@@ -1286,7 +1979,7 @@ function renderLiveLabSplit({
     const px = 278;
     const py = 46;
     const pw = 166;
-    const ph = 148;
+    const ph = 150;
 
     // 1. Inclined plane σ_θ & τ_θ curves over 0°..90°
     if (diagram === 'inclined_plane') {
@@ -1315,7 +2008,7 @@ function renderLiveLabSplit({
           <line x1={curX} y1={py} x2={curX} y2={py + ph} strokeDasharray="3 2" className="stroke-amber-500" strokeWidth="1.5" />
           <circle cx={curX} cy={py + ph - sigRatio * (ph - 16)} r="4" className="fill-teal-600" />
           <circle cx={curX} cy={py + ph - tauRatio * 2 * (ph - 16)} r="4" className="fill-rose-500" />
-          <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[10px] font-bold">
+          <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[10px] font-bold">
             θ = {th}° (Peak τ at 45°)
           </text>
         </g>
@@ -1361,7 +2054,7 @@ function renderLiveLabSplit({
               strokeWidth="2"
             />
           )}
-          <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
+          <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
             <SvgSymText text={`τ_max = ${tauMax.toFixed(1)} MPa`} />
           </text>
         </g>
@@ -1384,7 +2077,7 @@ function renderLiveLabSplit({
           <polygon points={`${px + 14},${py + 76} ${peakX},${py + 76 - peakH * 0.65} ${px + pw - 14},${py + 76}`} className="fill-amber-500/25 stroke-amber-600" strokeWidth="2" />
           <path d={`M ${px + 14},${py + 110} Q ${px + pw / 2},${py + 110 + peakH * 0.6} ${px + pw - 14},${py + 110}`} fill="none" className="stroke-teal-600 dark:stroke-teal-400" strokeWidth="2.4" />
           <line x1={scanX} y1={py + 14} x2={scanX} y2={py + ph - 8} strokeDasharray="3 2" className="stroke-rose-500/75" strokeWidth="1.4" />
-          <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[10px] font-bold">
+          <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[10px] font-bold">
             <SvgSymText text={`M_max = ${(((p.P * (L - a)) / L) * a).toFixed(1)} kN·m`} />
           </text>
         </g>
@@ -1407,7 +2100,7 @@ function renderLiveLabSplit({
           <circle cx={cx} cy={cy} r={r3d} className="fill-rose-500/10 stroke-rose-500" strokeWidth="2" />
           <circle cx={cx - r3d * 0.5} cy={cy} r={r3d * 0.5} className="fill-none stroke-teal-600" strokeWidth="1.6" />
           <circle cx={cx + r3d * 0.5} cy={cy} r={r3d * 0.5} className="fill-none stroke-amber-500" strokeWidth="1.6" />
-          <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
+          <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
             <SvgSymText text={`τ_max,abs = σ₁/2 = ${(s1 / 2).toFixed(1)} MPa`} />
           </text>
         </g>
@@ -1438,7 +2131,7 @@ function renderLiveLabSplit({
           <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} className="stroke-amber-500" strokeWidth="2" />
           <circle cx={cx + dx} cy={cy + dy} r="4.5" className="fill-amber-500" />
           <circle cx={cx - dx} cy={cy - dy} r="4.5" className="fill-rose-500" />
-          <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
+          <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
             <SvgSymText text={`C=${C.toFixed(1)} · R=${R.toFixed(1)} · Max=${(C + R).toFixed(1)}`} />
           </text>
         </g>
@@ -1468,7 +2161,7 @@ function renderLiveLabSplit({
           ) : (
             <polygon points={`${cx},${topY} ${cx - animMag},${topY} ${cx},${midY} ${cx + animMag},${botY} ${cx},${botY}`} className="fill-amber-500/25 stroke-amber-600" strokeWidth="2.2" />
           )}
-          <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
+          <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
             <SvgSymText text={isShear ? `V = ${p.V} kN · Peak at N.A.` : `M = ${p.M} kN·m · Max at Fiber`} />
           </text>
         </g>
@@ -1521,8 +2214,8 @@ function renderLiveLabSplit({
         <line x1={px + 12} y1={py + 114} x2={px + 12 + normBar * (0.4 + 0.6 * pulsePct)} y2={py + 114} className="stroke-rose-500" strokeWidth="2.5" strokeLinecap="round" />
         <circle cx={px + 12 + normBar * (0.4 + 0.6 * pulsePct)} cy={py + 114} r="4.5" className="fill-rose-500" />
 
-        <text x={px + pw / 2} y="210" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
-          {isEn ? 'Adjust sliders below to update' : 'اسلایدرهای پایین را تغییر دهید'}
+        <text x={px + pw / 2} y="218" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
+          <SvgSymText text={topicMeta.labGaugeFooter} />
         </text>
       </g>
     );
@@ -1532,11 +2225,11 @@ function renderLiveLabSplit({
     <svg viewBox="0 0 460 250" className="w-full h-full select-none">
       {renderDefs(gridId, hatchId, arrTeal, arrAmber, arrRose, arrBlue)}
       <text x="230" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
-        {isEn ? 'Interactive Live Lab · Model + Real-Time Response Plot' : 'آزمایشگاه زنده · مدل سازه + نمودار پاسخ لحظه‌ای'}
+        {isEn ? `Live Lab · ${topicMeta.shortTitleEn}` : `آزمایشگاه زنده · ${topicMeta.shortTitleFa}`}
       </text>
 
       {/* Left Framed Model Viewport (exact 380:220 ratio box at 248x144 so zero distortion) */}
-      <rect x="8" y="28" width="256" height="190" rx="8" className="fill-white/60 dark:fill-slate-900/40 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+      <rect x="8" y="28" width="256" height="208" rx="8" className="fill-white/60 dark:fill-slate-900/40 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
       <EngineeringDiagram
         diagram={diagram}
         modKey={modKey}
@@ -1544,19 +2237,15 @@ function renderLiveLabSplit({
         animPhase={t}
         mode="stage"
         langMode={langMode}
-        nestedBox={{ x: 12, y: 38, width: 248, height: 144 }}
+        nestedBox={{ x: 12, y: 40, width: 248, height: 144 }}
       />
-      <text x="136" y="204" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
-        {isEn ? 'Live Animated Structural Model' : 'مدل سازه زنده هم‌زمان با اسلایدرها'}
+      <text x="136" y="218" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[10px] font-bold">
+        <SvgSymText text={topicMeta.labModelCaption} />
       </text>
 
       {/* Right Framed Physics Response Viewport */}
-      <rect x="272" y="28" width="180" height="190" rx="8" className="fill-white/80 dark:fill-slate-900/60 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+      <rect x="272" y="28" width="180" height="208" rx="8" className="fill-white/80 dark:fill-slate-900/60 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
       {renderRightPlot()}
-
-      <text x="230" y="238" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 font-mono-tabular text-[10px]">
-        {isEn ? 'Synchronized 2D Diagnostic Stage' : 'صحنه تشخیص مهندسی هم‌زمان با اسلایدرها'}
-      </text>
     </svg>
   );
 }

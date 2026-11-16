@@ -15,6 +15,7 @@ import {
   Pause,
   RotateCcw,
   RefreshCw,
+  Sigma,
   SlidersHorizontal,
   Trophy,
   XCircle,
@@ -24,8 +25,11 @@ import { EngineeringDiagram } from './EngineeringDiagram';
 import { AnimatedLessonCanvas } from './AnimatedLessonCanvas';
 import { Mechanics3DViewer, mapDiagramTo3DMode } from './Mechanics3DViewer';
 import { ChapterStudyGuide } from './ChapterStudyGuide';
+import { StressStrainLab } from './StressStrainLab';
+import { Beam48Explorer } from './Beam48Explorer';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { CHAPTERS_RICH } from '../data/chapters_rich';
+import { CHAPTER_FULL_LESSONS } from '../data/chapter_lessons_full';
 import { GameType, NativeModuleSpec, getModuleSpec } from '../data/module_specs';
 import { buildStoryboardForModule } from '../data/lesson_storyboards';
 
@@ -457,6 +461,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
         {/* SCENE 0: AUTHENTIC MULTI-SLIDE ANIMATED TEACHING LESSON (like m01_01_s000.html!) */}
         {sceneIdx === 0 && activeSlide && (
           <div className="space-y-5">
+            {/* M7.3 Dedicated 48-Beam Dynamic V & M Generator & Step-by-Step Explorer */}
+            {modKey.includes('m07_03') && <Beam48Explorer langMode={langMode} />}
+
             {/* Slide Strip Navigation */}
             <div className="flex flex-wrap items-center gap-1.5">
               {storyboard.map((sl, idx) => (
@@ -743,6 +750,11 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Deep Interactive Stress-Strain Laboratory for Chapter 3 */}
+            {(spec.diagram === 'tension_test' || spec.diagram === 'hooke_poisson' || modKey.startsWith('ch03/')) && (
+              <StressStrainLab langMode={langMode} />
+            )}
 
             {/* Live Sliders + Comparative Stress Readout Bars (always accessible cleanly beneath the lesson!) */}
             <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
@@ -1196,6 +1208,130 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
         {/* SCENE 3: THEORY, FORMULAS & COMPLETE CHAPTER STUDY GUIDE */}
         {sceneIdx === 3 && (
           <div className="space-y-6">
+            {/* FIRST: Module Parameters & Target Outputs Explained */}
+            {(() => {
+              const chId = modKey.split('/')[0];
+              const fullLesson = CHAPTER_FULL_LESSONS[chId];
+              const findParamRole = (key: string, labelFa: string, labelEn: string) => {
+                if (!fullLesson) return null;
+                const kLower = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+                return fullLesson.parameters.find((cp) => {
+                  const sNorm = cp.symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
+                  return (
+                    sNorm === kLower ||
+                    (kLower.length >= 1 && cp.symbol.toLowerCase().includes(key.toLowerCase())) ||
+                    cp.nameEn.toLowerCase().includes(labelEn.toLowerCase()) ||
+                    cp.nameFa.includes(labelFa)
+                  );
+                });
+              };
+
+              return (
+                <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <div className="flex items-center gap-2 text-sm font-bold text-teal-800 dark:text-teal-300">
+                      <Sigma className="w-4 h-4 shrink-0" />
+                      <span>
+                        {uiLang === 'fa'
+                          ? '۰. معرفی و توضیح کامل پارامترهای این درس (ورودی‌ها و مجهولات)'
+                          : '0. Lesson Parameters & Target Quantities Explained First'}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {uiLang === 'fa'
+                        ? 'ابتدا معنای هر نماد و واحد آن را بشناسید، سپس سراغ مفاهیم و حل تمرین بروید'
+                        : 'Understand each symbol & unit first before applying the formulas'}
+                    </span>
+                  </div>
+
+                  {/* Input Parameters */}
+                  {spec.params.length > 0 && (
+                    <div className="space-y-2.5">
+                      <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                        {uiLang === 'fa' ? 'پارامترهای ورودی و داده‌های مسئله:' : 'Given Input Parameters:'}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {spec.params.map((p) => {
+                          const matched = findParamRole(p.key, p.labelFa, p.labelEn);
+                          return (
+                            <div
+                              key={p.key}
+                              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-3.5 space-y-1.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    dir="ltr"
+                                    className="px-2 py-0.5 rounded-md bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold text-xs shrink-0"
+                                  >
+                                    <TextbookMath expr={p.key} displayMode={false} size="xs" />
+                                  </span>
+                                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                                    <RichMathText text={langMode === 'en' ? p.labelEn : p.labelFa} />
+                                  </span>
+                                </div>
+                                <span
+                                  dir="ltr"
+                                  className="text-[11px] font-mono-tabular px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
+                                >
+                                  {p.unit || '—'} · ({p.min}–{p.max})
+                                </span>
+                              </div>
+
+                              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                {matched ? (
+                                  <RichMathText text={langMode === 'en' ? matched.roleEn : matched.roleFa} />
+                                ) : langMode === 'en' ? (
+                                  `Controls "${p.labelEn}" (${p.unit}) inside the live interactive solver and directly scales the internal response.`
+                                ) : (
+                                  `مقدار «${p.labelFa}» بر حسب واحد ${p.unit || 'استاندارد'} که به‌صورت مستقیم در آزمایشگاه تعاملی قابل تغییر است و مقدار تنش، تغییرشکل یا ایمنی را تعیین می‌کند.`
+                                )}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Output Fields */}
+                  {spec.fields.length > 0 && (
+                    <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                      <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                        {uiLang === 'fa' ? 'کمیت‌های محاسبه‌شده (خروجی‌ها و هدف مسئله):' : 'Calculated Outputs (What We Solve For):'}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {spec.fields.map((f) => (
+                          <div
+                            key={f.id}
+                            className="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/15 p-3.5 space-y-2"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                                <RichMathText text={langMode === 'en' ? f.labelEn : f.labelFa} />
+                              </span>
+                              <span
+                                dir="ltr"
+                                className="text-[11px] font-mono-tabular px-2 py-0.5 rounded bg-white dark:bg-[#111D22] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                              >
+                                {f.unit || '—'}
+                              </span>
+                            </div>
+                            <div
+                              dir="ltr"
+                              className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                            >
+                              <TextbookMath expr={f.formulaStr} displayMode={false} size="xs" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {spec.theorySteps.map((step, i) => (
                 <div key={i} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2.5">

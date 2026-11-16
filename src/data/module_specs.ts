@@ -798,11 +798,14 @@ function buildSpecForModule(chId: string, m: RawMovie, idx: number): NativeModul
 
   if (chId === 'ch07') {
     const isGame = m.file.includes('m07_02');
+    const is48 = m.file.includes('m07_03');
     return {
       key,
       diagram: 'beam_diagrams',
       gameType: isGame ? 'vm_rules' : undefined,
-      problemFa: 'برای تیر تحت بارگذاری‌های متمرکز و گسترده، با استفاده از شش قانون نمودارهای V و M، عکس‌العمل‌ها، نیروی برشی و بیشینه لنگر خمشی را تعیین کنید.',
+      problemFa: is48
+        ? 'در بانک تعاملی ۴۸ تیر (شامل تیرهای دوسر ساده، طره چپ و راست، یک‌سر بالکنی، دوسر بالکنی و تیرهای مرکب گربر با مفصل داخلی)، هر یک از ۴۸ پیکربندی بارگذاری و تکیه‌گاه را انتخاب کنید تا نمودارهای دقیق V(x) و M(x) همراه با توضیح گام‌به‌گام نقاط کلیدی رسم و تحلیل شوند.'
+        : 'برای تیر تحت بارگذاری‌های متمرکز و گسترده، با استفاده از شش قانون نمودارهای V و M، عکس‌العمل‌ها، نیروی برشی و بیشینه لنگر خمشی را تعیین کنید.',
       problemEn: m.comment,
       theorySteps: [
         {

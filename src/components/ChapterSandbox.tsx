@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { RichMathText, SvgSymText } from './TextbookMath';
+import { StressStrainLab } from './StressStrainLab';
 
 export type LangMode = 'bi' | 'fa' | 'en';
 
@@ -788,6 +789,12 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800">{sim.metrics}</div>
         </div>
       </div>
+
+      {chapterId === 'ch03' && (
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+          <StressStrainLab langMode={langMode} />
+        </div>
+      )}
     </div>
   );
 };

@@ -19,6 +19,8 @@ import { NativeModulePlayer } from './components/NativeModulePlayer';
 import { NativeAssignmentsView, AssignmentTab } from './components/NativeAssignmentsView';
 import { AppendicesReference } from './components/AppendicesReference';
 import { MechanicsIntroView } from './components/MechanicsIntroView';
+import { EngineeringCalculatorsView } from './components/EngineeringCalculatorsView';
+import { AdvancedTopicsView } from './components/AdvancedTopicsView';
 import { TextbookMath, RichMathText } from './components/TextbookMath';
 import { getModuleSpec } from './data/module_specs';
 import {
@@ -39,6 +41,9 @@ import {
   GraduationCap,
   BookOpenCheck,
   BookOpen,
+  Calculator,
+  Sparkles,
+  Activity,
 } from 'lucide-react';
 
 export interface Movie {
@@ -64,7 +69,7 @@ export interface AssignmentItem {
 }
 
 type Theme = 'light' | 'dark';
-type ActiveView = 'home' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'saved' | 'player';
+type ActiveView = 'home' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'calculators' | 'advanced' | 'saved' | 'player';
 
 const STORAGE_COMPLETED = 'mecmovies_completed_v1';
 const STORAGE_SAVED = 'mecmovies_saved_v1';
@@ -207,6 +212,10 @@ export default function App() {
         setActiveView('chapters');
       } else if (hash === 'appendices') {
         setActiveView('appendices');
+      } else if (hash === 'calculators') {
+        setActiveView('calculators');
+      } else if (hash === 'advanced') {
+        setActiveView('advanced');
       } else if (hash === 'assignments') {
         setActiveView('assignments');
       } else if (hash === 'solved') {
@@ -306,6 +315,15 @@ export default function App() {
         langMode === 'en'
           ? 'Engineering Appendices · MecMovies 4.0'
           : 'ضمائم کامل مقاومت مصالح · MecMovies 4.0';
+    } else if (activeView === 'intro') {
+      document.title =
+        langMode === 'en' ? 'Introduction · MecMovies 4.0' : 'مقدمه مقاومت مصالح · MecMovies 4.0';
+    } else if (activeView === 'calculators') {
+      document.title =
+        langMode === 'en' ? 'Engineering Calculators · MecMovies 4.0' : 'ماشین‌حساب‌های مهندسی · MecMovies 4.0';
+    } else if (activeView === 'advanced') {
+      document.title =
+        langMode === 'en' ? 'Advanced Topics · MecMovies 4.0' : 'مباحث پیشرفته · MecMovies 4.0';
     } else if (activeView === 'assignments') {
       document.title =
         langMode === 'en' ? 'Exams & Assignments · MecMovies 4.0' : 'آزمون‌ها و تکالیف · MecMovies 4.0';
@@ -428,6 +446,26 @@ export default function App() {
     setPlayerInitialScene(undefined);
     setIsMobileChaptersOpen(false);
     window.history.pushState(null, '', '#saved');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openCalculators = () => {
+    setActiveView('calculators');
+    setActiveMovie(null);
+    setActiveMovieIdx(undefined);
+    setPlayerInitialScene(undefined);
+    setIsMobileChaptersOpen(false);
+    window.history.pushState(null, '', '#calculators');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAdvanced = () => {
+    setActiveView('advanced');
+    setActiveMovie(null);
+    setActiveMovieIdx(undefined);
+    setPlayerInitialScene(undefined);
+    setIsMobileChaptersOpen(false);
+    window.history.pushState(null, '', '#advanced');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -915,7 +953,47 @@ export default function App() {
                     />
                     <span className="truncate">{t('ضمائم و جداول', 'Appendices Tables')}</span>
                   </span>
-                  <span className="font-mono-tabular text-[11px] opacity-75">4</span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">A–E</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={openCalculators}
+                  className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeView === 'calculators'
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Calculator
+                      className={`w-4 h-4 shrink-0 ${
+                        activeView === 'calculators' ? 'text-white' : 'text-sky-600 dark:text-sky-400'
+                      }`}
+                    />
+                    <span className="truncate">{t('ماشین‌حساب‌های مهندسی', 'Engineering Calculators')}</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">15</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={openAdvanced}
+                  className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeView === 'advanced'
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Sparkles
+                      className={`w-4 h-4 shrink-0 ${
+                        activeView === 'advanced' ? 'text-white' : 'text-violet-600 dark:text-violet-400'
+                      }`}
+                    />
+                    <span className="truncate">{t('مباحث پیشرفته', 'Advanced Topics')}</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">12</span>
                 </button>
 
                 <button
@@ -1101,6 +1179,78 @@ export default function App() {
                     <span>{t('باز کردن بخش مقدمه', 'Open Introduction')}</span>
                     {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                   </span>
+                </section>
+
+                {/* Engineering Tools & Advanced Track Quick Access */}
+                <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <button
+                    type="button"
+                    onClick={() => openChapter('ch03')}
+                    className="text-start bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-teal-600 rounded-2xl p-5 space-y-2 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400">
+                        <Activity className="w-4 h-4" />
+                        <span>{t('آزمایشگاه فصل ۳', 'Chapter 3 Lab')}</span>
+                      </span>
+                      <span className="text-[11px] font-mono-tabular text-slate-400">σ–ε</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {t('آزمایشگاه عمیق نمودار تنش–کرنش', 'Interactive Tensile Stress–Strain Lab')}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {t(
+                        'تحلیل همزمان نمونه کششی ASTM، نواحی الاستیک تا گلویی‌شدن، آفست ۰.۲٪ و باربرداری پلاستیک.',
+                        'Synchronized ASTM dog-bone specimen with 0.2% offset yield, unloading recovery, true stress, and necking.'
+                      )}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={openCalculators}
+                    className="text-start bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-sky-600 rounded-2xl p-5 space-y-2 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
+                        <Calculator className="w-4 h-4" />
+                        <span>{t('۱۵ ابزار محاسباتی', '15 Validated Solvers')}</span>
+                      </span>
+                      <span className="text-[11px] font-mono-tabular text-slate-400">SI · KaTeX</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {t('ماشین‌حساب‌های مهندسی مقاومت مصالح', 'Engineering Calculators Suite')}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {t(
+                        'محاسبه تنش محوری، پیچش، اینرسی مقاطع، خمش، برش، خیز، تبدیل تنش، مخازن جدارنازک و کمانش با حل گام‌به‌گام.',
+                        'Compute axial, torsion, section inertia, bending, shear, deflections, Mohr stress, vessels & buckling with steps.'
+                      )}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={openAdvanced}
+                    className="text-start bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-violet-600 rounded-2xl p-5 space-y-2 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 dark:text-violet-400">
+                        <Sparkles className="w-4 h-4" />
+                        <span>{t('بخش مستقل · ۱۲ مبحث', 'Separate Track · 12 Topics')}</span>
+                      </span>
+                      <span className="text-[11px] font-mono-tabular text-slate-400">Adv</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {t('مباحث پیشرفته مقاومت مصالح', 'Advanced Mechanics Topics')}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {t(
+                        'کمانش اویلر، روش‌های انرژی، کاستیگلیانو، تمرکز تنش، خستگی، شکست و معیارهای فون‌میسز و ترسکا.',
+                        'Euler buckling, Castigliano energy methods, stress concentration Kt, fatigue, fracture & failure criteria.'
+                      )}
+                    </p>
+                  </button>
                 </section>
 
                 {/* Complete 16-Chapter Curriculum Grid */}
@@ -1517,7 +1667,7 @@ export default function App() {
                           }}
                           className="px-2.5 py-1 rounded-md border border-teal-600/30 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30 font-semibold cursor-pointer whitespace-nowrap"
                         >
-                          {uiLang === 'fa' ? 'درسنامه و شبیه‌ساز ↓' : 'Study Guide & Lab ↓'}
+                          {uiLang === 'fa' ? 'درسنامه جامع و پارامترها ↓' : 'Full Study Guide & Params ↓'}
                         </button>
                       )}
                     </div>
@@ -1787,6 +1937,32 @@ export default function App() {
                 </div>
 
                 <AppendicesReference langMode={langMode} />
+              </motion.div>
+            )}
+
+            {/* VIEW: ENGINEERING CALCULATORS SUITE */}
+            {activeView === 'calculators' && (
+              <motion.div
+                key="calculators"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+              >
+                <EngineeringCalculatorsView langMode={langMode} />
+              </motion.div>
+            )}
+
+            {/* VIEW: ADVANCED TOPICS (Separate Track Outside Core Ch. 1-15) */}
+            {activeView === 'advanced' && (
+              <motion.div
+                key="advanced"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+              >
+                <AdvancedTopicsView langMode={langMode} theme={theme} />
               </motion.div>
             )}
 

@@ -789,25 +789,26 @@ const DELIMITER_OR_SYM_RE =
   /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|[A-Za-zσςτεγδΔθφρναωπΣΦΩμ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπ]+(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
 
 export const RichMathText: React.FC<{ text: string; className?: string }> = ({ text, className = '' }) => {
+  const safeText = typeof text === 'string' ? text : String(text ?? '');
   const parts = useMemo(() => {
     const out: { isMath: boolean; display: boolean; val: string }[] = [];
     let last = 0;
     const re = new RegExp(DELIMITER_OR_SYM_RE.source, 'g');
     let m: RegExpExecArray | null;
-    while ((m = re.exec(text)) !== null) {
+    while ((m = re.exec(safeText)) !== null) {
       if (m.index > last) {
-        out.push({ isMath: false, display: false, val: text.slice(last, m.index) });
+        out.push({ isMath: false, display: false, val: safeText.slice(last, m.index) });
       }
       const tok = m[0];
       const isDisplay = tok.startsWith('$$') || tok.startsWith('\\[');
       out.push({ isMath: true, display: isDisplay, val: tok });
       last = m.index + tok.length;
     }
-    if (last < text.length) {
-      out.push({ isMath: false, display: false, val: text.slice(last) });
+    if (last < safeText.length) {
+      out.push({ isMath: false, display: false, val: safeText.slice(last) });
     }
     return out;
-  }, [text]);
+  }, [safeText]);
 
   return (
     <span className={className}>

@@ -5,12 +5,22 @@ import {
   CENTROID_SHAPES,
   INERTIA_SHAPES,
   GENERAL_SECTION_LAWS,
+  STEEL_SHAPES_TABLE,
+  MATERIAL_PROPERTIES_TABLE,
+  FUNDAMENTAL_EQUATIONS_SUMMARY,
 } from '../data/appendices_data';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
-import { Calculator, Layers, Ruler, Sigma } from 'lucide-react';
+import { BookOpen, Calculator, Layers, Ruler, Sigma, Table2 } from 'lucide-react';
 
-export type AppendixTab = 'deflections' | 'centroids' | 'inertia' | 'composite';
+export type AppendixTab =
+  | 'deflections'
+  | 'centroids'
+  | 'inertia'
+  | 'steel_shapes'
+  | 'materials'
+  | 'equations'
+  | 'composite';
 
 interface AppendicesReferenceProps {
   langMode: LangMode;
@@ -24,6 +34,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [tab, setTab] = useState<AppendixTab>(initialTab);
   const [beamFilter, setBeamFilter] = useState<'all' | 'cantilever' | 'simple' | 'indeterminate'>('all');
+  const [steelFilter, setSteelFilter] = useState<'ALL' | 'W' | 'S' | 'C' | 'L'>('ALL');
 
   // Quick Interactive Beam Deflection Calculator State
   const [selectedBeamId, setSelectedBeamId] = useState<BeamDeflectionCase['id']>('simple_udl');
@@ -128,10 +139,13 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
   }, [compProfile, bf, tf, hw, tw]);
 
   const tabItems: { id: AppendixTab; fa: string; en: string; icon: React.ReactNode }[] = [
-    { id: 'deflections', fa: 'جدول کامل خیز و شیب تیرها', en: 'Beam Deflections & Slopes', icon: <Ruler className="w-3.5 h-3.5" /> },
-    { id: 'centroids', fa: 'جدول مرکز سطح‌ها', en: 'Centroids of Areas & Lines', icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: 'inertia', fa: 'ممان اینرسی و محورهای اصلی', en: 'Moments of Inertia', icon: <Sigma className="w-3.5 h-3.5" /> },
-    { id: 'composite', fa: 'محاسبه‌گر مقطع مرکب', en: 'Composite Section Builder', icon: <Calculator className="w-3.5 h-3.5" /> },
+    { id: 'deflections', fa: 'پیوست C: خیز و شیب تیرها', en: 'App. C: Beam Deflections', icon: <Ruler className="w-3.5 h-3.5" /> },
+    { id: 'centroids', fa: 'پیوست A1: مرکز سطح‌ها', en: 'App. A1: Centroids', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 'inertia', fa: 'پیوست A2: ممان اینرسی', en: 'App. A2: Moments of Inertia', icon: <Sigma className="w-3.5 h-3.5" /> },
+    { id: 'steel_shapes', fa: 'پیوست B: مقاطع فولادی', en: 'App. B: Steel Shapes', icon: <Table2 className="w-3.5 h-3.5" /> },
+    { id: 'materials', fa: 'پیوست D: خواص مواد', en: 'App. D: Material Properties', icon: <Table2 className="w-3.5 h-3.5" /> },
+    { id: 'equations', fa: 'پیوست E: معادلات بنیادی', en: 'App. E: Key Equations', icon: <BookOpen className="w-3.5 h-3.5" /> },
+    { id: 'composite', fa: 'محاسبه‌گر مقطع مرکب', en: 'Composite Builder', icon: <Calculator className="w-3.5 h-3.5" /> },
   ];
 
   return (
@@ -749,6 +763,166 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
               </table>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 5: APPENDIX B — STRUCTURAL STEEL SHAPES (SI METRIC)             */}
+      {/* =================================================================== */}
+      {tab === 'steel_shapes' && (
+        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {uiLang === 'fa'
+                  ? 'پیوست B: مشخصات هندسی مقاطع استاندارد فولادی (SI متریک)'
+                  : 'Appendix B: Geometric Properties of Structural Steel Shapes (SI)'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {uiLang === 'fa'
+                  ? 'مقاطع بال‌پهن (W)، استاندارد (S)، ناودانی (C) و نبشی (L) با مشخصات A، I، S و r.'
+                  : 'Representative rolled W-shapes, S-beams, C-channels, and L-angles in SI units.'}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(['ALL', 'W', 'S', 'C', 'L'] as const).map((fam) => (
+                <button
+                  key={fam}
+                  type="button"
+                  onClick={() => setSteelFilter(fam)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                    steelFilter === fam
+                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {fam}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse font-mono-tabular">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th className="py-2.5 px-2 text-start font-sans">{uiLang === 'fa' ? 'پروفیل' : 'Shape'}</th>
+                  <th className="py-2.5 px-2 text-end">A (mm²)</th>
+                  <th className="py-2.5 px-2 text-end">d (mm)</th>
+                  <th className="py-2.5 px-2 text-end">b_f (mm)</th>
+                  <th className="py-2.5 px-2 text-end">t_w (mm)</th>
+                  <th className="py-2.5 px-2 text-end">t_f (mm)</th>
+                  <th className="py-2.5 px-2 text-end text-teal-700 dark:text-teal-400">I_x (×10⁶)</th>
+                  <th className="py-2.5 px-2 text-end">S_x (×10³)</th>
+                  <th className="py-2.5 px-2 text-end">r_x (mm)</th>
+                  <th className="py-2.5 px-2 text-end">I_y (×10⁶)</th>
+                  <th className="py-2.5 px-2 text-end">r_y (mm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {STEEL_SHAPES_TABLE.filter((r) => steelFilter === 'ALL' || r.family === steelFilter).map((row) => (
+                  <tr key={row.designation} className="border-b border-slate-100 dark:border-slate-800/70 hover:bg-slate-50 dark:hover:bg-[#0E181D]">
+                    <td className="py-2.5 px-2 font-bold text-slate-900 dark:text-white whitespace-nowrap" dir="ltr">{row.designation}</td>
+                    <td className="py-2.5 px-2 text-end">{row.areaMm2.toLocaleString()}</td>
+                    <td className="py-2.5 px-2 text-end">{row.depthMm}</td>
+                    <td className="py-2.5 px-2 text-end">{row.flangeWidthMm}</td>
+                    <td className="py-2.5 px-2 text-end">{row.webThickMm.toFixed(1)}</td>
+                    <td className="py-2.5 px-2 text-end">{row.flangeThickMm.toFixed(1)}</td>
+                    <td className="py-2.5 px-2 text-end font-bold text-teal-700 dark:text-teal-300">{row.Ix_1e6mm4}</td>
+                    <td className="py-2.5 px-2 text-end">{row.Sx_1e3mm3}</td>
+                    <td className="py-2.5 px-2 text-end">{row.rx_mm}</td>
+                    <td className="py-2.5 px-2 text-end">{row.Iy_1e6mm4}</td>
+                    <td className="py-2.5 px-2 text-end">{row.ry_mm}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 6: APPENDIX D — AVERAGE PROPERTIES OF SELECTED MATERIALS        */}
+      {/* =================================================================== */}
+      {tab === 'materials' && (
+        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {uiLang === 'fa'
+                ? 'پیوست D: خواص مکانیکی و فیزیکی متوسط مصالح منتخب مهندسی'
+                : 'Appendix D: Average Mechanical Properties of Selected Materials (SI)'}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {uiLang === 'fa'
+                ? 'مقادیر مرجع استاندارد کتاب‌درسی (E و G بر حسب GPa، تنش تسلیم و نهایی بر حسب MPa، ضریب انبساط حرارتی α).'
+                : 'Representative textbook engineering values at room temperature (values vary by alloy heat treatment & batch).'}
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse font-mono-tabular">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th className="py-2.5 px-2 text-start font-sans">{uiLang === 'fa' ? 'ماده / مصالح' : 'Material'}</th>
+                  <th className="py-2.5 px-2 text-end">ρ (kg/m³)</th>
+                  <th className="py-2.5 px-2 text-end text-teal-700 dark:text-teal-400">E (GPa)</th>
+                  <th className="py-2.5 px-2 text-end">G (GPa)</th>
+                  <th className="py-2.5 px-2 text-end">ν</th>
+                  <th className="py-2.5 px-2 text-end text-amber-600 dark:text-amber-400">σ_Y (MPa)</th>
+                  <th className="py-2.5 px-2 text-end">σ_U (MPa)</th>
+                  <th className="py-2.5 px-2 text-end">α (10⁻⁶/°C)</th>
+                  <th className="py-2.5 px-2 text-end">%EL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MATERIAL_PROPERTIES_TABLE.map((mat) => (
+                  <tr key={mat.id} className="border-b border-slate-100 dark:border-slate-800/70 hover:bg-slate-50 dark:hover:bg-[#0E181D]">
+                    <td className="py-2.5 px-2 font-sans font-semibold text-slate-900 dark:text-white">
+                      {langMode === 'bi' ? `${mat.nameFa} · ${mat.nameEn}` : langMode === 'fa' ? mat.nameFa : mat.nameEn}
+                    </td>
+                    <td className="py-2.5 px-2 text-end">{mat.densityKgM3}</td>
+                    <td className="py-2.5 px-2 text-end font-bold text-teal-700 dark:text-teal-300">{mat.E_GPa}</td>
+                    <td className="py-2.5 px-2 text-end">{mat.G_GPa}</td>
+                    <td className="py-2.5 px-2 text-end">{mat.nu.toFixed(2)}</td>
+                    <td className="py-2.5 px-2 text-end font-bold text-amber-700 dark:text-amber-400">{mat.sigmaY_MPa ?? '—'}</td>
+                    <td className="py-2.5 px-2 text-end">{mat.sigmaU_MPa}</td>
+                    <td className="py-2.5 px-2 text-end">{mat.alpha_1e6C}</td>
+                    <td className="py-2.5 px-2 text-end">{mat.elongPct !== null ? `${mat.elongPct}%` : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 7: APPENDIX E — FUNDAMENTAL MECHANICS OF MATERIALS EQUATIONS    */}
+      {/* =================================================================== */}
+      {tab === 'equations' && (
+        <div className="space-y-5">
+          {FUNDAMENTAL_EQUATIONS_SUMMARY.map((grp) => (
+            <section key={grp.id} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {langMode === 'bi' ? `${grp.titleFa} · ${grp.titleEn}` : langMode === 'fa' ? grp.titleFa : grp.titleEn}
+              </h2>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {grp.equations.map((eqItem, i) => (
+                  <div key={i} className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                      {langMode === 'bi' ? `${eqItem.nameFa} · ${eqItem.nameEn}` : langMode === 'fa' ? eqItem.nameFa : eqItem.nameEn}
+                    </div>
+                    <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                      <TextbookMath expr={eqItem.latex} displayMode size="sm" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <RichMathText text={langMode === 'en' ? eqItem.noteEn : eqItem.noteFa} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       )}
     </div>

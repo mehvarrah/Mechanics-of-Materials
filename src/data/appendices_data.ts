@@ -674,3 +674,131 @@ export const GENERAL_SECTION_LAWS = [
     descEn: 'I_1 is the maximum and I_2 is the minimum moment of inertia (governing Euler column buckling).',
   },
 ];
+
+// =============================================================================
+// APPENDIX B: GEOMETRIC PROPERTIES OF STRUCTURAL STEEL SHAPES (SI METRIC)
+// Representative standard AISC W, S, C, and L rolled steel profiles
+// =============================================================================
+export interface SteelShapeRow {
+  designation: string;
+  family: 'W' | 'S' | 'C' | 'L';
+  massKgM: number;
+  areaMm2: number;
+  depthMm: number;
+  flangeWidthMm: number;
+  webThickMm: number;
+  flangeThickMm: number;
+  Ix_1e6mm4: number;
+  Sx_1e3mm3: number;
+  rx_mm: number;
+  Iy_1e6mm4: number;
+  Sy_1e3mm3: number;
+  ry_mm: number;
+}
+
+export const STEEL_SHAPES_TABLE: SteelShapeRow[] = [
+  { designation: 'W360 × 122', family: 'W', massKgM: 122, areaMm2: 15500, depthMm: 363, flangeWidthMm: 257, webThickMm: 13.0, flangeThickMm: 21.7, Ix_1e6mm4: 365, Sx_1e3mm3: 2010, rx_mm: 153, Iy_1e6mm4: 61.5, Sy_1e3mm3: 478, ry_mm: 63.0 },
+  { designation: 'W310 × 97', family: 'W', massKgM: 97, areaMm2: 12300, depthMm: 308, flangeWidthMm: 305, webThickMm: 9.9, flangeThickMm: 15.4, Ix_1e6mm4: 222, Sx_1e3mm3: 1440, rx_mm: 134, Iy_1e6mm4: 72.9, Sy_1e3mm3: 478, ry_mm: 76.9 },
+  { designation: 'W250 × 73', family: 'W', massKgM: 73, areaMm2: 9290, depthMm: 253, flangeWidthMm: 254, webThickMm: 8.6, flangeThickMm: 14.2, Ix_1e6mm4: 113, Sx_1e3mm3: 893, rx_mm: 110, Iy_1e6mm4: 38.8, Sy_1e3mm3: 306, ry_mm: 64.6 },
+  { designation: 'W200 × 46.1', family: 'W', massKgM: 46.1, areaMm2: 5860, depthMm: 203, flangeWidthMm: 203, webThickMm: 7.2, flangeThickMm: 11.0, Ix_1e6mm4: 45.5, Sx_1e3mm3: 448, rx_mm: 88.1, Iy_1e6mm4: 15.3, Sy_1e3mm3: 151, ry_mm: 51.1 },
+  { designation: 'W150 × 24', family: 'W', massKgM: 24, areaMm2: 3060, depthMm: 160, flangeWidthMm: 102, webThickMm: 6.6, flangeThickMm: 10.3, Ix_1e6mm4: 13.4, Sx_1e3mm3: 168, rx_mm: 66.2, Iy_1e6mm4: 1.83, Sy_1e3mm3: 35.9, ry_mm: 24.5 },
+  { designation: 'S310 × 74', family: 'S', massKgM: 74, areaMm2: 9480, depthMm: 305, flangeWidthMm: 139, webThickMm: 17.4, flangeThickMm: 16.7, Ix_1e6mm4: 127, Sx_1e3mm3: 833, rx_mm: 116, Iy_1e6mm4: 6.53, Sy_1e3mm3: 94.0, ry_mm: 26.2 },
+  { designation: 'S200 × 34', family: 'S', massKgM: 34, areaMm2: 4370, depthMm: 203, flangeWidthMm: 106, webThickMm: 11.2, flangeThickMm: 10.8, Ix_1e6mm4: 27.0, Sx_1e3mm3: 266, rx_mm: 78.6, Iy_1e6mm4: 1.80, Sy_1e3mm3: 34.0, ry_mm: 20.3 },
+  { designation: 'C250 × 45', family: 'C', massKgM: 45, areaMm2: 5690, depthMm: 254, flangeWidthMm: 77, webThickMm: 17.1, flangeThickMm: 11.1, Ix_1e6mm4: 42.9, Sx_1e3mm3: 338, rx_mm: 86.8, Iy_1e6mm4: 1.61, Sy_1e3mm3: 27.9, ry_mm: 16.8 },
+  { designation: 'C200 × 27.9', family: 'C', massKgM: 27.9, areaMm2: 3560, depthMm: 203, flangeWidthMm: 64, webThickMm: 12.4, flangeThickMm: 9.9, Ix_1e6mm4: 18.3, Sx_1e3mm3: 180, rx_mm: 71.7, Iy_1e6mm4: 0.82, Sy_1e3mm3: 16.6, ry_mm: 15.2 },
+  { designation: 'L152 × 152 × 12.7', family: 'L', massKgM: 29.2, areaMm2: 3710, depthMm: 152, flangeWidthMm: 152, webThickMm: 12.7, flangeThickMm: 12.7, Ix_1e6mm4: 8.28, Sx_1e3mm3: 75.7, rx_mm: 47.2, Iy_1e6mm4: 8.28, Sy_1e3mm3: 75.7, ry_mm: 47.2 },
+  { designation: 'L102 × 102 × 9.5', family: 'L', massKgM: 14.6, areaMm2: 1850, depthMm: 102, flangeWidthMm: 102, webThickMm: 9.5, flangeThickMm: 9.5, Ix_1e6mm4: 1.80, Sx_1e3mm3: 24.7, rx_mm: 31.2, Iy_1e6mm4: 1.80, Sy_1e3mm3: 24.7, ry_mm: 31.2 },
+];
+
+// =============================================================================
+// APPENDIX D: AVERAGE MECHANICAL PROPERTIES OF SELECTED ENGINEERING MATERIALS
+// Standard textbook reference values (SI units)
+// =============================================================================
+export interface MaterialPropertyRow {
+  id: string;
+  nameFa: string;
+  nameEn: string;
+  densityKgM3: number;
+  E_GPa: number;
+  G_GPa: number;
+  nu: number;
+  sigmaY_MPa: number | null;
+  sigmaU_MPa: number;
+  alpha_1e6C: number;
+  elongPct: number | null;
+}
+
+export const MATERIAL_PROPERTIES_TABLE: MaterialPropertyRow[] = [
+  { id: 'a36', nameFa: 'فولاد سازه‌ای ASTM A36', nameEn: 'Structural Steel (A36)', densityKgM3: 7850, E_GPa: 200, G_GPa: 75, nu: 0.26, sigmaY_MPa: 250, sigmaU_MPa: 400, alpha_1e6C: 11.7, elongPct: 30 },
+  { id: 'hsla', nameFa: 'فولاد کم‌آلیاژ پرمقاومت A992', nameEn: 'Structural Steel (A992 / HSLA)', densityKgM3: 7850, E_GPa: 200, G_GPa: 77, nu: 0.29, sigmaY_MPa: 345, sigmaU_MPa: 450, alpha_1e6C: 11.7, elongPct: 21 },
+  { id: 'ss304', nameFa: 'فولاد زنگ‌نزن ۳۰۴ (آنیل)', nameEn: 'Stainless Steel 304 (Annealed)', densityKgM3: 7900, E_GPa: 193, G_GPa: 75, nu: 0.27, sigmaY_MPa: 207, sigmaU_MPa: 517, alpha_1e6C: 17.3, elongPct: 40 },
+  { id: 'al6061', nameFa: 'آلومینیوم 6061-T6', nameEn: 'Aluminum Alloy 6061-T6', densityKgM3: 2700, E_GPa: 68.9, G_GPa: 26, nu: 0.33, sigmaY_MPa: 276, sigmaU_MPa: 310, alpha_1e6C: 23.6, elongPct: 12 },
+  { id: 'al2014', nameFa: 'آلومینیوم 2014-T6', nameEn: 'Aluminum Alloy 2014-T6', densityKgM3: 2800, E_GPa: 73.1, G_GPa: 28, nu: 0.33, sigmaY_MPa: 414, sigmaU_MPa: 483, alpha_1e6C: 23.0, elongPct: 13 },
+  { id: 'brass', nameFa: 'برنج قرمز C83400', nameEn: 'Red Brass (C83400)', densityKgM3: 8740, E_GPa: 101, G_GPa: 37, nu: 0.35, sigmaY_MPa: 70, sigmaU_MPa: 241, alpha_1e6C: 18.0, elongPct: 35 },
+  { id: 'copper', nameFa: 'مس خالص آنیل‌شده', nameEn: 'Copper (Annealed)', densityKgM3: 8910, E_GPa: 117, G_GPa: 44, nu: 0.34, sigmaY_MPa: 69, sigmaU_MPa: 221, alpha_1e6C: 17.0, elongPct: 45 },
+  { id: 'ti64', nameFa: 'آلیاژ تیتانیوم Ti-6Al-4V', nameEn: 'Titanium Alloy (Ti-6Al-4V)', densityKgM3: 4430, E_GPa: 114, G_GPa: 44, nu: 0.34, sigmaY_MPa: 828, sigmaU_MPa: 897, alpha_1e6C: 8.6, elongPct: 10 },
+  { id: 'cast_iron', nameFa: 'چدن خاکستری ASTM 20 (ترد)', nameEn: 'Gray Cast Iron (ASTM 20)', densityKgM3: 7200, E_GPa: 100, G_GPa: 39, nu: 0.26, sigmaY_MPa: null, sigmaU_MPa: 179, alpha_1e6C: 11.9, elongPct: 0.6 },
+  { id: 'concrete', nameFa: 'بتن معمولی سازه‌ای (در فشار)', nameEn: 'Structural Concrete (Compression)', densityKgM3: 2380, E_GPa: 25, G_GPa: 10.4, nu: 0.20, sigmaY_MPa: null, sigmaU_MPa: 28, alpha_1e6C: 11.0, elongPct: null },
+  { id: 'timber', nameFa: 'چوب صنوبر سازه‌ای (موازی الیاف)', nameEn: 'Douglas Fir Timber (Parallel)', densityKgM3: 470, E_GPa: 13.1, G_GPa: 0.9, nu: 0.29, sigmaY_MPa: null, sigmaU_MPa: 50, alpha_1e6C: 4.5, elongPct: null },
+];
+
+// =============================================================================
+// APPENDIX E: FUNDAMENTAL MECHANICS OF MATERIALS EQUATIONS
+// =============================================================================
+export interface FundamentalEqGroup {
+  id: string;
+  titleFa: string;
+  titleEn: string;
+  equations: {
+    nameFa: string;
+    nameEn: string;
+    latex: string;
+    noteFa: string;
+    noteEn: string;
+  }[];
+}
+
+export const FUNDAMENTAL_EQUATIONS_SUMMARY: FundamentalEqGroup[] = [
+  {
+    id: 'axial_mat',
+    titleFa: '۱. تنش، کرنش، خواص مکانیکی و تغییرشکل محوری (فصل ۱ تا ۵)',
+    titleEn: '1. Stress, Strain, Material Law & Axial Deformation (Ch. 1–5)',
+    equations: [
+      { nameFa: 'تنش نرمال و برشی میانگین', nameEn: 'Average Normal & Shear Stress', latex: '\\sigma = \\dfrac{N}{A} \\;,\\quad \\tau_{\\text{avg}} = \\dfrac{V}{A_v} \\;,\\quad \\sigma_b = \\dfrac{P}{d\\,t}', noteFa: 'در اتصالات دوبرشی سطح برش برابر 2A_pin است.', noteEn: 'Use 2A_pin for double-shear clevis joints.' },
+      { nameFa: 'قانون هوک و رابطه ثوابت کشسان', nameEn: "Hooke's Law & Isotropic Constants", latex: '\\sigma = E\\,\\varepsilon \\;,\\quad \\varepsilon_{\\text{lat}} = -\\nu\\,\\varepsilon_{\\text{long}} \\;,\\quad G = \\dfrac{E}{2(1+\\nu)}', noteFa: 'معتبر تا حد تناسب و برای مواد همسانگرد خطی.', noteEn: 'Valid below proportional limit for isotropic materials.' },
+      { nameFa: 'تغییرطول محوری و حرارتی', nameEn: 'Axial & Thermal Deformation', latex: '\\delta = \\sum \\dfrac{N_i L_i}{A_i E_i} + \\alpha\\,\\Delta T\\,L', noteFa: 'برای میله مهارشده دمایی، شرط سازگاری δ = 0 است.', noteEn: 'Apply δ = 0 compatibility for constrained thermal bars.' },
+    ],
+  },
+  {
+    id: 'torsion_bend',
+    titleFa: '۲. پیچش شفت‌ها و خمش و برش تیرها (فصل ۶ تا ۱۱)',
+    titleEn: '2. Torsion, Beam Bending, Shear & Deflections (Ch. 6–11)',
+    equations: [
+      { nameFa: 'فرمول پیچش و زاویه پیچش', nameEn: 'Torsion Stress & Twist Angle', latex: '\\tau = \\dfrac{T\\,\\rho}{J} \\;,\\quad \\varphi = \\sum \\dfrac{T_i L_i}{G_i J_i} \\;,\\quad P = T\\,\\omega', noteFa: 'فقط برای مقاطع دایره‌ای توپر یا حلقوی؛ ω = 2πN/60.', noteEn: 'Valid for circular solid/hollow shafts; ω = 2πf.' },
+      { nameFa: 'فرمول خمش اويلر-برنولی و نامتقارن', nameEn: 'Flexure Formula', latex: '\\sigma(y) = -\\dfrac{M\\,y}{I} \\;,\\quad \\sigma_{\\max} = \\dfrac{|M|\\,c}{I} = \\dfrac{|M|}{S}', noteFa: 'تنش در محور خنثی صفر و در دورترین تار بیشینه است.', noteEn: 'Zero at neutral axis; linear variation to outer fiber c.' },
+      { nameFa: 'تنش برشی ژورافسکی و شار برشی', nameEn: 'Transverse Shear & Shear Flow', latex: '\\tau = \\dfrac{V\\,Q}{I\\,t} \\;,\\quad q = \\dfrac{V\\,Q}{I} \\;,\\quad Q = \\bar{y}\\,\'\\,A\'', noteFa: 'فاصله میخ/پیچ: s ≤ n·F_nail / q.', noteEn: 'Fastener spacing s ≤ (n·V_fastener) / q.' },
+      { nameFa: 'معادله خط الاستیک تیر', nameEn: 'Elastic Beam Deflection', latex: 'E\\,I\\,\\dfrac{d^4 v}{d x^4} = q(x) \\;,\\quad E\\,I\\,\\dfrac{d^2 v}{d x^2} = M(x)', noteFa: 'در تکیه‌گاه ساده v=0 و در گیردار v=0 و θ=0 است.', noteEn: 'Pin/roller gives v=0; fixed support gives v=0 and v′=0.' },
+    ],
+  },
+  {
+    id: 'transform_comb',
+    titleFa: '۳. تبدیل تنش/کرنش، مخازن جدارنازک و کمانش (فصل ۱۲ تا ۱۵)',
+    titleEn: '3. Transformations, Pressure Vessels, Combined Loads & Buckling',
+    equations: [
+      { nameFa: 'تبدیل تنش و دایره مور', nameEn: "Stress Transformation & Mohr's Circle", latex: '\\sigma_{x\'} = \\dfrac{\\sigma_x+\\sigma_y}{2} + \\dfrac{\\sigma_x-\\sigma_y}{2}\\cos 2\\theta + \\tau_{xy}\\sin 2\\theta \\;,\\quad \\sigma_{1,2} = \\sigma_{\\text{avg}} \\pm R', noteFa: 'تنش برشی روی صفحات اصلی صفر است.', noteEn: 'Shear stress vanishes on principal planes.' },
+      { nameFa: 'مخازن جدارنازک (r/t ≥ 10)', nameEn: 'Thin-Walled Pressure Vessels', latex: '\\sigma_{\\text{hoop}} = \\dfrac{p\\,r}{t} \\;,\\quad \\sigma_{\\text{axial}} = \\dfrac{p\\,r}{2t} \\;,\\quad \\sigma_{\\text{sphere}} = \\dfrac{p\\,r}{2t}', noteFa: 'بیشینه برش مطلق در سطح بیرونی مخزن برابر σ_1/2 است.', noteEn: 'Absolute 3D max shear is p·r/(2t) in cylinder & p·r/(4t) in sphere.' },
+      { nameFa: 'کمانش الاستیک اویلر', nameEn: 'Euler Column Buckling', latex: 'P_{\\text{cr}} = \\dfrac{\\pi^2 E\\,I_{\\min}}{(K\\,L)^2} \\;,\\quad \\sigma_{\\text{cr}} = \\dfrac{\\pi^2 E}{(K L / r)^2}', noteFa: 'معتبر مشروط بر اینکه σ_cr ≤ σ_PL (کمانش الاستیک).', noteEn: 'Valid strictly when σ_cr ≤ σ_PL.' },
+    ],
+  },
+  {
+    id: 'geom_deflect',
+    titleFa: '۴. خواص هندسی مقطع، محورهای موازی و تغییرشکل تیرها (پیوست A تا C)',
+    titleEn: '4. Cross-Sectional Properties & Beam Deflection Tables (App. A–C)',
+    equations: [
+      { nameFa: 'مرکز سطح مرکب و قضیه محورهای موازی', nameEn: 'Composite Centroid & Parallel-Axis Theorem', latex: '\\bar{y} = \\dfrac{\\sum \\tilde{y}_i A_i}{\\sum A_i} \\;,\\quad I_x = \\sum (\\bar{I}_{x_i} + A_i d_{y_i}^2)', noteFa: 'فاصله d_y از مرکز سطح کل تا مرکز جزء اندازه‌گیری می‌شود.', noteEn: 'Transfer distance d_y connects each part centroid to composite centroid.' },
+      { nameFa: 'ممان‌های اینرسی اصلی و دایره مور اینرسی', nameEn: 'Principal Moments of Inertia', latex: 'I_{1,2} = \\dfrac{I_x+I_y}{2} \\pm \\sqrt{\\left(\\dfrac{I_x-I_y}{2}\\right)^2 + I_{xy}^2}', noteFa: 'حداکثر و حداقل مقاومت خمشی حول محورهای اصلی است.', noteEn: 'Extremal bending stiffness occurs along principal centroidal axes.' },
+      { nameFa: 'تغییرمکان تیرهای متعارف (برآیند خطی)', nameEn: 'Standard Elastic Deflection Superposition', latex: '\\delta_{\\max,\\text{SS}} = \\dfrac{P\\,L^3}{48\\,E\\,I} \\;,\\quad \\delta_{\\text{cant}} = \\dfrac{P\\,L^3}{3\\,E\\,I} + \\dfrac{w\\,L^4}{8\\,E\\,I}', noteFa: 'برای بارهای ترکیبی تا حد الاستیک، برآیند خطی معتبر است.', noteEn: 'Linear superposition sums slope and deflection for combined beam loads.' },
+    ],
+  },
+];
+
