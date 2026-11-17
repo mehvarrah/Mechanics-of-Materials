@@ -973,7 +973,7 @@ export default function App() {
                     />
                     <span className="truncate">{t('ماشین‌حساب‌های مهندسی', 'Engineering Calculators')}</span>
                   </span>
-                  <span className="font-mono-tabular text-[11px] opacity-75">15</span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">16</span>
                 </button>
 
                 <button
@@ -1214,17 +1214,17 @@ export default function App() {
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
                         <Calculator className="w-4 h-4" />
-                        <span>{t('۱۵ ابزار محاسباتی', '15 Validated Solvers')}</span>
+                        <span>{t('۱۶ ابزار محاسباتی', '16 Validated Solvers')}</span>
                       </span>
-                      <span className="text-[11px] font-mono-tabular text-slate-400">SI · KaTeX</span>
+                      <span className="text-[11px] font-mono-tabular text-slate-400">SI · FEM · KaTeX</span>
                     </div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {t('ماشین‌حساب‌های مهندسی مقاومت مصالح', 'Engineering Calculators Suite')}
+                      {t('ماشین‌حساب‌های مهندسی و تحلیل قاب دوبعدی', 'Engineering Calculators & 2D Frame FEA')}
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                       {t(
-                        'محاسبه تنش محوری، پیچش، اینرسی مقاطع، خمش، برش، خیز، تبدیل تنش، مخازن جدارنازک و کمانش با حل گام‌به‌گام.',
-                        'Compute axial, torsion, section inertia, bending, shear, deflections, Mohr stress, vessels & buckling with steps.'
+                        'محاسبه تنش، پیچش، خمش، خیز، دایره مور، کمانش و تحلیل اجزای محدود قاب و خرپای دوبعدی (BMD/SFD/AFD).',
+                        'Compute stress, torsion, bending, deflection, Mohr circle, buckling & 2D Frame/Truss FEA diagrams.'
                       )}
                     </p>
                   </button>

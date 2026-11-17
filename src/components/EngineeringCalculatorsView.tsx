@@ -8,6 +8,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { EngineeringDiagram } from './EngineeringDiagram';
+import { Frame2DAnalyzer } from './Frame2DAnalyzer';
 import type { DiagramType } from '../data/module_specs';
 import {
   calcAxialStress,
@@ -46,7 +47,8 @@ export type CalculatorId =
   | 'pressure_vessel'
   | 'combined_load'
   | 'factor_safety'
-  | 'column_buckling';
+  | 'column_buckling'
+  | 'frame_2d';
 
 interface CalcMeta {
   id: CalculatorId;
@@ -73,6 +75,7 @@ export const CALCULATORS: CalcMeta[] = [
   { id: 'combined_load', num: '13', fa: 'بارگذاری ترکیبی روی شفت', en: 'Combined Loading Analysis', chapterRef: 'Ch. 15', defaults: { N_kN: 45, M_kNm: 1.8, T_Nm: 900, V_kN: 18, d_mm: 60 } },
   { id: 'factor_safety', num: '14', fa: 'ضریب اطمینان و تعیین ابعاد', en: 'Factor of Safety & Sizing', chapterRef: 'Ch. 4', defaults: { P_kN: 95, sigmaFail_MPa: 250, targetFS: 1.8, actualArea_mm2: 750 } },
   { id: 'column_buckling', num: '15', fa: 'مبانی کمانش ستون اویلر', en: 'Euler Column Buckling', chapterRef: 'Adv.', defaults: { E_GPa: 200, Imin_1e6mm4: 15.3, A_mm2: 5860, L_m: 4.5, K: 1.0, sigmaY_MPa: 250 } },
+  { id: 'frame_2d', num: '16', fa: 'تحلیل قاب و خرپای دوبعدی (FEM)', en: '2D Frame & Truss FEA', chapterRef: 'FEM', defaults: {} },
 ];
 
 interface EngineeringCalculatorsViewProps {
@@ -144,6 +147,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
         return calcFactorOfSafety(num('P_kN'), num('sigmaFail_MPa'), num('targetFS'), num('actualArea_mm2'));
       case 'column_buckling':
         return calcColumnBuckling(num('E_GPa'), num('Imin_1e6mm4'), num('A_mm2'), num('L_m'), num('K'), num('sigmaY_MPa'));
+      case 'frame_2d':
+        return { ok: true, results: [], steps: [], warningsFa: [], warningsEn: [] };
     }
   }, [activeId, inputs]);
 
@@ -175,12 +180,12 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       {/* Header Banner */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2">
         <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
-          {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۱۵ ابزار تخصصی با حل گام‌به‌گام' : 'Validated Engineering Calculators · 15 Precision Solvers with Derivations'}
+          {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۱۶ ابزار تخصصی با حل گام‌به‌گام' : 'Validated Engineering Calculators · 16 Precision Solvers with Derivations'}
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
           {langMode === 'en'
-            ? 'Mechanics of Materials Engineering Calculators Suite'
-            : 'مجموعه ۱۵ ماشین‌حساب تخصصی مقاومت مصالح با فرمول‌های گام‌به‌گام'}
+            ? 'Mechanics of Materials & 2D Frame Calculators Suite'
+            : 'مجموعه ۱۶ ابزار و ماشین‌حساب تخصصی مقاومت مصالح و تحلیل سازه'}
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
           {langMode === 'en'
@@ -224,6 +229,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
         {/* Active Calculator Stage */}
         <div className="xl:col-span-8 space-y-5">
+          {activeId === 'frame_2d' ? (
+            <Frame2DAnalyzer langMode={langMode} />
+          ) : (
           <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2">
@@ -541,6 +549,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         combined_load: 'combined_3d',
                         factor_safety: 'beam_strut_fs',
                         column_buckling: 'beam_deflection',
+                        frame_2d: 'beam_diagrams',
                       };
                       const numParams: Record<string, number> = {
                         P: num('P_kN', 50),
@@ -593,6 +602,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
     </div>

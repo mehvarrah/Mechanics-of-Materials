@@ -29,6 +29,10 @@ import {
   evalStressStrain,
   computeMaterialEnergies,
 } from '../src/lib/stress_strain_engine';
+import {
+  solveFrame2D,
+  FRAME_2D_PRESETS,
+} from '../src/lib/frame2d_engine';
 
 let passed = 0;
 let failed = 0;
@@ -429,6 +433,110 @@ for (const mat of Object.values(TENSILE_MATERIALS)) {
   const stEnd = evalStressStrain(hdpe, hdpe.epsF);
   assertTrue('HDPE cold drawing regime at 20% strain', stPlat.regime === 'necking' && stPlat.sigmaEng_MPa > 23 && stPlat.sigmaEng_MPa < 28);
   assertClose('HDPE reaches chain-alignment fracture stress', stEnd.sigmaEng_MPa, hdpe.sigmaF_MPa, 1e-3);
+}
+
+console.log('=== Verifying 2D Frame & Truss Direct Stiffness Engine ===');
+
+for (const preset of FRAME_2D_PRESETS) {
+  const sol = solveFrame2D(preset);
+  assertTrue(`Frame2D preset ${preset.id} solves`, sol.ok);
+  const maxRes = Math.max(Math.abs(sol.sumFxResidual_kN), Math.abs(sol.sumFyResidual_kN), Math.abs(sol.sumMzResidual_kNm));
+  assertTrue(`Frame2D preset ${preset.id} global equilibrium`, maxRes < 1e-6, `residual=${maxRes}`);
+}
+
+// Cantilever tip load analytical benchmark: v_tip = P L^3 / (3 EI)
+{
+  const cant = solveFrame2D({
+    id: 'test_cant', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'free', fx_kN: 0, fy_kN: -20, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D cantilever ok', cant.ok);
+  assertClose('Frame2D cantilever tip uy', cant.nodeResults['B'].uy_mm, -21.333333, 1e-3);
+}
+
+// Gerber beam hinge moment exact zero check
+{
+  const gerb = solveFrame2D(FRAME_2D_PRESETS.find((p) => p.id === 'gerber_hinge_beam')!);
+  const hingeStation = gerb.memberResults[0].stations[gerb.memberResults[0].stations.length - 1];
+  assertClose('Frame2D Gerber hinge M=0', hingeStation.M_kNm, 0, 1e-4);
+}
+
+// Unstable mechanism rejected cleanly
+{
+  const unstable = solveFrame2D({
+    id: 'unstable', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'free', fx_kN: 0, fy_kN: -10, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 5000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D unstable mechanism rejected', !unstable.ok);
+}
+
+// Triangular distributed load cantilever benchmark: w0=10 kN/m at base -> 0 at tip, L=3 m
+{
+  const tri = solveFrame2D({
+    id: 'tri_cant', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 3, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 10, wEnd_kNm: 0, wDir: 'gravity', pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D triangular load ok', tri.ok);
+  assertClose('Frame2D triangular cantilever Ry', tri.nodeResults['A'].ry_kN, 15, 1e-4);
+  assertClose('Frame2D triangular cantilever M_A', tri.nodeResults['A'].rmz_kNm, 15, 1e-4);
+  assertClose('Frame2D triangular cantilever tip uy', tri.nodeResults['B'].uy_mm, -1.35, 1e-4);
+}
+
+// Concentrated member moment M0 benchmarks (clamped-clamped and simply-supported)
+{
+  // Fixed-fixed span L=6m, M0 = +24 kN.m at midspan (a=b=3m):
+  // r_theta1 = r_theta2 = 24*3*(6-3)/36 = +6 kN.m, r_v1 = +6*24*3*3/216 = +6 kN, r_v2 = -6 kN
+  const cc = solveFrame2D({
+    id: 'm0_cc', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5, m0_kNm: 24, mRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D M0 fixed-fixed ok', cc.ok);
+  assertClose('Frame2D M0 fixed-fixed RA', cc.nodeResults['A'].ry_kN, 6, 1e-4);
+  assertClose('Frame2D M0 fixed-fixed MA', cc.nodeResults['A'].rmz_kNm, 6, 1e-4);
+  assertClose('Frame2D M0 fixed-fixed RB', cc.nodeResults['B'].ry_kN, -6, 1e-4);
+  assertClose('Frame2D M0 fixed-fixed MB', cc.nodeResults['B'].rmz_kNm, 6, 1e-4);
+  assertTrue('Frame2D M0 fixed-fixed equilibrium', Math.abs(cc.sumMzResidual_kNm) < 1e-6);
+
+  // Simply-supported span L=6m, M0 = +24 kN.m at a=2m (mRatio=1/3):
+  // Sum M_A = M0 + RB*L = 0 => RB = -4 kN, RA = +4 kN
+  const ss = solveFrame2D({
+    id: 'm0_ss', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5, m0_kNm: 24, mRatio: 1 / 3 },
+    ],
+  });
+  assertTrue('Frame2D M0 simply-supported ok', ss.ok);
+  assertClose('Frame2D M0 simply-supported RA', ss.nodeResults['A'].ry_kN, 4, 1e-4);
+  assertClose('Frame2D M0 simply-supported RB', ss.nodeResults['B'].ry_kN, -4, 1e-4);
+  assertTrue('Frame2D M0 simply-supported equilibrium', Math.abs(ss.sumMzResidual_kNm) < 1e-6);
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

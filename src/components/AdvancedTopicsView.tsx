@@ -15,6 +15,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { Advanced3DViewer } from './Advanced3DViewer';
+import { Frame2DAnalyzer } from './Frame2DAnalyzer';
 import { ADVANCED_TOPICS_GUIDES } from '../data/advanced_topics_data';
 
 export interface AdvancedTopicSpec {
@@ -315,6 +316,7 @@ export const AdvancedTopicsView: React.FC<{
   const [femK1, setFemK1] = useState<number>(60); // kN/mm
   const [femK2, setFemK2] = useState<number>(40); // kN/mm
   const [femP_kN, setFemP_kN] = useState<number>(120);
+  const [femMode, setFemMode] = useState<'2d_frame' | '1d_bar'>('2d_frame');
   const [unsymB_mm, setUnsymB_mm] = useState<number>(60);
   const [unsymH_mm, setUnsymH_mm] = useState<number>(120);
   const [unsymThetaDeg, setUnsymThetaDeg] = useState<number>(30);
@@ -1167,40 +1169,74 @@ export const AdvancedTopicsView: React.FC<{
               const shift3 = Math.min(54, u3_mm * 4.5);
               return (
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
-                    <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>{uiLang === 'fa' ? 'حل‌گر زنده المان محدود دوالمانه ۱D ([K]{u}={F})' : 'Live 2-Element 1D Bar FEM Solver ([K]{u}={F})'}</span>
-                  </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
-                      <svg viewBox="0 0 280 110" className="w-full h-28 select-none">
-                        <rect x="20" y="25" width="12" height="60" className="fill-slate-400 dark:fill-slate-600" />
-                        <rect x="32" y="42" width={85 + shift2} height="26" className="fill-teal-600/25 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
-                        <rect x={117 + shift2} y="47" width={85 + (shift3 - shift2)} height="16" className="fill-amber-500/25 stroke-amber-500" strokeWidth="2" />
-                        <circle cx="32" cy="55" r="4" className="fill-slate-700 dark:fill-white" />
-                        <circle cx={117 + shift2} cy="55" r="4.5" className="fill-teal-700 dark:fill-teal-300" />
-                        <circle cx={202 + shift3} cy="55" r="4.5" className="fill-rose-600" />
-                        <line x1={202 + shift3} y1="55" x2={252 + shift3 * 0.3} y2="55" className="stroke-rose-600" strokeWidth="2.4" />
-                        <text x="140" y="96" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 font-mono-tabular text-[10px] font-bold">
-                          u₂ = {u2_mm.toFixed(2)} mm · u₃ = {u3_mm.toFixed(2)} mm
-                        </text>
-                      </svg>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                    <div className="flex items-center gap-2">
+                      <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                      <span>
+                        {femMode === '2d_frame'
+                          ? uiLang === 'fa'
+                            ? 'شبیه‌ساز المان محدود قاب و خرپای دوبعدی (Direct Stiffness)'
+                            : 'Interactive 2D Frame & Truss Direct Stiffness FEA Lab'
+                          : uiLang === 'fa'
+                          ? 'حل‌گر زنده المان محدود دوالمانه ۱D ([K]{u}={F})'
+                          : 'Live 2-Element 1D Bar FEM Solver ([K]{u}={F})'}
+                      </span>
                     </div>
-                    <div className="lg:col-span-6 space-y-2.5 text-xs">
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>k₁ = (EA/L)₁</span><span dir="ltr" className="font-mono-tabular font-bold">{femK1} kN/mm</span></div>
-                        <input type="range" min={20} max={120} step={5} value={femK1} onChange={(e) => setFemK1(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>k₂ = (EA/L)₂</span><span dir="ltr" className="font-mono-tabular font-bold">{femK2} kN/mm</span></div>
-                        <input type="range" min={20} max={120} step={5} value={femK2} onChange={(e) => setFemK2(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>F₃ = P</span><span dir="ltr" className="font-mono-tabular font-bold">{femP_kN} kN</span></div>
-                        <input type="range" min={20} max={240} step={10} value={femP_kN} onChange={(e) => setFemP_kN(Number(e.target.value))} className="w-full accent-rose-600 cursor-pointer" />
-                      </div>
+                    <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                      <button
+                        type="button"
+                        onClick={() => setFemMode('2d_frame')}
+                        className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
+                          femMode === '2d_frame' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {uiLang === 'fa' ? 'قاب و خرپای ۲D' : '2D Frame & Truss'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFemMode('1d_bar')}
+                        className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
+                          femMode === '1d_bar' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {uiLang === 'fa' ? 'میله دوالمانه ۱D' : '1D 2-Element Bar'}
+                      </button>
                     </div>
                   </div>
+                  {femMode === '2d_frame' ? (
+                    <Frame2DAnalyzer langMode={langMode} compact />
+                  ) : (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                      <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+                        <svg viewBox="0 0 280 110" className="w-full h-28 select-none">
+                          <rect x="20" y="25" width="12" height="60" className="fill-slate-400 dark:fill-slate-600" />
+                          <rect x="32" y="42" width={85 + shift2} height="26" className="fill-teal-600/25 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
+                          <rect x={117 + shift2} y="47" width={85 + (shift3 - shift2)} height="16" className="fill-amber-500/25 stroke-amber-500" strokeWidth="2" />
+                          <circle cx="32" cy="55" r="4" className="fill-slate-700 dark:fill-white" />
+                          <circle cx={117 + shift2} cy="55" r="4.5" className="fill-teal-700 dark:fill-teal-300" />
+                          <circle cx={202 + shift3} cy="55" r="4.5" className="fill-rose-600" />
+                          <line x1={202 + shift3} y1="55" x2={252 + shift3 * 0.3} y2="55" className="stroke-rose-600" strokeWidth="2.4" />
+                          <text x="140" y="96" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 font-mono-tabular text-[10px] font-bold">
+                            u₂ = {u2_mm.toFixed(2)} mm · u₃ = {u3_mm.toFixed(2)} mm
+                          </text>
+                        </svg>
+                      </div>
+                      <div className="lg:col-span-6 space-y-2.5 text-xs">
+                        <div className="space-y-1">
+                          <div className="flex justify-between"><span>k₁ = (EA/L)₁</span><span dir="ltr" className="font-mono-tabular font-bold">{femK1} kN/mm</span></div>
+                          <input type="range" min={20} max={120} step={5} value={femK1} onChange={(e) => setFemK1(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex justify-between"><span>k₂ = (EA/L)₂</span><span dir="ltr" className="font-mono-tabular font-bold">{femK2} kN/mm</span></div>
+                          <input type="range" min={20} max={120} step={5} value={femK2} onChange={(e) => setFemK2(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex justify-between"><span>F₃ = P</span><span dir="ltr" className="font-mono-tabular font-bold">{femP_kN} kN</span></div>
+                          <input type="range" min={20} max={240} step={10} value={femP_kN} onChange={(e) => setFemP_kN(Number(e.target.value))} className="w-full accent-rose-600 cursor-pointer" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })()}
