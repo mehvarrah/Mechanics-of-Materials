@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { StructuralAnimationStudio } from './StructuralAnimationStudio';
 
 interface MechanicsIntroViewProps {
   langMode: LangMode;
@@ -759,6 +760,9 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
           ))}
         </div>
       </section>
+
+      {/* Section 3.5: Interactive 3D FEM Animations Studio */}
+      <StructuralAnimationStudio langMode={langMode} initialScene="tension_comp" compact />
 
       {/* Section 4: Roadmap of the 4 Main Loadings -> Chapters */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">

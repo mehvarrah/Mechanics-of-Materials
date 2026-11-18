@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calculator,
+  PanelRight,
   RotateCcw,
   Sigma,
 } from 'lucide-react';
@@ -89,6 +90,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [activeId, setActiveId] = useState<CalculatorId>(initialCalcId);
+  const [showCalcRail, setShowCalcRail] = useState<boolean>(initialCalcId !== 'frame_2d');
   const activeMeta = useMemo(() => CALCULATORS.find((c) => c.id === activeId) || CALCULATORS[0], [activeId]);
   const [inputs, setInputs] = useState<Record<string, number | string>>(() => ({
     ...(CALCULATORS.find((c) => c.id === initialCalcId) || CALCULATORS[0]).defaults,
@@ -98,6 +100,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     const meta = CALCULATORS.find((c) => c.id === id) || CALCULATORS[0];
     setActiveId(id);
     setInputs({ ...meta.defaults });
+    if (id === 'frame_2d') {
+      setShowCalcRail(false);
+    }
   };
 
   const handleReset = () => {
@@ -153,7 +158,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   }, [activeId, inputs]);
 
   const NumberField = (props: { k: string; fa: string; en: string; unit: string; step?: number }) => (
-    <label className="block space-y-1">
+    <label className="block space-y-1.5">
       <div className="flex items-center justify-between text-xs gap-2">
         <span className="font-medium text-slate-700 dark:text-slate-300">
           {uiLang === 'fa' ? props.fa : props.en}
@@ -170,65 +175,91 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
         value={inputs[props.k] ?? 0}
         onChange={(e) => setVal(props.k, parseFloat(e.target.value))}
         dir="ltr"
-        className="w-full px-3 py-2 rounded-lg text-sm font-mono-tabular bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+        className="w-full px-3.5 py-2.5 rounded-lg text-sm font-mono-tabular bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
       />
     </label>
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2">
-        <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
-          {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۱۶ ابزار تخصصی با حل گام‌به‌گام' : 'Validated Engineering Calculators · 16 Precision Solvers with Derivations'}
+    <div className="space-y-4">
+      {/* Compact Header & Tool Switcher Bar */}
+      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-xs font-mono-tabular font-semibold text-teal-700 dark:text-teal-400">
+            {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۱۶ ابزار تخصصی' : 'Validated Engineering Calculators · 16 Precision Solvers'}
+          </div>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            {langMode === 'en'
+              ? 'Mechanics of Materials & 2D Frame Calculators Suite'
+              : 'مجموعه ۱۶ ابزار و ماشین‌حساب تخصصی مقاومت مصالح و تحلیل سازه'}
+          </h1>
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-          {langMode === 'en'
-            ? 'Mechanics of Materials & 2D Frame Calculators Suite'
-            : 'مجموعه ۱۶ ابزار و ماشین‌حساب تخصصی مقاومت مصالح و تحلیل سازه'}
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
-          {langMode === 'en'
-            ? 'Compute exact SI engineering results with KaTeX step-by-step substitutions, physical validity checks (no divide-by-zero), and thin-wall / buckling model warnings.'
-            : 'محاسبه دقیق پارامترهای مکانیک مصالح در واحدهای استاندارد SI همراه با نمایش جایگذاری عددی فرمول‌ها، کنترل خطاهای هندسی و هشدار محدودیت‌های تئوری (مانند نسبت r/t < 10 یا کمانش غیرالاستیک).'}
-        </p>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <select
+            value={activeId}
+            onChange={(e) => handleSelectCalc(e.target.value as CalculatorId)}
+            aria-label={uiLang === 'fa' ? 'انتخاب ماشین‌حساب' : 'Select Calculator'}
+            className="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer max-w-[290px]"
+          >
+            {CALCULATORS.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.num}. {langMode === 'en' ? c.en : c.fa} ({c.chapterRef})
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setShowCalcRail((v) => !v)}
+            className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+              showCalcRail
+                ? 'bg-teal-700 border-teal-700 text-white'
+                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <PanelRight className="w-4 h-4" />
+            <span>{uiLang === 'fa' ? (showCalcRail ? 'بستن فهرست ابزارها' : 'فهرست ۱۶ ابزار') : showCalcRail ? 'Hide Tools' : 'All 16 Tools'}</span>
+          </button>
+        </div>
       </section>
 
-      {/* Main Split: Selector Grid + Active Calculator Deck */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* 15 Calculators Selector Rail */}
-        <aside className="xl:col-span-4 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-1">
-          {CALCULATORS.map((c) => {
-            const active = c.id === activeId;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => handleSelectCalc(c.id)}
-                className={`w-full text-start px-3 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-teal-700 text-white font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                }`}
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className={`font-mono-tabular text-[11px] shrink-0 ${active ? 'text-amber-300' : 'text-teal-700 dark:text-teal-400 font-bold'}`}>
-                    {c.num}.
+      {/* Main Split: Collapsible Compact Selector Rail + Full-Breathing Stage */}
+      <div className={showCalcRail ? 'grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-5 items-start' : 'space-y-4'}>
+        {showCalcRail && (
+          <aside className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-1">
+            {CALCULATORS.map((c) => {
+              const active = c.id === activeId;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleSelectCalc(c.id)}
+                  className={`w-full text-start px-3 py-2.5 rounded-xl text-xs sm:text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`font-mono-tabular text-xs shrink-0 ${active ? 'text-amber-300' : 'text-teal-700 dark:text-teal-400 font-bold'}`}>
+                      {c.num}.
+                    </span>
+                    <span className="truncate">
+                      {langMode === 'en' ? c.en : c.fa}
+                    </span>
                   </span>
-                  <span className="truncate">
-                    {langMode === 'en' ? c.en : c.fa}
+                  <span className={`text-[11px] font-mono-tabular shrink-0 ${active ? 'text-teal-100' : 'text-slate-400'}`}>
+                    {c.chapterRef}
                   </span>
-                </span>
-                <span className={`text-[10px] font-mono-tabular shrink-0 ${active ? 'text-teal-100' : 'text-slate-400'}`}>
-                  {c.chapterRef}
-                </span>
-              </button>
-            );
-          })}
-        </aside>
+                </button>
+              );
+            })}
+          </aside>
+        )}
 
         {/* Active Calculator Stage */}
-        <div className="xl:col-span-8 space-y-5">
+        <div className="min-w-0 space-y-5">
           {activeId === 'frame_2d' ? (
             <Frame2DAnalyzer langMode={langMode} />
           ) : (

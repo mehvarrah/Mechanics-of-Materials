@@ -8,15 +8,18 @@ import {
   FilePlus2,
   Hand,
   Maximize2,
+  Minimize2,
   MousePointerClick,
   Pause,
   Play,
+  Plus,
   Redo2,
   RotateCcw,
   Sigma,
   SlidersHorizontal,
   Trash2,
   Undo2,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -28,12 +31,19 @@ import {
   FrameModel,
   FrameNode,
   LoadDirection,
+  MemberDistLoad,
+  MemberMomentLoad,
+  MemberPointLoad,
   SECTION_PROFILES,
   SupportType,
+  getMemberDistLoads,
+  getMemberMomentLoads,
+  getMemberPointLoads,
   solveFrame2D,
+  syncMemberLegacyLoadFields,
 } from '../lib/frame2d_engine';
 
-type DiagramOverlay = 'loads' | 'bmd' | 'sfd' | 'afd' | 'deformed' | 'stress';
+type DiagramOverlay = 'none' | 'bmd' | 'sfd' | 'afd' | 'deformed' | 'stress';
 type CanvasTool =
   | 'select'
   | 'pan'
@@ -102,17 +112,98 @@ type DragInfo =
       startClientY: number;
       moved: boolean;
     }
-  | { kind: 'move_p'; memberId: string; moved: boolean }
-  | { kind: 'scale_p'; memberId: string; moved: boolean }
-  | { kind: 'move_m0'; memberId: string; moved: boolean }
-  | { kind: 'scale_m0'; memberId: string; startClientY: number; origM0: number; moved: boolean }
-  | { kind: 'scale_w1' | 'scale_w2' | 'scale_w_both'; memberId: string; moved: boolean }
+  | { kind: 'move_p'; memberId: string; loadId: string; moved: boolean }
+  | { kind: 'scale_p'; memberId: string; loadId: string; moved: boolean }
+  | { kind: 'move_m0'; memberId: string; loadId: string; moved: boolean }
+  | { kind: 'scale_m0'; memberId: string; loadId: string; startClientY: number; origM0: number; moved: boolean }
+  | {
+      kind: 'scale_w1' | 'scale_w2' | 'scale_w_both';
+      memberId: string;
+      loadId: string;
+      startClientX: number;
+      startClientY: number;
+      origW1: number;
+      origW2: number;
+      moved: boolean;
+    }
+  | {
+      kind: 'scale_w_body';
+      memberId: string;
+      loadId: string;
+      startClientX: number;
+      startClientY: number;
+      origW1: number;
+      origW2: number;
+      origSr: number;
+      origEr: number;
+      gestureAxis: 'undecided' | 'along' | 'perp';
+      moved: boolean;
+    }
+  | { kind: 'span_w_start' | 'span_w_end'; memberId: string; loadId: string; moved: boolean }
   | {
       kind: 'scale_node_fy' | 'scale_node_fx' | 'scale_node_mz';
       nodeId: string;
       startClientY: number;
       origVal: number;
       moved: boolean;
+    }
+  | {
+      kind: 'rotate_support';
+      nodeId: string;
+      moved: boolean;
+    }
+  | {
+      kind: 'move_support';
+      sourceNodeId: string;
+      support: SupportType;
+      supportAngleDeg?: number;
+      startClientX: number;
+      startClientY: number;
+      origX: number;
+      origY: number;
+      moved: boolean;
+    }
+  | {
+      kind: 'place_load_p';
+      memberId: string;
+      loadId: string;
+      val: number;
+      moved: boolean;
+    }
+  | {
+      kind: 'place_load_m0';
+      memberId: string;
+      loadId: string;
+      val: number;
+      moved: boolean;
+    }
+  | {
+      kind: 'place_scale_w';
+      memberId: string;
+      loadId: string;
+      startClientX: number;
+      startClientY: number;
+      origW1: number;
+      origW2: number;
+      moved: boolean;
+    }
+  | {
+      kind: 'place_scale_node';
+      subKind: 'scale_node_fy' | 'scale_node_fx' | 'scale_node_mz';
+      nodeId: string;
+      startClientX: number;
+      startClientY: number;
+      origVal: number;
+      moved: boolean;
+    }
+  | {
+      kind: 'drop_palette_load';
+      loadTool: 'load_p' | 'load_w' | 'load_m0' | 'load_fy' | 'load_fx' | 'load_mz';
+      val: number;
+      moved: boolean;
+      startClientX?: number;
+      startClientY?: number;
+      fromDropdown?: boolean;
     };
 
 interface Frame2DAnalyzerProps {
@@ -120,10 +211,10 @@ interface Frame2DAnalyzerProps {
   compact?: boolean;
 }
 
-const SVG_W = 680;
-const SVG_H = 420;
-const PAD_X = 78;
-const PAD_Y = 72;
+const BASE_SVG_W = 860;
+const BASE_SVG_H = 540;
+const PAD_X = 92;
+const PAD_Y = 82;
 
 // Crisp CAD Toolbar Icons (inspired by SW Frame 2D)
 const CadSvgIcon: React.FC<{
@@ -217,7 +308,7 @@ const CadSvgIcon: React.FC<{
   }
 };
 
-// High-Contrast Pill Label for SVG Load & Diagram Numbers (never smears or collides)
+// Compact High-Contrast Label for SVG Load, Reaction & Diagram Numbers
 const SvgBadge: React.FC<{
   x: number;
   y: number;
@@ -225,27 +316,55 @@ const SvgBadge: React.FC<{
   textClass: string;
   boxClass?: string;
   anchor?: 'middle' | 'start' | 'end';
+  leaderX?: number;
+  leaderY?: number;
 }> = ({
   x,
   y,
   text,
   textClass,
-  boxClass = 'fill-white/95 dark:fill-[#0B1418]/95 stroke-slate-300 dark:stroke-slate-700',
+  boxClass = 'fill-white/95 dark:fill-[#0B1216]/95 stroke-slate-300/85 dark:stroke-slate-700/85',
   anchor = 'middle',
+  leaderX,
+  leaderY,
 }) => {
-  const w = Math.max(30, text.length * 6.9 + 14);
-  const h = 19;
-  const rx = anchor === 'middle' ? x - w / 2 : anchor === 'start' ? x - 4 : x - w + 4;
-  const tx = anchor === 'middle' ? x : anchor === 'start' ? x + 3 : x - 3;
+  const w = Math.max(28, text.length * 6.5 + 12);
+  const h = 18;
+  const cx = anchor === 'middle' ? x : anchor === 'start' ? x + w / 2 - 3 : x - w / 2 + 3;
+  const rx = cx - w / 2;
+  const showLeader =
+    leaderX !== undefined &&
+    leaderY !== undefined &&
+    Math.hypot(cx - leaderX, y - leaderY) > 16;
   return (
     <g className="pointer-events-none">
-      <rect x={rx} y={y - h / 2} width={w} height={h} rx={4.5} className={boxClass} strokeWidth="1.1" />
+      {showLeader && (
+        <>
+          <line
+            x1={leaderX}
+            y1={leaderY}
+            x2={cx}
+            y2={y}
+            className="stroke-slate-400/75 dark:stroke-slate-500/75"
+            strokeWidth="1"
+            strokeDasharray="2.5 2"
+          />
+          <circle
+            cx={leaderX}
+            cy={leaderY}
+            r="2"
+            className="fill-slate-400/85 dark:fill-slate-500/85 stroke-none"
+          />
+        </>
+      )}
+      <rect x={rx} y={y - h / 2} width={w} height={h} rx={4} className={boxClass} strokeWidth="0.85" />
       <text
-        x={tx}
+        x={cx}
         y={y + 3.8}
-        textAnchor={anchor}
+        textAnchor="middle"
+        direction="ltr"
         stroke="none"
-        className={`font-mono-tabular text-[11px] font-bold ${textClass}`}
+        className={`font-mono-tabular text-[11px] font-semibold [direction:ltr] [unicode-bidi:bidi-override] ${textClass}`}
       >
         {text}
       </text>
@@ -253,15 +372,230 @@ const SvgBadge: React.FC<{
   );
 };
 
+interface SvgBadgeCandidate {
+  id: string;
+  text: string;
+  textClass: string;
+  boxClass?: string;
+  prefX: number;
+  prefY: number;
+  anchorX: number;
+  anchorY: number;
+  priority: number;
+}
+
+interface PlacedSvgBadge extends SvgBadgeCandidate {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+}
+
+interface ObstacleRect {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+}
+
+interface SegmentObstacle {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function pointToSegmentDistSq(px: number, py: number, x1: number, y1: number, x2: number, y2: number): number {
+  const vx = x2 - x1;
+  const vy = y2 - y1;
+  const lenSq = vx * vx + vy * vy;
+  if (lenSq < 1e-6) {
+    const dx = px - x1;
+    const dy = py - y1;
+    return dx * dx + dy * dy;
+  }
+  const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / lenSq));
+  const projX = x1 + t * vx;
+  const projY = y1 + t * vy;
+  const dx = px - projX;
+  const dy = py - projY;
+  return dx * dx + dy * dy;
+}
+
+function rectOverlapArea(
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number,
+  bx: number,
+  by: number,
+  bw: number,
+  bh: number,
+  pad = 0
+): number {
+  const ox = Math.min(ax + aw / 2 + pad, bx + bw / 2) - Math.max(ax - aw / 2 - pad, bx - bw / 2);
+  if (ox <= 0) return 0;
+  const oy = Math.min(ay + ah / 2 + pad, by + bh / 2) - Math.max(ay - ah / 2 - pad, by - bh / 2);
+  if (oy <= 0) return 0;
+  return ox * oy;
+}
+
+function badgeHitsSegment(
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  seg: SegmentObstacle,
+  clearance = 5
+): boolean {
+  const threshSq = (h / 2 + clearance) * (h / 2 + clearance);
+  const sampleFracs = [-0.42, -0.21, 0, 0.21, 0.42];
+  for (const f of sampleFracs) {
+    if (pointToSegmentDistSq(cx + f * w, cy, seg.x1, seg.y1, seg.x2, seg.y2) < threshSq) {
+      return true;
+    }
+  }
+  // Check vertical edge samples in case a near-vertical member crosses horizontally through the box
+  const halfW = w / 2 + clearance;
+  const halfH = h / 2 + clearance;
+  const minX = Math.min(seg.x1, seg.x2);
+  const maxX = Math.max(seg.x1, seg.x2);
+  const minY = Math.min(seg.y1, seg.y2);
+  const maxY = Math.max(seg.y1, seg.y2);
+  if (maxX >= cx - halfW && minX <= cx + halfW && maxY >= cy - halfH && minY <= cy + halfH) {
+    // Sample along segment for vertical/diagonal members intersecting middle
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8;
+      const sx = seg.x1 + (seg.x2 - seg.x1) * t;
+      const sy = seg.y1 + (seg.y2 - seg.y1) * t;
+      if (Math.abs(sx - cx) < halfW && Math.abs(sy - cy) < halfH) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function resolveSvgBadgePositions(
+  candidates: SvgBadgeCandidate[],
+  hardRects: ObstacleRect[],
+  hudRects: ObstacleRect[],
+  softRects: ObstacleRect[],
+  segments: SegmentObstacle[],
+  svgW = BASE_SVG_W,
+  svgH = BASE_SVG_H
+): PlacedSvgBadge[] {
+  const sorted = [...candidates].sort((a, b) => b.priority - a.priority);
+  const placed: PlacedSvgBadge[] = [];
+  const angleOffsets = [
+    0,
+    Math.PI / 6,
+    -Math.PI / 6,
+    Math.PI / 3,
+    -Math.PI / 3,
+    Math.PI / 2,
+    -Math.PI / 2,
+    (2 * Math.PI) / 3,
+    -(2 * Math.PI) / 3,
+    (5 * Math.PI) / 6,
+    -(5 * Math.PI) / 6,
+    Math.PI,
+  ];
+  const radii = [20, 32, 46, 62, 82, 104];
+
+  for (const cand of sorted) {
+    const w = Math.max(28, cand.text.length * 6.5 + 12);
+    const h = 18;
+    const minCx = w / 2 + 10;
+    const maxCx = svgW - w / 2 - 10;
+    const minCy = h / 2 + 10;
+    const maxCy = svgH - h / 2 - 10;
+    const clampX = (x: number) => Math.max(minCx, Math.min(maxCx, x));
+    const clampY = (y: number) => Math.max(minCy, Math.min(maxCy, y));
+
+    const dxPref = cand.prefX - cand.anchorX;
+    const dyPref = cand.prefY - cand.anchorY;
+    const baseAngle = Math.hypot(dxPref, dyPref) > 2 ? Math.atan2(dyPref, dxPref) : -Math.PI / 2;
+
+    const testCoords: [number, number][] = [[clampX(cand.prefX), clampY(cand.prefY)]];
+    for (const r of radii) {
+      for (const da of angleOffsets) {
+        const ang = baseAngle + da;
+        testCoords.push([clampX(cand.prefX + Math.cos(ang) * r), clampY(cand.prefY + Math.sin(ang) * r)]);
+      }
+    }
+    for (const r of [28, 44, 64]) {
+      for (const da of angleOffsets) {
+        const ang = baseAngle + da;
+        testCoords.push([clampX(cand.anchorX + Math.cos(ang) * r), clampY(cand.anchorY + Math.sin(ang) * r)]);
+      }
+    }
+
+    let bestX = testCoords[0][0];
+    let bestY = testCoords[0][1];
+    let bestScore = Infinity;
+
+    for (let idx = 0; idx < testCoords.length; idx++) {
+      const [cx, cy] = testCoords[idx];
+      let penalty = 0;
+
+      for (const p of placed) {
+        const area = rectOverlapArea(cx, cy, w, h, p.cx, p.cy, p.w, p.h, 5);
+        if (area > 0) penalty += 15000 + area * 12;
+      }
+      for (const hr of hardRects) {
+        const area = rectOverlapArea(cx, cy, w, h, hr.cx, hr.cy, hr.w, hr.h, 3);
+        if (area > 0) penalty += 4500 + area * 6;
+      }
+      for (const seg of segments) {
+        if (badgeHitsSegment(cx, cy, w, h, seg, 5)) {
+          penalty += 2100;
+        }
+      }
+      for (const hud of hudRects) {
+        const area = rectOverlapArea(cx, cy, w, h, hud.cx, hud.cy, hud.w, hud.h, 4);
+        if (area > 0) penalty += 1400 + area * 3;
+      }
+      for (const sr of softRects) {
+        const area = rectOverlapArea(cx, cy, w, h, sr.cx, sr.cy, sr.w, sr.h, 2);
+        if (area > 0) penalty += 380 + area * 2;
+      }
+
+      const distPref = Math.hypot(cx - cand.prefX, cy - cand.prefY);
+      const distAnchor = Math.hypot(cx - cand.anchorX, cy - cand.anchorY);
+      const score = penalty + distPref * 0.38 + distAnchor * 0.1;
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = cx;
+        bestY = cy;
+        if (idx === 0 && penalty === 0) break;
+      }
+    }
+
+    placed.push({ ...cand, cx: bestX, cy: bestY, w, h });
+  }
+
+  return placed;
+}
+
 function cloneModel(m: FrameModel): FrameModel {
   return {
     ...m,
     nodes: m.nodes.map((n) => ({ ...n })),
-    members: m.members.map((mem) => ({ ...mem })),
+    members: m.members.map((mem) => ({
+      ...mem,
+      pointLoads: mem.pointLoads ? mem.pointLoads.map((l) => ({ ...l })) : undefined,
+      momentLoads: mem.momentLoads ? mem.momentLoads.map((l) => ({ ...l })) : undefined,
+      distLoads: mem.distLoads ? mem.distLoads.map((l) => ({ ...l })) : undefined,
+    })),
   };
 }
 
-function computeFitCamera(nodes: FrameNode[]): CameraState {
+function computeFitCamera(nodes: FrameNode[], svgW = BASE_SVG_W, svgH = BASE_SVG_H): CameraState {
+  if (nodes.length === 0) {
+    return { cx: 3, cy: 2, pxPerM: svgW > 1050 ? 78 : 68 };
+  }
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -273,21 +607,41 @@ function computeFitCamera(nodes: FrameNode[]): CameraState {
     maxY = Math.max(maxY, n.y);
   });
   if (!Number.isFinite(minX)) {
-    minX = 0;
-    maxX = 6;
-    minY = 0;
-    maxY = 4;
+    return { cx: 3, cy: 2, pxPerM: 68 };
   }
   const spanX = Math.max(3, maxX - minX);
   const spanY = Math.max(2.6, maxY - minY);
-  const availW = SVG_W - 2 * PAD_X;
-  const availH = SVG_H - 2 * PAD_Y;
+  const availW = Math.max(240, svgW - 2 * PAD_X);
+  const availH = Math.max(220, svgH - 2 * PAD_Y);
   const rawPx = Math.min(availW / (spanX * 1.32), availH / (spanY * 1.48));
-  const pxPerM = Math.max(12, Math.min(160, rawPx));
+  const pxPerM = Math.max(12, Math.min(180, rawPx));
   return {
     cx: (minX + maxX) / 2,
     cy: (minY + maxY) / 2,
     pxPerM,
+  };
+}
+
+function clientToSvgCoords(
+  svgEl: SVGSVGElement,
+  clientX: number,
+  clientY: number,
+  svgW = BASE_SVG_W,
+  svgH = BASE_SVG_H
+): { px: number; py: number; scale: number } {
+  const ctm = typeof svgEl.getScreenCTM === 'function' ? svgEl.getScreenCTM() : null;
+  if (ctm && Math.abs(ctm.a) > 1e-6 && typeof svgEl.createSVGPoint === 'function') {
+    const pt = svgEl.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const local = pt.matrixTransform(ctm.inverse());
+    return { px: local.x, py: local.y, scale: ctm.a };
+  }
+  const rect = svgEl.getBoundingClientRect();
+  return {
+    px: ((clientX - rect.left) / Math.max(1, rect.width)) * svgW,
+    py: ((clientY - rect.top) / Math.max(1, rect.height)) * svgH,
+    scale: Math.max(0.1, rect.width / svgW),
   };
 }
 
@@ -300,41 +654,125 @@ function loadDirUnitScreen(dir: LoadDirection | undefined, dxPx: number, dyPx: n
   return [0, 1];
 }
 
+function distLoadVisualHeights(w1: number, w2: number): [number, number] {
+  const peakAbs = Math.max(Math.abs(w1), Math.abs(w2));
+  if (peakAbs < 1e-6) return [0, 0];
+  const peakH = Math.min(58, Math.max(9, Math.pow(peakAbs, 0.85) * 1.12));
+  return [(w1 / peakAbs) * peakH, (w2 / peakAbs) * peakH];
+}
+
+function getSupportVisualAngle(n: Pick<FrameNode, 'support' | 'supportAngleDeg'>): number {
+  if (n.support === 'free') return 0;
+  const base = n.support === 'roller_x' ? -90 : 0;
+  return base + (n.supportAngleDeg ?? 0);
+}
+
+const SupportGraphic: React.FC<{
+  support: SupportType;
+  px: number;
+  py: number;
+  angleDeg: number;
+  ghost?: boolean;
+}> = ({ support, px, py, angleDeg, ghost = false }) => {
+  if (support === 'free') return null;
+  const strokeCls = ghost
+    ? 'stroke-amber-500 dark:stroke-amber-400'
+    : 'stroke-slate-600 dark:stroke-slate-300';
+  const fillCls = ghost
+    ? 'fill-amber-400/20'
+    : 'fill-slate-200 dark:fill-slate-700';
+
+  return (
+    <g
+      transform={`rotate(${-angleDeg} ${px} ${py})`}
+      className={ghost ? 'opacity-75 pointer-events-none' : undefined}
+    >
+      {!ghost && <rect x={px - 14} y={py + 3} width={28} height={20} rx={4} fill="transparent" />}
+      {support === 'fixed' && (
+        <g className={strokeCls}>
+          <line x1={px - 12} y1={py + 5} x2={px + 12} y2={py + 5} strokeWidth="2.4" />
+          {[-9, -3, 3, 9].map((dx) => (
+            <line key={dx} x1={px + dx} y1={py + 5} x2={px + dx - 4} y2={py + 12} strokeWidth="1.4" />
+          ))}
+        </g>
+      )}
+      {support === 'pin' && (
+        <g className={`${strokeCls} ${fillCls}`}>
+          <polygon points={`${px},${py + 2} ${px - 9},${py + 14} ${px + 9},${py + 14}`} strokeWidth="1.6" />
+          <line x1={px - 12} y1={py + 14} x2={px + 12} y2={py + 14} strokeWidth="1.8" />
+        </g>
+      )}
+      {(support === 'roller_y' || support === 'roller_x') && (
+        <g className={`${strokeCls} ${fillCls}`}>
+          <polygon points={`${px},${py + 2} ${px - 8},${py + 12} ${px + 8},${py + 12}`} strokeWidth="1.5" />
+          <circle cx={px - 5} cy={py + 15} r="2.2" />
+          <circle cx={px + 5} cy={py + 15} r="2.2" />
+          <line x1={px - 11} y1={py + 18} x2={px + 11} y2={py + 18} strokeWidth="1.6" />
+        </g>
+      )}
+    </g>
+  );
+};
+
+/**
+ * Curved directional moment arrow obeying right-hand rule in world axes:
+ * val >= 0 -> CCW (+Mz / +M0), val < 0 -> CW (-Mz / -M0).
+ */
+const MomentArrowGraphic: React.FC<{
+  cx: number;
+  cy: number;
+  r?: number;
+  val: number;
+  strokeWidth?: number | string;
+  dashed?: boolean;
+  strokeOnly?: boolean;
+}> = ({ cx, cy, r = 11.5, val, strokeWidth = 2, dashed = false, strokeOnly = false }) => {
+  const ccw = val >= 0;
+  const k = Math.SQRT1_2 * r;
+  const xBR = cx + k;
+  const yBR = cy + k;
+  const xBL = cx - k;
+  const yBL = cy + k;
+  // CCW goes from bottom-right over top (sweep=0) to bottom-left; CW goes bottom-left over top (sweep=1) to bottom-right
+  const dArc = ccw
+    ? `M ${xBR.toFixed(2)},${yBR.toFixed(2)} A ${r} ${r} 0 1 0 ${xBL.toFixed(2)},${yBL.toFixed(2)}`
+    : `M ${xBL.toFixed(2)},${yBL.toFixed(2)} A ${r} ${r} 0 1 1 ${xBR.toFixed(2)},${yBR.toFixed(2)}`;
+  const tipX = ccw ? xBL + 1.5 : xBR - 1.5;
+  const tipY = (ccw ? yBL : yBR) + 1.5;
+  // Tangent unit vector at endpoint: CCW at +135° -> (+0.707, +0.707); CW at +45° -> (-0.707, +0.707)
+  const tx = ccw ? Math.SQRT1_2 : -Math.SQRT1_2;
+  const ty = Math.SQRT1_2;
+  const nx = -ty;
+  const ny = tx;
+  const bx = tipX - tx * 6.2;
+  const by = tipY - ty * 6.2;
+  const arrowPts = `${tipX.toFixed(2)},${tipY.toFixed(2)} ${(bx + nx * 3.1).toFixed(2)},${(by + ny * 3.1).toFixed(2)} ${(bx - nx * 3.1).toFixed(2)},${(by - ny * 3.1).toFixed(2)}`;
+  return (
+    <>
+      <path
+        d={dArc}
+        fill="none"
+        strokeWidth={strokeWidth}
+        strokeDasharray={dashed ? '3 2' : undefined}
+        className="pointer-events-none"
+      />
+      {!strokeOnly && (
+        <polygon points={arrowPts} stroke="none" className="fill-current pointer-events-none" />
+      )}
+    </>
+  );
+};
+
 const BLANK_STARTER_MODEL: FrameModel = {
   id: 'custom_blank',
-  titleFa: 'مدل سفارشی جدید',
-  titleEn: 'Custom Blank Model',
+  titleFa: 'بوم خالی جدید (طراحی از صفر)',
+  titleEn: 'Blank Canvas (Build from Zero)',
   descFa:
-    'سازه پایه آماده ویرایش؛ گره‌ها، اعضا و بارها را مستقیماً با ماوس بکشید، با اسکرول زوم کنید و از نوار ابزار بالا گره، عضو، تکیه‌گاه و بار اضافه نمایید.',
+    'صفحه کاملاً خالی برای طراحی آزاد؛ از نوار ابزار بالا «عضو» یا «گره» را بزنید و مستقیم روی شبکه کلیک یا درگ کنید.',
   descEn:
-    'Starter span ready for CAD editing: drag nodes, whole members, and loads directly with the mouse, or use the CAD icon ribbon above.',
-  nodes: [
-    { id: 'N1', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-    { id: 'N2', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
-  ],
-  members: [
-    {
-      id: 'M1',
-      label: 'AB',
-      startId: 'N1',
-      endId: 'N2',
-      kind: 'frame',
-      releaseStart: false,
-      releaseEnd: false,
-      E_GPa: 200,
-      A_cm2: 39.1,
-      I_cm4: 3890,
-      wGrav_kNm: 12,
-      wEnd_kNm: 12,
-      wDir: 'gravity',
-      pGrav_kN: 20,
-      pRatio: 0.5,
-      m0_kNm: 0,
-      mRatio: 0.5,
-      h_mm: 240,
-      fy_MPa: 240,
-    },
-  ],
+    'Clean empty workspace: pick Member or Node above and click-drag directly on the grid to build your structure from scratch.',
+  nodes: [],
+  members: [],
 };
 
 export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
@@ -351,45 +789,106 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   const [camera, setCamera] = useState<CameraState>(() => computeFitCamera(FRAME_2D_PRESETS[0].nodes));
   const [snapStep, setSnapStep] = useState<number>(0.5);
-  const [overlay, setOverlay] = useState<DiagramOverlay>('bmd');
+  const [activeDiagram, setActiveDiagram] = useState<DiagramOverlay>('bmd');
+  const [showLoads, setShowLoads] = useState<boolean>(true);
+  const [showReactions, setShowReactions] = useState<boolean>(true);
+  const [showValues, setShowValues] = useState<boolean>(true);
   const [tool, setTool] = useState<CanvasTool>('select');
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [brushVal, setBrushVal] = useState<number>(20);
+  const [loadDirBrush, setLoadDirBrush] = useState<'auto' | LoadDirection>('auto');
+  const [wEndBrush, setWEndBrush] = useState<number | null>(null);
+  const [wSpanRange, setWSpanRange] = useState<[number, number]>([0, 1]);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('editor');
   const [selectedNodeId, setSelectedNodeId] = useState<string>(FRAME_2D_PRESETS[0].nodes[1]?.id || 'N1');
   const [selectedMemberId, setSelectedMemberId] = useState<string>(FRAME_2D_PRESETS[0].members[1]?.id || 'M1');
+  const [selectedLoad, setSelectedLoad] = useState<{
+    memberId: string;
+    kind: 'w' | 'p' | 'm0';
+    loadId: string;
+  } | null>(null);
   const [pendingStartNodeId, setPendingStartNodeId] = useState<string | null>(null);
   const [deformScale, setDeformScale] = useState<number>(45);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [animPhase, setAnimPhase] = useState<number>(1);
-  const [hoverInfo, setHoverInfo] = useState<{ wx: number; wy: number; snapNodeId: string | null } | null>(null);
+  const [hoverInfo, setHoverInfo] = useState<{
+    wx: number;
+    wy: number;
+    snapNodeId: string | null;
+    memberSnap: { memberId: string; t: number; wx: number; wy: number } | null;
+  } | null>(null);
+  const [supportDragPreview, setSupportDragPreview] = useState<{
+    wx: number;
+    wy: number;
+    snapNodeId: string | null;
+    memberSnap: { memberId: string; t: number; wx: number; wy: number } | null;
+    support: SupportType;
+    angleDeg: number;
+  } | null>(null);
+  const [loadDragPreview, setLoadDragPreview] = useState<{
+    loadTool: 'load_p' | 'load_w' | 'load_m0' | 'load_fy' | 'load_fx' | 'load_mz';
+    val: number;
+    clientX: number;
+    clientY: number;
+    overSvg: boolean;
+    wx: number;
+    wy: number;
+    snapNodeId: string | null;
+    memberSnap: { memberId: string; t: number; wx: number; wy: number } | null;
+  } | null>(null);
   const [activeDragKind, setActiveDragKind] = useState<DragInfo['kind'] | null>(null);
   const [probeRatio, setProbeRatio] = useState<number>(0.5);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [showInspectorInFs, setShowInspectorInFs] = useState<boolean>(false);
+  const [fsStageSize, setFsStageSize] = useState<{ w: number; h: number }>({ w: 1280, h: 720 });
 
   const svgRef = useRef<SVGSVGElement>(null);
+  const viewportStageRef = useRef<HTMLDivElement>(null);
   const ribbonRef = useRef<HTMLDivElement>(null);
   const dragInfoRef = useRef<DragInfo | null>(null);
   const suppressClickRef = useRef<boolean>(false);
+  const uidCounterRef = useRef<number>(100);
+  const prevExpandedRef = useRef<boolean>(false);
+
+  const svgW = isExpanded ? fsStageSize.w : BASE_SVG_W;
+  const svgH = isExpanded ? fsStageSize.h : BASE_SVG_H;
+
+  const nextUid = (prefix: string) => {
+    uidCounterRef.current += 1;
+    return `${prefix}${Date.now().toString(36)}_${uidCounterRef.current}`;
+  };
+
+  const nextNodeLabel = (nodes: FrameNode[]) => {
+    const used = new Set(nodes.map((n) => n.label));
+    for (let cycle = 0; cycle < 10; cycle++) {
+      for (let i = 0; i < 26; i++) {
+        const candidate = `${String.fromCharCode(65 + i)}${cycle === 0 ? '' : cycle}`;
+        if (!used.has(candidate)) return candidate;
+      }
+    }
+    return `N${nodes.length + 1}`;
+  };
 
   const commitModel = (updater: (prev: FrameModel) => FrameModel) => {
+    const next = updater(cloneModel(liveRef.current.model));
+    liveRef.current.model = next;
     setHistory((prevHist) => {
       const idx = liveRef.current.histIdx;
-      const curr = prevHist[idx] || prevHist[0];
-      const next = updater(cloneModel(curr));
       const trimmed = prevHist.slice(0, idx + 1);
       const updated = [...trimmed, next].slice(-35);
       const nextIdx = updated.length - 1;
       liveRef.current.histIdx = nextIdx;
-      liveRef.current.model = next;
       setHistIdx(nextIdx);
       return updated;
     });
   };
 
   const replaceCurrentHistoryModel = (updater: (prev: FrameModel) => FrameModel) => {
+    const next = updater(cloneModel(liveRef.current.model));
+    liveRef.current.model = next;
     setHistory((prevHist) => {
       const idx = liveRef.current.histIdx;
-      return prevHist.map((h, i) => (i === idx ? updater(cloneModel(h)) : h));
+      return prevHist.map((h, i) => (i === idx ? next : h));
     });
   };
 
@@ -399,9 +898,16 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     camera,
     snapStep,
     tool,
+    brushVal,
+    loadDirBrush,
+    wEndBrush,
+    wSpanRange,
     selectedNodeId,
     selectedMemberId,
+    selectedLoad,
     pendingStartNodeId,
+    svgW: BASE_SVG_W,
+    svgH: BASE_SVG_H,
     canUndo: false,
     canRedo: false,
   });
@@ -412,15 +918,65 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     camera,
     snapStep,
     tool,
+    brushVal,
+    loadDirBrush,
+    wEndBrush,
+    wSpanRange,
     selectedNodeId,
     selectedMemberId,
+    selectedLoad,
     pendingStartNodeId,
+    svgW,
+    svgH,
     canUndo: histIdx > 0,
     canRedo: histIdx < history.length - 1,
   };
 
   const canUndo = histIdx > 0;
   const canRedo = histIdx < history.length - 1;
+
+  // Measure fullscreen viewport stage so SVG fills 100vw x 100vh seamlessly with zero letterboxing
+  useEffect(() => {
+    if (!isExpanded) {
+      if (prevExpandedRef.current) {
+        prevExpandedRef.current = false;
+        setCamera(computeFitCamera(liveRef.current.model.nodes, BASE_SVG_W, BASE_SVG_H));
+      }
+      return;
+    }
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const measure = (shouldRefit: boolean) => {
+      const el = viewportStageRef.current;
+      const rect = el ? el.getBoundingClientRect() : null;
+      const w = Math.max(360, Math.round(rect?.width || window.innerWidth || 1280));
+      const h = Math.max(360, Math.round(rect?.height || window.innerHeight || 720));
+      setFsStageSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      if (shouldRefit) {
+        setCamera(computeFitCamera(liveRef.current.model.nodes, w, h));
+      }
+    };
+
+    const entering = !prevExpandedRef.current;
+    prevExpandedRef.current = true;
+    measure(entering);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && viewportStageRef.current) {
+      ro = new ResizeObserver(() => measure(false));
+      ro.observe(viewportStageRef.current);
+    }
+    const onResize = () => measure(false);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      ro?.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [isExpanded]);
 
   // Close CAD ribbon dropdowns on outside click
   useEffect(() => {
@@ -435,7 +991,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   // Animation loop for Deformed shape
   useEffect(() => {
-    if (!isAnimating || overlay !== 'deformed') {
+    if (!isAnimating || activeDiagram !== 'deformed') {
       setAnimPhase(1);
       return;
     }
@@ -453,7 +1009,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isAnimating, overlay]);
+  }, [isAnimating, activeDiagram]);
 
   const bounds = useMemo(() => {
     const { cx, cy, pxPerM } = camera;
@@ -461,32 +1017,220 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       cx,
       cy,
       pxPerM,
-      toPxX: (wx: number) => SVG_W / 2 + (wx - cx) * pxPerM,
-      toPxY: (wy: number) => SVG_H / 2 - (wy - cy) * pxPerM,
-      toWorldX: (px: number) => cx + (px - SVG_W / 2) / pxPerM,
-      toWorldY: (py: number) => cy - (py - SVG_H / 2) / pxPerM,
+      toPxX: (wx: number) => svgW / 2 + (wx - cx) * pxPerM,
+      toPxY: (wy: number) => svgH / 2 - (wy - cy) * pxPerM,
+      toWorldX: (px: number) => cx + (px - svgW / 2) / pxPerM,
+      toWorldY: (py: number) => cy - (py - svgH / 2) / pxPerM,
     };
-  }, [camera]);
+  }, [camera, svgW, svgH]);
 
   const snapVal = (v: number, step: number) => Math.round(v / step) * step;
 
-  const clientToSvgAndSnap = (clientX: number, clientY: number) => {
+  const findMemberSnap = (
+    px: number,
+    py: number,
+    curModel: FrameModel,
+    cam: CameraState,
+    maxPxDist = 18,
+    allowNearEnds = false
+  ): { memberId: string; t: number; wx: number; wy: number } | null => {
+    const curW = liveRef.current.svgW;
+    const curH = liveRef.current.svgH;
+    let bestDist = maxPxDist;
+    let best: { memberId: string; t: number; wx: number; wy: number } | null = null;
+    const minT = allowNearEnds ? -0.15 : 0.04;
+    const maxT = allowNearEnds ? 1.15 : 0.96;
+    for (const m of curModel.members) {
+      const n1 = curModel.nodes.find((n) => n.id === m.startId);
+      const n2 = curModel.nodes.find((n) => n.id === m.endId);
+      if (!n1 || !n2) continue;
+      const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+      const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+      const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+      const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 < 4) continue;
+      const rawT = ((px - x1) * dx + (py - y1) * dy) / len2;
+      if (rawT <= minT || rawT >= maxT) continue;
+      const clampedRaw = Math.min(1, Math.max(0, rawT));
+      const projX = x1 + dx * clampedRaw;
+      const projY = y1 + dy * clampedRaw;
+      const dist = Math.hypot(px - projX, py - projY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        const tSnap = Math.round(clampedRaw * 20) / 20;
+        const clampedT = Math.min(0.95, Math.max(0.05, tSnap));
+        best = {
+          memberId: m.id,
+          t: clampedT,
+          wx: Math.round((n1.x + (n2.x - n1.x) * clampedT) * 100) / 100,
+          wy: Math.round((n1.y + (n2.y - n1.y) * clampedT) * 100) / 100,
+        };
+      }
+    }
+    return best;
+  };
+
+  const splitMemberWithSupportNode = (
+    prev: FrameModel,
+    memberId: string,
+    t: number,
+    support: SupportType,
+    supportAngleDeg?: number
+  ): { nextModel: FrameModel; createdNodeId: string } => {
+    const orig = prev.members.find((m) => m.id === memberId);
+    if (!orig) return { nextModel: prev, createdNodeId: '' };
+    const n1 = prev.nodes.find((n) => n.id === orig.startId);
+    const n2 = prev.nodes.find((n) => n.id === orig.endId);
+    if (!n1 || !n2) return { nextModel: prev, createdNodeId: '' };
+
+    const clampedT = Math.min(0.95, Math.max(0.05, t));
+    const nx = Math.round((n1.x + (n2.x - n1.x) * clampedT) * 100) / 100;
+    const ny = Math.round((n1.y + (n2.y - n1.y) * clampedT) * 100) / 100;
+
+    const newId = nextUid('N');
+    const newLabel = nextNodeLabel(prev.nodes);
+    const newNode: FrameNode = {
+      id: newId,
+      label: newLabel,
+      x: nx,
+      y: ny,
+      support,
+      supportAngleDeg,
+      fx_kN: 0,
+      fy_kN: 0,
+      mz_kNm: 0,
+    };
+
+    const pts = getMemberPointLoads(orig);
+    const moms = getMemberMomentLoads(orig);
+    const dists = getMemberDistLoads(orig);
+
+    const ptsA: MemberPointLoad[] = [];
+    const ptsB: MemberPointLoad[] = [];
+    pts.forEach((p) => {
+      if (p.ratio <= clampedT) {
+        ptsA.push({ ...p, ratio: Math.min(0.95, Math.max(0.05, Math.round((p.ratio / clampedT) * 100) / 100)) });
+      } else {
+        ptsB.push({
+          ...p,
+          ratio: Math.min(0.95, Math.max(0.05, Math.round(((p.ratio - clampedT) / (1 - clampedT)) * 100) / 100)),
+        });
+      }
+    });
+
+    const momsA: MemberMomentLoad[] = [];
+    const momsB: MemberMomentLoad[] = [];
+    moms.forEach((mm) => {
+      if (mm.ratio <= clampedT) {
+        momsA.push({ ...mm, ratio: Math.min(0.95, Math.max(0.05, Math.round((mm.ratio / clampedT) * 100) / 100)) });
+      } else {
+        momsB.push({
+          ...mm,
+          ratio: Math.min(0.95, Math.max(0.05, Math.round(((mm.ratio - clampedT) / (1 - clampedT)) * 100) / 100)),
+        });
+      }
+    });
+
+    const distsA: MemberDistLoad[] = [];
+    const distsB: MemberDistLoad[] = [];
+    dists.forEach((d) => {
+      const sr = d.startRatio ?? 0;
+      const er = d.endRatio ?? 1;
+      const w1 = d.w1_kNm;
+      const w2 = d.w2_kNm ?? d.w1_kNm;
+      const span = Math.max(1e-4, er - sr);
+      const evalW = (tPos: number) => Math.round((w1 + (w2 - w1) * ((tPos - sr) / span)) * 100) / 100;
+
+      if (sr < clampedT - 1e-4) {
+        const subEnd = Math.min(er, clampedT);
+        distsA.push({
+          ...d,
+          id: `${d.id}_a`,
+          w1_kNm: evalW(sr),
+          w2_kNm: evalW(subEnd),
+          startRatio: Math.round((sr / clampedT) * 100) / 100,
+          endRatio: Math.round((subEnd / clampedT) * 100) / 100,
+        });
+      }
+      if (er > clampedT + 1e-4) {
+        const subStart = Math.max(sr, clampedT);
+        distsB.push({
+          ...d,
+          id: `${d.id}_b`,
+          w1_kNm: evalW(subStart),
+          w2_kNm: evalW(er),
+          startRatio: Math.round(((subStart - clampedT) / (1 - clampedT)) * 100) / 100,
+          endRatio: Math.round(((er - clampedT) / (1 - clampedT)) * 100) / 100,
+        });
+      }
+    });
+
+    const mA: FrameMember = syncMemberLegacyLoadFields({
+      ...orig,
+      id: `${orig.id}_a_${Date.now().toString().slice(-3)}`,
+      label: `${n1.label}${newLabel}`,
+      startId: n1.id,
+      endId: newId,
+      releaseEnd: orig.kind === 'truss',
+      pointLoads: ptsA,
+      momentLoads: momsA,
+      distLoads: distsA,
+    });
+
+    const mB: FrameMember = syncMemberLegacyLoadFields({
+      ...orig,
+      id: `${orig.id}_b_${Date.now().toString().slice(-3)}`,
+      label: `${newLabel}${n2.label}`,
+      startId: newId,
+      endId: n2.id,
+      releaseStart: orig.kind === 'truss',
+      pointLoads: ptsB,
+      momentLoads: momsB,
+      distLoads: distsB,
+    });
+
+    return {
+      createdNodeId: newId,
+      nextModel: {
+        ...prev,
+        nodes: [...prev.nodes, newNode],
+        members: prev.members.flatMap((m) => (m.id === memberId ? [mA, mB] : [m])),
+      },
+    };
+  };
+
+  const clientToSvgAndSnap = (clientX: number, clientY: number, overrideTool?: CanvasTool) => {
     const svgEl = svgRef.current;
     const cam = liveRef.current.camera;
     const step = liveRef.current.snapStep;
     const curModel = liveRef.current.model;
-    if (!svgEl) return { px: 0, py: 0, wx: 0, wy: 0, snapNodeId: null as string | null };
-    const rect = svgEl.getBoundingClientRect();
-    const px = ((clientX - rect.left) / Math.max(1, rect.width)) * SVG_W;
-    const py = ((clientY - rect.top) / Math.max(1, rect.height)) * SVG_H;
-    const rawWx = cam.cx + (px - SVG_W / 2) / cam.pxPerM;
-    const rawWy = cam.cy - (py - SVG_H / 2) / cam.pxPerM;
+    const effTool = overrideTool ?? liveRef.current.tool;
+    const isMemberLoadTool = effTool === 'load_p' || effTool === 'load_w' || effTool === 'load_m0';
+    const isNodalLoadTool = effTool === 'load_fy' || effTool === 'load_fx' || effTool === 'load_mz';
+    if (!svgEl) {
+      return {
+        px: 0,
+        py: 0,
+        wx: 0,
+        wy: 0,
+        snapNodeId: null as string | null,
+        memberSnap: null as { memberId: string; t: number; wx: number; wy: number } | null,
+      };
+    }
+    const curW = liveRef.current.svgW;
+    const curH = liveRef.current.svgH;
+    const { px, py } = clientToSvgCoords(svgEl, clientX, clientY, curW, curH);
+    const rawWx = cam.cx + (px - curW / 2) / cam.pxPerM;
+    const rawWy = cam.cy - (py - curH / 2) / cam.pxPerM;
 
     let snapNodeId: string | null = null;
-    let bestDist = 15;
+    let bestDist = isNodalLoadTool ? 38 : 15;
     for (const n of curModel.nodes) {
-      const nx = SVG_W / 2 + (n.x - cam.cx) * cam.pxPerM;
-      const ny = SVG_H / 2 - (n.y - cam.cy) * cam.pxPerM;
+      const nx = curW / 2 + (n.x - cam.cx) * cam.pxPerM;
+      const ny = curH / 2 - (n.y - cam.cy) * cam.pxPerM;
       const d = Math.hypot(px - nx, py - ny);
       if (d < bestDist) {
         bestDist = d;
@@ -495,9 +1239,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     }
 
     const snappedNode = snapNodeId ? curModel.nodes.find((n) => n.id === snapNodeId) : undefined;
-    const wx = snappedNode ? snappedNode.x : snapVal(rawWx, step);
-    const wy = snappedNode ? snappedNode.y : snapVal(rawWy, step);
-    return { px, py, wx, wy, snapNodeId };
+    const memberSnap =
+      snapNodeId && !isMemberLoadTool
+        ? null
+        : findMemberSnap(px, py, curModel, cam, isMemberLoadTool ? 38 : 18, isMemberLoadTool);
+    const wx = isMemberLoadTool && memberSnap
+      ? memberSnap.wx
+      : snappedNode
+      ? snappedNode.x
+      : memberSnap
+      ? memberSnap.wx
+      : snapVal(rawWx, step);
+    const wy = isMemberLoadTool && memberSnap
+      ? memberSnap.wy
+      : snappedNode
+      ? snappedNode.y
+      : memberSnap
+      ? memberSnap.wy
+      : snapVal(rawWy, step);
+    return { px, py, wx, wy, snapNodeId, memberSnap };
   };
 
   const applyModelUpdate = (movedFlag: boolean, updater: (prev: FrameModel) => FrameModel) => {
@@ -512,7 +1272,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     curNodes: FrameNode[],
     wx: number,
     wy: number,
-    preferredId: string | null
+    preferredId: string | null,
+    support: SupportType = 'free',
+    supportAngleDeg?: number
   ): { node: FrameNode; added: FrameNode | null } => {
     if (preferredId) {
       const ex = curNodes.find((n) => n.id === preferredId);
@@ -521,15 +1283,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const nearExisting = curNodes.find((n) => Math.hypot(n.x - wx, n.y - wy) < 0.08);
     if (nearExisting) return { node: nearExisting, added: null };
 
-    const nextIdx = curNodes.length + 1;
-    const newId = `N${Date.now().toString().slice(-4)}_${nextIdx}`;
-    const letter = String.fromCharCode(64 + ((nextIdx - 1) % 26) + 1);
     const created: FrameNode = {
-      id: newId,
-      label: `${letter}${nextIdx > 26 ? nextIdx : ''}`,
+      id: nextUid('N'),
+      label: nextNodeLabel(curNodes),
       x: wx,
       y: wy,
-      support: 'free',
+      support,
+      supportAngleDeg,
       fx_kN: 0,
       fy_kN: 0,
       mz_kNm: 0,
@@ -540,12 +1300,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const addMemberBetween = (startId: string, endId: string, memberKind: 'frame' | 'truss', extraNode?: FrameNode) => {
     if (startId === endId) return;
     commitModel((prev) => {
-      const nodes = extraNode ? [...prev.nodes, extraNode] : prev.nodes;
+      const nodes = extraNode && !prev.nodes.some((n) => n.id === extraNode.id) ? [...prev.nodes, extraNode] : prev.nodes;
       const n1 = nodes.find((n) => n.id === startId);
       const n2 = nodes.find((n) => n.id === endId);
       if (!n1 || !n2 || Math.hypot(n2.x - n1.x, n2.y - n1.y) < 0.1) return prev;
       const isTruss = memberKind === 'truss';
-      const newId = `M${Date.now().toString().slice(-4)}_${prev.members.length + 1}`;
+      const newId = nextUid('M');
       const newMem: FrameMember = {
         id: newId,
         label: `${n1.label}${n2.label}`,
@@ -572,6 +1332,190 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     });
   };
 
+  const resolveMemberLoadDir = (
+    m: FrameMember,
+    nodes: FrameNode[],
+    dirPref: 'auto' | LoadDirection = 'auto'
+  ): LoadDirection => {
+    if (dirPref !== 'auto') return dirPref;
+    const n1 = nodes.find((n) => n.id === m.startId);
+    const n2 = nodes.find((n) => n.id === m.endId);
+    if (!n1 || !n2) return 'gravity';
+    const isNearlyVertical = Math.abs(n2.x - n1.x) < 0.25 * Math.abs(n2.y - n1.y);
+    return isNearlyVertical ? 'global_x' : 'gravity';
+  };
+
+  const nextFreeLoadRatio = (existingRatios: number[]): number => {
+    const candidates = [0.5, 0.33, 0.67, 0.25, 0.75, 0.2, 0.8, 0.4, 0.6];
+    for (const c of candidates) {
+      if (existingRatios.every((r) => Math.abs(r - c) > 0.08)) return c;
+    }
+    return 0.5;
+  };
+
+  const appendPointLoadToMember = (
+    memberId: string,
+    ratio: number,
+    p_kN: number,
+    dirPref: 'auto' | LoadDirection = liveRef.current.loadDirBrush
+  ): string => {
+    const loadId = nextUid('PL');
+    const clampedR = Math.round(Math.min(0.95, Math.max(0.05, ratio)) * 100) / 100;
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const dir = resolveMemberLoadDir(m, prev.nodes, dirPref);
+        const existing = getMemberPointLoads(m);
+        const nextPts: MemberPointLoad[] = [...existing, { id: loadId, p_kN, ratio: clampedR, dir }];
+        return syncMemberLegacyLoadFields({ ...m, pointLoads: nextPts });
+      }),
+    }));
+    return loadId;
+  };
+
+  const removeNearestPointLoad = (memberId: string, ratio: number) => {
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const existing = getMemberPointLoads(m);
+        if (existing.length === 0) return m;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        existing.forEach((p, idx) => {
+          const d = Math.abs(p.ratio - ratio);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+        const nextPts = existing.filter((_, idx) => idx !== bestIdx);
+        return syncMemberLegacyLoadFields({ ...m, pointLoads: nextPts });
+      }),
+    }));
+  };
+
+  const appendMomentLoadToMember = (memberId: string, ratio: number, m0_kNm: number): string => {
+    const loadId = nextUid('ML');
+    const clampedR = Math.round(Math.min(0.95, Math.max(0.05, ratio)) * 100) / 100;
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const existing = getMemberMomentLoads(m);
+        const nextMoms: MemberMomentLoad[] = [...existing, { id: loadId, m0_kNm, ratio: clampedR }];
+        return syncMemberLegacyLoadFields({ ...m, momentLoads: nextMoms });
+      }),
+    }));
+    return loadId;
+  };
+
+  const removeNearestMomentLoad = (memberId: string, ratio: number) => {
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const existing = getMemberMomentLoads(m);
+        if (existing.length === 0) return m;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        existing.forEach((mm, idx) => {
+          const d = Math.abs(mm.ratio - ratio);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+        const nextMoms = existing.filter((_, idx) => idx !== bestIdx);
+        return syncMemberLegacyLoadFields({ ...m, momentLoads: nextMoms });
+      }),
+    }));
+  };
+
+  const applyDistLoadToMember = (
+    memberId: string,
+    w1_kNm: number,
+    w2_kNm: number,
+    startRatio: number,
+    endRatio: number,
+    dirPref: 'auto' | LoadDirection = liveRef.current.loadDirBrush,
+    forceAppend = false
+  ): string => {
+    const sr = Math.max(0, Math.min(0.95, Math.min(startRatio, endRatio)));
+    const er = Math.min(1, Math.max(sr + 0.05, Math.max(startRatio, endRatio)));
+    let targetId = nextUid('DL');
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        const dir = resolveMemberLoadDir(m, prev.nodes, dirPref);
+        const existing = getMemberDistLoads(m);
+        const matchIdx = forceAppend
+          ? -1
+          : existing.findIndex(
+              (d) =>
+                Math.abs((d.startRatio ?? 0) - sr) < 0.02 &&
+                Math.abs((d.endRatio ?? 1) - er) < 0.02 &&
+                (d.dir || 'gravity') === dir
+            );
+        let nextDists: MemberDistLoad[];
+        if (matchIdx >= 0) {
+          targetId = existing[matchIdx].id;
+          nextDists = existing.map((d, idx) =>
+            idx === matchIdx ? { ...d, w1_kNm, w2_kNm, startRatio: sr, endRatio: er, dir } : d
+          );
+        } else {
+          nextDists = [...existing, { id: targetId, w1_kNm, w2_kNm, startRatio: sr, endRatio: er, dir }];
+        }
+        return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+      }),
+    }));
+    return targetId;
+  };
+
+  const removeMemberLoadItem = (memberId: string, kind: 'p' | 'm0' | 'w', loadId: string) => {
+    setSelectedLoad((prevSel) =>
+      prevSel && prevSel.memberId === memberId && prevSel.kind === kind && prevSel.loadId === loadId
+        ? null
+        : prevSel
+    );
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => {
+        if (m.id !== memberId) return m;
+        if (kind === 'p') {
+          return syncMemberLegacyLoadFields({
+            ...m,
+            pointLoads: getMemberPointLoads(m).filter((l) => l.id !== loadId),
+          });
+        }
+        if (kind === 'm0') {
+          return syncMemberLegacyLoadFields({
+            ...m,
+            momentLoads: getMemberMomentLoads(m).filter((l) => l.id !== loadId),
+          });
+        }
+        return syncMemberLegacyLoadFields({
+          ...m,
+          distLoads: getMemberDistLoads(m).filter((l) => l.id !== loadId),
+        });
+      }),
+    }));
+  };
+
+  const clearMemberDistLoads = (memberId: string) => {
+    setSelectedLoad((prevSel) =>
+      prevSel && prevSel.memberId === memberId && prevSel.kind === 'w' ? null : prevSel
+    );
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) =>
+        m.id === memberId ? syncMemberLegacyLoadFields({ ...m, distLoads: [] }) : m
+      ),
+    }));
+  };
+
   // Global Mouse Drag, Wheel-to-Cursor Zoom, and Keyboard Shortcuts
   useEffect(() => {
     const svgEl = svgRef.current;
@@ -579,17 +1523,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const handleWheel = (e: WheelEvent) => {
       if (!svgEl) return;
       e.preventDefault();
-      const rect = svgEl.getBoundingClientRect();
-      const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * SVG_W;
-      const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * SVG_H;
+      const curW = liveRef.current.svgW;
+      const curH = liveRef.current.svgH;
+      const { px, py } = clientToSvgCoords(svgEl, e.clientX, e.clientY, curW, curH);
       const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
       setCamera((prev) => {
         const nextPx = Math.max(12, Math.min(220, prev.pxPerM * factor));
-        const wx = prev.cx + (px - SVG_W / 2) / prev.pxPerM;
-        const wy = prev.cy - (py - SVG_H / 2) / prev.pxPerM;
+        const wx = prev.cx + (px - curW / 2) / prev.pxPerM;
+        const wy = prev.cy - (py - curH / 2) / prev.pxPerM;
         return {
-          cx: wx - (px - SVG_W / 2) / nextPx,
-          cy: wy + (py - SVG_H / 2) / nextPx,
+          cx: wx - (px - curW / 2) / nextPx,
+          cy: wy + (py - curH / 2) / nextPx,
           pxPerM: nextPx,
         };
       });
@@ -603,7 +1547,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       const drag = dragInfoRef.current;
       if (!drag || !svgEl) return;
 
+      const curW = liveRef.current.svgW;
+      const curH = liveRef.current.svgH;
       const rect = svgEl.getBoundingClientRect();
+      const { px, py, scale: svgScale } = clientToSvgCoords(svgEl, e.clientX, e.clientY, curW, curH);
       const cam = liveRef.current.camera;
       const step = liveRef.current.snapStep;
       const curModel = liveRef.current.model;
@@ -611,12 +1558,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       if (drag.kind === 'pan') {
         const dxClient = e.clientX - drag.startClientX;
         const dyClient = e.clientY - drag.startClientY;
-        if (Math.hypot(dxClient, dyClient) > 3) {
+        if (Math.hypot(dxClient, dyClient) > 5) {
           drag.moved = true;
           suppressClickRef.current = true;
         }
-        const dxSvg = (dxClient / Math.max(1, rect.width)) * SVG_W;
-        const dySvg = (dyClient / Math.max(1, rect.height)) * SVG_H;
+        const dxSvg = dxClient / Math.max(0.1, svgScale);
+        const dySvg = dyClient / Math.max(0.1, svgScale);
         setCamera({
           cx: drag.origCx - dxSvg / cam.pxPerM,
           cy: drag.origCy + dySvg / cam.pxPerM,
@@ -626,20 +1573,65 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
 
       if (drag.kind === 'draw_member') {
-        const { wx, wy, snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY);
-        setHoverInfo({ wx, wy, snapNodeId });
+        const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
+        setHoverInfo({ wx, wy, snapNodeId, memberSnap });
         if (Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) > 10) {
           drag.moved = true;
         }
         return;
       }
 
-      const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * SVG_W;
-      const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * SVG_H;
+      if (drag.kind === 'rotate_support') {
+        const node = curModel.nodes.find((n) => n.id === drag.nodeId);
+        if (!node) return;
+        const nodePxX = curW / 2 + (node.x - cam.cx) * cam.pxPerM;
+        const nodePxY = curH / 2 - (node.y - cam.cy) * cam.pxPerM;
+        const rawDeg = (Math.atan2(px - nodePxX, py - nodePxY) * 180) / Math.PI;
+        const stepDeg = e.shiftKey ? 1 : 5;
+        let snappedDeg = Math.round(rawDeg / stepDeg) * stepDeg;
+        if (snappedDeg === -180) snappedDeg = 180;
+
+        const curVisDeg = getSupportVisualAngle(node);
+        if (snappedDeg === curVisDeg) return;
+        const wasMoved = drag.moved;
+        drag.moved = true;
+        suppressClickRef.current = true;
+        applyModelUpdate(wasMoved, (prev) => ({
+          ...prev,
+          nodes: prev.nodes.map((n) => {
+            if (n.id !== drag.nodeId) return n;
+            return {
+              ...n,
+              support: n.support === 'roller_x' ? 'roller_y' : n.support,
+              supportAngleDeg: snappedDeg,
+            };
+          }),
+        }));
+        return;
+      }
+
+      if (drag.kind === 'move_support') {
+        if (!drag.moved && Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) < 4) {
+          return;
+        }
+        drag.moved = true;
+        suppressClickRef.current = true;
+        const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
+        const effSnapNode = snapNodeId && snapNodeId !== drag.sourceNodeId ? snapNodeId : null;
+        setSupportDragPreview({
+          wx,
+          wy,
+          snapNodeId: effSnapNode,
+          memberSnap,
+          support: drag.support,
+          angleDeg: getSupportVisualAngle({ support: drag.support, supportAngleDeg: drag.supportAngleDeg }),
+        });
+        return;
+      }
 
       if (drag.kind === 'node') {
-        const dxWorld = ((e.clientX - drag.startClientX) / Math.max(1, rect.width)) * (SVG_W / cam.pxPerM);
-        const dyWorld = -((e.clientY - drag.startClientY) / Math.max(1, rect.height)) * (SVG_H / cam.pxPerM);
+        const dxWorld = (e.clientX - drag.startClientX) / Math.max(0.1, svgScale * cam.pxPerM);
+        const dyWorld = -(e.clientY - drag.startClientY) / Math.max(0.1, svgScale * cam.pxPerM);
         const nx = snapVal(drag.origX + dxWorld, step);
         const ny = snapVal(drag.origY + dyWorld, step);
         const curNode = curModel.nodes.find((n) => n.id === drag.nodeId);
@@ -664,8 +1656,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
 
       if (drag.kind === 'member') {
-        const dxWorld = snapVal(((e.clientX - drag.startClientX) / Math.max(1, rect.width)) * (SVG_W / cam.pxPerM), step);
-        const dyWorld = snapVal(-((e.clientY - drag.startClientY) / Math.max(1, rect.height)) * (SVG_H / cam.pxPerM), step);
+        const dxWorld = snapVal((e.clientX - drag.startClientX) / Math.max(0.1, svgScale * cam.pxPerM), step);
+        const dyWorld = snapVal(-(e.clientY - drag.startClientY) / Math.max(0.1, svgScale * cam.pxPerM), step);
         const nStart = curModel.nodes.find((n) => n.id === drag.startId);
         const nEnd = curModel.nodes.find((n) => n.id === drag.endId);
         const targetStartX = drag.origStartX + dxWorld;
@@ -698,10 +1690,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
         const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
         if (!mem || !n1 || !n2) return;
-        const x1 = SVG_W / 2 + (n1.x - cam.cx) * cam.pxPerM;
-        const y1 = SVG_H / 2 - (n1.y - cam.cy) * cam.pxPerM;
-        const x2 = SVG_W / 2 + (n2.x - cam.cx) * cam.pxPerM;
-        const y2 = SVG_H / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
         const dx = x2 - x1;
         const dy = y2 - y1;
         const len2 = dx * dx + dy * dy;
@@ -709,21 +1701,35 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         const rawT = ((px - x1) * dx + (py - y1) * dy) / len2;
         const ratio = Math.round(Math.min(0.95, Math.max(0.05, rawT)) * 20) / 20;
 
-        if (drag.kind === 'move_p' && mem.pRatio !== ratio) {
+        if (drag.kind === 'move_p') {
+          const pts = getMemberPointLoads(mem);
+          const item = pts.find((l) => l.id === drag.loadId);
+          if (!item || item.ratio === ratio) return;
           const wasMoved = drag.moved;
           drag.moved = true;
           suppressClickRef.current = true;
           applyModelUpdate(wasMoved, (prev) => ({
             ...prev,
-            members: prev.members.map((m) => (m.id === drag.memberId ? { ...m, pRatio: ratio } : m)),
+            members: prev.members.map((m) => {
+              if (m.id !== drag.memberId) return m;
+              const nextPts = getMemberPointLoads(m).map((l) => (l.id === drag.loadId ? { ...l, ratio } : l));
+              return syncMemberLegacyLoadFields({ ...m, pointLoads: nextPts });
+            }),
           }));
-        } else if (drag.kind === 'move_m0' && (mem.mRatio ?? 0.5) !== ratio) {
+        } else {
+          const moms = getMemberMomentLoads(mem);
+          const item = moms.find((l) => l.id === drag.loadId);
+          if (!item || item.ratio === ratio) return;
           const wasMoved = drag.moved;
           drag.moved = true;
           suppressClickRef.current = true;
           applyModelUpdate(wasMoved, (prev) => ({
             ...prev,
-            members: prev.members.map((m) => (m.id === drag.memberId ? { ...m, mRatio: ratio } : m)),
+            members: prev.members.map((m) => {
+              if (m.id !== drag.memberId) return m;
+              const nextMoms = getMemberMomentLoads(m).map((l) => (l.id === drag.loadId ? { ...l, ratio } : l));
+              return syncMemberLegacyLoadFields({ ...m, momentLoads: nextMoms });
+            }),
           }));
         }
         return;
@@ -733,74 +1739,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         const mem = curModel.members.find((m) => m.id === drag.memberId);
         const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
         const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
-        if (!mem || !n1 || !n2) return;
-        const x1 = SVG_W / 2 + (n1.x - cam.cx) * cam.pxPerM;
-        const y1 = SVG_H / 2 - (n1.y - cam.cy) * cam.pxPerM;
-        const x2 = SVG_W / 2 + (n2.x - cam.cx) * cam.pxPerM;
-        const y2 = SVG_H / 2 - (n2.y - cam.cy) * cam.pxPerM;
-        const bx = x1 + (x2 - x1) * mem.pRatio;
-        const by = y1 + (y2 - y1) * mem.pRatio;
-        const [pDx, pDy] = loadDirUnitScreen(mem.pDir, x2 - x1, y2 - y1);
+        const item = mem ? getMemberPointLoads(mem).find((l) => l.id === drag.loadId) : undefined;
+        if (!mem || !n1 || !n2 || !item) return;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const bx = x1 + (x2 - x1) * item.ratio;
+        const by = y1 + (y2 - y1) * item.ratio;
+        const [pDx, pDy] = loadDirUnitScreen(item.dir, x2 - x1, y2 - y1);
         const proj = (bx - px) * pDx + (by - py) * pDy;
         let nextP = Math.max(-250, Math.min(250, Math.round(proj * 0.85)));
         if (Math.abs(nextP) < 2) nextP = nextP >= 0 ? 2 : -2;
-        if (nextP === mem.pGrav_kN) return;
-        const wasMoved = drag.moved;
-        drag.moved = true;
-        suppressClickRef.current = true;
-        applyModelUpdate(wasMoved, (prev) => ({
-          ...prev,
-          members: prev.members.map((m) => (m.id === drag.memberId ? { ...m, pGrav_kN: nextP } : m)),
-        }));
-        return;
-      }
-
-      if (drag.kind === 'scale_m0') {
-        const mem = curModel.members.find((m) => m.id === drag.memberId);
-        if (!mem) return;
-        let nextM0 = Math.max(-300, Math.min(300, Math.round(drag.origM0 + (drag.startClientY - e.clientY) * 0.6)));
-        if (Math.abs(nextM0) < 2) nextM0 = nextM0 >= 0 ? 2 : -2;
-        if (nextM0 === (mem.m0_kNm ?? 0)) return;
-        const wasMoved = drag.moved;
-        drag.moved = true;
-        suppressClickRef.current = true;
-        applyModelUpdate(wasMoved, (prev) => ({
-          ...prev,
-          members: prev.members.map((m) => (m.id === drag.memberId ? { ...m, m0_kNm: nextM0 } : m)),
-        }));
-        return;
-      }
-
-      if (drag.kind === 'scale_w1' || drag.kind === 'scale_w2' || drag.kind === 'scale_w_both') {
-        const mem = curModel.members.find((m) => m.id === drag.memberId);
-        const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
-        const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
-        if (!mem || !n1 || !n2) return;
-        const x1 = SVG_W / 2 + (n1.x - cam.cx) * cam.pxPerM;
-        const y1 = SVG_H / 2 - (n1.y - cam.cy) * cam.pxPerM;
-        const x2 = SVG_W / 2 + (n2.x - cam.cx) * cam.pxPerM;
-        const y2 = SVG_H / 2 - (n2.y - cam.cy) * cam.pxPerM;
-        const [wDx, wDy] = loadDirUnitScreen(mem.wDir, x2 - x1, y2 - y1);
-        const bx = drag.kind === 'scale_w1' ? x1 : drag.kind === 'scale_w2' ? x2 : (x1 + x2) / 2;
-        const by = drag.kind === 'scale_w1' ? y1 : drag.kind === 'scale_w2' ? y2 : (y1 + y2) / 2;
-        const proj = (bx - px) * wDx + (by - py) * wDy;
-        const curW2 = mem.wEnd_kNm ?? mem.wGrav_kNm;
-        let clampedW = Math.max(-150, Math.min(150, Math.round(proj * 0.85)));
-        if (
-          (drag.kind === 'scale_w_both' && Math.abs(clampedW) < 2) ||
-          (drag.kind === 'scale_w1' && Math.abs(curW2) < 1e-3 && Math.abs(clampedW) < 2) ||
-          (drag.kind === 'scale_w2' && Math.abs(mem.wGrav_kNm) < 1e-3 && Math.abs(clampedW) < 2)
-        ) {
-          clampedW = clampedW >= 0 ? 2 : -2;
-        }
-        const nextW = clampedW;
-        if (
-          (drag.kind === 'scale_w1' && nextW === mem.wGrav_kNm) ||
-          (drag.kind === 'scale_w2' && nextW === curW2) ||
-          (drag.kind === 'scale_w_both' && nextW === mem.wGrav_kNm && nextW === curW2)
-        ) {
-          return;
-        }
+        if (nextP === item.p_kN) return;
         const wasMoved = drag.moved;
         drag.moved = true;
         suppressClickRef.current = true;
@@ -808,19 +1759,221 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           ...prev,
           members: prev.members.map((m) => {
             if (m.id !== drag.memberId) return m;
-            if (drag.kind === 'scale_w1') return { ...m, wGrav_kNm: nextW, wEnd_kNm: m.wEnd_kNm ?? m.wGrav_kNm };
-            if (drag.kind === 'scale_w2') return { ...m, wEnd_kNm: nextW };
-            return { ...m, wGrav_kNm: nextW, wEnd_kNm: nextW };
+            const nextPts = getMemberPointLoads(m).map((l) => (l.id === drag.loadId ? { ...l, p_kN: nextP } : l));
+            return syncMemberLegacyLoadFields({ ...m, pointLoads: nextPts });
           }),
         }));
+        return;
+      }
+
+      if (drag.kind === 'scale_m0') {
+        const mem = curModel.members.find((m) => m.id === drag.memberId);
+        const item = mem ? getMemberMomentLoads(mem).find((l) => l.id === drag.loadId) : undefined;
+        if (!mem || !item) return;
+        let nextM0 = Math.max(-300, Math.min(300, Math.round(drag.origM0 + (drag.startClientY - e.clientY) * 0.6)));
+        if (Math.abs(nextM0) < 2) nextM0 = nextM0 >= 0 ? 2 : -2;
+        if (nextM0 === item.m0_kNm) return;
+        const wasMoved = drag.moved;
+        drag.moved = true;
+        suppressClickRef.current = true;
+        applyModelUpdate(wasMoved, (prev) => ({
+          ...prev,
+          members: prev.members.map((m) => {
+            if (m.id !== drag.memberId) return m;
+            const nextMoms = getMemberMomentLoads(m).map((l) => (l.id === drag.loadId ? { ...l, m0_kNm: nextM0 } : l));
+            return syncMemberLegacyLoadFields({ ...m, momentLoads: nextMoms });
+          }),
+        }));
+        return;
+      }
+
+      if (drag.kind === 'scale_w1' || drag.kind === 'scale_w2' || drag.kind === 'scale_w_both') {
+        if (!drag.moved && Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) < 3) {
+          return;
+        }
+        const mem = curModel.members.find((m) => m.id === drag.memberId);
+        const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
+        const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
+        const item = mem ? getMemberDistLoads(mem).find((l) => l.id === drag.loadId) : undefined;
+        if (!mem || !n1 || !n2 || !item) return;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const [wDx, wDy] = loadDirUnitScreen(item.dir, x2 - x1, y2 - y1);
+        const dSvgX = (e.clientX - drag.startClientX) / Math.max(0.1, svgScale);
+        const dSvgY = (e.clientY - drag.startClientY) / Math.max(0.1, svgScale);
+        const dOut = -(dSvgX * wDx + dSvgY * wDy);
+        const rawDelta = e.shiftKey ? Math.round(dOut * 0.65) : Math.round((dOut * 0.65) / 2) * 2;
+        const clampW = (v: number, nonZero: boolean) => {
+          let c = Math.max(-150, Math.min(150, v));
+          if (nonZero && Math.abs(c) < 2) c = c >= 0 ? 2 : -2;
+          return c;
+        };
+        let nextW1 = drag.origW1;
+        let nextW2 = drag.origW2;
+        if (drag.kind === 'scale_w1') {
+          nextW1 = clampW(drag.origW1 + rawDelta, Math.abs(drag.origW2) < 1e-3);
+        } else if (drag.kind === 'scale_w2') {
+          nextW2 = clampW(drag.origW2 + rawDelta, Math.abs(drag.origW1) < 1e-3);
+        } else {
+          const diff = drag.origW2 - drag.origW1;
+          nextW1 = clampW(drag.origW1 + rawDelta, Math.abs(diff) < 1e-3);
+          nextW2 = Math.max(-150, Math.min(150, nextW1 + diff));
+          if (Math.abs(nextW1) < 1e-3 && Math.abs(nextW2) < 1e-3) {
+            nextW1 = nextW1 >= 0 ? 2 : -2;
+            nextW2 = nextW1;
+          }
+        }
+        const curW2 = item.w2_kNm ?? item.w1_kNm;
+        if (nextW1 === item.w1_kNm && nextW2 === curW2) return;
+        const wasMoved = drag.moved;
+        drag.moved = true;
+        suppressClickRef.current = true;
+        applyModelUpdate(wasMoved, (prev) => ({
+          ...prev,
+          members: prev.members.map((m) => {
+            if (m.id !== drag.memberId) return m;
+            const nextDists = getMemberDistLoads(m).map((l) =>
+              l.id === drag.loadId ? { ...l, w1_kNm: nextW1, w2_kNm: nextW2 } : l
+            );
+            return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+          }),
+        }));
+        return;
+      }
+
+      if (drag.kind === 'span_w_start' || drag.kind === 'span_w_end') {
+        const mem = curModel.members.find((m) => m.id === drag.memberId);
+        const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
+        const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
+        const item = mem ? getMemberDistLoads(mem).find((l) => l.id === drag.loadId) : undefined;
+        if (!mem || !n1 || !n2 || !item) return;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1) return;
+        const rawT = ((px - x1) * dx + (py - y1) * dy) / len2;
+        const curSr = item.startRatio ?? 0;
+        const curEr = item.endRatio ?? 1;
+        const snapped = e.shiftKey
+          ? Math.round(rawT * 100) / 100
+          : Math.round(rawT * 20) / 20;
+        let nextSr = curSr;
+        let nextEr = curEr;
+        if (drag.kind === 'span_w_start') {
+          nextSr = Math.round(Math.max(0, Math.min(curEr - 0.05, snapped)) * 100) / 100;
+        } else {
+          nextEr = Math.round(Math.min(1, Math.max(curSr + 0.05, snapped)) * 100) / 100;
+        }
+        if (Math.abs(nextSr - curSr) < 1e-4 && Math.abs(nextEr - curEr) < 1e-4) return;
+        const wasMoved = drag.moved;
+        drag.moved = true;
+        suppressClickRef.current = true;
+        applyModelUpdate(wasMoved, (prev) => ({
+          ...prev,
+          members: prev.members.map((m) => {
+            if (m.id !== drag.memberId) return m;
+            const nextDists = getMemberDistLoads(m).map((l) =>
+              l.id === drag.loadId ? { ...l, startRatio: nextSr, endRatio: nextEr } : l
+            );
+            return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+          }),
+        }));
+        return;
+      }
+
+      if (drag.kind === 'scale_w_body') {
+        if (!drag.moved && Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) < 4) {
+          return;
+        }
+        const mem = curModel.members.find((m) => m.id === drag.memberId);
+        const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
+        const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
+        const item = mem ? getMemberDistLoads(mem).find((l) => l.id === drag.loadId) : undefined;
+        if (!mem || !n1 || !n2 || !item) return;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenPx = Math.hypot(dx, dy) || 1;
+        const ux = dx / lenPx;
+        const uy = dy / lenPx;
+        const [wDx, wDy] = loadDirUnitScreen(item.dir, dx, dy);
+        const dSvgX = (e.clientX - drag.startClientX) / Math.max(0.1, svgScale);
+        const dSvgY = (e.clientY - drag.startClientY) / Math.max(0.1, svgScale);
+        const dAlongPx = dSvgX * ux + dSvgY * uy;
+        const dPerpOut = -(dSvgX * wDx + dSvgY * wDy);
+
+        if (drag.gestureAxis === 'undecided') {
+          const spanFrac = drag.origEr - drag.origSr;
+          drag.gestureAxis =
+            spanFrac < 0.99 && Math.abs(dAlongPx) > Math.abs(dPerpOut) * 1.15 ? 'along' : 'perp';
+        }
+
+        if (drag.gestureAxis === 'along') {
+          const spanLen = drag.origEr - drag.origSr;
+          const dRatioRaw = dAlongPx / lenPx;
+          const snappedDelta = e.shiftKey
+            ? Math.round(dRatioRaw * 100) / 100
+            : Math.round(dRatioRaw * 20) / 20;
+          const nextSr = Math.round(Math.max(0, Math.min(1 - spanLen, drag.origSr + snappedDelta)) * 100) / 100;
+          const nextEr = Math.round((nextSr + spanLen) * 100) / 100;
+          if (Math.abs(nextSr - (item.startRatio ?? 0)) < 1e-4 && Math.abs(nextEr - (item.endRatio ?? 1)) < 1e-4) {
+            return;
+          }
+          const wasMoved = drag.moved;
+          drag.moved = true;
+          suppressClickRef.current = true;
+          applyModelUpdate(wasMoved, (prev) => ({
+            ...prev,
+            members: prev.members.map((m) => {
+              if (m.id !== drag.memberId) return m;
+              const nextDists = getMemberDistLoads(m).map((l) =>
+                l.id === drag.loadId ? { ...l, startRatio: nextSr, endRatio: nextEr } : l
+              );
+              return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+            }),
+          }));
+        } else {
+          const rawDelta = e.shiftKey ? Math.round(dPerpOut * 0.65) : Math.round((dPerpOut * 0.65) / 2) * 2;
+          const diff = drag.origW2 - drag.origW1;
+          let nextW1 = Math.max(-150, Math.min(150, drag.origW1 + rawDelta));
+          let nextW2 = Math.max(-150, Math.min(150, nextW1 + diff));
+          if (Math.abs(nextW1) < 1e-3 && Math.abs(nextW2) < 1e-3) {
+            nextW1 = nextW1 >= 0 ? 2 : -2;
+            nextW2 = nextW1;
+          }
+          const curW2 = item.w2_kNm ?? item.w1_kNm;
+          if (nextW1 === item.w1_kNm && nextW2 === curW2) return;
+          const wasMoved = drag.moved;
+          drag.moved = true;
+          suppressClickRef.current = true;
+          applyModelUpdate(wasMoved, (prev) => ({
+            ...prev,
+            members: prev.members.map((m) => {
+              if (m.id !== drag.memberId) return m;
+              const nextDists = getMemberDistLoads(m).map((l) =>
+                l.id === drag.loadId ? { ...l, w1_kNm: nextW1, w2_kNm: nextW2 } : l
+              );
+              return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+            }),
+          }));
+        }
         return;
       }
 
       if (drag.kind === 'scale_node_fy' || drag.kind === 'scale_node_fx' || drag.kind === 'scale_node_mz') {
         const node = curModel.nodes.find((n) => n.id === drag.nodeId);
         if (!node) return;
-        const nodePxX = SVG_W / 2 + (node.x - cam.cx) * cam.pxPerM;
-        const nodePxY = SVG_H / 2 - (node.y - cam.cy) * cam.pxPerM;
+        const nodePxX = curW / 2 + (node.x - cam.cx) * cam.pxPerM;
+        const nodePxY = curH / 2 - (node.y - cam.cy) * cam.pxPerM;
         let nextVal = 0;
         if (drag.kind === 'scale_node_fy') {
           nextVal = Math.max(-300, Math.min(300, -Math.round((nodePxY - py) * 0.9)));
@@ -842,6 +1995,160 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             return { ...n, mz_kNm: nextVal };
           }),
         }));
+        return;
+      }
+
+      if (drag.kind === 'place_load_p' || drag.kind === 'place_load_m0') {
+        const mem = curModel.members.find((m) => m.id === drag.memberId);
+        const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
+        const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
+        if (!mem || !n1 || !n2) return;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1) return;
+        const rawT = ((px - x1) * dx + (py - y1) * dy) / len2;
+        const ratio = Math.round(Math.min(0.95, Math.max(0.05, rawT)) * 20) / 20;
+        drag.moved = true;
+        suppressClickRef.current = true;
+        if (drag.kind === 'place_load_p') {
+          const item = getMemberPointLoads(mem).find((l) => l.id === drag.loadId);
+          if (!item || item.ratio === ratio) return;
+          applyModelUpdate(true, (prev) => ({
+            ...prev,
+            members: prev.members.map((m) => {
+              if (m.id !== drag.memberId) return m;
+              const nextPts = getMemberPointLoads(m).map((l) => (l.id === drag.loadId ? { ...l, ratio } : l));
+              return syncMemberLegacyLoadFields({ ...m, pointLoads: nextPts });
+            }),
+          }));
+        } else {
+          const item = getMemberMomentLoads(mem).find((l) => l.id === drag.loadId);
+          if (!item || item.ratio === ratio) return;
+          applyModelUpdate(true, (prev) => ({
+            ...prev,
+            members: prev.members.map((m) => {
+              if (m.id !== drag.memberId) return m;
+              const nextMoms = getMemberMomentLoads(m).map((l) => (l.id === drag.loadId ? { ...l, ratio } : l));
+              return syncMemberLegacyLoadFields({ ...m, momentLoads: nextMoms });
+            }),
+          }));
+        }
+        return;
+      }
+
+      if (drag.kind === 'place_scale_w') {
+        if (!drag.moved && Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) < 8) {
+          return;
+        }
+        drag.moved = true;
+        suppressClickRef.current = true;
+        const mem = curModel.members.find((m) => m.id === drag.memberId);
+        const n1 = mem ? curModel.nodes.find((n) => n.id === mem.startId) : undefined;
+        const n2 = mem ? curModel.nodes.find((n) => n.id === mem.endId) : undefined;
+        const item = mem ? getMemberDistLoads(mem).find((l) => l.id === drag.loadId) : undefined;
+        if (!mem || !n1 || !n2 || !item) return;
+        const x1 = curW / 2 + (n1.x - cam.cx) * cam.pxPerM;
+        const y1 = curH / 2 - (n1.y - cam.cy) * cam.pxPerM;
+        const x2 = curW / 2 + (n2.x - cam.cx) * cam.pxPerM;
+        const y2 = curH / 2 - (n2.y - cam.cy) * cam.pxPerM;
+        const [wDx, wDy] = loadDirUnitScreen(item.dir, x2 - x1, y2 - y1);
+        const dSvgX = (e.clientX - drag.startClientX) / Math.max(0.1, svgScale);
+        const dSvgY = (e.clientY - drag.startClientY) / Math.max(0.1, svgScale);
+        const dOut = -(dSvgX * wDx + dSvgY * wDy);
+        const rawDelta = Math.round((dOut * 0.65) / 2) * 2;
+        const diff = drag.origW2 - drag.origW1;
+        let nextW1 = Math.max(-150, Math.min(150, drag.origW1 + rawDelta));
+        let nextW2 = Math.max(-150, Math.min(150, nextW1 + diff));
+        if (Math.abs(nextW1) < 1e-3 && Math.abs(nextW2) < 1e-3) {
+          nextW1 = nextW1 >= 0 ? 2 : -2;
+          nextW2 = nextW1;
+        }
+        if (nextW1 === item.w1_kNm && nextW2 === (item.w2_kNm ?? item.w1_kNm)) return;
+        applyModelUpdate(true, (prev) => ({
+          ...prev,
+          members: prev.members.map((m) => {
+            if (m.id !== drag.memberId) return m;
+            const nextDists = getMemberDistLoads(m).map((l) =>
+              l.id === drag.loadId ? { ...l, w1_kNm: nextW1, w2_kNm: nextW2 } : l
+            );
+            return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+          }),
+        }));
+        return;
+      }
+
+      if (drag.kind === 'place_scale_node') {
+        if (!drag.moved && Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) < 8) {
+          return;
+        }
+        drag.moved = true;
+        suppressClickRef.current = true;
+        const node = curModel.nodes.find((n) => n.id === drag.nodeId);
+        if (!node) return;
+        const nodePxX = curW / 2 + (node.x - cam.cx) * cam.pxPerM;
+        const nodePxY = curH / 2 - (node.y - cam.cy) * cam.pxPerM;
+        let nextVal = 0;
+        if (drag.subKind === 'scale_node_fy') {
+          nextVal = Math.max(-300, Math.min(300, -Math.round((nodePxY - py) * 0.9)));
+        } else if (drag.subKind === 'scale_node_fx') {
+          nextVal = Math.max(-300, Math.min(300, Math.round((nodePxX - px) * 0.9)));
+        } else {
+          nextVal = Math.max(-300, Math.min(300, Math.round(drag.origVal + (drag.startClientY - e.clientY) * 0.6)));
+        }
+        if (Math.abs(nextVal) < 2) nextVal = nextVal >= 0 ? 2 : -2;
+        applyModelUpdate(true, (prev) => ({
+          ...prev,
+          nodes: prev.nodes.map((n) => {
+            if (n.id !== drag.nodeId) return n;
+            if (drag.subKind === 'scale_node_fy') return { ...n, fy_kN: nextVal };
+            if (drag.subKind === 'scale_node_fx') return { ...n, fx_kN: nextVal };
+            return { ...n, mz_kNm: nextVal };
+          }),
+        }));
+        return;
+      }
+
+      if (drag.kind === 'drop_palette_load') {
+        if (
+          drag.fromDropdown &&
+          !drag.moved &&
+          drag.startClientX !== undefined &&
+          drag.startClientY !== undefined &&
+          Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) < 6
+        ) {
+          return;
+        }
+        if (!drag.moved && drag.fromDropdown) {
+          setOpenMenu(null);
+          setTool(drag.loadTool);
+          setShowLoads(true);
+        }
+        drag.moved = true;
+        suppressClickRef.current = true;
+        const overSvg =
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom;
+        const { wx, wy, snapNodeId, memberSnap } = overSvg
+          ? clientToSvgAndSnap(e.clientX, e.clientY, drag.loadTool)
+          : { wx: 0, wy: 0, snapNodeId: null, memberSnap: null };
+        setLoadDragPreview({
+          loadTool: drag.loadTool,
+          val: drag.val,
+          clientX: e.clientX,
+          clientY: e.clientY,
+          overSvg,
+          wx,
+          wy,
+          snapNodeId,
+          memberSnap,
+        });
       }
     };
 
@@ -858,10 +2165,147 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           setPendingStartNodeId(null);
           suppressClickRef.current = true;
         }
+      } else if (drag.kind === 'move_support' && drag.moved) {
+        const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
+        const curM = liveRef.current.model;
+        if (snapNodeId && snapNodeId !== drag.sourceNodeId) {
+          // Move support from sourceNodeId to target existing node
+          commitModel((prev) => ({
+            ...prev,
+            nodes: prev.nodes.map((n) => {
+              if (n.id === drag.sourceNodeId) return { ...n, support: 'free', supportAngleDeg: undefined };
+              if (n.id === snapNodeId) return { ...n, support: drag.support, supportAngleDeg: drag.supportAngleDeg };
+              return n;
+            }),
+          }));
+          setSelectedNodeId(snapNodeId);
+        } else if (memberSnap) {
+          const attached = curM.members.filter(
+            (m) => m.startId === drag.sourceNodeId || m.endId === drag.sourceNodeId
+          );
+          const connectedOnTarget = attached.some((m) => m.id === memberSnap.memberId);
+          // If sliding an interior collinear node along one of its two adjacent spans, slide coordinates cleanly
+          let slidExisting = false;
+          if (attached.length === 2 && connectedOnTarget) {
+            const mA = attached[0];
+            const mB = attached[1];
+            const otherA = curM.nodes.find((n) => n.id === (mA.startId === drag.sourceNodeId ? mA.endId : mA.startId));
+            const otherB = curM.nodes.find((n) => n.id === (mB.startId === drag.sourceNodeId ? mB.endId : mB.startId));
+            const srcNode = curM.nodes.find((n) => n.id === drag.sourceNodeId);
+            if (otherA && otherB && srcNode) {
+              const cross =
+                (srcNode.x - otherA.x) * (otherB.y - otherA.y) -
+                (srcNode.y - otherA.y) * (otherB.x - otherA.x);
+              if (Math.abs(cross) < 1e-3 && Math.hypot(memberSnap.wx - otherA.x, memberSnap.wy - otherA.y) > 0.15 && Math.hypot(memberSnap.wx - otherB.x, memberSnap.wy - otherB.y) > 0.15) {
+                commitModel((prev) => ({
+                  ...prev,
+                  nodes: prev.nodes.map((n) =>
+                    n.id === drag.sourceNodeId ? { ...n, x: memberSnap.wx, y: memberSnap.wy } : n
+                  ),
+                }));
+                slidExisting = true;
+              }
+            }
+          }
+          if (!slidExisting) {
+            let createdId = '';
+            commitModel((prev) => {
+              const cleared: FrameModel = {
+                ...prev,
+                nodes: prev.nodes.map((n) =>
+                  n.id === drag.sourceNodeId ? { ...n, support: 'free', supportAngleDeg: undefined } : n
+                ),
+              };
+              const split = splitMemberWithSupportNode(
+                cleared,
+                memberSnap.memberId,
+                memberSnap.t,
+                drag.support,
+                drag.supportAngleDeg
+              );
+              createdId = split.createdNodeId;
+              return split.nextModel;
+            });
+            if (createdId) setSelectedNodeId(createdId);
+          }
+        } else {
+          // Dropped on empty grid space: move supported node smoothly to (wx, wy)
+          const connectedBad = curM.members.some((m) => {
+            const otherId = m.startId === drag.sourceNodeId ? m.endId : m.endId === drag.sourceNodeId ? m.startId : null;
+            if (!otherId) return false;
+            const other = curM.nodes.find((n) => n.id === otherId);
+            return other ? Math.hypot(other.x - wx, other.y - wy) < 0.2 : false;
+          });
+          if (!connectedBad) {
+            commitModel((prev) => ({
+              ...prev,
+              nodes: prev.nodes.map((n) =>
+                n.id === drag.sourceNodeId ? { ...n, x: wx, y: wy } : n
+              ),
+            }));
+          }
+        }
+        setSupportDragPreview(null);
+      } else if (drag.kind === 'drop_palette_load') {
+        const shouldDrop = !(drag.fromDropdown && !drag.moved);
+        if (shouldDrop && svgEl) {
+          const rect = svgEl.getBoundingClientRect();
+          const overSvg =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+          if (overSvg) {
+            const curM = liveRef.current.model;
+            const { snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, drag.loadTool);
+            if ((drag.loadTool === 'load_p' || drag.loadTool === 'load_w' || drag.loadTool === 'load_m0') && memberSnap) {
+              const { loadDirBrush: dirPref, wEndBrush: w2Pref, wSpanRange: spanPref } = liveRef.current;
+              let newLoadId = '';
+              let newKind: 'p' | 'w' | 'm0' = 'w';
+              if (drag.loadTool === 'load_p') {
+                newKind = 'p';
+                newLoadId = appendPointLoadToMember(memberSnap.memberId, memberSnap.t, drag.val, dirPref);
+              } else if (drag.loadTool === 'load_w') {
+                newKind = 'w';
+                newLoadId = applyDistLoadToMember(
+                  memberSnap.memberId,
+                  drag.val,
+                  w2Pref ?? drag.val,
+                  spanPref[0],
+                  spanPref[1],
+                  dirPref
+                );
+              } else {
+                newKind = 'm0';
+                newLoadId = appendMomentLoadToMember(memberSnap.memberId, memberSnap.t, drag.val);
+              }
+              setSelectedMemberId(memberSnap.memberId);
+              setSelectedNodeId('');
+              setSelectedLoad({ memberId: memberSnap.memberId, kind: newKind, loadId: newLoadId });
+              setShowLoads(true);
+              suppressClickRef.current = true;
+            } else if ((drag.loadTool === 'load_fy' || drag.loadTool === 'load_fx' || drag.loadTool === 'load_mz') && snapNodeId) {
+              if (drag.loadTool === 'load_fy') {
+                updateNode(snapNodeId, { fy_kN: -drag.val });
+              } else if (drag.loadTool === 'load_fx') {
+                updateNode(snapNodeId, { fx_kN: drag.val });
+              } else {
+                updateNode(snapNodeId, { mz_kNm: drag.val });
+              }
+              setSelectedNodeId(snapNodeId);
+              setSelectedMemberId('');
+              setShowLoads(true);
+              suppressClickRef.current = true;
+            }
+          }
+        }
+        setLoadDragPreview(null);
       }
 
       dragInfoRef.current = null;
       setActiveDragKind(null);
+      setSupportDragPreview(null);
+      setLoadDragPreview(null);
       if (suppressClickRef.current) {
         setTimeout(() => {
           suppressClickRef.current = false;
@@ -870,16 +2314,39 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const targetEl = e.target as HTMLElement | null;
+      const tag = targetEl?.tagName?.toLowerCase();
 
       if (e.key === 'Escape') {
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+          targetEl?.blur();
+        }
+        const hadActiveToolOrSel =
+          liveRef.current.tool !== 'select' ||
+          Boolean(liveRef.current.selectedLoad) ||
+          Boolean(liveRef.current.selectedNodeId) ||
+          Boolean(liveRef.current.selectedMemberId) ||
+          Boolean(liveRef.current.pendingStartNodeId) ||
+          Boolean(dragInfoRef.current);
         setOpenMenu(null);
         setPendingStartNodeId(null);
         setTool('select');
+        setSelectedLoad(null);
+        setSelectedNodeId('');
+        setSelectedMemberId('');
         dragInfoRef.current = null;
         setActiveDragKind(null);
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        setSupportDragPreview(null);
+        setLoadDragPreview(null);
+        if (!hadActiveToolOrSel) {
+          setIsExpanded(false);
+        }
+        return;
+      }
+
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         if (liveRef.current.canUndo) {
           e.preventDefault();
           setHistIdx((i) => Math.max(0, i - 1));
@@ -891,11 +2358,24 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         }
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         const curM = liveRef.current.model;
-        if (liveRef.current.selectedMemberId && curM.members.length > 1) {
+        const curSelLoad = liveRef.current.selectedLoad;
+        if (curSelLoad) {
+          e.preventDefault();
+          removeMemberLoadItem(curSelLoad.memberId, curSelLoad.kind, curSelLoad.loadId);
+          return;
+        }
+        if (liveRef.current.selectedMemberId && curM.members.length > 0) {
           e.preventDefault();
           const rem = curM.members.filter((m) => m.id !== liveRef.current.selectedMemberId);
           commitModel((prev) => ({ ...prev, members: rem }));
-          setSelectedMemberId(rem[0]?.id || '');
+          setSelectedMemberId('');
+        } else if (liveRef.current.selectedNodeId && curM.nodes.length > 0) {
+          e.preventDefault();
+          const delId = liveRef.current.selectedNodeId;
+          const remNodes = curM.nodes.filter((n) => n.id !== delId);
+          const remMembers = curM.members.filter((m) => m.startId !== delId && m.endId !== delId);
+          commitModel((prev) => ({ ...prev, nodes: remNodes, members: remMembers }));
+          setSelectedNodeId('');
         }
       }
     };
@@ -913,37 +2393,40 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   const solved = useMemo(() => solveFrame2D(model), [model]);
 
-  const resetToModel = (target: FrameModel, nextPresetId: string) => {
+  const resetToModel = (target: FrameModel, nextPresetId: string, initialTool: CanvasTool = 'select') => {
     const cloned = cloneModel(target);
+    liveRef.current.model = cloned;
+    liveRef.current.histIdx = 0;
     setPresetId(nextPresetId);
     setHistory([cloned]);
     setHistIdx(0);
     setSelectedNodeId(cloned.nodes[1]?.id || cloned.nodes[0]?.id || '');
     setSelectedMemberId(cloned.members[0]?.id || '');
+    setSelectedLoad(null);
     setPendingStartNodeId(null);
-    setTool('select');
+    setTool(initialTool);
     setOpenMenu(null);
-    setCamera(computeFitCamera(cloned.nodes));
+    setCamera(computeFitCamera(cloned.nodes, svgW, svgH));
   };
 
   const handleSelectPreset = (id: string) => {
     const found = FRAME_2D_PRESETS.find((p) => p.id === id) || FRAME_2D_PRESETS[0];
-    resetToModel(found, found.id);
+    resetToModel(found, found.id, 'select');
   };
 
   const handleNewBlank = () => {
-    resetToModel(BLANK_STARTER_MODEL, 'custom_blank');
+    resetToModel(BLANK_STARTER_MODEL, 'custom_blank', 'add_frame');
   };
 
   const handleReset = () => {
     if (presetId === 'custom_blank') {
-      resetToModel(BLANK_STARTER_MODEL, 'custom_blank');
+      resetToModel(BLANK_STARTER_MODEL, 'custom_blank', 'add_frame');
     } else {
       handleSelectPreset(presetId);
     }
   };
 
-  const fitCamera = useMemo(() => computeFitCamera(model.nodes), [model.nodes]);
+  const fitCamera = useMemo(() => computeFitCamera(model.nodes, svgW, svgH), [model.nodes, svgW, svgH]);
   const zoomPct = Math.round((camera.pxPerM / Math.max(1, fitCamera.pxPerM)) * 100);
 
   const handleZoomBy = (factor: number) => {
@@ -954,7 +2437,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   };
 
   const handleFitView = () => {
-    setCamera(computeFitCamera(model.nodes));
+    setCamera(computeFitCamera(model.nodes, svgW, svgH));
+  };
+
+  const toggleFullscreen = () => {
+    setIsExpanded((prev) => {
+      const next = !prev;
+      if (next) setShowInspectorInFs(false);
+      return next;
+    });
   };
 
   const handleExportSvg = () => {
@@ -964,7 +2455,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `frame2d-${model.id}-${overlay}.svg`;
+    a.download = `frame2d-${model.id}-${activeDiagram}.svg`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -981,18 +2472,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   };
 
   const activeNode = model.nodes.find((n) => n.id === selectedNodeId) || null;
-  const activeMember = model.members.find((m) => m.id === selectedMemberId) || model.members[0] || null;
-  const activeMemberResult =
-    solved.ok && activeMember
-      ? solved.memberResults.find((mr) => mr.memberId === activeMember.id) || null
+  const activeMember = model.members.find((m) => m.id === selectedMemberId) || null;
+  const probeMember = activeMember || model.members[0] || null;
+  const probeMemberResult =
+    solved.ok && probeMember
+      ? solved.memberResults.find((mr) => mr.memberId === probeMember.id) || null
       : null;
 
   const probeStation = useMemo(() => {
-    if (!activeMemberResult || activeMemberResult.stations.length === 0) return null;
-    const targetS = probeRatio * activeMemberResult.length_m;
-    let best = activeMemberResult.stations[0];
+    if (!probeMemberResult || probeMemberResult.stations.length === 0) return null;
+    const targetS = probeRatio * probeMemberResult.length_m;
+    let best = probeMemberResult.stations[0];
     let bestDist = Infinity;
-    for (const st of activeMemberResult.stations) {
+    for (const st of probeMemberResult.stations) {
       const d = Math.abs(st.s - targetS);
       if (d < bestDist) {
         bestDist = d;
@@ -1000,7 +2492,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
     }
     return best;
-  }, [activeMemberResult, probeRatio]);
+  }, [probeMemberResult, probeRatio]);
 
   const updateNode = (id: string, patch: Partial<FrameNode>) => {
     commitModel((prev) => ({
@@ -1017,21 +2509,32 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   };
 
   const deleteNode = (id: string) => {
-    if (model.nodes.length <= 2) return;
     const remNodes = model.nodes.filter((n) => n.id !== id);
     const remMembers = model.members.filter((m) => m.startId !== id && m.endId !== id);
     commitModel((prev) => ({ ...prev, nodes: remNodes, members: remMembers }));
     setSelectedNodeId(remNodes[0]?.id || '');
+    setSelectedLoad(null);
     if (!remMembers.some((m) => m.id === selectedMemberId)) {
       setSelectedMemberId(remMembers[0]?.id || '');
     }
   };
 
   const deleteMember = (id: string) => {
-    if (model.members.length <= 1) return;
     const rem = model.members.filter((m) => m.id !== id);
     commitModel((prev) => ({ ...prev, members: rem }));
     setSelectedMemberId(rem[0]?.id || '');
+    setSelectedLoad((prev) => (prev?.memberId === id ? null : prev));
+  };
+
+  const supportToolToType = (t: CanvasTool): SupportType | null => {
+    const map: Partial<Record<CanvasTool, SupportType>> = {
+      sup_pin: 'pin',
+      sup_roller_y: 'roller_y',
+      sup_roller_x: 'roller_x',
+      sup_fixed: 'fixed',
+      sup_free: 'free',
+    };
+    return map[t] ?? null;
   };
 
   const handleSvgMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -1048,6 +2551,93 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       };
       setActiveDragKind('pan');
       return;
+    }
+
+    if ((tool === 'load_p' || tool === 'load_w' || tool === 'load_m0') && e.button === 0) {
+      const { memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+      if (memberSnap) {
+        e.preventDefault();
+        setShowLoads(true);
+        setSelectedMemberId(memberSnap.memberId);
+        setSelectedNodeId('');
+        if (tool === 'load_p') {
+          if (e.shiftKey) {
+            removeNearestPointLoad(memberSnap.memberId, memberSnap.t);
+          } else {
+            const loadId = appendPointLoadToMember(memberSnap.memberId, memberSnap.t, brushVal, loadDirBrush);
+            setSelectedLoad({ memberId: memberSnap.memberId, kind: 'p', loadId });
+            dragInfoRef.current = { kind: 'place_load_p', memberId: memberSnap.memberId, loadId, val: brushVal, moved: false };
+            setActiveDragKind('place_load_p');
+          }
+          suppressClickRef.current = true;
+        } else if (tool === 'load_m0') {
+          if (e.shiftKey) {
+            removeNearestMomentLoad(memberSnap.memberId, memberSnap.t);
+          } else {
+            const loadId = appendMomentLoadToMember(memberSnap.memberId, memberSnap.t, brushVal);
+            setSelectedLoad({ memberId: memberSnap.memberId, kind: 'm0', loadId });
+            dragInfoRef.current = { kind: 'place_load_m0', memberId: memberSnap.memberId, loadId, val: brushVal, moved: false };
+            setActiveDragKind('place_load_m0');
+          }
+          suppressClickRef.current = true;
+        } else if (tool === 'load_w') {
+          if (e.shiftKey) {
+            clearMemberDistLoads(memberSnap.memberId);
+          } else {
+            const w2Init = wEndBrush ?? brushVal;
+            const loadId = applyDistLoadToMember(
+              memberSnap.memberId,
+              brushVal,
+              w2Init,
+              wSpanRange[0],
+              wSpanRange[1],
+              loadDirBrush
+            );
+            setSelectedLoad({ memberId: memberSnap.memberId, kind: 'w', loadId });
+            dragInfoRef.current = {
+              kind: 'place_scale_w',
+              memberId: memberSnap.memberId,
+              loadId,
+              startClientX: e.clientX,
+              startClientY: e.clientY,
+              origW1: brushVal,
+              origW2: w2Init,
+              moved: false,
+            };
+            setActiveDragKind('place_scale_w');
+          }
+          suppressClickRef.current = true;
+        }
+        return;
+      }
+    }
+
+    if ((tool === 'load_fy' || tool === 'load_fx' || tool === 'load_mz') && e.button === 0) {
+      const { snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+      if (snapNodeId) {
+        e.preventDefault();
+        setShowLoads(true);
+        setSelectedNodeId(snapNodeId);
+        setSelectedMemberId('');
+        const val = e.shiftKey ? 0 : tool === 'load_fy' ? -brushVal : brushVal;
+        if (tool === 'load_fy') updateNode(snapNodeId, { fy_kN: val });
+        else if (tool === 'load_fx') updateNode(snapNodeId, { fx_kN: val });
+        else updateNode(snapNodeId, { mz_kNm: val });
+        if (!e.shiftKey) {
+          dragInfoRef.current = {
+            kind: 'place_scale_node',
+            subKind: tool === 'load_fy' ? 'scale_node_fy' : tool === 'load_fx' ? 'scale_node_fx' : 'scale_node_mz',
+            nodeId: snapNodeId,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            origVal: val,
+            moved: false,
+          };
+          setActiveDragKind('place_scale_node');
+        }
+        suppressClickRef.current = true;
+        return;
+      }
     }
 
     if ((tool === 'add_frame' || tool === 'add_truss') && e.button === 0) {
@@ -1085,16 +2675,114 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (dragInfoRef.current) return;
-    const { wx, wy, snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY);
-    setHoverInfo({ wx, wy, snapNodeId });
+    const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+    setHoverInfo({ wx, wy, snapNodeId, memberSnap });
   };
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (suppressClickRef.current) return;
-    if (tool !== 'add_node') return;
-    const { wx, wy, snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY);
+    const sup = supportToolToType(tool);
+    if (sup) {
+      const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
+      if (snapNodeId) {
+        updateNode(snapNodeId, { support: sup, supportAngleDeg: sup === 'free' ? undefined : 0 });
+        setSelectedNodeId(snapNodeId);
+        return;
+      }
+      if (sup === 'free') return;
+      if (memberSnap) {
+        let createdId = '';
+        commitModel((prev) => {
+          const res = splitMemberWithSupportNode(prev, memberSnap.memberId, memberSnap.t, sup, 0);
+          createdId = res.createdNodeId;
+          return res.nextModel;
+        });
+        if (createdId) setSelectedNodeId(createdId);
+        return;
+      }
+      const { node, added } = getOrCreateNodeAt(model.nodes, wx, wy, null, sup, 0);
+      if (added) {
+        commitModel((prev) => ({ ...prev, nodes: [...prev.nodes, added] }));
+      } else {
+        updateNode(node.id, { support: sup, supportAngleDeg: 0 });
+      }
+      setSelectedNodeId(node.id);
+      setInspectorTab('editor');
+      return;
+    }
+
+    if (tool === 'load_p' || tool === 'load_w' || tool === 'load_m0') {
+      const { memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+      if (memberSnap) {
+        setShowLoads(true);
+        if (tool === 'load_w') {
+          if (e.shiftKey) {
+            clearMemberDistLoads(memberSnap.memberId);
+          } else {
+            const lid = applyDistLoadToMember(memberSnap.memberId, brushVal, wEndBrush ?? brushVal, wSpanRange[0], wSpanRange[1], loadDirBrush);
+            setSelectedLoad({ memberId: memberSnap.memberId, kind: 'w', loadId: lid });
+          }
+        } else if (tool === 'load_p') {
+          if (e.shiftKey) {
+            removeNearestPointLoad(memberSnap.memberId, memberSnap.t);
+          } else {
+            const lid = appendPointLoadToMember(memberSnap.memberId, memberSnap.t, brushVal, loadDirBrush);
+            setSelectedLoad({ memberId: memberSnap.memberId, kind: 'p', loadId: lid });
+          }
+        } else {
+          if (e.shiftKey) {
+            removeNearestMomentLoad(memberSnap.memberId, memberSnap.t);
+          } else {
+            const lid = appendMomentLoadToMember(memberSnap.memberId, memberSnap.t, brushVal);
+            setSelectedLoad({ memberId: memberSnap.memberId, kind: 'm0', loadId: lid });
+          }
+        }
+        setSelectedMemberId(memberSnap.memberId);
+        setSelectedNodeId('');
+      }
+      return;
+    }
+
+    if (tool === 'load_fy' || tool === 'load_fx' || tool === 'load_mz') {
+      const { snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+      if (snapNodeId) {
+        setShowLoads(true);
+        if (tool === 'load_fy') updateNode(snapNodeId, { fy_kN: e.shiftKey ? 0 : -brushVal });
+        else if (tool === 'load_fx') updateNode(snapNodeId, { fx_kN: e.shiftKey ? 0 : brushVal });
+        else updateNode(snapNodeId, { mz_kNm: e.shiftKey ? 0 : brushVal });
+        setSelectedNodeId(snapNodeId);
+        setSelectedMemberId('');
+        setSelectedLoad(null);
+      }
+      return;
+    }
+
+    if (tool !== 'add_node') {
+      if (tool !== 'add_frame' && tool !== 'add_truss') {
+        setSelectedNodeId('');
+        setSelectedMemberId('');
+        setSelectedLoad(null);
+      }
+      return;
+    }
+    const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
     if (snapNodeId) {
       setSelectedNodeId(snapNodeId);
+      setSelectedMemberId('');
+      return;
+    }
+    if (memberSnap) {
+      let createdId = '';
+      commitModel((prev) => {
+        const res = splitMemberWithSupportNode(prev, memberSnap.memberId, memberSnap.t, 'free');
+        createdId = res.createdNodeId;
+        return res.nextModel;
+      });
+      if (createdId) {
+        setSelectedNodeId(createdId);
+        setSelectedMemberId('');
+      }
+      setInspectorTab('editor');
       return;
     }
     const { node, added } = getOrCreateNodeAt(model.nodes, wx, wy, null);
@@ -1102,6 +2790,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       commitModel((prev) => ({ ...prev, nodes: [...prev.nodes, added] }));
     }
     setSelectedNodeId(node.id);
+    setSelectedMemberId('');
     setInspectorTab('editor');
   };
 
@@ -1111,6 +2800,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     if (tool === 'select') {
       e.stopPropagation();
       setSelectedNodeId(node.id);
+      setSelectedMemberId('');
+      setSelectedLoad(null);
       dragInfoRef.current = {
         kind: 'node',
         nodeId: node.id,
@@ -1121,6 +2812,29 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         moved: false,
       };
       setActiveDragKind('node');
+    } else if ((tool === 'load_fy' || tool === 'load_fx' || tool === 'load_mz') && e.button === 0) {
+      e.stopPropagation();
+      e.preventDefault();
+      setShowLoads(true);
+      setSelectedNodeId(node.id);
+      setSelectedMemberId('');
+      const val = e.shiftKey ? 0 : tool === 'load_fy' ? -brushVal : brushVal;
+      if (tool === 'load_fy') updateNode(node.id, { fy_kN: val });
+      else if (tool === 'load_fx') updateNode(node.id, { fx_kN: val });
+      else updateNode(node.id, { mz_kNm: val });
+      if (!e.shiftKey) {
+        dragInfoRef.current = {
+          kind: 'place_scale_node',
+          subKind: tool === 'load_fy' ? 'scale_node_fy' : tool === 'load_fx' ? 'scale_node_fx' : 'scale_node_mz',
+          nodeId: node.id,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          origVal: val,
+          moved: false,
+        };
+        setActiveDragKind('place_scale_node');
+      }
+      suppressClickRef.current = true;
     } else if (tool === 'add_frame' || tool === 'add_truss') {
       e.stopPropagation();
       if (!pendingStartNodeId) {
@@ -1149,7 +2863,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     e.stopPropagation();
     const order: SupportType[] = ['free', 'pin', 'roller_y', 'fixed', 'roller_x'];
     const nextSup = order[(order.indexOf(node.support) + 1) % order.length];
-    updateNode(node.id, { support: nextSup });
+    updateNode(node.id, { support: nextSup, supportAngleDeg: nextSup === 'free' ? undefined : 0 });
     setSelectedNodeId(node.id);
   };
 
@@ -1157,22 +2871,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     e.stopPropagation();
     if (suppressClickRef.current) return;
 
-    const supportToolMap: Partial<Record<CanvasTool, SupportType>> = {
-      sup_pin: 'pin',
-      sup_roller_y: 'roller_y',
-      sup_roller_x: 'roller_x',
-      sup_fixed: 'fixed',
-      sup_free: 'free',
-    };
-    const sup = supportToolMap[tool];
+    const sup = supportToolToType(tool);
     if (sup) {
-      updateNode(nodeId, { support: sup });
+      updateNode(nodeId, { support: sup, supportAngleDeg: sup === 'free' ? undefined : 0 });
       setSelectedNodeId(nodeId);
       return;
     }
 
     if (tool === 'load_fy') {
-      updateNode(nodeId, { fy_kN: e.shiftKey ? 0 : -Math.abs(brushVal) });
+      updateNode(nodeId, { fy_kN: e.shiftKey ? 0 : -brushVal });
       setSelectedNodeId(nodeId);
       return;
     }
@@ -1192,6 +2899,49 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     }
 
     setSelectedNodeId(nodeId);
+    setSelectedMemberId('');
+  };
+
+  const handleSupportMouseDown = (e: React.MouseEvent, node: FrameNode) => {
+    if (e.button === 1 || node.support === 'free') return;
+    setOpenMenu(null);
+    if (tool === 'select' || supportToolToType(tool)) {
+      e.stopPropagation();
+      setSelectedNodeId(node.id);
+      setSelectedMemberId('');
+      dragInfoRef.current = {
+        kind: 'move_support',
+        sourceNodeId: node.id,
+        support: node.support,
+        supportAngleDeg: node.supportAngleDeg,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        origX: node.x,
+        origY: node.y,
+        moved: false,
+      };
+      setActiveDragKind('move_support');
+    }
+  };
+
+  const handleSupportClick = (e: React.MouseEvent, node: FrameNode) => {
+    e.stopPropagation();
+    if (suppressClickRef.current) return;
+    if (tool === 'delete_item' || tool === 'sup_free') {
+      updateNode(node.id, { support: 'free', supportAngleDeg: undefined });
+      setSelectedNodeId(node.id);
+      setSelectedMemberId('');
+      return;
+    }
+    const sup = supportToolToType(tool);
+    if (sup) {
+      updateNode(node.id, { support: sup, supportAngleDeg: 0 });
+      setSelectedNodeId(node.id);
+      setSelectedMemberId('');
+      return;
+    }
+    setSelectedNodeId(node.id);
+    setSelectedMemberId('');
   };
 
   const handleMemberMouseDown = (e: React.MouseEvent, m: FrameMember) => {
@@ -1200,6 +2950,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     if (tool === 'select') {
       e.stopPropagation();
       setSelectedMemberId(m.id);
+      setSelectedNodeId('');
+      setSelectedLoad(null);
       const n1 = model.nodes.find((n) => n.id === m.startId);
       const n2 = model.nodes.find((n) => n.id === m.endId);
       if (n1 && n2) {
@@ -1218,6 +2970,78 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         };
         setActiveDragKind('member');
       }
+      return;
+    }
+
+    if ((tool === 'load_p' || tool === 'load_w' || tool === 'load_m0') && e.button === 0) {
+      e.stopPropagation();
+      e.preventDefault();
+      setShowLoads(true);
+      setSelectedMemberId(m.id);
+      setSelectedNodeId('');
+      const n1 = model.nodes.find((n) => n.id === m.startId);
+      const n2 = model.nodes.find((n) => n.id === m.endId);
+      let clickRatio = 0.5;
+      if (n1 && n2) {
+        const { px, py } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+        const x1 = bounds.toPxX(n1.x);
+        const y1 = bounds.toPxY(n1.y);
+        const x2 = bounds.toPxX(n2.x);
+        const y2 = bounds.toPxY(n2.y);
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len2 = dx * dx + dy * dy;
+        if (len2 > 1) {
+          const raw = ((px - x1) * dx + (py - y1) * dy) / len2;
+          clickRatio = Math.round(Math.min(0.95, Math.max(0.05, raw)) * 20) / 20;
+        }
+      }
+      if (tool === 'load_p') {
+        if (e.shiftKey) {
+          removeNearestPointLoad(m.id, clickRatio);
+        } else {
+          const loadId = appendPointLoadToMember(m.id, clickRatio, brushVal, loadDirBrush);
+          setSelectedLoad({ memberId: m.id, kind: 'p', loadId });
+          dragInfoRef.current = { kind: 'place_load_p', memberId: m.id, loadId, val: brushVal, moved: false };
+          setActiveDragKind('place_load_p');
+        }
+      } else if (tool === 'load_m0') {
+        if (e.shiftKey) {
+          removeNearestMomentLoad(m.id, clickRatio);
+        } else {
+          const loadId = appendMomentLoadToMember(m.id, clickRatio, brushVal);
+          setSelectedLoad({ memberId: m.id, kind: 'm0', loadId });
+          dragInfoRef.current = { kind: 'place_load_m0', memberId: m.id, loadId, val: brushVal, moved: false };
+          setActiveDragKind('place_load_m0');
+        }
+      } else {
+        if (e.shiftKey) {
+          clearMemberDistLoads(m.id);
+        } else {
+          const w2Init = wEndBrush ?? brushVal;
+          const loadId = applyDistLoadToMember(
+            m.id,
+            brushVal,
+            w2Init,
+            wSpanRange[0],
+            wSpanRange[1],
+            loadDirBrush
+          );
+          setSelectedLoad({ memberId: m.id, kind: 'w', loadId });
+          dragInfoRef.current = {
+            kind: 'place_scale_w',
+            memberId: m.id,
+            loadId,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            origW1: brushVal,
+            origW2: w2Init,
+            moved: false,
+          };
+          setActiveDragKind('place_scale_w');
+        }
+      }
+      suppressClickRef.current = true;
     }
   };
 
@@ -1247,6 +3071,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       deleteMember(m.id);
       return;
     }
+
+    const sup = supportToolToType(tool);
+    if (sup && sup !== 'free') {
+      let createdId = '';
+      commitModel((prev) => {
+        const res = splitMemberWithSupportNode(prev, m.id, clickRatio, sup, 0);
+        createdId = res.createdNodeId;
+        return res.nextModel;
+      });
+      if (createdId) setSelectedNodeId(createdId);
+      return;
+    }
+
     if (tool === 'hinge_release') {
       if (m.kind === 'truss') return;
       if (clickRatio < 0.5) {
@@ -1258,43 +3095,388 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       return;
     }
     if (tool === 'load_w') {
-      updateMember(m.id, { wGrav_kNm: e.shiftKey ? 0 : brushVal, wEnd_kNm: e.shiftKey ? 0 : brushVal });
+      setShowLoads(true);
+      if (e.shiftKey) clearMemberDistLoads(m.id);
+      else applyDistLoadToMember(m.id, brushVal, wEndBrush ?? brushVal, wSpanRange[0], wSpanRange[1], loadDirBrush);
       setSelectedMemberId(m.id);
       return;
     }
     if (tool === 'load_p') {
-      updateMember(m.id, { pGrav_kN: e.shiftKey ? 0 : brushVal, pRatio: clickRatio });
+      setShowLoads(true);
+      if (e.shiftKey) removeNearestPointLoad(m.id, clickRatio);
+      else appendPointLoadToMember(m.id, clickRatio, brushVal, loadDirBrush);
       setSelectedMemberId(m.id);
       return;
     }
     if (tool === 'load_m0') {
-      updateMember(m.id, { m0_kNm: e.shiftKey ? 0 : brushVal, mRatio: clickRatio });
+      setShowLoads(true);
+      if (e.shiftKey) removeNearestMomentLoad(m.id, clickRatio);
+      else appendMomentLoadToMember(m.id, clickRatio, brushVal);
       setSelectedMemberId(m.id);
       return;
     }
 
     setSelectedMemberId(m.id);
+    setSelectedNodeId('');
   };
 
-  const DIAG_MAX_PX = 44 * Math.min(1.45, Math.max(0.75, zoomPct / 100));
+  const DIAG_MAX_PX = 52 * Math.min(1.45, Math.max(0.75, zoomPct / 100));
   const maxValForOverlay =
-    overlay === 'bmd'
+    activeDiagram === 'bmd'
       ? Math.max(1e-3, solved.maxAbsM_kNm)
-      : overlay === 'sfd'
+      : activeDiagram === 'sfd'
       ? Math.max(1e-3, solved.maxAbsV_kN)
       : Math.max(1e-3, solved.maxAbsN_kN);
 
   const deformPxFactor =
     solved.ok && solved.maxDisp_mm > 1e-6
-      ? (deformScale / 100) * (54 / solved.maxDisp_mm) * (zoomPct / 100) * (overlay === 'deformed' ? animPhase : 1)
+      ? (deformScale / 100) * (54 / solved.maxDisp_mm) * (zoomPct / 100) * (activeDiagram === 'deformed' ? animPhase : 1)
       : 0;
+
+  // Collision-Free Top-Layer Value Badge Layout (Reactions, Nodal Loads, Member Loads, Stress %, Diagram Peaks)
+  const resolvedBadges = useMemo(() => {
+    if (!showValues) return [];
+
+    const hardRects: ObstacleRect[] = [];
+    const softRects: ObstacleRect[] = [];
+    const hudRects: ObstacleRect[] = isExpanded
+      ? [
+          { cx: svgW / 2, cy: 36, w: svgW, h: 72 }, // Top floating HUD bar
+          { cx: svgW / 2, cy: svgH - 28, w: svgW, h: 56 }, // Bottom floating status & telemetry bars
+          { cx: svgW - 60, cy: svgH - 94, w: 110, h: 76 }, // Zoom / Fit stack
+          { cx: 60, cy: svgH / 2, w: 116, h: 240 }, // Start floating layer/diagram dock
+        ]
+      : [
+          { cx: svgW - 44, cy: 24, w: 86, h: 38 }, // Undo / Redo top-right buttons
+          { cx: svgW - 50, cy: svgH - 60, w: 96, h: 68 }, // Zoom / Fit bottom-right stack
+          { cx: 40, cy: svgH - 34, w: 62, h: 52 }, // Origin axis triad gizmo
+        ];
+    const segments: SegmentObstacle[] = [];
+    const candidates: SvgBadgeCandidate[] = [];
+
+    // 1. Node & Support obstacles + Nodal Loads + Reactions
+    model.nodes.forEach((n) => {
+      const px = bounds.toPxX(n.x);
+      const py = bounds.toPxY(n.y);
+      hardRects.push({ cx: px, cy: py, w: 20, h: 20 });
+      softRects.push({ cx: px + 14, cy: py - 11, w: 18, h: 14 }); // node label n.label
+
+      if (n.support !== 'free') {
+        const visAngle = getSupportVisualAngle(n);
+        const radSup = (visAngle * Math.PI) / 180;
+        hardRects.push({
+          cx: px + 12 * Math.sin(radSup),
+          cy: py + 12 * Math.cos(radSup),
+          w: 40,
+          h: 32,
+        });
+      }
+
+      if (showLoads && Math.abs(n.fx_kN) > 1e-3) {
+        const dir = n.fx_kN > 0 ? 1 : -1;
+        const lenF = Math.max(22, Math.min(40, Math.abs(n.fx_kN) * 0.65 + 14));
+        const startX = px - dir * lenF;
+        const text = `${n.fx_kN} kN`;
+        const w = Math.max(28, text.length * 6.5 + 12);
+        candidates.push({
+          id: `n-fx-${n.id}`,
+          text,
+          textClass: 'fill-rose-700 dark:fill-rose-300',
+          prefX: startX - dir * (w / 2 + 8),
+          prefY: py - 12,
+          anchorX: startX,
+          anchorY: py,
+          priority: 3,
+        });
+      }
+
+      if (showLoads && Math.abs(n.fy_kN) > 1e-3) {
+        const down = n.fy_kN < 0;
+        const lenF = Math.max(22, Math.min(40, Math.abs(n.fy_kN) * 0.65 + 14));
+        const startY = down ? py - lenF : py + lenF;
+        candidates.push({
+          id: `n-fy-${n.id}`,
+          text: `${Math.abs(n.fy_kN)} kN`,
+          textClass: 'fill-rose-700 dark:fill-rose-300',
+          prefX: px,
+          prefY: startY + (down ? -13 : 13),
+          anchorX: px,
+          anchorY: startY,
+          priority: 3,
+        });
+      }
+
+      if (showLoads && Math.abs(n.mz_kNm) > 1e-3) {
+        candidates.push({
+          id: `n-mz-${n.id}`,
+          text: `${n.mz_kNm} kN·m`,
+          textClass: 'fill-violet-700 dark:fill-violet-300',
+          prefX: px,
+          prefY: py - 24,
+          anchorX: px,
+          anchorY: py - 14,
+          priority: 3,
+        });
+      }
+
+      const nr = solved.ok ? solved.nodeResults[n.id] : undefined;
+      if (solved.ok && nr && showReactions && n.support !== 'free') {
+        if (Math.abs(nr.ry_kN) > 0.05) {
+          const yBot = py + 41;
+          candidates.push({
+            id: `r-ry-${n.id}`,
+            text: `Ry ${nr.ry_kN.toFixed(1)}`,
+            textClass: 'fill-emerald-700 dark:fill-emerald-300',
+            prefX: px,
+            prefY: yBot + 12,
+            anchorX: px,
+            anchorY: yBot,
+            priority: 4,
+          });
+        }
+        if (Math.abs(nr.rx_kN) > 0.05) {
+          const xInner = n.support === 'roller_x' ? px - 22 : px - 14;
+          const xOuter = xInner - 21;
+          const text = `Rx ${nr.rx_kN.toFixed(1)}`;
+          const w = Math.max(28, text.length * 6.5 + 12);
+          candidates.push({
+            id: `r-rx-${n.id}`,
+            text,
+            textClass: 'fill-emerald-700 dark:fill-emerald-300',
+            prefX: xOuter - w / 2 - 5,
+            prefY: py + 6,
+            anchorX: xOuter,
+            anchorY: py + 6,
+            priority: 4,
+          });
+        }
+        if (Math.abs(nr.rmz_kNm) > 0.05) {
+          const text = `M ${nr.rmz_kNm.toFixed(1)}`;
+          const w = Math.max(28, text.length * 6.5 + 12);
+          candidates.push({
+            id: `r-rmz-${n.id}`,
+            text,
+            textClass: 'fill-emerald-700 dark:fill-emerald-300',
+            prefX: px - 20 - w / 2,
+            prefY: py - 18,
+            anchorX: px - 12,
+            anchorY: py - 10,
+            priority: 4,
+          });
+        }
+      }
+    });
+
+    // 2. Member segments, labels, Stress %, and Member Loads (w, P, M0)
+    model.members.forEach((m) => {
+      const n1 = model.nodes.find((n) => n.id === m.startId);
+      const n2 = model.nodes.find((n) => n.id === m.endId);
+      if (!n1 || !n2) return;
+
+      const x1 = bounds.toPxX(n1.x);
+      const y1 = bounds.toPxY(n1.y);
+      const x2 = bounds.toPxX(n2.x);
+      const y2 = bounds.toPxY(n2.y);
+      const dxPx = x2 - x1;
+      const dyPx = y2 - y1;
+      const pxLen = Math.hypot(dxPx, dyPx) || 1;
+      const uy = dyPx / pxLen;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+
+      segments.push({ x1, y1, x2, y2 });
+
+      const distLoads = getMemberDistLoads(m);
+      const pointLoads = getMemberPointLoads(m);
+      const momentLoads = getMemberMomentLoads(m);
+      const hasDist = distLoads.length > 0;
+      const primaryWDir = distLoads[0]?.dir;
+      const [primaryWDx, primaryWDy] = loadDirUnitScreen(primaryWDir, dxPx, dyPx);
+
+      if (activeDiagram !== 'stress') {
+        const labelOffsetX = showLoads && hasDist ? primaryWDx * 14 : Math.abs(uy) > 0.5 ? 12 : 0;
+        const labelOffsetY = showLoads && hasDist ? primaryWDy * 14 : Math.abs(uy) > 0.5 ? 4 : 13;
+        softRects.push({ cx: mx + labelOffsetX, cy: my + labelOffsetY, w: 24, h: 14 });
+      }
+
+      const mr = solved.ok ? solved.memberResults.find((r) => r.memberId === m.id) : undefined;
+      if (activeDiagram === 'stress' && mr) {
+        const util = mr.utilizationPct;
+        candidates.push({
+          id: `m-stress-${m.id}`,
+          text: `${util.toFixed(0)}% ${util > 100 ? 'OVER' : 'OK'}`,
+          textClass:
+            util > 100
+              ? 'fill-rose-600 dark:fill-rose-400'
+              : util > 75
+              ? 'fill-amber-600 dark:fill-amber-300'
+              : 'fill-emerald-700 dark:fill-emerald-300',
+          prefX: mx,
+          prefY: my - 15,
+          anchorX: mx,
+          anchorY: my,
+          priority: 2,
+        });
+      }
+
+      if (showLoads) {
+        distLoads.forEach((dl) => {
+          const w1 = dl.w1_kNm;
+          const w2 = dl.w2_kNm ?? w1;
+          const sr = dl.startRatio ?? 0;
+          const er = dl.endRatio ?? 1;
+          const [wDx, wDy] = loadDirUnitScreen(dl.dir, dxPx, dyPx);
+          const span = Math.max(0.05, er - sr);
+          const tCandidates = [0.5, 0.25, 0.75, 0.15, 0.85].map((f) => sr + span * f);
+          let bestT = (sr + er) / 2;
+          let bestClear = -1;
+          for (const tc of tCandidates) {
+            let clr = 1;
+            pointLoads.forEach((pl) => {
+              clr = Math.min(clr, Math.abs(tc - pl.ratio));
+            });
+            momentLoads.forEach((ml) => {
+              clr = Math.min(clr, Math.abs(tc - ml.ratio));
+            });
+            if (clr > bestClear) {
+              bestClear = clr;
+              bestT = tc;
+            }
+            if (pointLoads.length === 0 && momentLoads.length === 0) break;
+          }
+          const frac = (bestT - sr) / span;
+          const [h1, h2] = distLoadVisualHeights(w1, w2);
+          const ht = h1 + (h2 - h1) * frac;
+          const bx = x1 + dxPx * bestT;
+          const by = y1 + dyPx * bestT;
+          const ax = bx - wDx * ht;
+          const ay = by - wDy * ht;
+          const baseText = Math.abs(w1 - w2) < 1e-3 ? `${w1} kN/m` : `${w1}→${w2} kN/m`;
+          const rangeSuffix = sr > 0.01 || er < 0.99 ? ` (${Math.round(sr * 100)}–${Math.round(er * 100)}%)` : '';
+          candidates.push({
+            id: `m-w-${m.id}-${dl.id}`,
+            text: `${baseText}${rangeSuffix}`,
+            textClass: 'fill-amber-700 dark:fill-amber-300',
+            prefX: ax - wDx * 12,
+            prefY: ay - wDy * 12,
+            anchorX: ax,
+            anchorY: ay,
+            priority: 2,
+          });
+        });
+
+        pointLoads.forEach((pl) => {
+          const [pDx, pDy] = loadDirUnitScreen(pl.dir, dxPx, dyPx);
+          const bx = x1 + dxPx * pl.ratio;
+          const by = y1 + dyPx * pl.ratio;
+          const signP = pl.p_kN >= 0 ? 1 : -1;
+          const lenP = Math.max(22, Math.min(40, Math.abs(pl.p_kN) * 0.7 + 14));
+          const sx = bx - pDx * signP * lenP;
+          const sy = by - pDy * signP * lenP;
+          candidates.push({
+            id: `m-p-${m.id}-${pl.id}`,
+            text: `${pl.p_kN} kN`,
+            textClass: 'fill-rose-700 dark:fill-rose-300',
+            prefX: sx - pDx * signP * 13,
+            prefY: sy - pDy * signP * 13,
+            anchorX: sx,
+            anchorY: sy,
+            priority: 2,
+          });
+        });
+
+        momentLoads.forEach((ml) => {
+          const cx = x1 + dxPx * ml.ratio;
+          const cy = y1 + dyPx * ml.ratio;
+          candidates.push({
+            id: `m-m0-${m.id}-${ml.id}`,
+            text: `${ml.m0_kNm} kN·m`,
+            textClass: 'fill-violet-700 dark:fill-violet-300',
+            prefX: cx,
+            prefY: cy - 23,
+            anchorX: cx,
+            anchorY: cy - 11,
+            priority: 2,
+          });
+        });
+      }
+    });
+
+    // 3. Diagram Peak Badges (deduplicated at shared joints)
+    if (solved.ok && (activeDiagram === 'bmd' || activeDiagram === 'sfd' || activeDiagram === 'afd')) {
+      const signFlip = activeDiagram === 'bmd' ? -1 : 1;
+      const recordedPeaks: { x: number; y: number; absVal: number }[] = [];
+
+      solved.memberResults.forEach((mr) => {
+        if (mr.stations.length < 2) return;
+        const angle = (mr.angleDeg * Math.PI) / 180;
+        const nxScreen = -Math.sin(angle);
+        const nyScreen = -Math.cos(angle);
+
+        let peakVal = 0;
+        let peakPxX = 0;
+        let peakPxY = 0;
+
+        mr.stations.forEach((st) => {
+          const val = activeDiagram === 'bmd' ? st.M_kNm : activeDiagram === 'sfd' ? st.V_kN : st.N_kN;
+          const offset = (val / maxValForOverlay) * DIAG_MAX_PX * signFlip;
+          const sx = bounds.toPxX(st.x) + nxScreen * offset;
+          const sy = bounds.toPxY(st.y) + nyScreen * offset;
+          if (Math.abs(val) >= Math.abs(peakVal)) {
+            peakVal = val;
+            peakPxX = sx;
+            peakPxY = sy;
+          }
+        });
+
+        if (Math.abs(peakVal) <= 0.05) return;
+
+        // Avoid duplicate identical corner values where two members meet at a joint
+        const isDuplicateCorner = recordedPeaks.some(
+          (rp) => Math.hypot(rp.x - peakPxX, rp.y - peakPxY) < 24 && Math.abs(rp.absVal - Math.abs(peakVal)) < 0.2
+        );
+        if (isDuplicateCorner) return;
+        recordedPeaks.push({ x: peakPxX, y: peakPxY, absVal: Math.abs(peakVal) });
+
+        const outSign = peakVal * signFlip >= 0 ? 1 : -1;
+        const prefX = peakPxX + nxScreen * outSign * 14;
+        const prefY = peakPxY + nyScreen * outSign * 14;
+        const peakTextCls =
+          activeDiagram === 'bmd'
+            ? 'fill-rose-700 dark:fill-rose-300'
+            : activeDiagram === 'sfd'
+            ? 'fill-sky-700 dark:fill-sky-300'
+            : peakVal >= 0
+            ? 'fill-teal-700 dark:fill-teal-300'
+            : 'fill-amber-700 dark:fill-amber-300';
+
+        const peakLabel =
+          activeDiagram === 'afd'
+            ? `${peakVal >= 0 ? '+' : ''}${peakVal.toFixed(1)} ${peakVal >= 0 ? 'T' : 'C'}`
+            : peakVal.toFixed(1);
+
+        candidates.push({
+          id: `diag-${mr.memberId}`,
+          text: peakLabel,
+          textClass: peakTextCls,
+          prefX,
+          prefY,
+          anchorX: peakPxX,
+          anchorY: peakPxY,
+          priority: 1,
+        });
+      });
+    }
+
+    return resolveSvgBadgePositions(candidates, hardRects, hudRects, softRects, segments, svgW, svgH);
+  }, [activeDiagram, bounds, maxValForOverlay, model.members, model.nodes, showLoads, showReactions, showValues, solved, DIAG_MAX_PX, svgW, svgH, isExpanded]);
 
   // Dynamic numbered axis grid based on camera scale
   const gridLines = useMemo(() => {
     const step = camera.pxPerM >= 42 ? 1 : camera.pxPerM >= 18 ? 2 : 5;
     const minWorldX = bounds.toWorldX(0);
-    const maxWorldX = bounds.toWorldX(SVG_W);
-    const minWorldY = bounds.toWorldY(SVG_H);
+    const maxWorldX = bounds.toWorldX(svgW);
+    const minWorldY = bounds.toWorldY(svgH);
     const maxWorldY = bounds.toWorldY(0);
     const gx0 = Math.floor(minWorldX / step) * step;
     const gx1 = Math.ceil(maxWorldX / step) * step;
@@ -1305,17 +3487,33 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     for (let x = gx0; x <= gx1; x += step) xs.push(x);
     for (let y = gy0; y <= gy1; y += step) ys.push(y);
     return { xs, ys };
-  }, [bounds, camera.pxPerM]);
+  }, [bounds, camera.pxPerM, svgW, svgH]);
 
   const activePresetMeta =
     presetId === 'custom_blank'
       ? BLANK_STARTER_MODEL
       : FRAME_2D_PRESETS.find((p) => p.id === presetId);
 
+  const isPureStructure = activeDiagram === 'none' && !showLoads && !showReactions;
+
+  const togglePureStructure = () => {
+    if (isPureStructure) {
+      setShowLoads(true);
+      setShowReactions(true);
+    } else {
+      setActiveDiagram('none');
+      setShowLoads(false);
+      setShowReactions(false);
+    }
+  };
+
   const selectCadTool = (id: CanvasTool) => {
     setTool(id);
     setPendingStartNodeId(null);
     setOpenMenu(null);
+    if (id.startsWith('load_')) {
+      setShowLoads(true);
+    }
   };
 
   const isMemberMenuActive = tool === 'add_frame' || tool === 'add_truss' || tool === 'hinge_release';
@@ -1327,17 +3525,22 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const toolHint = useMemo(() => {
     switch (tool) {
       case 'select':
+        if (selectedLoad?.kind === 'w') {
+          return uiLang === 'fa'
+            ? 'بار گسترده انتخاب شد — دستگیره چپ/راست: تغییر طول روی دهانه · لبه/گوشه بالا: تغییر ارتفاع و شدت (w₁/w₂) · کشیدن بدنه: جابه‌جایی بازه · Delete: حذف'
+            : 'Dist. load selected — Side grips: resize span length · Top edge/corners: scale intensity (w₁/w₂) · Drag body: slide span · Delete: remove';
+        }
         return uiLang === 'fa'
-          ? 'انتخاب و جابجایی: گره‌ها، اعضا یا برچسب بارها (w / P / M₀) را بکشید؛ اسکرول = زوم.'
-          : 'Select / Drag: move nodes, whole members, or P/M₀/w handles · Drag empty grid to pan · Scroll to zoom.';
+          ? 'انتخاب/جابجایی: روی بار گسترده کلیک کنید تا دستگیره‌های طول و شدت نمایان شوند؛ گره، عضو، تکیه‌گاه یا بارها (w/P/M₀) را بکشید؛ اسکرول = زوم.'
+          : 'Select / Drag: click any distributed load to resize length & width, or drag nodes, members, support body, and P/M₀ handles · Scroll zooms.';
       case 'pan':
         return uiLang === 'fa'
           ? 'جابجایی بوم: صفحه را با ماوس بکشید؛ اسکرول = زوم دقیق روی نشانگر.'
           : 'Pan View: drag anywhere on the canvas · Scroll zooms toward cursor.';
       case 'add_node':
         return uiLang === 'fa'
-          ? 'افزودن گره: روی تقاطع شبکه کلیک کنید.'
-          : 'Add Node: click anywhere on the grid.';
+          ? 'افزودن گره: روی شبکه یا عضو کلیک کنید تا گره ایجاد شود.'
+          : 'Add Node: click anywhere on grid or along a member.';
       case 'add_frame':
       case 'add_truss':
         return pendingStartNodeId
@@ -1353,174 +3556,95 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           : 'Add Internal Pin/Hinge: click start or end half of a frame element.';
       case 'delete_item':
         return uiLang === 'fa'
-          ? 'حذف: روی گره یا عضو کلیک کنید تا حذف شود.'
-          : 'Delete Tool: click any node or member to remove it.';
+          ? 'پاک‌کن: روی هر گره، عضو، تکیه‌گاه، مفصل یا بار (w/P/M₀/F) کلیک کنید تا حذف شود.'
+          : 'Eraser: click any node, member, support, hinge, or load to delete it.';
       case 'sup_fixed':
       case 'sup_pin':
       case 'sup_roller_y':
       case 'sup_roller_x':
+        return uiLang === 'fa'
+          ? 'تکیه‌گاه جدید: روی گره، روی هر نقطه از عضو یا هر جای صفحه کلیک کنید تا نصب شود.'
+          : 'Place Support: click a node, any point on a member, or empty grid.';
       case 'sup_free':
         return uiLang === 'fa'
-          ? 'اعمال تکیه‌گاه: روی گره مورد نظر کلیک کنید.'
-          : 'Assign Support: select a node on the canvas.';
+          ? 'حذف تکیه‌گاه: روی گره یا تکیه‌گاه کلیک کنید تا آزاد شود.'
+          : 'Remove Support: click any supported node or support symbol.';
       case 'load_fy':
       case 'load_fx':
       case 'load_mz':
         return uiLang === 'fa'
-          ? `اعمال بار گره‌ای (${brushVal}): روی گره کلیک کنید (Shift+کلیک = حذف).`
-          : `Nodal Load (${brushVal}): click node (Shift+Click clears).`;
+          ? `اعمال بار گره‌ای (${brushVal}): برچسب بار بالا را روی گره بکشید یا مستقیم روی گره کلیک/درگ کنید (Shift+کلیک = حذف).`
+          : `Nodal Load (${brushVal}): drag the load chip onto a node or click/drag directly on a node (Shift+Click clears).`;
       case 'load_w':
         return uiLang === 'fa'
-          ? `بار گسترده (${brushVal} kN/m): روی عضو کلیک کنید (Shift+کلیک = حذف).`
-          : `Distributed Load (${brushVal} kN/m): click member (Shift+Click clears).`;
+          ? `بار گسترده (${brushVal} kN/m): برچسب بار را روی عضو بکشید یا مستقیم روی عضو کلیک/درگ کنید (Shift+کلیک = حذف).`
+          : `Distributed Load (${brushVal} kN/m): drag load chip onto a member or click/drag on a member (Shift+Click clears).`;
       case 'load_p':
         return uiLang === 'fa'
-          ? `بار نقطه‌ای (${brushVal} kN): در موقعیت دلخواه روی عضو کلیک کنید.`
-          : `Point Load (${brushVal} kN): click along member span.`;
+          ? `بار نقطه‌ای (${brushVal} kN): روی عضو کلیک یا درگ کنید تا در موقعیت دلخواه بنشیند (یا برچسب بالا را روی عضو بکشید).`
+          : `Point Load (${brushVal} kN): click/drag along a member or drag the load chip onto any member.`;
       case 'load_m0':
         return uiLang === 'fa'
-          ? `ممان عضو (${brushVal} kN·m): روی عضو قابی کلیک کنید.`
-          : `Add Moment (${brushVal} kN·m): select frame element position.`;
+          ? `ممان عضو (${brushVal} kN·m): روی عضو کلیک یا درگ کنید تا ممان روی دهانه جابجا و نصب شود.`
+          : `Member Moment (${brushVal} kN·m): click/drag along a member or drop the load chip onto it.`;
     }
   }, [tool, pendingStartNodeId, brushVal, uiLang]);
 
-  return (
-    <div className="space-y-4">
-      {/* Studio Header & Presets Bar */}
-      <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
-              {uiLang === 'fa'
-                ? 'ایستگاه CAD تحلیل سازه دوبعدی (FEM / DSM) · کشیدن گره، عضو و بار با ماوس و زوم اسکرولی'
-                : '2D Structural CAD & FEA Workstation · Direct Dragging, SW-Style Ribbon & Readable Load Badges'}
-            </div>
-            <h2 className={`${compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'} font-bold text-slate-900 dark:text-white mt-0.5`}>
-              {langMode === 'en'
-                ? '2D Frame & Truss Structural Workstation'
-                : 'ایستگاه کاری تحلیل قاب، خرپا و تیرهای دوبعدی (FEM)'}
-            </h2>
-          </div>
+  const cadToolDockBody = (
+    <div
+      ref={ribbonRef}
+      className={
+        isExpanded
+          ? 'flex flex-wrap items-center justify-center gap-1.5 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-xl px-2.5 py-1.5'
+          : 'flex flex-wrap items-center justify-between gap-2 bg-slate-100 dark:bg-[#172126] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2'
+      }
+    >
+      <div className="flex flex-wrap items-center gap-1.5">
+        {/* Select / Move */}
+        <button
+          type="button"
+          onClick={() => selectCadTool('select')}
+          title={uiLang === 'fa' ? 'انتخاب و کشیدن با ماوس' : 'Select & Drag'}
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+            tool === 'select'
+              ? 'bg-teal-700 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+          }`}
+        >
+          <MousePointerClick className="w-4 h-4" />
+          <span>{uiLang === 'fa' ? 'انتخاب' : 'Select'}</span>
+        </button>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleNewBlank}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <FilePlus2 className="w-3.5 h-3.5" />
-              <span>{uiLang === 'fa' ? 'مدل جدید' : 'Blank'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportSvg}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>SVG</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportJson}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>JSON</span>
-            </button>
-          </div>
-        </div>
+        {/* Pan */}
+        <button
+          type="button"
+          onClick={() => selectCadTool('pan')}
+          title={uiLang === 'fa' ? 'جابجایی بوم' : 'Pan View'}
+          className={`min-h-[36px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+            tool === 'pan'
+              ? 'bg-teal-700 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+          }`}
+        >
+          <Hand className="w-4 h-4" />
+        </button>
 
-        {/* Benchmark Presets */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {FRAME_2D_PRESETS.map((p) => {
-            const active = p.id === presetId;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => handleSelectPreset(p.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-teal-700 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                {uiLang === 'fa' ? p.titleFa : p.titleEn}
-              </button>
-            );
-          })}
-        </div>
+        <span className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-0.5" />
 
-        {activePresetMeta && (
-          <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            <RichMathText text={uiLang === 'fa' ? activePresetMeta.descFa : activePresetMeta.descEn} />
-          </div>
-        )}
-      </div>
-
-      {/* Main CAD Workspace: Full-Width Canvas + Right Inspector */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        {/* CAD Viewport Card */}
-        <div className="xl:col-span-8 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 space-y-2.5">
-          {/* SW Frame 2D Inspired Top CAD Icon Ribbon */}
-          <div
-            ref={ribbonRef}
-            className="flex flex-wrap items-center justify-between gap-2 bg-slate-100 dark:bg-[#172126] border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2"
-          >
-            <div className="flex flex-wrap items-center gap-1.5">
-              {/* Select / Move */}
-              <button
-                type="button"
-                onClick={() => selectCadTool('select')}
-                title={uiLang === 'fa' ? 'انتخاب و کشیدن با ماوس' : 'Select & Drag'}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                  tool === 'select'
-                    ? 'bg-teal-700 text-white shadow-sm'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-                }`}
-              >
-                <MousePointerClick className="w-4 h-4" />
-                <span className="hidden sm:inline">{uiLang === 'fa' ? 'انتخاب' : 'Select'}</span>
-              </button>
-
-              {/* Pan */}
-              <button
-                type="button"
-                onClick={() => selectCadTool('pan')}
-                title={uiLang === 'fa' ? 'جابجایی بوم' : 'Pan View'}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  tool === 'pan'
-                    ? 'bg-teal-700 text-white shadow-sm'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-                }`}
-              >
-                <Hand className="w-4 h-4" />
-              </button>
-
-              <span className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-0.5" />
-
-              {/* 1. Node Tool */}
-              <button
-                type="button"
-                onClick={() => selectCadTool('add_node')}
-                title={uiLang === 'fa' ? 'افزودن گره' : 'Add Node'}
-                className={`px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
-                  tool === 'add_node'
-                    ? 'bg-amber-500 text-white shadow-sm'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-                }`}
-              >
-                <CadSvgIcon kind="node" />
-                <span className="hidden md:inline text-[11px]">{uiLang === 'fa' ? 'گره' : 'Node'}</span>
-              </button>
+        {/* 1. Node Tool */}
+        <button
+          type="button"
+          onClick={() => selectCadTool('add_node')}
+          title={uiLang === 'fa' ? 'افزودن گره' : 'Add Node'}
+          className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+            tool === 'add_node'
+              ? 'bg-amber-500 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+          }`}
+        >
+          <CadSvgIcon kind="node" />
+          <span className="hidden sm:inline">{uiLang === 'fa' ? 'گره' : 'Node'}</span>
+        </button>
 
               {/* 2. Member Dropdown (Frame, Truss, Section, Internal Hinge) */}
               <div className="relative">
@@ -1528,15 +3652,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   type="button"
                   onClick={() => setOpenMenu((m) => (m === 'member' ? null : 'member'))}
                   title={uiLang === 'fa' ? 'اعضا و مفصل داخلی' : 'Members & Hinges'}
-                  className={`px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
                     isMemberMenuActive
                       ? 'bg-amber-500 text-white shadow-sm'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
                   }`}
                 >
                   <CadSvgIcon kind="member" />
-                  <span className="hidden md:inline text-[11px]">{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
-                  <ChevronDown className="w-3 h-3 opacity-75" />
+                  <span className="hidden sm:inline">{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-75" />
                 </button>
                 {openMenu === 'member' && (
                   <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[225px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
@@ -1597,15 +3721,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   type="button"
                   onClick={() => setOpenMenu((m) => (m === 'support' ? null : 'support'))}
                   title={uiLang === 'fa' ? 'تکیه‌گاه‌ها' : 'Supports'}
-                  className={`px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
                     isSupportMenuActive
                       ? 'bg-teal-700 text-white shadow-sm'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
                   }`}
                 >
                   <CadSvgIcon kind="fixed" />
-                  <span className="hidden md:inline text-[11px]">{uiLang === 'fa' ? 'تکیه‌گاه' : 'Support'}</span>
-                  <ChevronDown className="w-3 h-3 opacity-75" />
+                  <span className="hidden sm:inline">{uiLang === 'fa' ? 'تکیه‌گاه' : 'Support'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-75" />
                 </button>
                 {openMenu === 'support' && (
                   <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[215px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
@@ -1679,121 +3803,95 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   type="button"
                   onClick={() => setOpenMenu((m) => (m === 'load' ? null : 'load'))}
                   title={uiLang === 'fa' ? 'بارها و ممان‌ها' : 'Loads & Moments'}
-                  className={`px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
                     isLoadMenuActive
                       ? 'bg-rose-600 text-white shadow-sm'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
                   }`}
                 >
                   <CadSvgIcon kind="point_load" />
-                  <span className="hidden md:inline text-[11px]">{uiLang === 'fa' ? 'بار / ممان' : 'Loads'}</span>
-                  <ChevronDown className="w-3 h-3 opacity-75" />
+                  <span className="hidden sm:inline">{uiLang === 'fa' ? 'بار / ممان' : 'Loads'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-75" />
                 </button>
                 {openMenu === 'load' && (
-                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[225px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('load_fy')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'load_fy'
-                          ? 'bg-rose-600 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="point_load" />
-                      <span>{uiLang === 'fa' ? 'بار متمرکز گره (قائم Fy)' : 'Nodal Point Load (Fy)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('load_fx')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'load_fx'
-                          ? 'bg-rose-600 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="point_load" />
-                      <span>{uiLang === 'fa' ? 'بار متمرکز گره (افقی Fx)' : 'Nodal Lateral Load (Fx)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('load_p')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'load_p'
-                          ? 'bg-rose-600 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="point_load" />
-                      <span>{uiLang === 'fa' ? 'بار متمرکز روی عضو (P)' : 'Member Point Load (P)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('load_w')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'load_w'
-                          ? 'bg-amber-500 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="udl" />
-                      <span>{uiLang === 'fa' ? 'بار گسترده روی عضو (w)' : 'Distributed Load (w)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('load_m0')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'load_m0'
-                          ? 'bg-violet-600 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="moment" />
-                      <span>{uiLang === 'fa' ? 'ممان متمرکز روی عضو (M₀)' : 'Member Moment (M₀)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('load_mz')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'load_mz'
-                          ? 'bg-violet-600 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="moment" />
-                      <span>{uiLang === 'fa' ? 'ممان متمرکز گره (Mz)' : 'Nodal Moment (Mz)'}</span>
-                    </button>
+                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[240px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
+                    {(
+                      [
+                        { id: 'load_fy' as const, icon: 'point_load' as const, activeCls: 'bg-rose-600 text-white', fa: 'بار متمرکز گره (قائم Fy)', en: 'Nodal Point Load (Fy)' },
+                        { id: 'load_fx' as const, icon: 'point_load' as const, activeCls: 'bg-rose-600 text-white', fa: 'بار متمرکز گره (افقی Fx)', en: 'Nodal Lateral Load (Fx)' },
+                        { id: 'load_p' as const, icon: 'point_load' as const, activeCls: 'bg-rose-600 text-white', fa: 'بار متمرکز روی عضو (P)', en: 'Member Point Load (P)' },
+                        { id: 'load_w' as const, icon: 'udl' as const, activeCls: 'bg-amber-500 text-white', fa: 'بار گسترده روی عضو (w)', en: 'Distributed Load (w)' },
+                        { id: 'load_m0' as const, icon: 'moment' as const, activeCls: 'bg-violet-600 text-white', fa: 'ممان متمرکز روی عضو (M₀)', en: 'Member Moment (M₀)' },
+                        { id: 'load_mz' as const, icon: 'moment' as const, activeCls: 'bg-violet-600 text-white', fa: 'ممان متمرکز گره (Mz)', en: 'Nodal Moment (Mz)' },
+                      ]
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          if (e.button !== 0) return;
+                          dragInfoRef.current = {
+                            kind: 'drop_palette_load',
+                            loadTool: item.id,
+                            val: brushVal,
+                            moved: false,
+                            startClientX: e.clientX,
+                            startClientY: e.clientY,
+                            fromDropdown: true,
+                          };
+                          setActiveDragKind('drop_palette_load');
+                        }}
+                        onClick={() => selectCadTool(item.id)}
+                        className={`w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing select-none ${
+                          tool === item.id
+                            ? item.activeCls
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <CadSvgIcon kind={item.icon} />
+                          <span>{uiLang === 'fa' ? item.fa : item.en}</span>
+                        </span>
+                        <span className="text-[10px] opacity-65 font-mono-tabular">
+                          {uiLang === 'fa' ? 'درگ/کلیک' : 'Drag'}
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
 
-              {/* 5. Diagrams Overlay Dropdown (with SW Frame 2D radio look!) */}
-              <div className="relative">
+              {/* 5. Multi-Layer Display & Diagrams Dropdown */}
+              <div className={isExpanded ? 'relative md:hidden' : 'relative'}>
                 <button
                   type="button"
                   onClick={() => setOpenMenu((m) => (m === 'diagram' ? null : 'diagram'))}
-                  title={uiLang === 'fa' ? 'نمودارهای تحلیلی' : 'Analysis Diagrams'}
-                  className="px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap"
+                  title={uiLang === 'fa' ? 'لایه‌های نمایش و نمودارها' : 'Display Layers & Diagrams'}
+                  className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap"
                 >
                   <CadSvgIcon kind="diagram" />
                   <span>
-                    {overlay === 'loads'
+                    {isPureStructure
                       ? uiLang === 'fa'
-                        ? 'بار و عکس‌العمل'
-                        : 'Loads / FBD'
-                      : overlay === 'bmd'
+                        ? 'سازه خالص'
+                        : 'Pure'
+                      : activeDiagram === 'none'
                       ? uiLang === 'fa'
-                        ? 'نمودار لنگر M'
+                        ? 'بدون نمودار'
+                        : 'No Diagram'
+                      : activeDiagram === 'bmd'
+                      ? uiLang === 'fa'
+                        ? 'لنگر M'
                         : 'BMD (M)'
-                      : overlay === 'sfd'
+                      : activeDiagram === 'sfd'
                       ? uiLang === 'fa'
-                        ? 'نمودار برش V'
+                        ? 'برش V'
                         : 'SFD (V)'
-                      : overlay === 'afd'
+                      : activeDiagram === 'afd'
                       ? uiLang === 'fa'
                         ? 'محوری N'
                         : 'AFD (N)'
-                      : overlay === 'deformed'
+                      : activeDiagram === 'deformed'
                       ? uiLang === 'fa'
                         ? 'تغییرشکل'
                         : 'Deflection'
@@ -1804,10 +3902,82 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <ChevronDown className="w-3 h-3 opacity-75" />
                 </button>
                 {openMenu === 'diagram' && (
-                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[235px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
+                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[250px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-1 text-xs">
+                    {/* Quick Pure Structure Mode */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        togglePureStructure();
+                        setOpenMenu(null);
+                      }}
+                      className={`w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 font-semibold cursor-pointer ${
+                        isPureStructure
+                          ? 'bg-teal-700 text-white'
+                          : 'bg-slate-100/80 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <span>{uiLang === 'fa' ? 'حالت خالص سازه (فقط هندسه)' : 'Pure Structure (Geometry Only)'}</span>
+                      <span className="font-mono-tabular text-[10px] opacity-80">
+                        {isPureStructure ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+
+                    {/* Simultaneous Multi-Select Visibility Layers */}
+                    <div className="px-2 pt-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
+                      {uiLang === 'fa' ? 'لایه‌های هم‌زمان (چندانتخابی)' : 'Simultaneous Layers'}
+                    </div>
                     {(
                       [
-                        { id: 'loads', fa: 'فقط بارها و عکس‌العمل‌ها', en: 'None (Loads & Reactions)' },
+                        {
+                          checked: showLoads,
+                          toggle: () => setShowLoads((v) => !v),
+                          fa: 'بارهای خارجی (w, P, M₀, F)',
+                          en: 'External Loads (w, P, M₀)',
+                        },
+                        {
+                          checked: showReactions,
+                          toggle: () => setShowReactions((v) => !v),
+                          fa: 'عکس‌العمل تکیه‌گاه‌ها (R)',
+                          en: 'Support Reactions (Rx, Ry, M)',
+                        },
+                        {
+                          checked: showValues,
+                          toggle: () => setShowValues((v) => !v),
+                          fa: 'برچسب اعداد و مقادیر',
+                          en: 'Numeric Value Labels',
+                        },
+                      ] as const
+                    ).map((layer, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={layer.toggle}
+                        className="w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-3 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      >
+                        <span>{uiLang === 'fa' ? layer.fa : layer.en}</span>
+                        <span
+                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                            layer.checked
+                              ? 'bg-teal-700 border-teal-700 text-white'
+                              : 'border-slate-400 dark:border-slate-500'
+                          }`}
+                        >
+                          {layer.checked && (
+                            <svg viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.2">
+                              <path d="M2.5 6.2l2.3 2.3 4.7-4.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </span>
+                      </button>
+                    ))}
+
+                    <div className="h-px bg-slate-200 dark:bg-slate-700 my-1" />
+                    <div className="px-2 pt-0.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
+                      {uiLang === 'fa' ? 'نمودار تحلیلی' : 'Diagram Overlay'}
+                    </div>
+                    {(
+                      [
+                        { id: 'none', fa: 'بدون نمودار تحلیلی', en: 'None' },
                         { id: 'afd', fa: 'نمودار نیروی محوری (AFD)', en: 'Axial Force Diagram' },
                         { id: 'sfd', fa: 'نمودار نیروی برشی (SFD)', en: 'Shear Force Diagram' },
                         { id: 'bmd', fa: 'نمودار لنگر خمشی (BMD)', en: 'Bending Moment Diagram' },
@@ -1815,16 +3985,16 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         { id: 'stress', fa: 'نسبت تنش و کنترل مقطع', en: 'Combined Stress Ratio' },
                       ] as const
                     ).map((opt) => {
-                      const active = overlay === opt.id;
+                      const active = activeDiagram === opt.id;
                       return (
                         <button
                           key={opt.id}
                           type="button"
                           onClick={() => {
-                            setOverlay(opt.id);
+                            setActiveDiagram(opt.id);
                             setOpenMenu(null);
                           }}
-                          className="w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-3 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          className="w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-3 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                         >
                           <span>{uiLang === 'fa' ? opt.fa : opt.en}</span>
                           <span
@@ -1845,14 +4015,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               <button
                 type="button"
                 onClick={() => selectCadTool('delete_item')}
-                title={uiLang === 'fa' ? 'حذف گره یا عضو با کلیک' : 'Delete Node/Member'}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                title={uiLang === 'fa' ? 'حذف گره، عضو، تکیه‌گاه یا بار با کلیک' : 'Eraser (Click item to delete)'}
+                className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
                   tool === 'delete_item'
                     ? 'bg-rose-600 text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
                 }`}
               >
                 <Eraser className="w-4 h-4" />
+                <span className="hidden sm:inline">{uiLang === 'fa' ? 'پاک‌کن' : 'Erase'}</span>
               </button>
             </div>
 
@@ -1872,62 +4043,300 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <option value={1}>1.0m</option>
               </select>
             </div>
-          </div>
+    </div>
+  );
 
-          {/* Contextual Brush Value Bar when assigning a load or moment */}
-          {isLoadMenuActive && (
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-rose-50/70 dark:bg-[#1A161B] border border-rose-200/80 dark:border-rose-900/40 rounded-xl px-3 py-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-rose-700 dark:text-rose-300">
-                  {tool === 'load_w'
-                    ? uiLang === 'fa'
-                      ? 'مقدار بار گسترده w (kN/m):'
-                      : 'UDL Value w (kN/m):'
-                    : tool === 'load_p' || tool === 'load_fy' || tool === 'load_fx'
-                    ? uiLang === 'fa'
-                      ? 'مقدار نیرو (kN):'
-                      : 'Force Value (kN):'
-                    : uiLang === 'fa'
-                    ? 'مقدار ممان (kN·m):'
-                    : 'Moment Value (kN·m):'}
-                </span>
-                <input
-                  type="number"
-                  step="5"
-                  dir="ltr"
-                  value={brushVal}
-                  onChange={(e) => setBrushVal(Number(e.target.value) || 0)}
-                  className="w-20 px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
-                />
-                <div className="flex items-center gap-1" dir="ltr">
-                  {[10, 20, 35, 50, -20].map((v) => (
+  const contextualActionBars = (
+    <>
+          {/* Pro Load Studio Contextual Floating Bar */}
+          {isLoadMenuActive && (() => {
+            const loadToolKey = tool as 'load_p' | 'load_w' | 'load_m0' | 'load_fy' | 'load_fx' | 'load_mz';
+            const chipIconKind: 'point_load' | 'udl' | 'moment' =
+              tool === 'load_w' ? 'udl' : tool === 'load_m0' || tool === 'load_mz' ? 'moment' : 'point_load';
+            const chipColorCls =
+              tool === 'load_w'
+                ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-400'
+                : tool === 'load_m0' || tool === 'load_mz'
+                ? 'bg-violet-600 hover:bg-violet-700 text-white border-violet-500'
+                : 'bg-rose-600 hover:bg-rose-700 text-white border-rose-500';
+            const effW2 = wEndBrush ?? brushVal;
+            const spanTag =
+              tool === 'load_w' && (wSpanRange[0] > 0.01 || wSpanRange[1] < 0.99)
+                ? ` (${Math.round(wSpanRange[0] * 100)}–${Math.round(wSpanRange[1] * 100)}%)`
+                : '';
+            const chipLabel =
+              tool === 'load_w'
+                ? (Math.abs(brushVal - effW2) < 1e-3 ? `w = ${brushVal}` : `w = ${brushVal}→${effW2}`) + ` kN/m${spanTag}`
+                : tool === 'load_p'
+                ? `P = ${brushVal} kN`
+                : tool === 'load_m0'
+                ? `M₀ = ${brushVal} kN·m`
+                : tool === 'load_fy'
+                ? `Fy = ${-brushVal > 0 ? `+${-brushVal}` : -brushVal} kN`
+                : tool === 'load_fx'
+                ? `Fx = ${brushVal} kN`
+                : `Mz = ${brushVal} kN·m`;
+            const isMemberTarget = tool === 'load_w' || tool === 'load_p' || tool === 'load_m0';
+
+            const loadQuickModes: { id: typeof loadToolKey; fa: string; en: string }[] = [
+              { id: 'load_p', fa: 'متمرکز عضو P', en: 'Point P' },
+              { id: 'load_w', fa: 'گسترده عضو w', en: 'Dist w' },
+              { id: 'load_m0', fa: 'ممان عضو M₀', en: 'Moment M₀' },
+              { id: 'load_fy', fa: 'گره Fy', en: 'Node Fy' },
+              { id: 'load_fx', fa: 'گره Fx', en: 'Node Fx' },
+              { id: 'load_mz', fa: 'گره Mz', en: 'Node Mz' },
+            ];
+
+            return (
+              <div
+                className={`flex flex-col gap-2 rounded-xl px-3 py-2 text-xs ${
+                  isExpanded
+                    ? 'bg-white/94 dark:bg-[#131D22]/94 backdrop-blur-md border border-rose-300/80 dark:border-rose-800/70 shadow-xl'
+                    : 'bg-rose-50/75 dark:bg-[#1A161B] border border-rose-200/80 dark:border-rose-900/40'
+                }`}
+              >
+                {/* Top row: Quick load-type tabs + Stamp onto Selected Member + Done */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1 bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-0.5">
+                    {loadQuickModes.map((qm) => {
+                      const active = tool === qm.id;
+                      const activeCls =
+                        qm.id === 'load_w'
+                          ? 'bg-amber-500 text-white shadow-sm'
+                          : qm.id === 'load_m0' || qm.id === 'load_mz'
+                          ? 'bg-violet-600 text-white shadow-sm'
+                          : 'bg-rose-600 text-white shadow-sm';
+                      return (
+                        <button
+                          key={qm.id}
+                          type="button"
+                          onClick={() => selectCadTool(qm.id)}
+                          className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                            active
+                              ? activeCls
+                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? qm.fa : qm.en}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {isMemberTarget && activeMember && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowLoads(true);
+                          if (tool === 'load_p') {
+                            const r = nextFreeLoadRatio(getMemberPointLoads(activeMember).map((l) => l.ratio));
+                            appendPointLoadToMember(activeMember.id, r, brushVal, loadDirBrush);
+                          } else if (tool === 'load_m0') {
+                            const r = nextFreeLoadRatio(getMemberMomentLoads(activeMember).map((l) => l.ratio));
+                            appendMomentLoadToMember(activeMember.id, r, brushVal);
+                          } else {
+                            applyDistLoadToMember(
+                              activeMember.id,
+                              brushVal,
+                              wEndBrush ?? brushVal,
+                              wSpanRange[0],
+                              wSpanRange[1],
+                              loadDirBrush,
+                              true
+                            );
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-teal-600/50 dark:border-teal-500/50 text-teal-700 dark:text-teal-300 text-[11px] font-semibold cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap flex items-center gap-1"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>
+                          {uiLang === 'fa' ? `افزودن به ${activeMember.label}` : `Add to ${activeMember.label}`}
+                        </span>
+                      </button>
+                    )}
                     <button
-                      key={v}
                       type="button"
-                      onClick={() => setBrushVal(v)}
-                      className={`px-2 py-0.5 rounded font-mono-tabular text-[11px] cursor-pointer ${
-                        brushVal === v
-                          ? 'bg-rose-600 text-white'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                      }`}
+                      onClick={() => selectCadTool('select')}
+                      className="px-2.5 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                     >
-                      {v}
+                      {uiLang === 'fa' ? 'بازگشت به انتخاب' : 'Done'}
                     </button>
-                  ))}
+                  </div>
+                </div>
+
+                {/* Bottom row: Draggable Load Chip + Magnitude + Direction + W Span/Trapezoid */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Draggable Load Token */}
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      if (e.button !== 0) return;
+                      e.preventDefault();
+                      setShowLoads(true);
+                      dragInfoRef.current = {
+                        kind: 'drop_palette_load',
+                        loadTool: loadToolKey,
+                        val: brushVal,
+                        moved: true,
+                      };
+                      setActiveDragKind('drop_palette_load');
+                      setLoadDragPreview({
+                        loadTool: loadToolKey,
+                        val: brushVal,
+                        clientX: e.clientX,
+                        clientY: e.clientY,
+                        overSvg: false,
+                        wx: 0,
+                        wy: 0,
+                        snapNodeId: null,
+                        memberSnap: null,
+                      });
+                    }}
+                    title={
+                      uiLang === 'fa'
+                        ? isMemberTarget
+                          ? 'این نشان را با ماوس بکشید یا مستقیم روی عضو کلیک کنید (چند بار هم‌زمان پشتیبانی می‌شود)'
+                          : 'این نشان را با ماوس بکشید و روی هر گره رها کنید'
+                        : isMemberTarget
+                        ? 'Drag onto any member or click directly on a member (multiple loads stack)'
+                        : 'Drag onto any node to place load'
+                    }
+                    className={`px-2.5 py-1 rounded-lg border shadow-sm font-mono-tabular font-bold flex items-center gap-1.5 cursor-grab active:cursor-grabbing select-none transition-transform active:scale-95 whitespace-nowrap ${chipColorCls}`}
+                  >
+                    <CadSvgIcon kind={chipIconKind} />
+                    <span dir="ltr">{chipLabel}</span>
+                    <span className="text-[10px] font-sans opacity-90 bg-black/15 px-1.5 py-0.5 rounded">
+                      {uiLang === 'fa'
+                        ? isMemberTarget
+                          ? 'درگ یا کلیک روی عضو'
+                          : 'درگ روی گره'
+                        : isMemberTarget
+                        ? 'Drag / Click'
+                        : 'Drag to node'}
+                    </span>
+                  </button>
+
+                  {/* Primary Magnitude Input */}
+                  <label className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <span>{tool === 'load_w' ? 'w₁:' : tool === 'load_m0' || tool === 'load_mz' ? 'M:' : 'P:'}</span>
+                    <input
+                      type="number"
+                      step="5"
+                      dir="ltr"
+                      value={brushVal}
+                      onChange={(e) => setBrushVal(Number(e.target.value) || 0)}
+                      className="w-16 px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
+                    />
+                  </label>
+
+                  {/* Optional w2 (Trapezoidal/Triangular) for load_w */}
+                  {tool === 'load_w' && (
+                    <label className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                      <span>w₂:</span>
+                      <input
+                        type="number"
+                        step="5"
+                        dir="ltr"
+                        placeholder={String(brushVal)}
+                        value={wEndBrush ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setWEndBrush(raw === '' ? null : Number(raw) || 0);
+                        }}
+                        className="w-16 px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
+                      />
+                    </label>
+                  )}
+
+                  {/* Quick Magnitudes */}
+                  <div className="flex items-center gap-1" dir="ltr">
+                    {[10, 20, 35, 50, -20].map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setBrushVal(v)}
+                        className={`px-2 py-0.5 rounded font-mono-tabular text-[11px] cursor-pointer ${
+                          brushVal === v
+                            ? 'bg-rose-600 text-white'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Direction Switcher for P / w */}
+                  {(tool === 'load_p' || tool === 'load_w') && (
+                    <div className="flex items-center gap-1 bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5">
+                      {(
+                        [
+                          { id: 'auto', fa: 'خودکار', en: 'Auto' },
+                          { id: 'gravity', fa: '↓ ثقلی', en: '↓ Grav' },
+                          { id: 'global_x', fa: '→ افقی', en: '→ Horz' },
+                          { id: 'local_n', fa: '⊥ عمود', en: '⊥ Norm' },
+                        ] as const
+                      ).map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => setLoadDirBrush(d.id)}
+                          className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
+                            loadDirBrush === d.id
+                              ? 'bg-teal-700 text-white'
+                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? d.fa : d.en}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Span Range Presets for Distributed Load w */}
+                  {tool === 'load_w' && (
+                    <div className="flex items-center gap-1 bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5">
+                      {(
+                        [
+                          { range: [0, 1] as [number, number], fa: 'کل دهانه', en: 'Full' },
+                          { range: [0, 0.5] as [number, number], fa: 'نیمه ۱', en: 'Left 50%' },
+                          { range: [0.5, 1] as [number, number], fa: 'نیمه ۲', en: 'Right 50%' },
+                          { range: [0.25, 0.75] as [number, number], fa: 'میانی', en: 'Mid 50%' },
+                        ]
+                      ).map((sp) => {
+                        const active =
+                          Math.abs(wSpanRange[0] - sp.range[0]) < 0.01 && Math.abs(wSpanRange[1] - sp.range[1]) < 0.01;
+                        return (
+                          <button
+                            key={sp.en}
+                            type="button"
+                            onClick={() => setWSpanRange(sp.range)}
+                            className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
+                              active
+                                ? 'bg-amber-500 text-white'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            {uiLang === 'fa' ? sp.fa : sp.en}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => selectCadTool('select')}
-                className="px-2.5 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer"
-              >
-                {uiLang === 'fa' ? 'بازگشت به انتخاب' : 'Done'}
-              </button>
-            </div>
-          )}
+            );
+          })()}
 
-          {overlay === 'deformed' && (
-            <div className="flex items-center gap-3 text-xs bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+          {activeDiagram === 'deformed' && (
+            <div
+              className={`flex items-center gap-3 text-xs rounded-xl px-3 py-2 ${
+                isExpanded
+                  ? 'bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-xl'
+                  : 'bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => setIsAnimating((v) => !v)}
@@ -1947,25 +4356,1409 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 step={5}
                 value={deformScale}
                 onChange={(e) => setDeformScale(Number(e.target.value))}
-                className="w-full accent-teal-700 cursor-pointer"
+                className="w-32 sm:w-44 accent-teal-700 cursor-pointer"
               />
               <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 whitespace-nowrap">
                 {deformScale}%
               </span>
             </div>
           )}
+    </>
+  );
 
-          {/* Full-Width Interactive 2D CAD Viewport Stage */}
-          <div className="relative bg-slate-50 dark:bg-[#0B1216] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+  const inspectorPanelBody = (
+    <>
+      <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl">
+        {(
+          [
+            { id: 'editor', fa: 'ویرایش عددی', en: 'Edit' },
+            { id: 'member_diag', fa: 'نمودار عضو', en: 'Plot' },
+            { id: 'nodes_table', fa: 'گره‌ها', en: 'Nodes' },
+            { id: 'members_table', fa: 'اعضا', en: 'Members' },
+            { id: 'equations', fa: 'فرمول FEM', en: 'DSM' },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setInspectorTab(t.id)}
+            className={`flex-1 min-w-fit px-2.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              inspectorTab === t.id
+                ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {uiLang === 'fa' ? t.fa : t.en}
+          </button>
+        ))}
+      </div>
+
+      {inspectorTab === 'editor' && (
+        <div className="space-y-4 text-xs">
+          {/* Node Editor */}
+          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
+                <span>{uiLang === 'fa' ? 'گره' : 'Node'}</span>
+                <select
+                  value={selectedNodeId}
+                  onChange={(e) => setSelectedNodeId(e.target.value)}
+                  className="px-2 py-1 rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs"
+                >
+                  <option value="">{uiLang === 'fa' ? '— انتخاب گره —' : '— Select Node —'}</option>
+                  {model.nodes.map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.label} ({n.x}, {n.y})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {activeNode && model.nodes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => deleteNode(activeNode.id)}
+                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                  aria-label="Delete Node"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {!activeNode ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {uiLang === 'fa'
+                  ? 'گره‌ای انتخاب نشده است — روی بوم یا از فهرست بالا انتخاب کنید.'
+                  : 'No node selected — click on canvas or choose above.'}
+              </p>
+            ) : (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">X (m)</span>
+                    <input
+                      type="number"
+                      step="0.5"
+                      dir="ltr"
+                      value={activeNode.x}
+                      onChange={(e) => updateNode(activeNode.id, { x: Number(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Y (m)</span>
+                    <input
+                      type="number"
+                      step="0.5"
+                      dir="ltr"
+                      value={activeNode.y}
+                      onChange={(e) => updateNode(activeNode.id, { y: Number(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1 col-span-2">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{uiLang === 'fa' ? 'نوع تکیه‌گاه' : 'Support Type'}</span>
+                    <select
+                      value={activeNode.support}
+                      onChange={(e) => {
+                        const nextSup = e.target.value as SupportType;
+                        updateNode(activeNode.id, {
+                          support: nextSup,
+                          supportAngleDeg: nextSup === 'free' ? undefined : activeNode.supportAngleDeg ?? 0,
+                        });
+                      }}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                    >
+                      <option value="free">{uiLang === 'fa' ? 'آزاد' : 'Free'}</option>
+                      <option value="pin">{uiLang === 'fa' ? 'مفصلی' : 'Pin'}</option>
+                      <option value="roller_y">{uiLang === 'fa' ? 'غلتکی افقی' : 'Roller Y'}</option>
+                      <option value="roller_x">{uiLang === 'fa' ? 'غلتکی قائم' : 'Roller X'}</option>
+                      <option value="fixed">{uiLang === 'fa' ? 'گیردار' : 'Fixed'}</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Fx (kN)</span>
+                    <input
+                      type="number"
+                      step="5"
+                      dir="ltr"
+                      value={activeNode.fx_kN}
+                      onChange={(e) => updateNode(activeNode.id, { fx_kN: Number(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Fy (kN)</span>
+                    <input
+                      type="number"
+                      step="5"
+                      dir="ltr"
+                      value={activeNode.fy_kN}
+                      onChange={(e) => updateNode(activeNode.id, { fy_kN: Number(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1 col-span-2">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Mz (kN·m)</span>
+                    <input
+                      type="number"
+                      step="5"
+                      dir="ltr"
+                      value={activeNode.mz_kNm}
+                      onChange={(e) => updateNode(activeNode.id, { mz_kNm: Number(e.target.value) || 0 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                </div>
+
+                {activeNode.support !== 'free' && (
+                  <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-slate-600 dark:text-slate-300 font-semibold">
+                        {uiLang === 'fa' ? 'زاویه تکیه‌گاه (درجه)' : 'Support Angle (°)'}
+                      </span>
+                      <div className="flex items-center gap-1.5" dir="ltr">
+                        <input
+                          type="number"
+                          step="5"
+                          min="-180"
+                          max="180"
+                          value={getSupportVisualAngle(activeNode)}
+                          onChange={(e) =>
+                            updateNode(activeNode.id, {
+                              support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+                              supportAngleDeg: Number(e.target.value) || 0,
+                            })
+                          }
+                          className="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-sm font-bold"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = ((getSupportVisualAngle(activeNode) + 45 + 180) % 360) - 180;
+                            updateNode(activeNode.id, {
+                              support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+                              supportAngleDeg: next === -180 ? 180 : next,
+                            });
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 font-mono-tabular text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
+                        >
+                          +45°
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5" dir="ltr">
+                      {[0, 30, 45, 90, -45, -90, 180].map((deg) => {
+                        const curDeg = getSupportVisualAngle(activeNode);
+                        return (
+                          <button
+                            key={deg}
+                            type="button"
+                            onClick={() =>
+                              updateNode(activeNode.id, {
+                                support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+                                supportAngleDeg: deg,
+                              })
+                            }
+                            className={`px-2 py-1 rounded-md font-mono-tabular text-xs cursor-pointer border ${
+                              curDeg === deg
+                                ? 'bg-teal-700 border-teal-700 text-white'
+                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            {deg}°
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Member Editor */}
+          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
+                <span>{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
+                <select
+                  value={activeMember?.id || ''}
+                  onChange={(e) => setSelectedMemberId(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs sm:text-sm"
+                >
+                  <option value="">{uiLang === 'fa' ? '— انتخاب عضو —' : '— Select Member —'}</option>
+                  {model.members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} ({m.kind})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {activeMember && model.members.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => deleteMember(activeMember.id)}
+                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                  aria-label="Delete Member"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {!activeMember ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {uiLang === 'fa'
+                  ? 'عضوی انتخاب نشده است — روی میله‌ای در بوم یا از فهرست بالا انتخاب کنید.'
+                  : 'No member selected — click a bar on canvas or choose above.'}
+              </p>
+            ) : (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'پروفیل استاندارد' : 'Profile'}
+                    </span>
+                    <select
+                      value={activeMember.sectionName || 'custom'}
+                      onChange={(e) => {
+                        const prof = SECTION_PROFILES.find((p) => p.id === e.target.value);
+                        if (prof) {
+                          updateMember(activeMember.id, {
+                            sectionName: prof.id,
+                            A_cm2: prof.A_cm2,
+                            I_cm4: prof.I_cm4,
+                            h_mm: prof.h_mm,
+                            E_GPa: prof.E_GPa,
+                            fy_MPa: prof.fy_MPa,
+                          });
+                        } else {
+                          updateMember(activeMember.id, { sectionName: 'custom' });
+                        }
+                      }}
+                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                    >
+                      <option value="custom">{uiLang === 'fa' ? 'سفارشی' : 'Custom'}</option>
+                      {SECTION_PROFILES.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{uiLang === 'fa' ? 'نوع عضو' : 'Behavior'}</span>
+                    <select
+                      value={activeMember.kind}
+                      onChange={(e) =>
+                        updateMember(activeMember.id, {
+                          kind: e.target.value as 'frame' | 'truss',
+                        })
+                      }
+                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                    >
+                      <option value="frame">{uiLang === 'fa' ? 'قابی (خمشی)' : 'Frame'}</option>
+                      <option value="truss">{uiLang === 'fa' ? 'خرپایی (محوری)' : 'Truss'}</option>
+                    </select>
+                  </label>
+                </div>
+
+                {/* Combinable Member Loads Stack */}
+                {(() => {
+                  const activeDists = getMemberDistLoads(activeMember);
+                  const activePts = getMemberPointLoads(activeMember);
+                  const activeMoms = getMemberMomentLoads(activeMember);
+                  const totalLoads = activeDists.length + activePts.length + activeMoms.length;
+                  return (
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#111D22] p-3 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                          {uiLang === 'fa'
+                            ? `بارهای هم‌زمان عضو (${totalLoads})`
+                            : `Combined Loads (${totalLoads})`}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowLoads(true);
+                              const r = nextFreeLoadRatio(activePts.map((l) => l.ratio));
+                              appendPointLoadToMember(activeMember.id, r, 25, 'auto');
+                            }}
+                            className="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-[11px] font-semibold cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-900/50 whitespace-nowrap"
+                          >
+                            + P
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowLoads(true);
+                              applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
+                            }}
+                            className="px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[11px] font-semibold cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 whitespace-nowrap"
+                          >
+                            + w
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowLoads(true);
+                              const r = nextFreeLoadRatio(activeMoms.map((l) => l.ratio));
+                              appendMomentLoadToMember(activeMember.id, r, 20);
+                            }}
+                            className="px-2 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/60 text-[11px] font-semibold cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/50 whitespace-nowrap"
+                          >
+                            + M₀
+                          </button>
+                        </div>
+                      </div>
+
+                      {activeMember.kind === 'truss' && totalLoads > 0 && (
+                        <div className="rounded-lg border border-amber-300/80 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/35 px-2.5 py-2 text-[11px] text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            {uiLang === 'fa'
+                              ? 'عضو خرپایی فقط نیروی محوری تحمل می‌کند (لنگر صفر است).'
+                              : 'Truss members carry axial load only (M=0).'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateMember(activeMember.id, { kind: 'frame', releaseStart: false, releaseEnd: false })}
+                            className="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+                          >
+                            {uiLang === 'fa' ? 'تبدیل به قابی (Frame)' : 'Convert to Frame'}
+                          </button>
+                        </div>
+                      )}
+
+                      {totalLoads === 0 && (
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] rounded-lg px-2.5 py-2">
+                          <span>
+                            {uiLang === 'fa'
+                              ? 'بدون بار — می‌توانید چند بار متمرکز، گسترده و ممان را هم‌زمان ترکیب کنید.'
+                              : 'No loads yet — combine multiple point, distributed & moment loads.'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowLoads(true);
+                              commitModel((prev) => ({
+                                ...prev,
+                                members: prev.members.map((m) => {
+                                  if (m.id !== activeMember.id) return m;
+                                  const dir = resolveMemberLoadDir(m, prev.nodes, 'auto');
+                                  return syncMemberLegacyLoadFields({
+                                    ...m,
+                                    distLoads: [{ id: nextUid('DL'), w1_kNm: 10, w2_kNm: 10, dir, startRatio: 0, endRatio: 1 }],
+                                    pointLoads: [
+                                      { id: nextUid('PL'), p_kN: 20, ratio: 0.33, dir },
+                                      { id: nextUid('PL'), p_kN: 20, ratio: 0.67, dir },
+                                    ],
+                                  });
+                                }),
+                              }));
+                            }}
+                            className="px-2 py-1 rounded bg-teal-700 text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+                          >
+                            {uiLang === 'fa' ? 'الگوی ترکیبی w + 2×P' : 'Preset: w + 2×P'}
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Distributed Loads List */}
+                      {activeDists.map((dl, idx) => {
+                        const isThisLoadSel =
+                          selectedLoad?.memberId === activeMember.id &&
+                          selectedLoad?.kind === 'w' &&
+                          selectedLoad?.loadId === dl.id;
+                        return (
+                        <div
+                          key={dl.id}
+                          onClick={() => setSelectedLoad({ memberId: activeMember.id, kind: 'w', loadId: dl.id })}
+                          className={`rounded-lg border p-2 space-y-2 transition-shadow cursor-pointer ${
+                            isThisLoadSel
+                              ? 'border-teal-500 ring-2 ring-teal-500/35 bg-amber-50/75 dark:bg-amber-950/35'
+                              : 'border-amber-200/80 dark:border-amber-800/50 bg-amber-50/40 dark:bg-amber-950/20'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                              {uiLang === 'fa' ? `بار گسترده w#${idx + 1}` : `Dist. Load w#${idx + 1}`}
+                              {isThisLoadSel && (
+                                <span className="ms-1.5 text-[10px] font-semibold text-teal-700 dark:text-teal-300">
+                                  {uiLang === 'fa' ? '· فعال روی بوم' : '· Selected'}
+                                </span>
+                              )}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeMemberLoadItem(activeMember.id, 'w', dl.id)}
+                              className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
+                              aria-label="Remove distributed load"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">w₁ (kN/m)</span>
+                              <input
+                                type="number"
+                                step="2"
+                                dir="ltr"
+                                value={dl.w1_kNm}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberDistLoads(m).map((item) => {
+                                        if (item.id !== dl.id) return item;
+                                        const syncEnd = item.w2_kNm === undefined || item.w2_kNm === item.w1_kNm;
+                                        return { ...item, w1_kNm: val, ...(syncEnd ? { w2_kNm: val } : {}) };
+                                      });
+                                      return syncMemberLegacyLoadFields({ ...m, distLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">w₂ (kN/m)</span>
+                              <input
+                                type="number"
+                                step="2"
+                                dir="ltr"
+                                value={dl.w2_kNm ?? dl.w1_kNm}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberDistLoads(m).map((item) =>
+                                        item.id === dl.id ? { ...item, w2_kNm: val } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, distLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">
+                                {uiLang === 'fa' ? 'جهت' : 'Dir'}
+                              </span>
+                              <select
+                                value={dl.dir || 'gravity'}
+                                onChange={(e) => {
+                                  const dir = e.target.value as LoadDirection;
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberDistLoads(m).map((item) =>
+                                        item.id === dl.id ? { ...item, dir } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, distLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-1.5 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                              >
+                                <option value="gravity">{uiLang === 'fa' ? 'ثقلی ↓' : 'Grav'}</option>
+                                <option value="global_x">{uiLang === 'fa' ? 'افقی →' : 'Horz'}</option>
+                                <option value="local_n">{uiLang === 'fa' ? 'عمود ⊥' : 'Norm'}</option>
+                              </select>
+                            </label>
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">
+                                {uiLang === 'fa' ? 'از (a/L)' : 'Start'}
+                              </span>
+                              <input
+                                type="number"
+                                step="0.05"
+                                min="0"
+                                max="0.95"
+                                dir="ltr"
+                                value={dl.startRatio ?? 0}
+                                onChange={(e) => {
+                                  const sr = Math.min(0.95, Math.max(0, Number(e.target.value) || 0));
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberDistLoads(m).map((item) =>
+                                        item.id === dl.id
+                                          ? { ...item, startRatio: sr, endRatio: Math.max(sr + 0.05, item.endRatio ?? 1) }
+                                          : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, distLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                            <label className="space-y-0.5 col-span-2">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">
+                                {uiLang === 'fa' ? 'تا (b/L)' : 'End'}
+                              </span>
+                              <input
+                                type="number"
+                                step="0.05"
+                                min="0.05"
+                                max="1"
+                                dir="ltr"
+                                value={dl.endRatio ?? 1}
+                                onChange={(e) => {
+                                  const er = Math.min(1, Math.max((dl.startRatio ?? 0) + 0.05, Number(e.target.value) || 1));
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberDistLoads(m).map((item) =>
+                                        item.id === dl.id ? { ...item, endRatio: er } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, distLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                          </div>
+                        </div>
+                        );
+                      })}
+
+                      {/* Point Loads List */}
+                      {activePts.map((pl, idx) => (
+                        <div
+                          key={pl.id}
+                          className="rounded-lg border border-rose-200/80 dark:border-rose-800/50 bg-rose-50/40 dark:bg-rose-950/20 p-2 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                              {uiLang === 'fa' ? `بار متمرکز P#${idx + 1}` : `Point Load P#${idx + 1}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeMemberLoadItem(activeMember.id, 'p', pl.id)}
+                              className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
+                              aria-label="Remove point load"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">P (kN)</span>
+                              <input
+                                type="number"
+                                step="5"
+                                dir="ltr"
+                                value={pl.p_kN}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberPointLoads(m).map((item) =>
+                                        item.id === pl.id ? { ...item, p_kN: val } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, pointLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">a/L</span>
+                              <input
+                                type="number"
+                                step="0.05"
+                                min="0.05"
+                                max="0.95"
+                                dir="ltr"
+                                value={pl.ratio}
+                                onChange={(e) => {
+                                  const r = Math.min(0.95, Math.max(0.05, Number(e.target.value) || 0.5));
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberPointLoads(m).map((item) =>
+                                        item.id === pl.id ? { ...item, ratio: r } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, pointLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">
+                                {uiLang === 'fa' ? 'جهت' : 'Dir'}
+                              </span>
+                              <select
+                                value={pl.dir || 'gravity'}
+                                onChange={(e) => {
+                                  const dir = e.target.value as LoadDirection;
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberPointLoads(m).map((item) =>
+                                        item.id === pl.id ? { ...item, dir } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, pointLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-1.5 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                              >
+                                <option value="gravity">{uiLang === 'fa' ? 'ثقلی ↓' : 'Grav'}</option>
+                                <option value="global_x">{uiLang === 'fa' ? 'افقی →' : 'Horz'}</option>
+                                <option value="local_n">{uiLang === 'fa' ? 'عمود ⊥' : 'Norm'}</option>
+                              </select>
+                            </label>
+                          </div>
+                        </div>
+                      ))}
+
+                      {/* Moment Loads List */}
+                      {activeMoms.map((ml, idx) => (
+                        <div
+                          key={ml.id}
+                          className="rounded-lg border border-violet-200/80 dark:border-violet-800/50 bg-violet-50/40 dark:bg-violet-950/20 p-2 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-violet-700 dark:text-violet-300">
+                              {uiLang === 'fa' ? `ممان متمرکز M₀#${idx + 1}` : `Moment M₀#${idx + 1}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeMemberLoadItem(activeMember.id, 'm0', ml.id)}
+                              className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
+                              aria-label="Remove moment load"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">M₀ (kN·m)</span>
+                              <input
+                                type="number"
+                                step="5"
+                                dir="ltr"
+                                value={ml.m0_kNm}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberMomentLoads(m).map((item) =>
+                                        item.id === ml.id ? { ...item, m0_kNm: val } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, momentLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                            <label className="space-y-0.5">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">a/L</span>
+                              <input
+                                type="number"
+                                step="0.05"
+                                min="0.05"
+                                max="0.95"
+                                dir="ltr"
+                                value={ml.ratio}
+                                onChange={(e) => {
+                                  const r = Math.min(0.95, Math.max(0.05, Number(e.target.value) || 0.5));
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) => {
+                                      if (m.id !== activeMember.id) return m;
+                                      const next = getMemberMomentLoads(m).map((item) =>
+                                        item.id === ml.id ? { ...item, ratio: r } : item
+                                      );
+                                      return syncMemberLegacyLoadFields({ ...m, momentLoads: next });
+                                    }),
+                                  }));
+                                }}
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">E (GPa)</span>
+                    <input
+                      type="number"
+                      step="10"
+                      dir="ltr"
+                      value={activeMember.E_GPa}
+                      onChange={(e) => updateMember(activeMember.id, { E_GPa: Number(e.target.value) || 200 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">A (cm²)</span>
+                    <input
+                      type="number"
+                      step="5"
+                      dir="ltr"
+                      value={activeMember.A_cm2}
+                      onChange={(e) => updateMember(activeMember.id, { A_cm2: Number(e.target.value) || 10 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">I (cm⁴)</span>
+                    <input
+                      type="number"
+                      step="500"
+                      dir="ltr"
+                      value={activeMember.I_cm4}
+                      onChange={(e) => updateMember(activeMember.id, { I_cm4: Number(e.target.value) || 100 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">h (mm)</span>
+                    <input
+                      type="number"
+                      step="20"
+                      dir="ltr"
+                      value={activeMember.h_mm ?? 240}
+                      onChange={(e) => updateMember(activeMember.id, { h_mm: Number(e.target.value) || 240 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">fy (MPa)</span>
+                    <input
+                      type="number"
+                      step="10"
+                      dir="ltr"
+                      value={activeMember.fy_MPa ?? 240}
+                      onChange={(e) => updateMember(activeMember.id, { fy_MPa: Number(e.target.value) || 240 })}
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                    />
+                  </label>
+                </div>
+
+                {activeMember.kind === 'frame' && (
+                  <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={activeMember.releaseStart}
+                        onChange={(e) => updateMember(activeMember.id, { releaseStart: e.target.checked })}
+                        className="accent-teal-700"
+                      />
+                      <span>{uiLang === 'fa' ? 'مفصل ابتدا (M₁=0)' : 'Hinge Start'}</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={activeMember.releaseEnd}
+                        onChange={(e) => updateMember(activeMember.id, { releaseEnd: e.target.checked })}
+                        className="accent-teal-700"
+                      />
+                      <span>{uiLang === 'fa' ? 'مفصل انتها (M₂=0)' : 'Hinge End'}</span>
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {inspectorTab === 'member_diag' && !probeMemberResult && (
+        <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
+          {uiLang === 'fa'
+            ? 'ابتدا حداقل یک عضو ترسیم و تکیه‌گاه‌ها را نصب کنید تا نمودارهای داخلی عضو نمایش داده شوند.'
+            : 'Draw and constrain at least one member to inspect its section M/V/N plots.'}
+        </div>
+      )}
+
+      {inspectorTab === 'member_diag' && probeMemberResult && (
+        <div className="space-y-3 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-slate-800 dark:text-white">
+              {uiLang === 'fa' ? 'بررسی مقطعی عضو' : 'Section Probe'} {probeMemberResult.label}
+            </span>
+            <select
+              value={probeMemberResult.memberId}
+              onChange={(e) => setSelectedMemberId(e.target.value)}
+              className="px-2 py-1 rounded bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+            >
+              {solved.memberResults.map((mr) => (
+                <option key={mr.memberId} value={mr.memberId}>
+                  {mr.label} ({mr.length_m.toFixed(2)} m)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+            <div className="flex justify-between font-mono-tabular">
+              <span>{uiLang === 'fa' ? 'مکان مقطع s' : 'Position s'}</span>
+              <span dir="ltr" className="font-bold text-teal-700 dark:text-teal-400">
+                {(probeStation?.s ?? 0).toFixed(2)} / {probeMemberResult.length_m.toFixed(2)} m
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={probeRatio}
+              onChange={(e) => setProbeRatio(Number(e.target.value))}
+              className="w-full accent-amber-500 cursor-pointer"
+            />
+            {probeStation && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono-tabular">
+                <div>
+                  <div className="text-[10px] text-slate-500">N(s)</div>
+                  <div className={`font-bold ${probeStation.N_kN >= 0 ? 'text-teal-700 dark:text-teal-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                    {probeStation.N_kN.toFixed(2)} kN{' '}
+                    <span className="text-[9px]">{Math.abs(probeStation.N_kN) < 1e-2 ? '' : probeStation.N_kN >= 0 ? '(T)' : '(C)'}</span>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">V(s)</div>
+                  <div className="font-bold text-sky-600 dark:text-sky-400">{probeStation.V_kN.toFixed(2)} kN</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">M(s)</div>
+                  <div className="font-bold text-rose-600 dark:text-rose-400">{probeStation.M_kNm.toFixed(2)} kN·m</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">σ_max(s)</div>
+                  <div className="font-bold text-slate-900 dark:text-white">{probeStation.sigmaMax_MPa.toFixed(1)} MPa</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+            {(() => {
+              const x0 = 38;
+              const x1 = 318;
+              const scrubFromEvent = (e: React.MouseEvent<SVGSVGElement>) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340;
+                const nextR = Math.min(1, Math.max(0, (svgX - x0) / (x1 - x0)));
+                setProbeRatio(Math.round(nextR * 100) / 100);
+              };
+              const L = Math.max(0.01, probeMemberResult.length_m);
+              const maxN = Math.max(1e-3, probeMemberResult.maxAbsN_kN);
+              const maxV = Math.max(1e-3, probeMemberResult.maxAbsV_kN);
+              const maxM = Math.max(1e-3, probeMemberResult.maxAbsM_kNm);
+              const mapX = (s: number) => x0 + (s / L) * (x1 - x0);
+              const nZero = 36;
+              const vZero = 96;
+              const mZero = 158;
+              const nPts = probeMemberResult.stations.map((st) => `${mapX(st.s).toFixed(1)},${(nZero - (st.N_kN / maxN) * 20).toFixed(1)}`).join(' ');
+              const vPts = probeMemberResult.stations.map((st) => `${mapX(st.s).toFixed(1)},${(vZero - (st.V_kN / maxV) * 24).toFixed(1)}`).join(' ');
+              const mPts = probeMemberResult.stations.map((st) => `${mapX(st.s).toFixed(1)},${(mZero + (st.M_kNm / maxM) * 26).toFixed(1)}`).join(' ');
+              const pxProbe = mapX(probeStation?.s ?? 0);
+              const midN = probeMemberResult.stations[Math.floor(probeMemberResult.stations.length / 2)]?.N_kN ?? 0;
+              return (
+                <svg
+                  viewBox="0 0 340 206"
+                  className="w-full h-48 select-none cursor-ew-resize"
+                  onMouseDown={scrubFromEvent}
+                  onMouseMove={(e) => {
+                    if (e.buttons === 1) scrubFromEvent(e);
+                  }}
+                >
+                  <line x1={x0} y1={nZero} x2={x1} y2={nZero} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
+                  <line x1={x0} y1={vZero} x2={x1} y2={vZero} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
+                  <line x1={x0} y1={mZero} x2={x1} y2={mZero} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
+                  <polygon
+                    points={`${x0},${nZero} ${nPts} ${x1},${nZero}`}
+                    className={
+                      midN >= 0
+                        ? 'fill-teal-500/20 stroke-teal-600 dark:stroke-teal-400'
+                        : 'fill-amber-500/20 stroke-amber-600 dark:stroke-amber-400'
+                    }
+                    strokeWidth="1.6"
+                  />
+                  <polygon points={`${x0},${vZero} ${vPts} ${x1},${vZero}`} className="fill-sky-500/20 stroke-sky-600 dark:stroke-sky-400" strokeWidth="1.7" />
+                  <polygon points={`${x0},${mZero} ${mPts} ${x1},${mZero}`} className="fill-rose-500/20 stroke-rose-600 dark:stroke-rose-400" strokeWidth="1.7" />
+                  <line x1={pxProbe} y1={10} x2={pxProbe} y2={188} className="stroke-amber-500" strokeWidth="1.5" strokeDasharray="3 2" />
+                  <text x="6" y={nZero + 3} className="fill-teal-700 dark:fill-teal-400 font-mono-tabular text-[10px] font-bold">N</text>
+                  <text x="6" y={vZero + 3} className="fill-sky-700 dark:fill-sky-400 font-mono-tabular text-[10px] font-bold">V</text>
+                  <text x="6" y={mZero + 3} className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">M</text>
+                  <text x="178" y="200" textAnchor="middle" className="fill-slate-500 font-mono-tabular text-[9px]">
+                    L={L.toFixed(2)}m · |N|={probeMemberResult.maxAbsN_kN.toFixed(1)} · |V|={probeMemberResult.maxAbsV_kN.toFixed(1)} · |M|={probeMemberResult.maxAbsM_kNm.toFixed(1)} · δ={probeMemberResult.maxLocalDefl_mm.toFixed(2)}mm
+                  </text>
+                </svg>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {inspectorTab === 'nodes_table' && solved.ok && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[11px] text-start border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
+                <th className="py-2 px-1 text-start">{uiLang === 'fa' ? 'گره' : 'Node'}</th>
+                <th className="py-2 px-1 text-end" dir="ltr">ux (mm)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">uy (mm)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">θ (mrad)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">Rx (kN)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">Ry (kN)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">Mz (kN·m)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono-tabular">
+              {model.nodes.map((n) => {
+                const nr = solved.nodeResults[n.id];
+                const isNodeSel = n.id === selectedNodeId;
+                return (
+                  <tr
+                    key={n.id}
+                    onClick={() => {
+                      setSelectedNodeId(n.id);
+                      setSelectedMemberId('');
+                    }}
+                    className={`cursor-pointer ${
+                      isNodeSel
+                        ? 'bg-teal-50/80 dark:bg-teal-950/35'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                    }`}
+                  >
+                    <td className="py-2 px-1 font-bold text-slate-800 dark:text-slate-200">{n.label}</td>
+                    <td className="py-2 px-1 text-end" dir="ltr">{nr.ux_mm.toFixed(2)}</td>
+                    <td className="py-2 px-1 text-end" dir="ltr">{nr.uy_mm.toFixed(2)}</td>
+                    <td className="py-2 px-1 text-end text-slate-500 dark:text-slate-400" dir="ltr">{nr.theta_mrad.toFixed(2)}</td>
+                    <td className="py-2 px-1 text-end text-teal-700 dark:text-teal-400" dir="ltr">
+                      {Math.abs(nr.rx_kN) > 1e-3 ? nr.rx_kN.toFixed(1) : '—'}
+                    </td>
+                    <td className="py-2 px-1 text-end text-teal-700 dark:text-teal-400" dir="ltr">
+                      {Math.abs(nr.ry_kN) > 1e-3 ? nr.ry_kN.toFixed(1) : '—'}
+                    </td>
+                    <td className="py-2 px-1 text-end text-amber-600 dark:text-amber-400" dir="ltr">
+                      {Math.abs(nr.rmz_kNm) > 1e-3 ? nr.rmz_kNm.toFixed(1) : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {inspectorTab === 'members_table' && solved.ok && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[11px] text-start border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
+                <th className="py-2 px-1 text-start">{uiLang === 'fa' ? 'عضو' : 'Mem'}</th>
+                <th className="py-2 px-1 text-end" dir="ltr">L (m)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">N (kN)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">|V| (kN)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">|M| (kN·m)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">δ (mm)</th>
+                <th className="py-2 px-1 text-end" dir="ltr">σ/fy</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono-tabular">
+              {solved.memberResults.map((mr) => {
+                const isMemSel = mr.memberId === selectedMemberId;
+                const midN = mr.stations[Math.floor(mr.stations.length / 2)]?.N_kN ?? 0;
+                const nTag = Math.abs(midN) < 0.05 ? '0.0' : `${midN >= 0 ? '+' : ''}${midN.toFixed(1)}${midN >= 0 ? 'T' : 'C'}`;
+                return (
+                  <tr
+                    key={mr.memberId}
+                    onClick={() => {
+                      setSelectedMemberId(mr.memberId);
+                      setSelectedNodeId('');
+                    }}
+                    className={`cursor-pointer ${
+                      isMemSel
+                        ? 'bg-teal-50/80 dark:bg-teal-950/35'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                    }`}
+                  >
+                    <td className="py-2 px-1 font-bold text-slate-800 dark:text-slate-200">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMemberId(mr.memberId);
+                          setInspectorTab('member_diag');
+                        }}
+                        title={uiLang === 'fa' ? 'مشاهده نمودار عضو' : 'Open Member Plot'}
+                        className="hover:underline text-start cursor-pointer"
+                      >
+                        {mr.label}
+                      </button>
+                    </td>
+                    <td className="py-2 px-1 text-end text-slate-500 dark:text-slate-400" dir="ltr">{mr.length_m.toFixed(2)}</td>
+                    <td
+                      className={`py-2 px-1 text-end ${
+                        Math.abs(midN) < 0.05
+                          ? 'text-slate-400'
+                          : midN >= 0
+                          ? 'text-teal-700 dark:text-teal-400'
+                          : 'text-amber-600 dark:text-amber-400'
+                      }`}
+                      dir="ltr"
+                    >
+                      {nTag}
+                    </td>
+                    <td className="py-2 px-1 text-end text-sky-600 dark:text-sky-400" dir="ltr">{mr.maxAbsV_kN.toFixed(1)}</td>
+                    <td className="py-2 px-1 text-end text-rose-600 dark:text-rose-400" dir="ltr">{mr.maxAbsM_kNm.toFixed(1)}</td>
+                    <td className="py-2 px-1 text-end text-slate-700 dark:text-slate-200" dir="ltr">{mr.maxLocalDefl_mm.toFixed(2)}</td>
+                    <td
+                      className={`py-2 px-1 text-end font-bold ${
+                        mr.utilizationPct > 100
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : mr.utilizationPct > 75
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-emerald-700 dark:text-emerald-400'
+                      }`}
+                      dir="ltr"
+                    >
+                      {mr.utilizationPct.toFixed(0)}%
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {inspectorTab === 'equations' && (
+        <div className="space-y-3 text-xs">
+          <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
+            <Sigma className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+            <span>
+              {uiLang === 'fa'
+                ? 'ماتریس سختی المان قاب و بارهای متمرکز / ذوزنقه‌ای'
+                : '2D Frame Stiffness Matrix & Work-Equivalent Nodal Loads'}
+            </span>
+          </div>
+          {solved.ok && (
+            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+              <div className="font-bold text-teal-700 dark:text-teal-400">
+                {uiLang === 'fa' ? 'خلاصه کنترل مهندسی مدل فعلی' : 'Live Engineering Equilibrium Audit'}
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono-tabular text-[11px]" dir="ltr">
+                <div className="text-slate-600 dark:text-slate-300">Nodes / Members: <strong>{model.nodes.length} / {model.members.length}</strong></div>
+                <div className="text-slate-600 dark:text-slate-300">DOF (Free/Tot): <strong>{solved.freeDofCount}/{solved.dofCount}</strong></div>
+                <div className="text-slate-600 dark:text-slate-300">Reactions (r): <strong>{solved.reactionCount}</strong></div>
+                <div className="text-slate-600 dark:text-slate-300">Determinacy Ds: <strong>{solved.indeterminacyDeg === 0 ? '0 (Det)' : `${solved.indeterminacyDeg}°`}</strong></div>
+                <div className="col-span-2 text-emerald-700 dark:text-emerald-400">
+                  ΣFx={solved.sumFxResidual_kN.toExponential(1)} · ΣFy={solved.sumFyResidual_kN.toExponential(1)} · ΣMz={solved.sumMzResidual_kNm.toExponential(1)}
+                </div>
+              </div>
+            </div>
+          )}
+          <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-teal-800 dark:text-teal-300">
+            <TextbookMath
+              expr={`[K^{(e)}] = [T]^T [k^{(e)}]_{\\text{local}} [T] \\;,\\quad \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,(h/2)}{I} \\le f_y`}
+              displayMode
+              size="sm"
+            />
+          </div>
+          <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-slate-800 dark:text-slate-200">
+            <TextbookMath
+              expr={`r_{v1}^{(M_0)} = +\\dfrac{6 M_0 a b}{L^3} \\;,\\quad r_{\\theta 1}^{(M_0)} = \\dfrac{M_0 b(2a - b)}{L^2}`}
+              displayMode
+              size="sm"
+            />
+          </div>
+          <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            <RichMathText
+              text={
+                uiLang === 'fa'
+                  ? 'علاوه بر بارهای گسترده خطی ($w_1 \\to w_2$) و نقطه‌ای ($P$)، ممان متمرکز $M_0$ روی دهانه نیز با فرمول دقیق هرمی‌تی تبدیل شده و نقاط صفر برش ($V=0$) برای دقت بیشینه لنگر در نمودار $M(s)$ محاسبه می‌شوند.'
+                  : 'Linear distributed loads ($w_1 \\to w_2$), point forces ($P$), and member moments ($M_0$) use exact Hermite fixed-end actions with exact zero-shear ($V=0$) peak moment tracking.'
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {inspectorTab !== 'equations' && (
+        <div dir="ltr" className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+          <TextbookMath
+            expr={`[K]_{ff}\\,\\{d_f\\} = \\{F_f\\} + \\{F_{\\text{eq},f}\\} \\;\\;\\longrightarrow\\;\\; \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,c}{I}`}
+            size="sm"
+          />
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className={
+        isExpanded
+          ? 'fixed inset-0 z-50 bg-slate-100 dark:bg-[#070E12] overflow-hidden'
+          : 'space-y-4'
+      }
+    >
+      {/* Normal Mode Studio Header & Presets Bar */}
+      {!isExpanded && (
+        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+            <div>
+              <div className="text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
+                {uiLang === 'fa'
+                  ? 'ایستگاه CAD تحلیل سازه دوبعدی (FEM / DSM)'
+                  : '2D Structural CAD & FEA Workstation'}
+              </div>
+              <h2 className={`${compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'} font-bold text-slate-900 dark:text-white`}>
+                {langMode === 'en'
+                  ? '2D Frame & Truss Structural Workstation'
+                  : 'ایستگاه کاری تحلیل قاب، خرپا و تیرهای دوبعدی (FEM)'}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="px-3 py-1.5 sm:py-2 rounded-lg text-xs font-semibold border border-teal-300 dark:border-teal-700/70 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'نمای تمام‌صفحه' : 'Fullscreen'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleNewBlank}
+                className="px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'مدل جدید' : 'Blank'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportSvg}
+                className="px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>SVG</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleNewBlank}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                presetId === 'custom_blank'
+                  ? 'bg-teal-700 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              {uiLang === 'fa' ? 'بوم خالی (از صفر)' : 'Blank Canvas'}
+            </button>
+            {FRAME_2D_PRESETS.map((p) => {
+              const active = p.id === presetId;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleSelectPreset(p.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-teal-700 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {uiLang === 'fa' ? p.titleFa : p.titleEn}
+                </button>
+              );
+            })}
+          </div>
+
+          {activePresetMeta && (
+            <div className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <RichMathText text={uiLang === 'fa' ? activePresetMeta.descFa : activePresetMeta.descEn} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Main CAD Workspace: Fullscreen 100vw x 100vh Canvas + Floating HUD OR Normal Grid */}
+      <div
+        className={
+          isExpanded
+            ? 'relative w-full h-full'
+            : `grid grid-cols-1 gap-3 items-start ${
+                compact
+                  ? 'xl:grid-cols-[minmax(0,1fr)_360px]'
+                  : 'xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]'
+              }`
+        }
+      >
+        {/* CAD Viewport Container */}
+        <div
+          className={
+            isExpanded
+              ? 'w-full h-full'
+              : 'min-w-0 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5'
+          }
+        >
+          {/* Normal Mode Top Tool Ribbon, Layer Strip & Contextual Bars */}
+          {!isExpanded && (
+            <>
+              {cadToolDockBody}
+
+              <div className="flex flex-wrap items-center justify-between gap-2.5 bg-slate-50 dark:bg-[#0E171C] border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={togglePureStructure}
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isPureStructure
+                        ? 'bg-teal-700 text-white shadow-sm'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? 'سازه خالص' : 'Pure Structure'}
+                  </button>
+
+                  <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+
+                  {(
+                    [
+                      { checked: showLoads, toggle: () => setShowLoads((v) => !v), fa: 'بارها', en: 'Loads' },
+                      { checked: showReactions, toggle: () => setShowReactions((v) => !v), fa: 'عکس‌العمل‌ها', en: 'Reactions' },
+                      { checked: showValues, toggle: () => setShowValues((v) => !v), fa: 'اعداد', en: 'Values' },
+                    ] as const
+                  ).map((ly, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={ly.toggle}
+                      className={`px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
+                        ly.checked
+                          ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
+                          : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      <span
+                        className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 ${
+                          ly.checked ? 'bg-teal-700 border-teal-700 text-white' : 'border-slate-400 dark:border-slate-500'
+                        }`}
+                      >
+                        {ly.checked && (
+                          <svg viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.4">
+                            <path d="M2.5 6.2l2.3 2.3 4.7-4.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </span>
+                      <span>{uiLang === 'fa' ? ly.fa : ly.en}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      { id: 'none', fa: 'هیچ', en: 'Off' },
+                      { id: 'bmd', fa: 'M', en: 'BMD' },
+                      { id: 'sfd', fa: 'V', en: 'SFD' },
+                      { id: 'afd', fa: 'N', en: 'AFD' },
+                      { id: 'deformed', fa: 'خیز', en: 'Disp' },
+                      { id: 'stress', fa: 'تنش', en: 'σ/fy' },
+                    ] as const
+                  ).map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setActiveDiagram(d.id)}
+                      className={`px-2.5 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        activeDiagram === d.id
+                          ? 'bg-slate-800 dark:bg-teal-700 text-white'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? d.fa : d.en}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {contextualActionBars}
+            </>
+          )}
+
+          {/* Full-Width / Full-Screen Interactive 2D CAD Viewport Stage */}
+          <div
+            ref={viewportStageRef}
+            className={
+              isExpanded
+                ? 'relative w-full h-full bg-slate-50 dark:bg-[#081014] overflow-hidden'
+                : 'relative bg-slate-50 dark:bg-[#0B1216] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden'
+            }
+          >
             <svg
               ref={svgRef}
-              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+              direction="ltr"
+              viewBox={`0 0 ${svgW} ${svgH}`}
+              preserveAspectRatio="xMidYMid meet"
               onMouseDown={handleSvgMouseDown}
               onMouseMove={handleSvgMouseMove}
               onMouseLeave={() => setHoverInfo(null)}
               onClick={handleSvgClick}
-              className={`w-full h-auto block select-none ${
-                tool === 'add_node' || tool === 'add_frame' || tool === 'add_truss'
+              className={`w-full block select-none [direction:ltr] ${
+                isExpanded ? 'h-full' : 'h-auto'
+              } ${
+                tool === 'add_node' ||
+                tool === 'add_frame' ||
+                tool === 'add_truss' ||
+                tool === 'delete_item' ||
+                isSupportMenuActive ||
+                isLoadMenuActive
                   ? 'cursor-crosshair'
                   : tool === 'pan' || activeDragKind === 'pan'
                   ? 'cursor-grabbing'
@@ -1983,14 +5776,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         x1={px}
                         y1={0}
                         x2={px}
-                        y2={SVG_H}
+                        y2={svgH}
                         className={isZero ? 'stroke-slate-400/70 dark:stroke-slate-600/80' : undefined}
                         strokeWidth={isZero ? 1.4 : 1}
                       />
-                      {px > 26 && px < SVG_W - 70 && (
+                      {px > 26 && px < svgW - 70 && (
                         <text
                           x={px + 3}
-                          y={SVG_H - 7}
+                          y={isExpanded ? svgH - 48 : svgH - 7}
                           stroke="none"
                           className="fill-slate-400 dark:fill-slate-500 font-mono-tabular text-[10px]"
                         >
@@ -2008,12 +5801,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       <line
                         x1={0}
                         y1={py}
-                        x2={SVG_W}
+                        x2={svgW}
                         y2={py}
                         className={isZero ? 'stroke-slate-400/70 dark:stroke-slate-600/80' : undefined}
                         strokeWidth={isZero ? 1.4 : 1}
                       />
-                      {py > 14 && py < SVG_H - 22 && (
+                      {py > (isExpanded ? 68 : 14) && py < svgH - (isExpanded ? 54 : 22) && (
                         <text
                           x={6}
                           y={py - 3}
@@ -2029,7 +5822,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </g>
 
               {/* Coordinate Origin Triad Gizmo (Bottom-Left: Red Y, Blue X) */}
-              <g className="pointer-events-none" transform={`translate(28, ${SVG_H - 26})`}>
+              <g className="pointer-events-none" transform={`translate(28, ${svgH - (isExpanded ? 54 : 26)})`}>
                 <line x1="0" y1="0" x2="0" y2="-22" stroke="#EF4444" strokeWidth="2" />
                 <line x1="0" y1="0" x2="22" y2="0" stroke="#38BDF8" strokeWidth="2" />
                 <text x="-3" y="-25" stroke="none" fill="#EF4444" className="font-mono-tabular text-[10px] font-bold">
@@ -2045,12 +5838,50 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <circle
                   cx={bounds.toPxX(hoverInfo.wx)}
                   cy={bounds.toPxY(hoverInfo.wy)}
-                  r={hoverInfo.snapNodeId ? 10 : 6}
+                  r={hoverInfo.snapNodeId || hoverInfo.memberSnap ? 9 : 6}
                   className="fill-amber-400/25 stroke-amber-500 pointer-events-none"
                   strokeWidth="1.6"
                   strokeDasharray={hoverInfo.snapNodeId ? undefined : '2 2'}
                 />
               )}
+
+              {/* Hover Ghost Preview for Adding Supports Anywhere */}
+              {(() => {
+                const sup = supportToolToType(tool);
+                if (!sup || sup === 'free' || !hoverInfo || supportDragPreview) return null;
+                const px = bounds.toPxX(hoverInfo.wx);
+                const py = bounds.toPxY(hoverInfo.wy);
+                const ang = sup === 'roller_x' ? -90 : 0;
+                return (
+                  <g className="pointer-events-none">
+                    <circle cx={px} cy={py} r="7" className="fill-amber-400/25 stroke-amber-500" strokeWidth="1.5" />
+                    <SupportGraphic support={sup} px={px} py={py} angleDeg={ang} ghost />
+                  </g>
+                );
+              })()}
+
+              {/* Dragging Support Ghost Preview (Moving Support to Node, Member, or Grid) */}
+              {supportDragPreview && (
+                <g className="pointer-events-none">
+                  <circle
+                    cx={bounds.toPxX(supportDragPreview.wx)}
+                    cy={bounds.toPxY(supportDragPreview.wy)}
+                    r={supportDragPreview.snapNodeId ? 11 : 7}
+                    className="fill-amber-400/25 stroke-amber-500"
+                    strokeWidth="2"
+                    strokeDasharray="3 2"
+                  />
+                  <SupportGraphic
+                    support={supportDragPreview.support}
+                    px={bounds.toPxX(supportDragPreview.wx)}
+                    py={bounds.toPxY(supportDragPreview.wy)}
+                    angleDeg={supportDragPreview.angleDeg}
+                    ghost
+                  />
+                </g>
+              )}
+
+
 
               {/* Rubber-band preview when drawing Frame/Truss member */}
               {(tool === 'add_frame' || tool === 'add_truss') &&
@@ -2088,7 +5919,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
               {/* Internal Force Diagrams (BMD / SFD / AFD) */}
               {solved.ok &&
-                (overlay === 'bmd' || overlay === 'sfd' || overlay === 'afd') &&
+                (activeDiagram === 'bmd' || activeDiagram === 'sfd' || activeDiagram === 'afd') &&
                 solved.memberResults.map((mr) => {
                   const n1 = model.nodes.find((n) => n.id === mr.startId);
                   const n2 = model.nodes.find((n) => n.id === mr.endId);
@@ -2097,7 +5928,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   const angle = (mr.angleDeg * Math.PI) / 180;
                   const nxScreen = -Math.sin(angle);
                   const nyScreen = -Math.cos(angle);
-                  const signFlip = overlay === 'bmd' ? -1 : 1;
+                  const signFlip = activeDiagram === 'bmd' ? -1 : 1;
 
                   const pts: string[] = [];
                   pts.push(`${bounds.toPxX(n1.x).toFixed(1)},${bounds.toPxY(n1.y).toFixed(1)}`);
@@ -2107,7 +5938,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   let peakPxY = 0;
 
                   mr.stations.forEach((st) => {
-                    const val = overlay === 'bmd' ? st.M_kNm : overlay === 'sfd' ? st.V_kN : st.N_kN;
+                    const val = activeDiagram === 'bmd' ? st.M_kNm : activeDiagram === 'sfd' ? st.V_kN : st.N_kN;
                     const offset = (val / maxValForOverlay) * DIAG_MAX_PX * signFlip;
                     const sx = bounds.toPxX(st.x) + nxScreen * offset;
                     const sy = bounds.toPxY(st.y) + nyScreen * offset;
@@ -2121,39 +5952,31 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   pts.push(`${bounds.toPxX(n2.x).toFixed(1)},${bounds.toPxY(n2.y).toFixed(1)}`);
 
                   const strokeCls =
-                    overlay === 'bmd'
-                      ? 'stroke-rose-600 dark:stroke-rose-400 fill-rose-500/20'
-                      : overlay === 'sfd'
-                      ? 'stroke-sky-600 dark:stroke-sky-400 fill-sky-500/20'
+                    activeDiagram === 'bmd'
+                      ? 'stroke-rose-600 dark:stroke-rose-400 fill-rose-500/18'
+                      : activeDiagram === 'sfd'
+                      ? 'stroke-sky-600 dark:stroke-sky-400 fill-sky-500/18'
                       : peakVal >= 0
-                      ? 'stroke-teal-700 dark:stroke-teal-400 fill-teal-500/20'
-                      : 'stroke-amber-600 dark:stroke-amber-400 fill-amber-500/20';
+                      ? 'stroke-teal-700 dark:stroke-teal-400 fill-teal-500/18'
+                      : 'stroke-amber-600 dark:stroke-amber-400 fill-amber-500/18';
 
                   const peakTextCls =
-                    overlay === 'bmd'
+                    activeDiagram === 'bmd'
                       ? 'fill-rose-700 dark:fill-rose-300'
-                      : overlay === 'sfd'
+                      : activeDiagram === 'sfd'
                       ? 'fill-sky-700 dark:fill-sky-300'
                       : 'fill-teal-700 dark:fill-teal-300';
 
                   return (
                     <g key={`diag-${mr.memberId}`} className="pointer-events-none">
-                      <polygon points={pts.join(' ')} className={strokeCls} strokeWidth="1.8" />
-                      {Math.abs(peakVal) > 0.05 && (
-                        <SvgBadge
-                          x={peakPxX}
-                          y={peakPxY + (peakVal * signFlip >= 0 ? -12 : 14)}
-                          text={peakVal.toFixed(1)}
-                          textClass={peakTextCls}
-                        />
-                      )}
+                      <polygon points={pts.join(' ')} className={strokeCls} strokeWidth="1.7" />
                     </g>
                   );
                 })}
 
               {/* Deformed Shape Curve */}
               {solved.ok &&
-                overlay === 'deformed' &&
+                activeDiagram === 'deformed' &&
                 solved.memberResults.map((mr) => {
                   const pts = mr.stations
                     .map((st) => {
@@ -2168,12 +5991,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       points={pts}
                       fill="none"
                       className="stroke-rose-600 dark:stroke-rose-400 pointer-events-none"
-                      strokeWidth="2.8"
+                      strokeWidth="2.6"
                     />
                   );
                 })}
 
-              {/* Members + Interactive Loads & Readable SvgBadges */}
+              {/* Members + Interactive Loads & Decluttered Badges */}
               {model.members.map((m) => {
                 const n1 = model.nodes.find((n) => n.id === m.startId);
                 const n2 = model.nodes.find((n) => n.id === m.endId);
@@ -2187,7 +6010,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 const pxLen = Math.hypot(dxPx, dyPx) || 1;
                 const ux = dxPx / pxLen;
                 const uy = dyPx / pxLen;
-                const isSel = m.id === (activeMember?.id ?? selectedMemberId);
+                const isSel = m.id === selectedMemberId;
                 const mx = (x1 + x2) / 2;
                 const my = (y1 + y2) / 2;
 
@@ -2195,7 +6018,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 const util = mr?.utilizationPct ?? 0;
 
                 const memberStrokeClass =
-                  overlay === 'stress' && mr
+                  activeDiagram === 'stress' && mr
                     ? util > 100
                       ? 'stroke-rose-600 dark:stroke-rose-400'
                       : util > 75
@@ -2203,16 +6026,24 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       : 'stroke-emerald-600 dark:stroke-emerald-400'
                     : isSel
                     ? 'stroke-teal-700 dark:stroke-teal-400'
-                    : overlay === 'deformed'
+                    : activeDiagram === 'deformed'
                     ? 'stroke-slate-400/60 dark:stroke-slate-600/60'
                     : 'stroke-slate-800 dark:stroke-slate-200';
 
-                const w1 = m.wGrav_kNm;
-                const w2 = m.wEnd_kNm !== undefined ? m.wEnd_kNm : m.wGrav_kNm;
-                const hasDist = Math.abs(w1) > 1e-6 || Math.abs(w2) > 1e-6;
-                const [wDx, wDy] = loadDirUnitScreen(m.wDir, dxPx, dyPx);
-                const maxW = Math.max(1, Math.abs(w1), Math.abs(w2));
-                const [pDx, pDy] = loadDirUnitScreen(m.pDir, dxPx, dyPx);
+                const distLoads = getMemberDistLoads(m);
+                const pointLoads = getMemberPointLoads(m);
+                const momentLoads = getMemberMomentLoads(m);
+                const hasDist = distLoads.length > 0;
+                const [primaryWDx, primaryWDy] = loadDirUnitScreen(distLoads[0]?.dir, dxPx, dyPx);
+                const memberAngleDeg = (Math.atan2(dyPx, dxPx) * 180) / Math.PI;
+                const spanCursorCls = Math.abs(dyPx) > Math.abs(dxPx) ? 'cursor-ns-resize' : 'cursor-ew-resize';
+                const scaleCursorCls = Math.abs(primaryWDy) >= Math.abs(primaryWDx) ? 'cursor-ns-resize' : 'cursor-ew-resize';
+                const memberLenWorld = Math.hypot(n2.x - n1.x, n2.y - n1.y);
+
+                const labelOffsetX =
+                  showLoads && hasDist ? primaryWDx * 14 : Math.abs(uy) > 0.5 ? 12 : 0;
+                const labelOffsetY =
+                  showLoads && hasDist ? primaryWDy * 14 : Math.abs(uy) > 0.5 ? 4 : 13;
 
                 return (
                   <g key={m.id}>
@@ -2228,32 +6059,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         x2={x2}
                         y2={y2}
                         className={memberStrokeClass}
-                        strokeWidth={overlay === 'stress' ? 5.5 : isSel ? 4.4 : 3.2}
+                        strokeWidth={activeDiagram === 'stress' ? 5.5 : isSel ? 4.2 : 3.1}
                         strokeDasharray={m.kind === 'truss' ? '6 3' : undefined}
                       />
                     </g>
-
-                    {overlay === 'stress' && mr && (
-                      <SvgBadge
-                        x={mx}
-                        y={my - 14}
-                        text={`${util.toFixed(0)}% ${util > 100 ? 'OVER' : 'OK'}`}
-                        textClass={
-                          util > 100
-                            ? 'fill-rose-600 dark:fill-rose-400'
-                            : util > 75
-                            ? 'fill-amber-600 dark:fill-amber-300'
-                            : 'fill-emerald-700 dark:fill-emerald-300'
-                        }
-                      />
-                    )}
 
                     {(m.kind === 'truss' || m.releaseStart) && (
                       <circle
                         cx={x1 + ux * 11}
                         cy={y1 + uy * 11}
-                        r="3.6"
-                        className="fill-white dark:fill-[#0B1216] stroke-amber-500 pointer-events-none"
+                        r="3.8"
+                        onClick={(e) => {
+                          if (tool === 'delete_item' && m.kind === 'frame') {
+                            e.stopPropagation();
+                            updateMember(m.id, { releaseStart: false });
+                          }
+                        }}
+                        className={`fill-white dark:fill-[#0B1216] stroke-amber-500 ${
+                          tool === 'delete_item' && m.kind === 'frame' ? 'cursor-pointer' : 'pointer-events-none'
+                        }`}
                         strokeWidth="1.9"
                       />
                     )}
@@ -2261,205 +6085,596 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       <circle
                         cx={x2 - ux * 11}
                         cy={y2 - uy * 11}
-                        r="3.6"
-                        className="fill-white dark:fill-[#0B1216] stroke-amber-500 pointer-events-none"
+                        r="3.8"
+                        onClick={(e) => {
+                          if (tool === 'delete_item' && m.kind === 'frame') {
+                            e.stopPropagation();
+                            updateMember(m.id, { releaseEnd: false });
+                          }
+                        }}
+                        className={`fill-white dark:fill-[#0B1216] stroke-amber-500 ${
+                          tool === 'delete_item' && m.kind === 'frame' ? 'cursor-pointer' : 'pointer-events-none'
+                        }`}
                         strokeWidth="1.9"
                       />
                     )}
 
-                    {/* Distributed Load w1 -> w2 with crisp SvgBadge */}
-                    {hasDist && (() => {
-                      const h1 = (w1 / maxW) * 28;
-                      const h2 = (w2 / maxW) * 28;
-                      const tx1 = x1 - wDx * h1;
-                      const ty1 = y1 - wDy * h1;
-                      const tx2 = x2 - wDx * h2;
-                      const ty2 = y2 - wDy * h2;
-                      return (
-                        <g className="stroke-amber-600 dark:stroke-amber-400 fill-amber-500/18">
-                          <polygon
-                            points={`${x1},${y1} ${tx1},${ty1} ${tx2},${ty2} ${x2},${y2}`}
-                            strokeWidth="1.3"
-                            className="pointer-events-none"
-                          />
-                          {[0.14, 0.38, 0.62, 0.86].map((t) => {
-                            const bx = x1 + dxPx * t;
-                            const by = y1 + dyPx * t;
-                            const ht = h1 + (h2 - h1) * t;
-                            if (Math.abs(ht) < 2) return null;
-                            const sx = bx - wDx * ht;
-                            const sy = by - wDy * ht;
-                            const tipX = bx - wDx * 4;
-                            const tipY = by - wDy * 4;
-                            return <line key={t} x1={sx} y1={sy} x2={tipX} y2={tipY} strokeWidth="1.4" className="pointer-events-none" />;
-                          })}
+                    {/* All Distributed Loads w_k over [startRatio..endRatio] (selectable, length & height resizable by mouse) */}
+                    {showLoads &&
+                      distLoads.map((dl) => {
+                        const w1 = dl.w1_kNm;
+                        const w2 = dl.w2_kNm ?? w1;
+                        const sr = dl.startRatio ?? 0;
+                        const er = dl.endRatio ?? 1;
+                        const ax1 = x1 + dxPx * sr;
+                        const ay1 = y1 + dyPx * sr;
+                        const ax2 = x1 + dxPx * er;
+                        const ay2 = y1 + dyPx * er;
+                        const [wDx, wDy] = loadDirUnitScreen(dl.dir, dxPx, dyPx);
+                        const [h1, h2] = distLoadVisualHeights(w1, w2);
+                        const tx1 = ax1 - wDx * h1;
+                        const ty1 = ay1 - wDy * h1;
+                        const tx2 = ax2 - wDx * h2;
+                        const ty2 = ay2 - wDy * h2;
+                        const tMidX = (tx1 + tx2) / 2;
+                        const tMidY = (ty1 + ty2) / 2;
+                        const isLoadSel =
+                          selectedLoad?.memberId === m.id &&
+                          selectedLoad?.kind === 'w' &&
+                          selectedLoad?.loadId === dl.id;
+                        const showDistHandles =
+                          tool === 'select' ||
+                          (isLoadSel && (tool === 'load_w' || tool === 'load_p' || tool === 'load_m0'));
+                        const avgSign = w1 + w2 >= 0 ? 1 : -1;
+                        const oppX = wDx * avgSign;
+                        const oppY = wDy * avgSign;
+                        const gx1 = ax1 + oppX * 12;
+                        const gy1 = ay1 + oppY * 12;
+                        const gx2 = ax2 + oppX * 12;
+                        const gy2 = ay2 + oppY * 12;
+                        const spanLabel = `${sr.toFixed(2)}–${er.toFixed(2)}L (${((er - sr) * memberLenWorld).toFixed(2)}m) · ${
+                          Math.abs(w1 - w2) < 1e-3 ? `w=${w1}` : `${w1}→${w2}`
+                        } kN/m`;
+                        const readX = (gx1 + gx2) / 2 + oppX * 20;
+                        const readY = (gy1 + gy2) / 2 + oppY * 20;
 
-                          {tool === 'select' && (
-                            <>
-                              <line
-                                x1={tx1}
-                                y1={ty1}
-                                x2={tx2}
-                                y2={ty2}
-                                stroke="transparent"
-                                strokeWidth="10"
-                                className="cursor-ns-resize"
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedMemberId(m.id);
-                                  dragInfoRef.current = { kind: 'scale_w_both', memberId: m.id, moved: false };
-                                  setActiveDragKind('scale_w_both');
-                                }}
-                              />
-                              <circle
-                                cx={tx1}
-                                cy={ty1}
-                                r="4.5"
-                                className="fill-amber-500 stroke-white dark:stroke-slate-900 cursor-ns-resize"
-                                strokeWidth="1.5"
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedMemberId(m.id);
-                                  dragInfoRef.current = { kind: 'scale_w1', memberId: m.id, moved: false };
-                                  setActiveDragKind('scale_w1');
-                                }}
-                              />
-                              <circle
-                                cx={tx2}
-                                cy={ty2}
-                                r="4.5"
-                                className="fill-amber-500 stroke-white dark:stroke-slate-900 cursor-ns-resize"
-                                strokeWidth="1.5"
-                                onMouseDown={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedMemberId(m.id);
-                                  dragInfoRef.current = { kind: 'scale_w2', memberId: m.id, moved: false };
-                                  setActiveDragKind('scale_w2');
-                                }}
-                              />
-                            </>
-                          )}
-
-                          <SvgBadge
-                            x={(tx1 + tx2) / 2 - wDx * 14}
-                            y={(ty1 + ty2) / 2 - wDy * 14}
-                            text={Math.abs(w1 - w2) < 1e-3 ? `w = ${w1} kN/m` : `w = ${w1}→${w2} kN/m`}
-                            textClass="fill-amber-700 dark:fill-amber-300"
-                          />
-                        </g>
-                      );
-                    })()}
-
-                    {/* Point Load P with crisp SvgBadge */}
-                    {Math.abs(m.pGrav_kN) > 1e-6 && (() => {
-                      const bx = x1 + dxPx * m.pRatio;
-                      const by = y1 + dyPx * m.pRatio;
-                      const signP = m.pGrav_kN >= 0 ? 1 : -1;
-                      const lenP = Math.max(24, Math.min(48, Math.abs(m.pGrav_kN) * 0.9 + 16));
-                      const sx = bx - pDx * signP * lenP;
-                      const sy = by - pDy * signP * lenP;
-                      const ex = bx - pDx * signP * 5;
-                      const ey = by - pDy * signP * 5;
-                      return (
-                        <g className="stroke-rose-600 dark:stroke-rose-400 fill-rose-600 dark:fill-rose-400">
+                        return (
                           <g
-                            className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : undefined}
-                            onMouseDown={(e) => {
-                              if (tool !== 'select') return;
-                              e.stopPropagation();
-                              setSelectedMemberId(m.id);
-                              dragInfoRef.current = { kind: 'move_p', memberId: m.id, moved: false };
-                              setActiveDragKind('move_p');
-                            }}
-                          >
-                            <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="transparent" strokeWidth="14" />
-                            <line x1={sx} y1={sy} x2={ex} y2={ey} strokeWidth="2.4" />
-                            <circle cx={ex} cy={ey} r="2.8" />
-                            <SvgBadge
-                              x={sx - pDx * signP * 14}
-                              y={sy - pDy * signP * 14}
-                              text={`P = ${m.pGrav_kN} kN`}
-                              textClass="fill-rose-700 dark:fill-rose-300"
-                            />
-                          </g>
-                          {tool === 'select' && (
-                            <circle
-                              cx={sx}
-                              cy={sy}
-                              r="4.6"
-                              className="fill-rose-500 stroke-white dark:stroke-slate-900 cursor-ns-resize"
-                              strokeWidth="1.5"
-                              onMouseDown={(e) => {
+                            key={dl.id}
+                            className={`stroke-amber-600 dark:stroke-amber-400 ${
+                              isLoadSel ? 'fill-amber-500/26 dark:fill-amber-400/22' : 'fill-amber-500/14'
+                            } ${tool === 'delete_item' ? 'cursor-pointer' : ''}`}
+                            onClick={(e) => {
+                              if (tool === 'delete_item') {
+                                e.stopPropagation();
+                                removeMemberLoadItem(m.id, 'w', dl.id);
+                              } else if (tool === 'select') {
                                 e.stopPropagation();
                                 setSelectedMemberId(m.id);
-                                dragInfoRef.current = { kind: 'scale_p', memberId: m.id, moved: false };
-                                setActiveDragKind('scale_p');
-                              }}
-                            />
-                          )}
-                        </g>
-                      );
-                    })()}
-
-                    {/* Concentrated Member Moment M0 with crisp SvgBadge */}
-                    {Math.abs(m.m0_kNm ?? 0) > 1e-6 && (() => {
-                      const mrRatio = m.mRatio ?? 0.5;
-                      const cx = x1 + dxPx * mrRatio;
-                      const cy = y1 + dyPx * mrRatio;
-                      return (
-                        <g className="stroke-violet-600 dark:stroke-violet-400 fill-none">
-                          <g
-                            className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : undefined}
-                            onMouseDown={(e) => {
-                              if (tool !== 'select') return;
-                              e.stopPropagation();
-                              setSelectedMemberId(m.id);
-                              dragInfoRef.current = { kind: 'move_m0', memberId: m.id, moved: false };
-                              setActiveDragKind('move_m0');
+                                setSelectedNodeId('');
+                                setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                              }
                             }}
                           >
-                            <circle cx={cx} cy={cy} r="15" fill="transparent" stroke="none" />
-                            <path d={`M ${cx - 10},${cy - 9} A 13 13 0 1 1 ${cx + 10},${cy - 9}`} strokeWidth="2.2" />
-                            <circle cx={cx} cy={cy} r="3" className="fill-violet-600" />
-                            <SvgBadge
-                              x={cx}
-                              y={cy - 24}
-                              text={`M₀ = ${m.m0_kNm} kN·m`}
-                              textClass="fill-violet-700 dark:fill-violet-300"
-                            />
-                          </g>
-                          {tool === 'select' && (
-                            <circle
-                              cx={cx + 10}
-                              cy={cy - 9}
-                              r="4.5"
-                              className="fill-violet-600 stroke-white dark:stroke-slate-900 cursor-ns-resize"
-                              strokeWidth="1.5"
+                            {isLoadSel && (
+                              <g className="pointer-events-none">
+                                <line
+                                  x1={tx1}
+                                  y1={ty1}
+                                  x2={gx1}
+                                  y2={gy1}
+                                  strokeDasharray="3 2"
+                                  strokeWidth="1.2"
+                                  className="stroke-teal-600 dark:stroke-teal-300"
+                                />
+                                <line
+                                  x1={tx2}
+                                  y1={ty2}
+                                  x2={gx2}
+                                  y2={gy2}
+                                  strokeDasharray="3 2"
+                                  strokeWidth="1.2"
+                                  className="stroke-teal-600 dark:stroke-teal-300"
+                                />
+                                <line
+                                  x1={gx1}
+                                  y1={gy1}
+                                  x2={gx2}
+                                  y2={gy2}
+                                  strokeWidth="1.4"
+                                  className="stroke-teal-600/80 dark:stroke-teal-300/80"
+                                />
+                              </g>
+                            )}
+
+                            <polygon
+                              points={`${ax1},${ay1} ${tx1},${ty1} ${tx2},${ty2} ${ax2},${ay2}`}
+                              strokeWidth={isLoadSel ? '2' : '1.15'}
+                              className={`${
+                                isLoadSel ? 'stroke-teal-600 dark:stroke-teal-300' : ''
+                              } ${
+                                tool === 'delete_item'
+                                  ? 'cursor-pointer'
+                                  : tool === 'select'
+                                  ? er - sr < 0.99
+                                    ? 'cursor-move'
+                                    : scaleCursorCls
+                                  : 'pointer-events-none'
+                              }`}
                               onMouseDown={(e) => {
+                                if (tool !== 'select') return;
                                 e.stopPropagation();
                                 setSelectedMemberId(m.id);
+                                setSelectedNodeId('');
+                                setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
                                 dragInfoRef.current = {
-                                  kind: 'scale_m0',
+                                  kind: 'scale_w_body',
                                   memberId: m.id,
+                                  loadId: dl.id,
+                                  startClientX: e.clientX,
                                   startClientY: e.clientY,
-                                  origM0: m.m0_kNm ?? 0,
+                                  origW1: w1,
+                                  origW2: w2,
+                                  origSr: sr,
+                                  origEr: er,
+                                  gestureAxis: 'undecided',
                                   moved: false,
                                 };
-                                setActiveDragKind('scale_m0');
+                                setActiveDragKind('scale_w_body');
                               }}
                             />
-                          )}
-                        </g>
-                      );
-                    })()}
+                            {[0.14, 0.38, 0.62, 0.86].map((frac) => {
+                              const t = sr + (er - sr) * frac;
+                              const bx = x1 + dxPx * t;
+                              const by = y1 + dyPx * t;
+                              const ht = h1 + (h2 - h1) * frac;
+                              if (Math.abs(ht) < 2) return null;
+                              const sx = bx - wDx * ht;
+                              const sy = by - wDy * ht;
+                              const tipX = bx - wDx * 3.5;
+                              const tipY = by - wDy * 3.5;
+                              return <line key={frac} x1={sx} y1={sy} x2={tipX} y2={tipY} strokeWidth="1.25" className="pointer-events-none" />;
+                            })}
 
-                    {overlay !== 'stress' && (
+                            {showDistHandles && (
+                              <>
+                                {/* Top edge: scale uniform height/width (w1 & w2 together) */}
+                                <line
+                                  x1={tx1}
+                                  y1={ty1}
+                                  x2={tx2}
+                                  y2={ty2}
+                                  stroke="transparent"
+                                  strokeWidth="12"
+                                  className={scaleCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'scale_w_both',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      startClientX: e.clientX,
+                                      startClientY: e.clientY,
+                                      origW1: w1,
+                                      origW2: w2,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('scale_w_both');
+                                  }}
+                                />
+                                {/* Top-mid pill handle */}
+                                <g
+                                  transform={`rotate(${memberAngleDeg} ${tMidX} ${tMidY})`}
+                                  className="pointer-events-none"
+                                >
+                                  <rect
+                                    x={tMidX - 9}
+                                    y={tMidY - 3.2}
+                                    width="18"
+                                    height="6.4"
+                                    rx="3"
+                                    className={`${
+                                      isLoadSel
+                                        ? 'fill-teal-600 dark:fill-teal-400'
+                                        : 'fill-amber-500/90'
+                                    } stroke-white dark:stroke-slate-900`}
+                                    strokeWidth="1.2"
+                                  />
+                                </g>
+
+                                {/* Side edges on trapezoid for dragging start/end length */}
+                                <line
+                                  x1={ax1}
+                                  y1={ay1}
+                                  x2={tx1}
+                                  y2={ty1}
+                                  stroke="transparent"
+                                  strokeWidth="12"
+                                  className={spanCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'span_w_start',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('span_w_start');
+                                  }}
+                                />
+                                <line
+                                  x1={ax2}
+                                  y1={ay2}
+                                  x2={tx2}
+                                  y2={ty2}
+                                  stroke="transparent"
+                                  strokeWidth="12"
+                                  className={spanCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'span_w_end',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('span_w_end');
+                                  }}
+                                />
+
+                                {/* Dedicated Base Span Start Handle (◀) */}
+                                <g
+                                  className={spanCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'span_w_start',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('span_w_start');
+                                  }}
+                                >
+                                  <circle cx={gx1} cy={gy1} r="11" fill="transparent" stroke="none" />
+                                  <g transform={`rotate(${memberAngleDeg} ${gx1} ${gy1})`} className="pointer-events-none">
+                                    <rect
+                                      x={gx1 - 4.5}
+                                      y={gy1 - 6.5}
+                                      width="9"
+                                      height="13"
+                                      rx="2.5"
+                                      className={`${
+                                        isLoadSel
+                                          ? 'fill-teal-600 dark:fill-teal-400'
+                                          : 'fill-slate-600/85 dark:fill-slate-300/85'
+                                      } stroke-white dark:stroke-slate-900`}
+                                      strokeWidth="1.2"
+                                    />
+                                    <line x1={gx1} y1={gy1 - 3} x2={gx1} y2={gy1 + 3} className="stroke-white dark:stroke-slate-900" strokeWidth="1.2" />
+                                  </g>
+                                </g>
+
+                                {/* Dedicated Base Span End Handle (▶) */}
+                                <g
+                                  className={spanCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'span_w_end',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('span_w_end');
+                                  }}
+                                >
+                                  <circle cx={gx2} cy={gy2} r="11" fill="transparent" stroke="none" />
+                                  <g transform={`rotate(${memberAngleDeg} ${gx2} ${gy2})`} className="pointer-events-none">
+                                    <rect
+                                      x={gx2 - 4.5}
+                                      y={gy2 - 6.5}
+                                      width="9"
+                                      height="13"
+                                      rx="2.5"
+                                      className={`${
+                                        isLoadSel
+                                          ? 'fill-teal-600 dark:fill-teal-400'
+                                          : 'fill-slate-600/85 dark:fill-slate-300/85'
+                                      } stroke-white dark:stroke-slate-900`}
+                                      strokeWidth="1.2"
+                                    />
+                                    <line x1={gx2} y1={gy2 - 3} x2={gx2} y2={gy2 + 3} className="stroke-white dark:stroke-slate-900" strokeWidth="1.2" />
+                                  </g>
+                                </g>
+
+                                {/* Top-Start Corner Handle (w₁) */}
+                                <circle
+                                  cx={tx1}
+                                  cy={ty1}
+                                  r="10"
+                                  fill="transparent"
+                                  stroke="none"
+                                  className={scaleCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'scale_w1',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      startClientX: e.clientX,
+                                      startClientY: e.clientY,
+                                      origW1: w1,
+                                      origW2: w2,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('scale_w1');
+                                  }}
+                                />
+                                <circle
+                                  cx={tx1}
+                                  cy={ty1}
+                                  r={isLoadSel ? '5.2' : '4.3'}
+                                  className={`${
+                                    isLoadSel ? 'fill-teal-500' : 'fill-amber-500'
+                                  } stroke-white dark:stroke-slate-900 pointer-events-none`}
+                                  strokeWidth="1.4"
+                                />
+
+                                {/* Top-End Corner Handle (w₂) */}
+                                <circle
+                                  cx={tx2}
+                                  cy={ty2}
+                                  r="10"
+                                  fill="transparent"
+                                  stroke="none"
+                                  className={scaleCursorCls}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'w', loadId: dl.id });
+                                    dragInfoRef.current = {
+                                      kind: 'scale_w2',
+                                      memberId: m.id,
+                                      loadId: dl.id,
+                                      startClientX: e.clientX,
+                                      startClientY: e.clientY,
+                                      origW1: w1,
+                                      origW2: w2,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('scale_w2');
+                                  }}
+                                />
+                                <circle
+                                  cx={tx2}
+                                  cy={ty2}
+                                  r={isLoadSel ? '5.2' : '4.3'}
+                                  className={`${
+                                    isLoadSel ? 'fill-teal-500' : 'fill-amber-500'
+                                  } stroke-white dark:stroke-slate-900 pointer-events-none`}
+                                  strokeWidth="1.4"
+                                />
+                              </>
+                            )}
+
+                            {isLoadSel && (
+                              <g className="pointer-events-none">
+                                <rect
+                                  x={readX - Math.max(66, spanLabel.length * 3.1)}
+                                  y={readY - 9}
+                                  width={Math.max(132, spanLabel.length * 6.2)}
+                                  height="18"
+                                  rx="4"
+                                  className="fill-slate-900/90 dark:fill-slate-100/95 stroke-teal-500/80"
+                                  strokeWidth="1"
+                                />
+                                <text
+                                  x={readX}
+                                  y={readY + 3.2}
+                                  textAnchor="middle"
+                                  direction="ltr"
+                                  fontSize="9.5"
+                                  fontWeight="700"
+                                  className="fill-white dark:fill-slate-900 font-mono-tabular"
+                                >
+                                  {spanLabel}
+                                </text>
+                              </g>
+                            )}
+                          </g>
+                        );
+                      })}
+
+                    {/* All Point Loads P_i (clickable individually with Eraser, independently draggable) */}
+                    {showLoads &&
+                      pointLoads.map((pl) => {
+                        const [pDx, pDy] = loadDirUnitScreen(pl.dir, dxPx, dyPx);
+                        const bx = x1 + dxPx * pl.ratio;
+                        const by = y1 + dyPx * pl.ratio;
+                        const signP = pl.p_kN >= 0 ? 1 : -1;
+                        const lenP = Math.max(22, Math.min(40, Math.abs(pl.p_kN) * 0.7 + 14));
+                        const sx = bx - pDx * signP * lenP;
+                        const sy = by - pDy * signP * lenP;
+                        const ex = bx - pDx * signP * 5;
+                        const ey = by - pDy * signP * 5;
+                        const ax = pDx * signP;
+                        const ay = pDy * signP;
+                        const pxTip = -ay;
+                        const pyTip = ax;
+                        const arrowPts = `${ex},${ey} ${ex - ax * 6 + pxTip * 3},${ey - ay * 6 + pyTip * 3} ${ex - ax * 6 - pxTip * 3},${ey - ay * 6 - pyTip * 3}`;
+                        const isPSel =
+                          selectedLoad?.memberId === m.id &&
+                          selectedLoad?.kind === 'p' &&
+                          selectedLoad?.loadId === pl.id;
+                        return (
+                          <g
+                            key={pl.id}
+                            className={
+                              isPSel
+                                ? 'stroke-teal-600 dark:stroke-teal-300 fill-teal-600 dark:fill-teal-300'
+                                : 'stroke-rose-600 dark:stroke-rose-400 fill-rose-600 dark:fill-rose-400'
+                            }
+                          >
+                            <g
+                              className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : tool === 'delete_item' ? 'cursor-pointer' : undefined}
+                              onMouseDown={(e) => {
+                                if (tool !== 'select') return;
+                                e.stopPropagation();
+                                setSelectedMemberId(m.id);
+                                setSelectedNodeId('');
+                                setSelectedLoad({ memberId: m.id, kind: 'p', loadId: pl.id });
+                                dragInfoRef.current = { kind: 'move_p', memberId: m.id, loadId: pl.id, moved: false };
+                                setActiveDragKind('move_p');
+                              }}
+                              onClick={(e) => {
+                                if (tool === 'delete_item') {
+                                  e.stopPropagation();
+                                  removeMemberLoadItem(m.id, 'p', pl.id);
+                                }
+                              }}
+                            >
+                              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="transparent" strokeWidth="14" />
+                              <line x1={sx} y1={sy} x2={ex - ax * 3} y2={ey - ay * 3} strokeWidth={isPSel ? '2.8' : '2.1'} />
+                              <polygon points={arrowPts} stroke="none" />
+                            </g>
+                            {tool === 'select' && (
+                              <>
+                                <circle
+                                  cx={sx}
+                                  cy={sy}
+                                  r="10"
+                                  fill="transparent"
+                                  stroke="none"
+                                  className="cursor-ns-resize"
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'p', loadId: pl.id });
+                                    dragInfoRef.current = { kind: 'scale_p', memberId: m.id, loadId: pl.id, moved: false };
+                                    setActiveDragKind('scale_p');
+                                  }}
+                                />
+                                <circle
+                                  cx={sx}
+                                  cy={sy}
+                                  r={isPSel ? '5.2' : '4.5'}
+                                  className={`${isPSel ? 'fill-teal-500' : 'fill-rose-500'} stroke-white dark:stroke-slate-900 pointer-events-none`}
+                                  strokeWidth="1.4"
+                                />
+                              </>
+                            )}
+                          </g>
+                        );
+                      })}
+
+                    {/* All Concentrated Member Moments M0_j (clickable individually with Eraser, independently draggable) */}
+                    {showLoads &&
+                      momentLoads.map((ml) => {
+                        const cx = x1 + dxPx * ml.ratio;
+                        const cy = y1 + dyPx * ml.ratio;
+                        const isMSel =
+                          selectedLoad?.memberId === m.id &&
+                          selectedLoad?.kind === 'm0' &&
+                          selectedLoad?.loadId === ml.id;
+                        return (
+                          <g
+                            key={ml.id}
+                            className={`${
+                              isMSel
+                                ? 'stroke-teal-600 dark:stroke-teal-300 text-teal-600 dark:text-teal-300'
+                                : 'stroke-violet-600 dark:stroke-violet-400 text-violet-600 dark:text-violet-400'
+                            }`}
+                          >
+                            <g
+                              className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : tool === 'delete_item' ? 'cursor-pointer' : undefined}
+                              onMouseDown={(e) => {
+                                if (tool !== 'select') return;
+                                e.stopPropagation();
+                                setSelectedMemberId(m.id);
+                                setSelectedNodeId('');
+                                setSelectedLoad({ memberId: m.id, kind: 'm0', loadId: ml.id });
+                                dragInfoRef.current = { kind: 'move_m0', memberId: m.id, loadId: ml.id, moved: false };
+                                setActiveDragKind('move_m0');
+                              }}
+                              onClick={(e) => {
+                                if (tool === 'delete_item') {
+                                  e.stopPropagation();
+                                  removeMemberLoadItem(m.id, 'm0', ml.id);
+                                }
+                              }}
+                            >
+                              <circle cx={cx} cy={cy} r="14" fill="transparent" stroke="none" />
+                              <MomentArrowGraphic cx={cx} cy={cy} r={11.5} val={ml.m0_kNm} strokeWidth={isMSel ? '2.7' : '2'} />
+                              <circle cx={cx} cy={cy} r="2.6" className={isMSel ? 'fill-teal-600' : 'fill-violet-600'} />
+                            </g>
+                            {tool === 'select' && (
+                              <>
+                                <circle
+                                  cx={cx}
+                                  cy={cy - 11.5}
+                                  r="10"
+                                  fill="transparent"
+                                  stroke="none"
+                                  className="cursor-ns-resize"
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMemberId(m.id);
+                                    setSelectedNodeId('');
+                                    setSelectedLoad({ memberId: m.id, kind: 'm0', loadId: ml.id });
+                                    dragInfoRef.current = {
+                                      kind: 'scale_m0',
+                                      memberId: m.id,
+                                      loadId: ml.id,
+                                      startClientY: e.clientY,
+                                      origM0: ml.m0_kNm,
+                                      moved: false,
+                                    };
+                                    setActiveDragKind('scale_m0');
+                                  }}
+                                />
+                                <circle
+                                  cx={cx}
+                                  cy={cy - 11.5}
+                                  r={isMSel ? '5.2' : '4.5'}
+                                  className={`${isMSel ? 'fill-teal-500' : 'fill-violet-600'} stroke-white dark:stroke-slate-900 pointer-events-none`}
+                                  strokeWidth="1.4"
+                                />
+                              </>
+                            )}
+                          </g>
+                        );
+                      })}
+
+                    {activeDiagram !== 'stress' && (
                       <text
-                        x={mx + (Math.abs(uy) > 0.5 ? 14 : 0)}
-                        y={my + (Math.abs(uy) > 0.5 ? 4 : 15)}
+                        x={mx + labelOffsetX}
+                        y={my + labelOffsetY}
                         textAnchor="middle"
-                        stroke="none"
-                        className="pointer-events-none fill-slate-500 dark:fill-slate-400 font-mono-tabular text-[11px] font-semibold"
+                        direction="ltr"
+                        strokeWidth="3.2"
+                        strokeLinejoin="round"
+                        className="pointer-events-none fill-slate-600 dark:fill-slate-300 stroke-white/95 dark:stroke-[#0B1216]/95 [paint-order:stroke] font-mono-tabular text-[11px] font-bold"
                       >
                         {m.label}
                       </text>
@@ -2469,67 +6684,96 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               })}
 
               {/* Member Station Probe Cursor */}
-              {probeStation && activeMember && (
+              {probeStation && (activeMember || inspectorTab === 'member_diag') && (
                 <circle
                   cx={bounds.toPxX(probeStation.x)}
                   cy={bounds.toPxY(probeStation.y)}
-                  r="5.5"
+                  r="6"
                   className="fill-amber-400 stroke-slate-900 dark:stroke-white pointer-events-none"
                   strokeWidth="1.8"
                 />
               )}
 
-              {/* Support Symbols, Interactive Nodal Loads with SvgBadges, Reactions & Nodes */}
+              {/* Support Symbols, Rotation Handle, Interactive Nodal Loads, Reactions & Nodes */}
               {model.nodes.map((n) => {
                 const px = bounds.toPxX(n.x);
                 const py = bounds.toPxY(n.y);
                 const isSel = n.id === selectedNodeId || n.id === pendingStartNodeId;
                 const nr = solved.ok ? solved.nodeResults[n.id] : undefined;
+                const visAngle = getSupportVisualAngle(n);
+                const radSup = (visAngle * Math.PI) / 180;
+                const rotKnobX = px + 32 * Math.sin(radSup);
+                const rotKnobY = py + 32 * Math.cos(radSup);
 
                 return (
                   <g key={n.id}>
+                    {/* Interactive Support Symbol (grab body to move position, click with Eraser to remove support) */}
+                    {n.support !== 'free' && (
+                      <g
+                        onMouseDown={(e) => handleSupportMouseDown(e, n)}
+                        onClick={(e) => handleSupportClick(e, n)}
+                        className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}
+                      >
+                        <SupportGraphic support={n.support} px={px} py={py} angleDeg={visAngle} />
+                      </g>
+                    )}
+
+                    {/* Direct Support Rotation Handle on selected supported node */}
+                    {n.support !== 'free' && (isSel || (activeDragKind === 'rotate_support' && n.id === selectedNodeId)) && tool === 'select' && (
+                      <g>
+                        <line
+                          x1={px + 15 * Math.sin(radSup)}
+                          y1={py + 15 * Math.cos(radSup)}
+                          x2={rotKnobX}
+                          y2={rotKnobY}
+                          className="stroke-amber-500/85 pointer-events-none"
+                          strokeWidth="1.6"
+                          strokeDasharray="2 2"
+                        />
+                        <circle
+                          cx={rotKnobX}
+                          cy={rotKnobY}
+                          r="13"
+                          fill="transparent"
+                          className="cursor-grab active:cursor-grabbing"
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            setSelectedNodeId(n.id);
+                            setSelectedMemberId('');
+                            dragInfoRef.current = { kind: 'rotate_support', nodeId: n.id, moved: false };
+                            setActiveDragKind('rotate_support');
+                          }}
+                        />
+                        <circle
+                          cx={rotKnobX}
+                          cy={rotKnobY}
+                          r="5.6"
+                          className="fill-amber-500 stroke-white dark:stroke-slate-900 pointer-events-none"
+                          strokeWidth="1.6"
+                        />
+                        {activeDragKind === 'rotate_support' && (
+                          <SvgBadge
+                            x={rotKnobX + 18 * Math.sin(radSup)}
+                            y={rotKnobY + 16 * Math.cos(radSup)}
+                            text={`${visAngle}°`}
+                            textClass="fill-amber-700 dark:fill-amber-300"
+                          />
+                        )}
+                      </g>
+                    )}
+
+                    {/* Node Dot (grab center dot to move node coordinates) */}
                     <g
                       onMouseDown={(e) => handleNodeMouseDown(e, n)}
                       onDoubleClick={(e) => handleNodeDoubleClick(e, n)}
                       onClick={(e) => handleNodeClick(e, n.id)}
                       className={tool === 'select' ? 'cursor-move' : 'cursor-pointer'}
                     >
-                      <circle cx={px} cy={py} r="14" fill="transparent" />
-                      {n.support === 'fixed' && (
-                        <g className="stroke-slate-600 dark:stroke-slate-300">
-                          <line x1={px - 12} y1={py + 4} x2={px + 12} y2={py + 4} strokeWidth="2.4" />
-                          {[-9, -3, 3, 9].map((dx) => (
-                            <line key={dx} x1={px + dx} y1={py + 4} x2={px + dx - 4} y2={py + 11} strokeWidth="1.4" />
-                          ))}
-                        </g>
-                      )}
-                      {n.support === 'pin' && (
-                        <g className="stroke-slate-600 dark:stroke-slate-300 fill-slate-200 dark:fill-slate-700">
-                          <polygon points={`${px},${py + 2} ${px - 9},${py + 14} ${px + 9},${py + 14}`} strokeWidth="1.6" />
-                          <line x1={px - 12} y1={py + 14} x2={px + 12} y2={py + 14} strokeWidth="1.8" />
-                        </g>
-                      )}
-                      {n.support === 'roller_y' && (
-                        <g className="stroke-slate-600 dark:stroke-slate-300 fill-slate-200 dark:fill-slate-700">
-                          <polygon points={`${px},${py + 2} ${px - 8},${py + 12} ${px + 8},${py + 12}`} strokeWidth="1.5" />
-                          <circle cx={px - 5} cy={py + 15} r="2.2" />
-                          <circle cx={px + 5} cy={py + 15} r="2.2" />
-                          <line x1={px - 11} y1={py + 18} x2={px + 11} y2={py + 18} strokeWidth="1.6" />
-                        </g>
-                      )}
-                      {n.support === 'roller_x' && (
-                        <g className="stroke-slate-600 dark:stroke-slate-300 fill-slate-200 dark:fill-slate-700">
-                          <polygon points={`${px - 2},${py} ${px - 12},${py - 8} ${px - 12},${py + 8}`} strokeWidth="1.5" />
-                          <circle cx={px - 15} cy={py - 4} r="2" />
-                          <circle cx={px - 15} cy={py + 4} r="2" />
-                          <line x1={px - 18} y1={py - 11} x2={px - 18} y2={py + 11} strokeWidth="1.6" />
-                        </g>
-                      )}
-
+                      <circle cx={px} cy={py} r="10" fill="transparent" />
                       <circle
                         cx={px}
                         cy={py}
-                        r={isSel ? 6.8 : 5.2}
+                        r={isSel ? 7.2 : 5.6}
                         className={
                           isSel
                             ? 'fill-amber-500 stroke-white dark:stroke-slate-900'
@@ -2538,958 +6782,1256 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         strokeWidth="2"
                       />
                       <text
-                        x={px + 9}
-                        y={py - 8}
-                        stroke="none"
-                        className="fill-slate-800 dark:fill-slate-100 font-mono-tabular text-[11px] font-bold pointer-events-none"
+                        x={px + 10}
+                        y={py - 9}
+                        direction="ltr"
+                        strokeWidth="3.2"
+                        strokeLinejoin="round"
+                        className="fill-slate-800 dark:fill-slate-100 stroke-white/95 dark:stroke-[#0B1216]/95 [paint-order:stroke] font-mono-tabular text-[12px] font-bold pointer-events-none"
                       >
                         {n.label}
                       </text>
                     </g>
 
-                    {/* Interactive Nodal Fx */}
-                    {Math.abs(n.fx_kN) > 1e-3 && (() => {
+                    {/* Interactive Nodal Fx (clickable with Eraser) */}
+                    {showLoads && Math.abs(n.fx_kN) > 1e-3 && (() => {
                       const dir = n.fx_kN > 0 ? 1 : -1;
-                      const lenF = Math.max(24, Math.min(48, Math.abs(n.fx_kN) * 0.8 + 16));
+                      const lenF = Math.max(22, Math.min(40, Math.abs(n.fx_kN) * 0.65 + 14));
                       const startX = px - dir * lenF;
                       const endX = px - dir * 7;
                       return (
-                        <g className="stroke-rose-600 dark:stroke-rose-400 fill-rose-600 dark:fill-rose-400">
-                          <line x1={startX} y1={py} x2={endX} y2={py} strokeWidth="2.4" className="pointer-events-none" />
-                          <polygon points={`${endX - dir * 5},${py - 3.5} ${endX - dir * 5},${py + 3.5} ${endX},${py}`} className="pointer-events-none" />
-                          <SvgBadge
-                            x={startX - dir * 10}
-                            y={py - 14}
-                            text={`Fx = ${n.fx_kN} kN`}
-                            textClass="fill-rose-700 dark:fill-rose-300"
-                            anchor={dir > 0 ? 'end' : 'start'}
-                          />
+                        <g
+                          className={`stroke-rose-600 dark:stroke-rose-400 fill-rose-600 dark:fill-rose-400 ${
+                            tool === 'delete_item' ? 'cursor-pointer' : ''
+                          }`}
+                          onClick={(e) => {
+                            if (tool === 'delete_item') {
+                              e.stopPropagation();
+                              updateNode(n.id, { fx_kN: 0 });
+                            }
+                          }}
+                        >
+                          <line x1={startX} y1={py} x2={endX} y2={py} stroke="transparent" strokeWidth="12" />
+                          <line x1={startX} y1={py} x2={endX} y2={py} strokeWidth="2.1" className="pointer-events-none" />
+                          <polygon points={`${endX - dir * 5},${py - 3.2} ${endX - dir * 5},${py + 3.2} ${endX},${py}`} className="pointer-events-none" />
                           {tool === 'select' && (
-                            <circle
-                              cx={startX}
-                              cy={py}
-                              r="4.5"
-                              className="fill-rose-500 stroke-white dark:stroke-slate-900 cursor-ew-resize"
-                              strokeWidth="1.5"
-                              onMouseDown={(e) => {
-                                e.stopPropagation();
-                                setSelectedNodeId(n.id);
-                                dragInfoRef.current = {
-                                  kind: 'scale_node_fx',
-                                  nodeId: n.id,
-                                  startClientY: e.clientY,
-                                  origVal: n.fx_kN,
-                                  moved: false,
-                                };
-                                setActiveDragKind('scale_node_fx');
-                              }}
-                            />
+                            <>
+                              <circle
+                                cx={startX}
+                                cy={py}
+                                r="10"
+                                fill="transparent"
+                                stroke="none"
+                                className="cursor-ew-resize"
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedNodeId(n.id);
+                                  setSelectedMemberId('');
+                                  dragInfoRef.current = {
+                                    kind: 'scale_node_fx',
+                                    nodeId: n.id,
+                                    startClientY: e.clientY,
+                                    origVal: n.fx_kN,
+                                    moved: false,
+                                  };
+                                  setActiveDragKind('scale_node_fx');
+                                }}
+                              />
+                              <circle
+                                cx={startX}
+                                cy={py}
+                                r="4.5"
+                                className="fill-rose-500 stroke-white dark:stroke-slate-900 pointer-events-none"
+                                strokeWidth="1.4"
+                              />
+                            </>
                           )}
                         </g>
                       );
                     })()}
 
-                    {/* Interactive Nodal Fy */}
-                    {Math.abs(n.fy_kN) > 1e-3 && (() => {
+                    {/* Interactive Nodal Fy (clickable with Eraser) */}
+                    {showLoads && Math.abs(n.fy_kN) > 1e-3 && (() => {
                       const down = n.fy_kN < 0;
-                      const lenF = Math.max(24, Math.min(48, Math.abs(n.fy_kN) * 0.8 + 16));
+                      const lenF = Math.max(22, Math.min(40, Math.abs(n.fy_kN) * 0.65 + 14));
                       const startY = down ? py - lenF : py + lenF;
                       const endY = down ? py - 7 : py + 7;
                       return (
-                        <g className="stroke-rose-600 dark:stroke-rose-400 fill-rose-600 dark:fill-rose-400">
-                          <line x1={px} y1={startY} x2={px} y2={endY} strokeWidth="2.4" className="pointer-events-none" />
-                          <polygon points={`${px - 3.5},${endY + (down ? -5 : 5)} ${px + 3.5},${endY + (down ? -5 : 5)} ${px},${endY}`} className="pointer-events-none" />
-                          <SvgBadge
-                            x={px}
-                            y={startY + (down ? -14 : 16)}
-                            text={`Fy = ${Math.abs(n.fy_kN)} kN`}
-                            textClass="fill-rose-700 dark:fill-rose-300"
-                          />
+                        <g
+                          className={`stroke-rose-600 dark:stroke-rose-400 fill-rose-600 dark:fill-rose-400 ${
+                            tool === 'delete_item' ? 'cursor-pointer' : ''
+                          }`}
+                          onClick={(e) => {
+                            if (tool === 'delete_item') {
+                              e.stopPropagation();
+                              updateNode(n.id, { fy_kN: 0 });
+                            }
+                          }}
+                        >
+                          <line x1={px} y1={startY} x2={px} y2={endY} stroke="transparent" strokeWidth="12" />
+                          <line x1={px} y1={startY} x2={px} y2={endY} strokeWidth="2.1" className="pointer-events-none" />
+                          <polygon points={`${px - 3.2},${endY + (down ? -5 : 5)} ${px + 3.2},${endY + (down ? -5 : 5)} ${px},${endY}`} className="pointer-events-none" />
                           {tool === 'select' && (
-                            <circle
-                              cx={px}
-                              cy={startY}
-                              r="4.5"
-                              className="fill-rose-500 stroke-white dark:stroke-slate-900 cursor-ns-resize"
-                              strokeWidth="1.5"
-                              onMouseDown={(e) => {
-                                e.stopPropagation();
-                                setSelectedNodeId(n.id);
-                                dragInfoRef.current = {
-                                  kind: 'scale_node_fy',
-                                  nodeId: n.id,
-                                  startClientY: e.clientY,
-                                  origVal: n.fy_kN,
-                                  moved: false,
-                                };
-                                setActiveDragKind('scale_node_fy');
-                              }}
-                            />
+                            <>
+                              <circle
+                                cx={px}
+                                cy={startY}
+                                r="10"
+                                fill="transparent"
+                                stroke="none"
+                                className="cursor-ns-resize"
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedNodeId(n.id);
+                                  setSelectedMemberId('');
+                                  dragInfoRef.current = {
+                                    kind: 'scale_node_fy',
+                                    nodeId: n.id,
+                                    startClientY: e.clientY,
+                                    origVal: n.fy_kN,
+                                    moved: false,
+                                  };
+                                  setActiveDragKind('scale_node_fy');
+                                }}
+                              />
+                              <circle
+                                cx={px}
+                                cy={startY}
+                                r="4.5"
+                                className="fill-rose-500 stroke-white dark:stroke-slate-900 pointer-events-none"
+                                strokeWidth="1.4"
+                              />
+                            </>
                           )}
                         </g>
                       );
                     })()}
 
-                    {/* Interactive Nodal Mz */}
-                    {Math.abs(n.mz_kNm) > 1e-3 && (
-                      <g className="stroke-violet-600 dark:stroke-violet-400 fill-none">
-                        <path d={`M ${px - 10},${py - 8} A 13 13 0 1 1 ${px + 10},${py - 8}`} strokeWidth="2" className="pointer-events-none" />
-                        <SvgBadge
-                          x={px}
-                          y={py - 26}
-                          text={`Mz = ${n.mz_kNm} kN·m`}
-                          textClass="fill-violet-700 dark:fill-violet-300"
-                        />
+                    {/* Interactive Nodal Mz (clickable with Eraser) */}
+                    {showLoads && Math.abs(n.mz_kNm) > 1e-3 && (
+                      <g
+                        className={`stroke-violet-600 dark:stroke-violet-400 text-violet-600 dark:text-violet-400 ${
+                          tool === 'delete_item' ? 'cursor-pointer' : ''
+                        }`}
+                        onClick={(e) => {
+                          if (tool === 'delete_item') {
+                            e.stopPropagation();
+                            updateNode(n.id, { mz_kNm: 0 });
+                          }
+                        }}
+                      >
+                        <circle cx={px} cy={py} r="14" fill="transparent" stroke="none" />
+                        <MomentArrowGraphic cx={px} cy={py} r={12.5} val={n.mz_kNm} strokeWidth="1.9" />
                         {tool === 'select' && (
-                          <circle
-                            cx={px + 10}
-                            cy={py - 8}
-                            r="4.5"
-                            className="fill-violet-600 stroke-white dark:stroke-slate-900 cursor-ns-resize"
-                            strokeWidth="1.5"
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              setSelectedNodeId(n.id);
-                              dragInfoRef.current = {
-                                kind: 'scale_node_mz',
-                                nodeId: n.id,
-                                startClientY: e.clientY,
-                                origVal: n.mz_kNm,
-                                moved: false,
-                              };
-                              setActiveDragKind('scale_node_mz');
-                            }}
-                          />
+                          <>
+                            <circle
+                              cx={px}
+                              cy={py - 12.5}
+                              r="10"
+                              fill="transparent"
+                              stroke="none"
+                              className="cursor-ns-resize"
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                setSelectedNodeId(n.id);
+                                setSelectedMemberId('');
+                                dragInfoRef.current = {
+                                  kind: 'scale_node_mz',
+                                  nodeId: n.id,
+                                  startClientY: e.clientY,
+                                  origVal: n.mz_kNm,
+                                  moved: false,
+                                };
+                                setActiveDragKind('scale_node_mz');
+                              }}
+                            />
+                            <circle
+                              cx={px}
+                              cy={py - 12.5}
+                              r="4.5"
+                              className="fill-violet-600 stroke-white dark:stroke-slate-900 pointer-events-none"
+                              strokeWidth="1.4"
+                            />
+                          </>
                         )}
                       </g>
                     )}
 
-                    {/* Support Reactions Badge in Loads view */}
-                    {solved.ok && nr && overlay === 'loads' && n.support !== 'free' && (() => {
-                      const parts = [
-                        Math.abs(nr.rx_kN) > 0.05 ? `Rx=${nr.rx_kN.toFixed(1)}` : '',
-                        Math.abs(nr.ry_kN) > 0.05 ? `Ry=${nr.ry_kN.toFixed(1)}` : '',
-                        Math.abs(nr.rmz_kNm) > 0.05 ? `M=${nr.rmz_kNm.toFixed(1)}` : '',
-                      ].filter(Boolean);
-                      if (parts.length === 0) return null;
-                      return (
-                        <SvgBadge
-                          x={px}
-                          y={py + 34}
-                          text={parts.join('  ')}
-                          textClass="fill-teal-700 dark:fill-teal-300"
-                        />
-                      );
-                    })()}
+                    {/* Crisp Support Reaction Vectors (Rx, Ry, Rmz) */}
+                    {solved.ok && nr && showReactions && n.support !== 'free' && (
+                      <g className="pointer-events-none stroke-emerald-600 dark:stroke-emerald-400 fill-emerald-600 dark:fill-emerald-400">
+                        {Math.abs(nr.ry_kN) > 0.05 && (() => {
+                          const up = nr.ry_kN > 0;
+                          const yTop = py + 20;
+                          const yBot = py + 41;
+                          const tipY = up ? yTop : yBot;
+                          const tailY = up ? yBot : yTop;
+                          const dirY = up ? -1 : 1;
+                          return (
+                            <g>
+                              <line x1={px} y1={tailY} x2={px} y2={tipY - dirY * 3} strokeWidth="2" />
+                              <polygon
+                                points={`${px},${tipY} ${px - 3.2},${tipY - dirY * 5} ${px + 3.2},${tipY - dirY * 5}`}
+                                stroke="none"
+                              />
+                            </g>
+                          );
+                        })()}
+
+                        {Math.abs(nr.rx_kN) > 0.05 && (() => {
+                          const dirX = nr.rx_kN > 0 ? 1 : -1;
+                          const xInner = n.support === 'roller_x' ? px - 22 : px - 14;
+                          const xOuter = xInner - 21;
+                          const tipX = dirX > 0 ? xInner : xOuter;
+                          const tailX = dirX > 0 ? xOuter : xInner;
+                          return (
+                            <g>
+                              <line x1={tailX} y1={py + 6} x2={tipX - dirX * 3} y2={py + 6} strokeWidth="2" />
+                              <polygon
+                                points={`${tipX},${py + 6} ${tipX - dirX * 5},${py + 2.8} ${tipX - dirX * 5},${py + 9.2}`}
+                                stroke="none"
+                              />
+                            </g>
+                          );
+                        })()}
+
+                        {Math.abs(nr.rmz_kNm) > 0.05 && (
+                          <g>
+                            <path
+                              d={`M ${px - 15},${py - 2} A 11 11 0 0 1 ${px - 5},${py - 14}`}
+                              fill="none"
+                              strokeWidth="1.8"
+                            />
+                            <polygon
+                              points={
+                                nr.rmz_kNm >= 0
+                                  ? `${px - 15},${py - 1} ${px - 17.5},${py - 5.5} ${px - 12},${py - 4.5}`
+                                  : `${px - 4},${py - 14} ${px - 8.5},${py - 16.5} ${px - 7.5},${py - 11}`
+                              }
+                              stroke="none"
+                            />
+                          </g>
+                        )}
+                      </g>
+                    )}
                   </g>
                 );
               })}
+
+              {/* Top-Layer Collision-Free Numeric Value Badges (Always above bars, diagrams & supports) */}
+              <g className="pointer-events-none">
+                {resolvedBadges.map((b) => (
+                  <SvgBadge
+                    key={b.id}
+                    x={b.cx}
+                    y={b.cy}
+                    text={b.text}
+                    textClass={b.textClass}
+                    boxClass={b.boxClass}
+                    leaderX={b.anchorX}
+                    leaderY={b.anchorY}
+                  />
+                ))}
+              </g>
+
+              {/* Topmost Live Ghost Load Preview (Hovering with Load Tool OR Dragging Load Chip onto Member/Node) */}
+              {((isLoadMenuActive && hoverInfo && !activeDragKind) || loadDragPreview?.overSvg) && (() => {
+                const previewTool = (loadDragPreview?.overSvg ? loadDragPreview.loadTool : tool) as
+                  | 'load_p'
+                  | 'load_w'
+                  | 'load_m0'
+                  | 'load_fy'
+                  | 'load_fx'
+                  | 'load_mz';
+                const previewVal = loadDragPreview?.overSvg ? loadDragPreview.val : brushVal;
+                const pHover = loadDragPreview?.overSvg ? loadDragPreview : hoverInfo;
+                if (!pHover) return null;
+
+                const curPx = bounds.toPxX(pHover.wx);
+                const curPy = bounds.toPxY(pHover.wy);
+                const isMemTool = previewTool === 'load_p' || previewTool === 'load_w' || previewTool === 'load_m0';
+
+                if (isMemTool) {
+                  const snapMem = pHover.memberSnap
+                    ? model.members.find((m) => m.id === pHover.memberSnap?.memberId)
+                    : undefined;
+                  const sn1 = snapMem ? model.nodes.find((n) => n.id === snapMem.startId) : undefined;
+                  const sn2 = snapMem ? model.nodes.find((n) => n.id === snapMem.endId) : undefined;
+
+                  return (
+                    <g className="pointer-events-none">
+                      {model.members.map((tm) => {
+                        const tn1 = model.nodes.find((n) => n.id === tm.startId);
+                        const tn2 = model.nodes.find((n) => n.id === tm.endId);
+                        if (!tn1 || !tn2) return null;
+                        const isTarget = tm.id === snapMem?.id;
+                        return (
+                          <line
+                            key={`ghost-target-${tm.id}`}
+                            x1={bounds.toPxX(tn1.x)}
+                            y1={bounds.toPxY(tn1.y)}
+                            x2={bounds.toPxX(tn2.x)}
+                            y2={bounds.toPxY(tn2.y)}
+                            className={
+                              isTarget
+                                ? previewTool === 'load_w'
+                                  ? 'stroke-amber-400/75'
+                                  : previewTool === 'load_m0'
+                                  ? 'stroke-violet-400/75'
+                                  : 'stroke-rose-400/75'
+                                : 'stroke-rose-400/20'
+                            }
+                            strokeWidth={isTarget ? 12 : 8}
+                            strokeLinecap="round"
+                            strokeDasharray={isTarget ? undefined : '4 4'}
+                          />
+                        );
+                      })}
+
+                      {snapMem && sn1 && sn2 && pHover.memberSnap ? (
+                        (() => {
+                          const x1 = bounds.toPxX(sn1.x);
+                          const y1 = bounds.toPxY(sn1.y);
+                          const x2 = bounds.toPxX(sn2.x);
+                          const y2 = bounds.toPxY(sn2.y);
+                          const dxPx = x2 - x1;
+                          const dyPx = y2 - y1;
+                          const bx = x1 + dxPx * pHover.memberSnap.t;
+                          const by = y1 + dyPx * pHover.memberSnap.t;
+
+                          if (previewTool === 'load_w') {
+                            const effWDir = resolveMemberLoadDir(snapMem, model.nodes, loadDirBrush);
+                            const [wDx, wDy] = loadDirUnitScreen(effWDir, dxPx, dyPx);
+                            const [sr, er] = wSpanRange;
+                            const ax1 = x1 + dxPx * sr;
+                            const ay1 = y1 + dyPx * sr;
+                            const ax2 = x1 + dxPx * er;
+                            const ay2 = y1 + dyPx * er;
+                            const w2Preview = wEndBrush ?? previewVal;
+                            const mW = Math.max(1, Math.abs(previewVal), Math.abs(w2Preview));
+                            const h1 = (previewVal / mW) * 22;
+                            const h2 = (w2Preview / mW) * 22;
+                            const tx1 = ax1 - wDx * h1;
+                            const ty1 = ay1 - wDy * h1;
+                            const tx2 = ax2 - wDx * h2;
+                            const ty2 = ay2 - wDy * h2;
+                            return (
+                              <g className="stroke-amber-500 fill-amber-500/25 opacity-95">
+                                <polygon points={`${ax1},${ay1} ${tx1},${ty1} ${tx2},${ty2} ${ax2},${ay2}`} strokeWidth="1.8" strokeDasharray="4 2" />
+                                {[0.14, 0.38, 0.62, 0.86].map((frac) => {
+                                  const t = sr + (er - sr) * frac;
+                                  const ax = x1 + dxPx * t;
+                                  const ay = y1 + dyPx * t;
+                                  const ht = h1 + (h2 - h1) * frac;
+                                  if (Math.abs(ht) < 2) return null;
+                                  return (
+                                    <line
+                                      key={frac}
+                                      x1={ax - wDx * ht}
+                                      y1={ay - wDy * ht}
+                                      x2={ax - wDx * 3.5}
+                                      y2={ay - wDy * 3.5}
+                                      strokeWidth="1.6"
+                                    />
+                                  );
+                                })}
+                                <SvgBadge
+                                  x={(tx1 + tx2) / 2}
+                                  y={(ty1 + ty2) / 2 - 14}
+                                  text={
+                                    Math.abs(previewVal - w2Preview) < 1e-3
+                                      ? `w = ${previewVal} kN/m`
+                                      : `w = ${previewVal}→${w2Preview} kN/m`
+                                  }
+                                  textClass="fill-amber-700 dark:fill-amber-300"
+                                />
+                              </g>
+                            );
+                          }
+
+                          if (previewTool === 'load_p') {
+                            const effPDir = resolveMemberLoadDir(snapMem, model.nodes, loadDirBrush);
+                            const [pDx, pDy] = loadDirUnitScreen(effPDir, dxPx, dyPx);
+                            const signP = previewVal >= 0 ? 1 : -1;
+                            const lenP = 32;
+                            const sx = bx - pDx * signP * lenP;
+                            const sy = by - pDy * signP * lenP;
+                            const ex = bx - pDx * signP * 5;
+                            const ey = by - pDy * signP * 5;
+                            const ax = pDx * signP;
+                            const ay = pDy * signP;
+                            const pxTip = -ay;
+                            const pyTip = ax;
+                            const arrowPts = `${ex},${ey} ${ex - ax * 6 + pxTip * 3},${ey - ay * 6 + pyTip * 3} ${ex - ax * 6 - pxTip * 3},${ey - ay * 6 - pyTip * 3}`;
+                            return (
+                              <g className="stroke-rose-500 fill-rose-500 opacity-95">
+                                <circle cx={bx} cy={by} r="5.5" className="fill-rose-500/30 stroke-rose-500" strokeWidth="1.6" />
+                                <line x1={sx} y1={sy} x2={ex - ax * 3} y2={ey - ay * 3} strokeWidth="2.4" strokeDasharray="4 2" />
+                                <polygon points={arrowPts} stroke="none" />
+                                <SvgBadge
+                                  x={sx}
+                                  y={sy - 14}
+                                  text={`+ P = ${previewVal} kN (${Math.round(pHover.memberSnap.t * 100)}%)`}
+                                  textClass="fill-rose-700 dark:fill-rose-300"
+                                />
+                              </g>
+                            );
+                          }
+
+                          return (
+                            <g className="stroke-violet-500 text-violet-500 opacity-95">
+                              <circle cx={bx} cy={by} r="4.5" className="fill-violet-500/35 stroke-violet-500" strokeWidth="1.5" />
+                              <MomentArrowGraphic cx={bx} cy={by} r={13} val={previewVal} strokeWidth={2.2} dashed />
+                              <SvgBadge
+                                x={bx}
+                                y={by - 26}
+                                text={`+ M₀ = ${previewVal} kN·m (${Math.round(pHover.memberSnap.t * 100)}%)`}
+                                textClass="fill-violet-700 dark:fill-violet-300"
+                              />
+                            </g>
+                          );
+                        })()
+                      ) : (
+                        <g className="opacity-85">
+                          {previewTool === 'load_w' ? (
+                            <g className="stroke-amber-500 fill-amber-500/20">
+                              <rect x={curPx - 24} y={curPy - 20} width={48} height={18} strokeWidth="1.6" strokeDasharray="3 2" rx="2" />
+                              {[-16, 0, 16].map((ox) => (
+                                <line key={ox} x1={curPx + ox} y1={curPy - 18} x2={curPx + ox} y2={curPy - 4} strokeWidth="1.5" />
+                              ))}
+                              <SvgBadge
+                                x={curPx}
+                                y={curPy - 30}
+                                text={`w = ${previewVal} kN/m`}
+                                textClass="fill-amber-700 dark:fill-amber-300"
+                              />
+                            </g>
+                          ) : previewTool === 'load_p' ? (
+                            <g className="stroke-rose-500 fill-rose-500">
+                              <line x1={curPx} y1={curPy - 34} x2={curPx} y2={curPy - 6} strokeWidth="2.2" strokeDasharray="3 2" />
+                              <polygon points={`${curPx},${curPy - 3} ${curPx - 4},${curPy - 10} ${curPx + 4},${curPy - 10}`} stroke="none" />
+                              <SvgBadge
+                                x={curPx}
+                                y={curPy - 44}
+                                text={`P = ${previewVal} kN`}
+                                textClass="fill-rose-700 dark:fill-rose-300"
+                              />
+                            </g>
+                          ) : (
+                            <g className="stroke-violet-500 text-violet-500">
+                              <MomentArrowGraphic cx={curPx} cy={curPy} r={13} val={previewVal} strokeWidth={2.2} dashed />
+                              <circle cx={curPx} cy={curPy} r="3.5" className="fill-violet-500/40" />
+                              <SvgBadge
+                                x={curPx}
+                                y={curPy - 26}
+                                text={`M₀ = ${previewVal} kN·m`}
+                                textClass="fill-violet-700 dark:fill-violet-300"
+                              />
+                            </g>
+                          )}
+                        </g>
+                      )}
+                    </g>
+                  );
+                }
+
+                const snapNode = pHover.snapNodeId ? model.nodes.find((n) => n.id === pHover.snapNodeId) : undefined;
+                const tx = snapNode ? bounds.toPxX(snapNode.x) : curPx;
+                const ty = snapNode ? bounds.toPxY(snapNode.y) : curPy;
+                const effFy = -previewVal;
+                const upFy = effFy > 0;
+
+                return (
+                  <g className="pointer-events-none">
+                    {model.nodes.map((tn) => {
+                      const isTarget = tn.id === snapNode?.id;
+                      return (
+                        <circle
+                          key={`ghost-node-${tn.id}`}
+                          cx={bounds.toPxX(tn.x)}
+                          cy={bounds.toPxY(tn.y)}
+                          r={isTarget ? 13 : 9}
+                          className={
+                            isTarget
+                              ? 'fill-rose-500/25 stroke-rose-500'
+                              : 'fill-rose-400/10 stroke-rose-400/45'
+                          }
+                          strokeWidth={isTarget ? 2 : 1.2}
+                          strokeDasharray={isTarget ? undefined : '2 2'}
+                        />
+                      );
+                    })}
+                    {previewTool === 'load_fy' ? (
+                      <g className="stroke-rose-500 fill-rose-500 opacity-95">
+                        <line
+                          x1={tx}
+                          y1={upFy ? ty + 36 : ty - 36}
+                          x2={tx}
+                          y2={upFy ? ty + 8 : ty - 8}
+                          strokeWidth="2.4"
+                          strokeDasharray="4 2"
+                        />
+                        <polygon
+                          points={
+                            upFy
+                              ? `${tx},${ty + 5} ${tx - 4},${ty + 12} ${tx + 4},${ty + 12}`
+                              : `${tx},${ty - 5} ${tx - 4},${ty - 12} ${tx + 4},${ty - 12}`
+                          }
+                          stroke="none"
+                        />
+                        <SvgBadge
+                          x={tx}
+                          y={upFy ? ty + 46 : ty - 46}
+                          text={`Fy = ${effFy > 0 ? `+${effFy}` : effFy} kN`}
+                          textClass="fill-rose-700 dark:fill-rose-300"
+                        />
+                      </g>
+                    ) : previewTool === 'load_fx' ? (
+                      <g className="stroke-rose-500 fill-rose-500 opacity-95">
+                        {(() => {
+                          const dir = previewVal >= 0 ? 1 : -1;
+                          return (
+                            <>
+                              <line x1={tx - dir * 36} y1={ty} x2={tx - dir * 8} y2={ty} strokeWidth="2.4" strokeDasharray="4 2" />
+                              <polygon
+                                points={`${tx - dir * 5},${ty} ${tx - dir * 12},${ty - 4} ${tx - dir * 12},${ty + 4}`}
+                                stroke="none"
+                              />
+                              <SvgBadge
+                                x={tx - dir * 24}
+                                y={ty - 18}
+                                text={`Fx = ${previewVal} kN`}
+                                textClass="fill-rose-700 dark:fill-rose-300"
+                              />
+                            </>
+                          );
+                        })()}
+                      </g>
+                    ) : (
+                      <g className="stroke-violet-500 text-violet-500 opacity-95">
+                        <MomentArrowGraphic cx={tx} cy={ty} r={13} val={previewVal} strokeWidth={2.2} dashed />
+                        <SvgBadge
+                          x={tx}
+                          y={ty - 26}
+                          text={`Mz = ${previewVal} kN·m`}
+                          textClass="fill-violet-700 dark:fill-violet-300"
+                        />
+                      </g>
+                    )}
+                  </g>
+                );
+              })()}
             </svg>
 
-            {/* SW Frame 2D Style Floating Undo / Redo (Top-Right) */}
-            <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => canUndo && setHistIdx((i) => i - 1)}
-                disabled={!canUndo}
-                title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
-                className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-              >
-                <Undo2 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => canRedo && setHistIdx((i) => i + 1)}
-                disabled={!canRedo}
-                title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
-                className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-              >
-                <Redo2 className="w-4 h-4" />
-              </button>
-            </div>
+            {/* Normal Mode Overlay Controls inside SVG Viewport */}
+            {!isExpanded && (
+              <>
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => canUndo && setHistIdx((i) => i - 1)}
+                    disabled={!canUndo}
+                    title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
+                    className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                  >
+                    <Undo2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => canRedo && setHistIdx((i) => i + 1)}
+                    disabled={!canRedo}
+                    title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
+                    className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                  >
+                    <Redo2 className="w-4 h-4" />
+                  </button>
+                </div>
 
-            {/* SW Frame 2D Style Floating Zoom + Fit Stack (Bottom-Right) */}
-            <div className="absolute bottom-8 right-2.5 flex flex-col items-end gap-1.5">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleFitView}
-                  title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
-                  className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleZoomBy(1.2)}
-                  title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
-                  className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-                >
-                  <ZoomIn className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="flex items-center gap-1">
-                <span dir="ltr" className="px-2 py-1 rounded-md bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 font-mono-tabular text-[11px] font-bold text-slate-700 dark:text-slate-200">
-                  {zoomPct}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleZoomBy(1 / 1.2)}
-                  title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
-                  className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-                >
-                  <ZoomOut className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Bottom Prompt Status Bar (inspired by SW Frame 2D) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white/90 dark:bg-[#121B20]/95 border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">
-              <span>{toolHint}</span>
-              {hoverInfo && (
-                <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 shrink-0">
-                  X={hoverInfo.wx.toFixed(2)}m · Y={hoverInfo.wy.toFixed(2)}m
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Quick Selection Context Strip */}
-          {activeMember && (
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[11px]">
-              <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-slate-700 dark:text-slate-200">
-                <span className="font-bold text-teal-700 dark:text-teal-400">
-                  {uiLang === 'fa' ? `عضو ${activeMember.label}` : `Member ${activeMember.label}`}
-                </span>
-                <span>·</span>
-                <span>
-                  w={activeMember.wGrav_kNm}→{activeMember.wEnd_kNm ?? activeMember.wGrav_kNm} kN/m
-                </span>
-                <span>·</span>
-                <span>
-                  P={activeMember.pGrav_kN} kN @{activeMember.pRatio.toFixed(2)}L
-                </span>
-                <span>·</span>
-                <span>
-                  M₀={activeMember.m0_kNm ?? 0} @{(activeMember.mRatio ?? 0.5).toFixed(2)}L
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => updateMember(activeMember.id, { wGrav_kNm: activeMember.wGrav_kNm ? 0 : 12, wEnd_kNm: activeMember.wGrav_kNm ? 0 : 12 })}
-                  className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
-                >
-                  {activeMember.wGrav_kNm ? (uiLang === 'fa' ? 'حذف w' : 'Clear w') : '+ w'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateMember(activeMember.id, { pGrav_kN: activeMember.pGrav_kN ? 0 : 25, pRatio: 0.5 })}
-                  className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
-                >
-                  {activeMember.pGrav_kN ? (uiLang === 'fa' ? 'حذف P' : 'Clear P') : '+ P'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateMember(activeMember.id, { m0_kNm: activeMember.m0_kNm ? 0 : 20, mRatio: 0.5 })}
-                  className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
-                >
-                  {activeMember.m0_kNm ? (uiLang === 'fa' ? 'حذف M₀' : 'Clear M₀') : '+ M₀'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* 6-KPI Readout Strip */}
-          {!solved.ok ? (
-            <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 rounded-xl p-3 flex items-start gap-2 text-xs text-rose-800 dark:text-rose-200">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-              <span>{uiLang === 'fa' ? solved.errorFa : solved.errorEn}</span>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'حداکثر خیز' : 'Max Disp'}
-                </div>
-                <div dir="ltr" className="font-mono-tabular font-bold text-xs sm:text-sm text-slate-900 dark:text-white mt-0.5">
-                  {solved.maxDisp_mm.toFixed(2)} mm
-                </div>
-              </div>
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'بیشینه |M|' : 'Peak |M|'}
-                </div>
-                <div dir="ltr" className="font-mono-tabular font-bold text-xs sm:text-sm text-rose-600 dark:text-rose-400 mt-0.5">
-                  {solved.maxAbsM_kNm.toFixed(1)} kN·m
-                </div>
-              </div>
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'بیشینه |V|' : 'Peak |V|'}
-                </div>
-                <div dir="ltr" className="font-mono-tabular font-bold text-xs sm:text-sm text-sky-600 dark:text-sky-400 mt-0.5">
-                  {solved.maxAbsV_kN.toFixed(1)} kN
-                </div>
-              </div>
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'بیشینه |N|' : 'Peak |N|'}
-                </div>
-                <div dir="ltr" className="font-mono-tabular font-bold text-xs sm:text-sm text-teal-700 dark:text-teal-400 mt-0.5">
-                  {solved.maxAbsN_kN.toFixed(1)} kN
-                </div>
-              </div>
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'نسبت تنش' : 'Stress %'}
-                </div>
-                <div
-                  dir="ltr"
-                  className={`font-mono-tabular font-bold text-xs sm:text-sm mt-0.5 ${
-                    solved.maxUtilizationPct > 100
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : solved.maxUtilizationPct > 75
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-emerald-700 dark:text-emerald-400'
-                  }`}
-                >
-                  {solved.maxUtilizationPct.toFixed(0)}% {solved.maxUtilizationPct > 100 ? 'OVER' : 'OK'}
-                </div>
-              </div>
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                  {uiLang === 'fa' ? 'نامعینی (Ds)' : 'Indet. (Ds)'}
-                </div>
-                <div className="font-mono-tabular font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 mt-0.5">
-                  {solved.indeterminacyDeg === 0
-                    ? uiLang === 'fa'
-                      ? 'معین (0)'
-                      : 'Det. (0)'
-                    : `${solved.indeterminacyDeg}°`}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {solved.ok && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-              <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400 font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {uiLang === 'fa' ? 'تعادل استاتیکی تایید شد' : 'Global Equilibrium Verified'}
-                </span>
-              </div>
-              <div dir="ltr" className="font-mono-tabular">
-                Free DOF: {solved.freeDofCount}/{solved.dofCount} · ΣFx={solved.sumFxResidual_kN.toExponential(1)} · ΣFy={solved.sumFyResidual_kN.toExponential(1)}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right Inspector Deck */}
-        <div className="xl:col-span-4 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-4">
-          <div className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-            {(
-              [
-                { id: 'editor', fa: 'ویرایش عددی', en: 'Edit' },
-                { id: 'member_diag', fa: 'نمودار عضو', en: 'Plot' },
-                { id: 'nodes_table', fa: 'گره‌ها', en: 'Nodes' },
-                { id: 'members_table', fa: 'اعضا', en: 'Members' },
-                { id: 'equations', fa: 'فرمول FEM', en: 'DSM' },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setInspectorTab(t.id)}
-                className={`px-2 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  inspectorTab === t.id
-                    ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {uiLang === 'fa' ? t.fa : t.en}
-              </button>
-            ))}
-          </div>
-
-          {inspectorTab === 'editor' && (
-            <div className="space-y-4 text-xs">
-              {/* Node Editor */}
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
-                    <span>{uiLang === 'fa' ? 'گره' : 'Node'}</span>
-                    <select
-                      value={selectedNodeId}
-                      onChange={(e) => setSelectedNodeId(e.target.value)}
-                      className="px-2 py-1 rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs"
+                <div className="absolute bottom-8 right-2.5 flex flex-col items-end gap-1.5">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={handleFitView}
+                      title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
+                      className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
                     >
-                      {model.nodes.map((n) => (
-                        <option key={n.id} value={n.id}>
-                          {n.label} ({n.x}, {n.y})
+                      <Maximize2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleZoomBy(1.2)}
+                      title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
+                      className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                    >
+                      <ZoomIn className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span dir="ltr" className="px-2 py-1 rounded-md bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 font-mono-tabular text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                      {zoomPct}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleZoomBy(1 / 1.2)}
+                      title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
+                      className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                    >
+                      <ZoomOut className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-white/90 dark:bg-[#121B20]/95 border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">
+                  <span>{toolHint}</span>
+                  {hoverInfo && (
+                    <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 shrink-0">
+                      X={hoverInfo.wx.toFixed(2)}m · Y={hoverInfo.wy.toFixed(2)}m
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Fullscreen Pro CAD Floating Glass HUD Directly ON the Fullscreen Canvas */}
+            {isExpanded && (
+              <>
+                {/* Top Floating Command Bar */}
+                <div className="absolute top-3 inset-x-3 z-30 flex flex-wrap items-center justify-center xl:justify-between gap-2 pointer-events-none">
+                  {/* Start Cluster: Presets & File Actions */}
+                  <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
+                    <select
+                      value={presetId}
+                      onChange={(e) => (e.target.value === 'custom_blank' ? handleNewBlank() : handleSelectPreset(e.target.value))}
+                      className="max-w-[180px] px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 cursor-pointer"
+                    >
+                      <option value="custom_blank">{uiLang === 'fa' ? 'بوم خالی (از صفر)' : 'Blank Canvas'}</option>
+                      {FRAME_2D_PRESETS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {uiLang === 'fa' ? p.titleFa : p.titleEn}
                         </option>
                       ))}
                     </select>
-                  </div>
-                  {activeNode && model.nodes.length > 2 && (
                     <button
                       type="button"
-                      onClick={() => deleteNode(activeNode.id)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                      aria-label="Delete Node"
+                      onClick={handleNewBlank}
+                      title={uiLang === 'fa' ? 'شروع بوم خالی جدید' : 'New Blank Canvas'}
+                      className="min-h-[34px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <FilePlus2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                      <span>{uiLang === 'fa' ? 'مدل جدید' : 'Blank'}</span>
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      title={uiLang === 'fa' ? 'بازنشانی مدل فعلی' : 'Reset Model'}
+                      className="min-h-[34px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportSvg}
+                      title="SVG"
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>SVG</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportJson}
+                      title="JSON"
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>JSON</span>
+                    </button>
+                  </div>
+
+                  {/* Center Cluster: Floating Main CAD Tool Ribbon */}
+                  <div className="pointer-events-auto">{cadToolDockBody}</div>
+
+                  {/* End Cluster: Undo/Redo, Inspector Drawer Toggle, Exit Fullscreen */}
+                  <div className="pointer-events-auto flex items-center gap-1.5 bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
+                    <button
+                      type="button"
+                      onClick={() => canUndo && setHistIdx((i) => i - 1)}
+                      disabled={!canUndo}
+                      title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
+                      className="p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <Undo2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => canRedo && setHistIdx((i) => i + 1)}
+                      disabled={!canRedo}
+                      title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
+                      className="p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <Redo2 className="w-4 h-4" />
+                    </button>
+                    <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+                    <button
+                      type="button"
+                      onClick={() => setShowInspectorInFs((v) => !v)}
+                      className={`min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                        showInspectorInFs
+                          ? 'bg-teal-700 text-white shadow-sm'
+                          : 'bg-slate-100/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <span>{uiLang === 'fa' ? 'پنل عددی' : 'Inspector'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleFullscreen}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    >
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span>{uiLang === 'fa' ? 'خروج' : 'Exit'}</span>
+                    </button>
+                  </div>
                 </div>
 
-                {activeNode && (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-slate-500">X (m)</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        dir="ltr"
-                        value={activeNode.x}
-                        onChange={(e) => updateNode(activeNode.id, { x: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                      />
-                    </label>
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-slate-500">Y (m)</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        dir="ltr"
-                        value={activeNode.y}
-                        onChange={(e) => updateNode(activeNode.id, { y: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                      />
-                    </label>
-                    <label className="space-y-1 col-span-2 sm:col-span-1">
-                      <span className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'تکیه‌گاه' : 'Support'}</span>
-                      <select
-                        value={activeNode.support}
-                        onChange={(e) => updateNode(activeNode.id, { support: e.target.value as SupportType })}
-                        className="w-full px-1.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                {/* Top-Center Contextual Floating Bar (Load Chip / Deflection Animation) */}
+                {(isLoadMenuActive || activeDiagram === 'deformed') && (
+                  <div className="absolute top-[118px] xl:top-[72px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-24px)] space-y-1.5">
+                    {contextualActionBars}
+                  </div>
+                )}
+
+                {/* Start-Edge Vertical Floating Layers & Diagrams Dock */}
+                <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 start-3 z-20 flex-col gap-1.5 p-2 rounded-2xl bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-xl pointer-events-auto text-xs w-[118px]">
+                  <button
+                    type="button"
+                    onClick={togglePureStructure}
+                    className={`w-full px-2.5 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer text-center ${
+                      isPureStructure
+                        ? 'bg-teal-700 text-white shadow-sm'
+                        : 'bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? 'سازه خالص' : 'Pure'}
+                  </button>
+
+                  <div className="space-y-1 pt-0.5">
+                    {(
+                      [
+                        { checked: showLoads, toggle: () => setShowLoads((v) => !v), fa: 'بارها', en: 'Loads' },
+                        { checked: showReactions, toggle: () => setShowReactions((v) => !v), fa: 'عکس‌العمل', en: 'Reactions' },
+                        { checked: showValues, toggle: () => setShowValues((v) => !v), fa: 'اعداد', en: 'Values' },
+                      ] as const
+                    ).map((ly, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={ly.toggle}
+                        className={`w-full px-2 py-1.5 rounded-lg font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer border ${
+                          ly.checked
+                            ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
+                            : 'bg-white/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                        }`}
                       >
-                        <option value="free">{uiLang === 'fa' ? 'آزاد' : 'Free'}</option>
-                        <option value="pin">{uiLang === 'fa' ? 'مفصلی' : 'Pin'}</option>
-                        <option value="roller_y">{uiLang === 'fa' ? 'غلتکی افقی' : 'Roller Y'}</option>
-                        <option value="roller_x">{uiLang === 'fa' ? 'غلتکی قائم' : 'Roller X'}</option>
-                        <option value="fixed">{uiLang === 'fa' ? 'گیردار' : 'Fixed'}</option>
-                      </select>
-                    </label>
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-slate-500">Fx (kN)</span>
-                      <input
-                        type="number"
-                        step="5"
-                        dir="ltr"
-                        value={activeNode.fx_kN}
-                        onChange={(e) => updateNode(activeNode.id, { fx_kN: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                      />
-                    </label>
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-slate-500">Fy (kN)</span>
-                      <input
-                        type="number"
-                        step="5"
-                        dir="ltr"
-                        value={activeNode.fy_kN}
-                        onChange={(e) => updateNode(activeNode.id, { fy_kN: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                      />
-                    </label>
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-slate-500">Mz (kN·m)</span>
-                      <input
-                        type="number"
-                        step="5"
-                        dir="ltr"
-                        value={activeNode.mz_kNm}
-                        onChange={(e) => updateNode(activeNode.id, { mz_kNm: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                      />
-                    </label>
+                        <span className="truncate">{uiLang === 'fa' ? ly.fa : ly.en}</span>
+                        <span
+                          className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 ${
+                            ly.checked ? 'bg-teal-700 border-teal-700 text-white' : 'border-slate-400 dark:border-slate-500'
+                          }`}
+                        >
+                          {ly.checked && (
+                            <svg viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.4">
+                              <path d="M2.5 6.2l2.3 2.3 4.7-4.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </span>
+                      </button>
+                    ))}
                   </div>
-                )}
-              </div>
 
-              {/* Member Editor */}
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
-                    <span>{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
-                    <select
-                      value={activeMember?.id || ''}
-                      onChange={(e) => setSelectedMemberId(e.target.value)}
-                      className="px-2 py-1 rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs"
-                    >
-                      {model.members.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.label} ({m.kind})
-                        </option>
-                      ))}
-                    </select>
+                  <div className="h-px bg-slate-200 dark:bg-slate-700 my-0.5" />
+
+                  <div className="grid grid-cols-2 gap-1">
+                    {(
+                      [
+                        { id: 'none', fa: 'هیچ', en: 'Off' },
+                        { id: 'bmd', fa: 'M', en: 'M' },
+                        { id: 'sfd', fa: 'V', en: 'V' },
+                        { id: 'afd', fa: 'N', en: 'N' },
+                        { id: 'deformed', fa: 'خیز', en: 'Disp' },
+                        { id: 'stress', fa: 'تنش', en: 'σ/fy' },
+                      ] as const
+                    ).map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => setActiveDiagram(d.id)}
+                        className={`px-1.5 py-1.5 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer text-center ${
+                          activeDiagram === d.id
+                            ? 'bg-slate-800 dark:bg-teal-700 text-white shadow-sm'
+                            : 'bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        {uiLang === 'fa' ? d.fa : d.en}
+                      </button>
+                    ))}
                   </div>
-                  {activeMember && model.members.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => deleteMember(activeMember.id)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                      aria-label="Delete Member"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
                 </div>
 
-                {activeMember && (
-                  <div className="space-y-2.5">
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">
-                          {uiLang === 'fa' ? 'پروفیل استاندارد' : 'Profile'}
-                        </span>
-                        <select
-                          value={activeMember.sectionName || 'custom'}
-                          onChange={(e) => {
-                            const prof = SECTION_PROFILES.find((p) => p.id === e.target.value);
-                            if (prof) {
-                              updateMember(activeMember.id, {
-                                sectionName: prof.id,
-                                A_cm2: prof.A_cm2,
-                                I_cm4: prof.I_cm4,
-                                h_mm: prof.h_mm,
-                                E_GPa: prof.E_GPa,
-                                fy_MPa: prof.fy_MPa,
-                              });
-                            } else {
-                              updateMember(activeMember.id, { sectionName: 'custom' });
+                {/* Bottom Floating HUD Stack: Live Telemetry + Zoom Controls + Status Strip */}
+                <div className="absolute bottom-2.5 inset-x-3 z-20 flex flex-col gap-2 pointer-events-none">
+                  <div className="flex items-end justify-between gap-2">
+                    {/* Live Solver Telemetry Strip */}
+                    <div className="pointer-events-auto max-w-[calc(100vw-150px)]">
+                      {model.members.length === 0 ? (
+                        <div className="bg-teal-50/92 dark:bg-[#0D2126]/92 backdrop-blur-md border border-teal-300/80 dark:border-teal-700/70 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-teal-900 dark:text-teal-200 shadow-lg">
+                          <FilePlus2 className="w-4 h-4 shrink-0 text-teal-700 dark:text-teal-400" />
+                          <span>
+                            {uiLang === 'fa'
+                              ? 'بوم خالی آماده طراحی — روی صفحه کلیک یا درگ کنید تا اعضا ساخته شوند.'
+                              : 'Blank canvas ready — click or drag anywhere on the grid to draw members.'}
+                          </span>
+                        </div>
+                      ) : !solved.ok ? (
+                        <div className="bg-rose-50/92 dark:bg-rose-950/90 backdrop-blur-md border border-rose-300/80 dark:border-rose-800 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-rose-800 dark:text-rose-200 shadow-lg">
+                          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                          <span>{uiLang === 'fa' ? solved.errorFa : solved.errorEn}</span>
+                        </div>
+                      ) : (
+                        <div className="bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 py-1.5 shadow-lg flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono-tabular">
+                          <span className="flex items-center gap-1 font-sans font-semibold text-teal-700 dark:text-teal-400">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>{uiLang === 'fa' ? 'تعادل برقرار' : 'Solved'}</span>
+                          </span>
+                          <span className="text-slate-300 dark:text-slate-700">|</span>
+                          <span className="text-slate-700 dark:text-slate-200">
+                            {uiLang === 'fa' ? 'خیز' : 'Δ'}: <strong dir="ltr">{solved.maxDisp_mm.toFixed(2)} mm</strong>
+                          </span>
+                          <span className="text-rose-600 dark:text-rose-400">
+                            |M|: <strong dir="ltr">{solved.maxAbsM_kNm.toFixed(1)}</strong>
+                          </span>
+                          <span className="text-sky-600 dark:text-sky-400">
+                            |V|: <strong dir="ltr">{solved.maxAbsV_kN.toFixed(1)}</strong>
+                          </span>
+                          <span className="text-teal-700 dark:text-teal-400">
+                            |N|: <strong dir="ltr">{solved.maxAbsN_kN.toFixed(1)}</strong>
+                          </span>
+                          <span
+                            className={
+                              solved.maxUtilizationPct > 100
+                                ? 'text-rose-600 dark:text-rose-400 font-bold'
+                                : solved.maxUtilizationPct > 75
+                                ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                : 'text-emerald-700 dark:text-emerald-400 font-bold'
                             }
-                          }}
-                          className="w-full px-1.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
-                        >
-                          <option value="custom">{uiLang === 'fa' ? 'سفارشی' : 'Custom'}</option>
-                          {SECTION_PROFILES.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'نوع عضو' : 'Behavior'}</span>
-                        <select
-                          value={activeMember.kind}
-                          onChange={(e) =>
-                            updateMember(activeMember.id, {
-                              kind: e.target.value as 'frame' | 'truss',
-                            })
-                          }
-                          className="w-full px-1.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
-                        >
-                          <option value="frame">{uiLang === 'fa' ? 'قابی (خمشی)' : 'Frame'}</option>
-                          <option value="truss">{uiLang === 'fa' ? 'خرپایی (محوری)' : 'Truss'}</option>
-                        </select>
-                      </label>
+                          >
+                            {solved.maxUtilizationPct.toFixed(0)}%
+                          </span>
+                          <span className="text-slate-500 dark:text-slate-400">
+                            Ds={solved.indeterminacyDeg}°
+                          </span>
+                        </div>
+                      )}
+                      {solved.ok && solved.warningsFa.length > 0 && (
+                        <div className="mt-1.5 bg-amber-50/95 dark:bg-amber-950/85 backdrop-blur-md border border-amber-300/80 dark:border-amber-700/70 rounded-xl px-3 py-1.5 flex items-start gap-1.5 text-[11px] text-amber-800 dark:text-amber-200 shadow-md">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                          <span>{(uiLang === 'fa' ? solved.warningsFa : solved.warningsEn)[0]}</span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">w₁ (kN/m)</span>
-                        <input
-                          type="number"
-                          step="2"
-                          dir="ltr"
-                          value={activeMember.wGrav_kNm}
-                          onChange={(e) => {
-                            const val = Number(e.target.value) || 0;
-                            const syncEnd = activeMember.wEnd_kNm === undefined || activeMember.wEnd_kNm === activeMember.wGrav_kNm;
-                            updateMember(activeMember.id, {
-                              wGrav_kNm: val,
-                              ...(syncEnd ? { wEnd_kNm: val } : {}),
-                            });
-                          }}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">w₂ (kN/m)</span>
-                        <input
-                          type="number"
-                          step="2"
-                          dir="ltr"
-                          value={activeMember.wEnd_kNm ?? activeMember.wGrav_kNm}
-                          onChange={(e) => updateMember(activeMember.id, { wEnd_kNm: Number(e.target.value) || 0 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'جهت w' : 'Dir w'}</span>
-                        <select
-                          value={activeMember.wDir || 'gravity'}
-                          onChange={(e) => updateMember(activeMember.id, { wDir: e.target.value as LoadDirection })}
-                          className="w-full px-1 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                    {/* Floating Zoom / Fit Stack (shifts left cleanly when Inspector Drawer is open) */}
+                    <div
+                      className={`pointer-events-auto flex flex-col items-end gap-1.5 transition-transform ${
+                        showInspectorInFs ? 'xl:me-[392px]' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={handleFitView}
+                          title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
+                          className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
                         >
-                          <option value="gravity">{uiLang === 'fa' ? 'ثقلی ↓' : 'Gravity'}</option>
-                          <option value="global_x">{uiLang === 'fa' ? 'افقی →' : 'Lateral'}</option>
-                          <option value="local_n">{uiLang === 'fa' ? 'عمود ⊥' : 'Normal'}</option>
-                        </select>
-                      </label>
-
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">P (kN)</span>
-                        <input
-                          type="number"
-                          step="5"
-                          dir="ltr"
-                          value={activeMember.pGrav_kN}
-                          onChange={(e) => updateMember(activeMember.id, { pGrav_kN: Number(e.target.value) || 0 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">a/L (P)</span>
-                        <input
-                          type="number"
-                          step="0.05"
-                          min="0.05"
-                          max="0.95"
-                          dir="ltr"
-                          value={activeMember.pRatio}
-                          onChange={(e) => updateMember(activeMember.id, { pRatio: Math.min(0.95, Math.max(0.05, Number(e.target.value) || 0.5)) })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">M₀ (kN·m)</span>
-                        <input
-                          type="number"
-                          step="5"
-                          dir="ltr"
-                          value={activeMember.m0_kNm ?? 0}
-                          onChange={(e) => updateMember(activeMember.id, { m0_kNm: Number(e.target.value) || 0 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">a/L (M₀)</span>
-                        <input
-                          type="number"
-                          step="0.05"
-                          min="0.05"
-                          max="0.95"
-                          dir="ltr"
-                          value={activeMember.mRatio ?? 0.5}
-                          onChange={(e) => updateMember(activeMember.id, { mRatio: Math.min(0.95, Math.max(0.05, Number(e.target.value) || 0.5)) })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">E (GPa)</span>
-                        <input
-                          type="number"
-                          step="10"
-                          dir="ltr"
-                          value={activeMember.E_GPa}
-                          onChange={(e) => updateMember(activeMember.id, { E_GPa: Number(e.target.value) || 200 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">A (cm²)</span>
-                        <input
-                          type="number"
-                          step="5"
-                          dir="ltr"
-                          value={activeMember.A_cm2}
-                          onChange={(e) => updateMember(activeMember.id, { A_cm2: Number(e.target.value) || 10 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">I (cm⁴)</span>
-                        <input
-                          type="number"
-                          step="500"
-                          dir="ltr"
-                          value={activeMember.I_cm4}
-                          onChange={(e) => updateMember(activeMember.id, { I_cm4: Number(e.target.value) || 100 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">h (mm)</span>
-                        <input
-                          type="number"
-                          step="20"
-                          dir="ltr"
-                          value={activeMember.h_mm ?? 240}
-                          onChange={(e) => updateMember(activeMember.id, { h_mm: Number(e.target.value) || 240 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-slate-500">fy (MPa)</span>
-                        <input
-                          type="number"
-                          step="10"
-                          dir="ltr"
-                          value={activeMember.fy_MPa ?? 240}
-                          onChange={(e) => updateMember(activeMember.id, { fy_MPa: Number(e.target.value) || 240 })}
-                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                        />
-                      </label>
-                    </div>
-
-                    {activeMember.kind === 'frame' && (
-                      <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
-                        <label className="flex items-center gap-1.5 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={activeMember.releaseStart}
-                            onChange={(e) => updateMember(activeMember.id, { releaseStart: e.target.checked })}
-                            className="accent-teal-700"
-                          />
-                          <span>{uiLang === 'fa' ? 'مفصل ابتدا (M₁=0)' : 'Hinge Start'}</span>
-                        </label>
-                        <label className="flex items-center gap-1.5 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={activeMember.releaseEnd}
-                            onChange={(e) => updateMember(activeMember.id, { releaseEnd: e.target.checked })}
-                            className="accent-teal-700"
-                          />
-                          <span>{uiLang === 'fa' ? 'مفصل انتها (M₂=0)' : 'Hinge End'}</span>
-                        </label>
+                          <Maximize2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleZoomBy(1.2)}
+                          title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
+                          className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                        >
+                          <ZoomIn className="w-4 h-4" />
+                        </button>
                       </div>
-                    )}
+                      <div className="flex items-center gap-1">
+                        <span dir="ltr" className="px-2 py-1 rounded-lg bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 font-mono-tabular text-[11px] font-bold text-slate-700 dark:text-slate-200 shadow-md">
+                          {zoomPct}%
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleZoomBy(1 / 1.2)}
+                          title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
+                          className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                        >
+                          <ZoomOut className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Hint, Quick Selected Member Actions & Live Coordinates Bar */}
+                  <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-lg rounded-xl px-3 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">
+                    <span className="truncate max-w-full sm:max-w-[55%]">{toolHint}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {activeMember && (() => {
+                        const dCount = getMemberDistLoads(activeMember).length;
+                        const pts = getMemberPointLoads(activeMember);
+                        const moms = getMemberMomentLoads(activeMember);
+                        return (
+                          <div className="flex items-center gap-1 font-mono-tabular">
+                            <span className="font-bold text-teal-700 dark:text-teal-400">
+                              {uiLang === 'fa' ? `عضو ${activeMember.label}` : activeMember.label}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowLoads(true);
+                                applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
+                              }}
+                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                            >
+                              {dCount > 0 ? `+w (${dCount})` : '+w'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowLoads(true);
+                                const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
+                                appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
+                              }}
+                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                            >
+                              {pts.length > 0 ? `+P (${pts.length})` : '+P'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowLoads(true);
+                                const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
+                                appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
+                              }}
+                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                            >
+                              {moms.length > 0 ? `+M₀ (${moms.length})` : '+M₀'}
+                            </button>
+                            {(dCount > 0 || pts.length > 0 || moms.length > 0) && (
+                              <button
+                                type="button"
+                              onClick={() => {
+                                setSelectedLoad(null);
+                                commitModel((prev) => ({
+                                  ...prev,
+                                  members: prev.members.map((m) =>
+                                    m.id === activeMember.id
+                                      ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
+                                      : m
+                                  ),
+                                }));
+                              }}
+                                title={uiLang === 'fa' ? 'حذف همه بارهای عضو' : 'Clear all member loads'}
+                                className="px-1.5 py-0.5 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
+                      {hoverInfo && (
+                        <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 shrink-0">
+                          X={hoverInfo.wx.toFixed(2)}m · Y={hoverInfo.wy.toFixed(2)}m
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Floating Slide-Over Inspector Drawer (does not shrink canvas) */}
+                {showInspectorInFs && (
+                  <div className="absolute top-[118px] xl:top-[72px] bottom-14 end-3 z-30 w-[380px] max-w-[calc(100vw-24px)] bg-white/95 dark:bg-[#0F191E]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
+                    <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+                      <span className="text-xs font-bold text-slate-800 dark:text-white">
+                        {uiLang === 'fa' ? 'مشخصات عددی، جداول و نمودار عضو' : 'Numeric Inspector & Member Plots'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowInspectorInFs(false)}
+                        title={uiLang === 'fa' ? 'بستن پنل' : 'Close Inspector'}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+                      {inspectorPanelBody}
+                    </div>
                   </div>
                 )}
-              </div>
-            </div>
-          )}
+              </>
+            )}
+          </div>
 
-          {inspectorTab === 'member_diag' && activeMemberResult && (
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-slate-800 dark:text-white">
-                  {uiLang === 'fa' ? 'بررسی مقطعی عضو' : 'Section Probe'} {activeMemberResult.label}
-                </span>
-                <select
-                  value={activeMemberResult.memberId}
-                  onChange={(e) => setSelectedMemberId(e.target.value)}
-                  className="px-2 py-1 rounded bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 font-mono-tabular"
-                >
-                  {solved.memberResults.map((mr) => (
-                    <option key={mr.memberId} value={mr.memberId}>
-                      {mr.label} ({mr.length_m.toFixed(2)} m)
-                    </option>
-                  ))}
-                </select>
-              </div>
+          {/* Normal Mode Selection Context Strip + 6-KPI Strip */}
+          {!isExpanded && (
+            <>
+              {activeMember && (() => {
+                const dists = getMemberDistLoads(activeMember);
+                const pts = getMemberPointLoads(activeMember);
+                const moms = getMemberMomentLoads(activeMember);
+                const hasAnyLoad = dists.length > 0 || pts.length > 0 || moms.length > 0;
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-slate-700 dark:text-slate-200">
+                      <span className="font-bold text-teal-700 dark:text-teal-400">
+                        {uiLang === 'fa' ? `عضو ${activeMember.label}` : `Member ${activeMember.label}`}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {dists.length === 0
+                          ? 'w=0'
+                          : dists
+                              .map((d) =>
+                                Math.abs(d.w1_kNm - (d.w2_kNm ?? d.w1_kNm)) < 1e-3
+                                  ? `w=${d.w1_kNm}`
+                                  : `w=${d.w1_kNm}→${d.w2_kNm ?? d.w1_kNm}`
+                              )
+                              .join(' + ') + ' kN/m'}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {pts.length === 0
+                          ? 'P=0'
+                          : pts.map((p) => `${p.p_kN}kN@${p.ratio.toFixed(2)}L`).join(' + ')}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {moms.length === 0
+                          ? 'M₀=0'
+                          : moms.map((mm) => `${mm.m0_kNm}@${mm.ratio.toFixed(2)}L`).join(' + ')}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowLoads(true);
+                          applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
+                        }}
+                        className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                      >
+                        + w {dists.length > 0 ? `(${dists.length})` : ''}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowLoads(true);
+                          const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
+                          appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
+                        }}
+                        className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                      >
+                        + P {pts.length > 0 ? `(${pts.length})` : ''}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowLoads(true);
+                          const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
+                          appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
+                        }}
+                        className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                      >
+                        + M₀ {moms.length > 0 ? `(${moms.length})` : ''}
+                      </button>
+                      {hasAnyLoad && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedLoad(null);
+                            commitModel((prev) => ({
+                              ...prev,
+                              members: prev.members.map((m) =>
+                                m.id === activeMember.id
+                                  ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
+                                  : m
+                              ),
+                            }));
+                          }}
+                          className="px-2 py-1 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
+                        >
+                          {uiLang === 'fa' ? 'پاک‌کردن بارها' : 'Clear'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
-                <div className="flex justify-between font-mono-tabular">
-                  <span>{uiLang === 'fa' ? 'مکان مقطع s' : 'Position s'}</span>
-                  <span dir="ltr" className="font-bold text-teal-700 dark:text-teal-400">
-                    {(probeStation?.s ?? 0).toFixed(2)} / {activeMemberResult.length_m.toFixed(2)} m
+              {model.members.length === 0 ? (
+                <div className="bg-teal-50/80 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 rounded-xl p-3 flex items-center gap-2 text-xs text-teal-800 dark:text-teal-200">
+                  <FilePlus2 className="w-4 h-4 shrink-0 text-teal-700 dark:text-teal-400" />
+                  <span>
+                    {uiLang === 'fa'
+                      ? 'بوم خالی آماده طراحی از صفر است — روی شبکه کلیک یا درگ کنید تا اعضا و گره‌ها رسم شوند، سپس تکیه‌گاه و بار اضافه نمایید.'
+                      : 'Blank workspace ready — click or drag on the grid to draw members and nodes, then assign supports and loads.'}
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.02}
-                  value={probeRatio}
-                  onChange={(e) => setProbeRatio(Number(e.target.value))}
-                  className="w-full accent-amber-500 cursor-pointer"
-                />
-                {probeStation && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono-tabular">
-                    <div>
-                      <div className="text-[10px] text-slate-500">N(s)</div>
-                      <div className="font-bold text-teal-700 dark:text-teal-400">{probeStation.N_kN.toFixed(2)} kN</div>
+              ) : !solved.ok ? (
+                <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 rounded-xl p-3 flex items-start gap-2 text-xs text-rose-800 dark:text-rose-200">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  <span>{uiLang === 'fa' ? solved.errorFa : solved.errorEn}</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {uiLang === 'fa' ? 'حداکثر خیز' : 'Max Disp'}
                     </div>
-                    <div>
-                      <div className="text-[10px] text-slate-500">V(s)</div>
-                      <div className="font-bold text-sky-600 dark:text-sky-400">{probeStation.V_kN.toFixed(2)} kN</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-slate-500">M(s)</div>
-                      <div className="font-bold text-rose-600 dark:text-rose-400">{probeStation.M_kNm.toFixed(2)} kN·m</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-slate-500">σ_max(s)</div>
-                      <div className="font-bold text-slate-900 dark:text-white">{probeStation.sigmaMax_MPa.toFixed(1)} MPa</div>
+                    <div dir="ltr" className="font-mono-tabular font-bold text-sm sm:text-base text-slate-900 dark:text-white mt-1 whitespace-nowrap">
+                      {solved.maxDisp_mm.toFixed(2)} mm
                     </div>
                   </div>
-                )}
-              </div>
+                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {uiLang === 'fa' ? 'بیشینه |M|' : 'Peak |M|'}
+                    </div>
+                    <div dir="ltr" className="font-mono-tabular font-bold text-sm sm:text-base text-rose-600 dark:text-rose-400 mt-1 whitespace-nowrap">
+                      {solved.maxAbsM_kNm.toFixed(1)} kN·m
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {uiLang === 'fa' ? 'بیشینه |V|' : 'Peak |V|'}
+                    </div>
+                    <div dir="ltr" className="font-mono-tabular font-bold text-sm sm:text-base text-sky-600 dark:text-sky-400 mt-1 whitespace-nowrap">
+                      {solved.maxAbsV_kN.toFixed(1)} kN
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {uiLang === 'fa' ? 'بیشینه |N|' : 'Peak |N|'}
+                    </div>
+                    <div dir="ltr" className="font-mono-tabular font-bold text-sm sm:text-base text-teal-700 dark:text-teal-400 mt-1 whitespace-nowrap">
+                      {solved.maxAbsN_kN.toFixed(1)} kN
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {uiLang === 'fa' ? 'نسبت تنش' : 'Stress %'}
+                    </div>
+                    <div
+                      dir="ltr"
+                      className={`font-mono-tabular font-bold text-sm sm:text-base mt-1 whitespace-nowrap ${
+                        solved.maxUtilizationPct > 100
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : solved.maxUtilizationPct > 75
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-emerald-700 dark:text-emerald-400'
+                      }`}
+                    >
+                      {solved.maxUtilizationPct.toFixed(0)}% {solved.maxUtilizationPct > 100 ? 'OVER' : 'OK'}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {uiLang === 'fa' ? 'نامعینی (Ds)' : 'Indet. (Ds)'}
+                    </div>
+                    <div className="font-mono-tabular font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 mt-1 whitespace-nowrap">
+                      {solved.indeterminacyDeg === 0
+                        ? uiLang === 'fa'
+                          ? 'معین (0)'
+                          : 'Det. (0)'
+                        : `${solved.indeterminacyDeg}°`}
+                    </div>
+                  </div>
+                </div>
+              )}
 
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
-                <svg viewBox="0 0 340 165" className="w-full h-40 select-none">
-                  {(() => {
-                    const L = Math.max(0.01, activeMemberResult.length_m);
-                    const maxV = Math.max(1e-3, activeMemberResult.maxAbsV_kN);
-                    const maxM = Math.max(1e-3, activeMemberResult.maxAbsM_kNm);
-                    const x0 = 36;
-                    const x1 = 318;
-                    const mapX = (s: number) => x0 + (s / L) * (x1 - x0);
-                    const vZero = 44;
-                    const mZero = 118;
-                    const vPts = activeMemberResult.stations.map((st) => `${mapX(st.s).toFixed(1)},${(vZero - (st.V_kN / maxV) * 28).toFixed(1)}`).join(' ');
-                    const mPts = activeMemberResult.stations.map((st) => `${mapX(st.s).toFixed(1)},${(mZero + (st.M_kNm / maxM) * 30).toFixed(1)}`).join(' ');
-                    const pxProbe = mapX(probeStation?.s ?? 0);
-                    return (
-                      <>
-                        <line x1={x0} y1={vZero} x2={x1} y2={vZero} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
-                        <line x1={x0} y1={mZero} x2={x1} y2={mZero} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
-                        <polygon points={`${x0},${vZero} ${vPts} ${x1},${vZero}`} className="fill-sky-500/20 stroke-sky-600 dark:stroke-sky-400" strokeWidth="1.8" />
-                        <polygon points={`${x0},${mZero} ${mPts} ${x1},${mZero}`} className="fill-rose-500/20 stroke-rose-600 dark:stroke-rose-400" strokeWidth="1.8" />
-                        <line x1={pxProbe} y1={10} x2={pxProbe} y2={152} className="stroke-amber-500" strokeWidth="1.5" strokeDasharray="3 2" />
-                        <text x="8" y={vZero + 3} className="fill-sky-700 dark:fill-sky-400 font-mono-tabular text-[10px] font-bold">V</text>
-                        <text x="8" y={mZero + 3} className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">M</text>
-                        <text x="177" y="158" textAnchor="middle" className="fill-slate-500 font-mono-tabular text-[9px]">
-                          s = 0 .. {L.toFixed(2)} m · |V|max = {activeMemberResult.maxAbsV_kN.toFixed(1)} kN · |M|max = {activeMemberResult.maxAbsM_kNm.toFixed(1)} kN·m
-                        </text>
-                      </>
-                    );
-                  })()}
-                </svg>
-              </div>
-            </div>
-          )}
+              {solved.ok && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
+                  <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400 font-medium">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      {uiLang === 'fa' ? 'تعادل استاتیکی تایید شد' : 'Global Equilibrium Verified'}
+                    </span>
+                  </div>
+                  <div dir="ltr" className="font-mono-tabular">
+                    Free DOF: {solved.freeDofCount}/{solved.dofCount} · ΣFx={solved.sumFxResidual_kN.toExponential(1)} · ΣFy={solved.sumFyResidual_kN.toExponential(1)}
+                  </div>
+                </div>
+              )}
 
-          {inspectorTab === 'nodes_table' && solved.ok && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-start border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-                    <th className="py-2 px-1 text-start">{uiLang === 'fa' ? 'گره' : 'Node'}</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">ux</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">uy</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">Rx</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">Ry</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">Mz</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono-tabular">
-                  {model.nodes.map((n) => {
-                    const nr = solved.nodeResults[n.id];
-                    return (
-                      <tr key={n.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td className="py-2 px-1 font-bold text-slate-800 dark:text-slate-200">{n.label}</td>
-                        <td className="py-2 px-1 text-end" dir="ltr">{nr.ux_mm.toFixed(2)}</td>
-                        <td className="py-2 px-1 text-end" dir="ltr">{nr.uy_mm.toFixed(2)}</td>
-                        <td className="py-2 px-1 text-end text-teal-700 dark:text-teal-400" dir="ltr">
-                          {Math.abs(nr.rx_kN) > 1e-3 ? nr.rx_kN.toFixed(1) : '—'}
-                        </td>
-                        <td className="py-2 px-1 text-end text-teal-700 dark:text-teal-400" dir="ltr">
-                          {Math.abs(nr.ry_kN) > 1e-3 ? nr.ry_kN.toFixed(1) : '—'}
-                        </td>
-                        <td className="py-2 px-1 text-end text-amber-600 dark:text-amber-400" dir="ltr">
-                          {Math.abs(nr.rmz_kNm) > 1e-3 ? nr.rmz_kNm.toFixed(1) : '—'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {inspectorTab === 'members_table' && solved.ok && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-start border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-                    <th className="py-2 px-1 text-start">{uiLang === 'fa' ? 'عضو' : 'Mem'}</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">|N|</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">|V|</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">|M|</th>
-                    <th className="py-2 px-1 text-end" dir="ltr">Ratio</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono-tabular">
-                  {solved.memberResults.map((mr) => (
-                    <tr key={mr.memberId} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="py-2 px-1 font-bold text-slate-800 dark:text-slate-200">{mr.label}</td>
-                      <td className="py-2 px-1 text-end text-teal-700 dark:text-teal-400" dir="ltr">{mr.maxAbsN_kN.toFixed(1)}</td>
-                      <td className="py-2 px-1 text-end text-sky-600 dark:text-sky-400" dir="ltr">{mr.maxAbsV_kN.toFixed(1)}</td>
-                      <td className="py-2 px-1 text-end text-rose-600 dark:text-rose-400" dir="ltr">{mr.maxAbsM_kNm.toFixed(1)}</td>
-                      <td
-                        className={`py-2 px-1 text-end font-bold ${
-                          mr.utilizationPct > 100
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : mr.utilizationPct > 75
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-emerald-700 dark:text-emerald-400'
-                        }`}
-                        dir="ltr"
-                      >
-                        {mr.utilizationPct.toFixed(0)}% {mr.utilizationPct > 100 ? 'OVER' : 'OK'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {inspectorTab === 'equations' && (
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
-                <Sigma className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                <span>
-                  {uiLang === 'fa'
-                    ? 'ماتریس سختی المان قاب و بارهای متمرکز / ذوزنقه‌ای'
-                    : '2D Frame Stiffness Matrix & Work-Equivalent Nodal Loads'}
-                </span>
-              </div>
-              <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-teal-800 dark:text-teal-300">
-                <TextbookMath
-                  expr={`[K^{(e)}] = [T]^T [k^{(e)}]_{\\text{local}} [T] \\;,\\quad \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,(h/2)}{I} \\le f_y`}
-                  displayMode
-                  size="sm"
-                />
-              </div>
-              <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-slate-800 dark:text-slate-200">
-                <TextbookMath
-                  expr={`r_{v1}^{(M_0)} = +\\dfrac{6 M_0 a b}{L^3} \\;,\\quad r_{\\theta 1}^{(M_0)} = \\dfrac{M_0 b(2a - b)}{L^2}`}
-                  displayMode
-                  size="sm"
-                />
-              </div>
-              <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                <RichMathText
-                  text={
-                    uiLang === 'fa'
-                      ? 'علاوه بر بارهای گسترده خطی ($w_1 \\to w_2$) و نقطه‌ای ($P$)، ممان متمرکز $M_0$ روی دهانه نیز با فرمول دقیق هرمی‌تی تبدیل و در نمودار $M(s)$ با پرش دقیق نمایش داده می‌شود.'
-                      : 'In addition to linear distributed loads ($w_1 \\to w_2$) and point forces ($P$), concentrated member moments $M_0$ use exact Hermite fixed-end actions.'
-                  }
-                />
-              </div>
-            </div>
-          )}
-
-          {inspectorTab !== 'equations' && (
-            <div dir="ltr" className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
-              <TextbookMath
-                expr={`[K]_{ff}\\,\\{d_f\\} = \\{F_f\\} + \\{F_{\\text{eq},f}\\} \\;\\;\\longrightarrow\\;\\; \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,c}{I}`}
-                size="sm"
-              />
-            </div>
+              {solved.ok && solved.warningsFa.length > 0 && (
+                <div className="bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 rounded-xl p-2.5 flex items-start gap-2 text-xs text-amber-800 dark:text-amber-200">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                  <div className="space-y-1">
+                    {(uiLang === 'fa' ? solved.warningsFa : solved.warningsEn).map((w, idx) => (
+                      <div key={idx}>{w}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
+
+        {/* Normal Mode Right Inspector Deck */}
+        {!isExpanded && (
+          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            {inspectorPanelBody}
+          </div>
+        )}
       </div>
+
+      {/* Floating Cursor Badge while dragging load token outside the SVG stage */}
+      {loadDragPreview && !loadDragPreview.overSvg && (
+        <div
+          style={{ left: loadDragPreview.clientX + 14, top: loadDragPreview.clientY + 14 }}
+          className={`fixed pointer-events-none z-50 px-2.5 py-1.5 rounded-lg shadow-xl border font-mono-tabular text-xs font-bold flex items-center gap-1.5 ${
+            loadDragPreview.loadTool === 'load_w'
+              ? 'bg-amber-500 text-white border-amber-300'
+              : loadDragPreview.loadTool === 'load_m0' || loadDragPreview.loadTool === 'load_mz'
+              ? 'bg-violet-600 text-white border-violet-400'
+              : 'bg-rose-600 text-white border-rose-400'
+          }`}
+        >
+          <CadSvgIcon
+            kind={
+              loadDragPreview.loadTool === 'load_w'
+                ? 'udl'
+                : loadDragPreview.loadTool === 'load_m0' || loadDragPreview.loadTool === 'load_mz'
+                ? 'moment'
+                : 'point_load'
+            }
+          />
+          <span dir="ltr">
+            {loadDragPreview.loadTool === 'load_w'
+              ? `w = ${loadDragPreview.val} kN/m`
+              : loadDragPreview.loadTool === 'load_p'
+              ? `P = ${loadDragPreview.val} kN`
+              : loadDragPreview.loadTool === 'load_m0'
+              ? `M₀ = ${loadDragPreview.val} kN·m`
+              : loadDragPreview.loadTool === 'load_fy'
+              ? `Fy = ${-loadDragPreview.val > 0 ? `+${-loadDragPreview.val}` : -loadDragPreview.val} kN`
+              : loadDragPreview.loadTool === 'load_fx'
+              ? `Fx = ${loadDragPreview.val} kN`
+              : `Mz = ${loadDragPreview.val} kN·m`}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

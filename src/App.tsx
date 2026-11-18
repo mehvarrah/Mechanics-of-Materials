@@ -21,6 +21,8 @@ import { AppendicesReference } from './components/AppendicesReference';
 import { MechanicsIntroView } from './components/MechanicsIntroView';
 import { EngineeringCalculatorsView } from './components/EngineeringCalculatorsView';
 import { AdvancedTopicsView } from './components/AdvancedTopicsView';
+import { StructuralAnimationStudio, AnimationSceneId } from './components/StructuralAnimationStudio';
+import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from './components/TopicAnimationPlayer';
 import { TextbookMath, RichMathText } from './components/TextbookMath';
 import { getModuleSpec } from './data/module_specs';
 import {
@@ -44,6 +46,7 @@ import {
   Calculator,
   Sparkles,
   Activity,
+  Cpu,
 } from 'lucide-react';
 
 export interface Movie {
@@ -69,7 +72,7 @@ export interface AssignmentItem {
 }
 
 type Theme = 'light' | 'dark';
-type ActiveView = 'home' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'calculators' | 'advanced' | 'saved' | 'player';
+type ActiveView = 'home' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'calculators' | 'advanced' | 'animations' | 'saved' | 'player';
 
 const STORAGE_COMPLETED = 'mecmovies_completed_v1';
 const STORAGE_SAVED = 'mecmovies_saved_v1';
@@ -97,6 +100,7 @@ export default function App() {
   const [allChaptersSearch, setAllChaptersSearch] = useState<string>('');
   const [isMobileChaptersOpen, setIsMobileChaptersOpen] = useState<boolean>(false);
   const [showFormulas, setShowFormulas] = useState<boolean>(true);
+  const [showChapterAnim, setShowChapterAnim] = useState<boolean>(true);
 
   // Command search palette
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -126,6 +130,7 @@ export default function App() {
   const [playerInitialPracticeTab, setPlayerInitialPracticeTab] = useState<'tryone' | 'checkpoint' | 'game' | undefined>(undefined);
   const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>('calendar');
   const [heroAnimPhase, setHeroAnimPhase] = useState<number>(0.25);
+  const [animInitialScene, setAnimInitialScene] = useState<AnimationSceneId>('tension_comp');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const formulasSectionRef = useRef<HTMLDivElement>(null);
@@ -216,6 +221,8 @@ export default function App() {
         setActiveView('calculators');
       } else if (hash === 'advanced') {
         setActiveView('advanced');
+      } else if (hash === 'animations') {
+        setActiveView('animations');
       } else if (hash === 'assignments') {
         setActiveView('assignments');
       } else if (hash === 'solved') {
@@ -324,6 +331,9 @@ export default function App() {
     } else if (activeView === 'advanced') {
       document.title =
         langMode === 'en' ? 'Advanced Topics · MecMovies 4.0' : 'مباحث پیشرفته · MecMovies 4.0';
+    } else if (activeView === 'animations') {
+      document.title =
+        langMode === 'en' ? '3D Animations Studio · MecMovies 4.0' : 'استودیو انیمیشن‌های سه‌بعدی · MecMovies 4.0';
     } else if (activeView === 'assignments') {
       document.title =
         langMode === 'en' ? 'Exams & Assignments · MecMovies 4.0' : 'آزمون‌ها و تکالیف · MecMovies 4.0';
@@ -466,6 +476,17 @@ export default function App() {
     setPlayerInitialScene(undefined);
     setIsMobileChaptersOpen(false);
     window.history.pushState(null, '', '#advanced');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAnimations = (scene: AnimationSceneId = 'tension_comp') => {
+    setAnimInitialScene(scene);
+    setActiveView('animations');
+    setActiveMovie(null);
+    setActiveMovieIdx(undefined);
+    setPlayerInitialScene(undefined);
+    setIsMobileChaptersOpen(false);
+    window.history.pushState(null, '', '#animations');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -745,15 +766,15 @@ export default function App() {
         </div>
       </header>
 
-      {/* Workspace Toolbar (Bilingual 3-way switcher, mobile chapters button, progress) */}
+      {/* Workspace Toolbar (Bilingual 3-way switcher, chapters drawer button, progress) */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-[#0E181D]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3`}>
           <div className="flex items-center gap-3">
-            {/* Mobile Chapter Drawer Trigger */}
+            {/* Chapter Drawer Trigger (always accessible on Calculators full-width mode & mobile) */}
             <button
               type="button"
               onClick={() => setIsMobileChaptersOpen((p) => !p)}
-              className="lg:hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className={`${activeView === 'calculators' ? '' : 'lg:hidden'} px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1.5 whitespace-nowrap cursor-pointer`}
             >
               <Layers className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
               <span>{uiLang === 'fa' ? 'فهرست ۱۶ فصل' : '16 Chapters'}</span>
@@ -826,9 +847,9 @@ export default function App() {
       </div>
 
       {/* Main Content Layout: Editorial 16-Chapter Sidebar + Primary Workspace */}
-      <div className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-8">
-        {/* Sidebar: All 16 Chapters + Assignments */}
-        <aside className={`lg:w-76 shrink-0 ${isMobileChaptersOpen ? 'block' : 'hidden lg:block'}`}>
+      <div className={`flex-1 ${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6`}>
+        {/* Sidebar: All 16 Chapters + Assignments (hidden by default in Calculators full-width studio unless toggled) */}
+        <aside className={`lg:w-72 shrink-0 ${isMobileChaptersOpen ? 'block' : activeView === 'calculators' ? 'hidden' : 'hidden lg:block'}`}>
           <div className="lg:sticky lg:top-24 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
             <div className="px-2.5 py-2 mb-1 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span>{t('سرفصل‌های کتاب (۱۶ فصل)', 'Course Chapters (16)')}</span>
@@ -998,6 +1019,26 @@ export default function App() {
 
                 <button
                   type="button"
+                  onClick={() => openAnimations('tension_comp')}
+                  className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeView === 'animations'
+                      ? 'bg-teal-700 text-white font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Cpu
+                      className={`w-4 h-4 shrink-0 ${
+                        activeView === 'animations' ? 'text-white' : 'text-cyan-600 dark:text-cyan-400'
+                      }`}
+                    />
+                    <span className="truncate">{t('انیمیشن‌های سه‌بعدی FEM', '3D FEM Animations')}</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">3D</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => openAssignments('solved')}
                   className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     activeView === 'assignments' && activeAssignmentTab === 'solved'
@@ -1130,6 +1171,15 @@ export default function App() {
                         <GraduationCap className="w-4 h-4" />
                         <span>{t('آزمون‌های درجه‌بندی‌شده', 'Graded Exams')}</span>
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openAnimations('cantilever')}
+                        className="px-4 py-2.5 rounded-lg text-sm font-semibold border border-cyan-300 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-950/70 text-cyan-900 dark:text-cyan-200 transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                      >
+                        <Cpu className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
+                        <span>{t('انیمیشن‌های سه‌بعدی FEM', '3D FEM Animations')}</span>
+                      </button>
                     </div>
                   </div>
 
@@ -1251,6 +1301,79 @@ export default function App() {
                       )}
                     </p>
                   </button>
+                </section>
+
+                {/* Featured Cinematic 3D FEM & Structural Fracture Animations Showcase */}
+                <section className="bg-white dark:bg-[#111D22] border border-cyan-200 dark:border-cyan-900/60 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-400">
+                        <Cpu className="w-4 h-4" />
+                        <span>{t('استودیو جدید انیمیشن‌های سه‌بعدی مهندسی', 'New · Interactive 3D Engineering Animations')}</span>
+                      </div>
+                      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                        {t(
+                          'انیمیشن‌های سه‌بعدی FEM: کشش و فشار، تیر طره‌ای با شکست ۴۵°، توزیع تنش مقطع و تست مصالح',
+                          '3D FEM Animations: Tension/Compression, Cantilever Fracture, Cross-Section Prisms & Lab'
+                        )}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openAnimations('tension_comp')}
+                      className="px-4 py-2 rounded-lg text-xs font-semibold bg-cyan-700 hover:bg-cyan-800 text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>{t('ورود به استودیو انیمیشن', 'Open 3D Studio')}</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                    {[
+                      {
+                        id: 'tension_comp' as AnimationSceneId,
+                        titleFa: 'کشش در برابر فشار و کمانش',
+                        titleEn: 'Tension vs Compression',
+                        descFa: 'گلوئی‌شدن، انقباض پواسون، تورم جانبی و کمانش با کانتور حرارتی FEM',
+                        descEn: 'Necking, Poisson contraction, lateral bulging & Euler buckling heatmap',
+                      },
+                      {
+                        id: 'cantilever' as AnimationSceneId,
+                        titleFa: 'تیر طره‌ای + ۴ نمودار + شکست',
+                        titleEn: 'Cantilever V/M/θ/δ & Rupture',
+                        descFa: 'نمودارهای زنده برش، ممان، شیب و خیز هم‌زمان با ترک برشی ۴۵ درجه',
+                        descEn: 'Synchronized V, M, θ, δ plots with 45° diagonal shear fracture & sparks',
+                      },
+                      {
+                        id: 'cross_section' as AnimationSceneId,
+                        titleFa: 'توزیع سه‌بعدی تنش مقطع',
+                        titleEn: '3D Section σ & τ Prisms',
+                        descFa: 'مقایسه سه‌بعدی منشور خطی تنش خمشی σ و سهمی تنش برشی τ روی محور خنثی',
+                        descEn: '3D linear bending σ = My/I beside parabolic shear τ = VQ/Ib prisms',
+                      },
+                      {
+                        id: 'material_lab' as AnimationSceneId,
+                        titleFa: 'تست کشش فولاد vs بتن + قاب',
+                        titleEn: 'Steel vs Concrete & RC Flow',
+                        descFa: 'آزمایش هم‌زمان کشش فولاد و فشار بتن همراه با مسیر انتقال بار به خاک',
+                        descEn: 'Dual UTM live σ–ε curves & RC frame structural force flow to soil',
+                      },
+                    ].map((card) => (
+                      <button
+                        key={card.id}
+                        type="button"
+                        onClick={() => openAnimations(card.id)}
+                        className="text-start rounded-xl border border-slate-200 dark:border-slate-800 hover:border-cyan-500 bg-slate-50/70 dark:bg-[#0D171C] p-3.5 space-y-1.5 transition-colors cursor-pointer"
+                      >
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {t(card.titleFa, card.titleEn)}
+                        </div>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                          {langMode === 'en' ? card.descEn : card.descFa}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
                 </section>
 
                 {/* Complete 16-Chapter Curriculum Grid */}
@@ -1674,6 +1797,42 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Chapter-Specific 3D & Blueprint Animation (Cantilever Video Replica for Ch.7/Ch.10 + Dedicated Stage for Ch.1..16) */}
+                {currentChapter.id in TOPIC_ANIM_META && (
+                  <section className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                        <Activity className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                        <span>
+                          {uiLang === 'fa'
+                            ? `انیمیشن اختصاصی ${TOPIC_ANIM_META[currentChapter.id as TopicAnimId].fa}`
+                            : `Topic Animation: ${TOPIC_ANIM_META[currentChapter.id as TopicAnimId].en}`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowChapterAnim((v) => !v)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-600 dark:text-slate-300 hover:border-cyan-500 cursor-pointer"
+                      >
+                        {showChapterAnim
+                          ? uiLang === 'fa'
+                            ? 'جمع‌کردن انیمیشن'
+                            : 'Collapse Animation'
+                          : uiLang === 'fa'
+                          ? 'نمایش انیمیشن سه‌بعدی فصل'
+                          : 'Show Chapter 3D Animation'}
+                      </button>
+                    </div>
+                    {showChapterAnim && (
+                      <TopicAnimationPlayer
+                        topicId={currentChapter.id as TopicAnimId}
+                        langMode={langMode}
+                        compact
+                      />
+                    )}
+                  </section>
+                )}
+
                 {/* Modules Grid (Placed directly below Filter Bar for immediate visual response!) */}
                 {filteredMovies.length === 0 ? (
                   <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
@@ -1963,6 +2122,43 @@ export default function App() {
                 transition={{ duration: 0.16 }}
               >
                 <AdvancedTopicsView langMode={langMode} theme={theme} />
+              </motion.div>
+            )}
+
+            {/* VIEW: 3D FEM & STRUCTURAL FRACTURE ANIMATIONS STUDIO */}
+            {activeView === 'animations' && (
+              <motion.div
+                key="animations"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="space-y-4"
+              >
+                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                    <button type="button" onClick={openHome} className="hover:text-teal-700 cursor-pointer">
+                      {uiLang === 'fa' ? 'خانه' : 'Home'}
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <span className="text-slate-800 dark:text-slate-200 font-medium">
+                      {t('استودیو انیمیشن‌های سه‌بعدی FEM و شکست', '3D FEM & Fracture Animation Studio')}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openCalculators}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                  >
+                    {t('تحلیلگر قاب دوبعدی (FEM)', '2D Frame FEA Analyzer')}
+                  </button>
+                </div>
+
+                <StructuralAnimationStudio
+                  langMode={langMode}
+                  initialScene={animInitialScene}
+                  theme={theme}
+                />
               </motion.div>
             )}
 

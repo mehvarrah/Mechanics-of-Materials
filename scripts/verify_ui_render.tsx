@@ -22,6 +22,9 @@ import { SolvedProblemsBank } from '../src/components/SolvedProblemsBank';
 import { SOLVED_PROBLEMS_BANK } from '../src/data/solved_problems_bank';
 import { NativeAssignmentsView } from '../src/components/NativeAssignmentsView';
 import { NativeModulePlayer } from '../src/components/NativeModulePlayer';
+import { StructuralAnimationStudio } from '../src/components/StructuralAnimationStudio';
+import { CantileverVideoReplica } from '../src/components/CantileverVideoReplica';
+import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from '../src/components/TopicAnimationPlayer';
 import { RichMathText, TextbookMath } from '../src/components/TextbookMath';
 
 let passed = 0;
@@ -85,6 +88,21 @@ checkRender('AppendicesReference steel_shapes (bi)', <AppendicesReference langMo
 checkRender('AppendicesReference materials (bi)', <AppendicesReference langMode="bi" initialTab="materials" />, false);
 checkRender('AppendicesReference equations (bi)', <AppendicesReference langMode="bi" initialTab="equations" />, true);
 checkRender('SolvedProblemsBank (bi)', <SolvedProblemsBank langMode="bi" onOpenChapter={noop} />, true);
+for (const scene of ['tension_comp', 'cantilever', 'cross_section', 'material_lab'] as const) {
+  checkRender(
+    `StructuralAnimationStudio (${scene})`,
+    <StructuralAnimationStudio langMode="bi" initialScene={scene} />,
+    scene === 'tension_comp' || scene === 'cross_section'
+  );
+}
+checkRender('CantileverVideoReplica (bi)', <CantileverVideoReplica langMode="bi" />, false);
+for (const topicId of Object.keys(TOPIC_ANIM_META) as TopicAnimId[]) {
+  checkRender(
+    `TopicAnimationPlayer (${topicId})`,
+    <TopicAnimationPlayer topicId={topicId} langMode="bi" compact />,
+    false
+  );
+}
 
 // 1B. All 15 Calculators + Live Schematics + KaTeX Derivations
 for (const calc of CALCULATORS) {

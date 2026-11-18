@@ -16,6 +16,8 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { Advanced3DViewer } from './Advanced3DViewer';
 import { Frame2DAnalyzer } from './Frame2DAnalyzer';
+import { CantileverVideoReplica } from './CantileverVideoReplica';
+import { TopicAnimationPlayer } from './TopicAnimationPlayer';
 import { ADVANCED_TOPICS_GUIDES } from '../data/advanced_topics_data';
 
 export interface AdvancedTopicSpec {
@@ -885,6 +887,9 @@ export const AdvancedTopicsView: React.FC<{
                       </div>
                     </div>
                   </div>
+                  <div className="pt-2">
+                    <CantileverVideoReplica langMode={langMode} compact />
+                  </div>
                 </div>
               );
             })()}
@@ -975,6 +980,9 @@ export const AdvancedTopicsView: React.FC<{
                       <div className="text-base font-bold text-rose-600 dark:text-rose-400">σ_max = {sigMaxHole.toFixed(1)} MPa</div>
                     </div>
                   </div>
+                </div>
+                <div className="pt-2">
+                  <TopicAnimationPlayer topicId="ch04" langMode={langMode} compact />
                 </div>
               </div>
             )}
@@ -1107,6 +1115,9 @@ export const AdvancedTopicsView: React.FC<{
                       </div>
                     </div>
                   </div>
+                  <div className="pt-2">
+                    <TopicAnimationPlayer topicId="rc_flow" langMode={langMode} compact />
+                  </div>
                 </div>
               );
             })()}
@@ -1156,6 +1167,9 @@ export const AdvancedTopicsView: React.FC<{
                         e = 3b²/(6b + h) = {e_mm.toFixed(2)} mm
                       </div>
                     </div>
+                  </div>
+                  <div className="pt-2">
+                    <TopicAnimationPlayer topicId="ch09" langMode={langMode} compact />
                   </div>
                 </div>
               );
@@ -1301,6 +1315,9 @@ export const AdvancedTopicsView: React.FC<{
                         <input type="range" min={40} max={160} step={10} value={unsymH_mm} onChange={(e) => setUnsymH_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                     </div>
+                  </div>
+                  <div className="pt-2">
+                    <TopicAnimationPlayer topicId="ch08" langMode={langMode} compact />
                   </div>
                 </div>
               );

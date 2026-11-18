@@ -23,12 +23,36 @@ export interface FrameNode {
   x: number; // m
   y: number; // m
   support: SupportType;
+  /** Support rotation angle in degrees (CCW from horizontal floor, e.g. 0 = bottom, 90 = right wall, 180 = ceiling) */
+  supportAngleDeg?: number;
   fx_kN: number; // + right
   fy_kN: number; // + up
   mz_kNm: number; // + CCW
 }
 
 export type MemberKind = 'frame' | 'truss';
+
+export interface MemberPointLoad {
+  id: string;
+  p_kN: number;
+  ratio: number; // 0.02..0.98 along member
+  dir?: LoadDirection;
+}
+
+export interface MemberMomentLoad {
+  id: string;
+  m0_kNm: number; // +CCW
+  ratio: number; // 0.02..0.98 along member
+}
+
+export interface MemberDistLoad {
+  id: string;
+  w1_kNm: number;
+  w2_kNm?: number;
+  dir?: LoadDirection;
+  startRatio?: number; // 0..1 default 0
+  endRatio?: number; // 0..1 default 1
+}
 
 export interface FrameMember {
   id: string;
@@ -41,23 +65,89 @@ export interface FrameMember {
   E_GPa: number;
   A_cm2: number;
   I_cm4: number;
-  /** Distributed load at start (kN/m) in wDir direction (default: gravity -Y) */
+  /** Primary distributed load at start (kN/m) in wDir direction (default: gravity -Y) */
   wGrav_kNm: number;
   /** Optional distributed load at end (kN/m) for linear/trapezoidal/triangular loads */
   wEnd_kNm?: number;
   /** Direction of distributed load: 'gravity' (-Y), 'global_x' (+X), or 'local_n' (-e_y inward normal) */
   wDir?: LoadDirection;
-  /** Point load along member (kN) */
+  /** Primary point load along member (kN) */
   pGrav_kN: number;
   pRatio: number;
   pDir?: LoadDirection;
   /** Optional concentrated moment along member (kN*m, +CCW) at mRatio in (0, 1) */
   m0_kNm?: number;
   mRatio?: number;
+  /** Optional combinable multi-load arrays (superimposed cleanly by solver) */
+  pointLoads?: MemberPointLoad[];
+  momentLoads?: MemberMomentLoad[];
+  distLoads?: MemberDistLoad[];
   /** Optional section profile depth h (mm) and yield stress fy (MPa) for stress checks */
   sectionName?: string;
   h_mm?: number;
   fy_MPa?: number;
+}
+
+export function getMemberPointLoads(m: FrameMember): MemberPointLoad[] {
+  if (m.pointLoads !== undefined) {
+    return m.pointLoads.filter((l) => Math.abs(l.p_kN) > 1e-6);
+  }
+  if (Math.abs(m.pGrav_kN) > 1e-6) {
+    return [{ id: 'P1', p_kN: m.pGrav_kN, ratio: m.pRatio ?? 0.5, dir: m.pDir }];
+  }
+  return [];
+}
+
+export function getMemberMomentLoads(m: FrameMember): MemberMomentLoad[] {
+  if (m.momentLoads !== undefined) {
+    return m.momentLoads.filter((l) => Math.abs(l.m0_kNm) > 1e-6);
+  }
+  if (Math.abs(m.m0_kNm ?? 0) > 1e-6) {
+    return [{ id: 'M1', m0_kNm: m.m0_kNm ?? 0, ratio: m.mRatio ?? 0.5 }];
+  }
+  return [];
+}
+
+export function getMemberDistLoads(m: FrameMember): MemberDistLoad[] {
+  if (m.distLoads !== undefined) {
+    return m.distLoads.filter((l) => Math.abs(l.w1_kNm) > 1e-6 || Math.abs(l.w2_kNm ?? l.w1_kNm) > 1e-6);
+  }
+  if (Math.abs(m.wGrav_kNm) > 1e-6 || Math.abs(m.wEnd_kNm ?? 0) > 1e-6) {
+    return [
+      {
+        id: 'W1',
+        w1_kNm: m.wGrav_kNm,
+        w2_kNm: m.wEnd_kNm ?? m.wGrav_kNm,
+        dir: m.wDir,
+        startRatio: 0,
+        endRatio: 1,
+      },
+    ];
+  }
+  return [];
+}
+
+export function syncMemberLegacyLoadFields(m: FrameMember): FrameMember {
+  const pts = m.pointLoads ?? getMemberPointLoads(m);
+  const moms = m.momentLoads ?? getMemberMomentLoads(m);
+  const dists = m.distLoads ?? getMemberDistLoads(m);
+  const firstP = pts[0];
+  const firstM = moms[0];
+  const firstW = dists[0];
+  return {
+    ...m,
+    pointLoads: pts,
+    momentLoads: moms,
+    distLoads: dists,
+    pGrav_kN: firstP ? firstP.p_kN : 0,
+    pRatio: firstP ? firstP.ratio : 0.5,
+    pDir: firstP?.dir,
+    m0_kNm: firstM ? firstM.m0_kNm : 0,
+    mRatio: firstM ? firstM.ratio : 0.5,
+    wGrav_kNm: firstW ? firstW.w1_kNm : 0,
+    wEnd_kNm: firstW ? (firstW.w2_kNm ?? firstW.w1_kNm) : 0,
+    wDir: firstW?.dir,
+  };
 }
 
 export interface SectionProfilePreset {
@@ -138,6 +228,8 @@ export interface FrameSolveResult {
   ok: boolean;
   errorFa?: string;
   errorEn?: string;
+  warningsFa: string[];
+  warningsEn: string[];
   dofCount: number;
   freeDofCount: number;
   reactionCount: number;
@@ -153,6 +245,33 @@ export interface FrameSolveResult {
   sumFxResidual_kN: number;
   sumFyResidual_kN: number;
   sumMzResidual_kNm: number;
+}
+
+interface ResolvedDistLoad {
+  w1: number;
+  w2: number;
+  wGx: number;
+  wGy: number;
+  a: number;
+  b: number;
+  qx1: number;
+  qx2: number;
+  qy1: number;
+  qy2: number;
+}
+
+interface ResolvedPointLoad {
+  p: number;
+  pGx: number;
+  pGy: number;
+  Px: number;
+  Py: number;
+  aDist: number;
+}
+
+interface ResolvedMomentLoad {
+  M0: number;
+  mDist: number;
 }
 
 interface LocalElementData {
@@ -171,21 +290,9 @@ interface LocalElementData {
   effReleaseEnd: boolean;
   EI: number;
   EA: number;
-  qx1: number;
-  qx2: number;
-  qy1: number;
-  qy2: number;
-  Px: number;
-  Py: number;
-  aDist: number;
-  M0: number;
-  mDist: number;
-  w1: number;
-  w2: number;
-  wGx: number;
-  wGy: number;
-  pGx: number;
-  pGy: number;
+  distItems: ResolvedDistLoad[];
+  pointItems: ResolvedPointLoad[];
+  momentItems: ResolvedMomentLoad[];
 }
 
 function zeroMat(n: number): number[][] {
@@ -288,6 +395,8 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     ok: false,
     errorFa: fa,
     errorEn: en,
+    warningsFa: [],
+    warningsEn: [],
     dofCount: model.nodes.length * 3,
     freeDofCount: 0,
     reactionCount: 0,
@@ -318,6 +427,10 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
   const nNodes = model.nodes.length;
   const ndof = nNodes * 3;
   const nodeHasRotStiff = Array(nNodes).fill(false);
+  const nodeHasConnectedMember = Array(nNodes).fill(false);
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+  const trussSpanLoadedLabels: string[] = [];
   const elements: LocalElementData[] = [];
   let totalReleases = 0;
 
@@ -356,6 +469,9 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     const I_m4 = m.I_cm4 * 1e-8;
     const EA = E_kNm2 * A_m2;
     const EI = E_kNm2 * I_m4;
+
+    nodeHasConnectedMember[n1Idx] = true;
+    nodeHasConnectedMember[n2Idx] = true;
 
     const effRel1 = m.kind === 'truss' ? true : m.releaseStart;
     const effRel2 = m.kind === 'truss' ? true : m.releaseEnd;
@@ -397,60 +513,110 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
       kL[4][1] = -b1; kL[4][2] = -b2; kL[4][4] = b1;
     }
 
-    // Distributed load projection onto local axes:
-    // w(s) = w1 -> w2 in direction (wGx, wGy)
-    const w1 = m.wGrav_kNm;
-    const w2 = m.wEnd_kNm !== undefined ? m.wEnd_kNm : m.wGrav_kNm;
-    const [wGx, wGy] = unitDirVector(m.wDir, c, s);
-    // Project global force (gX, gY) onto e_x = (c, s) and e_y = (-s, c):
-    // qx = c*gX + s*gY, qy = -s*gX + c*gY
-    const projX = c * wGx + s * wGy;
-    const projY = -s * wGx + c * wGy;
-    const qx1 = w1 * projX;
-    const qx2 = w2 * projX;
-    const qy1 = w1 * projY;
-    const qy2 = w2 * projY;
-    const dqx = qx2 - qx1;
-    const dqy = qy2 - qy1;
+    const rawDists = getMemberDistLoads(m);
+    const rawPoints = getMemberPointLoads(m);
+    const rawMoments = getMemberMomentLoads(m);
 
-    // Point load projection onto local axes:
-    const pRatio = Math.min(0.98, Math.max(0.02, m.pRatio || 0.5));
-    const aDist = pRatio * L;
-    const bDist = L - aDist;
-    const P = m.pGrav_kN;
-    const [pGx, pGy] = unitDirVector(m.pDir, c, s);
-    const Px = P * (c * pGx + s * pGy);
-    const Py = P * (-s * pGx + c * pGy);
+    const distItems: ResolvedDistLoad[] = [];
+    const pointItems: ResolvedPointLoad[] = [];
+    const momentItems: ResolvedMomentLoad[] = [];
 
-    // Optional concentrated member moment M0 (+CCW) at mDist
-    const mRatio = Math.min(0.98, Math.max(0.02, m.mRatio ?? 0.5));
-    const mDist = mRatio * L;
-    const mbDist = L - mDist;
-    const M0 = m.m0_kNm ?? 0;
+    // 3-point Gauss-Legendre points/weights (exact up to degree 5 polynomials)
+    const gpT = [-Math.sqrt(3 / 5), 0, Math.sqrt(3 / 5)];
+    const gpW = [5 / 9, 8 / 9, 5 / 9];
 
-    // Equivalent nodal forces (uniform q1 + triangular 0->dq + point P + moment M0)
-    let fu1 = (qx1 * L) / 2 + (dqx * L) / 6 + (Px * bDist) / L;
-    let fu2 = (qx1 * L) / 2 + (dqx * L) / 3 + (Px * aDist) / L;
-    let fv1 =
-      (qy1 * L) / 2 +
-      (3 / 20) * dqy * L +
-      (Py * bDist * bDist * (3 * aDist + bDist)) / (L * L * L) -
-      (6 * M0 * mDist * mbDist) / (L * L * L);
-    let fth1 =
-      (qy1 * L * L) / 12 +
-      (dqy * L * L) / 30 +
-      (Py * aDist * bDist * bDist) / (L * L) -
-      (M0 * mbDist * (2 * mDist - mbDist)) / (L * L);
-    let fv2 =
-      (qy1 * L) / 2 +
-      (7 / 20) * dqy * L +
-      (Py * aDist * aDist * (aDist + 3 * bDist)) / (L * L * L) +
-      (6 * M0 * mDist * mbDist) / (L * L * L);
-    let fth2 =
-      -(qy1 * L * L) / 12 -
-      (dqy * L * L) / 20 -
-      (Py * aDist * aDist * bDist) / (L * L) -
-      (M0 * mDist * (2 * mbDist - mDist)) / (L * L);
+    let fu1 = 0;
+    let fv1 = 0;
+    let fth1 = 0;
+    let fu2 = 0;
+    let fv2 = 0;
+    let fth2 = 0;
+    let fv1PinPin = 0;
+    let fv2PinPin = 0;
+
+    for (const dl of rawDists) {
+      const sr = Math.min(0.98, Math.max(0, dl.startRatio ?? 0));
+      const er = Math.min(1, Math.max(sr + 0.02, dl.endRatio ?? 1));
+      const a = sr * L;
+      const b = er * L;
+      const Lseg = b - a;
+      if (Lseg < 1e-6) continue;
+      const w1 = dl.w1_kNm;
+      const w2 = dl.w2_kNm !== undefined ? dl.w2_kNm : dl.w1_kNm;
+      const [wGx, wGy] = unitDirVector(dl.dir, c, s);
+      const projX = c * wGx + s * wGy;
+      const projY = -s * wGx + c * wGy;
+      const qx1 = w1 * projX;
+      const qx2 = w2 * projX;
+      const qy1 = w1 * projY;
+      const qy2 = w2 * projY;
+      distItems.push({ w1, w2, wGx, wGy, a, b, qx1, qx2, qy1, qy2 });
+
+      const midS = 0.5 * (a + b);
+      const halfS = 0.5 * Lseg;
+      for (let g = 0; g < 3; g++) {
+        const sPos = midS + halfS * gpT[g];
+        const wt = gpW[g] * halfS;
+        const alpha = (sPos - a) / Lseg;
+        const qxs = qx1 + (qx2 - qx1) * alpha;
+        const qys = qy1 + (qy2 - qy1) * alpha;
+        const xi = sPos / L;
+        const xi2 = xi * xi;
+        const xi3 = xi2 * xi;
+
+        fu1 += wt * qxs * (1 - xi);
+        fu2 += wt * qxs * xi;
+
+        const Nv1 = 1 - 3 * xi2 + 2 * xi3;
+        const Nth1 = L * (xi - 2 * xi2 + xi3);
+        const Nv2 = 3 * xi2 - 2 * xi3;
+        const Nth2 = L * (-xi2 + xi3);
+
+        fv1 += wt * qys * Nv1;
+        fth1 += wt * qys * Nth1;
+        fv2 += wt * qys * Nv2;
+        fth2 += wt * qys * Nth2;
+
+        fv1PinPin += wt * qys * (1 - xi);
+        fv2PinPin += wt * qys * xi;
+      }
+    }
+
+    for (const pl of rawPoints) {
+      const ratio = Math.min(0.98, Math.max(0.02, pl.ratio || 0.5));
+      const aDist = ratio * L;
+      const bDist = L - aDist;
+      const [pGx, pGy] = unitDirVector(pl.dir, c, s);
+      const Px = pl.p_kN * (c * pGx + s * pGy);
+      const Py = pl.p_kN * (-s * pGx + c * pGy);
+      pointItems.push({ p: pl.p_kN, pGx, pGy, Px, Py, aDist });
+
+      fu1 += (Px * bDist) / L;
+      fu2 += (Px * aDist) / L;
+      fv1 += (Py * bDist * bDist * (3 * aDist + bDist)) / (L * L * L);
+      fth1 += (Py * aDist * bDist * bDist) / (L * L);
+      fv2 += (Py * aDist * aDist * (aDist + 3 * bDist)) / (L * L * L);
+      fth2 -= (Py * aDist * aDist * bDist) / (L * L);
+
+      fv1PinPin += (Py * bDist) / L;
+      fv2PinPin += (Py * aDist) / L;
+    }
+
+    for (const ml of rawMoments) {
+      const ratio = Math.min(0.98, Math.max(0.02, ml.ratio ?? 0.5));
+      const mDist = ratio * L;
+      const mbDist = L - mDist;
+      const M0 = ml.m0_kNm ?? 0;
+      momentItems.push({ M0, mDist });
+
+      fv1 -= (6 * M0 * mDist * mbDist) / (L * L * L);
+      fth1 -= (M0 * mbDist * (2 * mDist - mbDist)) / (L * L);
+      fv2 += (6 * M0 * mDist * mbDist) / (L * L * L);
+      fth2 -= (M0 * mDist * (2 * mbDist - mDist)) / (L * L);
+
+      fv1PinPin -= M0 / L;
+      fv2PinPin += M0 / L;
+    }
 
     // Static condensation for moment releases
     if (effRel1 && !effRel2) {
@@ -464,8 +630,8 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
       fth1 = fth1 - 0.5 * fth2;
       fth2 = 0;
     } else if (effRel1 && effRel2) {
-      fv1 = (qy1 * L) / 2 + (dqy * L) / 6 + (Py * bDist) / L - M0 / L;
-      fv2 = (qy1 * L) / 2 + (dqy * L) / 3 + (Py * aDist) / L + M0 / L;
+      fv1 = fv1PinPin;
+      fv2 = fv2PinPin;
       fth1 = 0;
       fth2 = 0;
     }
@@ -484,6 +650,13 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     const kGlobal = matMul(matMul(Tt, kL), T);
     const fEqGlobal = matVec(Tt, fEqLocal);
 
+    if (
+      m.kind === 'truss' &&
+      (distItems.length > 0 || pointItems.length > 0 || momentItems.length > 0)
+    ) {
+      trussSpanLoadedLabels.push(m.label);
+    }
+
     elements.push({
       member: m,
       n1Idx,
@@ -500,22 +673,29 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
       effReleaseEnd: effRel2,
       EI,
       EA,
-      qx1,
-      qx2,
-      qy1,
-      qy2,
-      Px,
-      Py,
-      aDist,
-      M0,
-      mDist,
-      w1,
-      w2,
-      wGx,
-      wGy,
-      pGx,
-      pGy,
+      distItems,
+      pointItems,
+      momentItems,
     });
+  }
+
+  const isolatedLabels = model.nodes
+    .filter((_, idx) => !nodeHasConnectedMember[idx])
+    .map((n) => n.label);
+  if (isolatedLabels.length > 0) {
+    return fail(
+      `گره${isolatedLabels.length > 1 ? '‌های' : ''} ${isolatedLabels.join('، ')} به هیچ عضوی متصل نیست${isolatedLabels.length > 1 ? 'ند' : ''}؛ آن را متصل یا حذف کنید.`,
+      `Isolated node${isolatedLabels.length > 1 ? 's' : ''} ${isolatedLabels.join(', ')} ${isolatedLabels.length > 1 ? 'have' : 'has'} no connected members. Connect or delete it.`
+    );
+  }
+
+  if (trussSpanLoadedLabels.length > 0) {
+    warningsFa.push(
+      `عضو خرپایی (${trussSpanLoadedLabels.join('، ')}) فقط بار گره‌ای و محوری می‌پذیرد؛ بار روی دهانه به گره‌های انتهایی منتقل شد (M=0). برای تحلیل خمشی عضو را به «قابی» تغییر دهید.`
+    );
+    warningsEn.push(
+      `Truss member (${trussSpanLoadedLabels.join(', ')}) carries pure axial force only; span loads were statically transferred to end joints (M=0). Switch to Frame for bending.`
+    );
   }
 
   const K = zeroMat(ndof);
@@ -545,6 +725,30 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     }
   }
 
+  // Rotated / inclined support transformation matrix T_sup (nodal CCW rotation)
+  const nodeEffAngles = model.nodes.map((n) => {
+    if (n.support === 'free') return 0;
+    const baseAngle = n.support === 'roller_x' ? -90 : 0;
+    return baseAngle + (n.supportAngleDeg ?? 0);
+  });
+  const hasRotatedSupport = nodeEffAngles.some((deg) => Math.abs(deg % 360) > 1e-9);
+
+  const Tsup = zeroMat(ndof);
+  for (let idx = 0; idx < nNodes; idx++) {
+    const base = idx * 3;
+    const rad = (nodeEffAngles[idx] * Math.PI) / 180;
+    const ca = Math.cos(rad);
+    const sa = Math.sin(rad);
+    Tsup[base][base] = ca;
+    Tsup[base][base + 1] = sa;
+    Tsup[base + 1][base] = -sa;
+    Tsup[base + 1][base + 1] = ca;
+    Tsup[base + 2][base + 2] = 1;
+  }
+  const TsupT = hasRotatedSupport ? transpose(Tsup) : Tsup;
+  const Krot = hasRotatedSupport ? matMul(matMul(Tsup, K), TsupT) : K;
+  const Frot = hasRotatedSupport ? matVec(Tsup, F) : F;
+
   const isRestrained = Array(ndof).fill(false);
   let reactionCount = 0;
   model.nodes.forEach((n, idx) => {
@@ -558,17 +762,21 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
       isRestrained[base] = true;
       isRestrained[base + 1] = true;
       reactionCount += 2;
-    } else if (n.support === 'roller_y') {
+    } else if (n.support === 'roller_y' || n.support === 'roller_x') {
       isRestrained[base + 1] = true;
-      reactionCount += 1;
-    } else if (n.support === 'roller_x') {
-      isRestrained[base] = true;
       reactionCount += 1;
     }
     if (!nodeHasRotStiff[idx]) {
       isRestrained[base + 2] = true;
     }
   });
+
+  if (reactionCount < 3) {
+    return fail(
+      `تعداد واکنش‌های تکیه‌گاهی (${reactionCount}) کمتر از ۳ است؛ سازه از نظر خارجی ناپایدار است.`,
+      `Only ${reactionCount} support reaction component(s) present (< 3 required); structure is externally unstable.`
+    );
+  }
 
   const freeDofs: number[] = [];
   for (let i = 0; i < ndof; i++) {
@@ -581,9 +789,9 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     const Kff = zeroMat(nf);
     const Ff = Array(nf).fill(0);
     for (let i = 0; i < nf; i++) {
-      Ff[i] = F[freeDofs[i]];
+      Ff[i] = Frot[freeDofs[i]];
       for (let j = 0; j < nf; j++) {
-        Kff[i][j] = K[freeDofs[i]][freeDofs[j]];
+        Kff[i][j] = Krot[freeDofs[i]][freeDofs[j]];
       }
     }
 
@@ -596,13 +804,14 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     }
   }
 
-  const dGlobal = Array(ndof).fill(0);
+  const dRot = Array(ndof).fill(0);
   freeDofs.forEach((dofIdx, i) => {
-    dGlobal[dofIdx] = df[i];
+    dRot[dofIdx] = df[i];
   });
+  const dGlobal = hasRotatedSupport ? matVec(TsupT, dRot) : dRot;
 
-  const Kd = matVec(K, dGlobal);
-  const R = Kd.map((val, i) => val - F[i]);
+  const KrotD = matVec(Krot, dRot);
+  const Rrot = KrotD.map((val, i) => val - Frot[i]);
 
   const nodeResults: Record<string, NodeResult> = {};
   let maxDisp_mm = 0;
@@ -614,9 +823,14 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     const theta_mrad = dGlobal[base + 2] * 1000;
     maxDisp_mm = Math.max(maxDisp_mm, Math.hypot(ux_mm, uy_mm));
 
-    const physRx = n.support === 'pin' || n.support === 'roller_x' || n.support === 'fixed' ? R[base] : 0;
-    const physRy = n.support === 'pin' || n.support === 'roller_y' || n.support === 'fixed' ? R[base + 1] : 0;
-    const physMz = n.support === 'fixed' ? R[base + 2] : 0;
+    const rad = (nodeEffAngles[idx] * Math.PI) / 180;
+    const ca = Math.cos(rad);
+    const sa = Math.sin(rad);
+    const rt = n.support === 'pin' || n.support === 'fixed' ? Rrot[base] : 0;
+    const rn = n.support !== 'free' ? Rrot[base + 1] : 0;
+    const physRx = ca * rt - sa * rn;
+    const physRy = sa * rt + ca * rn;
+    const physMz = n.support === 'fixed' ? Rrot[base + 2] : 0;
 
     nodeResults[n.id] = {
       nodeId: n.id,
@@ -637,7 +851,7 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
   let maxStress_MPa = 0;
   let maxUtilizationPct = 0;
 
-  const STATIONS = 28;
+  const STATIONS = 32;
   for (const el of elements) {
     const n1 = model.nodes[el.n1Idx];
     const map = [
@@ -661,31 +875,63 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     const u2 = uLocal[3];
     const v2 = uLocal[4];
 
-    const mx = (el.qx2 - el.qx1) / el.L;
-    const my = (el.qy2 - el.qy1) / el.L;
+    const evalDistLoadEffects = (s: number) => {
+      let intQx = 0;
+      let intQy = 0;
+      let intIntQy = 0;
+      let intI2 = 0;
+      for (const dl of el.distItems) {
+        if (s <= dl.a) continue;
+        const Lseg = dl.b - dl.a;
+        if (Lseg < 1e-9) continue;
+        const mx = (dl.qx2 - dl.qx1) / Lseg;
+        const my = (dl.qy2 - dl.qy1) / Lseg;
+        if (s <= dl.b) {
+          const u = s - dl.a;
+          const u2p = u * u;
+          const u3p = u2p * u;
+          const u4p = u3p * u;
+          const u5p = u4p * u;
+          intQx += dl.qx1 * u + 0.5 * mx * u2p;
+          intQy += dl.qy1 * u + 0.5 * my * u2p;
+          intIntQy += 0.5 * dl.qy1 * u2p + (my / 6) * u3p;
+          intI2 += (1 / 24) * dl.qy1 * u4p + (my / 120) * u5p;
+        } else {
+          const t = s - dl.b;
+          const Lseg2 = Lseg * Lseg;
+          const Lseg3 = Lseg2 * Lseg;
+          const Lseg4 = Lseg3 * Lseg;
+          const Lseg5 = Lseg4 * Lseg;
+          const Wx = 0.5 * (dl.qx1 + dl.qx2) * Lseg;
+          const Wy = 0.5 * (dl.qy1 + dl.qy2) * Lseg;
+          const Mb = 0.5 * dl.qy1 * Lseg2 + (my / 6) * Lseg3;
+          const thB = (1 / 6) * dl.qy1 * Lseg3 + (my / 24) * Lseg4;
+          const vB = (1 / 24) * dl.qy1 * Lseg4 + (my / 120) * Lseg5;
+          intQx += Wx;
+          intQy += Wy;
+          intIntQy += Mb + Wy * t;
+          intI2 += vB + thB * t + 0.5 * Mb * t * t + (Wy / 6) * t * t * t;
+        }
+      }
+      return { intQx, intQy, intIntQy, intI2 };
+    };
 
     const evalI2 = (s: number): number => {
-      const mTerm = s > el.mDist ? -0.5 * el.M0 * Math.pow(s - el.mDist, 2) : 0;
-      if (el.effReleaseStart && el.effReleaseEnd) {
-        return el.EI > 0
-          ? (0.5 * rv1 * (s * s * s) / 3 +
-              (el.qy1 / 24) * s * s * s * s +
-              (my / 120) * s * s * s * s * s +
-              (s > el.aDist ? (el.Py / 6) * Math.pow(s - el.aDist, 3) : 0) +
-              mTerm) /
-              el.EI
-          : 0;
+      if (el.EI <= 0) return 0;
+      const { intI2 } = evalDistLoadEffects(s);
+      let ptTerm = 0;
+      for (const pl of el.pointItems) {
+        if (s > pl.aDist) {
+          ptTerm += (pl.Py / 6) * Math.pow(s - pl.aDist, 3);
+        }
       }
-      const pTerm = s > el.aDist ? (el.Py / 6) * Math.pow(s - el.aDist, 3) : 0;
-      return (
-        (-0.5 * rth1 * s * s +
-          (rv1 / 6) * s * s * s +
-          (el.qy1 / 24) * s * s * s * s +
-          (my / 120) * s * s * s * s * s +
-          pTerm +
-          mTerm) /
-        el.EI
-      );
+      let mTerm = 0;
+      for (const ml of el.momentItems) {
+        if (s > ml.mDist) {
+          mTerm -= 0.5 * ml.M0 * Math.pow(s - ml.mDist, 2);
+        }
+      }
+      return (-0.5 * rth1 * s * s + (rv1 / 6) * s * s * s + intI2 + ptTerm + mTerm) / el.EI;
     };
 
     const I2L = evalI2(el.L);
@@ -703,32 +949,119 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
     const c_m = ((el.member.h_mm ?? 200) / 2) * 1e-3;
     const fy_MPa = el.member.fy_MPa ?? 240;
 
-    const sValues: number[] = [];
+    const evalShearAt = (sPos: number): number => {
+      let intQyS = 0;
+      for (const dl of el.distItems) {
+        if (sPos <= dl.a) continue;
+        const Lseg = dl.b - dl.a;
+        if (Lseg < 1e-9) continue;
+        if (sPos <= dl.b) {
+          const u = sPos - dl.a;
+          const my = (dl.qy2 - dl.qy1) / Lseg;
+          intQyS += dl.qy1 * u + 0.5 * my * u * u;
+        } else {
+          intQyS += 0.5 * (dl.qy1 + dl.qy2) * Lseg;
+        }
+      }
+      let ptVyS = 0;
+      for (const pl of el.pointItems) {
+        if (sPos > pl.aDist) ptVyS += pl.Py;
+      }
+      return rv1 + intQyS + ptVyS;
+    };
+
+    const rawSValues: number[] = [];
     for (let k = 0; k <= STATIONS; k++) {
-      sValues.push((k / STATIONS) * el.L);
+      rawSValues.push((k / STATIONS) * el.L);
     }
-    if (Math.abs(el.Py) > 1e-9 || Math.abs(el.Px) > 1e-9) {
-      sValues.push(Math.max(0, el.aDist - 1e-6), Math.min(el.L, el.aDist + 1e-6));
+    for (const dl of el.distItems) {
+      if (dl.a > 1e-5) rawSValues.push(Math.max(0, dl.a - 1e-6), dl.a);
+      if (dl.b < el.L - 1e-5) rawSValues.push(dl.b, Math.min(el.L, dl.b + 1e-6));
     }
-    if (Math.abs(el.M0) > 1e-9) {
-      sValues.push(Math.max(0, el.mDist - 1e-6), Math.min(el.L, el.mDist + 1e-6));
+    for (const pl of el.pointItems) {
+      rawSValues.push(Math.max(0, pl.aDist - 1e-6), pl.aDist, Math.min(el.L, pl.aDist + 1e-6));
     }
-    sValues.sort((a, b) => a - b);
+    for (const ml of el.momentItems) {
+      rawSValues.push(Math.max(0, ml.mDist - 1e-6), ml.mDist, Math.min(el.L, ml.mDist + 1e-6));
+    }
+    rawSValues.sort((a, b) => a - b);
+
+    // Deduplicate slightly close stations before root scanning
+    const baseSValues: number[] = [];
+    for (const sv of rawSValues) {
+      if (baseSValues.length === 0 || sv - baseSValues[baseSValues.length - 1] > 1e-8) {
+        baseSValues.push(sv);
+      }
+    }
+
+    // Refine exact zero-shear (V(s*) = 0) extrema inside smooth sub-intervals
+    const zeroShearRoots: number[] = [];
+    for (let idx = 0; idx < baseSValues.length - 1; idx++) {
+      const sA = baseSValues[idx];
+      const sB = baseSValues[idx + 1];
+      const h = sB - sA;
+      if (h <= 1e-4) continue;
+      // Avoid tiny point-load discontinuity brackets (already sampled at +-1e-6)
+      const hasDiscontInside =
+        el.distItems.some((dl) => (dl.a > sA + 1e-6 && dl.a < sB - 1e-6) || (dl.b > sA + 1e-6 && dl.b < sB - 1e-6)) ||
+        el.pointItems.some((pl) => pl.aDist > sA + 1e-6 && pl.aDist < sB - 1e-6);
+      if (hasDiscontInside) continue;
+
+      const V0 = evalShearAt(sA + 1e-7);
+      const Vm = evalShearAt(sA + 0.5 * h);
+      const V1 = evalShearAt(sB - 1e-7);
+      const c0 = V0;
+      const c1 = (-3 * V0 + 4 * Vm - V1) / h;
+      const c2 = (2 * V0 - 4 * Vm + 2 * V1) / (h * h);
+
+      const scaleRef = Math.max(1, Math.abs(V0), Math.abs(Vm), Math.abs(V1));
+      if (Math.abs(c2) * h * h < 1e-9 * scaleRef) {
+        if (Math.abs(c1) * h > 1e-9 * scaleRef) {
+          const tRoot = -c0 / c1;
+          if (tRoot > 1e-5 && tRoot < h - 1e-5) {
+            zeroShearRoots.push(sA + tRoot);
+          }
+        }
+      } else {
+        const disc = c1 * c1 - 4 * c2 * c0;
+        if (disc >= 0) {
+          const sq = Math.sqrt(disc);
+          for (const tRoot of [(-c1 - sq) / (2 * c2), (-c1 + sq) / (2 * c2)]) {
+            if (tRoot > 1e-5 && tRoot < h - 1e-5) {
+              zeroShearRoots.push(sA + tRoot);
+            }
+          }
+        }
+      }
+    }
+
+    const sValues = [...baseSValues, ...zeroShearRoots].sort((a, b) => a - b);
 
     for (const s of sValues) {
-      const passedP = s > el.aDist;
-      const passedM0 = s > el.mDist;
-      const N_kN = -ru1 - (el.qx1 * s + 0.5 * mx * s * s) - (passedP ? el.Px : 0);
-      const V_kN = rv1 + (el.qy1 * s + 0.5 * my * s * s) + (passedP ? el.Py : 0);
+      const { intQx, intQy, intIntQy } = evalDistLoadEffects(s);
+      let ptNx = 0;
+      let ptVy = 0;
+      let ptM = 0;
+      for (const pl of el.pointItems) {
+        if (s > pl.aDist) {
+          ptNx += pl.Px;
+          ptVy += pl.Py;
+          ptM += pl.Py * (s - pl.aDist);
+        }
+      }
+      let mJump = 0;
+      for (const ml of el.momentItems) {
+        if (s > ml.mDist) {
+          mJump += ml.M0;
+        }
+      }
+
+      const N_kN = -ru1 - intQx - ptNx;
+      const V_kN = rv1 + intQy + ptVy;
       const M_kNm =
-        el.effReleaseStart && el.effReleaseEnd
+        el.member.kind === 'truss'
           ? 0
-          : -rth1 +
-            rv1 * s +
-            0.5 * el.qy1 * s * s +
-            (my / 6) * s * s * s +
-            (passedP ? el.Py * (s - el.aDist) : 0) -
-            (passedM0 ? el.M0 : 0);
+          : -rth1 + rv1 * s + intIntQy + ptM - mJump;
 
       const xi = s / el.L;
       const u_s = u1 * (1 - xi) + u2 * xi;
@@ -807,24 +1140,42 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
 
   for (const el of elements) {
     const n1 = model.nodes[el.n1Idx];
-    const wTot = el.L * 0.5 * (el.w1 + el.w2);
-    const Fwx = wTot * el.wGx;
-    const Fwy = wTot * el.wGy;
-    const intS_w = el.L * el.L * ((el.w1 + 2 * el.w2) / 6);
-    const Mz_w =
-      n1.x * Fwy -
-      n1.y * Fwx +
-      (el.c * el.wGy - el.s * el.wGx) * intS_w;
 
-    const Fpx = el.member.pGrav_kN * el.pGx;
-    const Fpy = el.member.pGrav_kN * el.pGy;
-    const xP = n1.x + el.c * el.aDist;
-    const yP = n1.y + el.s * el.aDist;
-    const Mz_p = xP * Fpy - yP * Fpx;
+    for (const dl of el.distItems) {
+      const Lseg = dl.b - dl.a;
+      const wTot = Lseg * 0.5 * (dl.w1 + dl.w2);
+      const Fwx = wTot * dl.wGx;
+      const Fwy = wTot * dl.wGy;
+      const sOff = Math.abs(dl.w1 + dl.w2) > 1e-12
+        ? dl.a + Lseg * ((dl.w1 + 2 * dl.w2) / (3 * (dl.w1 + dl.w2)))
+        : dl.a + Lseg * 0.5;
+      const xStart = n1.x + el.c * dl.a;
+      const yStart = n1.y + el.s * dl.a;
+      // Note: integral over [dl.a, dl.b] of (s * w(s)) ds = (n1 + e_x * dl.a) cross Fw + (e_x cross g) * int_0^Lseg u * w(a+u) du
+      const intU_w = Lseg * Lseg * ((dl.w1 + 2 * dl.w2) / 6);
+      const Mz_w =
+        xStart * Fwy -
+        yStart * Fwx +
+        (el.c * dl.wGy - el.s * dl.wGx) * intU_w;
+      void sOff;
+      sumFx += Fwx;
+      sumFy += Fwy;
+      sumMz += Mz_w;
+    }
 
-    sumFx += Fwx + Fpx;
-    sumFy += Fwy + Fpy;
-    sumMz += Mz_w + Mz_p + el.M0;
+    for (const pl of el.pointItems) {
+      const Fpx = pl.p * pl.pGx;
+      const Fpy = pl.p * pl.pGy;
+      const xP = n1.x + el.c * pl.aDist;
+      const yP = n1.y + el.s * pl.aDist;
+      sumFx += Fpx;
+      sumFy += Fpy;
+      sumMz += xP * Fpy - yP * Fpx;
+    }
+
+    for (const ml of el.momentItems) {
+      sumMz += ml.M0;
+    }
   }
 
   // Static determinacy degree for planar frame/truss: Ds = 3*m + r - 3*j - releases
@@ -842,6 +1193,8 @@ export function solveFrame2D(model: FrameModel): FrameSolveResult {
 
   return {
     ok: true,
+    warningsFa,
+    warningsEn,
     dofCount: ndof,
     freeDofCount: freeDofs.length,
     reactionCount,

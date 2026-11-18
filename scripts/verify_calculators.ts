@@ -539,6 +539,195 @@ for (const preset of FRAME_2D_PRESETS) {
   assertTrue('Frame2D M0 simply-supported equilibrium', Math.abs(ss.sumMzResidual_kNm) < 1e-6);
 }
 
+// Inclined / rotated roller support benchmark (+45° CCW plane at B)
+{
+  const inc = solveFrame2D({
+    id: 'inclined_roller_45', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'roller_y', supportAngleDeg: 45, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 10, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D inclined roller +45° ok', inc.ok);
+  assertClose('Frame2D inclined roller R_By', inc.nodeResults['B'].ry_kN, 5, 1e-4);
+  assertClose('Frame2D inclined roller R_Bx', inc.nodeResults['B'].rx_kN, -5, 1e-4);
+  assertClose('Frame2D inclined roller R_Ax', inc.nodeResults['A'].rx_kN, 5, 1e-4);
+  assertClose('Frame2D inclined roller R_Ay', inc.nodeResults['A'].ry_kN, 5, 1e-4);
+  assertClose('Frame2D inclined roller slides along 45° (ux == uy)', inc.nodeResults['B'].ux_mm, inc.nodeResults['B'].uy_mm, 1e-4);
+}
+
+// Combined multi-load beam benchmark: UDL + 2 simultaneous point loads on 6m span
+{
+  const multi = solveFrame2D({
+    id: 'multi_loads_beam', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      {
+        id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame',
+        releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000,
+        wGrav_kNm: 10, pGrav_kN: 30, pRatio: 1 / 3,
+        distLoads: [{ id: 'dl1', w1_kNm: 10, w2_kNm: 10, dir: 'gravity', startRatio: 0, endRatio: 1 }],
+        pointLoads: [
+          { id: 'pl1', p_kN: 30, ratio: 1 / 3, dir: 'gravity' },
+          { id: 'pl2', p_kN: 60, ratio: 2 / 3, dir: 'gravity' },
+        ],
+        momentLoads: [],
+      },
+    ],
+  });
+  assertTrue('Frame2D multi-load beam ok', multi.ok);
+  assertClose('Frame2D multi-load RA', multi.nodeResults['A'].ry_kN, 70, 1e-4);
+  assertClose('Frame2D multi-load RB', multi.nodeResults['B'].ry_kN, 80, 1e-4);
+  const midStation = multi.memberResults[0].stations.reduce((best, st) =>
+    Math.abs(st.s - 3) < Math.abs(best.s - 3) ? st : best
+  );
+  assertClose('Frame2D multi-load midspan V', midStation.V_kN, 10, 1e-3);
+  assertClose('Frame2D multi-load midspan M', midStation.M_kNm, 135, 1e-3);
+  const maxMultiRes = Math.max(Math.abs(multi.sumFxResidual_kN), Math.abs(multi.sumFyResidual_kN), Math.abs(multi.sumMzResidual_kNm));
+  assertTrue('Frame2D multi-load global equilibrium', maxMultiRes < 1e-6, `residual=${maxMultiRes}`);
+}
+
+// Partial distributed load + point load + concentrated moment on 8m span
+{
+  const combo = solveFrame2D({
+    id: 'partial_combo_beam', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 8, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      {
+        id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame',
+        releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000,
+        wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5,
+        distLoads: [{ id: 'dl1', w1_kNm: 20, w2_kNm: 20, dir: 'gravity', startRatio: 0.5, endRatio: 1.0 }],
+        pointLoads: [{ id: 'pl1', p_kN: 24, ratio: 0.25, dir: 'gravity' }],
+        momentLoads: [{ id: 'ml1', m0_kNm: 16, ratio: 0.75 }],
+      },
+    ],
+  });
+  assertTrue('Frame2D partial+point+moment combo ok', combo.ok);
+  assertClose('Frame2D combo RA', combo.nodeResults['A'].ry_kN, 40, 1e-4);
+  assertClose('Frame2D combo RB', combo.nodeResults['B'].ry_kN, 64, 1e-4);
+  const maxComboRes = Math.max(Math.abs(combo.sumFxResidual_kN), Math.abs(combo.sumFyResidual_kN), Math.abs(combo.sumMzResidual_kNm));
+  assertTrue('Frame2D combo global equilibrium', maxComboRes < 1e-6, `residual=${maxComboRes}`);
+}
+
+// Double-released frame beam (pin-pin hinge at both ends) must still compute true M(s) = wL^2/8
+{
+  const pinPinBeam = solveFrame2D({
+    id: 'pin_pin_frame_beam', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      {
+        id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame',
+        releaseStart: true, releaseEnd: true, E_GPa: 200, A_cm2: 50, I_cm4: 10000,
+        wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5,
+        distLoads: [{ id: 'dl1', w1_kNm: 12, w2_kNm: 12, dir: 'gravity', startRatio: 0, endRatio: 1 }],
+        pointLoads: [], momentLoads: [],
+      },
+    ],
+  });
+  assertTrue('Frame2D double-released frame beam ok', pinPinBeam.ok);
+  assertClose('Frame2D double-released frame peak M = wL^2/8 = 54', pinPinBeam.maxAbsM_kNm, 54, 1e-3);
+  const mr = pinPinBeam.memberResults[0];
+  assertClose('Frame2D double-released frame start M = 0', mr.stations[0].M_kNm, 0, 1e-4);
+  assertClose('Frame2D double-released frame end M = 0', mr.stations[mr.stations.length - 1].M_kNm, 0, 1e-4);
+}
+
+// Triangular load zero-shear extremum: Mmax = w0 * L^2 / (9 * sqrt(3)) at s = L / sqrt(3)
+{
+  const tri = solveFrame2D({
+    id: 'triangular_beam', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      {
+        id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame',
+        releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000,
+        wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5,
+        distLoads: [{ id: 'dl1', w1_kNm: 0, w2_kNm: 18, dir: 'gravity', startRatio: 0, endRatio: 1 }],
+        pointLoads: [], momentLoads: [],
+      },
+    ],
+  });
+  assertTrue('Frame2D triangular load beam ok', tri.ok);
+  const exactTriMmax = (18 * 36) / (9 * Math.sqrt(3)); // ~41.569219 kN·m
+  assertClose('Frame2D triangular exact zero-shear Mmax', tri.maxAbsM_kNm, exactTriMmax, 1e-3);
+}
+
+// Isolated node stability guard
+{
+  const iso = solveFrame2D({
+    id: 'isolated_node_test', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'C', label: 'C', x: 2, y: 3, support: 'free', fx_kN: 0, fy_kN: -10, mz_kNm: 0 },
+    ],
+    members: [
+      {
+        id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame',
+        releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000,
+        wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5,
+      },
+    ],
+  });
+  assertTrue('Frame2D rejects isolated node', !iso.ok && Boolean(iso.errorEn?.includes('C') || iso.errorFa?.includes('C')));
+}
+
+// Under-restrained support count < 3 guard
+{
+  const under = solveFrame2D({
+    id: 'under_restrained_test', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'free', fx_kN: 0, fy_kN: -10, mz_kNm: 0 },
+    ],
+    members: [
+      {
+        id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame',
+        releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000,
+        wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5,
+      },
+    ],
+  });
+  assertTrue('Frame2D rejects < 3 external reactions', !under.ok);
+}
+
+// Truss member carrying span load emits warning while keeping global equilibrium & M=0
+{
+  const trussSpan = solveFrame2D({
+    id: 'truss_span_load_warn', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'C', label: 'C', x: 2, y: 3, support: 'free', fx_kN: 0, fy_kN: -20, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'truss', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 20, I_cm4: 1000, wGrav_kNm: 10, pGrav_kN: 0, pRatio: 0.5 },
+      { id: 'M2', label: 'AC', startId: 'A', endId: 'C', kind: 'truss', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 20, I_cm4: 1000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+      { id: 'M3', label: 'BC', startId: 'B', endId: 'C', kind: 'truss', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 20, I_cm4: 1000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D truss span load solves', trussSpan.ok);
+  assertTrue('Frame2D truss span load emits warning', trussSpan.warningsEn.length > 0 && trussSpan.warningsFa.length > 0);
+  const resT = Math.max(Math.abs(trussSpan.sumFxResidual_kN), Math.abs(trussSpan.sumFyResidual_kN), Math.abs(trussSpan.sumMzResidual_kNm));
+  assertTrue('Frame2D truss span load equilibrium', resT < 1e-6, `residual=${resT}`);
+  assertClose('Frame2D truss member max M = 0', trussSpan.maxAbsM_kNm, 0, 1e-6);
+}
+
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);
 if (failed > 0) {
   process.exit(1);
