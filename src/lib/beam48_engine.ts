@@ -1116,54 +1116,81 @@ export function solveBeam48(beam: Beam48Case, loadScale = 1): BeamSolvedResult {
     return { V, M, w };
   };
 
-  // Collect critical x coordinates
-  const rawXs = new Set<number>([0, L]);
-  reactions.forEach((r) => rawXs.add(Number(r.x.toFixed(4))));
-  if (beam.xHinge !== undefined) rawXs.add(Number(beam.xHinge.toFixed(4)));
-  beam.pointLoads.forEach((pt) => rawXs.add(Number(pt.x.toFixed(4))));
-  beam.couples.forEach((cp) => rawXs.add(Number(cp.x.toFixed(4))));
+  const safeScale = Number.isFinite(loadScale) ? loadScale : 1;
+
+  // Collect discontinuity breakpoints (supports, hinges, point loads, couples, dist load starts/ends)
+  const discontXs = new Set<number>([0, L]);
+  reactions.forEach((r) => discontXs.add(Number(r.x.toFixed(6))));
+  if (beam.xHinge !== undefined) discontXs.add(Number(beam.xHinge.toFixed(6)));
+  beam.pointLoads.forEach((pt) => discontXs.add(Number(pt.x.toFixed(6))));
+  beam.couples.forEach((cp) => discontXs.add(Number(cp.x.toFixed(6))));
   beam.distLoads.forEach((d) => {
-    rawXs.add(Number(d.x1.toFixed(4)));
-    rawXs.add(Number(d.x2.toFixed(4)));
+    discontXs.add(Number(d.x1.toFixed(6)));
+    discontXs.add(Number(d.x2.toFixed(6)));
   });
 
-  // Also detect interior V=0 zero-crossings for distributed-load extrema
-  const scanN = 240;
-  for (let i = 0; i < scanN; i++) {
-    const x1 = (i / scanN) * L;
-    const x2 = ((i + 1) / scanN) * L;
-    const v1 = evalAt(x1 + 1e-4, 'right').V;
-    const v2 = evalAt(x2 - 1e-4, 'left').V;
-    if (v1 * v2 < -1e-6 && Math.abs(v1 - v2) > 1e-4) {
-      // Refine root by bisection inside (x1, x2)
-      let lo = x1 + 1e-4;
-      let hi = x2 - 1e-4;
-      for (let k = 0; k < 22; k++) {
-        const mid = 0.5 * (lo + hi);
-        const vm = evalAt(mid, 'right').V;
-        if (vm * v1 <= 0) hi = mid;
-        else lo = mid;
+  const sortedDisconts = Array.from(discontXs).sort((a, b) => a - b);
+  const rawXs = new Set<number>(sortedDisconts);
+
+  // Exact analytical piecewise quadratic root finding for V(x) = 0 inside EVERY smooth sub-interval [xA, xB]
+  for (let idx = 0; idx < sortedDisconts.length - 1; idx++) {
+    const xA = sortedDisconts[idx];
+    const xB = sortedDisconts[idx + 1];
+    const h = xB - xA;
+    if (h <= 1e-6) continue;
+    const epsShift = Math.min(1e-7, h * 0.01);
+    const V0 = evalAt(xA + epsShift, 'right').V;
+    const Vm = evalAt(xA + 0.5 * h, 'right').V;
+    const V1 = evalAt(xB - epsShift, 'left').V;
+    const sShift = xB - xA - 2 * epsShift;
+    if (sShift <= 0) continue;
+
+    // Fit exact quadratic V(t) = c0 + c1*t + c2*t^2 over t in [0, sShift] where t = x - (xA + epsShift)
+    const c0 = V0;
+    const c1 = (-3 * V0 + 4 * Vm - V1) / sShift;
+    const c2 = (2 * V0 - 4 * Vm + 2 * V1) / (sShift * sShift);
+    const scaleRef = Math.max(1e-6, Math.abs(V0), Math.abs(Vm), Math.abs(V1));
+
+    const candRoots: number[] = [];
+    if (Math.abs(c2) * sShift * sShift < 1e-9 * scaleRef) {
+      if (Math.abs(c1) * sShift > 1e-9 * scaleRef) {
+        candRoots.push(-c0 / c1);
       }
-      const root = Number((0.5 * (lo + hi)).toFixed(3));
-      const nearExisting = Array.from(rawXs).some((ex) => Math.abs(ex - root) < 0.05);
-      if (!nearExisting && root > 0.04 && root < L - 0.04) {
-        rawXs.add(root);
+    } else {
+      const disc = c1 * c1 - 4 * c2 * c0;
+      if (disc >= 0) {
+        const sq = Math.sqrt(disc);
+        candRoots.push((-c1 - sq) / (2 * c2), (-c1 + sq) / (2 * c2));
+      }
+    }
+    for (const tRoot of candRoots) {
+      if (tRoot > 1e-5 && tRoot < sShift - 1e-5) {
+        const xRoot = Number((xA + epsShift + tRoot).toFixed(4));
+        const nearDiscont = sortedDisconts.some((d) => Math.abs(d - xRoot) < 0.015);
+        if (!nearDiscont && xRoot > 0.01 && xRoot < L - 0.01) {
+          rawXs.add(xRoot);
+        }
       }
     }
   }
 
   const sortedXs = Array.from(rawXs).sort((a, b) => a - b);
 
-  // Build dense sampling including discontinuity breakpoints
+  // Build adaptive sub-interval sampling + discontinuity left/right brackets
   const sampleXs = new Set<number>();
-  const denseN = 120;
-  for (let i = 0; i <= denseN; i++) {
-    sampleXs.add(Number(((i / denseN) * L).toFixed(4)));
+  for (let i = 0; i < sortedXs.length - 1; i++) {
+    const a = sortedXs[i];
+    const b = sortedXs[i + 1];
+    const span = b - a;
+    const steps = Math.max(10, Math.ceil((span / Math.max(1e-6, L)) * 120));
+    for (let k = 0; k <= steps; k++) {
+      sampleXs.add(Number((a + (k / steps) * span).toFixed(5)));
+    }
   }
   sortedXs.forEach((kx) => {
-    if (kx > 1e-4) sampleXs.add(Number((kx - 1e-4).toFixed(4)));
+    if (kx > 1e-4) sampleXs.add(Number((kx - 1e-4).toFixed(5)));
     sampleXs.add(kx);
-    if (kx < L - 1e-4) sampleXs.add(Number((kx + 1e-4).toFixed(4)));
+    if (kx < L - 1e-4) sampleXs.add(Number((kx + 1e-4).toFixed(5)));
   });
 
   const samples = Array.from(sampleXs)
@@ -1173,6 +1200,7 @@ export function solveBeam48(beam: Beam48Case, loadScale = 1): BeamSolvedResult {
       const val = evalAt(x, side);
       return { x, V: val.V, M: val.M, w: val.w };
     });
+  void safeScale;
 
   let vMaxAbs = 1;
   let mMaxPos = 0;

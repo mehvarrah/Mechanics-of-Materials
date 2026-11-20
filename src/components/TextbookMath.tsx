@@ -740,6 +740,9 @@ export const TextbookMath: React.FC<TextbookMathProps> = ({
         displayMode,
         throwOnError: false,
         strict: false,
+        trust: false,
+        maxSize: 500,
+        maxExpand: 200,
       });
     });
   }, [expr, displayMode]);
@@ -819,6 +822,9 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = ({ t
           displayMode: part.display,
           throwOnError: false,
           strict: false,
+          trust: false,
+          maxSize: 500,
+          maxExpand: 200,
         });
         return (
           <span

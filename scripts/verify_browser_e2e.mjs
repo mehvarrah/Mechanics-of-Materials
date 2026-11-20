@@ -1,0 +1,488 @@
+/**
+ * Real Headless Chromium End-to-End & Security/Console Verification Script
+ * via Chrome DevTools Protocol (CDP) using Node 22 native WebSocket + Chromium headless shell.
+ *
+ * Precondition: Server running on BASE_URL (default http://localhost:3000).
+ * Run with: node scripts/verify_browser_e2e.mjs
+ */
+
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:3000';
+const CHROME_BIN =
+  process.env.CHROME_BIN ||
+  '/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell';
+
+let passed = 0;
+let failed = 0;
+
+function assert(label, cond, detail = '') {
+  if (cond) {
+    passed++;
+  } else {
+    failed++;
+    console.error(`❌ E2E FAIL: ${label}${detail ? ' — ' + detail : ''}`);
+  }
+}
+
+async function waitForJson(url, timeoutMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+    } catch {
+      // keep polling until Chrome CDP port binds
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error(`Timed out waiting for CDP endpoint: ${url}`);
+}
+
+class CDPClient {
+  constructor(wsUrl) {
+    this.ws = new WebSocket(wsUrl);
+    this.nextId = 1;
+    this.pending = new Map();
+    this.listeners = new Map();
+    this.openPromise = new Promise((resolve, reject) => {
+      this.ws.addEventListener('open', resolve, { once: true });
+      this.ws.addEventListener('error', reject, { once: true });
+    });
+    this.ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(typeof ev.data === 'string' ? ev.data : String(ev.data));
+      if (msg.id && this.pending.has(msg.id)) {
+        const { resolve, reject } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) reject(new Error(`${msg.error.message} (${msg.error.code})`));
+        else resolve(msg.result);
+      } else if (msg.method) {
+        const cbs = this.listeners.get(msg.method) || [];
+        for (const cb of cbs) cb(msg.params || {});
+      }
+    });
+  }
+
+  async connect() {
+    await this.openPromise;
+  }
+
+  on(method, cb) {
+    if (!this.listeners.has(method)) this.listeners.set(msgMethodNormalize(method), []);
+    this.listeners.get(msgMethodNormalize(method)).push(cb);
+  }
+
+  send(method, params = {}) {
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (this.pending.has(id)) {
+          this.pending.delete(id);
+          reject(new Error(`CDP timeout calling ${method}`));
+        }
+      }, 15000);
+      this.pending.set(id, {
+        resolve: (res) => {
+          clearTimeout(timer);
+          resolve(res);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          reject(err);
+        },
+      });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async evalExpr(expression) {
+    const res = await this.send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (res.exceptionDetails) {
+      throw new Error(
+        `Page eval exception: ${res.exceptionDetails.text} ${res.exceptionDetails.exception?.description || ''}`
+      );
+    }
+    return res.result?.value;
+  }
+
+  close() {
+    try {
+      this.ws.close();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function msgMethodNormalize(m) {
+  return m;
+}
+
+async function waitForSelector(cdp, selector, timeoutMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const found = await cdp.evalExpr(`Boolean(document.querySelector(${JSON.stringify(selector)}))`);
+      if (found) return true;
+    } catch {
+      // Transient navigation/reload context reset; keep polling
+    }
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  return false;
+}
+
+async function waitForText(cdp, text, timeoutMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const found = await cdp.evalExpr(`Boolean(document.body && document.body.innerText.includes(${JSON.stringify(text)}))`);
+      if (found) return true;
+    } catch {
+      // Transient navigation/reload context reset; keep polling
+    }
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  return false;
+}
+
+async function main() {
+  console.log('=== 1. Server Probes, Security Headers & Legacy Assignments Redirect Check ===');
+  const healthRes = await fetch(`${BASE_URL}/healthz`);
+  assert('GET /healthz returns 200', healthRes.status === 200);
+  const healthJson = await healthRes.json();
+  assert('GET /healthz ok:true', healthJson.ok === true);
+  assert('X-Content-Type-Options: nosniff present', healthRes.headers.get('x-content-type-options') === 'nosniff');
+  assert('X-Frame-Options omitted for iframe preview', !healthRes.headers.get('x-frame-options'));
+
+  const readyRes = await fetch(`${BASE_URL}/readyz`);
+  assert('GET /readyz returns 200', readyRes.status === 200);
+  const readyJson = await readyRes.json();
+  assert('GET /readyz reports 16 chapters', readyJson.ready === true && readyJson.chapters === 16);
+
+  for (const page of ['index.html', 'calendar.html', 'checkpoints.html', 'exercises.html', 'finalexam.html']) {
+    const r = await fetch(`${BASE_URL}/assignments/${page}`);
+    const body = await r.text();
+    assert(`/assignments/${page} returns 200 without missing Bootstrap refs`, r.status === 200 && !body.includes('../css/bootstrap'));
+  }
+
+  if (!fs.existsSync(CHROME_BIN)) {
+    throw new Error(`Chromium binary not found at ${CHROME_BIN}`);
+  }
+
+  console.log('=== 2. Launching Headless Chromium via CDP ===');
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mecmovies-e2e-'));
+  const cdpPort = 9220 + Math.floor(Math.random() * 400);
+  const chromeProc = spawn(
+    CHROME_BIN,
+    [
+      '--headless',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--enable-webgl',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--ignore-gpu-blocklist',
+      `--remote-debugging-port=${cdpPort}`,
+      `--user-data-dir=${userDataDir}`,
+      'about:blank',
+    ],
+    { stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+
+  let cdp = null;
+  const consoleErrors = [];
+  const consoleWarnings = [];
+  const runtimeExceptions = [];
+
+  try {
+    const targets = await waitForJson(`http://127.0.0.1:${cdpPort}/json/list`, 15000);
+    const pageTarget = targets.find((t) => t.type === 'page') || targets[0];
+    if (!pageTarget?.webSocketDebuggerUrl) {
+      throw new Error('No page target debugger URL found');
+    }
+
+    cdp = new CDPClient(pageTarget.webSocketDebuggerUrl);
+    await cdp.connect();
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Log.enable');
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1280,
+      height: 820,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    cdp.on('Runtime.consoleAPICalled', (params) => {
+      const args = (params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
+      if (params.type === 'error') {
+        consoleErrors.push(args);
+      } else if (params.type === 'warning') {
+        consoleWarnings.push(args);
+      }
+    });
+
+    cdp.on('Runtime.exceptionThrown', (params) => {
+      const desc = params.exceptionDetails?.exception?.description || params.exceptionDetails?.text || 'Unknown exception';
+      runtimeExceptions.push(desc);
+    });
+
+    cdp.on('Log.entryAdded', (params) => {
+      const entry = params.entry;
+      if (!entry) return;
+      if (entry.level === 'error' && !entry.text?.includes('WebSocket')) {
+        consoleErrors.push(`${entry.source}: ${entry.text}`);
+      }
+    });
+
+    console.log('=== 3. Navigating Home, Checking RTL/LTR, Theme & Global Search ===');
+    await cdp.send('Page.navigate', { url: BASE_URL });
+    const homeReady = await waitForText(cdp, 'MecMovies', 12000);
+    assert('Home view renders MecMovies heading', homeReady);
+
+    // Language switch EN -> FA -> BI
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'English')?.click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const dirEn = await cdp.evalExpr(`document.documentElement.dir`);
+    assert('Switching to English sets dir="ltr"', dirEn === 'ltr');
+
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'فارسی')?.click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const dirFa = await cdp.evalExpr(`document.documentElement.dir`);
+    assert('Switching to Persian sets dir="rtl"', dirFa === 'rtl');
+
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().includes('FA+EN'))?.click()`);
+
+    // Theme toggle Dark -> Light
+    await cdp.evalExpr(`document.querySelector('button[aria-label="Toggle theme"]')?.click()`);
+    await new Promise((r) => setTimeout(r, 150));
+    const isDark = await cdp.evalExpr(`document.documentElement.classList.contains('dark')`);
+    assert('Theme toggle enables dark mode class', isDark === true);
+    await cdp.evalExpr(`document.querySelector('button[aria-label="Toggle theme"]')?.click()`);
+    await new Promise((r) => setTimeout(r, 150));
+
+    // Global Search modal -> Escape closes -> reopen -> open module -> shareable hash
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('۱۶۴') || b.textContent.includes('Search 164'))?.click()`);
+    await waitForSelector(cdp, 'input[placeholder*="Mohr"], input[placeholder*="دایره مور"]', 4000);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    let searchClosed = false;
+    for (let t = 0; t < 20; t++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const stillOpen = await cdp.evalExpr(`Boolean(document.querySelector('input[placeholder*="Mohr"], input[placeholder*="دایره مور"]'))`);
+      if (!stillOpen) {
+        searchClosed = true;
+        break;
+      }
+    }
+    assert('Global search modal closes cleanly on Escape key', searchClosed);
+
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('۱۶۴') || b.textContent.includes('Search 164'))?.click()`);
+    await waitForSelector(cdp, 'input[placeholder*="Mohr"], input[placeholder*="دایره مور"]', 4000);
+    await cdp.evalExpr(`(() => {
+      const inp = document.querySelector('input[placeholder*="Mohr"], input[placeholder*="دایره مور"]');
+      if (!inp) return false;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(inp, 'M12.10');
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    const hitM1210 = await waitForText(cdp, 'M12.10', 4000);
+    assert('Global search returns M12.10 result', hitM1210);
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('M12.10'))?.click()`);
+    const inPlayer = await waitForText(cdp, 'M12.10', 8000);
+    const playerHash = await cdp.evalExpr(`window.location.hash`);
+    assert('Opening module updates URL hash to shareable #player/...', inPlayer && playerHash.startsWith('#player/ch12/'));
+
+    console.log('=== 4. Testing Shareable Player Deep Link Reload & History Back/Forward ===');
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#ch01` });
+    const onCh01 = await waitForText(cdp, 'M1.1', 8000);
+    const ch01Debug = onCh01
+      ? ''
+      : await cdp.evalExpr(`JSON.stringify({ hash: location.hash, main: (document.querySelector('main')?.innerText || '').slice(0, 260) })`);
+    assert('Navigating to #ch01 opens Chapter 1', onCh01, ch01Debug);
+
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#player/ch01/m01_01_s000.html?idx=0` });
+    const deepPlayerLoaded = await waitForText(cdp, 'M1.1', 8000);
+    await cdp.send('Page.reload', { ignoreCache: false });
+    const afterReloadLoaded = await waitForText(cdp, 'M1.1', 8000);
+    const reloadedHash = await cdp.evalExpr(`window.location.hash`);
+    assert('Shareable #player deep link survives full browser reload', deepPlayerLoaded && afterReloadLoaded && reloadedHash.includes('m01_01_s000.html'));
+
+    await cdp.evalExpr(`window.history.back()`);
+    await new Promise((r) => setTimeout(r, 500));
+    const backHash = await cdp.evalExpr(`window.location.hash`);
+    assert('Browser Back navigates cleanly away from player', backHash === '#ch01');
+
+    console.log('=== 5. Testing Corrupt localStorage Recovery ===');
+    await cdp.evalExpr(`(() => {
+      localStorage.setItem('mecmovies_completed_v1', '{corrupt_json');
+      localStorage.setItem('mecmovies_saved_v1', '12345');
+      localStorage.setItem('mecmovies_lang_mode_v1', 'invalid_mode');
+      localStorage.setItem('mecmovies_exam_history_v1', '{bad');
+    })()`);
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#saved` });
+    await waitForText(cdp, 'JSON', 8000);
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await new Promise((r) => setTimeout(r, 300));
+    const savedRecovered = await waitForText(cdp, 'JSON', 12000);
+    const savedDebug = savedRecovered
+      ? ''
+      : await cdp.evalExpr(`JSON.stringify({ hash: location.hash, readyState: document.readyState, text: (document.body?.innerText || '').slice(0, 160) })`);
+    assert('App recovers gracefully from corrupt localStorage JSON & shows Export/Import JSON', savedRecovered, savedDebug);
+
+    console.log('=== 6. Testing Calculators Invalid Input Handling & Frame2D Phase-Next Controls ===');
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#calculators` });
+    const calcLoaded = await waitForText(cdp, 'تحلیل آموزشی', 10000);
+    assert('Calculators suite renders educational disclaimer badge', calcLoaded);
+
+    // Test clearing input triggers explicit validation error instead of NaN leak or silent 0
+    await cdp.evalExpr(`(() => {
+      const inp = document.querySelector('main input[type="number"]');
+      if (!inp) return false;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(inp, '');
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await new Promise((r) => setTimeout(r, 300));
+    const nanLeakMatch = await cdp.evalExpr(`(document.body?.innerText || '').match(/.{0,25}\\bNaN\\b.{0,25}/)?.[0] || ''`);
+    assert('Cleared numeric input produces zero NaN leaks in DOM', nanLeakMatch === '', nanLeakMatch);
+
+    // Open 2D Frame Analyzer inside calculators
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('قاب و خرپای دوبعدی') || b.textContent.includes('2D Frame'))?.click()`);
+    const frameLoaded = await waitForText(cdp, 'P-Δ', 8000);
+    assert('2D Frame Analyzer loads cleanly', frameLoaded);
+    await new Promise((r) => setTimeout(r, 250));
+    const hasUnsafeOkOver = await cdp.evalExpr(`(() => {
+      const cells = Array.from(document.querySelectorAll('table td, svg text')).map(el => el.textContent.trim());
+      return cells.some(t => t === 'OK' || t === 'OVER');
+    })()`);
+    assert('2D Frame Analyzer has zero misleading "OK" / "OVER" compliance badges', hasUnsafeOkOver === false);
+
+    // Test Phase-Next P-Delta toggle & Calculation Report button
+    const pDeltaClicked = await cdp.evalExpr(`(() => {
+      const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'P-Δ');
+      if (!btn) return false;
+      btn.click();
+      return true;
+    })()`);
+    const pDeltaFooterShown = await waitForText(cdp, 'مرتبه دوم P-Δ', 4000) || (await waitForText(cdp, 'Second-Order P-Δ', 1000));
+    const hasReportBtn = await cdp.evalExpr(`Boolean(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('گزارش محاسباتی') || b.textContent.includes('Calc Report')))`);
+    assert('Frame2D P-Δ toggle activates second-order solver cleanly', pDeltaClicked && pDeltaFooterShown);
+    assert('Frame2D Calc Report export button is rendered and accessible', hasReportBtn);
+
+    // Verify all visible header/nav buttons have accessible name (text, aria-label, or title)
+    const unlabeledHeaderBtns = await cdp.evalExpr(`(() => {
+      const btns = Array.from(document.querySelectorAll('header button')).filter(b => b.offsetParent !== null);
+      return btns.filter(b => !(b.textContent?.trim() || b.getAttribute('aria-label') || b.getAttribute('title'))).length;
+    })()`);
+    assert('All visible header buttons expose an accessible name/label', unlabeledHeaderBtns === 0, `unlabeled=${unlabeledHeaderBtns}`);
+
+    console.log('=== 7. Testing 3D Animations Studio & Multi-Viewport Zero Horizontal Overflow ===');
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#animations` });
+    const animLoaded = await waitForText(cdp, 'FEM', 10000);
+    assert('3D Animations Studio renders cleanly', animLoaded);
+    // Exercise peak fracture/spark phase (progress = 0.78) across scenes to guard against Three.js Euler warnings
+    await cdp.evalExpr(`(() => {
+      const rng = document.querySelector('main input[type="range"]');
+      if (!rng) return false;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(rng, '0.78');
+      rng.dispatchEvent(new Event('input', { bubbles: true }));
+      rng.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await new Promise((r) => setTimeout(r, 350));
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('تیر طره') || b.textContent.includes('Cantilever'))?.click()`);
+    await new Promise((r) => setTimeout(r, 400));
+    await cdp.evalExpr(`(() => {
+      const rng = document.querySelector('main input[type="range"]');
+      if (!rng) return false;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(rng, '0.78');
+      rng.dispatchEvent(new Event('input', { bubbles: true }));
+      rng.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await new Promise((r) => setTimeout(r, 350));
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('تست کشش') || b.textContent.includes('Steel vs Concrete'))?.click()`);
+    await new Promise((r) => setTimeout(r, 400));
+    await cdp.evalExpr(`(() => {
+      const rng = document.querySelector('main input[type="range"]');
+      if (!rng) return false;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(rng, '0.78');
+      rng.dispatchEvent(new Event('input', { bubbles: true }));
+      rng.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await new Promise((r) => setTimeout(r, 400));
+
+    // Multi-viewport responsive horizontal overflow audit across 360..1280px
+    const viewports = [
+      { width: 360, height: 780, dpr: 2, mobile: true },
+      { width: 390, height: 844, dpr: 2, mobile: true },
+      { width: 768, height: 1024, dpr: 1, mobile: false },
+      { width: 1024, height: 768, dpr: 1, mobile: false },
+      { width: 1280, height: 820, dpr: 1, mobile: false },
+    ];
+    for (const vp of viewports) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: vp.width,
+        height: vp.height,
+        deviceScaleFactor: vp.dpr,
+        mobile: vp.mobile,
+      });
+      await cdp.send('Page.navigate', { url: `${BASE_URL}/#home` });
+      const homeOk = await waitForSelector(cdp, 'main h1', 8000);
+      await new Promise((r) => setTimeout(r, 150));
+      const homeOverflow = await cdp.evalExpr(`document.documentElement.scrollWidth - window.innerWidth`);
+      assert(`Home ${vp.width}x${vp.height} zero horizontal overflow`, homeOk && homeOverflow <= 1, `overflow=${homeOverflow}px`);
+
+      await cdp.send('Page.navigate', { url: `${BASE_URL}/#calculators` });
+      const calcOk = await waitForText(cdp, 'تحلیل آموزشی', 8000);
+      await new Promise((r) => setTimeout(r, 150));
+      const calcOverflow = await cdp.evalExpr(`document.documentElement.scrollWidth - window.innerWidth`);
+      assert(`Calculators ${vp.width}x${vp.height} zero horizontal overflow`, calcOk && calcOverflow <= 1, `overflow=${calcOverflow}px`);
+    }
+
+    console.log('=== 8. Runtime Console & Uncaught Exception Summary ===');
+    assert(`Zero uncaught runtime exceptions (count=${runtimeExceptions.length})`, runtimeExceptions.length === 0, runtimeExceptions.join(' | '));
+    assert(`Zero browser console errors (count=${consoleErrors.length})`, consoleErrors.length === 0, consoleErrors.join(' | '));
+    assert(`Zero browser console warnings (count=${consoleWarnings.length})`, consoleWarnings.length === 0, consoleWarnings.join(' | '));
+
+    console.log(`\nE2E BROWSER SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} checks)`);
+    if (failed > 0) {
+      process.exitCode = 1;
+    }
+  } finally {
+    if (cdp) cdp.close();
+    try {
+      chromeProc.kill('SIGKILL');
+    } catch {
+      // ignore
+    }
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true });
+    } catch {
+      // ignore
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error('Fatal E2E runner error:', err);
+  process.exit(1);
+});

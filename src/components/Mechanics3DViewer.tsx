@@ -6,6 +6,7 @@ import { DiagramType } from '../data/module_specs';
 import type { LangMode } from './ChapterSandbox';
 import { DiagramSubVariant, resolveSubVariant } from './EngineeringDiagram';
 import { Eye, EyeOff, Grid, Layers, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { detectSoftwareWebGL } from '../lib/webgl_detect';
 
 export type Mode3D =
   | 'beam'
@@ -441,9 +442,14 @@ function createHollowTubeGeometry(
 
 function alignRodBetween(rod: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) {
   _vDir.subVectors(b, a);
-  const len = Math.max(0.001, _vDir.length());
+  const rawLen = _vDir.length();
+  const len = Math.max(0.001, rawLen);
   rod.position.copy(a).addScaledVector(_vDir, 0.5);
-  _vDir.divideScalar(len);
+  if (rawLen < 1e-6) {
+    _vDir.set(0, 1, 0);
+  } else {
+    _vDir.divideScalar(rawLen);
+  }
   _quat.setFromUnitVectors(_vUp, _vDir);
   rod.quaternion.copy(_quat);
   rod.scale.set(1, len, 1);
@@ -468,7 +474,7 @@ const ASSEMBLY_TITLES: Record<Mode3D, { fa: string; en: string }> = {
 
 function getVariantTitle(mode: Mode3D, variant: DiagramSubVariant): { fa: string; en: string } {
   const map: Partial<Record<DiagramSubVariant, { fa: string; en: string }>> = {
-    tension_test: { fa: 'دستگاه کشش ASTM و گلوئی‌شدن نمونه', en: 'ASTM Tensile UTM & Necking Rig' },
+    tension_test: { fa: 'دستگاه کشش ASTM و گلویی‌شدن نمونه', en: 'ASTM Tensile UTM & Necking Rig' },
     hooke_poisson: { fa: 'کالیپر میکرومتر سه‌محوره اثر پواسون', en: 'Tri-Axial Poisson Caliper Rig' },
     misfit_bar: { fa: 'پیچ‌بند لقی مونتاژ (Misfit Turnbuckle)', en: 'Interference Misfit Turnbuckle Rig' },
     rod_and_post: { fa: 'مجموعه ستون توخالی و بولت مرکزی', en: 'Concentric Hollow Post & Core Bolt' },
@@ -615,22 +621,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     if (!container) return;
 
     // Software WebGL guard
-    let isSoftwareGl = false;
-    try {
-      const probeCanvas = document.createElement('canvas');
-      const glProbe = probeCanvas.getContext('webgl2');
-      if (!glProbe) {
-        isSoftwareGl = true;
-      } else {
-        const ext = glProbe.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : glProbe.RENDERER;
-        const gpu = String(glProbe.getParameter(param) || '');
-        glProbe.getExtension('WEBGL_lose_context')?.loseContext();
-        isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      }
-    } catch {
-      isSoftwareGl = true;
-    }
+    const isSoftwareGl = detectSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -2372,7 +2363,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
             dogMesh,
             {
               id: 'dogbone_spec',
-              fa: 'نمونه دمبلی کشش ASTM (گلوئی‌شدن)',
+              fa: 'نمونه دمبلی کشش ASTM (گلویی‌شدن)',
               en: 'ASTM Dogbone Specimen (Ductile Necking)',
               faDesc: 'پس از رسیدن به تنش تسلیم و نهایی (σ_u)، ناحیه میانی دچار باریک‌شدگی شدید موضعی می‌شود.',
               enDesc: 'Elongates across gauge length and forms localized ductile necking above yield.',

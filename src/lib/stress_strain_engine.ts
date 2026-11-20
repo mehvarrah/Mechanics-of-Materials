@@ -30,6 +30,9 @@ export interface TensileMaterialSpec {
   epsU: number; // Strain at UTS (necking onset)
   sigmaF_MPa: number; // Engineering fracture stress (MPa)
   epsF: number; // Fracture strain (mm/mm)
+  modelKind: 'parametric_educational';
+  referenceRangeNoteFa: string;
+  referenceRangeNoteEn: string;
   descFa: string;
   descEn: string;
 }
@@ -50,6 +53,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.14,
     sigmaF_MPa: 315,
     epsF: 0.24,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'منطبق بر حدود اسمی کتب مرجع (E≈200 GPa، Fy≈250 MPa، Fu≈400 MPa) — داده خام آزمایشگاه کشش نیست.',
+    referenceRangeNoteEn: 'Parametric curve matched to nominal ASTM A36 / textbook bounds (E≈200 GPa, Fy≈250 MPa, Fu≈400 MPa) — not raw extensometer test data.',
     descFa:
       'رفتار شکل‌پذیر کلاسیک با حد تناسب واضح، نقطه تسلیم بالایی/پایینی (پله لودرز)، سخت‌شدگی کرنشی قابل‌توجه، گلویی‌شدن موضعی و شکست فنجان-مخروط.',
     descEn:
@@ -68,6 +74,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.085,
     sigmaF_MPa: 710,
     epsF: 0.15,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل پارامتریک آموزشی منطبق بر رده‌ی مقاومتی اسمی AISI 4140؛ جایگزین دیتاشیت گرید/عملیات حرارتی واقعی نیست.',
+    referenceRangeNoteEn: 'Educational parametric curve matched to nominal AISI 4140 reference values; not raw heat-treated test data.',
     descFa:
       'مقاومت تسلیم و نهایی بالا بدون پله تسلیم تیز؛ تسلیم از طریق روش آفست ۰.۲ درصد تعیین می‌شود و مدول تاب‌آوری (Resilience) بسیار بزرگی دارد.',
     descEn:
@@ -86,6 +95,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.075,
     sigmaF_MPa: 268,
     epsF: 0.12,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل پارامتریک آموزشی بر اساس مشخصات اسمی 6061-T6 (E≈69 GPa، σ_y,0.2%≈276 MPa) — داده خام آزمایشگاهی نیست.',
+    referenceRangeNoteEn: 'Educational parametric curve matched to nominal Al 6061-T6 handbook properties — not raw lab data.',
     descFa:
       'مدول الاستیسیته تقریباً یک‌سوم فولاد (۶۹ GPa) و بدون نقطه تسلیم مشخص؛ بنابراین تنش تسلیم منحصراً با خط موازی آفست ۰.۰۰۲ (۰.۲٪) استخراج می‌شود.',
     descEn:
@@ -104,6 +116,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.26,
     sigmaF_MPa: 155,
     epsF: 0.40,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل پارامتریک آموزشی بر اساس مشخصات اسمی مس آنیل‌شده (دمای اتاق، نرخ کرنش شبه‌استاتیک).',
+    referenceRangeNoteEn: 'Educational parametric curve matched to nominal annealed copper properties at room temperature.',
     descFa:
       'ماده بسیار شکل‌پذیر با افزایش طول شکست حدود ۴۰٪ و سخت‌شدگی کرنشی پیوسته از تنش تسلیم پایین تا گسیختگی.',
     descEn:
@@ -122,6 +137,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.0055,
     sigmaF_MPa: 185,
     epsF: 0.0055,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل پارامتریک آموزشی رفتار ترد کششی چدن خاکستری (ASTM Class 25/30 اسمی).',
+    referenceRangeNoteEn: 'Educational parametric model for brittle tensile behavior of nominal gray cast iron.',
     descFa:
       'ماده ترد بدون تسلیم پلاستیک قابل‌توجه و بدون گلویی‌شدن؛ در کرنش بسیار کوچک (~۰.۵۵٪) با صفحه شکست تخت عمود بر محور کشش به‌طور ناگهانی می‌شکند.',
     descEn:
@@ -140,6 +158,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.0085,
     sigmaF_MPa: 430,
     epsF: 0.0085,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل آموزشی مفهومی گذار ترد DBTT در سرمای 40- درجه؛ جایگزین داده آزمایش شارپی/کشش دماپایین نیست.',
+    referenceRangeNoteEn: 'Conceptual educational DBTT model at -40°C; not experimental low-temperature tensile test data.',
     descFa:
       'در دمای پایین‌تر از دمای گذار شکل‌پذیر به ترد (DBTT)، مدول الاستیسیته E تقریباً تغییر نمی‌کند اما لغزش نابه‌جایی‌ها متوقف شده و شکست ترد رخ می‌دهد (افت شدید چقرمگی u_T).',
     descEn:
@@ -158,6 +179,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.0118,
     sigmaF_MPa: 1650,
     epsF: 0.0118,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل خطی-الاستیک آموزشی کامپوزیت الیاف کربن ۰ درجه (تک‌جهته).',
+    referenceRangeNoteEn: 'Educational linear-elastic model for nominal 0° unidirectional carbon-epoxy laminate.',
     descFa:
       'لمینت تقویت‌شده با الیاف کربن هم‌راستا با بار: رفتار کاملاً خطی-الاستیک با استحکام کششی بسیار بالا (~۱۶۵۰ MPa) و شکست ناگهانی ترد الیاف بدون پله تسلیم.',
     descEn:
@@ -178,6 +202,9 @@ export const TENSILE_MATERIALS: Record<MaterialCurveId, TensileMaterialSpec> = {
     epsU: 0.55,
     sigmaF_MPa: 42,
     epsF: 0.55,
+    modelKind: 'parametric_educational',
+    referenceRangeNoteFa: 'مدل پارامتریک آموزشی رفتار کشش سرد پلیمر HDPE (حساس به نرخ کرنش و دما در واقعیت).',
+    referenceRangeNoteEn: 'Educational parametric curve for HDPE cold drawing (actual polymer response is strain-rate & temperature sensitive).',
     descFa:
       'پلیمر نیمه‌بلوری با مدول کم و تغییرشکل بزرگ: پس از اوج تسلیم اولیه، گلویی تشکیل شده و در تمام طول نمونه گسترش می‌یابد (کشش سرد)، سپس زنجیره‌های مولکولی هم‌جهت و سخت می‌شوند.',
     descEn:
@@ -195,8 +222,9 @@ export type CurveRegimeId =
 export interface StressStrainPointState {
   epsEng: number; // mm/mm
   sigmaEng_MPa: number; // engineering stress P/A0
-  epsTrue: number; // ln(1 + eps) up to necking
-  sigmaTrue_MPa: number; // sigmaEng * (1 + epsEng) corrected
+  epsTrue: number; // ln(1 + eps) exact only up to necking onset (epsU)
+  sigmaTrue_MPa: number; // sigmaEng * (1 + epsEng) up to epsU; schematic trend beyond necking
+  isPostNeckingApprox: boolean;
   regime: CurveRegimeId;
   elasticStrain: number; // sigma / E
   plasticStrain: number; // residual permanent strain upon unloading
@@ -207,13 +235,19 @@ export interface StressStrainPointState {
 
 /**
  * Evaluate continuous engineering stress (MPa) at engineering strain eps (0 .. epsF).
+ * Curves are parametric educational models calibrated to nominal reference ranges.
+ * True stress sigma_true = sigma_eng * (1 + eps_eng) and true strain eps_true = ln(1 + eps_eng)
+ * are strictly valid only under uniform deformation (eps <= epsU). Past necking,
+ * true values require instantaneous cross-sectional diameter measurement + Bridgman triaxiality
+ * correction and are therefore marked `isPostNeckingApprox = true`.
  */
 export function evalStressStrain(
   mat: TensileMaterialSpec,
   epsInput: number
 ): StressStrainPointState {
   const E_MPa = mat.E_GPa * 1000;
-  const eps = Math.max(0, Math.min(mat.epsF, epsInput));
+  const safeInput = Number.isFinite(epsInput) ? epsInput : 0;
+  const eps = Math.max(0, Math.min(mat.epsF, safeInput));
   const epsPL = mat.sigmaPL_MPa / E_MPa;
 
   let sigmaEng = 0;
@@ -350,11 +384,13 @@ export function evalStressStrain(
   const lateralContractRatio = Math.min(0.45, epsLatElastic + epsLatPlastic + neckFactor * 0.22);
   const areaRatio = Math.max(0.32, (1 - lateralContractRatio) ** 2);
 
+  const isPostNeckingApprox = neckFactor > 0;
   return {
     epsEng: eps,
     sigmaEng_MPa: sigmaEng,
     epsTrue,
     sigmaTrue_MPa: sigmaTrue,
+    isPostNeckingApprox,
     regime,
     elasticStrain,
     plasticStrain,

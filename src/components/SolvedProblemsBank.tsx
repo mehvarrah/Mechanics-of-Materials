@@ -23,6 +23,7 @@ import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { Mechanics3DViewer, mapDiagramTo3DMode } from './Mechanics3DViewer';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { loadValidatedStringArray, saveValidatedJson } from '../lib/safe_storage';
 
 interface SolvedProblemsBankProps {
   langMode: LangMode;
@@ -68,21 +69,12 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
   const [userAnswer, setUserAnswer] = useState<string>('');
   const [checkState, setCheckState] = useState<'idle' | 'correct' | 'wrong'>('idle');
 
-  const [completedProblems, setCompletedProblems] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_SOLVED_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [completedProblems, setCompletedProblems] = useState<string[]>(() =>
+    loadValidatedStringArray(STORAGE_SOLVED_KEY, 200)
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_SOLVED_KEY, JSON.stringify(completedProblems));
-    } catch {
-      // ignore storage quota errors
-    }
+    saveValidatedJson(STORAGE_SOLVED_KEY, completedProblems);
   }, [completedProblems]);
 
   const categoryCounts = useMemo(() => {

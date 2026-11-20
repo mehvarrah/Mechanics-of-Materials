@@ -19,6 +19,7 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath } from './TextbookMath';
 import { CantileverVideoReplica } from './CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from './TopicAnimationPlayer';
+import { detectSoftwareWebGL } from '../lib/webgl_detect';
 
 export type AnimationSceneId = 'tension_comp' | 'cantilever' | 'cross_section' | 'material_lab';
 export type LabSubMode = 'dual_utm' | 'rc_flow';
@@ -39,6 +40,7 @@ const _vB = new THREE.Vector3();
 const _vDir = new THREE.Vector3();
 const _vUp = new THREE.Vector3(0, 1, 0);
 const _quat = new THREE.Quaternion();
+const _euler = new THREE.Euler();
 const _mat4 = new THREE.Matrix4();
 const _scale = new THREE.Vector3();
 
@@ -281,7 +283,7 @@ const SCENE_TABS: Array<{
     id: 'tension_comp',
     fa: '۱. کشش در برابر فشار و کمانش',
     en: '1. Tension vs Compression',
-    tagFa: 'گلوئی‌شدن و لهیدگی FEM',
+    tagFa: 'گلویی‌شدن و لهیدگی FEM',
     tagEn: 'FEM Necking & Buckling',
   },
   {
@@ -417,23 +419,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     const container = canvasMountRef.current;
     if (!container || typeof window === 'undefined') return;
 
-    // 1. Software-WebGL probe
-    let isSoftwareGl = false;
-    try {
-      const probe = document.createElement('canvas');
-      const gl = probe.getContext('webgl2');
-      if (!gl) {
-        isSoftwareGl = true;
-      } else {
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param) || '');
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      }
-    } catch {
-      isSoftwareGl = true;
-    }
+    const isSoftwareGl = detectSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -753,7 +739,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
               );
               const sc = Math.max(0.01, 1 - burst);
               _scale.set(sc, sc, sc);
-              _quat.setFromEuler(_vDir.set(elapsed + s, s, 0) as unknown as THREE.Euler);
+              _quat.setFromEuler(_euler.set(elapsed + s, s, 0));
               _mat4.compose(_vA, _quat, _scale);
               sparkInst.setMatrixAt(s, _mat4);
             }
@@ -1188,7 +1174,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
                 );
                 const sc = Math.max(0.05, 1 - burst * 0.65);
                 _scale.set(sc, sc, sc);
-                _quat.setFromEuler(_vDir.set(elapsed * 3 + s, s, 0) as unknown as THREE.Euler);
+                _quat.setFromEuler(_euler.set(elapsed * 3 + s, s, 0));
                 _mat4.compose(_vA, _quat, _scale);
                 shardInst.setMatrixAt(s, _mat4);
               }
@@ -1520,7 +1506,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {telemetry.steelNecking
-                  ? t('گلوئی‌شدن و تسلیم پلاستیک', 'Ductile Necking & Yield')
+                  ? t('گلویی‌شدن و تسلیم پلاستیک', 'Ductile Necking & Yield')
                   : telemetry.steelYielded
                   ? t('تسلیم و سخت‌شدگی', 'Yield Plateau')
                   : t('ناحیه الاستیک خطی', 'Linear Elastic')}
@@ -1543,7 +1529,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
             {labSubMode === 'dual_utm'
               ? t(
-                  'فولاد پیش از گسیختگی تغییر طول و گلوئی‌شدن بزرگ دارد، اما بتن به شکل ناگهانی در امتداد صفحه برش ۴۵ درجه خرد می‌شود.',
+                  'فولاد پیش از گسیختگی تغییر طول و گلویی‌شدن بزرگ دارد، اما بتن به شکل ناگهانی در امتداد صفحه برش ۴۵ درجه خرد می‌شود.',
                   'Steel undergoes dramatic elongation and necking before rupture, whereas concrete snaps suddenly along a 45° shear plane.'
                 )
               : t(
@@ -1908,7 +1894,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               {t(
-                'با افزایش بار کششی، عضو افزایش طول داده و در جهت عرضی منقبض می‌شود؛ پس از رسیدن به تنش نهایی، گلوئی‌شدن موضعی رخ می‌دهد.',
+                'با افزایش بار کششی، عضو افزایش طول داده و در جهت عرضی منقبض می‌شود؛ پس از رسیدن به تنش نهایی، گلویی‌شدن موضعی رخ می‌دهد.',
                 'As tensile load climbs, the I-column elongates while contracting laterally; beyond yield, localized ductile necking develops.'
               )}
             </p>
@@ -1941,13 +1927,13 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div className="rounded-xl border border-orange-200 dark:border-orange-900/60 bg-slate-50/90 dark:bg-[#0D171C] p-3.5 space-y-2">
             <div className="flex items-center justify-between font-bold text-orange-700 dark:text-orange-300">
-              <span>{t('منشور خطی تنش خمشی σ(y)', 'Linear Bending Stress Prism σ(y)')}</span>
+              <span>{t('منشور خطی تنش خمشی مثبت (+M)', 'Linear Bending Stress Prism (+M Sagging)')}</span>
               <TextbookMath expr={'\\sigma = -\\frac{M\\,y}{I}'} size="sm" />
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               {t(
-                'تنش خمشی روی محور خنثی (Neutral Axis) صفر است و به‌صورت خطی تا دورترین تارهای بالا (فشار نارنجی) و پایین (کشش فیروزه‌ای) افزایش می‌یابد.',
-                'Bending stress vanishes at the Neutral Axis and grows linearly to peak compression (orange) and tension (cyan) at outer fibers.'
+                'تحت لنگر خمشی مثبت (تیر دو سر ساده)، تنش روی محور خنثی صفر است و خطی تا فشار بیشینه در بالا (نارنجی) و کشش بیشینه در پایین (فیروزه‌ای) تغییر می‌کند.',
+                'Under positive sagging moment (+M), bending stress vanishes at the Neutral Axis and grows linearly to peak top compression (orange) and bottom tension (cyan).'
               )}
             </p>
           </div>

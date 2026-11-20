@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import { detectSoftwareWebGL } from '../lib/webgl_detect';
 
 interface CantileverVideoReplicaProps {
   langMode: LangMode;
@@ -21,7 +22,7 @@ interface CantileverVideoReplicaProps {
 
 const _color = new THREE.Color();
 const _vA = new THREE.Vector3();
-const _vRot = new THREE.Vector3();
+const _euler = new THREE.Euler();
 const _quat = new THREE.Quaternion();
 const _scale = new THREE.Vector3();
 const _mat4 = new THREE.Matrix4();
@@ -174,22 +175,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     const container = mountRef.current;
     if (!container || typeof window === 'undefined') return;
 
-    let isSoftwareGl = false;
-    try {
-      const probe = document.createElement('canvas');
-      const gl = probe.getContext('webgl2');
-      if (!gl) {
-        isSoftwareGl = true;
-      } else {
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param) || '');
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      }
-    } catch {
-      isSoftwareGl = true;
-    }
+    const isSoftwareGl = detectSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -598,7 +584,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
           _vA.set(ox + Math.cos(ang) * rad * 0.8, 0.05 + Math.sin(ang) * rad - burst * burst * 0.35, ((s % 5) - 2) * 0.1);
           const sc = Math.max(0.01, 1 - burst);
           _scale.set(sc, sc, sc);
-          _quat.setFromEuler(_vRot.set(elapsed * 4 + s, s, 0) as unknown as THREE.Euler);
+          _quat.setFromEuler(_euler.set(elapsed * 4 + s, s, 0));
           _mat4.compose(_vA, _quat, _scale);
           sparkInst.setMatrixAt(s, _mat4);
         }
@@ -671,8 +657,15 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
   const revealSlope = Math.max(0, Math.min(1, (diagramProgress - 0.42) / 0.14));
   const revealDefl = Math.max(0, Math.min(1, (diagramProgress - 0.50) / 0.15));
 
-  const aRatio = diagramProgress < 0.44 ? 0.96 : diagramProgress < 0.66 ? 0.96 - ((diagramProgress - 0.44) / 0.22) * 0.56 : diagramProgress < 0.85 ? 0.48 : 0.92;
-  const P_val = diagramProgress >= 0.66 && diagramProgress < 0.85 ? 145 : 80;
+  const aRatio = diagramProgress < 0.44 ? 0.96 : diagramProgress < 0.66 ? 0.96 - ((diagramProgress - 0.44) / 0.22) * 0.48 : diagramProgress < 0.85 ? 0.48 : 0.92;
+  const P_val =
+    diagramProgress < 0.66
+      ? 80
+      : diagramProgress < 0.72
+      ? Math.round(80 + ((diagramProgress - 0.66) / 0.06) * 65)
+      : diagramProgress < 0.85
+      ? 145
+      : 80;
   const L_val = 4.0;
   const wSvg = 760;
   const x0 = 70;
@@ -739,7 +732,9 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
 
         {/* Crisp Callout Labels Overlay (Zero backdrop-filter, crisp pointers matching video) */}
         <div className="pointer-events-none px-4 py-1.5 bg-[#0B141B]/95 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tabular" dir="ltr">
-          <span className="text-slate-300">Fixed Support (R = P = {P_val} kN, M_max = -P·L)</span>
+          <span className="text-slate-300">
+            Fixed Support (R = P = {P_val} kN, M_max = -{(P_val * aRatio * L_val).toFixed(0)} kN·m)
+          </span>
           <span className="text-rose-400 font-bold">
             {activePhaseIdx === 3
               ? 'INCREASING P_max → 45° SHEAR CRACKS & CUP-AND-CONE RUPTURE'
@@ -763,8 +758,8 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="rounded-xl border border-rose-500/40 bg-[#0D1720] p-3">
               <div className="flex items-center justify-between text-xs font-bold text-rose-300 mb-1" dir="ltr">
-                <span>Bending Stresses (σ = M·y / I)</span>
-                <span>σ_max Tension (+) / Compression (−)</span>
+                <span>Bending Stresses · Cantilever Hogging (M &lt; 0)</span>
+                <span>Top Tension (+) / Bot Compression (−)</span>
               </div>
               <svg viewBox="0 0 360 135" className="w-full h-32" direction="ltr">
                 <line x1="180" y1="14" x2="180" y2="122" stroke="#64748b" strokeWidth="1.4" />
@@ -773,8 +768,8 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
                 <polygon points="180,68 180,20 75,20" fill="rgba(239,68,68,0.28)" stroke="#ef4444" strokeWidth="2" />
                 <polygon points="180,68 180,116 285,116" fill="rgba(59,130,246,0.28)" stroke="#3b82f6" strokeWidth="2" />
                 <text x="190" y="63" fontSize="10" fill="#38bdf8">Neutral Axis (σ = 0)</text>
-                <text x="58" y="16" fontSize="10.5" fontWeight="700" fill="#f87171">σ_max (Tension, +)</text>
-                <text x="200" y="128" fontSize="10.5" fontWeight="700" fill="#60a5fa">σ_max (Compression, −)</text>
+                <text x="58" y="16" fontSize="10.5" fontWeight="700" fill="#f87171">σ_max (Top Tension, +)</text>
+                <text x="196" y="128" fontSize="10.5" fontWeight="700" fill="#60a5fa">σ_max (Bot Compression, −)</text>
               </svg>
             </div>
 
@@ -851,7 +846,9 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
                 strokeWidth="2"
               />
               <text x={x0 + 8} y="15" fontSize="10.5" fontWeight="700" fill="#fda4af">
-                M_max = -P × L = -{(P_val * aRatio * L_val).toFixed(0)} kN·m
+                {aRatio < 0.94
+                  ? `M_max = -P·a = -${(P_val * aRatio * L_val).toFixed(0)} kN·m`
+                  : `M_max = -P·L = -${(P_val * aRatio * L_val).toFixed(0)} kN·m`}
               </text>
               <text x={xLoadPx + 8} y="25" fontSize="10" fill="#94a3b8">M = 0</text>
             </g>

@@ -378,9 +378,24 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
 
         {/* Material Note & Curve Overlays */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-3xl">
-            {langMode === 'en' ? mat.descEn : mat.descFa}
-          </p>
+          <div className="space-y-1 max-w-3xl">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              {langMode === 'en' ? mat.descEn : mat.descFa}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                {uiLang === 'fa' ? 'مدل پارامتریک آموزشی' : 'Parametric Educational Model'}
+              </span>
+              <span>{uiLang === 'fa' ? mat.referenceRangeNoteFa : mat.referenceRangeNoteEn}</span>
+              {activeSpecimenState.isPostNeckingApprox && (
+                <span className="text-amber-700 dark:text-amber-400 font-medium">
+                  {uiLang === 'fa'
+                    ? '· پس از گلویی‌شدن، منحنی تنش حقیقی تقریبی/نمایشی است (نیازمند اندازه‌گیری قطر لحظه‌ای و تصحیح بریجمن).'
+                    : '· Post-necking true stress is an educational approximation (requires instantaneous diameter tracking + Bridgman correction).'}
+                </span>
+              )}
+            </div>
+          </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-700 dark:text-slate-300">
             <label className="flex items-center gap-1.5 cursor-pointer">

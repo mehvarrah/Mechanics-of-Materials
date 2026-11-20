@@ -15,6 +15,7 @@ import {
   BookOpenCheck,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import { loadValidatedExamHistory, saveValidatedJson, type ExamHistoryEntry } from '../lib/safe_storage';
 import { FA_CHAPTERS, FA_MOVIES, translateCategory } from '../data/translations_fa';
 import { getModuleSpec } from '../data/module_specs';
 import {
@@ -76,8 +77,9 @@ const SEMESTER_WEEKS: {
   { week: 11, topicFa: 'خیز تیرها، خط الاستیک و شرایط مرزی', topicEn: 'Beam Deflection, Boundary Conditions & Superposition', chId: 'ch10', moduleIndices: [0, 1, 3, 5] },
   { week: 12, topicFa: 'تیرهای نامعین استاتیکی', topicEn: 'Statically Indeterminate Beams', chId: 'ch11', moduleIndices: [0, 1, 3] },
   { week: 13, topicFa: 'تبدیل تنش صفحه‌ای و دایره مور تنش', topicEn: 'Stress Transformation & Mohr’s Circle', chId: 'ch12', moduleIndices: [0, 2, 9, 10] },
-  { week: 14, topicFa: 'تبدیل کرنش، گل‌سنگ کرنش و مخازن جدارنازک', topicEn: 'Strain Rosettes & Thin-Walled Pressure Vessels', chId: 'ch13', moduleIndices: [0, 1, 2] },
-  { week: 15, topicFa: 'بارگذاری‌های مرکب سه‌بعدی و مرور جامع پایان‌ترم', topicEn: 'Combined 3D Loadings & Final Exam Review', chId: 'ch15', moduleIndices: [0, 2, 4] },
+  { week: 14, topicFa: 'تبدیل کرنش و گل‌سنگ کرنش (روزت)', topicEn: 'Strain Transformation & Strain Gage Rosettes', chId: 'ch13', moduleIndices: [0, 1, 2] },
+  { week: 15, topicFa: 'مخازن تحت فشار استوانه‌ای و کروی جدارنازک', topicEn: 'Thin-Walled Cylindrical & Spherical Pressure Vessels', chId: 'ch14', moduleIndices: [0, 1, 2] },
+  { week: 16, topicFa: 'بارگذاری مرکب، مرکز سطح، ممان اینرسی و مرور نهایی', topicEn: 'Combined Loadings, Section Properties & Final Review', chId: 'ch15', moduleIndices: [0, 2, 4] },
 ];
 
 export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
@@ -103,15 +105,9 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
   const [numInputs, setNumInputs] = useState<Record<string, string>>({});
   const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
-  const [examHistory, setExamHistory] = useState<
-    { id: number; dateStr: string; scope: string; level: string; score20: number; letter: string; correct: number; total: number }[]
-  >(() => {
-    try {
-      return JSON.parse(localStorage.getItem('mecmovies_exam_history_v1') || '[]');
-    } catch {
-      return [];
-    }
-  });
+  const [examHistory, setExamHistory] = useState<ExamHistoryEntry[]>(() =>
+    loadValidatedExamHistory('mecmovies_exam_history_v1', 20)
+  );
 
   useEffect(() => {
     if (activeTab !== 'finalexam' || examSubmitted) return;
@@ -248,7 +244,8 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
     const raw = (numInputs[q.id] || '').trim();
     const val = parseFloat(raw);
     if (Number.isNaN(val) || typeof q.correctValue !== 'number') return false;
-    const tol = q.tolerance ?? Math.max(Math.abs(q.correctValue) * 0.03, 0.25);
+    const absC = Math.abs(q.correctValue);
+    const tol = q.tolerance ?? (absC < 2 ? Math.max(absC * 0.03, 0.03) : Math.max(absC * 0.03, 0.2));
     return Math.abs(val - q.correctValue) <= tol;
   };
 
@@ -297,11 +294,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
     };
     setExamHistory((prev) => {
       const updated = [entry, ...prev].slice(0, 6);
-      try {
-        localStorage.setItem('mecmovies_exam_history_v1', JSON.stringify(updated));
-      } catch {
-        // ignore storage quota errors
-      }
+      saveValidatedJson('mecmovies_exam_history_v1', updated);
       return updated;
     });
   };

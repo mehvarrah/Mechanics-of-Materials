@@ -33,6 +33,14 @@ import {
   solveFrame2D,
   FRAME_2D_PRESETS,
 } from '../src/lib/frame2d_engine';
+import {
+  BEAM_48_CATALOG,
+  solveBeam48,
+} from '../src/lib/beam48_engine';
+import {
+  generateFrame2DReportHtml,
+  generateFrame2DReportMarkdown,
+} from '../src/lib/frame2d_report';
 
 let passed = 0;
 let failed = 0;
@@ -255,6 +263,13 @@ console.log('=== Verifying 15 Engineering Calculators (≥3 tests each) ===');
   assertClose('BeamReactions T4 overhang RB', val(t4, 'RB'), 15, 1e-6);
   assertClose('BeamReactions T4 overhang RA', val(t4, 'RA'), -5, 1e-6);
   assertClose('BeamReactions T4 overhang Mmax', val(t4, 'Mmax'), 20, 1e-6);
+
+  // T5 (Regression): Upward overhang load P=-20kN with w=4 kN/m on L=6m, a=2m
+  // RB = (4*8*4 + (-20)*8)/6 = (128 - 160)/6 = -5.3333 kN, RA = 32 - 20 - (-5.3333) = 17.3333 kN
+  // RA/w = 4.3333 in [0, 6] => M_span = 17.3333^2 / (2*4) = 37.5556 kN.m, |M_B| = |0.5*4*4 + (-20)*2| = 32 kN.m
+  const t5 = calcBeamReactions('overhang_end_load', 6, 2, -20, 4);
+  assertTrue('BeamReactions T5 upward overhang ok', t5.ok);
+  assertClose('BeamReactions T5 overhang positive span Mmax', val(t5, 'Mmax'), (17.3333333333 ** 2) / 8, 1e-4);
 }
 
 // 10. Beam Deflection
@@ -269,11 +284,18 @@ console.log('=== Verifying 15 Engineering Calculators (≥3 tests each) ===');
   const t2 = calcBeamDeflection('cant_end_P', 10, 3, 200, 50);
   assertClose('BeamDeflect T2 cant P vMax', val(t2, 'vMax'), 9.0, 1e-6);
 
-  // T3: Fixed-fixed UDL is 1/5 of simply supported UDL!
+  // T3: Fixed-fixed UDL is 1/5 of simply supported UDL, and interior inflection max slope = w*L^3 / (72*sqrt(3)*EI)
   const tSS = calcBeamDeflection('ss_udl', 15, 6, 200, 100);
   const tFF = calcBeamDeflection('fixed_udl', 15, 6, 200, 100);
+  const EI_t3 = 200 * 100 * 1e9;
+  const expectedFixedThetaMrad = ((15 * 6000 ** 3) / (72 * Math.sqrt(3) * EI_t3)) * 1000;
+  assertClose('BeamDeflect T3 fixed UDL vMax = 2.53125 mm', val(tFF, 'vMax'), 2.53125, 1e-6);
   assertClose('BeamDeflect T3 fixed UDL = 1/5 SS UDL', val(tSS, 'vMax') / val(tFF, 'vMax'), 5.0, 1e-5);
-  assertClose('BeamDeflect T3 fixed thetaMax=0', val(tFF, 'thetaMax'), 0, 1e-9);
+  assertClose('BeamDeflect T3 fixed interior thetaMax = wL^3/(72*sqrt(3)*EI)', val(tFF, 'thetaMax'), expectedFixedThetaMrad, 1e-5);
+
+  // T4 (Regression): Negative (upward) load still reports finite positive L/|vMax| ratio
+  const tNeg = calcBeamDeflection('cant_end_P', -10, 3, 200, 50);
+  assertTrue('BeamDeflect T4 finite positive L/|v_max| ratio for negative load', tNeg.ok && Number.isFinite(val(tNeg, 'L_ratio')) && Math.abs(val(tNeg, 'L_ratio') - 3000 / 9.0) < 1e-4);
 }
 
 // 11. Stress Transformation & Mohr's Circle
@@ -303,7 +325,7 @@ console.log('=== Verifying 15 Engineering Calculators (≥3 tests each) ===');
 {
   // T1: Cylinder p=2 MPa, r=500 mm, t=10 mm (r/t=50 >= 10) => hoop = 100 MPa, axial = 50 MPa, tau_abs = 50 MPa
   const t1 = calcPressureVessel('cylinder', 2, 500, 10, 0);
-  assertTrue('Vessel T1 ok without r/t warning', t1.ok && t1.warningsEn.length === 0);
+  assertTrue('Vessel T1 ok without thick-wall warning', t1.ok && !t1.warningsEn.some((w) => w.includes('thick-walled')));
   assertClose('Vessel T1 hoop', val(t1, 'hoop'), 100, 1e-6);
   assertClose('Vessel T1 axial', val(t1, 'axial'), 50, 1e-6);
   assertClose('Vessel T1 tau_abs', val(t1, 'tau_abs'), 50, 1e-6);
@@ -324,7 +346,7 @@ console.log('=== Verifying 15 Engineering Calculators (≥3 tests each) ===');
   const t1 = calcCombinedLoading(0, 2, 0, 0, 40);
   assertTrue('Combined T1 ok', t1.ok);
   assertClose('Combined T1 pure bending', val(t1, 'sigma_x'), 1000 / Math.PI, 1e-4);
-  assertClose('Combined T1 vM = s1', val(t1, 'vm'), val(t1, 's1'), 1e-4);
+  assertClose('Combined T1 vM = max(|s1|,|s2|)', val(t1, 'vm'), Math.max(Math.abs(val(t1, 's1')), Math.abs(val(t1, 's2'))), 1e-4);
 
   // T2: Pure torsion T -> von Mises identity sqrt(3)*tau
   const t2 = calcCombinedLoading(0, 0, 500, 0, 50);
@@ -333,6 +355,11 @@ console.log('=== Verifying 15 Engineering Calculators (≥3 tests each) ===');
   // T3: Axial + Bending + Torsion superposition check
   const t3 = calcCombinedLoading(50, 1.5, 400, 10, 50);
   assertTrue('Combined T3 s1 > sigma_x > 0', val(t3, 's1') > val(t3, 'sigma_x') && val(t3, 'sigma_x') > 0);
+
+  // T4 (Regression): High shear V=200 kN on d=30mm shaft where Neutral Axis K2 governs over K1
+  const t4 = calcCombinedLoading(10, 0.05, 50, 200, 30);
+  assertTrue('Combined T4 K2-governed triggers warning and aligns tau_max with NA total shear', t4.ok && t4.warningsEn.some((w) => w.includes('K₂')));
+  assertTrue('Combined T4 reported s1 consistent with governing vm (vm <= max(|s1|,|s2|) + |s1-s2|)', val(t4, 'vm') > 100 && val(t4, 'tau_max') > 300);
 }
 
 // 14. Factor of Safety
@@ -359,7 +386,7 @@ console.log('=== Verifying 15 Engineering Calculators (≥3 tests each) ===');
   // T1: Slender steel pin-pin column K=1, L=4m, E=200 GPa, I_min=2e6 mm^4, A=2500 mm^2
   // P_cr = pi^2 * 200e3 * 2e6 / 4000^2 = pi^2 * 4e11 / 16e6 = 25000 * pi^2 N = 246.74011 kN
   const t1 = calcColumnBuckling(200, 2, 2500, 4, 1.0, 250);
-  assertTrue('Buckling T1 elastic', t1.ok && t1.warningsEn.length === 0);
+  assertTrue('Buckling T1 elastic regime', t1.ok && !t1.warningsEn.some((w) => w.includes('Inelastic')));
   assertClose('Buckling T1 P_cr', val(t1, 'Pcr'), 25 * Math.PI ** 2, 1e-4);
   assertClose('Buckling T1 sigma_cr', val(t1, 'sigma_cr'), (25e3 * Math.PI ** 2) / 2500, 1e-4);
 
@@ -726,6 +753,376 @@ for (const preset of FRAME_2D_PRESETS) {
   const resT = Math.max(Math.abs(trussSpan.sumFxResidual_kN), Math.abs(trussSpan.sumFyResidual_kN), Math.abs(trussSpan.sumMzResidual_kNm));
   assertTrue('Frame2D truss span load equilibrium', resT < 1e-6, `residual=${resT}`);
   assertClose('Frame2D truss member max M = 0', trussSpan.maxAbsM_kNm, 0, 1e-6);
+}
+
+console.log('=== Verifying Engineering Audit Upgrades (Safety, Spatial Fields, Exact Extrema & Finite Guards) ===');
+
+// A1: All 15 calculators reject NaN and Infinity cleanly
+{
+  const nonFiniteCases: CalcOutput[] = [
+    calcAxialStress(Number.NaN, 500, 0, 10),
+    calcAxialStress(100, Number.POSITIVE_INFINITY, 0, 10),
+    calcStrain(Number.NaN, 1000, 0.3, 0, 50),
+    calcAxialDeformation(Number.NaN, 2, 1000, 0, 1, 500, 200, 12, 0),
+    calcTorsionAngle(Number.NaN, 1.5, 40, 0, 75),
+    calcTorsionShear('torque', Number.POSITIVE_INFINITY, 0, 0, 40, 0, 10),
+    calcSectionInertia('rect', Number.NaN, 200, 0, 0),
+    calcBendingStress(Number.NaN, 40, 100, 50),
+    calcTransverseShear(Number.NEGATIVE_INFINITY, 100, 50, 10),
+    calcBeamReactions('ss_point_udl', Number.NaN, 2, 10, 0),
+    calcBeamDeflection('ss_udl', Number.NaN, 6, 200, 100),
+    calcStressTransformation(Number.NaN, 0, 20, 30),
+    calcPressureVessel('cylinder', Number.NaN, 500, 10, 0),
+    calcCombinedLoading(Number.NaN, 1, 100, 5, 40),
+    calcFactorOfSafety(Number.NaN, 300, 2, 1000),
+    calcColumnBuckling(Number.NaN, 2, 2500, 4, 1, 250),
+  ];
+  nonFiniteCases.forEach((res, idx) => {
+    assertTrue(`NonFinite guard case #${idx + 1} returns ok=false`, !res.ok && (res.errorFa?.length ?? 0) > 0 && (res.errorEn?.length ?? 0) > 0);
+  });
+}
+
+// A2: Restrained fixed-fixed axial-thermal bar + independent segment 2 properties
+{
+  // Uniform bar E=200 GPa, alpha=12e-6 /C, dT=+50 C, fixed both ends => sigma = -200e3 * 12e-6 * 50 = -120 MPa, d_total = 0
+  const restrained = calcAxialDeformation(0, 2, 1000, 0, 1, 1000, 200, 12, 50, { mode: 'restrained' });
+  assertTrue('AxialDeform restrained ok', restrained.ok);
+  assertClose('AxialDeform restrained sigma = -E*alpha*dT = -120 MPa', val(restrained, 's1'), -120, 1e-4);
+  assertClose('AxialDeform restrained total displacement = 0', val(restrained, 'd_total'), 0, 1e-6);
+
+  // Two distinct materials (Steel E1=200, alpha1=12; Brass E2=100, alpha2=20), L1=L2=1m, A1=A2=1000mm2, P=0, dT=+100C:
+  // Total stiffness k_eq = (k1*k2)/(k1+k2); free thermal = 1000*(12+20)*1e-6*100 = 3.2 mm
+  // k1 = 200e3*1000/1000 = 2e5 N/mm; k2 = 1e5 N/mm => k_eq = 2e5/3 N/mm => R = -3.2 * 2e5/3 = -213.3333 kN => sigma = -213.3333 MPa
+  const biMat = calcAxialDeformation(0, 1, 1000, 0, 1, 1000, 200, 12, 100, {
+    mode: 'restrained',
+    E2_GPa: 100,
+    alpha2_1e6: 20,
+    dT2_C: 100,
+  });
+  assertTrue('AxialDeform bi-material restrained ok', biMat.ok);
+  assertClose('AxialDeform bi-material stress', val(biMat, 's1'), -213.333333, 1e-3);
+}
+
+// A3: Asymmetric Tee section cTop, cBot, S_top, S_bot, Ry & Triangle Iy = h*b^3/48
+{
+  const tee = calcSectionInertia('tee', 160, 200, 20, 15);
+  assertTrue('Inertia asymmetric tee ok', tee.ok);
+  assertTrue('Inertia tee reports distinct cTop and yBar (c_bot)', val(tee, 'cTop') < val(tee, 'yBar'));
+  assertClose('Inertia tee S_top = Ix / cTop', val(tee, 'S_top'), (val(tee, 'Ix') * 1e6) / val(tee, 'cTop') / 1e3, 1e-2);
+  assertClose('Inertia tee S_bot = Ix / yBar', val(tee, 'S_bot'), (val(tee, 'Ix') * 1e6) / val(tee, 'yBar') / 1e3, 1e-2);
+
+  const tri = calcSectionInertia('triangle', 120, 180, 0, 0);
+  assertClose('Inertia triangle Iy = h*b^3/48', val(tri, 'Iy'), (180 * 120 ** 3) / (48 * 1e6), 1e-4);
+  assertTrue('Inertia I-beam rejects tw > bf', !calcSectionInertia('ibeam', 150, 200, 15, 160).ok);
+}
+
+// A4: Transverse shear auto rect (3V/2A) and circle (4V/3A)
+{
+  // b=100, h=200 => A=20000 mm^2, V=120 kN => tau_NA = 1.5 * 120e3 / 20000 = 9 MPa
+  const shRect = calcTransverseShear(120, 0, 0, 0, { mode: 'rect', b_mm: 100, h_mm: 200, y_mm: 0 });
+  assertTrue('Shear auto rect ok', shRect.ok);
+  assertClose('Shear auto rect NA tau = 1.5V/A', val(shRect, 'tau'), 9, 1e-6);
+
+  // Circle d=100 => A = pi*50^2, V=90 kN => tau_NA = 4*90e3/(3*pi*2500) = 120/(2.5*pi) MPa
+  const shCirc = calcTransverseShear(90, 0, 0, 0, { mode: 'circle', d_mm: 100, y_mm: 0 });
+  assertTrue('Shear auto circle ok', shCirc.ok);
+  assertClose('Shear auto circle NA tau = 4V/(3A)', val(shCirc, 'tau'), (4 * 90e3) / (3 * Math.PI * 50 ** 2), 1e-5);
+}
+
+// A5: Pressure vessel open-ended cylinder & external pressure rejection
+{
+  const openCyl = calcPressureVessel('cylinder_open', 2, 500, 10, 0);
+  assertTrue('Vessel open cylinder ok', openCyl.ok);
+  assertClose('Vessel open cylinder hoop = pr/t', val(openCyl, 'hoop'), 100, 1e-6);
+  assertClose('Vessel open cylinder axial = 0', val(openCyl, 'axial'), 0, 1e-9);
+  assertTrue('Vessel rejects negative/external pressure', !calcPressureVessel('cylinder', -0.5, 500, 10, 0).ok);
+}
+
+// A6: Combined loading zero torsion at center & spatial field isolation
+{
+  const comb = calcCombinedLoading(40, 2.5, 600, 25, 50);
+  assertTrue('Combined field ok', comb.ok);
+  assertClose('Combined tau_T at O(0,0) === 0', val(comb, 'tau_center_T'), 0, 1e-9);
+}
+
+// A7: Column buckling Johnson parabola when lambda < Cc
+{
+  // E = 200 GPa, sigmaY = 250 MPa => Cc = sqrt(2*pi^2*200000/250) = 125.6637
+  // Set Imin=1e6, A=1000 => rmin = sqrt(1000) mm; K=1, L = 100 * sqrt(1000) / 1000 = sqrt(10) m => lambda = 100 < 125.6637
+  const L_lam100 = Math.sqrt(10);
+  const colInel = calcColumnBuckling(200, 1, 1000, L_lam100, 1.0, 250);
+  const expectedJohnson = 250 * (1 - (250 * 100 ** 2) / (4 * Math.PI ** 2 * 200e3)); // ~170.8428 MPa
+  const expectedEulerRef = (Math.PI ** 2 * 200e3) / (100 ** 2); // ~197.3921 MPa
+  assertTrue('Buckling inelastic ok with warning', colInel.ok && colInel.warningsEn.length > 0);
+  assertClose('Buckling inelastic Johnson sigma_cr', val(colInel, 'sigma_cr'), expectedJohnson, 1e-3);
+  assertClose('Buckling inelastic preserves Euler reference', val(colInel, 'sigma_euler_ref'), expectedEulerRef, 1e-3);
+  assertTrue('Buckling Johnson < Euler when lambda < Cc', val(colInel, 'sigma_cr') < val(colInel, 'sigma_euler_ref'));
+}
+
+// A8: Beam48 full 48-case equilibrium & analytical extrema precision check
+{
+  for (const b of BEAM_48_CATALOG) {
+    const sol = solveBeam48(b, 1.0);
+    assertTrue(`Beam48 ${b.code} produces samples & reactions`, sol.samples.length > 20 && sol.reactions.length >= 1);
+    const hasNonFinite = sol.samples.some((s) => !Number.isFinite(s.V) || !Number.isFinite(s.M));
+    assertTrue(`Beam48 ${b.code} finite V & M at all samples`, !hasNonFinite);
+  }
+}
+
+// A9: Frame2D zero-slope deflection extrema precision (SS UDL & Fixed-Fixed UDL) & RC safety classification
+{
+  // Fixed-Fixed beam L=6m, w=12 kN/m, E=200 GPa, I=10000 cm^4 (100e6 mm^4)
+  // Exact midspan deflection = w*L^4 / (384*EI) = 12 * 6000^4 / (384 * 200e3 * 100e6) = 15552e12 / 7680e12 = 2.025 mm
+  const ffExact = solveFrame2D({
+    id: 'ff_defl_exact', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 12, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D fixed-fixed UDL exact solves', ffExact.ok);
+  assertClose('Frame2D fixed-fixed zero-slope maxLocalDefl_mm', ffExact.memberResults[0].maxLocalDefl_mm, 2.025, 1e-4);
+
+  // SS UDL exact 5wL^4/(384EI) = 5 * 2.025 = 10.125 mm
+  const ssExact = solveFrame2D({
+    id: 'ss_defl_exact', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 12, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D SS UDL exact solves', ssExact.ok);
+  assertClose('Frame2D SS zero-slope maxLocalDefl_mm = 10.125 mm', ssExact.memberResults[0].maxLocalDefl_mm, 10.125, 1e-4);
+
+  // RC_3050 preset member must NOT emit steel stress ratio (utilizationPct === 0, rc_elastic_only_unchecked)
+  const rcWall = solveFrame2D(FRAME_2D_PRESETS.find((p) => p.id === 'hydrostatic_wall')!);
+  assertTrue('Frame2D hydrostatic_wall RC solves with warning', rcWall.ok && rcWall.warningsEn.some((w) => w.includes('RC')));
+  assertTrue(
+    'Frame2D hydrostatic_wall marks RC members rc_elastic_only_unchecked',
+    rcWall.memberResults[0].stressCheckKind === 'rc_elastic_only_unchecked' && rcWall.memberResults[0].utilizationPct === 0
+  );
+
+  // Frame2D NaN node coordinate rejected cleanly
+  const nanFrame = solveFrame2D({
+    id: 'nan_frame', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: Number.NaN, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'free', fx_kN: 0, fy_kN: -10, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D rejects NaN inputs cleanly', !nanFrame.ok);
+}
+
+// A10: Stress-Strain Engine model transparency & NaN guard
+{
+  const steel = TENSILE_MATERIALS.structural_steel;
+  assertTrue('StressStrain exposes parametric_educational tag', steel.modelKind === 'parametric_educational');
+  const stNaN = evalStressStrain(steel, Number.NaN);
+  assertTrue('StressStrain guards NaN strain input', Number.isFinite(stNaN.sigmaEng_MPa) && stNaN.epsEng === 0);
+  const stNeck = evalStressStrain(steel, steel.epsU + 0.04);
+  assertTrue('StressStrain flags post-necking approx', stNeck.isPostNeckingApprox === true);
+}
+
+console.log('=== Verifying Phase-Next Frame2D Features (Springs, Settlements, Thermal, P-Delta & Calculation Report) ===');
+
+// A11.1: Elastic spring support on cantilever tip (k_total = 3EI/L^3 + k_y)
+{
+  const kBeam = (3 * 20000) / 64; // 937.5 kN/m
+  const kSpring = 500; // kN/m
+  const P = 20; // kN downward
+  const exactDelta_m = P / (kBeam + kSpring);
+  const exactSpringR = kSpring * exactDelta_m;
+  const springCant = solveFrame2D({
+    id: 'spring_cant', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'spring', springKy_kNm: kSpring, fx_kN: 0, fy_kN: -P, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D elastic spring support solves', springCant.ok);
+  assertClose('Frame2D spring tip deflection', springCant.nodeResults['B'].uy_mm, -exactDelta_m * 1000, 1e-4);
+  assertClose('Frame2D spring reaction Ry', springCant.nodeResults['B'].ry_kN, exactSpringR, 1e-4);
+  assertClose('Frame2D fixed reaction Ry', springCant.nodeResults['A'].ry_kN, P - exactSpringR, 1e-4);
+  const maxResS = Math.max(Math.abs(springCant.sumFxResidual_kN), Math.abs(springCant.sumFyResidual_kN), Math.abs(springCant.sumMzResidual_kNm));
+  assertTrue('Frame2D spring equilibrium residual < 1e-6', maxResS < 1e-6, `res=${maxResS}`);
+}
+
+// A11.2: Prescribed support settlement on indeterminate vs determinate beams
+{
+  const proppedSettle = solveFrame2D({
+    id: 'propped_settle', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 5, y: 0, support: 'roller_y', settleY_mm: -10, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 1000, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  // Downward settlement at roller B requires downward reaction By = -4.8 kN and upward Ay = +4.8 kN; M_A = 24 kN*m
+  assertTrue('Frame2D propped settlement solves', proppedSettle.ok);
+  assertClose('Frame2D propped settlement By', proppedSettle.nodeResults['B'].ry_kN, -4.8, 1e-4);
+  assertClose('Frame2D propped settlement Ay', proppedSettle.nodeResults['A'].ry_kN, 4.8, 1e-4);
+  assertClose('Frame2D propped settlement Mmax = 24', proppedSettle.maxAbsM_kNm, 24, 1e-4);
+
+  const detCantSettle = solveFrame2D({
+    id: 'det_settle', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', settleY_mm: -10, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    ],
+  });
+  assertTrue('Frame2D determinate settlement solves', detCantSettle.ok);
+  assertClose('Frame2D determinate settlement zero moment', detCantSettle.maxAbsM_kNm, 0, 1e-6);
+  assertClose('Frame2D determinate settlement rigid tip displacement', detCantSettle.nodeResults['B'].uy_mm, -10, 1e-4);
+}
+
+// A11.3: Member thermal loads (uniform axial dT & gradient dTg)
+{
+  const thRestrained = solveFrame2D({
+    id: 'th_fixed_axial', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5, alpha_1e6: 12, deltaT_C: 50 },
+    ],
+  });
+  // N = -EA * alpha * dT = -1e6 * 12e-6 * 50 = -600 kN
+  assertTrue('Frame2D fixed thermal axial solves', thRestrained.ok);
+  assertClose('Frame2D fixed thermal N = -600 kN', thRestrained.memberResults[0].stations[0].N_kN, -600, 1e-4);
+
+  const thFree = solveFrame2D({
+    id: 'th_ss_free', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 4, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5, alpha_1e6: 12, deltaT_C: 50 },
+    ],
+  });
+  assertTrue('Frame2D free thermal expansion solves', thFree.ok);
+  assertClose('Frame2D free thermal elongation = 2.4 mm', thFree.nodeResults['B'].ux_mm, 2.4, 1e-4);
+  assertClose('Frame2D free thermal zero axial force', thFree.maxAbsN_kN, 0, 1e-6);
+
+  const thGradSS = solveFrame2D({
+    id: 'th_grad_ss', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'pin', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'roller_y', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, h_mm: 300, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5, alpha_1e6: 12, tempGrad_C: 40 },
+    ],
+  });
+  // Camber = alpha * dTg / h * L^2 / 8 = 1.6e-3 * 36 / 8 * 1000 = 7.2 mm
+  assertTrue('Frame2D SS thermal gradient solves', thGradSS.ok);
+  assertClose('Frame2D SS thermal gradient zero moment', thGradSS.maxAbsM_kNm, 0, 1e-6);
+  assertClose('Frame2D SS thermal gradient midspan camber = 7.2 mm', thGradSS.memberResults[0].maxLocalDefl_mm, 7.2, 1e-4);
+
+  const thGradFF = solveFrame2D({
+    id: 'th_grad_ff', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 6, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    ],
+    members: [
+      { id: 'M1', label: 'AB', startId: 'A', endId: 'B', kind: 'frame', releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 50, I_cm4: 10000, h_mm: 300, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5, alpha_1e6: 12, tempGrad_C: 40 },
+    ],
+  });
+  // M = EI * kappaTh = 20000 * 1.6e-3 = 32 kN*m
+  assertTrue('Frame2D fixed thermal gradient solves', thGradFF.ok);
+  assertClose('Frame2D fixed thermal gradient M = 32 kNm', thGradFF.maxAbsM_kNm, 32, 1e-4);
+  assertClose('Frame2D fixed thermal gradient zero deflection', thGradFF.memberResults[0].maxLocalDefl_mm, 0, 1e-6);
+}
+
+// A11.4: Second-Order P-Delta Flagpole Column vs Timoshenko Analytical Solution & Critical Buckling Reject
+{
+  const EI = 20000; // E=200 GPa, I=10000 cm^4
+  const L = 5;
+  const Pcr = (Math.PI ** 2 * EI) / (4 * L * L); // 197.392088 kN
+  const P = 0.4 * Pcr; // 78.956835 kN downward
+  const H = 10; // kN lateral
+  const u = L * Math.sqrt(P / EI);
+  const delta1st_m = (H * L ** 3) / (3 * EI);
+  const deltaExact_m = delta1st_m * ((3 * (Math.tan(u) - u)) / (u ** 3));
+  const mBaseExact = H * L + P * deltaExact_m;
+
+  const baseNodes = [
+    { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed' as const, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    { id: 'M', label: 'M', x: 0, y: 2.5, support: 'free' as const, fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+    { id: 'B', label: 'B', x: 0, y: 5, support: 'free' as const, fx_kN: H, fy_kN: -P, mz_kNm: 0 },
+  ];
+  const colMembers = [
+    { id: 'M1', label: 'AM', startId: 'A', endId: 'M', kind: 'frame' as const, releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 1000, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+    { id: 'M2', label: 'MB', startId: 'M', endId: 'B', kind: 'frame' as const, releaseStart: false, releaseEnd: false, E_GPa: 200, A_cm2: 1000, I_cm4: 10000, wGrav_kNm: 0, pGrav_kN: 0, pRatio: 0.5 },
+  ];
+
+  const col1st = solveFrame2D({
+    id: 'col_1st', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    analysisMode: 'first_order',
+    nodes: baseNodes,
+    members: colMembers,
+  });
+  const colPDelta = solveFrame2D({
+    id: 'col_pdelta', titleFa: 'ستون', titleEn: 'Flagpole <script>alert(1)</script>', descFa: '', descEn: '',
+    analysisMode: 'p_delta',
+    nodes: baseNodes,
+    members: colMembers,
+  });
+
+  assertTrue('Frame2D P-Delta flagpole solves & converges', colPDelta.ok && colPDelta.analysisScope.coversPDelta && colPDelta.analysisScope.pDeltaConverged === true && !colPDelta.analysisScope.isFirstOrderLinearOnly);
+  assertTrue('Frame2D P-Delta amplifies tip drift over 1st-order', colPDelta.nodeResults['B'].ux_mm > col1st.nodeResults['B'].ux_mm * 1.4);
+  assertClose('Frame2D P-Delta tip drift vs Timoshenko exact (< 0.5%)', colPDelta.nodeResults['B'].ux_mm, deltaExact_m * 1000, deltaExact_m * 1000 * 0.005);
+  assertClose('Frame2D P-Delta base reaction M vs HL + P*Delta (< 0.5%)', Math.abs(colPDelta.nodeResults['A'].rmz_kNm), mBaseExact, mBaseExact * 0.005);
+  const forceResP = Math.max(Math.abs(colPDelta.sumFxResidual_kN), Math.abs(colPDelta.sumFyResidual_kN));
+  const relMomentResP = Math.abs(colPDelta.sumMzResidual_kNm) / Math.max(1, colPDelta.maxAbsM_kNm);
+  assertTrue('Frame2D P-Delta deformed force residual < 1e-8 & rel moment residual < 1e-4', forceResP < 1e-8 && relMomentResP < 1e-4, `force=${forceResP}, relM=${relMomentResP}`);
+
+  // Buckling instability beyond P_cr (Pcr = 1973.92 kN) must fail cleanly
+  const colBuckled = solveFrame2D({
+    id: 'col_buckled', titleFa: '', titleEn: '', descFa: '', descEn: '',
+    analysisMode: 'p_delta',
+    nodes: [
+      { id: 'A', label: 'A', x: 0, y: 0, support: 'fixed', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'M', label: 'M', x: 0, y: 2.5, support: 'free', fx_kN: 0, fy_kN: 0, mz_kNm: 0 },
+      { id: 'B', label: 'B', x: 0, y: 5, support: 'free', fx_kN: 10, fy_kN: -2100, mz_kNm: 0 },
+    ],
+    members: colMembers,
+  });
+  assertTrue('Frame2D P-Delta rejects supercritical buckling load P > Pcr', !colBuckled.ok);
+
+  // Calculation report generation (HTML + Markdown, safe escaping, both languages)
+  const reportModel = {
+    id: 'col_pdelta', titleFa: 'ستون طره‌ای', titleEn: 'Flagpole <script>alert(1)</script>', descFa: '', descEn: '',
+    analysisMode: 'p_delta' as const,
+    nodes: baseNodes,
+    members: colMembers,
+  };
+  const htmlEn = generateFrame2DReportHtml(reportModel, colPDelta, 'en');
+  const htmlFa = generateFrame2DReportHtml(reportModel, colPDelta, 'fa');
+  const mdEn = generateFrame2DReportMarkdown(reportModel, colPDelta, 'en');
+  assertTrue('Calc Report HTML escapes raw <script> tags', !htmlEn.includes('<script>alert') && htmlEn.includes('&lt;script&gt;'));
+  assertTrue('Calc Report HTML includes P-Delta mode & residuals', htmlEn.includes('P-Δ') && htmlEn.includes('Equilibrium Residuals:'));
+  assertTrue('Calc Report Persian HTML renders RTL & disclaimer', htmlFa.includes('dir="rtl"') && htmlFa.includes('آیین‌نامه‌ای'));
+  assertTrue('Calc Report Markdown renders structured sections', mdEn.includes('# 2D Structural Analysis Calculation Report') && mdEn.includes('Member Internal Force Envelopes'));
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

@@ -33,6 +33,52 @@ import { CHAPTER_FULL_LESSONS } from '../data/chapter_lessons_full';
 import { GameType, NativeModuleSpec, getModuleSpec } from '../data/module_specs';
 import { buildStoryboardForModule } from '../data/lesson_storyboards';
 
+const PARAM_SYMBOL_TEX: Record<string, string> = {
+  A: 'A',
+  E: 'E',
+  EI: 'EI',
+  FS: 'FS',
+  Fn: 'F_n',
+  I: 'I',
+  Ix: 'I_x',
+  Ixy: 'I_{xy}',
+  Iy: 'I_y',
+  L: 'L',
+  M: 'M',
+  P: 'P',
+  Q: 'Q',
+  T: 'T',
+  T1: 'T_1',
+  V: 'V',
+  a: 'a',
+  b: 'b',
+  bf: 'b_f',
+  c: 'c',
+  d: 'd',
+  d2: 'd_2',
+  dT: '\\Delta T',
+  delta: '\\delta',
+  dx: '\\Delta x',
+  ex: '\\varepsilon_x',
+  ey: '\\varepsilon_y',
+  gxy: '\\gamma_{xy}',
+  h: 'h',
+  hw: 'h_w',
+  nu: '\\nu',
+  p: 'p',
+  r: 'r',
+  ratio: 'n',
+  sigma: '\\sigma',
+  sigmaY: '\\sigma_Y',
+  sx: '\\sigma_x',
+  sy: '\\sigma_y',
+  t: 't',
+  tf: 't_f',
+  theta: '\\theta',
+  txy: '\\tau_{xy}',
+  w: 'w',
+};
+
 export interface PlayerMovieMeta {
   file: string;
   title: string;
@@ -264,7 +310,8 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
         allCorrect = false;
         return;
       }
-      const tol = Math.max(Math.abs(expected) * 0.025, 0.2);
+      const absExp = Math.abs(expected);
+      const tol = absExp < 2 ? Math.max(absExp * 0.03, 0.03) : Math.max(absExp * 0.025, 0.15);
       if (Math.abs(parsed - expected) <= tol) {
         nextStatus[f.id] = 'correct';
       } else {
@@ -1214,15 +1261,47 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
               const fullLesson = CHAPTER_FULL_LESSONS[chId];
               const findParamRole = (key: string, labelFa: string, labelEn: string) => {
                 if (!fullLesson) return null;
-                const kLower = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const keyAliasMap: Record<string, string[]> = {
+                  sx: ['sigma_x', 'sigma'],
+                  sy: ['sigma_y', 'sigma'],
+                  txy: ['tau_xy', 'tau'],
+                  ex: ['varepsilon_x', 'varepsilon'],
+                  ey: ['varepsilon_y', 'varepsilon'],
+                  gxy: ['gamma_xy', 'gamma'],
+                  dT: ['Delta T', 'dT'],
+                  dx: ['Delta x', 'dx'],
+                  ratio: ['n'],
+                  sigmaY: ['sigma_Y', 'sigma_fail'],
+                  EI: ['EI'],
+                  Ixy: ['I_{xy}', 'Ixy'],
+                  Ix: ['I_x', 'I'],
+                  Iy: ['I_y', 'I'],
+                  T1: ['T', 'T_1'],
+                  d2: ['d'],
+                  bf: ['b'],
+                  tf: ['t'],
+                  hw: ['h'],
+                };
+                const targetTokens = new Set<string>([key, ...(keyAliasMap[key] || [])]);
+                const extractSymbolTokens = (sym: string): string[] => {
+                  const cleaned = sym
+                    .replace(/\\text\{[^}]*\}/g, ' ')
+                    .replace(/\\(quad|qquad|,|;|:|!|max|min|avg|net|req|allow|fail|in|abs|lat|long|hoop|axial|combined|rows|settle|load|gap|eff)/g, ' ')
+                    .replace(/\\/g, '')
+                    .replace(/\{([^}]*)\}/g, '$1');
+                  return cleaned
+                    .split(/[,;=\s()\/]+/)
+                    .map((t) => t.trim())
+                    .filter(Boolean);
+                };
                 return fullLesson.parameters.find((cp) => {
-                  const sNorm = cp.symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
-                  return (
-                    sNorm === kLower ||
-                    (kLower.length >= 1 && cp.symbol.toLowerCase().includes(key.toLowerCase())) ||
-                    cp.nameEn.toLowerCase().includes(labelEn.toLowerCase()) ||
-                    cp.nameFa.includes(labelFa)
-                  );
+                  const tokens = extractSymbolTokens(cp.symbol);
+                  if (tokens.some((tok) => targetTokens.has(tok))) return true;
+                  const cleanEn = labelEn.replace(/\([^)]*\)/g, '').trim().toLowerCase();
+                  if (cleanEn.length >= 5 && cp.nameEn.toLowerCase().includes(cleanEn)) return true;
+                  const cleanFa = labelFa.replace(/\([^)]*\)/g, '').trim();
+                  if (cleanFa.length >= 5 && cp.nameFa.includes(cleanFa)) return true;
+                  return false;
                 });
               };
 
@@ -1253,6 +1332,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {spec.params.map((p) => {
                           const matched = findParamRole(p.key, p.labelFa, p.labelEn);
+                          const displaySym = PARAM_SYMBOL_TEX[p.key] || p.key;
                           return (
                             <div
                               key={p.key}
@@ -1264,7 +1344,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                                     dir="ltr"
                                     className="px-2 py-0.5 rounded-md bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold text-xs shrink-0"
                                   >
-                                    <TextbookMath expr={p.key} displayMode={false} size="xs" />
+                                    <TextbookMath expr={displaySym} displayMode={false} size="xs" />
                                   </span>
                                   <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                                     <RichMathText text={langMode === 'en' ? p.labelEn : p.labelFa} />

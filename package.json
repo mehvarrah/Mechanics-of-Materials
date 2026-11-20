@@ -1,15 +1,26 @@
 {
-  "name": "react-example",
+  "name": "mecmovies",
   "private": true,
-  "version": "0.0.0",
+  "version": "4.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "node server.ts",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('server.js',{force:true})\"",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "npx tsx scripts/verify_calculators.ts",
+    "test:calculators": "npx tsx scripts/verify_calculators.ts",
+    "test:content": "npx tsx scripts/verify_all_16_chapters.ts",
+    "test:ui": "npx tsx scripts/verify_ui_render.tsx",
+    "test:schema": "npx tsx scripts/verify_schema_links.ts",
+    "test:e2e": "node scripts/verify_browser_e2e.mjs",
+    "check": "npm run typecheck && npm run test:calculators && npm run test:content && npm run test:ui && npm run test:schema"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

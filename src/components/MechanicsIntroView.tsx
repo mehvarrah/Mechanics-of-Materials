@@ -818,15 +818,16 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
               ],
             },
             {
-              titleFa: '۴. تبدیل تنش (دایره مور)، مخازن و کمانش',
-              titleEn: '4. Combined Stress, Mohr’s Circle & Buckling',
+              titleFa: '۴. تبدیل تنش (دایره مور)، مخازن و بارگذاری مرکب',
+              titleEn: '4. Combined Stress, Mohr’s Circle & Appendices',
               eq: '\\sigma_{1,2} = \\dfrac{\\sigma_x+\\sigma_y}{2} \\pm \\sqrt{\\left(\\dfrac{\\sigma_x-\\sigma_y}{2}\\right)^2 + \\tau_{xy}^2}',
-              descFa: 'یافتن تنش‌های اصلی و بیشینه برش با دایره مور، مخازن تحت فشار و پایداری ستون‌ها.',
-              descEn: 'Principal stresses via Mohr’s circle, pressure vessels, combined loads, and column buckling.',
+              descFa: 'یافتن تنش‌های اصلی و بیشینه برش با دایره مور، مخازن تحت فشار، بارگذاری‌های مرکب و ضمائم هندسی مقطع.',
+              descEn: 'Principal stresses via Mohr’s circle, pressure vessels, combined loads, and section properties appendices.',
               chapters: [
                 { id: 'ch12', labelFa: 'فصل ۱۲: تبدیل تنش و مور', labelEn: 'Ch 12: Mohr’s Circle' },
-                { id: 'ch14', labelFa: 'فصل ۱۴: مخازن و بار ترکیبی', labelEn: 'Ch 14: Combined Loads' },
-                { id: 'ch16', labelFa: 'فصل ۱۶: کمانش ستون‌ها', labelEn: 'Ch 16: Buckling' },
+                { id: 'ch14', labelFa: 'فصل ۱۴: مخازن جدارنازک', labelEn: 'Ch 14: Pressure Vessels' },
+                { id: 'ch15', labelFa: 'فصل ۱۵: بارگذاری‌های مرکب', labelEn: 'Ch 15: Combined Loads' },
+                { id: 'ch16', labelFa: 'فصل ۱۶: ضمائم و ممان اینرسی', labelEn: 'Ch 16: Appendices & Inertia' },
               ],
             },
           ].map((group, idx) => (

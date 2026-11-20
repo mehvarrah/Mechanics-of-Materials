@@ -31,6 +31,7 @@ import {
   InertiaShapeType,
   BeamReactionType,
   DeflectionCaseId,
+  VesselType,
 } from '../lib/mechanics_calculators';
 
 export type CalculatorId =
@@ -63,19 +64,19 @@ interface CalcMeta {
 export const CALCULATORS: CalcMeta[] = [
   { id: 'axial_stress', num: '01', fa: 'تنش محوری و اتکایی', en: 'Axial & Bearing Stress', chapterRef: 'Ch. 1', defaults: { P_kN: 80, A_mm2: 800, dHole_mm: 16, t_mm: 10 } },
   { id: 'strain', num: '02', fa: 'کرنش نرمال و برشی', en: 'Normal & Shear Strain', chapterRef: 'Ch. 2', defaults: { deltaL_mm: 1.5, L0_mm: 1200, nu: 0.3, deltaS_mm: 0.4, h_mm: 200 } },
-  { id: 'axial_deform', num: '03', fa: 'تغییرطول محوری و حرارتی', en: 'Axial & Thermal Deformation', chapterRef: 'Ch. 5', defaults: { N1_kN: 60, L1_m: 1.5, A1_mm2: 600, N2_kN: -30, L2_m: 1.0, A2_mm2: 400, E_GPa: 200, alpha_1e6: 12, dT_C: 40 } },
+  { id: 'axial_deform', num: '03', fa: 'تغییرطول محوری و حرارتی', en: 'Axial & Thermal Deformation', chapterRef: 'Ch. 5', defaults: { mode_axial: 'free', N1_kN: 60, L1_m: 1.5, A1_mm2: 600, N2_kN: -30, L2_m: 1.0, A2_mm2: 400, E_GPa: 200, E2_GPa: 200, alpha_1e6: 12, alpha2_1e6: 12, dT_C: 40, dT2_C: 40 } },
   { id: 'torsion_angle', num: '04', fa: 'زاویه پیچش شفت', en: 'Shaft Angle of Twist', chapterRef: 'Ch. 6', defaults: { T_Nm: 900, L_m: 1.8, dOut_mm: 50, dIn_mm: 24, G_GPa: 77 } },
   { id: 'torsion_shear', num: '05', fa: 'تنش برشی پیچشی و توان', en: 'Torsional Shear & Power', chapterRef: 'Ch. 6', defaults: { mode: 'torque', T_Nm: 850, power_kW: 45, rpm: 600, dOut_mm: 50, dIn_mm: 0, rho_mm: 25 } },
   { id: 'section_inertia', num: '06', fa: 'ممان اینرسی و مدول مقطع', en: 'Moment of Inertia & Section', chapterRef: 'App. A', defaults: { shape: 'tee', b_mm: 140, h_mm: 120, t1_mm: 20, t2_mm: 16 } },
   { id: 'bending_stress', num: '07', fa: 'تنش خمشی در تیرها', en: 'Beam Bending Stress', chapterRef: 'Ch. 8', defaults: { M_kNm: 24, I_1e6mm4: 45, c_mm: 100, y_mm: 100 } },
-  { id: 'transverse_shear', num: '08', fa: 'تنش برشی عرضی و شار', en: 'Transverse Shear & Flow', chapterRef: 'Ch. 9', defaults: { V_kN: 60, Q_1e3mm3: 320, I_1e6mm4: 45, t_mm: 10 } },
+  { id: 'transverse_shear', num: '08', fa: 'تنش برشی عرضی و شار', en: 'Transverse Shear & Flow', chapterRef: 'Ch. 9', defaults: { shearGeom: 'manual', V_kN: 60, Q_1e3mm3: 320, I_1e6mm4: 45, t_mm: 10, b_mm: 100, h_mm: 200, d_mm: 100, y_mm: 0 } },
   { id: 'beam_reactions', num: '09', fa: 'واکنش تکیه‌گاه و V/M', en: 'Beam Reactions & Max V/M', chapterRef: 'Ch. 7', defaults: { beamType: 'ss_point_udl', L_m: 6, a_m: 2, P_kN: 30, w_kNm: 8 } },
   { id: 'beam_deflection', num: '10', fa: 'خیز و شیب بیشینه تیر', en: 'Beam Deflection & Slope', chapterRef: 'Ch. 10', defaults: { caseId: 'ss_udl', loadVal: 18, L_m: 5, E_GPa: 200, I_1e6mm4: 45 } },
   { id: 'stress_transform', num: '11', fa: 'تبدیل تنش و دایره مور', en: "Stress Transform & Mohr's", chapterRef: 'Ch. 12', defaults: { sx_MPa: 80, sy_MPa: -20, txy_MPa: 40, theta_deg: 25 } },
-  { id: 'pressure_vessel', num: '12', fa: 'مخازن جدار نازک تحت فشار', en: 'Thin Pressure Vessels', chapterRef: 'Ch. 14', defaults: { vesselType: 'cylinder', p_MPa: 2.4, rIn_mm: 400, t_mm: 12, weldBeta_deg: 35 } },
+  { id: 'pressure_vessel', num: '12', fa: 'مخازن تحت فشار (جدارنازک/ضخیم)', en: 'Pressure Vessels', chapterRef: 'Ch. 14', defaults: { vesselType: 'cylinder', p_MPa: 2.4, rIn_mm: 400, t_mm: 12, weldBeta_deg: 35 } },
   { id: 'combined_load', num: '13', fa: 'بارگذاری ترکیبی روی شفت', en: 'Combined Loading Analysis', chapterRef: 'Ch. 15', defaults: { N_kN: 45, M_kNm: 1.8, T_Nm: 900, V_kN: 18, d_mm: 60 } },
   { id: 'factor_safety', num: '14', fa: 'ضریب اطمینان و تعیین ابعاد', en: 'Factor of Safety & Sizing', chapterRef: 'Ch. 4', defaults: { P_kN: 95, sigmaFail_MPa: 250, targetFS: 1.8, actualArea_mm2: 750 } },
-  { id: 'column_buckling', num: '15', fa: 'مبانی کمانش ستون اویلر', en: 'Euler Column Buckling', chapterRef: 'Adv.', defaults: { E_GPa: 200, Imin_1e6mm4: 15.3, A_mm2: 5860, L_m: 4.5, K: 1.0, sigmaY_MPa: 250 } },
+  { id: 'column_buckling', num: '15', fa: 'کمانش ستون (اویلر / جانسون)', en: 'Column Buckling (Euler/Johnson)', chapterRef: 'Adv.', defaults: { E_GPa: 200, Imin_1e6mm4: 15.3, A_mm2: 5860, L_m: 4.5, K: 1.0, sigmaY_MPa: 250 } },
   { id: 'frame_2d', num: '16', fa: 'تحلیل قاب و خرپای دوبعدی (FEM)', en: '2D Frame & Truss FEA', chapterRef: 'FEM', defaults: {} },
 ];
 
@@ -109,10 +110,15 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     setInputs({ ...activeMeta.defaults });
   };
 
-  const num = (key: string, fallback = 0): number => {
+  // Strict validation: cleared or non-numeric inputs propagate NaN to engines rather than silently using 0!
+  const num = (key: string): number => {
     const raw = inputs[key];
-    if (raw === undefined || raw === '') return fallback;
+    if (raw === undefined || raw === '') return Number.NaN;
     const v = Number(raw);
+    return Number.isFinite(v) ? v : Number.NaN;
+  };
+  const safeDiagramNum = (key: string, fallback = 0): number => {
+    const v = num(key);
     return Number.isFinite(v) ? v : fallback;
   };
   const str = (key: string): string => String(inputs[key] ?? '');
@@ -127,7 +133,17 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       case 'strain':
         return calcStrain(num('deltaL_mm'), num('L0_mm'), num('nu'), num('deltaS_mm'), num('h_mm'));
       case 'axial_deform':
-        return calcAxialDeformation(num('N1_kN'), num('L1_m'), num('A1_mm2'), num('N2_kN'), num('L2_m'), num('A2_mm2'), num('E_GPa'), num('alpha_1e6'), num('dT_C'));
+        return calcAxialDeformation(
+          num('N1_kN'), num('L1_m'), num('A1_mm2'),
+          num('N2_kN'), num('L2_m'), num('A2_mm2'),
+          num('E_GPa'), num('alpha_1e6'), num('dT_C'),
+          {
+            mode: (str('mode_axial') as 'free' | 'restrained') || 'free',
+            E2_GPa: num('E2_GPa'),
+            alpha2_1e6: num('alpha2_1e6'),
+            dT2_C: num('dT2_C'),
+          }
+        );
       case 'torsion_angle':
         return calcTorsionAngle(num('T_Nm'), num('L_m'), num('dOut_mm'), num('dIn_mm'), num('G_GPa'));
       case 'torsion_shear':
@@ -137,7 +153,19 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       case 'bending_stress':
         return calcBendingStress(num('M_kNm'), num('I_1e6mm4'), num('c_mm'), num('y_mm'));
       case 'transverse_shear':
-        return calcTransverseShear(num('V_kN'), num('Q_1e3mm3'), num('I_1e6mm4'), num('t_mm'));
+        return calcTransverseShear(
+          num('V_kN'),
+          num('Q_1e3mm3'),
+          num('I_1e6mm4'),
+          num('t_mm'),
+          {
+            mode: (str('shearGeom') as 'manual' | 'rect' | 'circle') || 'manual',
+            b_mm: num('b_mm'),
+            h_mm: num('h_mm'),
+            d_mm: num('d_mm'),
+            y_mm: num('y_mm'),
+          }
+        );
       case 'beam_reactions':
         return calcBeamReactions((str('beamType') as BeamReactionType) || 'ss_point_udl', num('L_m'), num('a_m'), num('P_kN'), num('w_kNm'));
       case 'beam_deflection':
@@ -145,7 +173,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       case 'stress_transform':
         return calcStressTransformation(num('sx_MPa'), num('sy_MPa'), num('txy_MPa'), num('theta_deg'));
       case 'pressure_vessel':
-        return calcPressureVessel((str('vesselType') as 'cylinder' | 'sphere') || 'cylinder', num('p_MPa'), num('rIn_mm'), num('t_mm'), num('weldBeta_deg'));
+        return calcPressureVessel((str('vesselType') as VesselType) || 'cylinder', num('p_MPa'), num('rIn_mm'), num('t_mm'), num('weldBeta_deg'));
       case 'combined_load':
         return calcCombinedLoading(num('N_kN'), num('M_kNm'), num('T_Nm'), num('V_kN'), num('d_mm'));
       case 'factor_safety':
@@ -172,8 +200,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       <input
         type="number"
         step={props.step ?? 'any'}
-        value={inputs[props.k] ?? 0}
-        onChange={(e) => setVal(props.k, parseFloat(e.target.value))}
+        value={inputs[props.k] === undefined || (typeof inputs[props.k] === 'number' && Number.isNaN(inputs[props.k])) ? '' : inputs[props.k]}
+        onChange={(e) => {
+          const raw = e.target.value;
+          if (raw === '') {
+            setVal(props.k, '');
+          } else {
+            const parsed = parseFloat(raw);
+            setVal(props.k, Number.isNaN(parsed) ? '' : parsed);
+          }
+        }}
         dir="ltr"
         className="w-full px-3.5 py-2.5 rounded-lg text-sm font-mono-tabular bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
       />
@@ -265,11 +301,14 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           ) : (
           <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Calculator className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   {langMode === 'bi' ? `${activeMeta.fa} · ${activeMeta.en}` : langMode === 'fa' ? activeMeta.fa : activeMeta.en}
                 </h2>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  {uiLang === 'fa' ? 'تحلیل آموزشی · غیرآیین‌نامه‌ای' : 'Educational Analysis · Non-Code'}
+                </span>
               </div>
               <button
                 type="button"
@@ -304,15 +343,31 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
               {activeId === 'axial_deform' && (
                 <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'شرط مرزی عضو' : 'Boundary Mode'}
+                    </span>
+                    <select
+                      value={str('mode_axial') || 'free'}
+                      onChange={(e) => setVal('mode_axial', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="free">{uiLang === 'fa' ? 'یک‌سر آزاد (انبساط و تغییرطول آزاد)' : 'Free End (Unrestrained)'}</option>
+                      <option value="restrained">{uiLang === 'fa' ? 'دوسرگیردار (سازگاری و نیروی واکنش R)' : 'Fixed-Fixed (Restrained Thermal/Axial)'}</option>
+                    </select>
+                  </label>
                   <NumberField k="N1_kN" fa="نیروی قطعه ۱ (N₁)" en="Force N₁" unit="kN" />
                   <NumberField k="L1_m" fa="طول قطعه ۱ (L₁)" en="Length L₁" unit="m" step={0.1} />
                   <NumberField k="A1_mm2" fa="مساحت قطعه ۱ (A₁)" en="Area A₁" unit="mm²" />
-                  <NumberField k="N2_kN" fa="نیروی قطعه ۲ (N₂)" en="Force N₂" unit="kN" />
+                  <NumberField k="N2_kN" fa="نیروی قطعه ۲ / مشترک (N₂)" en="Force N₂" unit="kN" />
                   <NumberField k="L2_m" fa="طول قطعه ۲ (L₂)" en="Length L₂" unit="m" step={0.1} />
                   <NumberField k="A2_mm2" fa="مساحت قطعه ۲ (A₂)" en="Area A₂" unit="mm²" />
-                  <NumberField k="E_GPa" fa="مدول یانگ E" en="Modulus E" unit="GPa" />
-                  <NumberField k="alpha_1e6" fa="ضریب انبساط α" en="Thermal α" unit="10⁻⁶/°C" />
-                  <NumberField k="dT_C" fa="تغییر دما ΔT" en="Temp Change ΔT" unit="°C" />
+                  <NumberField k="E_GPa" fa="مدول یانگ قطعه ۱ (E₁)" en="Modulus E₁" unit="GPa" />
+                  <NumberField k="E2_GPa" fa="مدول یانگ قطعه ۲ (E₂)" en="Modulus E₂" unit="GPa" />
+                  <NumberField k="alpha_1e6" fa="ضریب انبساط α₁" en="Thermal α₁" unit="10⁻⁶/°C" />
+                  <NumberField k="alpha2_1e6" fa="ضریب انبساط α₂" en="Thermal α₂" unit="10⁻⁶/°C" />
+                  <NumberField k="dT_C" fa="تغییر دما ΔT₁" en="Temp Change ΔT₁" unit="°C" />
+                  <NumberField k="dT2_C" fa="تغییر دما ΔT₂" en="Temp Change ΔT₂" unit="°C" />
                 </>
               )}
 
@@ -366,7 +421,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="hollow_rect">{uiLang === 'fa' ? 'قوطی توخالی' : 'Hollow Box'}</option>
                       <option value="circle">{uiLang === 'fa' ? 'دایره توپر (b = قطر)' : 'Solid Circle (b=d)'}</option>
                       <option value="hollow_circle">{uiLang === 'fa' ? 'لوله دایره‌ای (b=d_o, h=d_i)' : 'Hollow Pipe (b=do, h=di)'}</option>
-                      <option value="triangle">{uiLang === 'fa' ? 'مثلث (قاعده b، ارتفاع h)' : 'Triangle'}</option>
+                      <option value="triangle">{uiLang === 'fa' ? 'مثلث متساوی‌الساقین (قاعده b، ارتفاع h)' : 'Isosceles Triangle (b, h)'}</option>
                       <option value="tee">{uiLang === 'fa' ? 'مقطع سپری (T-Section)' : 'T-Section'}</option>
                       <option value="ibeam">{uiLang === 'fa' ? 'تیرآهن متقارن (I-Beam)' : 'I-Beam'}</option>
                     </select>
@@ -393,10 +448,37 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
               {activeId === 'transverse_shear' && (
                 <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{uiLang === 'fa' ? 'نحوه تعیین Q, I, t' : 'Geometry Mode'}</span>
+                    <select
+                      value={str('shearGeom') || 'manual'}
+                      onChange={(e) => setVal('shearGeom', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="manual">{uiLang === 'fa' ? 'ورودی مستقیم دستی Q, I, t' : 'Manual Q, I, t Inputs'}</option>
+                      <option value="rect">{uiLang === 'fa' ? 'محاسبه خودکار مقطع مستطیلی' : 'Auto Rectangular Cross Section'}</option>
+                      <option value="circle">{uiLang === 'fa' ? 'محاسبه خودکار مقطع دایره‌ای توپر' : 'Auto Solid Circular Section'}</option>
+                    </select>
+                  </label>
                   <NumberField k="V_kN" fa="نیروی برشی V" en="Shear Force V" unit="kN" />
-                  <NumberField k="Q_1e3mm3" fa="گشتاور اول سطح Q" en="First Moment Q" unit="×10³ mm³" />
-                  <NumberField k="I_1e6mm4" fa="ممان اینرسی کل I" en="Moment of Inertia I" unit="×10⁶ mm⁴" />
-                  <NumberField k="t_mm" fa="ضخامت مقطع در برش t" en="Section Width t" unit="mm" />
+                  {(str('shearGeom') || 'manual') === 'manual' ? (
+                    <>
+                      <NumberField k="Q_1e3mm3" fa="گشتاور اول سطح Q" en="First Moment Q" unit="×10³ mm³" />
+                      <NumberField k="I_1e6mm4" fa="ممان اینرسی کل I" en="Moment of Inertia I" unit="×10⁶ mm⁴" />
+                      <NumberField k="t_mm" fa="ضخامت مقطع در برش t" en="Section Width t" unit="mm" />
+                    </>
+                  ) : str('shearGeom') === 'rect' ? (
+                    <>
+                      <NumberField k="b_mm" fa="عرض مستطیل b" en="Width b" unit="mm" />
+                      <NumberField k="h_mm" fa="ارتفاع مستطیل h" en="Height h" unit="mm" />
+                      <NumberField k="y_mm" fa="فاصله از محور خنثی y" en="Cut Level y" unit="mm" />
+                    </>
+                  ) : (
+                    <>
+                      <NumberField k="d_mm" fa="قطر دایره d" en="Diameter d" unit="mm" />
+                      <NumberField k="y_mm" fa="فاصله از محور خنثی y" en="Cut Level y" unit="mm" />
+                    </>
+                  )}
                 </>
               )}
 
@@ -462,14 +544,15 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       onChange={(e) => setVal('vesselType', e.target.value)}
                       className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                     >
-                      <option value="cylinder">{uiLang === 'fa' ? 'مخزن استوانه‌ای جدارنازک' : 'Cylindrical Vessel'}</option>
-                      <option value="sphere">{uiLang === 'fa' ? 'مخزن کروی جدارنازک' : 'Spherical Vessel'}</option>
+                      <option value="cylinder">{uiLang === 'fa' ? 'مخزن استوانه‌ای دوسربسته' : 'Closed-End Cylinder'}</option>
+                      <option value="cylinder_open">{uiLang === 'fa' ? 'لوله / استوانه سر باز (σ_axial = 0)' : 'Open-Ended Cylinder (σ_axial = 0)'}</option>
+                      <option value="sphere">{uiLang === 'fa' ? 'مخزن کروی' : 'Spherical Vessel'}</option>
                     </select>
                   </label>
                   <NumberField k="p_MPa" fa="فشار داخلی پیمانه‌ای p" en="Internal Pressure p" unit="MPa" step={0.2} />
                   <NumberField k="rIn_mm" fa="شعاع داخلی r" en="Inner Radius r" unit="mm" />
                   <NumberField k="t_mm" fa="ضخامت جداره t" en="Wall Thickness t" unit="mm" />
-                  {str('vesselType') === 'cylinder' && (
+                  {str('vesselType') !== 'sphere' && (
                     <NumberField k="weldBeta_deg" fa="زاویه درز جوش β" en="Helical Weld Angle β" unit="°" />
                   )}
                 </>
@@ -579,27 +662,27 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         pressure_vessel: 'pressure_vessel',
                         combined_load: 'combined_3d',
                         factor_safety: 'beam_strut_fs',
-                        column_buckling: 'beam_deflection',
+                        column_buckling: 'beam_strut_fs',
                         frame_2d: 'beam_diagrams',
                       };
                       const numParams: Record<string, number> = {
-                        P: num('P_kN', 50),
-                        A: num('A_gross_mm2', num('A_mm2', 600)),
-                        b: num('b_mm', 80),
-                        t: num('t_mm', 12),
-                        d: num('d_mm', num('dOut_mm', 50)),
-                        L: num('L_m', num('L1_m', 4)),
-                        E: num('E_GPa', 200),
-                        T: num('T_Nm', 800),
-                        M: num('M_kNm', 20),
-                        V: num('V_kN', 60),
-                        I: num('I_1e6mm4', 40),
-                        sx: num('sx_MPa', 80),
-                        sy: num('sy_MPa', -20),
-                        txy: num('txy_MPa', 40),
-                        theta: num('theta_deg', 30),
-                        p: num('p_MPa', 2),
-                        r: num('rIn_mm', 400),
+                        P: safeDiagramNum('P_kN', 50),
+                        A: safeDiagramNum('A_mm2', 600),
+                        b: safeDiagramNum('b_mm', 80),
+                        t: safeDiagramNum('t_mm', 12),
+                        d: safeDiagramNum('d_mm', safeDiagramNum('dOut_mm', 50)),
+                        L: safeDiagramNum('L_m', safeDiagramNum('L1_m', 4)),
+                        E: safeDiagramNum('E_GPa', 200),
+                        T: safeDiagramNum('T_Nm', 800),
+                        M: safeDiagramNum('M_kNm', 20),
+                        V: safeDiagramNum('V_kN', 60),
+                        I: safeDiagramNum('I_1e6mm4', 40),
+                        sx: safeDiagramNum('sx_MPa', 80),
+                        sy: safeDiagramNum('sy_MPa', -20),
+                        txy: safeDiagramNum('txy_MPa', 40),
+                        theta: safeDiagramNum('theta_deg', 30),
+                        p: safeDiagramNum('p_MPa', 2),
+                        r: safeDiagramNum('rIn_mm', 400),
                       };
                       return (
                         <EngineeringDiagram

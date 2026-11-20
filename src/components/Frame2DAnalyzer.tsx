@@ -6,6 +6,7 @@ import {
   Download,
   Eraser,
   FilePlus2,
+  FileText,
   Hand,
   Maximize2,
   Minimize2,
@@ -26,6 +27,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import {
+  AnalysisMode,
   FRAME_2D_PRESETS,
   FrameMember,
   FrameModel,
@@ -42,6 +44,7 @@ import {
   solveFrame2D,
   syncMemberLegacyLoadFields,
 } from '../lib/frame2d_engine';
+import { generateFrame2DReportHtml } from '../lib/frame2d_report';
 
 type DiagramOverlay = 'none' | 'bmd' | 'sfd' | 'afd' | 'deformed' | 'stress';
 type CanvasTool =
@@ -56,6 +59,7 @@ type CanvasTool =
   | 'sup_roller_y'
   | 'sup_roller_x'
   | 'sup_fixed'
+  | 'sup_spring'
   | 'sup_free'
   | 'load_fy'
   | 'load_fx'
@@ -708,6 +712,16 @@ const SupportGraphic: React.FC<{
           <circle cx={px - 5} cy={py + 15} r="2.2" />
           <circle cx={px + 5} cy={py + 15} r="2.2" />
           <line x1={px - 11} y1={py + 18} x2={px + 11} y2={py + 18} strokeWidth="1.6" />
+        </g>
+      )}
+      {support === 'spring' && (
+        <g className="stroke-indigo-600 dark:stroke-indigo-400" fill="none">
+          <path
+            d={`M ${px},${py + 3} L ${px - 5},${py + 6.5} L ${px + 5},${py + 9.5} L ${px - 5},${py + 12.5} L ${px + 5},${py + 15.5} L ${px},${py + 18}`}
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <line x1={px - 10} y1={py + 19} x2={px + 10} y2={py + 19} strokeWidth="1.8" />
         </g>
       )}
     </g>
@@ -2471,6 +2485,21 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  const handleExportReport = () => {
+    const html = generateFrame2DReportHtml(model, solved, uiLang);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `frame2d-calc-report-${model.id}-${uiLang}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleToggleAnalysisMode = (mode: AnalysisMode) => {
+    commitModel((prev) => ({ ...prev, analysisMode: mode }));
+  };
+
   const activeNode = model.nodes.find((n) => n.id === selectedNodeId) || null;
   const activeMember = model.members.find((m) => m.id === selectedMemberId) || null;
   const probeMember = activeMember || model.members[0] || null;
@@ -2532,6 +2561,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       sup_roller_y: 'roller_y',
       sup_roller_x: 'roller_x',
       sup_fixed: 'fixed',
+      sup_spring: 'spring',
       sup_free: 'free',
     };
     return map[t] ?? null;
@@ -2683,9 +2713,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     if (suppressClickRef.current) return;
     const sup = supportToolToType(tool);
     if (sup) {
+      const springDefaults =
+        sup === 'spring'
+          ? { springKy_kNm: 1000, springKx_kNm: 0, springKrz_kNmRad: 0 }
+          : {};
       const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
       if (snapNodeId) {
-        updateNode(snapNodeId, { support: sup, supportAngleDeg: sup === 'free' ? undefined : 0 });
+        updateNode(snapNodeId, {
+          support: sup,
+          supportAngleDeg: sup === 'free' ? undefined : 0,
+          ...springDefaults,
+        });
         setSelectedNodeId(snapNodeId);
         return;
       }
@@ -2695,6 +2733,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         commitModel((prev) => {
           const res = splitMemberWithSupportNode(prev, memberSnap.memberId, memberSnap.t, sup, 0);
           createdId = res.createdNodeId;
+          if (sup === 'spring') {
+            return {
+              ...res.nextModel,
+              nodes: res.nextModel.nodes.map((nd) =>
+                nd.id === createdId ? { ...nd, ...springDefaults } : nd
+              ),
+            };
+          }
           return res.nextModel;
         });
         if (createdId) setSelectedNodeId(createdId);
@@ -2702,9 +2748,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
       const { node, added } = getOrCreateNodeAt(model.nodes, wx, wy, null, sup, 0);
       if (added) {
-        commitModel((prev) => ({ ...prev, nodes: [...prev.nodes, added] }));
+        const addedWithSpring = sup === 'spring' ? { ...added, ...springDefaults } : added;
+        commitModel((prev) => ({ ...prev, nodes: [...prev.nodes, addedWithSpring] }));
       } else {
-        updateNode(node.id, { support: sup, supportAngleDeg: 0 });
+        updateNode(node.id, { support: sup, supportAngleDeg: 0, ...springDefaults });
       }
       setSelectedNodeId(node.id);
       setInspectorTab('editor');
@@ -2861,9 +2908,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const handleNodeDoubleClick = (e: React.MouseEvent, node: FrameNode) => {
     if (tool !== 'select') return;
     e.stopPropagation();
-    const order: SupportType[] = ['free', 'pin', 'roller_y', 'fixed', 'roller_x'];
+    const order: SupportType[] = ['free', 'pin', 'roller_y', 'fixed', 'roller_x', 'spring'];
     const nextSup = order[(order.indexOf(node.support) + 1) % order.length];
-    updateNode(node.id, { support: nextSup, supportAngleDeg: nextSup === 'free' ? undefined : 0 });
+    updateNode(node.id, {
+      support: nextSup,
+      supportAngleDeg: nextSup === 'free' ? undefined : 0,
+      ...(nextSup === 'spring'
+        ? {
+            springKy_kNm: node.springKy_kNm ?? 1000,
+            springKx_kNm: node.springKx_kNm ?? 0,
+            springKrz_kNmRad: node.springKrz_kNmRad ?? 0,
+          }
+        : {}),
+    });
     setSelectedNodeId(node.id);
   };
 
@@ -2873,7 +2930,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
     const sup = supportToolToType(tool);
     if (sup) {
-      updateNode(nodeId, { support: sup, supportAngleDeg: sup === 'free' ? undefined : 0 });
+      updateNode(nodeId, {
+        support: sup,
+        supportAngleDeg: sup === 'free' ? undefined : 0,
+        ...(sup === 'spring' ? { springKy_kNm: 1000, springKx_kNm: 0, springKrz_kNmRad: 0 } : {}),
+      });
       setSelectedNodeId(nodeId);
       return;
     }
@@ -2935,7 +2996,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     }
     const sup = supportToolToType(tool);
     if (sup) {
-      updateNode(node.id, { support: sup, supportAngleDeg: 0 });
+      updateNode(node.id, {
+        support: sup,
+        supportAngleDeg: 0,
+        ...(sup === 'spring' ? { springKy_kNm: 1000, springKx_kNm: 0, springKrz_kNmRad: 0 } : {}),
+      });
       setSelectedNodeId(node.id);
       setSelectedMemberId('');
       return;
@@ -3301,16 +3366,22 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
       const mr = solved.ok ? solved.memberResults.find((r) => r.memberId === m.id) : undefined;
       if (activeDiagram === 'stress' && mr) {
+        const isRc = mr.stressCheckKind === 'rc_elastic_only_unchecked';
         const util = mr.utilizationPct;
         candidates.push({
           id: `m-stress-${m.id}`,
-          text: `${util.toFixed(0)}% ${util > 100 ? 'OVER' : 'OK'}`,
-          textClass:
-            util > 100
-              ? 'fill-rose-600 dark:fill-rose-400'
-              : util > 75
-              ? 'fill-amber-600 dark:fill-amber-300'
-              : 'fill-emerald-700 dark:fill-emerald-300',
+          text: isRc
+            ? uiLang === 'fa'
+              ? 'RC (الاستیک)'
+              : 'RC (Elastic)'
+            : `${util.toFixed(0)}% σ/σ_ref`,
+          textClass: isRc
+            ? 'fill-slate-600 dark:fill-slate-300'
+            : util > 100
+            ? 'fill-rose-600 dark:fill-rose-400'
+            : util > 75
+            ? 'fill-amber-600 dark:fill-amber-300'
+            : 'fill-teal-700 dark:fill-teal-300',
           prefX: mx,
           prefY: my - 15,
           anchorX: mx,
@@ -3518,7 +3589,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
   const isMemberMenuActive = tool === 'add_frame' || tool === 'add_truss' || tool === 'hinge_release';
   const isSupportMenuActive =
-    tool === 'sup_fixed' || tool === 'sup_pin' || tool === 'sup_roller_y' || tool === 'sup_roller_x' || tool === 'sup_free';
+    tool === 'sup_fixed' || tool === 'sup_pin' || tool === 'sup_roller_y' || tool === 'sup_roller_x' || tool === 'sup_spring' || tool === 'sup_free';
   const isLoadMenuActive =
     tool === 'load_fy' || tool === 'load_fx' || tool === 'load_mz' || tool === 'load_w' || tool === 'load_p' || tool === 'load_m0';
 
@@ -3562,6 +3633,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       case 'sup_pin':
       case 'sup_roller_y':
       case 'sup_roller_x':
+      case 'sup_spring':
         return uiLang === 'fa'
           ? 'تکیه‌گاه جدید: روی گره، روی هر نقطه از عضو یا هر جای صفحه کلیک کنید تا نصب شود.'
           : 'Place Support: click a node, any point on a member, or empty grid.';
@@ -3780,6 +3852,18 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     >
                       <CadSvgIcon kind="roller" />
                       <span>{uiLang === 'fa' ? 'غلتک قائم (Roller X)' : 'Roller Support (X)'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectCadTool('sup_spring')}
+                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
+                        tool === 'sup_spring'
+                          ? 'bg-teal-700 text-white'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <CadSvgIcon kind="fixed" />
+                      <span>{uiLang === 'fa' ? 'فنر الاستیک (Spring)' : 'Elastic Spring Support'}</span>
                     </button>
                     <button
                       type="button"
@@ -4465,6 +4549,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         updateNode(activeNode.id, {
                           support: nextSup,
                           supportAngleDeg: nextSup === 'free' ? undefined : activeNode.supportAngleDeg ?? 0,
+                          ...(nextSup === 'spring'
+                            ? {
+                                springKy_kNm: activeNode.springKy_kNm ?? 1000,
+                                springKx_kNm: activeNode.springKx_kNm ?? 0,
+                                springKrz_kNmRad: activeNode.springKrz_kNmRad ?? 0,
+                              }
+                            : {}),
                         });
                       }}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
@@ -4474,6 +4565,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       <option value="roller_y">{uiLang === 'fa' ? 'غلتکی افقی' : 'Roller Y'}</option>
                       <option value="roller_x">{uiLang === 'fa' ? 'غلتکی قائم' : 'Roller X'}</option>
                       <option value="fixed">{uiLang === 'fa' ? 'گیردار' : 'Fixed'}</option>
+                      <option value="spring">{uiLang === 'fa' ? 'فنر الاستیک (Spring)' : 'Elastic Spring'}</option>
                     </select>
                   </label>
                   <label className="space-y-1">
@@ -4573,6 +4665,95 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     </div>
                   </div>
                 )}
+
+                {activeNode.support === 'spring' && (
+                  <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                    <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-400">
+                      {uiLang === 'fa' ? 'سختی فنرهای الاستیک تکیه‌گاه' : 'Elastic Spring Stiffness'}
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-slate-500">kx (kN/m)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="100"
+                          dir="ltr"
+                          value={activeNode.springKx_kNm ?? 0}
+                          onChange={(e) => updateNode(activeNode.id, { springKx_kNm: Math.max(0, Number(e.target.value) || 0) })}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-slate-500">ky (kN/m)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="100"
+                          dir="ltr"
+                          value={activeNode.springKy_kNm ?? 0}
+                          onChange={(e) => updateNode(activeNode.id, { springKy_kNm: Math.max(0, Number(e.target.value) || 0) })}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-slate-500">kθ (kN·m/rad)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="100"
+                          dir="ltr"
+                          value={activeNode.springKrz_kNmRad ?? 0}
+                          onChange={(e) => updateNode(activeNode.id, { springKrz_kNmRad: Math.max(0, Number(e.target.value) || 0) })}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {activeNode.support !== 'free' && activeNode.support !== 'spring' && (
+                  <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'نشست تکیه‌گاه (اختیاری)' : 'Prescribed Support Settlement'}
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-slate-500">Δx (mm)</span>
+                        <input
+                          type="number"
+                          step="1"
+                          dir="ltr"
+                          value={activeNode.settleX_mm ?? 0}
+                          onChange={(e) => updateNode(activeNode.id, { settleX_mm: Number(e.target.value) || 0 })}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-slate-500">Δy (mm)</span>
+                        <input
+                          type="number"
+                          step="1"
+                          dir="ltr"
+                          value={activeNode.settleY_mm ?? 0}
+                          onChange={(e) => updateNode(activeNode.id, { settleY_mm: Number(e.target.value) || 0 })}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-slate-500">Δθ (mrad)</span>
+                        <input
+                          type="number"
+                          step="0.5"
+                          dir="ltr"
+                          value={activeNode.settleTheta_mrad ?? 0}
+                          onChange={(e) => updateNode(activeNode.id, { settleTheta_mrad: Number(e.target.value) || 0 })}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -4632,9 +4813,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             h_mm: prof.h_mm,
                             E_GPa: prof.E_GPa,
                             fy_MPa: prof.fy_MPa,
+                            materialClass: prof.materialClass ?? 'homogeneous_isotropic',
                           });
                         } else {
-                          updateMember(activeMember.id, { sectionName: 'custom' });
+                          updateMember(activeMember.id, {
+                            sectionName: 'custom',
+                            materialClass: 'homogeneous_isotropic',
+                          });
                         }
                       }}
                       className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
@@ -5188,6 +5373,49 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     </label>
                   </div>
                 )}
+
+                <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                  <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    {uiLang === 'fa' ? 'بارگذاری حرارتی عضو' : 'Member Thermal Load'}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="space-y-1">
+                      <span className="text-[11px] text-slate-500">ΔT (°C)</span>
+                      <input
+                        type="number"
+                        step="5"
+                        dir="ltr"
+                        value={activeMember.deltaT_C ?? 0}
+                        onChange={(e) => updateMember(activeMember.id, { deltaT_C: Number(e.target.value) || 0 })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[11px] text-slate-500">ΔTg (°C)</span>
+                      <input
+                        type="number"
+                        step="5"
+                        dir="ltr"
+                        disabled={activeMember.kind === 'truss'}
+                        value={activeMember.tempGrad_C ?? 0}
+                        onChange={(e) => updateMember(activeMember.id, { tempGrad_C: Number(e.target.value) || 0 })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular disabled:opacity-45"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[11px] text-slate-500">α (10⁻⁶/°C)</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        dir="ltr"
+                        value={activeMember.alpha_1e6 ?? 12}
+                        onChange={(e) => updateMember(activeMember.id, { alpha_1e6: Math.max(0, Number(e.target.value) || 12) })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -5438,15 +5666,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     <td className="py-2 px-1 text-end text-slate-700 dark:text-slate-200" dir="ltr">{mr.maxLocalDefl_mm.toFixed(2)}</td>
                     <td
                       className={`py-2 px-1 text-end font-bold ${
-                        mr.utilizationPct > 100
+                        mr.stressCheckKind === 'rc_elastic_only_unchecked'
+                          ? 'text-slate-500 dark:text-slate-400'
+                          : mr.utilizationPct > 100
                           ? 'text-rose-600 dark:text-rose-400'
                           : mr.utilizationPct > 75
                           ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-teal-700 dark:text-teal-400'
                       }`}
                       dir="ltr"
                     >
-                      {mr.utilizationPct.toFixed(0)}%
+                      {mr.stressCheckKind === 'rc_elastic_only_unchecked' ? 'N/A (RC)' : `${mr.utilizationPct.toFixed(0)}%`}
                     </td>
                   </tr>
                 );
@@ -5585,6 +5815,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <Download className="w-3.5 h-3.5" />
                 <span>JSON</span>
               </button>
+              <button
+                type="button"
+                onClick={handleExportReport}
+                className="px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-semibold border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'گزارش محاسباتی' : 'Calc Report'}</span>
+              </button>
             </div>
           </div>
 
@@ -5701,7 +5939,31 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAnalysisMode('first_order')}
+                      className={`px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
+                        (model.analysisMode ?? 'first_order') === 'first_order'
+                          ? 'bg-teal-700 text-white'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? 'مرتبه ۱' : '1st Order'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAnalysisMode('p_delta')}
+                      className={`px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
+                        model.analysisMode === 'p_delta'
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      P-Δ
+                    </button>
+                  </div>
                   {(
                     [
                       { id: 'none', fa: 'هیچ', en: 'Off' },
@@ -6019,11 +6281,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
                 const memberStrokeClass =
                   activeDiagram === 'stress' && mr
-                    ? util > 100
+                    ? mr.stressCheckKind === 'rc_elastic_only_unchecked'
+                      ? 'stroke-slate-500 dark:stroke-slate-400'
+                      : util > 100
                       ? 'stroke-rose-600 dark:stroke-rose-400'
                       : util > 75
                       ? 'stroke-amber-500 dark:stroke-amber-400'
-                      : 'stroke-emerald-600 dark:stroke-emerald-400'
+                      : 'stroke-teal-700 dark:stroke-teal-400'
                     : isSel
                     ? 'stroke-teal-700 dark:stroke-teal-400'
                     : activeDiagram === 'deformed'
@@ -7447,6 +7711,27 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       <Download className="w-3 h-3" />
                       <span>JSON</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={handleExportReport}
+                      title={uiLang === 'fa' ? 'گزارش محاسباتی' : 'Calculation Report'}
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-700/70 text-indigo-800 dark:text-indigo-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <FileText className="w-3 h-3" />
+                      <span>{uiLang === 'fa' ? 'گزارش' : 'Report'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAnalysisMode(model.analysisMode === 'p_delta' ? 'first_order' : 'p_delta')}
+                      title={uiLang === 'fa' ? 'تغییر بین تحلیل مرتبه ۱ و مرتبه ۲ P-Δ' : 'Toggle 1st Order vs P-Delta 2nd Order'}
+                      className={`min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-bold cursor-pointer border ${
+                        model.analysisMode === 'p_delta'
+                          ? 'bg-indigo-600 border-indigo-500 text-white'
+                          : 'bg-slate-100/80 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {model.analysisMode === 'p_delta' ? 'P-Δ ON' : '1st Ord'}
+                    </button>
                   </div>
 
                   {/* Center Cluster: Floating Main CAD Tool Ribbon */}
@@ -7930,20 +8215,29 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </div>
                   <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {uiLang === 'fa' ? 'نسبت تنش' : 'Stress %'}
+                      {uiLang === 'fa' ? 'نسبت σ / مرجع' : 'Elastic σ / Ref'}
                     </div>
-                    <div
-                      dir="ltr"
-                      className={`font-mono-tabular font-bold text-sm sm:text-base mt-1 whitespace-nowrap ${
-                        solved.maxUtilizationPct > 100
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : solved.maxUtilizationPct > 75
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-emerald-700 dark:text-emerald-400'
-                      }`}
-                    >
-                      {solved.maxUtilizationPct.toFixed(0)}% {solved.maxUtilizationPct > 100 ? 'OVER' : 'OK'}
-                    </div>
+                    {(() => {
+                      const allRc = solved.memberResults.length > 0 && solved.memberResults.every((m) => m.stressCheckKind === 'rc_elastic_only_unchecked');
+                      return (
+                        <div
+                          dir="ltr"
+                          className={`font-mono-tabular font-bold text-sm sm:text-base mt-1 whitespace-nowrap ${
+                            allRc
+                              ? 'text-slate-600 dark:text-slate-300'
+                              : solved.maxUtilizationPct > 100
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : solved.maxUtilizationPct > 75
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-teal-700 dark:text-teal-400'
+                          }`}
+                        >
+                          {allRc
+                            ? 'N/A (RC Elastic)'
+                            : `${solved.maxUtilizationPct.toFixed(0)}%${solved.maxUtilizationPct > 100 ? ' (>Ref)' : ''}`}
+                        </div>
+                      );
+                    })()}
                   </div>
                   <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
@@ -7961,16 +8255,27 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               )}
 
               {solved.ok && (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
-                  <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400 font-medium">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>
-                      {uiLang === 'fa' ? 'تعادل استاتیکی تایید شد' : 'Global Equilibrium Verified'}
-                    </span>
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400 font-medium">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>
+                        {solved.analysisScope.coversPDelta
+                          ? uiLang === 'fa'
+                            ? `تعادل در پیکربندی تغییرشکل‌یافته تایید شد (مرتبه دوم P-Δ · ${solved.analysisScope.pDeltaIterations ?? 1} تکرار · غیرآیین‌نامه‌ای)`
+                            : `Second-Order P-Δ Equilibrium Verified (${solved.analysisScope.pDeltaIterations ?? 1} iters · Not Code Design)`
+                          : uiLang === 'fa'
+                          ? 'تعادل استاتیکی تایید شد (تحلیل خطی مرتبه اول · غیرآیین‌نامه‌ای)'
+                          : 'Global Equilibrium Verified (First-Order Elastic · Not Code Design)'}
+                      </span>
+                    </div>
+                    <div dir="ltr" className="font-mono-tabular">
+                      Free DOF: {solved.freeDofCount}/{solved.dofCount} · ΣFx={solved.sumFxResidual_kN.toExponential(1)} · ΣFy={solved.sumFyResidual_kN.toExponential(1)}
+                    </div>
                   </div>
-                  <div dir="ltr" className="font-mono-tabular">
-                    Free DOF: {solved.freeDofCount}/{solved.dofCount} · ΣFx={solved.sumFxResidual_kN.toExponential(1)} · ΣFy={solved.sumFyResidual_kN.toExponential(1)}
-                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {uiLang === 'fa' ? solved.analysisScope.signConventionFa : solved.analysisScope.signConventionEn}
+                  </p>
                 </div>
               )}
 

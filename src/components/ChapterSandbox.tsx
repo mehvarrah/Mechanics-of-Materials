@@ -249,18 +249,22 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
         const epsLong = (sigma / (E * 1000)) * 1e6; // με
         const epsLat = -nu * epsLong;
         const G = E / (2 * (1 + nu));
-        const barX = 40 + (epsLong / 4000) * 140;
-        const curveY = 140 - (sigma / 300) * 95;
+        const epsAt300 = (300 / (E * 1000)) * 1e6; // με at top σ=300 MPa (max 6000 με when E=50 GPa)
+        const lineEndX = 40 + (epsAt300 / 6000) * 240;
+        const barX = 40 + (epsLong / 6000) * 240;
+        const curveY = 145 - (sigma / 300) * 110;
         return {
           svg: (
             <svg viewBox="0 0 340 190" className="w-full h-44 select-none">
-              <line x1="40" y1="145" x2="290" y2="145" className="stroke-slate-400" strokeWidth="1.5" />
+              <line x1="40" y1="145" x2="292" y2="145" className="stroke-slate-400" strokeWidth="1.5" />
               <line x1="40" y1="145" x2="40" y2="25" className="stroke-slate-400" strokeWidth="1.5" />
-              <line x1="40" y1="145" x2="220" y2="35" className="stroke-teal-600 dark:stroke-teal-400" strokeWidth="2.5" />
-              <circle cx={Math.min(270, barX)} cy={Math.max(30, curveY)} r="5" className="fill-amber-500 stroke-white" strokeWidth="1.5" />
+              <line x1="40" y1="145" x2={lineEndX.toFixed(1)} y2="35" className="stroke-teal-600 dark:stroke-teal-400" strokeWidth="2.5" />
+              <line x1="40" y1={curveY.toFixed(1)} x2={barX.toFixed(1)} y2={curveY.toFixed(1)} strokeDasharray="3 2" className="stroke-amber-500/60" strokeWidth="1" />
+              <line x1={barX.toFixed(1)} y1={curveY.toFixed(1)} x2={barX.toFixed(1)} y2="145" strokeDasharray="3 2" className="stroke-amber-500/60" strokeWidth="1" />
+              <circle cx={barX.toFixed(1)} cy={curveY.toFixed(1)} r="5" className="fill-amber-500 stroke-white" strokeWidth="1.5" />
               <text x="255" y="162" className="fill-slate-500 text-[11px] font-mono">ε (με)</text>
               <text x="12" y="32" className="fill-slate-500 text-[11px] font-mono">σ</text>
-              <text x="80" y="175" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+              <text x="68" y="177" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
                 E={E} GPa · G={G.toFixed(1)} GPa · ν={nu.toFixed(2)}
               </text>
             </svg>
@@ -426,19 +430,30 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
         const Rb = (P * a) / L;
         const Mmax = Ra * a;
         const xLoad = 40 + ratio * 260;
+        const vPeakPx = Math.max(10, Math.min(22, (Math.max(Ra, Rb) / Math.max(1, P)) * 24));
+        const vLeftH = (Ra / Math.max(1, Math.max(Ra, Rb))) * vPeakPx;
+        const vRightH = (Rb / Math.max(1, Math.max(Ra, Rb))) * vPeakPx;
+        const mH = 14 + Math.min(34, (Mmax / 300) * 34);
         return {
           svg: (
             <svg viewBox="0 0 340 190" className="w-full h-44 select-none">
-              <line x1="40" y1="65" x2="300" y2="65" className="stroke-slate-700 dark:stroke-slate-200" strokeWidth="4" />
-              <polygon points="40,67 32,80 48,80" className="fill-teal-700 dark:fill-teal-400" />
-              <circle cx="300" cy="73" r="6" className="fill-teal-700 dark:fill-teal-400" />
-              <line x1={xLoad} y1="22" x2={xLoad} y2="60" className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2.5" />
-              <polygon points={`${xLoad},63 ${xLoad - 5},53 ${xLoad + 5},53`} className="fill-amber-600 dark:fill-amber-400" />
-              <text x={xLoad - 18} y="16" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">P={P}kN</text>
-              {/* Moment Diagram */}
-              <polygon points={`40,155 ${xLoad},${155 - Math.min(55, (Mmax / 120) * 55)} 300,155`} className="fill-teal-600/25 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
-              <text x="120" y="178" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
-                <SvgSymText text={`M_max = ${Mmax.toFixed(1)} kN·m · R_A = ${Ra.toFixed(1)} kN`} />
+              <line x1="40" y1="42" x2="300" y2="42" className="stroke-slate-700 dark:stroke-slate-200" strokeWidth="4" />
+              <polygon points="40,44 33,55 47,55" className="fill-teal-700 dark:fill-teal-400" />
+              <circle cx="300" cy="49" r="5" className="fill-teal-700 dark:fill-teal-400" />
+              <line x1={xLoad} y1="14" x2={xLoad} y2="38" className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2.5" />
+              <polygon points={`${xLoad},41 ${xLoad - 4.5},32 ${xLoad + 4.5},32`} className="fill-amber-600 dark:fill-amber-400" />
+              <text x={Math.min(275, xLoad + 8)} y="24" className="fill-amber-700 dark:fill-amber-400 text-[10.5px] font-mono">P={P}kN</text>
+              {/* Shear Force Diagram (V) */}
+              <line x1="40" y1="90" x2="300" y2="90" className="stroke-slate-400" strokeWidth="1" />
+              <polygon points={`40,90 40,${90 - vLeftH} ${xLoad},${90 - vLeftH} ${xLoad},90`} className="fill-sky-500/20 stroke-sky-600 dark:stroke-sky-400" strokeWidth="1.5" />
+              <polygon points={`${xLoad},90 ${xLoad},${90 + vRightH} 300,${90 + vRightH} 300,90`} className="fill-rose-500/20 stroke-rose-500" strokeWidth="1.5" />
+              <text x="16" y="93" className="fill-sky-700 dark:fill-sky-400 text-[10px] font-mono font-bold">V</text>
+              {/* Bending Moment Diagram (M) */}
+              <line x1="40" y1="162" x2="300" y2="162" className="stroke-slate-400" strokeWidth="1" />
+              <polygon points={`40,162 ${xLoad},${162 - mH} 300,162`} className="fill-teal-600/25 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
+              <text x="16" y="156" className="fill-teal-700 dark:fill-teal-400 text-[10px] font-mono font-bold">M</text>
+              <text x="170" y="180" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10.5px] font-mono">
+                <SvgSymText text={`M_max = ${Mmax.toFixed(1)} kN·m · R_A = ${Ra.toFixed(1)} · R_B = ${Rb.toFixed(1)} kN`} />
               </text>
             </svg>
           ),
@@ -595,9 +610,10 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
         const s1 = c + R;
         const s2 = c - R;
         const unit = isStrain ? 'με' : 'MPa';
-        const scale = isStrain ? 0.14 : 0.45;
-        const cx = 170 + c * scale * 0.25;
-        const radiusPx = Math.max(12, Math.min(62, R * scale));
+        const maxExtent = Math.max(Math.abs(s1), Math.abs(s2), R, isStrain ? 250 : 40);
+        const scale = Math.min(62 / maxExtent, isStrain ? 0.14 : 0.7);
+        const cx = 170 + c * scale;
+        const radiusPx = Math.max(4, R * scale);
         return {
           svg: (
             <svg viewBox="0 0 340 190" className="w-full h-44 select-none">
@@ -738,10 +754,11 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <rect x={115 - bf * 0.35} y="30" width={bf * 0.7} height={tf * 0.7} className="fill-teal-50 dark:fill-teal-950/70 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <rect x={115 - tw * 0.35} y={30 + tf * 0.7} width={tw * 0.7} height={hw * 0.55} className="fill-teal-50 dark:fill-teal-950/70 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
               <line x1="40" y1={30 + tf * 0.7 + hw * 0.55 - ybar * 0.55} x2="210" y2={30 + tf * 0.7 + hw * 0.55 - ybar * 0.55} className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2" strokeDasharray="4 2" />
-              <text x="215" y="75" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">ȳ = {ybar.toFixed(1)} mm</text>
-              <text x="215" y="102" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+              <text x="215" y="72" className="fill-amber-700 dark:fill-amber-400 text-[11px] font-mono">ȳ = {ybar.toFixed(1)} mm</text>
+              <text x="215" y="96" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
                 <SvgSymText text={`I_x = ${(Ix / 1e6).toFixed(2)}×10⁶`} />
               </text>
+              <text x="215" y="120" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">t_w = {tw} mm (fixed)</text>
             </svg>
           ),
           controls: (

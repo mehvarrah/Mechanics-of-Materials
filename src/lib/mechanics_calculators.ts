@@ -1,7 +1,8 @@
 /**
- * Validated Engineering Calculators Engine (Mechanics of Materials).
+ * Validated Engineering Calculators Engine (Mechanics of Materials — v4.1).
  * Pure, framework-independent mathematical functions for all 15 engineering calculators.
- * Returns structured results, KaTeX-ready derivation steps, assumption warnings, and input error messages.
+ * Returns structured results, KaTeX-ready derivation steps, explicit unit/model assumptions,
+ * strict Number.isFinite / domain validation, and educational scope notices.
  */
 
 export interface CalcStep {
@@ -34,6 +35,17 @@ function fail(errorFa: string, errorEn: string): CalcOutput {
   return { ok: false, errorFa, errorEn, warningsFa: [], warningsEn: [], results: [], steps: [] };
 }
 
+function allFinite(...values: number[]): boolean {
+  return values.every((v) => typeof v === 'number' && Number.isFinite(v));
+}
+
+function failNonFinite(): CalcOutput {
+  return fail(
+    'تمام ورودی‌های عددی باید کامل و متناهی باشند (فیلد خالی یا مقدار عددی نامعتبر مجاز نیست).',
+    'All numeric inputs must be complete and finite (empty or invalid values are not permitted).'
+  );
+}
+
 function fmt(v: number, d = 2): string {
   if (!Number.isFinite(v)) return '—';
   const abs = Math.abs(v);
@@ -42,7 +54,9 @@ function fmt(v: number, d = 2): string {
 }
 
 // 1. Axial Stress Calculator
+// Inputs: P (kN), A (mm²), dHole (mm), t (mm) -> Outputs: MPa, mm²
 export function calcAxialStress(P_kN: number, A_mm2: number, dHole_mm: number, t_mm: number): CalcOutput {
+  if (!allFinite(P_kN, A_mm2, dHole_mm, t_mm)) return failNonFinite();
   if (A_mm2 <= 0) return fail('مساحت مقطع A باید بزرگ‌تر از صفر باشد.', 'Cross-sectional area A must be > 0.');
   if (t_mm <= 0) return fail('ضخامت قطعه t باید مثبت باشد.', 'Thickness t must be > 0.');
   if (dHole_mm < 0) return fail('قطر سوراخ نمی‌تواند منفی باشد.', 'Hole diameter cannot be negative.');
@@ -60,8 +74,8 @@ export function calcAxialStress(P_kN: number, A_mm2: number, dHole_mm: number, t
   const warningsFa: string[] = [];
   const warningsEn: string[] = [];
   if (dHole_mm > 0) {
-    warningsFa.push('این محاسبه تنش میانگین خالص را می‌دهد؛ تمرکز تنش موضعی در لبه سوراخ لحاظ نشده است.');
-    warningsEn.push('Nominal average net stress shown; local hole stress concentration factor K_t is not applied.');
+    warningsFa.push('این محاسبه تنش میانگین خالص را می‌دهد؛ تمرکز تنش موضعی (K_t) و ناپایداری فشاری/پاره شدن بلوکی در آیین‌نامه لحاظ نشده است.');
+    warningsEn.push('Nominal average net stress shown; local hole stress concentration (K_t) and code limit states are not applied.');
   }
 
   const steps: CalcStep[] = [
@@ -99,7 +113,9 @@ export function calcAxialStress(P_kN: number, A_mm2: number, dHole_mm: number, t
 }
 
 // 2. Normal & Shear Strain Calculator
+// Inputs: deltaL (mm), L0 (mm), nu (-), deltaS (mm), h (mm) -> Outputs: με, μrad
 export function calcStrain(deltaL_mm: number, L0_mm: number, nu: number, deltaS_mm: number, h_mm: number): CalcOutput {
+  if (!allFinite(deltaL_mm, L0_mm, nu, deltaS_mm, h_mm)) return failNonFinite();
   if (L0_mm <= 0 || h_mm <= 0) return fail('طول اولیه L₀ و ارتفاع برشی h باید بزرگ‌تر از صفر باشند.', 'Initial length L₀ and shear height h must be > 0.');
   if (nu < 0 || nu >= 0.5) return fail('ضریب پواسون همسانگرد باید در بازه [0, 0.5) باشد.', 'Isotropic Poisson ratio ν must satisfy 0 ≤ ν < 0.5.');
 
@@ -111,8 +127,8 @@ export function calcStrain(deltaL_mm: number, L0_mm: number, nu: number, deltaS_
 
   return {
     ok: true,
-    warningsFa: Math.abs(eps) > 0.02 ? ['کرنش بیش از ۲٪ است؛ تقریب کرنش مهندسی کوچک باید با احتیاط تفسیر شود.'] : [],
-    warningsEn: Math.abs(eps) > 0.02 ? ['Strain exceeds 2%; verify small-strain assumption applicability.'] : [],
+    warningsFa: Math.abs(eps) > 0.02 || Math.abs(gammaRad) > 0.02 ? ['کرنش بیش از ۲٪ است؛ تقریب کرنش مهندسی کوچک باید با احتیاط تفسیر شود.'] : [],
+    warningsEn: Math.abs(eps) > 0.02 || Math.abs(gammaRad) > 0.02 ? ['Strain exceeds 2%; verify small-strain linear assumption applicability.'] : [],
     results: [
       { id: 'eps_micro', labelFa: 'کرنش نرمال ε (میکروکرنش)', labelEn: 'Normal Strain ε', value: microStrain, unit: 'με', decimals: 1, highlight: true },
       { id: 'eps_lat', labelFa: 'کرنش عرضی ε_lat', labelEn: 'Lateral Strain ε_lat', value: epsLat * 1e6, unit: 'με', decimals: 1 },
@@ -138,52 +154,136 @@ export function calcStrain(deltaL_mm: number, L0_mm: number, nu: number, deltaS_
   };
 }
 
-// 3. Axial Deformation Calculator (2-Segment + Thermal)
+// 3. Axial Deformation Calculator (2-Segment + Thermal, Free OR Fixed-Fixed Restrained)
+// Inputs: N_i (kN), L_i (m), A_i (mm²), E (GPa), alpha (10^-6 /°C), dT (°C) -> Outputs: mm, MPa, kN
+export interface AxialDeformationOptions {
+  mode?: 'free' | 'restrained';
+  E2_GPa?: number;
+  alpha2_1e6?: number;
+  dT2_C?: number;
+}
+
 export function calcAxialDeformation(
   N1_kN: number, L1_m: number, A1_mm2: number,
   N2_kN: number, L2_m: number, A2_mm2: number,
-  E_GPa: number, alpha_1e6: number, dT_C: number
+  E_GPa: number, alpha_1e6: number, dT_C: number,
+  opts?: AxialDeformationOptions
 ): CalcOutput {
-  if (A1_mm2 <= 0 || A2_mm2 <= 0 || E_GPa <= 0) {
-    return fail('مساحت‌های مقطع (A₁, A₂) و مدول یانگ E باید بزرگ‌تر از صفر باشند.', 'Areas (A₁, A₂) and Elastic Modulus E must be > 0.');
+  const mode = opts?.mode ?? 'free';
+  const E1_GPa = E_GPa;
+  const E2_GPa = opts?.E2_GPa ?? E_GPa;
+  const a1_1e6 = alpha_1e6;
+  const a2_1e6 = opts?.alpha2_1e6 ?? alpha_1e6;
+  const dT1_C = dT_C;
+  const dT2_C = opts?.dT2_C ?? dT_C;
+
+  if (!allFinite(N1_kN, L1_m, A1_mm2, N2_kN, L2_m, A2_mm2, E1_GPa, E2_GPa, a1_1e6, a2_1e6, dT1_C, dT2_C)) {
+    return failNonFinite();
+  }
+  if (A1_mm2 <= 0 || A2_mm2 <= 0 || E1_GPa <= 0 || E2_GPa <= 0) {
+    return fail('مساحت‌های مقطع (A₁, A₂) و مدول‌های یانگ (E₁, E₂) باید بزرگ‌تر از صفر باشند.', 'Cross-sectional areas (A₁, A₂) and Elastic Moduli (E₁, E₂) must be > 0.');
   }
   if (L1_m < 0 || L2_m < 0) return fail('طول قطعات نمی‌تواند منفی باشد.', 'Segment lengths cannot be negative.');
+  if (mode === 'restrained' && L1_m + L2_m <= 0) {
+    return fail('در حالت میله مقید (نامعین استاتیکی)، مجموع طول قطعات (L₁ + L₂) باید بزرگ‌تر از صفر باشد.', 'In fixed-fixed restrained mode, total length L₁ + L₂ must be > 0.');
+  }
 
-  const E_MPa = E_GPa * 1000;
-  const d1 = (N1_kN * 1000 * (L1_m * 1000)) / (A1_mm2 * E_MPa);
-  const d2 = (N2_kN * 1000 * (L2_m * 1000)) / (A2_mm2 * E_MPa);
-  const dT = alpha_1e6 * 1e-6 * dT_C * ((L1_m + L2_m) * 1000);
-  const dTotal = d1 + d2 + dT;
+  const E1_MPa = E1_GPa * 1000;
+  const E2_MPa = E2_GPa * 1000;
+  const L1_mm = L1_m * 1000;
+  const L2_mm = L2_m * 1000;
+
+  // Axial flexibilities f_i = L_i / (E_i * A_i) [mm / N]
+  const f1 = L1_mm / (E1_MPa * A1_mm2);
+  const f2 = L2_mm / (E2_MPa * A2_mm2);
+
+  // Free elongations if right support were released
+  const dMech1_free = N1_kN * 1000 * f1;
+  const dMech2_free = N2_kN * 1000 * f2;
+  const dTherm1 = a1_1e6 * 1e-6 * dT1_C * L1_mm;
+  const dTherm2 = a2_1e6 * 1e-6 * dT2_C * L2_mm;
+  const dMechFree = dMech1_free + dMech2_free;
+  const dThermFree = dTherm1 + dTherm2;
+  const dTotalFree = dMechFree + dThermFree;
+
+  if (mode === 'restrained') {
+    // Compatibility with fixed ends u(0) = u(L1+L2) = 0:
+    // delta_free + R_B_N * (f1 + f2) = 0 => redundant internal axial force adjustment R_N
+    const flexTotal = f1 + f2;
+    const R_N = -dTotalFree / flexTotal;
+    const R_kN = R_N / 1000;
+    const N1_eff_kN = N1_kN + R_kN;
+    const N2_eff_kN = N2_kN + R_kN;
+    const sigma1 = (N1_eff_kN * 1000) / A1_mm2;
+    const sigma2 = (N2_eff_kN * 1000) / A2_mm2;
+    const deltaMid_mm = N1_eff_kN * 1000 * f1 + dTherm1;
+    // Wall reactions acting on the bar (+ right along axis): R_left_wall = -N1_eff, R_right_wall = +N2_eff
+    const Rleft_kN = -N1_eff_kN;
+
+    return {
+      ok: true,
+      warningsFa: [
+        'حالت عضو مقید دو سر صلب: هر دو انتها مهار شده‌اند (δ_total = 0)؛ افزایش دما بدون اجازه انبساط باعث ایجاد نیروی محوری و تنش فشاری واقعی می‌شود.',
+      ],
+      warningsEn: [
+        'Fixed-fixed restrained member: ends are rigid (δ_total = 0); constrained thermal expansion induces real axial force and thermal stress via compatibility.',
+      ],
+      results: [
+        { id: 'R_axial', labelFa: 'نیروی قید اضافی R (مقدار اصلاحی محوری)', labelEn: 'Compatibility Force R', value: R_kN, unit: 'kN', decimals: 2, highlight: true },
+        { id: 's1', labelFa: 'تنش واقعی قطعه ۱ (σ₁)', labelEn: 'Restrained Stress σ₁', value: sigma1, unit: 'MPa', decimals: 2, highlight: true },
+        { id: 's2', labelFa: 'تنش واقعی قطعه ۲ (σ₂)', labelEn: 'Restrained Stress σ₂', value: sigma2, unit: 'MPa', decimals: 2 },
+        { id: 'd_mid', labelFa: 'جابجایی گره میانی δ_mid', labelEn: 'Junction Disp. δ_mid', value: deltaMid_mm, unit: 'mm', decimals: 3 },
+        { id: 'd_total', labelFa: 'تغییرطول کل انتها δ_total', labelEn: 'Total End Disp. δ_total', value: 0, unit: 'mm', decimals: 3 },
+      ],
+      steps: [
+        {
+          labelFa: 'آزادسازی قید انتهایی و محاسبه انبساط آزاد',
+          labelEn: 'Release Right Support: Free Deformation',
+          eqLatex: `\\delta_{\\text{free}} = \\delta_{\\text{mech}} + \\delta_T = ${fmt(dMechFree, 3)} + (${fmt(dThermFree, 3)}) = ${fmt(dTotalFree, 3)}\\text{ mm}`,
+        },
+        {
+          labelFa: 'معادله سازگاری تغییرشکل و تنش قطعات مقید',
+          labelEn: 'Compatibility & Restrained Axial Stresses',
+          eqLatex: `R = -\\frac{\\delta_{\\text{free}}}{\\frac{L_1}{E_1 A_1}+\\frac{L_2}{E_2 A_2}} = ${fmt(R_kN, 2)}\\text{ kN} \\;\\Rightarrow\\; \\sigma_1 = ${fmt(sigma1, 2)}\\text{ MPa},\\; \\sigma_2 = ${fmt(sigma2, 2)}\\text{ MPa}\\; (R_L=${fmt(Rleft_kN, 2)}\\text{ kN})`,
+        },
+      ],
+    };
+  }
+
+  // Free mode
   const sigma1 = (N1_kN * 1000) / A1_mm2;
   const sigma2 = (N2_kN * 1000) / A2_mm2;
 
   return {
     ok: true,
-    warningsFa: [],
-    warningsEn: [],
+    warningsFa: ['حالت انبساط آزاد (یک انتها آزاد): تغییر دمای ΔT تغییرطول آزاد ایجاد می‌کند و به‌تنهایی تنش حرارتی القا نمی‌کند.'],
+    warningsEn: ['Free axial expansion mode: ΔT produces unrestrained elongation/contraction and induces zero thermal stress by itself.'],
     results: [
-      { id: 'd_total', labelFa: 'تغییرطول کل δ_total', labelEn: 'Total Elongation δ_total', value: dTotal, unit: 'mm', decimals: 3, highlight: true },
-      { id: 'd_mech', labelFa: 'تغییرطول مکانیکی δ_mech', labelEn: 'Mechanical δ_mech', value: d1 + d2, unit: 'mm', decimals: 3 },
-      { id: 'd_therm', labelFa: 'تغییرطول حرارتی δ_T', labelEn: 'Thermal δ_T', value: dT, unit: 'mm', decimals: 3 },
-      { id: 's1', labelFa: 'تنش بخش ۱ (σ₁)', labelEn: 'Segment 1 Stress σ₁', value: sigma1, unit: 'MPa', decimals: 2 },
+      { id: 'd_total', labelFa: 'تغییرطول کل δ_total', labelEn: 'Total Elongation δ_total', value: dTotalFree, unit: 'mm', decimals: 3, highlight: true },
+      { id: 'd_mech', labelFa: 'تغییرطول مکانیکی δ_mech', labelEn: 'Mechanical δ_mech', value: dMechFree, unit: 'mm', decimals: 3 },
+      { id: 'd_therm', labelFa: 'تغییرطول حرارتی δ_T', labelEn: 'Thermal δ_T', value: dThermFree, unit: 'mm', decimals: 3 },
+      { id: 's1', labelFa: 'تنش قطعه ۱ (σ₁)', labelEn: 'Segment 1 Stress σ₁', value: sigma1, unit: 'MPa', decimals: 2 },
+      { id: 's2', labelFa: 'تنش قطعه ۲ (σ₂)', labelEn: 'Segment 2 Stress σ₂', value: sigma2, unit: 'MPa', decimals: 2 },
     ],
     steps: [
       {
-        labelFa: 'تغییرشکل الاستیک قطعات',
+        labelFa: 'تغییرشکل الاستیک قطعات با خواص مستقل',
         labelEn: 'Segment Elastic Elongations',
-        eqLatex: `\\delta_{\\text{mech}} = \\frac{N_1 L_1}{A_1 E} + \\frac{N_2 L_2}{A_2 E} = ${fmt(d1, 3)} + (${fmt(d2, 3)}) = ${fmt(d1 + d2, 3)}\\text{ mm}`,
+        eqLatex: `\\delta_{\\text{mech}} = \\frac{N_1 L_1}{A_1 E_1} + \\frac{N_2 L_2}{A_2 E_2} = ${fmt(dMech1_free, 3)} + (${fmt(dMech2_free, 3)}) = ${fmt(dMechFree, 3)}\\text{ mm}`,
       },
       {
         labelFa: 'انبساط حرارتی آزاد و برهم‌نهی کل',
         labelEn: 'Thermal Expansion & Total Superposition',
-        eqLatex: `\\delta_T = \\alpha\\,\\Delta T\\,(L_1+L_2) = ${fmt(dT, 3)}\\text{ mm} \\;\\Rightarrow\\; \\delta_{\\text{total}} = ${fmt(dTotal, 3)}\\text{ mm}`,
+        eqLatex: `\\delta_T = \\alpha_1\\Delta T_1 L_1 + \\alpha_2\\Delta T_2 L_2 = ${fmt(dThermFree, 3)}\\text{ mm} \\;\\Rightarrow\\; \\delta_{\\text{total}} = ${fmt(dTotalFree, 3)}\\text{ mm}`,
       },
     ],
   };
 }
 
 // 4. Shaft Torsion Angle Calculator
+// Inputs: T (N.m), L (m), dOut (mm), dIn (mm), G (GPa) -> Outputs: deg, rad, MPa
 export function calcTorsionAngle(T_Nm: number, L_m: number, dOut_mm: number, dIn_mm: number, G_GPa: number): CalcOutput {
+  if (!allFinite(T_Nm, L_m, dOut_mm, dIn_mm, G_GPa)) return failNonFinite();
   if (dOut_mm <= 0 || L_m <= 0 || G_GPa <= 0) return fail('قطر خارجی، طول شفت و مدول برشی باید بزرگ‌تر از صفر باشند.', 'Outer diameter, shaft length, and shear modulus G must be > 0.');
   if (dIn_mm < 0 || dIn_mm >= dOut_mm) return fail('قطر داخلی باید کوچک‌تر از قطر خارجی و غیرمنفی باشد.', 'Inner diameter must satisfy 0 ≤ d_in < d_out.');
 
@@ -199,7 +299,7 @@ export function calcTorsionAngle(T_Nm: number, L_m: number, dOut_mm: number, dIn
 
   return {
     ok: true,
-    warningsFa: ['روابط پیچش فقط برای مقاطع دایره‌ای توپر یا حلقوی هم‌مرکز در محدوده الاستیک معتبر است.'],
+    warningsFa: ['روابط پیچش فقط برای مقاطع دایره‌ای توپر یا حلقوی هم‌مرکز در محدوده الاستیک خطی معتبر است.'],
     warningsEn: ['Valid strictly for linearly elastic circular solid or concentric hollow shafts.'],
     results: [
       { id: 'phi_deg', labelFa: 'زاویه پیچش φ (درجه)', labelEn: 'Angle of Twist φ (deg)', value: phiDeg, unit: '°', decimals: 3, highlight: true },
@@ -232,6 +332,7 @@ export function calcTorsionShear(
   dIn_mm: number,
   rho_mm: number
 ): CalcOutput {
+  if (!allFinite(T_Nm, power_kW, rpm, dOut_mm, dIn_mm, rho_mm)) return failNonFinite();
   if (dOut_mm <= 0) return fail('قطر خارجی شفت باید مثبت باشد.', 'Outer diameter must be > 0.');
   if (dIn_mm < 0 || dIn_mm >= dOut_mm) return fail('قطر داخلی نامعتبر است.', 'Inner diameter must satisfy 0 ≤ d_in < d_out.');
   if (inputMode === 'power' && rpm <= 0) return fail('سرعت دورانی (rpm) باید بزرگ‌تر از صفر باشد.', 'Rotational speed (rpm) must be > 0.');
@@ -264,8 +365,8 @@ export function calcTorsionShear(
 
   return {
     ok: true,
-    warningsFa: [],
-    warningsEn: [],
+    warningsFa: ['تحلیل پیچش الاستیک خطی برای مقطع دایره‌ای هم‌مرکز بدون اثر تمرکز تنش پله‌ای شفت.'],
+    warningsEn: ['Linear elastic torsion for circular concentric cross-section; stress concentrations at steps/keyways omitted.'],
     results: [
       { id: 'tau_max', labelFa: 'تنش برشی بیشینه (سطح بیرونی)', labelEn: 'Max Shear Stress τ_max', value: tauMax, unit: 'MPa', highlight: true },
       { id: 'tau_rho', labelFa: 'تنش برشی در شعاع ρ', labelEn: 'Shear at Radius ρ', value: tauRho, unit: 'MPa' },
@@ -276,8 +377,27 @@ export function calcTorsionShear(
   };
 }
 
-// 6. Area Moment of Inertia Calculator
+// 6. Area Moment of Inertia Calculator (via unified Parallel-Axis Theorem & asymmetric Top/Bot moduli)
+// Inputs: dimensions in mm -> Outputs: Ix/Iy (10^6 mm^4), A (mm^2), yBar/c_top/c_bot/rx (mm), S_top/S_bot (10^3 mm^3)
 export type InertiaShapeType = 'rect' | 'hollow_rect' | 'circle' | 'hollow_circle' | 'triangle' | 'tee' | 'ibeam';
+
+interface RectPart {
+  A: number;
+  xBar: number;
+  yBar: number;
+  Ix0: number;
+  Iy0: number;
+}
+
+function solveCompositeRects(parts: RectPart[]) {
+  const A = parts.reduce((acc, p) => acc + p.A, 0);
+  const xBar = parts.reduce((acc, p) => acc + p.A * p.xBar, 0) / A;
+  const yBar = parts.reduce((acc, p) => acc + p.A * p.yBar, 0) / A;
+  const Ix = parts.reduce((acc, p) => acc + p.Ix0 + p.A * (p.yBar - yBar) ** 2, 0);
+  const Iy = parts.reduce((acc, p) => acc + p.Iy0 + p.A * (p.xBar - xBar) ** 2, 0);
+  return { A, xBar, yBar, Ix, Iy };
+}
+
 export function calcSectionInertia(
   shape: InertiaShapeType,
   b_mm: number,
@@ -285,113 +405,142 @@ export function calcSectionInertia(
   t1_mm: number,
   t2_mm: number
 ): CalcOutput {
+  if (!allFinite(b_mm, h_mm, t1_mm, t2_mm)) return failNonFinite();
   if (b_mm <= 0 || h_mm <= 0) return fail('عرض و ارتفاع (یا قطر خارجی) باید مثبت باشند.', 'Primary dimensions must be > 0.');
 
   let A = 0;
   let yBar = 0;
+  let totalDepth = h_mm;
   let Ix = 0;
   let Iy = 0;
   let formulaStr = '';
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
 
   if (shape === 'rect') {
-    A = b_mm * h_mm;
-    yBar = h_mm / 2;
-    Ix = (b_mm * h_mm ** 3) / 12;
-    Iy = (h_mm * b_mm ** 3) / 12;
+    const res = solveCompositeRects([{ A: b_mm * h_mm, xBar: 0, yBar: h_mm / 2, Ix0: (b_mm * h_mm ** 3) / 12, Iy0: (h_mm * b_mm ** 3) / 12 }]);
+    A = res.A; yBar = res.yBar; Ix = res.Ix; Iy = res.Iy; totalDepth = h_mm;
     formulaStr = `I_x = \\frac{b h^3}{12}`;
   } else if (shape === 'hollow_rect') {
     if (t1_mm <= 0 || 2 * t1_mm >= b_mm || 2 * t1_mm >= h_mm) {
-      return fail('ضخامت دیواره t باید مثبت و کوچک‌تر از نصف عرض و ارتفاع باشد.', 'Wall thickness must satisfy 0 < 2t < min(b, h).');
+      return fail('ضخامت دیواره t باید مثبت و اکیداً کوچک‌تر از نصف عرض و ارتفاع باشد (0 < 2t < min(b,h)).', 'Wall thickness must satisfy 0 < 2t < min(b, h).');
     }
     const bi = b_mm - 2 * t1_mm;
     const hi = h_mm - 2 * t1_mm;
-    A = b_mm * h_mm - bi * hi;
-    yBar = h_mm / 2;
-    Ix = (b_mm * h_mm ** 3 - bi * hi ** 3) / 12;
-    Iy = (h_mm * b_mm ** 3 - hi * bi ** 3) / 12;
+    // Split into 2 horizontal flanges (b_mm x t1_mm) + 2 vertical webs (t1_mm x hi) — zero overlapping area!
+    const parts: RectPart[] = [
+      { A: b_mm * t1_mm, xBar: 0, yBar: t1_mm / 2, Ix0: (b_mm * t1_mm ** 3) / 12, Iy0: (t1_mm * b_mm ** 3) / 12 },
+      { A: b_mm * t1_mm, xBar: 0, yBar: h_mm - t1_mm / 2, Ix0: (b_mm * t1_mm ** 3) / 12, Iy0: (t1_mm * b_mm ** 3) / 12 },
+      { A: t1_mm * hi, xBar: -(bi + t1_mm) / 2, yBar: h_mm / 2, Ix0: (t1_mm * hi ** 3) / 12, Iy0: (hi * t1_mm ** 3) / 12 },
+      { A: t1_mm * hi, xBar: (bi + t1_mm) / 2, yBar: h_mm / 2, Ix0: (t1_mm * hi ** 3) / 12, Iy0: (hi * t1_mm ** 3) / 12 },
+    ];
+    const res = solveCompositeRects(parts);
+    A = res.A; yBar = res.yBar; Ix = res.Ix; Iy = res.Iy; totalDepth = h_mm;
     formulaStr = `I_x = \\frac{B H^3 - b_i h_i^3}{12}`;
   } else if (shape === 'circle') {
     const r = b_mm / 2;
     A = Math.PI * r ** 2;
     yBar = r;
+    totalDepth = b_mm;
     Ix = (Math.PI * r ** 4) / 4;
     Iy = Ix;
     formulaStr = `I_x = \\frac{\\pi d^4}{64}`;
   } else if (shape === 'hollow_circle') {
-    if (h_mm < 0 || h_mm >= b_mm) return fail('قطر داخلی d_i باید کوچک‌تر از قطر خارجی d_o باشد.', 'Inner diameter d_i must satisfy 0 ≤ d_i < d_o.');
+    if (h_mm < 0 || h_mm >= b_mm) return fail('قطر داخلی d_i باید غیرمنفی و کوچک‌تر از قطر خارجی d_o باشد.', 'Inner diameter d_i must satisfy 0 ≤ d_i < d_o.');
     const ro = b_mm / 2;
     const ri = h_mm / 2;
     A = Math.PI * (ro ** 2 - ri ** 2);
     yBar = ro;
+    totalDepth = b_mm;
     Ix = (Math.PI / 4) * (ro ** 4 - ri ** 4);
     Iy = Ix;
     formulaStr = `I_x = \\frac{\\pi}{64}\\left(d_o^4 - d_i^4\\right)`;
   } else if (shape === 'triangle') {
     A = 0.5 * b_mm * h_mm;
     yBar = h_mm / 3;
+    totalDepth = h_mm;
     Ix = (b_mm * h_mm ** 3) / 36;
-    Iy = (h_mm * b_mm ** 3) / 48; // isosceles centered
-    formulaStr = `\\bar{I}_x = \\frac{b h^3}{36} \\;(\\text{Centroid at } h/3)`;
+    Iy = (h_mm * b_mm ** 3) / 48; // Isosceles triangle centered on y-axis
+    formulaStr = `\\bar{I}_x = \\frac{b h^3}{36} \\;,\\quad \\bar{I}_y = \\frac{h b^3}{48}\\;(\\text{Isosceles})`;
+    warningsFa.push('فرمول I_y = h·b³/48 صرفاً برای مثلث متساوی‌الساقین متقارن نسبت به محور قائم معتبر است. مقطع نامتقارن دارای c_top ≠ c_bot می‌باشد.');
+    warningsEn.push('Formula I_y = h·b³/48 applies strictly to a symmetric isosceles triangle centered about the y-axis. Note c_top ≠ c_bot.');
   } else if (shape === 'tee') {
-    // b_mm = flange width bf, t1_mm = flange thickness tf, h_mm = web height hw, t2_mm = web thickness tw
-    if (t1_mm <= 0 || t2_mm <= 0 || t2_mm > b_mm) return fail('ابعاد بال و جان سپری معتبر نیستند.', 'Invalid flange/web dimensions for T-section.');
-    const A1 = t2_mm * h_mm; // web
-    const y1 = h_mm / 2;
-    const A2 = b_mm * t1_mm; // flange top
-    const y2 = h_mm + t1_mm / 2;
-    A = A1 + A2;
-    yBar = (A1 * y1 + A2 * y2) / A;
-    Ix = (t2_mm * h_mm ** 3) / 12 + A1 * (y1 - yBar) ** 2 + (b_mm * t1_mm ** 3) / 12 + A2 * (y2 - yBar) ** 2;
-    Iy = (h_mm * t2_mm ** 3) / 12 + (t1_mm * b_mm ** 3) / 12;
+    // Non-overlapping components: web (t_w x h_w) at bottom + top flange (b_f x t_f)
+    if (t1_mm <= 0 || t2_mm <= 0 || t2_mm > b_mm) {
+      return fail('ابعاد بال و جان سپری نامعتبرند (باید t_f > 0 و 0 < t_w ≤ b_f باشد).', 'Invalid T-section dimensions: require t_f > 0 and 0 < t_w ≤ b_f.');
+    }
+    const parts: RectPart[] = [
+      { A: t2_mm * h_mm, xBar: 0, yBar: h_mm / 2, Ix0: (t2_mm * h_mm ** 3) / 12, Iy0: (h_mm * t2_mm ** 3) / 12 },
+      { A: b_mm * t1_mm, xBar: 0, yBar: h_mm + t1_mm / 2, Ix0: (b_mm * t1_mm ** 3) / 12, Iy0: (t1_mm * b_mm ** 3) / 12 },
+    ];
+    const res = solveCompositeRects(parts);
+    A = res.A; yBar = res.yBar; Ix = res.Ix; Iy = res.Iy;
+    totalDepth = h_mm + t1_mm;
     formulaStr = `I_x = \\sum\\left(\\bar{I}_{x,i} + A_i d_{y,i}^2\\right)`;
+    warningsFa.push(`توجه: h_w = ${fmt(h_mm, 1)} mm ارتفاع آزاد جان (بدون ضخامت بال t_f) است؛ ارتفاع کل مقطع H = ${fmt(totalDepth, 1)} mm و مقطع نامتقارن است (S_top ≠ S_bot).`);
+    warningsEn.push(`Note: h_w = ${fmt(h_mm, 1)} mm is clear web height below flange (total H = ${fmt(totalDepth, 1)} mm). Asymmetric section: S_top ≠ S_bot.`);
   } else {
-    // ibeam: bf=b_mm, hw=h_mm, tf=t1_mm, tw=t2_mm
-    if (t1_mm <= 0 || t2_mm <= 0 || t2_mm > b_mm) return fail('ابعاد بال و جان تیرآهن معتبر نیستند.', 'Invalid dimensions for I-beam section.');
-    const totalH = h_mm + 2 * t1_mm;
-    const Afl = b_mm * t1_mm;
-    const Aweb = t2_mm * h_mm;
-    A = 2 * Afl + Aweb;
-    yBar = totalH / 2;
-    const dyFl = h_mm / 2 + t1_mm / 2;
-    Ix = (t2_mm * h_mm ** 3) / 12 + 2 * ((b_mm * t1_mm ** 3) / 12 + Afl * dyFl ** 2);
-    Iy = (h_mm * t2_mm ** 3) / 12 + 2 * ((t1_mm * b_mm ** 3) / 12);
+    // Symmetric I-beam: clear web height h_w = h_mm between two equal flanges (bf x tf), zero overlap!
+    if (t1_mm <= 0 || t2_mm <= 0 || t2_mm > b_mm) {
+      return fail('ابعاد بال و جان تیرآهن نامعتبرند (باید t_f > 0 و 0 < t_w ≤ b_f باشد).', 'Invalid I-beam dimensions: require t_f > 0 and 0 < t_w ≤ b_f.');
+    }
+    totalDepth = h_mm + 2 * t1_mm;
+    const parts: RectPart[] = [
+      { A: b_mm * t1_mm, xBar: 0, yBar: t1_mm / 2, Ix0: (b_mm * t1_mm ** 3) / 12, Iy0: (t1_mm * b_mm ** 3) / 12 },
+      { A: t2_mm * h_mm, xBar: 0, yBar: t1_mm + h_mm / 2, Ix0: (t2_mm * h_mm ** 3) / 12, Iy0: (h_mm * t2_mm ** 3) / 12 },
+      { A: b_mm * t1_mm, xBar: 0, yBar: totalDepth - t1_mm / 2, Ix0: (b_mm * t1_mm ** 3) / 12, Iy0: (t1_mm * b_mm ** 3) / 12 },
+    ];
+    const res = solveCompositeRects(parts);
+    A = res.A; yBar = res.yBar; Ix = res.Ix; Iy = res.Iy;
     formulaStr = `I_x = \\frac{t_w h_w^3}{12} + 2\\left(\\frac{b_f t_f^3}{12} + b_f t_f d_y^2\\right)`;
+    warningsFa.push(`ارتفاع آزاد جان h_w = ${fmt(h_mm, 1)} mm بین دو بال؛ ارتفاع کل مقطع H = h_w + 2t_f = ${fmt(totalDepth, 1)} mm (بدون دوباره‌شماری ناحیه اتصال).`);
+    warningsEn.push(`Clear web height h_w = ${fmt(h_mm, 1)} mm between flanges; total depth H = h_w + 2t_f = ${fmt(totalDepth, 1)} mm (no overlapping areas).`);
   }
 
-  const totalDepth = shape === 'tee' ? h_mm + t1_mm : shape === 'ibeam' ? h_mm + 2 * t1_mm : shape === 'circle' || shape === 'hollow_circle' ? b_mm : h_mm;
-  const cMax = Math.max(yBar, totalDepth - yBar);
-  const Sx = Ix / cMax;
+  const cBot = yBar;
+  const cTop = totalDepth - yBar;
+  const cMax = Math.max(cBot, cTop);
+  const Sx = Ix / cMax; // Minimum governing elastic section modulus
+  const STop = Ix / cTop;
+  const SBot = Ix / cBot;
   const rx = Math.sqrt(Ix / A);
+  const ry = Math.sqrt(Iy / A);
 
   return {
     ok: true,
-    warningsFa: [],
-    warningsEn: [],
+    warningsFa,
+    warningsEn,
     results: [
       { id: 'Ix', labelFa: 'ممان اینرسی I_x', labelEn: 'Inertia I_x', value: Ix / 1e6, unit: '×10⁶ mm⁴', decimals: 3, highlight: true },
       { id: 'Iy', labelFa: 'ممان اینرسی I_y', labelEn: 'Inertia I_y', value: Iy / 1e6, unit: '×10⁶ mm⁴', decimals: 3 },
       { id: 'A', labelFa: 'مساحت مقطع A', labelEn: 'Area A', value: A, unit: 'mm²', decimals: 1 },
-      { id: 'yBar', labelFa: 'فاصله مرکز سطح ȳ (از کف)', labelEn: 'Centroid ȳ (bottom)', value: yBar, unit: 'mm', decimals: 2 },
-      { id: 'Sx', labelFa: 'مدول مقطع الاستیک S_x', labelEn: 'Section Modulus S_x', value: Sx / 1e3, unit: '×10³ mm³', decimals: 2 },
+      { id: 'yBar', labelFa: 'مرکز سطح از کف ȳ (c_bot)', labelEn: 'Centroid ȳ (c_bot)', value: cBot, unit: 'mm', decimals: 2 },
+      { id: 'cTop', labelFa: 'فاصله تا تار بالا c_top', labelEn: 'Top Fiber Distance c_top', value: cTop, unit: 'mm', decimals: 2 },
+      { id: 'Sx', labelFa: 'مدول مقطع بحرانی min(S_top, S_bot)', labelEn: 'Min Section Modulus S_x', value: Sx / 1e3, unit: '×10³ mm³', decimals: 2 },
+      { id: 'S_top', labelFa: 'مدول مقطع تار بالا S_top = I_x/c_top', labelEn: 'Top Modulus S_top', value: STop / 1e3, unit: '×10³ mm³', decimals: 2 },
+      { id: 'S_bot', labelFa: 'مدول مقطع تار پایین S_bot = I_x/c_bot', labelEn: 'Bottom Modulus S_bot', value: SBot / 1e3, unit: '×10³ mm³', decimals: 2 },
       { id: 'rx', labelFa: 'شعاع ژیراسیون r_x', labelEn: 'Radius of Gyration r_x', value: rx, unit: 'mm', decimals: 2 },
+      { id: 'ry', labelFa: 'شعاع ژیراسیون r_y', labelEn: 'Radius of Gyration r_y', value: ry, unit: 'mm', decimals: 2 },
     ],
     steps: [
       {
-        labelFa: 'قضیه محورهای موازی / ممان اینرسی مرکزسطحی',
-        labelEn: 'Centroidal Moment of Inertia',
-        eqLatex: `${formulaStr} = ${fmt(Ix / 1e6, 3)}\\times 10^6\\text{ mm}^4`,
+        labelFa: 'قضیه محورهای موازی / ممان اینرسی مرکزسطحی (حاصل‌ضرب اینرسی I_xy = 0 به‌دلیل تقارن قائم)',
+        labelEn: 'Centroidal Moment of Inertia (I_xy = 0 by Vertical Symmetry)',
+        eqLatex: `${formulaStr} = ${fmt(Ix / 1e6, 3)}\\times 10^6\\text{ mm}^4 \\;,\\quad \\bar{y} = ${fmt(yBar, 2)}\\text{ mm}`,
       },
       {
-        labelFa: 'مدول مقطع و شعاع ژیراسیون',
-        labelEn: 'Section Modulus & Radius of Gyration',
-        eqLatex: `S_x = \\frac{I_x}{c_{\\max}} = ${fmt(Sx / 1e3, 2)}\\times 10^3\\text{ mm}^3 \\;,\\quad r_x = \\sqrt{\\frac{I_x}{A}} = ${fmt(rx, 2)}\\text{ mm}`,
+        labelFa: 'مدول مقطع بالا و پایین و شعاع ژیراسیون',
+        labelEn: 'Top/Bottom Section Moduli & Radii of Gyration',
+        eqLatex: `S_{\\text{top}} = ${fmt(STop / 1e3, 2)},\\; S_{\\text{bot}} = ${fmt(SBot / 1e3, 2)}\\times 10^3\\text{ mm}^3 \\;,\\quad r_x = ${fmt(rx, 2)}\\text{ mm},\\; r_y = ${fmt(ry, 2)}\\text{ mm}`,
       },
     ],
   };
 }
 
 // 7. Bending Stress Calculator
+// Inputs: M (kN.m), I (10^6 mm^4), c (mm), y (mm) -> Outputs: MPa, 10^3 mm^3
 export function calcBendingStress(M_kNm: number, I_1e6mm4: number, c_mm: number, y_mm: number): CalcOutput {
+  if (!allFinite(M_kNm, I_1e6mm4, c_mm, y_mm)) return failNonFinite();
   if (I_1e6mm4 <= 0 || c_mm <= 0) return fail('ممان اینرسی I و فاصله دورترین تار c باید بزرگ‌تر از صفر باشند.', 'I and outer distance c must be > 0.');
   if (Math.abs(y_mm) > c_mm) return fail('فاصله y نباید از فاصله دورترین تار مقطع c بزرگ‌تر باشد.', '|y| cannot exceed outer fiber distance c.');
 
@@ -403,8 +552,8 @@ export function calcBendingStress(M_kNm: number, I_1e6mm4: number, c_mm: number,
 
   return {
     ok: true,
-    warningsFa: ['قرارداد علامت خمش: برای لنگر مثبت (+M)، تارهای بالایی (+y) تحت فشار (−σ) و تارهای پایینی (−y) تحت کشش (+σ) هستند.'],
-    warningsEn: ['Sign convention: positive bending moment +M compresses upper fibers (+y) and tensions lower fibers (−y).'],
+    warningsFa: ['تئوری خمش اویلر-برنولی (تیر منشوری خطی الاستیک، مقاطع تخت پیش از خمش تخت می‌مانند). قرارداد: برای +M، +y فشاری (−σ) و −y کششی (+σ) است.'],
+    warningsEn: ['Euler-Bernoulli linear-elastic flexure (plane sections remain plane). Convention: +M compresses +y (−σ) and tensions −y (+σ).'],
     results: [
       { id: 'sigma_max', labelFa: 'تنش خمشی بیشینه |σ_max|', labelEn: 'Max Bending Stress |σ_max|', value: sigmaMax, unit: 'MPa', decimals: 2, highlight: true },
       { id: 'sigma_y', labelFa: 'تنش در ارتفاع y (با علامت)', labelEn: 'Signed Stress at y', value: sigmaAtY, unit: 'MPa', decimals: 2 },
@@ -425,35 +574,105 @@ export function calcBendingStress(M_kNm: number, I_1e6mm4: number, c_mm: number,
   };
 }
 
-// 8. Transverse Shear Stress in Beams
-export function calcTransverseShear(V_kN: number, Q_1e3mm3: number, I_1e6mm4: number, t_mm: number): CalcOutput {
-  if (I_1e6mm4 <= 0 || t_mm <= 0) return fail('ممان اینرسی I و ضخامت مقطع در تراز برش t باید بزرگ‌تر از صفر باشند.', 'I and shear width t must be > 0.');
-  if (Q_1e3mm3 < 0) return fail('گشتاور اول سطح Q نمی‌تواند منفی باشد.', 'First moment of area Q cannot be negative.');
+// 8. Transverse Shear Stress in Beams (Manual Q/I/t OR Automatic Exact Section Geometry)
+export interface TransverseShearGeomOptions {
+  mode: 'manual' | 'rect' | 'circle';
+  b_mm?: number;
+  h_mm?: number;
+  d_mm?: number;
+  y_mm?: number;
+}
+
+export function calcTransverseShear(
+  V_kN: number,
+  Q_1e3mm3: number,
+  I_1e6mm4: number,
+  t_mm: number,
+  geomOpts?: TransverseShearGeomOptions
+): CalcOutput {
+  const mode = geomOpts?.mode ?? 'manual';
+  if (!allFinite(V_kN)) return failNonFinite();
 
   const V_N = Math.abs(V_kN) * 1000;
-  const Q_mm3 = Q_1e3mm3 * 1e3;
-  const I_mm4 = I_1e6mm4 * 1e6;
-  const shearFlow_Nmm = (V_N * Q_mm3) / I_mm4; // N/mm = kN/m
-  const tau_MPa = shearFlow_Nmm / t_mm;
+  let Q_used_mm3 = 0;
+  let I_used_mm4 = 0;
+  let t_used_mm = 0;
+  let tauMaxRef_MPa = 0;
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (mode === 'rect') {
+    const b = geomOpts?.b_mm ?? 0;
+    const h = geomOpts?.h_mm ?? 0;
+    const y = geomOpts?.y_mm ?? 0;
+    if (!allFinite(b, h, y)) return failNonFinite();
+    if (b <= 0 || h <= 0) return fail('عرض b و ارتفاع h مقطع مستطیلی باید بزرگ‌تر از صفر باشند.', 'Width b and height h must be > 0.');
+    if (Math.abs(y) > h / 2) return fail(`تراز بررسی y باید در بازه [-h/2, +h/2] = [-${fmt(h / 2, 1)}, +${fmt(h / 2, 1)}] mm باشد.`, `Fiber position y must lie in [-h/2, +h/2].`);
+    I_used_mm4 = (b * h ** 3) / 12;
+    Q_used_mm3 = (b / 2) * ((h / 2) ** 2 - y ** 2);
+    t_used_mm = b;
+    tauMaxRef_MPa = (1.5 * V_N) / (b * h);
+    warningsFa.push('محاسبه خودکار Q، I و عرض برش t از هندسه مستطیل؛ رابطه ژورافسکی برای تیر منشوری با تکیه‌گاه دور از بار متمرکز معتبر است.');
+    warningsEn.push('Q, I, and width t derived automatically from rectangular geometry under Jourawski slender-beam assumptions.');
+  } else if (mode === 'circle') {
+    const d = geomOpts?.d_mm ?? 0;
+    const y = geomOpts?.y_mm ?? 0;
+    if (!allFinite(d, y)) return failNonFinite();
+    if (d <= 0) return fail('قطر دایره d باید بزرگ‌تر از صفر باشد.', 'Diameter d must be > 0.');
+    const r = d / 2;
+    if (Math.abs(y) > r) return fail(`تراز بررسی y باید در بازه [-r, +r] = [-${fmt(r, 1)}, +${fmt(r, 1)}] mm باشد.`, `Fiber position y must lie in [-r, +r].`);
+    I_used_mm4 = (Math.PI * r ** 4) / 4;
+    const A = Math.PI * r ** 2;
+    tauMaxRef_MPa = (4 * V_N) / (3 * A);
+    if (Math.abs(y) >= r - 1e-9) {
+      Q_used_mm3 = 0;
+      t_used_mm = 1e-6; // At extreme tangent y=±r, chord t -> 0 and Q -> 0 quicker => tau = 0
+    } else {
+      Q_used_mm3 = (2 / 3) * (r ** 2 - y ** 2) ** 1.5;
+      t_used_mm = 2 * Math.sqrt(r ** 2 - y ** 2);
+    }
+    warningsFa.push('مدل ژورافسکی برای دایره توپر: میانگین برش عرضی روی وتر افقی t(y)؛ در محور خنثی τ = 4V/(3A) است (در تئوری الاستیسیته دقیق تفاوت مختصری حدود ۵٪ در لبه‌ها وجود دارد).');
+    warningsEn.push('Jourawski circular model evaluates chord-average shear; at Neutral Axis τ = 4V/(3A) (exact 3D elasticity differs slightly along the circular rim).');
+  } else {
+    if (!allFinite(Q_1e3mm3, I_1e6mm4, t_mm)) return failNonFinite();
+    if (I_1e6mm4 <= 0 || t_mm <= 0) return fail('ممان اینرسی I و ضخامت مقطع در تراز برش t باید بزرگ‌تر از صفر باشند.', 'I and shear width t must be > 0.');
+    if (Q_1e3mm3 < 0) return fail('گشتاور اول سطح Q نمی‌تواند منفی باشد.', 'First moment of area Q cannot be negative.');
+    Q_used_mm3 = Q_1e3mm3 * 1e3;
+    I_used_mm4 = I_1e6mm4 * 1e6;
+    t_used_mm = t_mm;
+    tauMaxRef_MPa = (V_N * Q_used_mm3) / (I_used_mm4 * t_used_mm);
+    warningsFa.push('در حالت ورودی دستی، کاربر باید اطمینان حاصل کند که مقادیر Q، I و t همگی متعلق به یک هندسه واحد و یک تراز برش افقی مشترک هستند (پیشنهاد: از حالت مستطیل یا دایره خودکار استفاده کنید).');
+    warningsEn.push('Manual mode: Q, I, and t are independent user inputs — ensure all three come from the exact same cross-section and horizontal cut level.');
+  }
+
+  const shearFlow_Nmm = (V_N * Q_used_mm3) / I_used_mm4; // N/mm = kN/m
+  const tau_MPa = mode === 'circle' && Q_used_mm3 === 0 ? 0 : shearFlow_Nmm / t_used_mm;
 
   return {
     ok: true,
-    warningsFa: ['در تیرهای بال‌دار (I یا T)، بیشترین تنش برشی عموماً در تراز محور خنثی و داخل جان نازک t_w رخ می‌دهد.'],
-    warningsEn: ['For flanged sections (I/T), peak transverse shear occurs at the neutral axis inside the web thickness t_w.'],
+    warningsFa,
+    warningsEn,
     results: [
       { id: 'tau', labelFa: 'تنش برشی عرضی τ', labelEn: 'Transverse Shear Stress τ', value: tau_MPa, unit: 'MPa', decimals: 2, highlight: true },
       { id: 'q', labelFa: 'شار برشی q = VQ/I', labelEn: 'Shear Flow q', value: shearFlow_Nmm, unit: 'kN/m (N/mm)', decimals: 2 },
+      ...(mode !== 'manual'
+        ? [
+            { id: 'Q_calc', labelFa: 'گشتاور اول سطح Q محاسبه‌شده', labelEn: 'Derived First Moment Q', value: Q_used_mm3 / 1e3, unit: '×10³ mm³', decimals: 2 },
+            { id: 'I_calc', labelFa: 'ممان اینرسی I محاسبه‌شده', labelEn: 'Derived Inertia I', value: I_used_mm4 / 1e6, unit: '×10⁶ mm⁴', decimals: 2 },
+            { id: 'tau_na', labelFa: 'بیشینه برش در محور خنثی τ_max', labelEn: 'Peak NA Shear τ_max', value: tauMaxRef_MPa, unit: 'MPa', decimals: 2 },
+          ]
+        : []),
     ],
     steps: [
       {
         labelFa: 'محاسبه شار برشی (نیروی برشی در واحد طول)',
         labelEn: 'Shear Flow q = VQ / I',
-        eqLatex: `q = \\frac{V\\,Q}{I} = \\frac{(${fmt(Math.abs(V_kN), 1)}\\times 10^3)(${fmt(Q_1e3mm3, 1)}\\times 10^3)}{${fmt(I_1e6mm4, 2)}\\times 10^6} = ${fmt(shearFlow_Nmm, 2)}\\text{ N/mm}`,
+        eqLatex: `q = \\frac{V\\,Q}{I} = \\frac{(${fmt(Math.abs(V_kN), 1)}\\times 10^3)(${fmt(Q_used_mm3 / 1e3, 1)}\\times 10^3)}{${fmt(I_used_mm4 / 1e6, 2)}\\times 10^6} = ${fmt(shearFlow_Nmm, 2)}\\text{ N/mm}`,
       },
       {
         labelFa: 'تنش برشی ژورافسکی',
         labelEn: 'Jourawski Shear Stress Formula',
-        eqLatex: `\\tau = \\frac{V\\,Q}{I\\,t} = \\frac{${fmt(shearFlow_Nmm, 2)}}{${fmt(t_mm, 1)}} = ${fmt(tau_MPa, 2)}\\text{ MPa}`,
+        eqLatex: `\\tau = \\frac{V\\,Q}{I\\,t} = \\frac{${fmt(shearFlow_Nmm, 2)}}{${fmt(t_used_mm, 1)}} = ${fmt(tau_MPa, 2)}\\text{ MPa}`,
       },
     ],
   };
@@ -468,6 +687,7 @@ export function calcBeamReactions(
   P_kN: number,
   w_kNm: number
 ): CalcOutput {
+  if (!allFinite(L_m, a_m, P_kN, w_kNm)) return failNonFinite();
   if (L_m <= 0) return fail('طول دهانه L باید بزرگ‌تر از صفر باشد.', 'Beam span L must be > 0.');
   if (a_m < 0 || (beamType !== 'overhang_end_load' && a_m > L_m)) {
     return fail('موقعیت بار a باید بین 0 و L باشد.', 'Load position a must satisfy 0 ≤ a ≤ L.');
@@ -475,7 +695,7 @@ export function calcBeamReactions(
 
   let RA = 0;
   let RB = 0;
-  let MA = 0; // reaction moment at A (magnitude or signed)
+  let MA = 0;
   let Vmax = 0;
   let Mmax = 0;
   let eq1 = '';
@@ -486,11 +706,10 @@ export function calcBeamReactions(
     RA = (P_kN * b) / L_m + (w_kNm * L_m) / 2;
     RB = (P_kN * a_m) / L_m + (w_kNm * L_m) / 2;
     Vmax = Math.max(Math.abs(RA), Math.abs(RB));
-    // M(x) peak for combined SS + UDL + point load: check both segments
-    const xZeroLeft = w_kNm > 0 ? Math.min(a_m, Math.max(0, RA / w_kNm)) : a_m;
+    const xZeroLeft = Math.abs(w_kNm) > 1e-9 ? Math.min(a_m, Math.max(0, RA / w_kNm)) : a_m;
     const M1 = RA * xZeroLeft - 0.5 * w_kNm * xZeroLeft ** 2;
     const M_at_a = RA * a_m - 0.5 * w_kNm * a_m ** 2;
-    const xZeroRight = w_kNm > 0 ? Math.min(b, Math.max(0, RB / w_kNm)) : b;
+    const xZeroRight = Math.abs(w_kNm) > 1e-9 ? Math.min(b, Math.max(0, RB / w_kNm)) : b;
     const M2 = RB * xZeroRight - 0.5 * w_kNm * xZeroRight ** 2;
     Mmax = Math.max(Math.abs(M1), Math.abs(M_at_a), Math.abs(M2));
     eq1 = `R_A = \\frac{P(L-a)}{L} + \\frac{wL}{2} = ${fmt(RA, 2)}\\text{ kN} \\;,\\quad R_B = ${fmt(RB, 2)}\\text{ kN}`;
@@ -503,14 +722,14 @@ export function calcBeamReactions(
     eq1 = `R_A = P + wL = ${fmt(RA, 2)}\\text{ kN} \\;,\\quad M_A = -\\left(Pa + \\frac{wL^2}{2}\\right) = ${fmt(MA, 2)}\\text{ kN}\\!\\cdot\\!\\text{m}`;
     eq2 = `V_{\\max} = ${fmt(Vmax, 2)}\\text{ kN} \\;,\\quad |M_{\\max}| = ${fmt(Mmax, 2)}\\text{ kN}\\!\\cdot\\!\\text{m}`;
   } else {
-    // Simple span L with overhang a_m to right carrying point load P at tip + UDL w on full (L + a_m)
     const Ltot = L_m + a_m;
     RB = (P_kN * Ltot + 0.5 * w_kNm * Ltot ** 2) / L_m;
     RA = P_kN + w_kNm * Ltot - RB;
     const M_over_B = -(P_kN * a_m + 0.5 * w_kNm * a_m ** 2);
-    const M_pos = RA > 0 && w_kNm > 0 ? (RA ** 2) / (2 * w_kNm) : Math.max(0, RA * L_m - 0.5 * w_kNm * L_m ** 2);
-    Vmax = Math.max(Math.abs(RA), Math.abs(RB - P_kN - w_kNm * a_m), Math.abs(P_kN + w_kNm * a_m));
-    Mmax = Math.max(Math.abs(M_over_B), Math.abs(M_pos));
+    const xPos = Math.abs(w_kNm) > 1e-9 ? Math.max(0, Math.min(L_m, RA / w_kNm)) : 0;
+    const M_span_cand = RA * xPos - 0.5 * w_kNm * xPos ** 2;
+    Vmax = Math.max(Math.abs(RA), Math.abs(RA - w_kNm * L_m), Math.abs(P_kN + w_kNm * a_m));
+    Mmax = Math.max(Math.abs(M_over_B), Math.abs(M_span_cand));
     eq1 = `\\Sigma M_A = 0 \\Rightarrow R_B = ${fmt(RB, 2)}\\text{ kN} \\;,\\quad R_A = ${fmt(RA, 2)}\\text{ kN}`;
     eq2 = `M_B = ${fmt(M_over_B, 2)}\\text{ kN}\\!\\cdot\\!\\text{m} \\;,\\quad |M|_{\\max} = ${fmt(Mmax, 2)}\\text{ kN}\\!\\cdot\\!\\text{m}`;
   }
@@ -535,6 +754,7 @@ export function calcBeamReactions(
 }
 
 // 10. Beam Deflection Calculator
+// Units: loadVal (kN or kN/m = N/mm), L (m), E (GPa), I (10^6 mm^4) -> vMax (mm), thetaMax (mrad = 10^-3 rad)
 export type DeflectionCaseId = 'ss_center_P' | 'ss_udl' | 'cant_end_P' | 'cant_udl' | 'fixed_udl';
 export function calcBeamDeflection(
   caseId: DeflectionCaseId,
@@ -543,6 +763,7 @@ export function calcBeamDeflection(
   E_GPa: number,
   I_1e6mm4: number
 ): CalcOutput {
+  if (!allFinite(loadVal, L_m, E_GPa, I_1e6mm4)) return failNonFinite();
   if (L_m <= 0 || E_GPa <= 0 || I_1e6mm4 <= 0) {
     return fail('طول دهانه L، مدول E و ممان اینرسی I باید بزرگ‌تر از صفر باشند.', 'Span L, Modulus E, and Inertia I must be > 0.');
   }
@@ -552,38 +773,56 @@ export function calcBeamDeflection(
   let vMaxMm = 0;
   let thetaMaxMrad = 0;
   let formula = '';
+  let locFa = '';
+  let locEn = '';
 
   if (caseId === 'ss_center_P') {
     const PN = loadVal * 1000;
     vMaxMm = (PN * Lmm ** 3) / (48 * EI);
     thetaMaxMrad = ((PN * Lmm ** 2) / (16 * EI)) * 1000;
-    formula = `|v_{\\max}| = \\frac{P L^3}{48 E I}`;
+    formula = `|v_{\\max}| = \\frac{P L^3}{48 E I} \\;,\\quad |\\theta|_{\\max} = \\frac{P L^2}{16 E I}`;
+    locFa = 'بیشینه خیز در وسط دهانه (x = L/2) و بیشینه شیب در دو تکیه‌گاه (x = 0, L).';
+    locEn = 'Max deflection at midspan (x = L/2); max slope at supports (x = 0, L).';
   } else if (caseId === 'ss_udl') {
     vMaxMm = (5 * loadVal * Lmm ** 4) / (384 * EI);
     thetaMaxMrad = ((loadVal * Lmm ** 3) / (24 * EI)) * 1000;
-    formula = `|v_{\\max}| = \\frac{5 w L^4}{384 E I}`;
+    formula = `|v_{\\max}| = \\frac{5 w L^4}{384 E I} \\;,\\quad |\\theta|_{\\max} = \\frac{w L^3}{24 E I}`;
+    locFa = 'بیشینه خیز در وسط دهانه (x = L/2) و بیشینه شیب در دو تکیه‌گاه (x = 0, L).';
+    locEn = 'Max deflection at midspan (x = L/2); max slope at supports (x = 0, L).';
   } else if (caseId === 'cant_end_P') {
     const PN = loadVal * 1000;
     vMaxMm = (PN * Lmm ** 3) / (3 * EI);
     thetaMaxMrad = ((PN * Lmm ** 2) / (2 * EI)) * 1000;
-    formula = `|v_{\\max}| = \\frac{P L^3}{3 E I}`;
+    formula = `|v_{\\max}| = \\frac{P L^3}{3 E I} \\;,\\quad |\\theta|_{\\max} = \\frac{P L^2}{2 E I}`;
+    locFa = 'بیشینه خیز و شیب هر دو در انتهای آزاد طره (x = L) رخ می‌دهند.';
+    locEn = 'Both max deflection and max slope occur at the free tip (x = L).';
   } else if (caseId === 'cant_udl') {
     vMaxMm = (loadVal * Lmm ** 4) / (8 * EI);
     thetaMaxMrad = ((loadVal * Lmm ** 3) / (6 * EI)) * 1000;
-    formula = `|v_{\\max}| = \\frac{w L^4}{8 E I}`;
+    formula = `|v_{\\max}| = \\frac{w L^4}{8 E I} \\;,\\quad |\\theta|_{\\max} = \\frac{w L^3}{6 E I}`;
+    locFa = 'بیشینه خیز و شیب هر دو در انتهای آزاد طره (x = L) رخ می‌دهند.';
+    locEn = 'Both max deflection and max slope occur at the free tip (x = L).';
   } else {
+    // Fixed-Fixed UDL: v(x) = w x^2 (L - x)^2 / (24 EI), theta(x) = w x (L - x)(L - 2x) / (12 EI)
+    // Interior inflection/max-slope points where v''(x) = 0 => x/L = (1 +- 1/sqrt(3))/2 ~= 0.211325, 0.788675
+    // |theta|_max = w L^3 / (72 sqrt(3) EI)
     vMaxMm = (loadVal * Lmm ** 4) / (384 * EI);
-    thetaMaxMrad = 0;
-    formula = `|v_{\\max}| = \\frac{w L^4}{384 E I}`;
+    thetaMaxMrad = ((loadVal * Lmm ** 3) / (72 * Math.sqrt(3) * EI)) * 1000;
+    formula = `|v_{\\max}| = \\frac{w L^4}{384 E I} \\;,\\quad |\\theta|_{\\max} = \\frac{w L^3}{72\\sqrt{3}\\,E I}`;
+    locFa = 'در تیر دوسرگیردار، شیب در تکیه‌گاه‌ها (x=0,L) و وسط دهانه (x=L/2) صفر است، اما بیشینه قدرمطلق شیب درون دهانه در نقاط عطف x/L = (1 ± 1/√3)/2 ≈ 0.2113 و 0.7887 رخ می‌دهد.';
+    locEn = 'Slope vanishes at walls (x=0, L) and midspan (x=L/2), reaching interior peak |θ|_max at inflection points x/L = (1 ± 1/√3)/2 ≈ 0.2113 & 0.7887.';
   }
 
-  const ratio = vMaxMm > 0 ? Lmm / vMaxMm : Infinity;
-  const warningsFa: string[] = [];
-  const warningsEn: string[] = [];
-  if (ratio < 240) {
-    warningsFa.push(`خیز از حد مرسوم بهره‌برداری L/240 فراتر رفته است (L/v ≈ ${fmt(ratio, 0)}).`);
-    warningsEn.push(`Deflection exceeds typical L/240 serviceability limit (L/v ≈ ${fmt(ratio, 0)}).`);
-  }
+  const absVMaxMm = Math.abs(vMaxMm);
+  const ratio = absVMaxMm > 1e-12 ? Lmm / absVMaxMm : Infinity;
+  const warningsFa: string[] = [
+    locFa,
+    `تحلیل خمش الاستیک اویلر-برنولی (صرف‌نظر از تغییرشکل برشی). نسبت هندسی محاسبه‌شده L/|v| = ${Number.isFinite(ratio) ? fmt(ratio, 0) : '∞'} صرفاً جهت مقایسه است؛ حد مجاز بهره‌برداری (مثلاً L/180 تا L/480) تابع نوع عضو، ترکیب بار (مرده/زنده) و نازک‌کاری آیین‌نامه است.`,
+  ];
+  const warningsEn: string[] = [
+    locEn,
+    `Euler-Bernoulli elastic bending (shear deformation neglected). Span ratio L/|v| = ${Number.isFinite(ratio) ? fmt(ratio, 0) : '∞'} is reported for educational comparison only; code serviceability limits (L/180–L/480) depend on load type, member role, and finishes.`,
+  ];
 
   return {
     ok: true,
@@ -591,8 +830,8 @@ export function calcBeamDeflection(
     warningsEn,
     results: [
       { id: 'vMax', labelFa: 'خیز بیشینه |v_max|', labelEn: 'Max Deflection |v_max|', value: vMaxMm, unit: 'mm', decimals: 3, highlight: true },
-      { id: 'thetaMax', labelFa: 'شیب بیشینه θ_max', labelEn: 'Max Slope θ_max', value: thetaMaxMrad, unit: 'mrad', decimals: 3 },
-      { id: 'L_ratio', labelFa: 'نسبت دهانه به خیز (L / v)', labelEn: 'Span/Deflection Ratio', value: Number.isFinite(ratio) ? ratio : 0, unit: '', decimals: 0 },
+      { id: 'thetaMax', labelFa: 'بیشینه قدرمطلق شیب θ_max', labelEn: 'Max Slope |θ_max|', value: thetaMaxMrad, unit: 'mrad', decimals: 4, highlight: true },
+      { id: 'L_ratio', labelFa: 'نسبت هندسی دهانه به خیز (L / |v|)', labelEn: 'Span/Deflection Ratio L/|v|', value: Number.isFinite(ratio) ? ratio : 0, unit: '', decimals: 0 },
     ],
     steps: [
       {
@@ -601,9 +840,9 @@ export function calcBeamDeflection(
         eqLatex: `EI = (${fmt(E_GPa, 1)}\\text{ GPa})(${fmt(I_1e6mm4, 1)}\\times 10^6\\text{ mm}^4) = ${fmt(EI / 1e12, 3)}\\text{ MN}\\!\\cdot\\!\\text{m}^2`,
       },
       {
-        labelFa: 'خیز بیشینه تیر',
-        labelEn: 'Maximum Beam Deflection',
-        eqLatex: `${formula} = ${fmt(vMaxMm, 3)}\\text{ mm} \\;,\\quad \\theta_{\\max} = ${fmt(thetaMaxMrad, 3)}\\text{ mrad}`,
+        labelFa: 'خیز و بیشینه قدرمطلق شیب تیر',
+        labelEn: 'Max Beam Deflection & Peak Slope',
+        eqLatex: `${formula} \\;\\Rightarrow\\; v_{\\max} = ${fmt(vMaxMm, 4)}\\text{ mm},\\; \\theta_{\\max} = ${fmt(thetaMaxMrad, 4)}\\text{ mrad}`,
       },
     ],
   };
@@ -611,6 +850,8 @@ export function calcBeamDeflection(
 
 // 11. Stress Transformation & Mohr's Circle
 export function calcStressTransformation(sx_MPa: number, sy_MPa: number, txy_MPa: number, theta_deg: number): CalcOutput {
+  if (!allFinite(sx_MPa, sy_MPa, txy_MPa, theta_deg)) return failNonFinite();
+
   const rad2 = (2 * theta_deg * Math.PI) / 180;
   const sAvg = (sx_MPa + sy_MPa) / 2;
   const halfDiff = (sx_MPa - sy_MPa) / 2;
@@ -623,13 +864,12 @@ export function calcStressTransformation(sx_MPa: number, sy_MPa: number, txy_MPa
   const sigma1 = sAvg + R;
   const sigma2 = sAvg - R;
   const thetaP_deg = (Math.atan2(txy_MPa, halfDiff) * 180) / (2 * Math.PI);
-  // 3D absolute max shear stress: max(|σ1-σ2|, |σ1-0|, |σ2-0|) / 2
   const tauMaxAbs = Math.max(R, Math.abs(sigma1) / 2, Math.abs(sigma2) / 2);
 
   return {
     ok: true,
-    warningsFa: [],
-    warningsEn: [],
+    warningsFa: ['تبدیل تنش صفحه‌ای (σ_z = 0، زاویه θ پادساعتگرد مثبت) همراه با کنترل برش سه‌بعدی با σ₃ = 0.'],
+    warningsEn: ['Plane-stress transformation (σ_z = 0, θ positive CCW) with 3D absolute max shear considering σ₃ = 0.'],
     results: [
       { id: 'sx_p', labelFa: "تنش نرمال صفحه چرخیده σ_x'", labelEn: "Transformed Normal σ_x'", value: sxPrime, unit: 'MPa', decimals: 2, highlight: true },
       { id: 'sy_p', labelFa: "تنش عمود بر آن σ_y'", labelEn: "Orthogonal Normal σ_y'", value: syPrime, unit: 'MPa', decimals: 2 },
@@ -660,58 +900,103 @@ export function calcStressTransformation(sx_MPa: number, sy_MPa: number, txy_MPa
   };
 }
 
-// 12. Thin-Walled Pressure Vessels
+// 12. Pressure Vessels (Closed Cylinder, Open-Ended Cylinder, Sphere + Lamé Thick-Wall Check + External Pressure Guard)
+export type VesselType = 'cylinder' | 'cylinder_closed' | 'cylinder_open' | 'sphere';
+
 export function calcPressureVessel(
-  vesselType: 'cylinder' | 'sphere',
+  vesselType: VesselType,
   p_MPa: number,
   rIn_mm: number,
   t_mm: number,
   weldBeta_deg: number
 ): CalcOutput {
+  if (!allFinite(p_MPa, rIn_mm, t_mm, weldBeta_deg)) return failNonFinite();
   if (rIn_mm <= 0 || t_mm <= 0) return fail('شعاع داخلی r و ضخامت دیواره t باید بزرگ‌تر از صفر باشند.', 'Inner radius r and thickness t must be > 0.');
-  const ratio = rIn_mm / t_mm;
-  const warningsFa: string[] = [];
-  const warningsEn: string[] = [];
-  if (ratio < 10) {
-    warningsFa.push(`نسبت r/t = ${fmt(ratio, 1)} کمتر از ۱۰ است! فرض جدارنازک دقیق نیست و باید از تئوری مخازن جدارضخیم لامه (Lamé) استفاده شود.`);
-    warningsEn.push(`Ratio r/t = ${fmt(ratio, 1)} < 10! Thin-walled theory loses accuracy; use Lamé thick-cylinder equations.`);
+  if (p_MPa < 0) {
+    return fail(
+      'فشار منفی نشان‌دهنده فشار خارجی یا خلأ نسبی است که تحت کنترل کمانش ناپایداری پوسته قرار می‌گیرد و نباید با فرمول‌های کششی فشار داخلی محاسبه شود.',
+      'Negative (external/vacuum) pressure causes shell buckling instability; internal-pressure membrane yield equations do not govern and cannot be applied safely.'
+    );
   }
 
-  const hoop = vesselType === 'cylinder' ? (p_MPa * rIn_mm) / t_mm : (p_MPa * rIn_mm) / (2 * t_mm);
-  const axial = (p_MPa * rIn_mm) / (2 * t_mm);
-  const tauInPlane = vesselType === 'cylinder' ? (hoop - axial) / 2 : 0;
-  const tauAbsMax = hoop / 2; // 3D outer surface (sigma_3 = 0) or inner max: hoop / 2 vs (hoop - (-p))/2; standard thin-walled ignores -p (~ sigma_1/2)
+  const ratio = rIn_mm / t_mm;
+  const warningsFa: string[] = [
+    'مدل غشایی جدارنازک فرض می‌کند تنش شعاعی ناچیز (σ_r ≈ 0 در سطح بیرونی، و −p در دیواره داخلی) و توزیع تنش در ضخامت یکنواخت است؛ بدون اثرات ناپیوستگی کلاهک.',
+  ];
+  const warningsEn: string[] = [
+    'Thin-walled membrane assumption treats radial stress σ_r as small compared to hoop stress (0 outer, −p inner) and uniform across wall thickness.',
+  ];
 
-  // Stress on helical weld inclined at beta from longitudinal axis (normal perpendicular to weld = theta = 90 - beta from hoop, let's transform cleanly: sigma_1 = axial, sigma_2 = hoop -> normal to weld)
+  const isSphere = vesselType === 'sphere';
+  const isOpenCyl = vesselType === 'cylinder_open';
+
+  const hoop = isSphere ? (p_MPa * rIn_mm) / (2 * t_mm) : (p_MPa * rIn_mm) / t_mm;
+  const axial = isOpenCyl ? 0 : (p_MPa * rIn_mm) / (2 * t_mm);
+  const tauInPlane = isSphere ? 0 : (hoop - axial) / 2;
+  const tauAbsMax = hoop / 2;
+
+  // Lamé thick-walled check (closed/open inner surface hoop & axial)
+  const rOut = rIn_mm + t_mm;
+  const kSq = (rOut / rIn_mm) ** 2;
+  const sigmaHoopLameInner = isSphere
+    ? p_MPa * ((rOut ** 3 + 2 * rIn_mm ** 3) / (2 * (rOut ** 3 - rIn_mm ** 3)))
+    : p_MPa * ((kSq + 1) / (kSq - 1));
+
+  if (ratio < 10) {
+    warningsFa.push(
+      `نسبت r/t = ${fmt(ratio, 1)} کمتر از ۱۰ است (خارج از محدوده جدارنازک)! تنش محیطی دقیق لامه در سطح داخلی دیواره σ_θ,in ≈ ${fmt(sigmaHoopLameInner, 2)} MPa (با σ_r,in = -${fmt(p_MPa, 2)} MPa) خواهد بود.`
+    );
+    warningsEn.push(
+      `Ratio r/t = ${fmt(ratio, 1)} < 10 (thick-walled regime)! Exact Lamé inner-wall hoop stress is σ_θ,in ≈ ${fmt(sigmaHoopLameInner, 2)} MPa (with σ_r,in = -${fmt(p_MPa, 2)} MPa).`
+    );
+  }
+
   const rad = (weldBeta_deg * Math.PI) / 180;
   const sigmaWeldN = axial * Math.sin(rad) ** 2 + hoop * Math.cos(rad) ** 2;
   const tauWeld = Math.abs((hoop - axial) * Math.sin(rad) * Math.cos(rad));
+
+  const results: CalcResultItem[] = isSphere
+    ? [
+        { id: 'hoop', labelFa: 'تنش غشایی کروی σ₁ = σ₂', labelEn: 'Spherical Membrane Stress σ₁ = σ₂', value: hoop, unit: 'MPa', decimals: 2, highlight: true },
+        { id: 'tau_abs', labelFa: 'بیشینه برش مطلق دیواره', labelEn: 'Max Absolute Shear τ_max,abs', value: tauAbsMax, unit: 'MPa', decimals: 2 },
+        { id: 'tau_in', labelFa: 'برش درون‌صفحه مماسی', labelEn: 'In-Plane Shear (0 in sphere)', value: 0, unit: 'MPa', decimals: 2 },
+        { id: 'r_t', labelFa: 'نسبت هندسی r / t', labelEn: 'Thin-Wall Ratio r/t', value: ratio, unit: '', decimals: 1 },
+      ]
+    : [
+        { id: 'hoop', labelFa: 'تنش محیطی (حلقوی) σ₁', labelEn: 'Hoop Stress σ₁', value: hoop, unit: 'MPa', decimals: 2, highlight: true },
+        { id: 'axial', labelFa: isOpenCyl ? 'تنش محوری (انتهای باز = ۰) σ₂' : 'تنش طولی (محوری) σ₂', labelEn: isOpenCyl ? 'Axial Stress (Open Ends = 0)' : 'Axial Stress σ₂', value: axial, unit: 'MPa', decimals: 2 },
+        { id: 'tau_abs', labelFa: 'بیشینه برش مطلق (سطح بیرون)', labelEn: 'Absolute Max Shear (Outer)', value: tauAbsMax, unit: 'MPa', decimals: 2 },
+        { id: 'tau_in', labelFa: 'برش بیشینه درون‌صفحه', labelEn: 'In-Plane Max Shear', value: tauInPlane, unit: 'MPa', decimals: 2 },
+        { id: 'r_t', labelFa: 'نسبت هندسی r / t', labelEn: 'Thin-Wall Ratio r/t', value: ratio, unit: '', decimals: 1 },
+        { id: 'weld_n', labelFa: 'تنش عمود بر درز جوش σ_n', labelEn: 'Weld Normal Stress σ_n', value: sigmaWeldN, unit: 'MPa', decimals: 2 },
+        { id: 'weld_t', labelFa: 'تنش برشی روی درز جوش τ_weld', labelEn: 'Weld Shear Stress τ_weld', value: tauWeld, unit: 'MPa', decimals: 2 },
+      ];
+
+  if (ratio < 10) {
+    results.push({
+      id: 'sigma_lame_in',
+      labelFa: 'تنش محیطی جدارضخیم لامه (سطح داخلی)',
+      labelEn: 'Lamé Thick-Wall Inner Hoop σ_θ,in',
+      value: sigmaHoopLameInner,
+      unit: 'MPa',
+      decimals: 2,
+    });
+  }
 
   return {
     ok: true,
     warningsFa,
     warningsEn,
-    results: [
-      { id: 'hoop', labelFa: 'تنش محیطی (حلقوی) σ₁', labelEn: 'Hoop Stress σ₁', value: hoop, unit: 'MPa', decimals: 2, highlight: true },
-      { id: 'axial', labelFa: 'تنش طولی (محوری) σ₂', labelEn: 'Axial Stress σ₂', value: axial, unit: 'MPa', decimals: 2 },
-      { id: 'tau_abs', labelFa: 'بیشینه برش مطلق دیواره', labelEn: 'Max Absolute Shear τ_max,abs', value: tauAbsMax, unit: 'MPa', decimals: 2 },
-      { id: 'tau_in', labelFa: 'برش بیشینه درون‌صفحه', labelEn: 'In-Plane Max Shear', value: tauInPlane, unit: 'MPa', decimals: 2 },
-      { id: 'r_t', labelFa: 'نسبت هندسی r / t', labelEn: 'Thin-Wall Ratio r/t', value: ratio, unit: '', decimals: 1 },
-      ...(vesselType === 'cylinder'
-        ? [
-            { id: 'weld_n', labelFa: 'تنش عمود بر درز جوش σ_n', labelEn: 'Weld Normal Stress σ_n', value: sigmaWeldN, unit: 'MPa', decimals: 2 },
-            { id: 'weld_t', labelFa: 'تنش برشی روی درز جوش τ_weld', labelEn: 'Weld Shear Stress τ_weld', value: tauWeld, unit: 'MPa', decimals: 2 },
-          ]
-        : []),
-    ],
+    results,
     steps: [
       {
-        labelFa: 'تنش‌های غشایی اصلی در دیواره',
-        labelEn: 'Principal Membrane Wall Stresses',
-        eqLatex:
-          vesselType === 'cylinder'
-            ? `\\sigma_1 = \\frac{p\\,r}{t} = ${fmt(hoop, 2)}\\text{ MPa} \\;,\\quad \\sigma_2 = \\frac{p\\,r}{2t} = ${fmt(axial, 2)}\\text{ MPa}`
-            : `\\sigma_1 = \\sigma_2 = \\frac{p\\,r}{2t} = ${fmt(hoop, 2)}\\text{ MPa}`,
+        labelFa: isSphere ? 'تنش غشایی متقارن در پوسته کروی' : isOpenCyl ? 'تنش محیطی استوانه باز (بدون نیروی محوری)' : 'تنش‌های غشایی استوانه با انتهای بسته',
+        labelEn: isSphere ? 'Isotropic Spherical Membrane Stress' : isOpenCyl ? 'Open-Ended Cylinder Hoop Stress' : 'Closed Cylinder Principal Membrane Stresses',
+        eqLatex: isSphere
+          ? `\\sigma_1 = \\sigma_2 = \\frac{p\\,r}{2t} = ${fmt(hoop, 2)}\\text{ MPa}`
+          : isOpenCyl
+          ? `\\sigma_1 = \\frac{p\\,r}{t} = ${fmt(hoop, 2)}\\text{ MPa} \\;,\\quad \\sigma_2 = 0\\text{ MPa}`
+          : `\\sigma_1 = \\frac{p\\,r}{t} = ${fmt(hoop, 2)}\\text{ MPa} \\;,\\quad \\sigma_2 = \\frac{p\\,r}{2t} = ${fmt(axial, 2)}\\text{ MPa}`,
       },
       {
         labelFa: 'بیشینه تنش برشی سه‌بعدی (نقطه سطح بیرونی σ₃ = 0)',
@@ -722,7 +1007,9 @@ export function calcPressureVessel(
   };
 }
 
-// 13. Combined Loading (Axial + Bending + Torsion + Transverse Shear on Solid Circular Shaft)
+// 13. Combined Loading (Spatial Cross-Section Field over Solid Circular Shaft: P + M + T + V)
+// Evaluates shared physical coordinates (y, z) across the solid disk y^2 + z^2 <= r^2
+// and strictly checks vector shear superposition + zero torsional stress at center (0, 0).
 export function calcCombinedLoading(
   N_kN: number,
   M_kNm: number,
@@ -730,57 +1017,141 @@ export function calcCombinedLoading(
   V_kN: number,
   d_mm: number
 ): CalcOutput {
+  if (!allFinite(N_kN, M_kNm, T_Nm, V_kN, d_mm)) return failNonFinite();
   if (d_mm <= 0) return fail('قطر شفت d باید بزرگ‌تر از صفر باشد.', 'Shaft diameter d must be > 0.');
+
   const r = d_mm / 2;
   const A = Math.PI * r ** 2;
   const I = (Math.PI * r ** 4) / 4;
   const J = 2 * I;
 
   const sigmaAxial = (N_kN * 1000) / A;
-  const sigmaBend = (Math.abs(M_kNm) * 1e6 * r) / I;
-  // Worst-case normal fiber (same sign superposition magnitude)
-  const sigmaX = sigmaAxial >= 0 ? sigmaAxial + sigmaBend : sigmaAxial - sigmaBend;
+  const sigmaBendAmp = (Math.abs(M_kNm) * 1e6 * r) / I;
+  const tauT_max = (Math.abs(T_Nm) * 1000 * r) / J;
+  const tauV_center = (4 * Math.abs(V_kN) * 1000) / (3 * A);
 
-  // Point K1: Extreme bending fiber (top/bottom): V shear = 0, Torsion tau_T is peak
-  const tauT = (Math.abs(T_Nm) * 1000 * r) / J;
-  // Point K2: Neutral axis of bending (sigmaBend = 0): sigma_x = sigmaAxial, tau = tauT + 4V/(3A)
-  const tauV_NA = (4 * Math.abs(V_kN) * 1000) / (3 * A);
-  const tauNA = tauT + tauV_NA;
+  // Spatial field evaluator at any physical point (y, z) with y^2 + z^2 <= r^2:
+  // Normal: sigma_x(y) = sigmaAxial - M_signed * y / I  (choosing M sign aligned with worst axial side or both y=+r/-r)
+  // Using signed M_kNm: sigma_x(y) = N/A - M*y/I
+  // Torsional shear field for T: tau_T(y,z) = (T/J)*(-y k_hat + z j_hat)
+  // Jourawski transverse shear field: tau_V(y) = (4V / 3A)*(1 - y^2/r^2) along y
+  const M_Nmm = M_kNm * 1e6;
+  const T_Nmm = T_Nm * 1000;
+  const V_N = V_kN * 1000;
 
-  // Principal stresses & von Mises at extreme fiber K1
-  const sAvg = sigmaX / 2;
-  const R = Math.sqrt(sAvg ** 2 + tauT ** 2);
-  const s1 = sAvg + R;
-  const s2 = sAvg - R;
-  const vmStress = Math.sqrt(sigmaX ** 2 + 3 * tauT ** 2);
+  interface PointState {
+    tagFa: string;
+    tagEn: string;
+    y: number;
+    z: number;
+    sigmaX: number;
+    tauXY: number;
+    tauXZ: number;
+    tauMag: number;
+    s1: number;
+    s2: number;
+    tauMax: number;
+    vm: number;
+  }
 
-  // Also check NA fiber von Mises in case V is huge
-  const vmNA = Math.sqrt(sigmaAxial ** 2 + 3 * tauNA ** 2);
-  const governingVM = Math.max(vmStress, vmNA);
+  const evalPoint = (y: number, z: number, tagFa: string, tagEn: string): PointState => {
+    const sigmaX = sigmaAxial - (M_Nmm * y) / I;
+    const tauT_z = -(T_Nmm * y) / J;
+    const tauT_y = (T_Nmm * z) / J;
+    const tauV_y = (4 * V_N / (3 * A)) * Math.max(0, 1 - (y * y) / (r * r));
+    const tauXY = tauV_y + tauT_y;
+    const tauXZ = tauT_z;
+    const tauMag = Math.hypot(tauXY, tauXZ);
+    const sAvg = sigmaX / 2;
+    const R = Math.sqrt(sAvg ** 2 + tauMag ** 2);
+    const s1 = sAvg + R;
+    const s2 = sAvg - R;
+    const vm = Math.sqrt(sigmaX ** 2 + 3 * tauMag ** 2);
+    return { tagFa, tagEn, y, z, sigmaX, tauXY, tauXZ, tauMag, s1, s2, tauMax: R, vm };
+  };
+
+  // Canonical inspection points
+  const pCenter = evalPoint(0, 0, 'مرکز O(0,0)', 'Center O(0,0)');
+  const pTop = evalPoint(r, 0, 'تار بالایی K₁⁺(+r,0)', 'Top Fiber K₁⁺(+r,0)');
+  const pBot = evalPoint(-r, 0, 'تار پایینی K₁⁻(−r,0)', 'Bottom Fiber K₁⁻(−r,0)');
+  const pK1 = Math.abs(pTop.vm) >= Math.abs(pBot.vm) ? pTop : pBot;
+  const pRight = evalPoint(0, r, 'لبه محور خنثی K₂⁺(0,+r)', 'Neutral Axis Edge K₂⁺(0,+r)');
+  const pLeft = evalPoint(0, -r, 'لبه مقابل خنثی K₂⁻(0,−r)', 'Opposite NA Edge K₂⁻(0,−r)');
+  const pK2Edge = pRight.vm >= pLeft.vm ? pRight : pLeft;
+
+  // Full cross-section physical domain scan over boundary & interior disk to locate true spatial peak
+  let best: PointState = pK1;
+  for (const cand of [pCenter, pTop, pBot, pRight, pLeft]) {
+    if (cand.vm > best.vm) best = cand;
+  }
+  const nTheta = 72;
+  const nRho = 10;
+  for (let ir = 1; ir <= nRho; ir++) {
+    const rho = (ir / nRho) * r;
+    for (let it = 0; it < nTheta; it++) {
+      const phi = (2 * Math.PI * it) / nTheta;
+      const y = rho * Math.sin(phi);
+      const z = rho * Math.cos(phi);
+      const st = evalPoint(
+        y,
+        z,
+        `نقطه مقطعی K*(y=${fmt(y, 1)}, z=${fmt(z, 1)} mm)`,
+        `Section Point K*(y=${fmt(y, 1)}, z=${fmt(z, 1)} mm)`
+      );
+      if (st.vm > best.vm + 1e-6) {
+        best = st;
+      }
+    }
+  }
+
+  // Pick named label if essentially identical to one of the canonical points
+  let govTag = 'K*';
+  let govExplainFa = best.tagFa;
+  let govExplainEn = best.tagEn;
+  if (Math.hypot(best.y, best.z) < 1e-3 * r) {
+    govTag = 'O';
+    govExplainFa = 'مرکز مقطع O(0,0) (تنش پیچشی دقیقاً صفر؛ برش عرضی خالص حاکم است)';
+    govExplainEn = 'Centroid Center O(0,0) (torsional shear = 0; transverse shear governs)';
+  } else if (Math.abs(best.z) < 0.05 * r && Math.abs(Math.abs(best.y) - r) < 0.05 * r) {
+    govTag = 'K₁';
+    govExplainFa = `دورترین تار خمشی K₁ (${best.y >= 0 ? '+r' : '−r'}, 0) با برهم‌نهی محوری + خمش + بیشینه پیچش`;
+    govExplainEn = `Extreme bending fiber K₁ (${best.y >= 0 ? '+r' : '−r'}, 0) with axial + flexure + max torsion`;
+  } else if (Math.abs(best.y) < 0.05 * r && Math.abs(Math.abs(best.z) - r) < 0.05 * r) {
+    govTag = 'K₂';
+    govExplainFa = `لبه جانبی محور خنثی K₂ (0, ${best.z >= 0 ? '+r' : '−r'}) محل هم‌راستایی برداری برش عرضی و پیچش`;
+    govExplainEn = `Neutral Axis side edge K₂ (0, ${best.z >= 0 ? '+r' : '−r'}) where transverse & torsional shear align`;
+  }
+
+  const sigmaX_worstFiber = sigmaAxial >= 0 ? sigmaAxial + sigmaBendAmp : sigmaAxial - sigmaBendAmp;
 
   return {
     ok: true,
-    warningsFa: ['بررسی در دو نقطه بحرانی انجام شده است: نقطه K₁ (دورترین تار خمشی با بیشینه σ_b و τ_T) و نقطه K₂ (روی محور خنثی با برش مستقیم 4V/3A).'],
-    warningsEn: ['Evaluated at both critical surface points: extreme bending fiber K₁ (max σ_b + τ_T) and neutral-axis fiber K₂ (σ_axial + τ_T + 4V/3A).'],
+    warningsFa: [
+      `میدان تنش نقطه‌به‌نقطه روی مقطع دایره‌ای توپر (مدل ژورافسکی + پیچش سن‌ونان خطی). نقطه بحرانی حاکم: ${govExplainFa}. در مرکز O(0,0) تنش پیچشی τ_T(0)=0 است.`,
+    ],
+    warningsEn: [
+      `Evaluated as a spatial stress field over the solid circular cross-section (Jourawski shear + linear Saint-Venant torsion). Governing critical point: ${govExplainEn}. Torsional shear strictly vanishes at Center O(0,0).`,
+    ],
     results: [
-      { id: 'sigma_x', labelFa: 'تنش نرمال کل σ_x (در نقطه K₁)', labelEn: 'Combined Normal Stress σ_x', value: sigmaX, unit: 'MPa', decimals: 2, highlight: true },
-      { id: 'tau_T', labelFa: 'برش پیچشی سطحی τ_T', labelEn: 'Torsional Shear τ_T', value: tauT, unit: 'MPa', decimals: 2 },
-      { id: 'tau_V', labelFa: 'برش عرضی محور خنثی τ_V', labelEn: 'Transverse Shear at NA', value: tauV_NA, unit: 'MPa', decimals: 2 },
-      { id: 's1', labelFa: 'تنش اصلی ماکزیمم σ₁ (نقطه K₁)', labelEn: 'Principal Stress σ₁ (K₁)', value: s1, unit: 'MPa', decimals: 2, highlight: true },
-      { id: 's2', labelFa: 'تنش اصلی مینیمم σ₂ (نقطه K₁)', labelEn: 'Principal Stress σ₂ (K₁)', value: s2, unit: 'MPa', decimals: 2 },
-      { id: 'tau_max', labelFa: 'بیشینه برش درون‌صفحه τ_max', labelEn: 'Max In-Plane Shear τ_max', value: R, unit: 'MPa', decimals: 2 },
-      { id: 'vm', labelFa: 'تنش معادل فون‌میسز حاکم σ_vM', labelEn: 'Governing von Mises σ_vM', value: governingVM, unit: 'MPa', decimals: 2 },
+      { id: 'sigma_x', labelFa: 'بیشینه تنش نرمال در تار خمشی (K₁)', labelEn: 'Peak Normal Stress at K₁', value: sigmaX_worstFiber, unit: 'MPa', decimals: 2, highlight: true },
+      { id: 'tau_T', labelFa: 'حداکثر برش پیچشی سطحی τ_T (در r)', labelEn: 'Outer Torsional Shear τ_T(r)', value: tauT_max, unit: 'MPa', decimals: 2 },
+      { id: 'tau_V', labelFa: 'بیشینه برش عرضی در محور خنثی τ_V', labelEn: 'Peak Transverse Shear τ_V(0)', value: tauV_center, unit: 'MPa', decimals: 2 },
+      { id: 'tau_center_T', labelFa: 'تنش پیچشی در مرکز O(0,0)', labelEn: 'Torsional Shear at Center O', value: 0, unit: 'MPa', decimals: 2 },
+      { id: 's1', labelFa: `تنش اصلی ماکزیمم σ₁ (${govTag})`, labelEn: `Principal Stress σ₁ (${govTag})`, value: best.s1, unit: 'MPa', decimals: 2, highlight: true },
+      { id: 's2', labelFa: `تنش اصلی مینیمم σ₂ (${govTag})`, labelEn: `Principal Stress σ₂ (${govTag})`, value: best.s2, unit: 'MPa', decimals: 2 },
+      { id: 'tau_max', labelFa: `بیشینه برش درون‌صفحه τ_max (${govTag})`, labelEn: `Max In-Plane Shear τ_max (${govTag})`, value: best.tauMax, unit: 'MPa', decimals: 2 },
+      { id: 'vm', labelFa: `تنش فون‌میسز حاکم σ_vM (${govTag})`, labelEn: `Governing von Mises σ_vM (${govTag})`, value: best.vm, unit: 'MPa', decimals: 2, highlight: true },
     ],
     steps: [
       {
-        labelFa: 'مؤلفه‌های تنش در دورترین تار خمشی K₁',
-        labelEn: 'Superposition at Extreme Fiber K₁',
-        eqLatex: `\\sigma_x = \\frac{N}{A} \\pm \\frac{M\\,c}{I} = ${fmt(sigmaAxial, 2)} \\pm ${fmt(sigmaBend, 2)} \\Rightarrow ${fmt(sigmaX, 2)}\\text{ MPa} \\;,\\quad \\tau_T = \\frac{T\\,c}{J} = ${fmt(tauT, 2)}\\text{ MPa}`,
+        labelFa: 'مقایسه نقاط فیزیکی مجزا روی مقطع (مرکز O، تار خمشی K₁ و لبه‌های محور خنثی K₂±)',
+        labelEn: 'Cross-Section Spatial Points (Center O, Fiber K₁, NA Edges K₂±)',
+        eqLatex: `O(0,0): \\tau_T=0,\\;\\tau_V=${fmt(tauV_center, 2)} \\;|\\; K_1: \\sigma=${fmt(pK1.sigmaX, 2)},\\;\\tau=${fmt(pK1.tauMag, 2)} \\;|\\; K_2^+: \\tau=${fmt(pK2Edge.tauMag, 2)}\\text{ MPa}`,
       },
       {
-        labelFa: 'تنش‌های اصلی و معیار فون‌میسز',
-        labelEn: 'Principal Stresses & von Mises Criterion',
-        eqLatex: `\\sigma_{1,2} = \\frac{\\sigma_x}{2} \\pm \\sqrt{\\left(\\frac{\\sigma_x}{2}\\right)^2 + \\tau_T^2} = (${fmt(s1, 2)},\\,${fmt(s2, 2)})\\text{ MPa} \\;,\\quad \\sigma_{\\text{vM}} = ${fmt(governingVM, 2)}\\text{ MPa}`,
+        labelFa: `تنش‌های اصلی و معیار فون‌میسز در نقطه فیزیکی مشترک حاکم (${govTag}: y=${fmt(best.y, 1)}, z=${fmt(best.z, 1)} mm)`,
+        labelEn: `Principal Stresses & von Mises at Shared Critical Point (${govTag}: y=${fmt(best.y, 1)}, z=${fmt(best.z, 1)} mm)`,
+        eqLatex: `\\sigma_x=${fmt(best.sigmaX, 2)},\\; \\tau_{\\text{vec}}=${fmt(best.tauMag, 2)}\\text{ MPa} \\;\\Rightarrow\\; \\sigma_{1,2}=(${fmt(best.s1, 2)},\\,${fmt(best.s2, 2)}),\\; \\sigma_{\\text{vM}}=${fmt(best.vm, 2)}\\text{ MPa}`,
       },
     ],
   };
@@ -793,6 +1164,7 @@ export function calcFactorOfSafety(
   targetFS: number,
   actualArea_mm2: number
 ): CalcOutput {
+  if (!allFinite(P_kN, sigmaFail_MPa, targetFS, actualArea_mm2)) return failNonFinite();
   if (sigmaFail_MPa <= 0 || targetFS <= 0 || actualArea_mm2 <= 0) {
     return fail('تنش گسیختگی/تسلیم، ضریب اطمینان هدف و مساحت مقطع باید بزرگ‌تر از صفر باشند.', 'Failure strength, target FS, and area must be > 0.');
   }
@@ -806,8 +1178,8 @@ export function calcFactorOfSafety(
   const warningsFa: string[] = [];
   const warningsEn: string[] = [];
   if (actualFS < targetFS) {
-    warningsFa.push(`مقطع فعلی ناایمن است! ضریب اطمینان واقعی (${fmt(actualFS, 2)}) کمتر از ضریب هدف (${fmt(targetFS, 2)}) است.`);
-    warningsEn.push(`Section fails target safety! Actual FS (${fmt(actualFS, 2)}) < Target FS (${fmt(targetFS, 2)}).`);
+    warningsFa.push(`نسبت مقاومت به تنش محوری میانگین (${fmt(actualFS, 2)}) کمتر از ضریب هدف (${fmt(targetFS, 2)}) است! (محاسبه آموزشی، بدون کنترل کمانش و ضرایب آیین‌نامه‌ای).`);
+    warningsEn.push(`Axial strength-to-stress ratio (${fmt(actualFS, 2)}) is below target (${fmt(targetFS, 2)})! Educational check only; excludes buckling & code load factors.`);
   }
 
   return {
@@ -835,7 +1207,8 @@ export function calcFactorOfSafety(
   };
 }
 
-// 15. Euler Column Buckling Preliminaries
+// 15. Column Buckling: Elastic Euler (lambda >= Cc) & Inelastic Johnson Parabolic Transition (lambda < Cc)
+// Note: Transition slenderness Cc = sqrt(2 * pi^2 * E / sigmaY) corresponds to sigma_Euler = sigma_Y / 2
 export function calcColumnBuckling(
   E_GPa: number,
   Imin_1e6mm4: number,
@@ -844,6 +1217,7 @@ export function calcColumnBuckling(
   K: number,
   sigmaY_MPa: number
 ): CalcOutput {
+  if (!allFinite(E_GPa, Imin_1e6mm4, A_mm2, L_m, K, sigmaY_MPa)) return failNonFinite();
   if (E_GPa <= 0 || Imin_1e6mm4 <= 0 || A_mm2 <= 0 || L_m <= 0 || K <= 0 || sigmaY_MPa <= 0) {
     return fail('تمام پارامترهای ستون (E, I_min, A, L, K, σ_Y) باید بزرگ‌تر از صفر باشند.', 'All column parameters must be > 0.');
   }
@@ -853,16 +1227,34 @@ export function calcColumnBuckling(
   const Le_mm = K * L_m * 1000;
   const rMin = Math.sqrt(I_mm4 / A_mm2); // mm
   const slenderness = Le_mm / rMin;
-  const Pcr_N = (Math.PI ** 2 * E_MPa * I_mm4) / Le_mm ** 2;
-  const Pcr_kN = Pcr_N / 1000;
-  const sigmaCr_MPa = Pcr_N / A_mm2;
   const ccSlenderness = Math.sqrt((2 * Math.PI ** 2 * E_MPa) / sigmaY_MPa);
+
+  const sigmaEuler_MPa = (Math.PI ** 2 * E_MPa) / slenderness ** 2;
+  const PEuler_kN = (sigmaEuler_MPa * A_mm2) / 1000;
+
+  const isInelastic = slenderness < ccSlenderness;
+  const sigmaJohnson_MPa = sigmaY_MPa * (1 - (sigmaY_MPa * slenderness ** 2) / (4 * Math.PI ** 2 * E_MPa));
+  const PJohnson_kN = (sigmaJohnson_MPa * A_mm2) / 1000;
+
+  const sigmaGov_MPa = isInelastic ? sigmaJohnson_MPa : sigmaEuler_MPa;
+  const PGov_kN = isInelastic ? PJohnson_kN : PEuler_kN;
 
   const warningsFa: string[] = [];
   const warningsEn: string[] = [];
-  if (sigmaCr_MPa > sigmaY_MPa) {
-    warningsFa.push(`هشدار: تنش بحرانی اویلر (${fmt(sigmaCr_MPa, 1)} MPa) از تنش تسلیم (${fmt(sigmaY_MPa, 1)} MPa) بیشتر شد! ستون در ناحیه کمانش غیرالاستیک یا تسلیم قرار دارد و فرمول اویلر به‌تنهایی معتبر نیست.`);
-    warningsEn.push(`Warning: Euler stress (${fmt(sigmaCr_MPa, 1)} MPa) exceeds yield strength (${fmt(sigmaY_MPa, 1)} MPa). Column is intermediate/short; inelastic buckling or yielding governs!`);
+  if (isInelastic) {
+    warningsFa.push(
+      `ناحیه غیرالاستیک / میانی (λ = ${fmt(slenderness, 1)} < C_c = ${fmt(ccSlenderness, 1)}): رابطه اویلر (${fmt(sigmaEuler_MPa, 1)} MPa) بیش‌تخمینی ناایمن دارد؛ ظرفیت بر اساس سهمی جانسون σ_cr,J = ${fmt(sigmaJohnson_MPa, 1)} MPa محاسبه شد. (خروجی آموزشی بدون ضرایب آیین‌نامه‌ای و نقص اولیه).`
+    );
+    warningsEn.push(
+      `Inelastic / intermediate column (λ = ${fmt(slenderness, 1)} < C_c = ${fmt(ccSlenderness, 1)}): Euler stress (${fmt(sigmaEuler_MPa, 1)} MPa) is invalid; J.B. Johnson parabolic capacity σ_cr,J = ${fmt(sigmaJohnson_MPa, 1)} MPa governs. (Educational model, not code-certified capacity).`
+    );
+  } else {
+    warningsFa.push(
+      `ناحیه کمانش الاستیک اویلر (λ = ${fmt(slenderness, 1)} ≥ C_c = ${fmt(ccSlenderness, 1)}) پیرامون محور ضعیف (r_min). خروجی آموزشی بوده و جایگزین ضوابط آیین‌نامه‌ای (AISC/EC3 با نقص اولیه و کمانش موضعی) نیست.`
+    );
+    warningsEn.push(
+      `Elastic Euler regime (λ = ${fmt(slenderness, 1)} ≥ C_c = ${fmt(ccSlenderness, 1)}) about weak axis r_min. Educational capacity only; excludes code imperfections & local buckling.`
+    );
   }
 
   return {
@@ -870,22 +1262,25 @@ export function calcColumnBuckling(
     warningsFa,
     warningsEn,
     results: [
-      { id: 'Pcr', labelFa: 'بار بحرانی اویلر P_cr', labelEn: 'Euler Critical Load P_cr', value: Pcr_kN, unit: 'kN', decimals: 2, highlight: true },
-      { id: 'sigma_cr', labelFa: 'تنش بحرانی اویلر σ_cr', labelEn: 'Euler Critical Stress σ_cr', value: sigmaCr_MPa, unit: 'MPa', decimals: 2 },
-      { id: 'slender', labelFa: 'ضریب لاغری مؤثر KL/r', labelEn: 'Slenderness Ratio KL/r', value: slenderness, unit: '', decimals: 1, highlight: true },
+      { id: 'Pcr', labelFa: isInelastic ? 'بار بحرانی حاکم جانسون P_cr,J' : 'بار بحرانی اویلر P_cr', labelEn: isInelastic ? 'Governing Johnson Load P_cr,J' : 'Euler Critical Load P_cr', value: PGov_kN, unit: 'kN', decimals: 2, highlight: true },
+      { id: 'sigma_cr', labelFa: isInelastic ? 'تنش بحرانی جانسون σ_cr,J' : 'تنش بحرانی اویلر σ_cr', labelEn: isInelastic ? 'Governing Johnson Stress σ_cr,J' : 'Euler Critical Stress σ_cr', value: sigmaGov_MPa, unit: 'MPa', decimals: 2, highlight: true },
+      { id: 'slender', labelFa: 'ضریب لاغری مؤثر KL/r_min', labelEn: 'Effective Slenderness KL/r_min', value: slenderness, unit: '', decimals: 2 },
+      { id: 'slend_limit', labelFa: 'حد انتقال غیرالاستیک C_c = √(2π²E/σ_Y)', labelEn: 'Transition Slenderness C_c', value: ccSlenderness, unit: '', decimals: 2 },
       { id: 'r_min', labelFa: 'حداقل شعاع ژیراسیون r_min', labelEn: 'Min Radius of Gyration r_min', value: rMin, unit: 'mm', decimals: 2 },
-      { id: 'slend_limit', labelFa: 'ضریب لاغری مرزی الاستیک √(2π²E/σ_Y)', labelEn: 'Elastic Slenderness Transition', value: ccSlenderness, unit: '', decimals: 1 },
+      { id: 'sigma_euler_ref', labelFa: 'تنش تئوری اویلر (مرجع)', labelEn: 'Theoretical Euler Stress (Ref)', value: sigmaEuler_MPa, unit: 'MPa', decimals: 2 },
     ],
     steps: [
       {
-        labelFa: 'طول مؤثر، حداقل شعاع ژیراسیون و ضریب لاغری',
-        labelEn: 'Effective Length & Slenderness Ratio',
-        eqLatex: `L_e = K\\,L = ${fmt(K * L_m, 2)}\\text{ m} \\;,\\quad r_{\\min} = \\sqrt{\\frac{I_{\\min}}{A}} = ${fmt(rMin, 2)}\\text{ mm} \\;\\Rightarrow\\; \\frac{K L}{r} = ${fmt(slenderness, 1)}`,
+        labelFa: 'طول مؤثر، حداقل شعاع ژیراسیون و مرز انتقال C_c',
+        labelEn: 'Slenderness λ & Transition Limit C_c',
+        eqLatex: `\\lambda = \\frac{K\\,L}{r_{\\min}} = ${fmt(slenderness, 2)} \\;,\\quad C_c = \\sqrt{\\frac{2\\pi^2 E}{\\sigma_Y}} = ${fmt(ccSlenderness, 2)}\\;\\left(${isInelastic ? '\\lambda < C_c:\\text{ Johnson}' : '\\lambda \\ge C_c:\\text{ Euler}'}\\right)`,
       },
       {
-        labelFa: 'بار بحرانی و تنش کمانش اویلر',
-        labelEn: 'Euler Buckling Load & Stress',
-        eqLatex: `P_{\\text{cr}} = \\frac{\\pi^2 E\\,I_{\\min}}{(K L)^2} = ${fmt(Pcr_kN, 2)}\\text{ kN} \\;,\\quad \\sigma_{\\text{cr}} = \\frac{P_{\\text{cr}}}{A} = ${fmt(sigmaCr_MPa, 2)}\\text{ MPa}`,
+        labelFa: isInelastic ? 'تنش و بار کمانش غیرالاستیک جانسون (C_c > λ)' : 'بار بحرانی و تنش کمانش الاستیک اویلر',
+        labelEn: isInelastic ? 'Johnson Parabolic Inelastic Buckling Capacity' : 'Elastic Euler Buckling Load & Stress',
+        eqLatex: isInelastic
+          ? `\\sigma_{\\text{cr},J} = \\sigma_Y\\left(1 - \\frac{\\sigma_Y\\lambda^2}{4\\pi^2 E}\\right) = ${fmt(sigmaJohnson_MPa, 2)}\\text{ MPa} \\;\\Rightarrow\\; P_{\\text{cr}} = ${fmt(PJohnson_kN, 2)}\\text{ kN}`
+          : `\\sigma_{\\text{cr},E} = \\frac{\\pi^2 E}{\\lambda^2} = ${fmt(sigmaEuler_MPa, 2)}\\text{ MPa} \\;\\Rightarrow\\; P_{\\text{cr}} = ${fmt(PEuler_kN, 2)}\\text{ kN}`,
       },
     ],
   };

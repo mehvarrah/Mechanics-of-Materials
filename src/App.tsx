@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { Suspense, useState, useEffect, useMemo, useRef } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import mecmoviesDataRaw from './data/mecmovies.json';
 import {
   FA_CHAPTERS,
@@ -15,16 +15,21 @@ import { CHAPTERS_RICH } from './data/chapters_rich';
 import { ChapterSandbox, LangMode } from './components/ChapterSandbox';
 import { ChapterStudyGuide } from './components/ChapterStudyGuide';
 import { EngineeringDiagram } from './components/EngineeringDiagram';
-import { NativeModulePlayer } from './components/NativeModulePlayer';
-import { NativeAssignmentsView, AssignmentTab } from './components/NativeAssignmentsView';
-import { AppendicesReference } from './components/AppendicesReference';
-import { MechanicsIntroView } from './components/MechanicsIntroView';
-import { EngineeringCalculatorsView } from './components/EngineeringCalculatorsView';
-import { AdvancedTopicsView } from './components/AdvancedTopicsView';
-import { StructuralAnimationStudio, AnimationSceneId } from './components/StructuralAnimationStudio';
-import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from './components/TopicAnimationPlayer';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { TOPIC_ANIM_META, type TopicAnimId } from './data/topic_anim_meta';
+import type { AssignmentTab } from './components/NativeAssignmentsView';
+import type { AnimationSceneId } from './components/StructuralAnimationStudio';
 import { TextbookMath, RichMathText } from './components/TextbookMath';
 import { getModuleSpec } from './data/module_specs';
+import {
+  isStorageAvailable,
+  loadValidatedEnum,
+  loadValidatedExamHistory,
+  loadValidatedStringArray,
+  saveValidatedJson,
+  setSafe,
+  validateProgressBackup,
+} from './lib/safe_storage';
 import {
   Search,
   ChevronLeft,
@@ -47,7 +52,35 @@ import {
   Sparkles,
   Activity,
   Cpu,
+  Download,
+  Upload,
+  AlertTriangle,
 } from 'lucide-react';
+
+const NativeModulePlayer = React.lazy(() =>
+  import('./components/NativeModulePlayer').then((m) => ({ default: m.NativeModulePlayer }))
+);
+const NativeAssignmentsView = React.lazy(() =>
+  import('./components/NativeAssignmentsView').then((m) => ({ default: m.NativeAssignmentsView }))
+);
+const AppendicesReference = React.lazy(() =>
+  import('./components/AppendicesReference').then((m) => ({ default: m.AppendicesReference }))
+);
+const MechanicsIntroView = React.lazy(() =>
+  import('./components/MechanicsIntroView').then((m) => ({ default: m.MechanicsIntroView }))
+);
+const EngineeringCalculatorsView = React.lazy(() =>
+  import('./components/EngineeringCalculatorsView').then((m) => ({ default: m.EngineeringCalculatorsView }))
+);
+const AdvancedTopicsView = React.lazy(() =>
+  import('./components/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }))
+);
+const StructuralAnimationStudio = React.lazy(() =>
+  import('./components/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
+);
+const TopicAnimationPlayer = React.lazy(() =>
+  import('./components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }))
+);
 
 export interface Movie {
   file: string;
@@ -82,16 +115,15 @@ const STORAGE_THEME = 'mecmovies_theme_v1';
 export default function App() {
   const data = mecmoviesDataRaw as { chapters: Chapter[]; assignments: AssignmentItem[] };
 
-  const [langMode, setLangMode] = useState<LangMode>(() => {
-    const saved = localStorage.getItem(STORAGE_LANG);
-    if (saved === 'bi' || saved === 'fa' || saved === 'en') return saved;
-    return 'bi';
-  });
+  const storageAvailable = useMemo(() => isStorageAvailable(), []);
 
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem(STORAGE_THEME);
-    return saved === 'dark' || saved === 'light' ? saved : 'light';
-  });
+  const [langMode, setLangMode] = useState<LangMode>(() =>
+    loadValidatedEnum(STORAGE_LANG, ['bi', 'fa', 'en'] as const, 'bi')
+  );
+
+  const [theme, setTheme] = useState<Theme>(() =>
+    loadValidatedEnum(STORAGE_THEME, ['light', 'dark'] as const, 'light')
+  );
 
   const [activeView, setActiveView] = useState<ActiveView>('home');
   const [selectedChapterId, setSelectedChapterId] = useState<string>('ch01');
@@ -106,22 +138,16 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [globalQuery, setGlobalQuery] = useState<string>('');
 
-  // Progress & Bookmarks
-  const [completedIds, setCompletedIds] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_COMPLETED) || '[]');
-    } catch {
-      return [];
-    }
-  });
+  // Progress & Bookmarks (validated via safe_storage)
+  const [completedIds, setCompletedIds] = useState<string[]>(() =>
+    loadValidatedStringArray(STORAGE_COMPLETED)
+  );
 
-  const [savedIds, setSavedIds] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_SAVED) || '[]');
-    } catch {
-      return [];
-    }
-  });
+  const [savedIds, setSavedIds] = useState<string[]>(() =>
+    loadValidatedStringArray(STORAGE_SAVED)
+  );
+
+  const [importFeedback, setImportFeedback] = useState<{ ok: boolean; fa: string; en: string } | null>(null);
 
   // Native Module Player & Assignments State
   const [activeMovie, setActiveMovie] = useState<Movie | null>(null);
@@ -134,6 +160,7 @@ export default function App() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const formulasSectionRef = useRef<HTMLDivElement>(null);
+  const importFileInputRef = useRef<HTMLInputElement>(null);
 
   const isRtl = langMode !== 'en';
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
@@ -160,12 +187,16 @@ export default function App() {
     return `${fa} · ${en}`;
   };
 
-  // Sync HTML lang, dir, dark class, and cookie
+  // Sync HTML lang, dir, dark class, and safe storage
   useEffect(() => {
     document.documentElement.lang = langMode === 'en' ? 'en' : 'fa';
     document.documentElement.dir = langMode === 'en' ? 'ltr' : 'rtl';
-    localStorage.setItem(STORAGE_LANG, langMode);
-    document.cookie = `mec_lang=${langMode}; path=/; max-age=31536000`;
+    setSafe(STORAGE_LANG, langMode);
+    try {
+      document.cookie = `mec_lang=${langMode}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      // Ignore cookie write failure in restricted contexts
+    }
   }, [langMode]);
 
   useEffect(() => {
@@ -174,15 +205,15 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem(STORAGE_THEME, theme);
+    setSafe(STORAGE_THEME, theme);
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_COMPLETED, JSON.stringify(completedIds));
+    saveValidatedJson(STORAGE_COMPLETED, completedIds);
   }, [completedIds]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_SAVED, JSON.stringify(savedIds));
+    saveValidatedJson(STORAGE_SAVED, savedIds);
   }, [savedIds]);
 
   // Keyboard shortcut Ctrl+K / Cmd+K
@@ -205,39 +236,94 @@ export default function App() {
     }
   }, [isSearchOpen]);
 
-  // Sync URL hash
+  // Sync URL hash + Back/Forward popstate including shareable #player/<chId>/<file>
   useEffect(() => {
     const syncFromHash = () => {
-      const hash = window.location.hash.replace('#', '');
-      if (!hash || hash === 'home') {
+      const rawHash = window.location.hash.replace(/^#/, '');
+      const [hashPath, queryPart] = rawHash.split('?');
+
+      if (hashPath.startsWith('player/')) {
+        const parts = hashPath.split('/');
+        const chId = parts[1];
+        const rawFile = parts.slice(2).join('/');
+        let decodedFile = rawFile;
+        try {
+          decodedFile = decodeURIComponent(rawFile);
+        } catch {
+          decodedFile = rawFile;
+        }
+        const matchedChapter = data.chapters.find((c) => c.id === chId);
+        if (matchedChapter) {
+          const params = new URLSearchParams(queryPart || '');
+          const idxStr = params.get('idx');
+          const parsedIdx = idxStr !== null && /^\d+$/.test(idxStr) ? Number(idxStr) : undefined;
+          let movieIdx = -1;
+          if (
+            parsedIdx !== undefined &&
+            parsedIdx >= 0 &&
+            parsedIdx < matchedChapter.movies.length &&
+            matchedChapter.movies[parsedIdx].file === decodedFile
+          ) {
+            movieIdx = parsedIdx;
+          } else {
+            movieIdx = matchedChapter.movies.findIndex((m) => m.file === decodedFile);
+          }
+
+          if (movieIdx >= 0) {
+            setSelectedChapterId(matchedChapter.id);
+            setActiveMovie(matchedChapter.movies[movieIdx]);
+            setActiveMovieIdx(movieIdx);
+            setPlayerInitialScene(undefined);
+            setPlayerInitialPracticeTab(undefined);
+            setActiveView('player');
+            return;
+          }
+        }
+        setActiveMovie(null);
+        setActiveMovieIdx(undefined);
         setActiveView('home');
-      } else if (hash === 'intro') {
+        return;
+      }
+
+      setActiveMovie(null);
+      setActiveMovieIdx(undefined);
+      setPlayerInitialScene(undefined);
+
+      if (!hashPath || hashPath === 'home') {
+        setActiveView('home');
+      } else if (hashPath === 'intro') {
         setActiveView('intro');
-      } else if (hash === 'chapters') {
+      } else if (hashPath === 'chapters') {
         setActiveView('chapters');
-      } else if (hash === 'appendices') {
+      } else if (hashPath === 'appendices') {
         setActiveView('appendices');
-      } else if (hash === 'calculators') {
+      } else if (hashPath === 'calculators') {
         setActiveView('calculators');
-      } else if (hash === 'advanced') {
+      } else if (hashPath === 'advanced') {
         setActiveView('advanced');
-      } else if (hash === 'animations') {
+      } else if (hashPath === 'animations') {
         setActiveView('animations');
-      } else if (hash === 'assignments') {
+      } else if (hashPath === 'assignments') {
         setActiveView('assignments');
-      } else if (hash === 'solved') {
+      } else if (hashPath === 'solved') {
         setActiveAssignmentTab('solved');
         setActiveView('assignments');
-      } else if (hash === 'saved') {
+      } else if (hashPath === 'saved') {
         setActiveView('saved');
-      } else if (data.chapters.some((c) => c.id === hash)) {
-        setSelectedChapterId(hash);
+      } else if (data.chapters.some((c) => c.id === hashPath)) {
+        setSelectedChapterId(hashPath);
         setActiveView('chapter');
+      } else {
+        setActiveView('home');
       }
     };
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('popstate', syncFromHash);
+    };
   }, [data.chapters]);
 
   const getModuleKey = (chId: string, file: string, idx?: number) => {
@@ -347,22 +433,62 @@ export default function App() {
     }
   }, [langMode, activeView, currentChapter, playerTitle]);
 
-  // Subtle live hero simulation motion on Home view
+  // Subtle live hero simulation motion on Home view (honors prefers-reduced-motion & background tabs)
   useEffect(() => {
     if (activeView !== 'home') return;
+    const motionQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    if (motionQuery?.matches) return;
+
     let rafId = 0;
     let last = performance.now();
-    const step = (now: number) => {
-      const dt = Math.min(0.08, (now - last) / 1000);
-      last = now;
-      setHeroAnimPhase((p) => {
-        const nxt = p + dt * 0.12;
-        return nxt > 1 ? nxt - 1 : nxt;
-      });
+
+    const startLoop = () => {
+      if (rafId || document.visibilityState === 'hidden' || motionQuery?.matches) return;
+      last = performance.now();
+      const step = (now: number) => {
+        if (document.visibilityState === 'hidden' || motionQuery?.matches) {
+          rafId = 0;
+          return;
+        }
+        const dt = Math.min(0.08, (now - last) / 1000);
+        last = now;
+        setHeroAnimPhase((p) => {
+          const nxt = p + dt * 0.12;
+          return nxt > 1 ? nxt - 1 : nxt;
+        });
+        rafId = requestAnimationFrame(step);
+      };
       rafId = requestAnimationFrame(step);
     };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const onVisChange = () => {
+      if (document.visibilityState === 'hidden') stopLoop();
+      else startLoop();
+    };
+
+    const onMotionChange = (ev: MediaQueryListEvent) => {
+      if (ev.matches) stopLoop();
+      else startLoop();
+    };
+
+    startLoop();
+    document.addEventListener('visibilitychange', onVisChange);
+    motionQuery?.addEventListener('change', onMotionChange);
+    return () => {
+      stopLoop();
+      document.removeEventListener('visibilitychange', onVisChange);
+      motionQuery?.removeEventListener('change', onMotionChange);
+    };
   }, [activeView]);
 
   const getChapterProgress = (ch: Chapter) => {
@@ -497,7 +623,11 @@ export default function App() {
     initialScene?: number,
     initialPracticeTab?: 'tryone' | 'checkpoint' | 'game'
   ) => {
-    document.cookie = `mec_lang=${langMode}; path=/; max-age=31536000`;
+    try {
+      document.cookie = `mec_lang=${langMode}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      // Ignore cookie write failure in restricted contexts
+    }
     setSelectedChapterId(chId);
     setActiveMovie(movie);
     setActiveMovieIdx(idx);
@@ -505,7 +635,69 @@ export default function App() {
     setPlayerInitialPracticeTab(initialPracticeTab);
     setActiveView('player');
     setIsSearchOpen(false);
+    const nextHash = `#player/${chId}/${encodeURIComponent(movie.file)}${typeof idx === 'number' ? `?idx=${idx}` : ''}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
     window.scrollTo({ top: 0 });
+  };
+
+  const handleExportProgress = () => {
+    const payload = {
+      schemaVersion: 1 as const,
+      exportedAt: new Date().toISOString(),
+      completedIds,
+      savedIds,
+      solvedProblems: loadValidatedStringArray('mecmovies_solved_problems_v1'),
+      examHistory: loadValidatedExamHistory('mecmovies_exam_history_v1'),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `mecmovies-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setImportFeedback({
+      ok: true,
+      fa: 'فایل پشتیبان پیشرفت (JSON) دانلود شد.',
+      en: 'Progress backup JSON exported.',
+    });
+  };
+
+  const handleImportProgressFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = validateProgressBackup(text);
+      if (!parsed) {
+        setImportFeedback({
+          ok: false,
+          fa: 'ساختار فایل JSON معتبر نیست (schemaVersion=1 الزامی است).',
+          en: 'Invalid progress backup JSON schema.',
+        });
+        return;
+      }
+      setCompletedIds(parsed.completedIds);
+      setSavedIds(parsed.savedIds);
+      saveValidatedJson('mecmovies_solved_problems_v1', parsed.solvedProblems);
+      saveValidatedJson('mecmovies_exam_history_v1', parsed.examHistory);
+      setImportFeedback({
+        ok: true,
+        fa: `بازیابی انجام شد: ${parsed.completedIds.length} تکمیل‌شده، ${parsed.savedIds.length} نشان‌شده و ${parsed.examHistory.length} سابقه آزمون.`,
+        en: `Restored ${parsed.completedIds.length} completed, ${parsed.savedIds.length} saved, and ${parsed.examHistory.length} exam records.`,
+      });
+    } catch {
+      setImportFeedback({
+        ok: false,
+        fa: 'خطا در خواندن فایل انتخاب‌شده.',
+        en: 'Failed to read selected JSON file.',
+      });
+    }
   };
 
   const markCompletedOnce = (key: string) => {
@@ -627,6 +819,14 @@ export default function App() {
     return list;
   }, [savedIds, data.chapters]);
 
+  const viewLoadingFallback = (
+    <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2 animate-pulse">
+      <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+        {uiLang === 'fa' ? 'در حال بارگذاری ماژول تعاملی...' : 'Loading interactive module...'}
+      </div>
+    </div>
+  );
+
   // ---------------------------------------------------------------------------
   // PLAYER VIEW (100% Native Interactive Bilingual Engine)
   // ---------------------------------------------------------------------------
@@ -641,38 +841,44 @@ export default function App() {
     const hasNext = currentIdx >= 0 && currentIdx < currentChapter.movies.length - 1;
 
     return (
-      <NativeModulePlayer
-        chapterTitleFa={chDisp.faShort}
-        chapterTitleEn={chDisp.enShort}
-        modKey={activeKey}
-        titleFa={disp.faTitle}
-        titleEn={disp.enTitle}
-        commentFa={disp.faComment}
-        commentEn={disp.enComment}
-        categoryFa={disp.faCategory}
-        categoryEn={disp.enCategory}
-        langMode={langMode}
-        onLangModeChange={handleLangModeChange}
-        isCompleted={completedIds.includes(activeKey)}
-        onToggleCompleted={() => toggleCompleted(activeKey)}
-        onMarkCompleted={() => markCompletedOnce(activeKey)}
-        isSaved={savedIds.includes(activeKey)}
-        onToggleSaved={() => toggleSaved(activeKey)}
-        onBackToChapter={() => openChapter(selectedChapterId)}
-        onOpenChapters={openChaptersOverview}
-        hasPrevModule={hasPrev}
-        hasNextModule={hasNext}
-        initialScene={playerInitialScene}
-        initialPracticeTab={playerInitialPracticeTab}
-        theme={theme}
-        onSelectAdjacentModule={(delta) => {
-          const targetIdx = currentIdx + delta;
-          const targetMovie = currentChapter.movies[targetIdx];
-          if (targetMovie) {
-            openMoviePlayer(selectedChapterId, targetMovie, targetIdx);
-          }
-        }}
-      />
+      <MotionConfig reducedMotion="user">
+        <ErrorBoundary langMode={langMode} onReset={() => openChapter(selectedChapterId)}>
+          <Suspense fallback={<div className="min-h-screen p-8 bg-slate-50 dark:bg-[#0B1316]">{viewLoadingFallback}</div>}>
+            <NativeModulePlayer
+              chapterTitleFa={chDisp.faShort}
+              chapterTitleEn={chDisp.enShort}
+              modKey={activeKey}
+              titleFa={disp.faTitle}
+              titleEn={disp.enTitle}
+              commentFa={disp.faComment}
+              commentEn={disp.enComment}
+              categoryFa={disp.faCategory}
+              categoryEn={disp.enCategory}
+              langMode={langMode}
+              onLangModeChange={handleLangModeChange}
+              isCompleted={completedIds.includes(activeKey)}
+              onToggleCompleted={() => toggleCompleted(activeKey)}
+              onMarkCompleted={() => markCompletedOnce(activeKey)}
+              isSaved={savedIds.includes(activeKey)}
+              onToggleSaved={() => toggleSaved(activeKey)}
+              onBackToChapter={() => openChapter(selectedChapterId)}
+              onOpenChapters={openChaptersOverview}
+              hasPrevModule={hasPrev}
+              hasNextModule={hasNext}
+              initialScene={playerInitialScene}
+              initialPracticeTab={playerInitialPracticeTab}
+              theme={theme}
+              onSelectAdjacentModule={(delta) => {
+                const targetIdx = currentIdx + delta;
+                const targetMovie = currentChapter.movies[targetIdx];
+                if (targetMovie) {
+                  openMoviePlayer(selectedChapterId, targetMovie, targetIdx);
+                }
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </MotionConfig>
     );
   }
 
@@ -680,21 +886,29 @@ export default function App() {
   // MAIN MODERN BILINGUAL STUDIO SHELL
   // ---------------------------------------------------------------------------
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B1316] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Top Bar Contract: Exactly 3 Zones, Single Row */}
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0F1B20]/95 backdrop-blur-sm">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 lg:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={openHome}
-            className="text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
+            className="text-base lg:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
           >
-            {langMode === 'en' ? 'MecMovies 4.0' : 'مقاومت مصالح · MecMovies'}
+            {langMode === 'en' ? (
+              'MecMovies 4.1'
+            ) : (
+              <>
+                <span className="hidden lg:inline">مقاومت مصالح · </span>
+                <span>MecMovies</span>
+              </>
+            )}
           </button>
 
           {/* Zone 2: 5 Concise Single-line Nav Links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm font-medium text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={openHome}
@@ -757,7 +971,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3 lg:px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span>{uiLang === 'fa' ? 'جستجو در ۱۶۴ ماژول' : 'Search 164 Modules'}</span>
@@ -1087,7 +1301,19 @@ export default function App() {
 
         {/* Main Workspace Stage */}
         <main className="flex-1 min-w-0">
-          <AnimatePresence mode="wait">
+          {!storageAvailable && (
+            <div className="mb-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>
+                {t(
+                  'حالت ذخیره‌سازی مرورگر (localStorage) محدود است؛ پیشرفت این جلسه موقتاً در حافظه نگهداری می‌شود.',
+                  'Browser storage (localStorage) is restricted; progress stays in memory during this session only.'
+                )}
+              </span>
+            </div>
+          )}
+          <ErrorBoundary langMode={langMode} onReset={openHome}>
+          <Suspense fallback={viewLoadingFallback}>
             {/* VIEW: HOME */}
             {activeView === 'home' && (
               <motion.div
@@ -1334,7 +1560,7 @@ export default function App() {
                         id: 'tension_comp' as AnimationSceneId,
                         titleFa: 'کشش در برابر فشار و کمانش',
                         titleEn: 'Tension vs Compression',
-                        descFa: 'گلوئی‌شدن، انقباض پواسون، تورم جانبی و کمانش با کانتور حرارتی FEM',
+                        descFa: 'گلویی‌شدن، انقباض پواسون، تورم جانبی و کمانش با کانتور حرارتی FEM',
                         descEn: 'Necking, Poisson contraction, lateral bulging & Euler buckling heatmap',
                       },
                       {
@@ -1824,11 +2050,13 @@ export default function App() {
                       </button>
                     </div>
                     {showChapterAnim && (
-                      <TopicAnimationPlayer
-                        topicId={currentChapter.id as TopicAnimId}
-                        langMode={langMode}
-                        compact
-                      />
+                      <Suspense fallback={viewLoadingFallback}>
+                        <TopicAnimationPlayer
+                          topicId={currentChapter.id as TopicAnimId}
+                          langMode={langMode}
+                          compact
+                        />
+                      </Suspense>
                     )}
                   </section>
                 )}
@@ -2185,7 +2413,7 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* VIEW: SAVED MODULES */}
+            {/* VIEW: SAVED MODULES & PROGRESS BACKUP */}
             {activeView === 'saved' && (
               <motion.div
                 key="saved"
@@ -2195,17 +2423,57 @@ export default function App() {
                 transition={{ duration: 0.16 }}
                 className="space-y-6"
               >
-                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2">
-                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                    {t('ماژول‌های نشان‌شده', 'Bookmarked Modules')}
-                  </h1>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
-                    {t(
-                      'دسترسی سریع به ماژول‌هایی که برای مرور بیشتر نشان‌گذاری کرده‌اید.',
-                      'Quick access to modules you saved for review.'
-                    )}
-                  </p>
+                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                      {t('ماژول‌های نشان‌شده و پشتیبان پیشرفت', 'Bookmarked Modules & Progress Backup')}
+                    </h1>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                      {t(
+                        'پیشرفت مطالعه به‌صورت محلی در مرورگر ذخیره می‌شود. می‌توانید خروجی JSON بگیرید یا فایل پشتیبان را بازیابی کنید.',
+                        'Study progress is stored locally in your browser. Export or restore a JSON backup anytime.'
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleExportProgress}
+                      className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-teal-600/40 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/50 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{uiLang === 'fa' ? 'دانلود پشتیبان JSON' : 'Export JSON'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => importFileInputRef.current?.click()}
+                      className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uiLang === 'fa' ? 'بازیابی از JSON' : 'Import JSON'}</span>
+                    </button>
+                    <input
+                      ref={importFileInputRef}
+                      type="file"
+                      accept="application/json,.json"
+                      onChange={handleImportProgressFile}
+                      className="hidden"
+                      aria-label={uiLang === 'fa' ? 'انتخاب فایل پشتیبان JSON' : 'Choose backup JSON file'}
+                    />
+                  </div>
                 </div>
+
+                {importFeedback && (
+                  <div
+                    className={`rounded-xl border px-4 py-2.5 text-xs font-medium ${
+                      importFeedback.ok
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300'
+                        : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? importFeedback.fa : importFeedback.en}
+                  </div>
+                )}
 
                 {savedModules.length === 0 ? (
                   <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
@@ -2271,7 +2539,8 @@ export default function App() {
                 )}
               </motion.div>
             )}
-          </AnimatePresence>
+          </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
 
@@ -2328,6 +2597,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
+                  aria-label={uiLang === 'fa' ? 'بستن پنجره جستجو' : 'Close search'}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -2383,5 +2653,6 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }
