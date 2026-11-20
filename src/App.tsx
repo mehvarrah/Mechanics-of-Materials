@@ -19,6 +19,17 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { TOPIC_ANIM_META, type TopicAnimId } from './data/topic_anim_meta';
 import type { AssignmentTab } from './components/NativeAssignmentsView';
 import type { AnimationSceneId } from './components/StructuralAnimationStudio';
+import type { CalculatorId } from './components/EngineeringCalculatorsView';
+import type { StaticsModeId } from './lib/statics_calculator';
+import type { StructuralLabModeId } from './lib/structural_analysis_calculator';
+import type { GeotechModeId } from './lib/geotech_calculator';
+import type { HighwayModeId } from './lib/highway_calculator';
+import {
+  UNIVERSITY_FACULTIES,
+  getFacultyById,
+  type AppendixTabId,
+  type FacultyAssetTarget,
+} from './data/university_faculties';
 import { TextbookMath, RichMathText } from './components/TextbookMath';
 import { getModuleSpec } from './data/module_specs';
 import {
@@ -55,6 +66,7 @@ import {
   Download,
   Upload,
   AlertTriangle,
+  Building2,
 } from 'lucide-react';
 
 const NativeModulePlayer = React.lazy(() =>
@@ -81,6 +93,9 @@ const StructuralAnimationStudio = React.lazy(() =>
 const TopicAnimationPlayer = React.lazy(() =>
   import('./components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }))
 );
+const FacultiesPortalView = React.lazy(() =>
+  import('./components/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }))
+);
 
 export interface Movie {
   file: string;
@@ -105,7 +120,7 @@ export interface AssignmentItem {
 }
 
 type Theme = 'light' | 'dark';
-type ActiveView = 'home' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'calculators' | 'advanced' | 'animations' | 'saved' | 'player';
+type ActiveView = 'home' | 'faculties' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'calculators' | 'advanced' | 'animations' | 'saved' | 'player';
 
 const STORAGE_COMPLETED = 'mecmovies_completed_v1';
 const STORAGE_SAVED = 'mecmovies_saved_v1';
@@ -157,6 +172,15 @@ export default function App() {
   const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>('calendar');
   const [heroAnimPhase, setHeroAnimPhase] = useState<number>(0.25);
   const [animInitialScene, setAnimInitialScene] = useState<AnimationSceneId>('tension_comp');
+  const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(null);
+  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
+  const [calcInitialId, setCalcInitialId] = useState<CalculatorId>('axial_stress');
+  const [staticsInitialMode, setStaticsInitialMode] = useState<StaticsModeId | undefined>(undefined);
+  const [structuralInitialMode, setStructuralInitialMode] = useState<StructuralLabModeId | undefined>(undefined);
+  const [geotechInitialMode, setGeotechInitialMode] = useState<GeotechModeId | undefined>(undefined);
+  const [highwayInitialMode, setHighwayInitialMode] = useState<HighwayModeId | undefined>(undefined);
+  const [advancedInitialTopicId, setAdvancedInitialTopicId] = useState<string>('buckling_columns');
+  const [appendixInitialTab, setAppendixInitialTab] = useState<AppendixTabId>('deflections');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const formulasSectionRef = useRef<HTMLDivElement>(null);
@@ -291,6 +315,18 @@ export default function App() {
 
       if (!hashPath || hashPath === 'home') {
         setActiveView('home');
+      } else if (hashPath === 'faculties') {
+        setSelectedFacultyId(null);
+        setSelectedLessonId(null);
+        setActiveView('faculties');
+      } else if (hashPath.startsWith('faculty/')) {
+        const facId = hashPath.slice('faculty/'.length);
+        const matchedFac = UNIVERSITY_FACULTIES.find((f) => f.id === facId);
+        const params = new URLSearchParams(queryPart || '');
+        const lessonParam = params.get('lesson');
+        setSelectedFacultyId(matchedFac ? matchedFac.id : null);
+        setSelectedLessonId(matchedFac && lessonParam ? lessonParam : null);
+        setActiveView('faculties');
       } else if (hashPath === 'intro') {
         setActiveView('intro');
       } else if (hashPath === 'chapters') {
@@ -408,6 +444,13 @@ export default function App() {
         langMode === 'en'
           ? 'Engineering Appendices · MecMovies 4.0'
           : 'ضمائم کامل مقاومت مصالح · MecMovies 4.0';
+    } else if (activeView === 'faculties') {
+      const fac = selectedFacultyId ? getFacultyById(selectedFacultyId) : null;
+      document.title = fac
+        ? `${langMode === 'en' ? fac.titleEn : fac.titleFa} · MecMovies 4.1`
+        : langMode === 'en'
+        ? '11 Civil Engineering Faculties · MecMovies 4.1'
+        : 'دانشگاه دیجیتال مهندسی عمران (۱۱ دانشکده) · MecMovies 4.1';
     } else if (activeView === 'intro') {
       document.title =
         langMode === 'en' ? 'Introduction · MecMovies 4.0' : 'مقدمه مقاومت مصالح · MecMovies 4.0';
@@ -431,7 +474,7 @@ export default function App() {
     } else if (activeView === 'player') {
       document.title = `${playerTitle} · MecMovies 4.0`;
     }
-  }, [langMode, activeView, currentChapter, playerTitle]);
+  }, [langMode, activeView, currentChapter, playerTitle, selectedFacultyId]);
 
   // Subtle live hero simulation motion on Home view (honors prefers-reduced-motion & background tabs)
   useEffect(() => {
@@ -554,7 +597,25 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openAppendices = () => {
+  const openFaculties = (facId: string | null = null, lessonId: string | null = null) => {
+    setSelectedFacultyId(facId);
+    setSelectedLessonId(facId ? lessonId : null);
+    setActiveView('faculties');
+    setActiveMovie(null);
+    setActiveMovieIdx(undefined);
+    setPlayerInitialScene(undefined);
+    setIsMobileChaptersOpen(false);
+    const nextHash = facId
+      ? lessonId
+        ? `#faculty/${facId}?lesson=${encodeURIComponent(lessonId)}`
+        : `#faculty/${facId}`
+      : '#faculties';
+    window.history.pushState(null, '', nextHash);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAppendicesTo = (tab?: AppendixTabId) => {
+    if (tab) setAppendixInitialTab(tab);
     setActiveView('appendices');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -563,6 +624,7 @@ export default function App() {
     window.history.pushState(null, '', '#appendices');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const openAppendices = () => openAppendicesTo();
 
   const openAssignments = (tab?: AssignmentTab) => {
     if (tab) setActiveAssignmentTab(tab);
@@ -585,7 +647,18 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openCalculators = () => {
+  const openCalculatorsTo = (
+    calcId?: CalculatorId,
+    staticsMode?: StaticsModeId,
+    structuralMode?: StructuralLabModeId,
+    geotechMode?: GeotechModeId,
+    highwayMode?: HighwayModeId
+  ) => {
+    if (calcId) setCalcInitialId(calcId);
+    setStaticsInitialMode(staticsMode);
+    setStructuralInitialMode(structuralMode);
+    setGeotechInitialMode(geotechMode);
+    setHighwayInitialMode(highwayMode);
     setActiveView('calculators');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -594,8 +667,10 @@ export default function App() {
     window.history.pushState(null, '', '#calculators');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const openCalculators = () => openCalculatorsTo();
 
-  const openAdvanced = () => {
+  const openAdvancedTo = (topicId?: string) => {
+    if (topicId) setAdvancedInitialTopicId(topicId);
     setActiveView('advanced');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -604,6 +679,7 @@ export default function App() {
     window.history.pushState(null, '', '#advanced');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const openAdvanced = () => openAdvancedTo();
 
   const openAnimations = (scene: AnimationSceneId = 'tension_comp') => {
     setAnimInitialScene(scene);
@@ -614,6 +690,32 @@ export default function App() {
     setIsMobileChaptersOpen(false);
     window.history.pushState(null, '', '#animations');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateFacultyAsset = (target: FacultyAssetTarget) => {
+    switch (target.kind) {
+      case 'intro':
+        openIntro();
+        break;
+      case 'chapter':
+        openChapter(target.chapterId);
+        break;
+      case 'calculator':
+        openCalculatorsTo(target.calcId, target.staticsMode, target.structuralMode, target.geotechMode, target.highwayMode);
+        break;
+      case 'advanced':
+        openAdvancedTo(target.topicId);
+        break;
+      case 'appendix':
+        openAppendicesTo(target.tab);
+        break;
+      case 'animation':
+        openAnimations(target.sceneId);
+        break;
+      case 'assignments':
+        openAssignments(target.tab);
+        break;
+    }
   };
 
   const openMoviePlayer = (
@@ -907,8 +1009,8 @@ export default function App() {
             )}
           </button>
 
-          {/* Zone 2: 5 Concise Single-line Nav Links */}
-          <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm font-medium text-slate-600 dark:text-slate-300">
+          {/* Zone 2: Concise Single-line Nav Links */}
+          <nav className="hidden md:flex items-center gap-2.5 lg:gap-5 text-xs lg:text-sm font-medium text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={openHome}
@@ -922,6 +1024,17 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => openFaculties(null)}
+              className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
+                activeView === 'faculties'
+                  ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
+                  : ''
+              }`}
+            >
+              {uiLang === 'fa' ? 'دانشکده‌ها (۱۱)' : 'Faculties (11)'}
+            </button>
+            <button
+              type="button"
               onClick={openChaptersOverview}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
                 activeView === 'chapters' || activeView === 'chapter'
@@ -929,11 +1042,11 @@ export default function App() {
                   : ''
               }`}
             >
-              {uiLang === 'fa' ? 'کل فصول (۱۶)' : 'All Chapters'}
+              {uiLang === 'fa' ? 'فصول (۱۶)' : 'Chapters'}
             </button>
             <button
               type="button"
-              onClick={openAppendices}
+              onClick={() => openAppendices()}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
                 activeView === 'appendices'
                   ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
@@ -1076,6 +1189,30 @@ export default function App() {
               </button>
             </div>
 
+            <div className="mb-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => openFaculties(null)}
+                className={`w-full text-start px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  activeView === 'faculties'
+                    ? 'bg-teal-700 text-white font-semibold'
+                    : 'bg-slate-100/80 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 hover:bg-teal-50 dark:hover:bg-teal-950/40 font-semibold'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Building2
+                    className={`w-4 h-4 shrink-0 ${
+                      activeView === 'faculties' ? 'text-amber-300' : 'text-teal-700 dark:text-teal-400'
+                    }`}
+                  />
+                  <span className="truncate">
+                    {uiLang === 'fa' ? 'دانشگاه عمران (۱۱ دانشکده)' : 'Civil University (11 Faculties)'}
+                  </span>
+                </span>
+                <span className="font-mono-tabular text-[11px] opacity-80">11</span>
+              </button>
+            </div>
+
             <ul className="space-y-0.5">
               <li className="pb-1.5 mb-1.5 border-b border-slate-200 dark:border-slate-800">
                 <button
@@ -1208,7 +1345,7 @@ export default function App() {
                     />
                     <span className="truncate">{t('ماشین‌حساب‌های مهندسی', 'Engineering Calculators')}</span>
                   </span>
-                  <span className="font-mono-tabular text-[11px] opacity-75">16</span>
+                  <span className="font-mono-tabular text-[11px] opacity-75">20</span>
                 </button>
 
                 <button
@@ -1418,6 +1555,45 @@ export default function App() {
                         langMode={langMode}
                       />
                     </div>
+                  </div>
+                </section>
+
+                {/* Civil Engineering Digital University 11-Faculty Quick Strip */}
+                <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Building2 className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0" />
+                      <div>
+                        <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                          {t('دانشگاه دیجیتال مهندسی عمران — ۱۱ دانشکده تخصصی', 'Civil Engineering Digital University — 11 Faculties')}
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {t('سازماندهی تدریجی تمامی گرایش‌ها با حفظ کامل ۱۶۴ ماژول و ابزارهای هسته MecMovies', 'All civil engineering disciplines linked cleanly to canonical MecMovies modules & tools')}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openFaculties(null)}
+                      className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer shrink-0"
+                    >
+                      {uiLang === 'fa' ? 'مشاهده هر ۱۱ دانشکده' : 'Open 11 Faculties Portal'}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {UNIVERSITY_FACULTIES.map((fac) => (
+                      <button
+                        key={fac.id}
+                        type="button"
+                        onClick={() => openFaculties(fac.id)}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-teal-600 dark:hover:border-teal-500 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer flex items-center gap-1.5"
+                      >
+                        <span className="font-mono-tabular text-[10px] font-bold text-teal-700 dark:text-teal-400">
+                          {String(fac.num).padStart(2, '0')}
+                        </span>
+                        <span>{langMode === 'en' ? fac.titleEn : fac.titleFa}</span>
+                      </button>
+                    ))}
                   </div>
                 </section>
 
@@ -2323,7 +2499,27 @@ export default function App() {
                   </button>
                 </div>
 
-                <AppendicesReference langMode={langMode} />
+                <AppendicesReference key={`app-${appendixInitialTab}`} langMode={langMode} initialTab={appendixInitialTab} />
+              </motion.div>
+            )}
+
+            {/* VIEW: 11-FACULTY DIGITAL UNIVERSITY PORTAL (PHASE 1) */}
+            {activeView === 'faculties' && (
+              <motion.div
+                key={`faculties-${selectedFacultyId || 'all'}-${selectedLessonId || 'list'}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+              >
+                <FacultiesPortalView
+                  langMode={langMode}
+                  selectedFacultyId={selectedFacultyId}
+                  selectedLessonId={selectedLessonId}
+                  onSelectFaculty={(fid, lid) => openFaculties(fid, lid ?? null)}
+                  onNavigateAsset={navigateFacultyAsset}
+                  onOpenAllChapters={openChaptersOverview}
+                />
               </motion.div>
             )}
 
@@ -2336,7 +2532,15 @@ export default function App() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                <EngineeringCalculatorsView langMode={langMode} />
+                <EngineeringCalculatorsView
+                  key={`calc-${calcInitialId}-${staticsInitialMode || 'default'}-${structuralInitialMode || 'default'}-${geotechInitialMode || 'default'}-${highwayInitialMode || 'default'}`}
+                  langMode={langMode}
+                  initialCalcId={calcInitialId}
+                  initialStaticsMode={staticsInitialMode}
+                  initialStructuralMode={structuralInitialMode}
+                  initialGeotechMode={geotechInitialMode}
+                  initialHighwayMode={highwayInitialMode}
+                />
               </motion.div>
             )}
 
@@ -2349,7 +2553,7 @@ export default function App() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                <AdvancedTopicsView langMode={langMode} theme={theme} />
+                <AdvancedTopicsView key={`adv-${advancedInitialTopicId}`} langMode={langMode} theme={theme} initialTopicId={advancedInitialTopicId} />
               </motion.div>
             )}
 

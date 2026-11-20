@@ -10,6 +10,14 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { Frame2DAnalyzer } from './Frame2DAnalyzer';
+import { StaticsLessonDiagram } from './StaticsLessonDiagram';
+import { StructuralDiagram } from './StructuralDiagram';
+import { GeotechDiagram } from './GeotechDiagram';
+import { HighwayDiagram } from './HighwayDiagram';
+import { calcStaticsLab, type StaticsModeId } from '../lib/statics_calculator';
+import { calcStructuralLab, type StructuralLabModeId } from '../lib/structural_analysis_calculator';
+import { calcGeotechLab, type GeotechModeId } from '../lib/geotech_calculator';
+import { calcHighwayLab, type HighwayModeId } from '../lib/highway_calculator';
 import type { DiagramType } from '../data/module_specs';
 import {
   calcAxialStress,
@@ -50,7 +58,11 @@ export type CalculatorId =
   | 'combined_load'
   | 'factor_safety'
   | 'column_buckling'
-  | 'frame_2d';
+  | 'frame_2d'
+  | 'statics_lab'
+  | 'structural_lab'
+  | 'geotech_lab'
+  | 'highway_lab';
 
 interface CalcMeta {
   id: CalculatorId;
@@ -78,24 +90,49 @@ export const CALCULATORS: CalcMeta[] = [
   { id: 'factor_safety', num: '14', fa: 'ضریب اطمینان و تعیین ابعاد', en: 'Factor of Safety & Sizing', chapterRef: 'Ch. 4', defaults: { P_kN: 95, sigmaFail_MPa: 250, targetFS: 1.8, actualArea_mm2: 750 } },
   { id: 'column_buckling', num: '15', fa: 'کمانش ستون (اویلر / جانسون)', en: 'Column Buckling (Euler/Johnson)', chapterRef: 'Adv.', defaults: { E_GPa: 200, Imin_1e6mm4: 15.3, A_mm2: 5860, L_m: 4.5, K: 1.0, sigmaY_MPa: 250 } },
   { id: 'frame_2d', num: '16', fa: 'تحلیل قاب و خرپای دوبعدی (FEM)', en: '2D Frame & Truss FEA', chapterRef: 'FEM', defaults: {} },
+  { id: 'statics_lab', num: '17', fa: 'آزمایشگاه استاتیک (بردار، لنگر، تعادل، اصطکاک)', en: 'Statics Lab (Vectors, Moment, Eq., Friction)', chapterRef: 'Statics', defaults: { staticsMode: 'resultant', F1_kN: 40, theta1_deg: 30, F2_kN: 30, theta2_deg: 120, F3_kN: 25, theta3_deg: -60, Fx_kN: 12, Fy_kN: -20, x_m: 3.0, y_m: 1.5, Fc_kN: 15, dCouple_m: 0.8, L_m: 6.0, a_m: 2.0, P_kN: 30, alpha_deg: -60, w_kNm: 8, mass_kg: 50, theta_slope_deg: 25, mu_s: 0.35, mu_k: 0.25, P_pull_kN: 0.1 } },
+  { id: 'structural_lab', num: '18', fa: 'آزمایشگاه تحلیل سازه (شیب-افت، هاردی کراس، خط تأثیر)', en: 'Structural Analysis Lab (Slope-Defl, Hardy Cross, IL)', chapterRef: 'CE-200', defaults: { structuralMode: 'slope_deflection', L1_m: 6.0, L2_m: 5.0, EI1_MNm2: 40, EI2_MNm2: 40, I1_rel: 1.5, I2_rel: 1.0, w1_kNm: 18, P2_kN: 40, deltaB_mm: 0, supportC: 'fixed', L_m: 12, x0_m: 4, P_live_kN: 120, w_live_kNm: 15 } },
+  { id: 'geotech_lab', num: '19', fa: 'آزمایشگاه مکانیک خاک و پی (روابط فازی، تنش مؤثر، تحکیم، رانکین، باربری)', en: 'Geotechnical & Foundation Lab (Phase, Effective Stress, Consolidation, Rankine, Bearing)', chapterRef: 'CE-300', defaults: { geotechMode: 'phase_uscs', Gs: 2.68, e: 0.65, w_pct: 18, LL: 42, PL: 22, H1_m: 2.5, gamma1_kNm3: 17.5, H2_m: 4.0, gammaSat_kNm3: 19.8, q_kPa: 20, H_clay_m: 3.0, drainage: 'double', e0: 0.85, Cc: 0.32, Cs: 0.06, sigma0_kPa: 100, sigmaP_kPa: 140, deltaSigma_kPa: 80, Cv_m2yr: 2.5, t_yr: 1.0, H_wall_m: 5.0, phi_deg: 32, c_kPa: 0, gamma_kNm3: 18.5, GWT_depth_m: 5.0, shape: 'square', B_m: 2.0, Df_m: 1.2, FS: 3.0 } },
+  { id: 'highway_lab', num: '20', fa: 'آزمایشگاه راهسازی و ترافیک (قوس افقی، دید توقف/قائم، AASHTO 93، گرین‌شیلدز، خاکی)', en: 'Highway & Traffic Lab (Curves, SSD, AASHTO 93 SN, Greenshields, Earthwork/Runoff)', chapterRef: 'CE-400', defaults: { highwayMode: 'horizontal_curve', V_kmh: 90, e_pct: 6.0, fs: 0.12, R_m: 360, Delta_deg: 36, t_react_s: 2.5, decel_mps2: 3.4, G_grade_pct: -3.0, g1_pct: 3.5, g2_pct: -2.5, W18_M: 5.0, ZR: -1.282, S0: 0.45, deltaPSI: 1.7, MR_MPa: 55, a1: 0.44, D1_cm: 12, a2: 0.14, D2_cm: 20, m2: 1.0, a3: 0.11, D3_cm: 25, m3: 1.0, uf_kmh: 100, kj_vpkpl: 140, k_vpkpl: 42, PHF: 0.92, lanes: 2, V_hr: 2800, Ac1_m2: 28, Ac2_m2: 42, Af1_m2: 14, Af2_m2: 22, L_st_m: 50, f_shrink: 0.9, C_runoff: 0.72, I_mmhr: 65, A_ha: 4.5 } },
 ];
 
 interface EngineeringCalculatorsViewProps {
   langMode: LangMode;
   initialCalcId?: CalculatorId;
+  initialStaticsMode?: StaticsModeId;
+  initialStructuralMode?: StructuralLabModeId;
+  initialGeotechMode?: GeotechModeId;
+  initialHighwayMode?: HighwayModeId;
 }
 
 export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProps> = ({
   langMode,
   initialCalcId = 'axial_stress',
+  initialStaticsMode,
+  initialStructuralMode,
+  initialGeotechMode,
+  initialHighwayMode,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [activeId, setActiveId] = useState<CalculatorId>(initialCalcId);
   const [showCalcRail, setShowCalcRail] = useState<boolean>(initialCalcId !== 'frame_2d');
   const activeMeta = useMemo(() => CALCULATORS.find((c) => c.id === activeId) || CALCULATORS[0], [activeId]);
-  const [inputs, setInputs] = useState<Record<string, number | string>>(() => ({
-    ...(CALCULATORS.find((c) => c.id === initialCalcId) || CALCULATORS[0]).defaults,
-  }));
+  const [inputs, setInputs] = useState<Record<string, number | string>>(() => {
+    const base = { ...(CALCULATORS.find((c) => c.id === initialCalcId) || CALCULATORS[0]).defaults };
+    if (initialCalcId === 'statics_lab' && initialStaticsMode) {
+      base.staticsMode = initialStaticsMode;
+    }
+    if (initialCalcId === 'structural_lab' && initialStructuralMode) {
+      base.structuralMode = initialStructuralMode;
+    }
+    if (initialCalcId === 'geotech_lab' && initialGeotechMode) {
+      base.geotechMode = initialGeotechMode;
+    }
+    if (initialCalcId === 'highway_lab' && initialHighwayMode) {
+      base.highwayMode = initialHighwayMode;
+    }
+    return base;
+  });
 
   const handleSelectCalc = (id: CalculatorId) => {
     const meta = CALCULATORS.find((c) => c.id === id) || CALCULATORS[0];
@@ -182,6 +219,125 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
         return calcColumnBuckling(num('E_GPa'), num('Imin_1e6mm4'), num('A_mm2'), num('L_m'), num('K'), num('sigmaY_MPa'));
       case 'frame_2d':
         return { ok: true, results: [], steps: [], warningsFa: [], warningsEn: [] };
+      case 'statics_lab':
+        return calcStaticsLab((str('staticsMode') as StaticsModeId) || 'resultant', {
+          F1_kN: num('F1_kN'),
+          theta1_deg: num('theta1_deg'),
+          F2_kN: num('F2_kN'),
+          theta2_deg: num('theta2_deg'),
+          F3_kN: num('F3_kN'),
+          theta3_deg: num('theta3_deg'),
+          Fx_kN: num('Fx_kN'),
+          Fy_kN: num('Fy_kN'),
+          x_m: num('x_m'),
+          y_m: num('y_m'),
+          Fc_kN: num('Fc_kN'),
+          dCouple_m: num('dCouple_m'),
+          L_m: num('L_m'),
+          a_m: num('a_m'),
+          P_kN: num('P_kN'),
+          alpha_deg: num('alpha_deg'),
+          w_kNm: num('w_kNm'),
+          mass_kg: num('mass_kg'),
+          theta_slope_deg: num('theta_slope_deg'),
+          mu_s: num('mu_s'),
+          mu_k: num('mu_k'),
+          P_pull_kN: num('P_pull_kN'),
+        });
+      case 'structural_lab': {
+        const sMode = (str('structuralMode') as StructuralLabModeId) || 'slope_deflection';
+        return calcStructuralLab(sMode, {
+          L1_m: num('L1_m'),
+          L2_m: num('L2_m'),
+          EI1_MNm2: sMode === 'moment_dist' ? num('I1_rel') : num('EI1_MNm2'),
+          EI2_MNm2: sMode === 'moment_dist' ? num('I2_rel') : num('EI2_MNm2'),
+          w1_kNm: num('w1_kNm'),
+          P2_kN: num('P2_kN'),
+          deltaB_mm: num('deltaB_mm'),
+          supportC: str('supportC') || 'fixed',
+          L_m: num('L_m'),
+          x0_m: num('x0_m'),
+          P_live_kN: num('P_live_kN'),
+          w_live_kNm: num('w_live_kNm'),
+        });
+      }
+      case 'geotech_lab': {
+        const gMode = (str('geotechMode') as GeotechModeId) || 'phase_uscs';
+        return calcGeotechLab(gMode, {
+          Gs: num('Gs'),
+          e: num('e'),
+          w_pct: num('w_pct'),
+          LL: num('LL'),
+          PL: num('PL'),
+          H1_m: num('H1_m'),
+          gamma1_kNm3: num('gamma1_kNm3'),
+          H2_m: num('H2_m'),
+          gammaSat_kNm3: num('gammaSat_kNm3'),
+          q_kPa: num('q_kPa'),
+          H_clay_m: num('H_clay_m'),
+          drainage: str('drainage') || 'double',
+          e0: num('e0'),
+          Cc: num('Cc'),
+          Cs: num('Cs'),
+          sigma0_kPa: num('sigma0_kPa'),
+          sigmaP_kPa: num('sigmaP_kPa'),
+          deltaSigma_kPa: num('deltaSigma_kPa'),
+          Cv_m2yr: num('Cv_m2yr'),
+          t_yr: num('t_yr'),
+          H_wall_m: num('H_wall_m'),
+          phi_deg: num('phi_deg'),
+          c_kPa: num('c_kPa'),
+          gamma_kNm3: num('gamma_kNm3'),
+          GWT_depth_m: num('GWT_depth_m'),
+          shape: str('shape') || 'square',
+          B_m: num('B_m'),
+          Df_m: num('Df_m'),
+          FS: num('FS'),
+        });
+      }
+      case 'highway_lab': {
+        const hMode = (str('highwayMode') as HighwayModeId) || 'horizontal_curve';
+        return calcHighwayLab(hMode, {
+          V_kmh: num('V_kmh'),
+          e_pct: num('e_pct'),
+          fs: num('fs'),
+          R_m: num('R_m'),
+          Delta_deg: num('Delta_deg'),
+          t_react_s: num('t_react_s'),
+          decel_mps2: num('decel_mps2'),
+          G_grade_pct: num('G_grade_pct'),
+          g1_pct: num('g1_pct'),
+          g2_pct: num('g2_pct'),
+          W18_M: num('W18_M'),
+          ZR: num('ZR'),
+          S0: num('S0'),
+          deltaPSI: num('deltaPSI'),
+          MR_MPa: num('MR_MPa'),
+          a1: num('a1'),
+          D1_cm: num('D1_cm'),
+          a2: num('a2'),
+          D2_cm: num('D2_cm'),
+          m2: num('m2'),
+          a3: num('a3'),
+          D3_cm: num('D3_cm'),
+          m3: num('m3'),
+          uf_kmh: num('uf_kmh'),
+          kj_vpkpl: num('kj_vpkpl'),
+          k_vpkpl: num('k_vpkpl'),
+          PHF: num('PHF'),
+          lanes: num('lanes'),
+          V_hr: num('V_hr'),
+          Ac1_m2: num('Ac1_m2'),
+          Ac2_m2: num('Ac2_m2'),
+          Af1_m2: num('Af1_m2'),
+          Af2_m2: num('Af2_m2'),
+          L_st_m: num('L_st_m'),
+          f_shrink: num('f_shrink'),
+          C_runoff: num('C_runoff'),
+          I_mmhr: num('I_mmhr'),
+          A_ha: num('A_ha'),
+        });
+      }
     }
   }, [activeId, inputs]);
 
@@ -222,12 +378,12 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-xs font-mono-tabular font-semibold text-teal-700 dark:text-teal-400">
-            {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۱۶ ابزار تخصصی' : 'Validated Engineering Calculators · 16 Precision Solvers'}
+            {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۲۰ ابزار تخصصی' : 'Validated Engineering Calculators · 20 Precision Solvers'}
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
             {langMode === 'en'
-              ? 'Mechanics of Materials & 2D Frame Calculators Suite'
-              : 'مجموعه ۱۶ ابزار و ماشین‌حساب تخصصی مقاومت مصالح و تحلیل سازه'}
+              ? 'Statics, Mechanics, Structural, Geotechnical & Highway Calculators'
+              : 'مجموعه ۲۰ ابزار تخصصی استاتیک، مقاومت، سازه، ژئوتکنیک و راهسازی'}
           </h1>
         </div>
 
@@ -255,7 +411,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             }`}
           >
             <PanelRight className="w-4 h-4" />
-            <span>{uiLang === 'fa' ? (showCalcRail ? 'بستن فهرست ابزارها' : 'فهرست ۱۶ ابزار') : showCalcRail ? 'Hide Tools' : 'All 16 Tools'}</span>
+            <span>{uiLang === 'fa' ? (showCalcRail ? 'بستن فهرست ابزارها' : 'فهرست ۱۹ ابزار') : showCalcRail ? 'Hide Tools' : 'All 19 Tools'}</span>
           </button>
         </div>
       </section>
@@ -599,6 +755,332 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   <NumberField k="sigmaY_MPa" fa="تنش تسلیم ماده σ_Y" en="Yield Strength σ_Y" unit="MPa" />
                 </>
               )}
+
+              {activeId === 'statics_lab' && (
+                <>
+                  <label className="block space-y-1 sm:col-span-2 lg:col-span-3">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول محاسباتی استاتیک' : 'Statics Analysis Mode'}
+                    </span>
+                    <select
+                      value={str('staticsMode') || 'resultant'}
+                      onChange={(e) => setVal('staticsMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="resultant">{uiLang === 'fa' ? '۱. بردارها و برآیند نیروهای صفحه‌ای' : '1. 2D Force Resultant & Equilibrant'}</option>
+                      <option value="moment_couple">{uiLang === 'fa' ? '۲. گشتاور نیرو (وارینیون) و زوج نیرو' : '2. Varignon Moment & Force Couple'}</option>
+                      <option value="rigid_eq">{uiLang === 'fa' ? '۳. تعادل جسم صلب (تیر مفصل–غلتک با بار مایل)' : '3. Rigid-Body Equilibrium (Pin + Roller)'}</option>
+                      <option value="friction">{uiLang === 'fa' ? '۴. اصطکاک خشک کولمب روی سطح شیب‌دار' : '4. Coulomb Dry Friction on Incline'}</option>
+                    </select>
+                  </label>
+                  {(str('staticsMode') || 'resultant') === 'resultant' && (
+                    <>
+                      <NumberField k="F1_kN" fa="نیروی اول F₁" en="Force F₁" unit="kN" />
+                      <NumberField k="theta1_deg" fa="زاویه θ₁" en="Angle θ₁" unit="°" />
+                      <NumberField k="F2_kN" fa="نیروی دوم F₂" en="Force F₂" unit="kN" />
+                      <NumberField k="theta2_deg" fa="زاویه θ₂" en="Angle θ₂" unit="°" />
+                      <NumberField k="F3_kN" fa="نیروی سوم F₃" en="Force F₃" unit="kN" />
+                      <NumberField k="theta3_deg" fa="زاویه θ₃" en="Angle θ₃" unit="°" />
+                    </>
+                  )}
+                  {str('staticsMode') === 'moment_couple' && (
+                    <>
+                      <NumberField k="Fx_kN" fa="مؤلفه Fx" en="Force Fx" unit="kN" />
+                      <NumberField k="Fy_kN" fa="مؤلفه Fy" en="Force Fy" unit="kN" />
+                      <NumberField k="x_m" fa="مختص x نقطه اثر" en="Coord x" unit="m" step={0.5} />
+                      <NumberField k="y_m" fa="مختص y نقطه اثر" en="Coord y" unit="m" step={0.5} />
+                      <NumberField k="Fc_kN" fa="نیروی زوج Fc" en="Couple Force Fc" unit="kN" />
+                      <NumberField k="dCouple_m" fa="بازوی زوج d" en="Couple Arm d" unit="m" step={0.1} />
+                    </>
+                  )}
+                  {str('staticsMode') === 'rigid_eq' && (
+                    <>
+                      <NumberField k="L_m" fa="طول دهانه L" en="Span L" unit="m" step={0.5} />
+                      <NumberField k="a_m" fa="فاصله بار P از A" en="Position a" unit="m" step={0.5} />
+                      <NumberField k="P_kN" fa="اندازه بار P" en="Point Load P" unit="kN" />
+                      <NumberField k="alpha_deg" fa="زاویه P (+x پادساعتگرد؛ −۹۰ قائم پایین)" en="Angle α (−90° down)" unit="°" />
+                      <NumberField k="w_kNm" fa="بار گسترده گرانشی w" en="Uniform Load w" unit="kN/m" />
+                    </>
+                  )}
+                  {str('staticsMode') === 'friction' && (
+                    <>
+                      <NumberField k="mass_kg" fa="جرم جسم m" en="Body Mass m" unit="kg" />
+                      <NumberField k="theta_slope_deg" fa="شیب سطح θ" en="Incline Slope θ" unit="°" />
+                      <NumberField k="mu_s" fa="ضریب اصطکاک ایستایی μ_s" en="Static Friction μ_s" unit="" step={0.05} />
+                      <NumberField k="mu_k" fa="ضریب اصطکاک جنبشی μ_k" en="Kinetic Friction μ_k" unit="" step={0.05} />
+                      <NumberField k="P_pull_kN" fa="نیروی کشش موازی سطح (+رو به بالا) P" en="Uphill Pull P" unit="kN" step={0.05} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'structural_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول تحلیل سازه کلاسیک' : 'Classical Structural Method'}
+                    </span>
+                    <select
+                      value={str('structuralMode') || 'slope_deflection'}
+                      onChange={(e) => setVal('structuralMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="slope_deflection">{uiLang === 'fa' ? '۱. روش شیب و افت (با نشست Δ_B)' : '1. Slope-Deflection Method (with Δ_B)'}</option>
+                      <option value="moment_dist">{uiLang === 'fa' ? '۲. روش توزیع لنگر هاردی کراس' : '2. Moment Distribution (Hardy Cross)'}</option>
+                      <option value="influence_line">{uiLang === 'fa' ? '۳. خطوط تأثیر و پوش بار زنده' : '3. Influence Lines & Live Load Envelope'}</option>
+                    </select>
+                  </label>
+
+                  {(str('structuralMode') === 'slope_deflection' || !str('structuralMode')) && (
+                    <>
+                      <NumberField k="L1_m" fa="طول دهانه اول L₁" en="Span L₁ (AB)" unit="m" step={0.5} />
+                      <NumberField k="L2_m" fa="طول دهانه دوم L₂" en="Span L₂ (BC)" unit="m" step={0.5} />
+                      <NumberField k="EI1_MNm2" fa="سختی خمشی دهانه اول EI₁" en="Rigidity EI₁" unit="MN·m²" />
+                      <NumberField k="EI2_MNm2" fa="سختی خمشی دهانه دوم EI₂" en="Rigidity EI₂" unit="MN·m²" />
+                      <NumberField k="w1_kNm" fa="بار گسترده روی دهانه AB (w₁)" en="UDL w₁ on AB" unit="kN/m" />
+                      <NumberField k="P2_kN" fa="بار متمرکز وسط دهانه BC (P₂)" en="Midspan P₂ on BC" unit="kN" />
+                      <NumberField k="deltaB_mm" fa="نشست رو به پایین تکیه‌گاه B" en="Support B Settlement Δ_B" unit="mm" />
+                      <label className="block space-y-1">
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          {uiLang === 'fa' ? 'شرط مرزی انتهای C' : 'Far-End C Support'}
+                        </span>
+                        <select
+                          value={str('supportC') || 'fixed'}
+                          onChange={(e) => setVal('supportC', e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                        >
+                          <option value="fixed">{uiLang === 'fa' ? 'گیردار کامل (Fixed C)' : 'Fixed Support at C'}</option>
+                          <option value="pinned">{uiLang === 'fa' ? 'مفصلی / غلتکی (M_CB = 0)' : 'Pinned / Roller at C'}</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+
+                  {str('structuralMode') === 'moment_dist' && (
+                    <>
+                      <NumberField k="L1_m" fa="طول دهانه AB (L₁)" en="Span L₁ (AB)" unit="m" step={0.5} />
+                      <NumberField k="L2_m" fa="طول دهانه BC (L₂)" en="Span L₂ (BC)" unit="m" step={0.5} />
+                      <NumberField k="I1_rel" fa="ممان اینرسی نسبی دهانه AB (I₁)" en="Relative Inertia I₁" unit="" step={0.1} />
+                      <NumberField k="I2_rel" fa="ممان اینرسی نسبی دهانه BC (I₂)" en="Relative Inertia I₂" unit="" step={0.1} />
+                      <NumberField k="w1_kNm" fa="بار گسترده روی AB (w₁)" en="UDL w₁ on AB" unit="kN/m" />
+                      <NumberField k="P2_kN" fa="بار متمرکز وسط BC (P₂)" en="Midspan P₂ on BC" unit="kN" />
+                      <label className="block space-y-1">
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          {uiLang === 'fa' ? 'شرط مرزی انتهای C' : 'Far-End C Support'}
+                        </span>
+                        <select
+                          value={str('supportC') || 'fixed'}
+                          onChange={(e) => setVal('supportC', e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                        >
+                          <option value="fixed">{uiLang === 'fa' ? 'گیردار کامل (k = I₂/L₂)' : 'Fixed C (k = I₂/L₂)'}</option>
+                          <option value="pinned">{uiLang === 'fa' ? 'مفصلی/غلتکی (سختی 3/4)' : 'Pinned C (3/4 Modified k)'}</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+
+                  {str('structuralMode') === 'influence_line' && (
+                    <>
+                      <NumberField k="L_m" fa="طول دهانه تیر ساده L" en="Simple Span L" unit="m" step={0.5} />
+                      <NumberField k="x0_m" fa="مختصه مقطع بررسی x₀" en="Section Position x₀" unit="m" step={0.5} />
+                      <NumberField k="P_live_kN" fa="بار متمرکز زنده متحرک P" en="Moving Point Load P" unit="kN" />
+                      <NumberField k="w_live_kNm" fa="بار گسترده زنده الگویی w" en="Pattern Uniform Live w" unit="kN/m" />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'geotech_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول مکانیک خاک و پی' : 'Geotechnical Solver Mode'}
+                    </span>
+                    <select
+                      value={str('geotechMode') || 'phase_uscs'}
+                      onChange={(e) => setVal('geotechMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="phase_uscs">{uiLang === 'fa' ? '۱. روابط فازی خاک و اتربرگ (USCS)' : '1. Phase Relations & Atterberg'}</option>
+                      <option value="effective_stress">{uiLang === 'fa' ? '۲. تنش کل، منفذی و مؤثر + گرادیان بحرانی' : '2. Effective Stress & Critical Gradient'}</option>
+                      <option value="consolidation">{uiLang === 'fa' ? '۳. تحکیم یک‌بعدی و زمان نشست' : '3. 1D Consolidation Settlement & Rate'}</option>
+                      <option value="lateral_earth">{uiLang === 'fa' ? '۴. فشار جانبی رانکین دیوار حائل' : '4. Rankine Lateral Earth Pressure'}</option>
+                      <option value="bearing_capacity">{uiLang === 'fa' ? '۵. ظرفیت باربری پی سطحی' : '5. Shallow Footing Bearing Capacity'}</option>
+                    </select>
+                  </label>
+
+                  {(str('geotechMode') === 'phase_uscs' || !str('geotechMode')) && (
+                    <>
+                      <NumberField k="Gs" fa="چگالی ویژه دانه جامد G_s" en="Specific Gravity G_s" unit="" step={0.01} />
+                      <NumberField k="e" fa="نسبت پوکی e" en="Void Ratio e" unit="" step={0.02} />
+                      <NumberField k="w_pct" fa="درصد رطوبت وزنی w" en="Water Content w" unit="%" step={0.5} />
+                      <NumberField k="LL" fa="حد روانی LL" en="Liquid Limit LL" unit="%" />
+                      <NumberField k="PL" fa="حد خمیری PL" en="Plastic Limit PL" unit="%" />
+                    </>
+                  )}
+
+                  {str('geotechMode') === 'effective_stress' && (
+                    <>
+                      <NumberField k="q_kPa" fa="سربار سطحی یکنواخت q" en="Surface Surcharge q" unit="kPa" />
+                      <NumberField k="H1_m" fa="ضخامت لایه بالای سطح آب H₁" en="Moist Layer H₁" unit="m" step={0.5} />
+                      <NumberField k="gamma1_kNm3" fa="وزن مخصوص مرطوب γ₁" en="Moist Unit Weight γ₁" unit="kN/m³" step={0.2} />
+                      <NumberField k="H2_m" fa="ضخامت لایه زیر سطح آب H₂" en="Saturated Layer H₂" unit="m" step={0.5} />
+                      <NumberField k="gammaSat_kNm3" fa="وزن مخصوص اشباع γ_sat" en="Sat. Unit Weight γ_sat" unit="kN/m³" step={0.2} />
+                      <NumberField k="Gs" fa="چگالی دانه G_s" en="Specific Gravity G_s" unit="" step={0.01} />
+                      <NumberField k="e" fa="نسبت پوکی e" en="Void Ratio e" unit="" step={0.02} />
+                    </>
+                  )}
+
+                  {str('geotechMode') === 'consolidation' && (
+                    <>
+                      <NumberField k="H_clay_m" fa="ضخامت کل لایه رس H" en="Clay Thickness H" unit="m" step={0.5} />
+                      <label className="block space-y-1">
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          {uiLang === 'fa' ? 'شرایط زهکشی' : 'Drainage Condition'}
+                        </span>
+                        <select
+                          value={str('drainage') || 'double'}
+                          onChange={(e) => setVal('drainage', e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                        >
+                          <option value="double">{uiLang === 'fa' ? 'دوطرفه (H_dr = H/2)' : 'Double Drainage (H/2)'}</option>
+                          <option value="single">{uiLang === 'fa' ? 'یک‌طرفه (H_dr = H)' : 'Single Drainage (H)'}</option>
+                        </select>
+                      </label>
+                      <NumberField k="e0" fa="نسبت پوکی اولیه e₀" en="Initial Void Ratio e₀" unit="" step={0.02} />
+                      <NumberField k="Cc" fa="شاخص فشردگی بکر C_c" en="Compression Index C_c" unit="" step={0.02} />
+                      <NumberField k="Cs" fa="شاخص تورم / فشردگی مجدد C_s" en="Recompression Index C_s" unit="" step={0.01} />
+                      <NumberField k="sigma0_kPa" fa="تنش مؤثر اولیه σ′₀" en="Initial Eff. Stress σ′₀" unit="kPa" />
+                      <NumberField k="sigmaP_kPa" fa="تنش پیش‌تحکیمی σ′_p" en="Preconsolidation σ′_p" unit="kPa" />
+                      <NumberField k="deltaSigma_kPa" fa="افزایش تنش در میانه لایه Δσ" en="Stress Increment Δσ" unit="kPa" />
+                      <NumberField k="Cv_m2yr" fa="ضریب تحکیم C_v" en="Consolidation Coeff C_v" unit="m²/yr" step={0.2} />
+                      <NumberField k="t_yr" fa="زمان بررسی t" en="Elapsed Time t" unit="yr" step={0.25} />
+                    </>
+                  )}
+
+                  {str('geotechMode') === 'lateral_earth' && (
+                    <>
+                      <NumberField k="H_wall_m" fa="ارتفاع دیوار حائل H" en="Wall Height H" unit="m" step={0.5} />
+                      <NumberField k="phi_deg" fa="زاویه اصطکاک خاکریز φ′" en="Backfill Friction φ′" unit="°" />
+                      <NumberField k="c_kPa" fa="چسبندگی مؤثر خاکریز c′" en="Backfill Cohesion c′" unit="kPa" />
+                      <NumberField k="gamma_kNm3" fa="وزن مخصوص خاکریز γ" en="Unit Weight γ" unit="kN/m³" step={0.2} />
+                      <NumberField k="q_kPa" fa="سربار سطحی پشت دیوار q" en="Surface Surcharge q" unit="kPa" />
+                      <NumberField k="GWT_depth_m" fa="عمق تراز آب زیرزمینی از تاج" en="Water Table Depth" unit="m" step={0.5} />
+                    </>
+                  )}
+
+                  {str('geotechMode') === 'bearing_capacity' && (
+                    <>
+                      <label className="block space-y-1">
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                          {uiLang === 'fa' ? 'شکل هندسی پی سطحی' : 'Footing Shape'}
+                        </span>
+                        <select
+                          value={str('shape') || 'square'}
+                          onChange={(e) => setVal('shape', e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                        >
+                          <option value="strip">{uiLang === 'fa' ? 'پی نواری (Strip)' : 'Strip Footing'}</option>
+                          <option value="square">{uiLang === 'fa' ? 'پی مربعی (Square B×B)' : 'Square Footing'}</option>
+                          <option value="circle">{uiLang === 'fa' ? 'پی دایره‌ای (Diameter B)' : 'Circular Footing'}</option>
+                        </select>
+                      </label>
+                      <NumberField k="B_m" fa="عرض یا قطر پی B" en="Footing Width / Dia B" unit="m" step={0.2} />
+                      <NumberField k="Df_m" fa="عمق استقرار پی D_f" en="Embedment Depth D_f" unit="m" step={0.2} />
+                      <NumberField k="gamma_kNm3" fa="وزن مخصوص خاک γ" en="Soil Unit Weight γ" unit="kN/m³" step={0.2} />
+                      <NumberField k="phi_deg" fa="زاویه اصطکاک خاک φ′" en="Friction Angle φ′" unit="°" />
+                      <NumberField k="c_kPa" fa="چسبندگی خاک c" en="Cohesion c" unit="kPa" />
+                      <NumberField k="FS" fa="ضریب اطمینان برشی FS" en="Factor of Safety FS" unit="" step={0.25} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'highway_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول راهسازی و مهندسی ترافیک' : 'Highway & Transportation Solver Mode'}
+                    </span>
+                    <select
+                      value={str('highwayMode') || 'horizontal_curve'}
+                      onChange={(e) => setVal('highwayMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="horizontal_curve">{uiLang === 'fa' ? '۱. قوس افقی دایره‌ای و دوربرگرد' : '1. Horizontal Circular Curve & Superelevation'}</option>
+                      <option value="vertical_sight">{uiLang === 'fa' ? '۲. مسافت دید توقف (SSD) و قوس قائم' : '2. Stopping Sight Distance & Vertical Curve'}</option>
+                      <option value="pavement_sn">{uiLang === 'fa' ? '۳. طراحی روسازی انعطاف‌پذیر AASHTO 93' : '3. Flexible Pavement SN (AASHTO 93)'}</option>
+                      <option value="traffic_flow">{uiLang === 'fa' ? '۴. جریان ترافیک گرین‌شیلدز، ظرفیت و LOS' : '4. Greenshields Traffic Flow & LOS'}</option>
+                      <option value="earthwork_drainage">{uiLang === 'fa' ? '۵. عملیات خاکی جرم و رواناب زهکشی (روش منطقی)' : '5. Earthwork Mass Balance & Rational Runoff'}</option>
+                    </select>
+                  </label>
+
+                  {(str('highwayMode') === 'horizontal_curve' || !str('highwayMode')) && (
+                    <>
+                      <NumberField k="V_kmh" fa="سرعت طرح V" en="Design Speed V" unit="km/h" step={5} />
+                      <NumberField k="e_pct" fa="دوربرگرد (بربلندی) e" en="Superelevation e" unit="%" step={0.5} />
+                      <NumberField k="fs" fa="ضریب اصطکاک جانبی f_s" en="Side Friction f_s" unit="" step={0.01} />
+                      <NumberField k="R_m" fa="شعاع انتخابی قوس R" en="Selected Radius R" unit="m" step={10} />
+                      <NumberField k="Delta_deg" fa="زاویه انحراف کل Δ" en="Deflection Angle Δ" unit="°" step={1} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'vertical_sight' && (
+                    <>
+                      <NumberField k="V_kmh" fa="سرعت طرح V" en="Design Speed V" unit="km/h" step={5} />
+                      <NumberField k="t_react_s" fa="زمان ادراک و واکنش t_r" en="Reaction Time t_r" unit="s" step={0.1} />
+                      <NumberField k="decel_mps2" fa="شتاب ترمز راحت a" en="Deceleration Rate a" unit="m/s²" step={0.1} />
+                      <NumberField k="G_grade_pct" fa="شیب مسیر در محل ترمز G" en="Braking Grade G" unit="%" step={0.5} />
+                      <NumberField k="g1_pct" fa="شیب ورودی قوس قائم g₁" en="Incoming Grade g₁" unit="%" step={0.5} />
+                      <NumberField k="g2_pct" fa="شیب خروجی قوس قائم g₂" en="Outgoing Grade g₂" unit="%" step={0.5} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'pavement_sn' && (
+                    <>
+                      <NumberField k="W18_M" fa="ترافیک معادل طرح W₁₈" en="Design ESALs W₁₈" unit="M-ESAL" step={0.5} />
+                      <NumberField k="ZR" fa="انحراف استاندارد قابلیت اطمینان Z_R" en="Reliability Z_R" unit="" step={0.05} />
+                      <NumberField k="S0" fa="انحراف معیار کلی S₀" en="Overall Std Dev S₀" unit="" step={0.02} />
+                      <NumberField k="deltaPSI" fa="افت سرویس‌دهی طراحی ΔPSI" en="Serviceability Loss ΔPSI" unit="" step={0.1} />
+                      <NumberField k="MR_MPa" fa="مدول ارتجاعی بستر M_R" en="Subgrade Modulus M_R" unit="MPa" step={5} />
+                      <NumberField k="D1_cm" fa="ضخامت لایه آسفالت D₁" en="HMA Thickness D₁" unit="cm" step={1} />
+                      <NumberField k="a1" fa="ضریب لایه آسفالت a₁" en="HMA Coeff a₁" unit="" step={0.02} />
+                      <NumberField k="D2_cm" fa="ضخامت لایه اساس D₂" en="Base Thickness D₂" unit="cm" step={1} />
+                      <NumberField k="a2" fa="ضریب لایه اساس a₂" en="Base Coeff a₂" unit="" step={0.01} />
+                      <NumberField k="m2" fa="ضریب زهکشی اساس m₂" en="Base Drainage m₂" unit="" step={0.05} />
+                      <NumberField k="D3_cm" fa="ضخامت لایه زیراساس D₃" en="Subbase Thickness D₃" unit="cm" step={1} />
+                      <NumberField k="a3" fa="ضریب لایه زیراساس a₃" en="Subbase Coeff a₃" unit="" step={0.01} />
+                      <NumberField k="m3" fa="ضریب زهکشی زیراساس m₃" en="Subbase Drainage m₃" unit="" step={0.05} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'traffic_flow' && (
+                    <>
+                      <NumberField k="uf_kmh" fa="سرعت جریان آزاد u_f" en="Free-Flow Speed u_f" unit="km/h" step={5} />
+                      <NumberField k="kj_vpkpl" fa="چگالی انسداد k_j" en="Jam Density k_j" unit="veh/km/ln" step={5} />
+                      <NumberField k="k_vpkpl" fa="چگالی جریان بررسی k" en="Operating Density k" unit="veh/km/ln" step={2} />
+                      <NumberField k="V_hr" fa="حجم ساعتی یک جهت V" en="Directional Volume V" unit="veh/h" step={100} />
+                      <NumberField k="PHF" fa="ضریب ساعت اوج PHF" en="Peak Hour Factor PHF" unit="" step={0.02} />
+                      <NumberField k="lanes" fa="تعداد خط عبور هر جهت N" en="Lanes per Direction N" unit="" step={1} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'earthwork_drainage' && (
+                    <>
+                      <NumberField k="Ac1_m2" fa="سطح خاکبرداری ایستگاه ۱ (Ac₁)" en="Cut Area Station 1" unit="m²" />
+                      <NumberField k="Ac2_m2" fa="سطح خاکبرداری ایستگاه ۲ (Ac₂)" en="Cut Area Station 2" unit="m²" />
+                      <NumberField k="Af1_m2" fa="سطح خاکریزی ایستگاه ۱ (Af₁)" en="Fill Area Station 1" unit="m²" />
+                      <NumberField k="Af2_m2" fa="سطح خاکریزی ایستگاه ۲ (Af₂)" en="Fill Area Station 2" unit="m²" />
+                      <NumberField k="L_st_m" fa="فاصله بین دو ایستگاه L_st" en="Station Spacing L_st" unit="m" step={5} />
+                      <NumberField k="f_shrink" fa="ضریب تبدیل تراکم خاکبرداری f_c" en="Compaction Shrink Factor f_c" unit="" step={0.02} />
+                      <NumberField k="C_runoff" fa="ضریب رواناب حوضه C" en="Rational Runoff Coeff C" unit="" step={0.02} />
+                      <NumberField k="I_mmhr" fa="شدت بارش طراحی I" en="Rainfall Intensity I" unit="mm/h" step={5} />
+                      <NumberField k="A_ha" fa="مساحت حوضه آبریز A" en="Catchment Area A" unit="ha" step={0.25} />
+                    </>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Validation Error Banner OR Warnings & Results */}
@@ -646,8 +1128,107 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     {uiLang === 'fa' ? 'نمای شماتیک هم‌زمان با ورودی‌ها' : 'Live Parameterized Schematic'}
                   </div>
                   <div className="max-w-md mx-auto">
-                    {(() => {
-                      const diagMap: Record<CalculatorId, DiagramType> = {
+                    {activeId === 'statics_lab' ? (
+                      <StaticsLessonDiagram
+                        type={
+                          str('staticsMode') === 'moment_couple'
+                            ? 'moment_varignon_couple'
+                            : str('staticsMode') === 'rigid_eq'
+                            ? 'equilibrium_beam_fbd'
+                            : str('staticsMode') === 'friction'
+                            ? 'friction_incline_wedge'
+                            : 'vector_parallelogram'
+                        }
+                        params={{
+                          F1_kN: safeDiagramNum('F1_kN', 40),
+                          theta1_deg: safeDiagramNum('theta1_deg', 30),
+                          F2_kN: safeDiagramNum('F2_kN', 30),
+                          theta2_deg: safeDiagramNum('theta2_deg', 120),
+                          F3_kN: safeDiagramNum('F3_kN', 25),
+                          theta3_deg: safeDiagramNum('theta3_deg', -60),
+                          x_m: safeDiagramNum('x_m', 3),
+                          y_m: safeDiagramNum('y_m', 1.5),
+                          L_m: safeDiagramNum('L_m', 6),
+                          a_m: safeDiagramNum('a_m', 2),
+                          theta_slope_deg: safeDiagramNum('theta_slope_deg', 25),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'structural_lab' ? (
+                      <StructuralDiagram
+                        type={
+                          str('structuralMode') === 'moment_dist'
+                            ? 'struct_moment_dist'
+                            : str('structuralMode') === 'influence_line'
+                            ? 'struct_influence_line'
+                            : 'struct_slope_deflection'
+                        }
+                        params={{
+                          L1_m: safeDiagramNum('L1_m', 6),
+                          L2_m: safeDiagramNum('L2_m', 5),
+                          deltaB_mm: safeDiagramNum('deltaB_mm', 0),
+                          supportC: str('supportC') || 'fixed',
+                          L_m: safeDiagramNum('L_m', 12),
+                          x0_m: safeDiagramNum('x0_m', 4),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'geotech_lab' ? (
+                      <GeotechDiagram
+                        type={
+                          str('geotechMode') === 'effective_stress'
+                            ? 'geo_effective_stress'
+                            : str('geotechMode') === 'consolidation'
+                            ? 'geo_consolidation'
+                            : str('geotechMode') === 'lateral_earth'
+                            ? 'geo_lateral_pressure'
+                            : str('geotechMode') === 'bearing_capacity'
+                            ? 'geo_bearing_failure'
+                            : 'geo_phase_block'
+                        }
+                        params={{
+                          Gs: safeDiagramNum('Gs', 2.68),
+                          e: safeDiagramNum('e', 0.65),
+                          w_pct: safeDiagramNum('w_pct', 18),
+                          H1_m: safeDiagramNum('H1_m', 2.5),
+                          H2_m: safeDiagramNum('H2_m', 4.0),
+                          H_wall_m: safeDiagramNum('H_wall_m', 5.0),
+                          B_m: safeDiagramNum('B_m', 2.0),
+                          Df_m: safeDiagramNum('Df_m', 1.2),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'highway_lab' ? (
+                      <HighwayDiagram
+                        type={
+                          str('highwayMode') === 'vertical_sight'
+                            ? 'hwy_vertical_sight'
+                            : str('highwayMode') === 'pavement_sn'
+                            ? 'hwy_pavement_layers'
+                            : str('highwayMode') === 'traffic_flow'
+                            ? 'hwy_traffic_greenshields'
+                            : str('highwayMode') === 'earthwork_drainage'
+                            ? 'hwy_earthwork_masshaul'
+                            : 'hwy_horizontal_curve'
+                        }
+                        params={{
+                          V_kmh: safeDiagramNum('V_kmh', 90),
+                          e_pct: safeDiagramNum('e_pct', 6),
+                          R_m: safeDiagramNum('R_m', 360),
+                          Delta_deg: safeDiagramNum('Delta_deg', 36),
+                          g1_pct: safeDiagramNum('g1_pct', 3.5),
+                          g2_pct: safeDiagramNum('g2_pct', -2.5),
+                          D1_cm: safeDiagramNum('D1_cm', 12),
+                          D2_cm: safeDiagramNum('D2_cm', 20),
+                          D3_cm: safeDiagramNum('D3_cm', 25),
+                          uf_kmh: safeDiagramNum('uf_kmh', 100),
+                          kj_vpkpl: safeDiagramNum('kj_vpkpl', 140),
+                          k_vpkpl: safeDiagramNum('k_vpkpl', 42),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : (() => {
+                      const diagMap: Record<Exclude<CalculatorId, 'statics_lab' | 'structural_lab' | 'geotech_lab' | 'highway_lab'>, DiagramType> = {
                         axial_stress: 'axial_bar',
                         strain: 'strain_bars',
                         axial_deform: 'thermal_axial',
