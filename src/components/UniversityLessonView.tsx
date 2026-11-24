@@ -1,31 +1,62 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Award,
   BookOpen,
+  Bookmark,
   Calculator,
+  CalendarCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Compass,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileText,
+  GraduationCap,
+  HardHat,
   HelpCircle,
   Lightbulb,
   ListChecks,
   Sigma,
+  XCircle,
 } from 'lucide-react';
+import { HighwayVisualStudio, type VisualStudioTabId } from './HighwayVisualStudio';
 import type { LangMode } from './ChapterSandbox';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import { TextbookMath, RichMathText } from './TextbookMath';
+import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
+import {
+  readFac04Bookmarks,
+  readFac04Notes,
+  saveFac04Note,
+  toggleFac04Bookmark,
+  writeFac04LastLesson,
+} from './HighwayCoreHub';
 import { StaticsLessonDiagram } from './StaticsLessonDiagram';
 import { StructuralDiagram } from './StructuralDiagram';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
+import { ConcreteDiagram } from './ConcreteDiagram';
+import { SteelDiagram } from './SteelDiagram';
+import { SeismicDiagram } from './SeismicDiagram';
+import { WaterEnvDiagram } from './WaterEnvDiagram';
+import { SurveyingDiagram } from './SurveyingDiagram';
+import { ConstructionDiagram } from './ConstructionDiagram';
+import { SpecialStructuresDiagram } from './SpecialStructuresDiagram';
 import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
 import type { GeotechModeId } from '../lib/geotech_calculator';
 import type { HighwayModeId } from '../lib/highway_calculator';
+import type { ConcreteModeId } from '../lib/concrete_calculator';
+import type { SteelModeId } from '../lib/steel_calculator';
+import type { SeismicModeId } from '../lib/seismic_calculator';
+import type { WaterEnvModeId } from '../lib/water_env_calculator';
+import type { SurveyingModeId } from '../lib/surveying_calculator';
+import type { ConstructionModeId } from '../lib/construction_calculator';
+import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
 
 interface UniversityLessonViewProps {
   lesson: StandardUniversityLesson;
@@ -36,7 +67,14 @@ interface UniversityLessonViewProps {
     staticsMode?: StaticsModeId,
     structuralMode?: StructuralLabModeId,
     geotechMode?: GeotechModeId,
-    highwayMode?: HighwayModeId
+    highwayMode?: HighwayModeId,
+    concreteMode?: ConcreteModeId,
+    steelMode?: SteelModeId,
+    seismicMode?: SeismicModeId,
+    waterMode?: WaterEnvModeId,
+    surveyingMode?: SurveyingModeId,
+    constructionMode?: ConstructionModeId,
+    specialMode?: SpecialStructuresModeId
   ) => void;
 }
 
@@ -49,6 +87,33 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const [revealedExercises, setRevealedExercises] = useState<Record<string, boolean>>({});
+  const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
+  const [noteOpen, setNoteOpen] = useState<boolean>(false);
+  const [noteDraft, setNoteDraft] = useState<string>('');
+  const [noteSavedToast, setNoteSavedToast] = useState<boolean>(false);
+  const [readyAnswers, setReadyAnswers] = useState<Record<string, number>>({});
+  const [readyChecked, setReadyChecked] = useState<boolean>(false);
+  const [tieredQuizAnswers, setTieredQuizAnswers] = useState<Record<string, number>>({});
+  const [tieredQuizChecked, setTieredQuizChecked] = useState<Record<string, boolean>>({});
+  const defaultVisualTab: VisualStudioTabId | null =
+    lesson.subtopicId === 'f4_machinery' || lesson.subtopicId === 'f4_earthwork' || lesson.subtopicId === 'f4_maintenance'
+      ? 'machinery'
+      : lesson.subtopicId === 'f4_flex_pave' || lesson.subtopicId === 'f4_rigid_pave' || lesson.subtopicId === 'f4_pave_eval'
+      ? 'layers'
+      : lesson.subtopicId === 'f4_materials' || lesson.subtopicId === 'f4_mix_lab'
+      ? 'materials'
+      : lesson.subtopicId === 'f4_software_bim' || lesson.subtopicId === 'f4_capstone_labs'
+      ? 'stage12_capstone'
+      : null;
+  const [showVisualStudio, setShowVisualStudio] = useState<boolean>(defaultVisualTab !== null);
+
+  useEffect(() => {
+    if (lesson.facultyId !== 'fac04') return;
+    writeFac04LastLesson(lesson.subtopicId);
+    setIsBookmarked(readFac04Bookmarks().includes(lesson.subtopicId));
+    const notesMap = readFac04Notes();
+    setNoteDraft(notesMap[lesson.subtopicId] || '');
+  }, [lesson.facultyId, lesson.subtopicId]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -60,18 +125,85 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
     setRevealedExercises((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleToggleBookmark = () => {
+    const next = toggleFac04Bookmark(lesson.subtopicId);
+    setIsBookmarked(next.includes(lesson.subtopicId));
+  };
+
+  const handleSaveNote = () => {
+    saveFac04Note(lesson.subtopicId, noteDraft);
+    setNoteSavedToast(true);
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => setNoteSavedToast(false), 1800);
+    }
+  };
+
+  const ext = lesson.academicExt;
+  const resolvedBibliography = ext?.bibliographyIds
+    ? FAC04_BIBLIOGRAPHY.filter((b) => ext.bibliographyIds!.includes(b.id))
+    : [];
+  const rubricTotal = ext?.qualityRubric
+    ? ext.qualityRubric.depth25 +
+      ext.qualityRubric.fromZero20 +
+      ext.qualityRubric.examples15 +
+      ext.qualityRubric.practical15 +
+      ext.qualityRubric.refs10 +
+      ext.qualityRubric.practice10 +
+      ext.qualityRubric.ux5
+    : null;
+
   return (
     <div className="space-y-5">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBackToFaculty}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
-        >
-          {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-          <span>{t('بازگشت به سرفصل‌های دانشکده', 'Back to Faculty Syllabus')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onBackToFaculty}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
+          >
+            {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+            <span>{t('بازگشت به سرفصل‌های دانشکده', 'Back to Faculty Syllabus')}</span>
+          </button>
+
+          {lesson.facultyId === 'fac04' && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleBookmark}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  isBookmarked
+                    ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-400 text-amber-800 dark:text-amber-300'
+                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600'
+                }`}
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>
+                  {isBookmarked
+                    ? uiLang === 'fa'
+                      ? 'نشانک شده'
+                      : 'Bookmarked'
+                    : uiLang === 'fa'
+                    ? 'نشانک درس'
+                    : 'Bookmark'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setNoteOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  noteOpen || noteDraft.trim().length > 0
+                    ? 'bg-sky-50 dark:bg-sky-950/30 border-sky-400 text-sky-800 dark:text-sky-300'
+                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'یادداشت شخصی' : 'My Note'}</span>
+              </button>
+            </>
+          )}
+        </div>
 
         {lesson.recommendedCalcId && onOpenCalculator && (
           <button
@@ -82,7 +214,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 lesson.recommendedStaticsMode,
                 lesson.recommendedStructuralMode,
                 lesson.recommendedGeotechMode,
-                lesson.recommendedHighwayMode
+                lesson.recommendedHighwayMode,
+                lesson.recommendedConcreteMode,
+                lesson.recommendedSteelMode,
+                lesson.recommendedSeismicMode,
+                lesson.recommendedWaterMode,
+                lesson.recommendedSurveyingMode,
+                lesson.recommendedConstructionMode,
+                lesson.recommendedSpecialMode
               )
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
@@ -97,6 +236,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 ? uiLang === 'fa' ? 'اجرا در آزمایشگاه مکانیک خاک و پی (ابزار ۱۹)' : 'Open Geotechnical Lab (Tool 19)'
                 : lesson.recommendedCalcId === 'highway_lab'
                 ? uiLang === 'fa' ? 'اجرا در آزمایشگاه راهسازی و ترافیک (ابزار ۲۰)' : 'Open Highway & Traffic Lab (Tool 20)'
+                : lesson.recommendedCalcId === 'concrete_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه بتن و بتن‌آرمه (ابزار ۲۱)' : 'Open Concrete & RC Lab (Tool 21)'
+                : lesson.recommendedCalcId === 'steel_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه مهندسی فولاد (ابزار ۲۲)' : 'Open Steel Design Lab (Tool 22)'
+                : lesson.recommendedCalcId === 'seismic_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه زلزله و دینامیک سازه (ابزار ۲۳)' : 'Open Seismic & Dynamics Lab (Tool 23)'
+                : lesson.recommendedCalcId === 'water_env_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه مهندسی آب و محیط زیست (ابزار ۲۴)' : 'Open Water & Environmental Lab (Tool 24)'
+                : lesson.recommendedCalcId === 'surveying_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه نقشه‌برداری و ژئوماتیک (ابزار ۲۵)' : 'Open Surveying & Geomatics Lab (Tool 25)'
+                : lesson.recommendedCalcId === 'construction_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه مدیریت ساخت و اجرا (ابزار ۲۶)' : 'Open Construction Management Lab (Tool 26)'
+                : lesson.recommendedCalcId === 'special_structures_lab'
+                ? uiLang === 'fa' ? 'اجرا در آزمایشگاه سازه‌های خاص و نوین (ابزار ۲۷)' : 'Open Special & Advanced Structures Lab (Tool 27)'
                 : lesson.recommendedCalcId === 'bending_stress'
                 ? uiLang === 'fa' ? 'اجرا در ماشین‌حساب تنش خمشی دال/تیر (ابزار ۰۷)' : 'Open Beam/Slab Bending Calculator (Tool 07)'
                 : lesson.recommendedCalcId === 'stress_transform'
@@ -106,6 +259,43 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </button>
         )}
       </div>
+
+      {/* Personal Lesson Note Drawer */}
+      {lesson.facultyId === 'fac04' && noteOpen && (
+        <section className="bg-white dark:bg-[#111D22] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <span>{t('یادداشت شخصی برای این درس (ذخیره در مرورگر)', 'Personal Lesson Note (Saved Locally)')}</span>
+            </span>
+            {noteSavedToast && (
+              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                {uiLang === 'fa' ? 'ذخیره شد ✓' : 'Saved ✓'}
+              </span>
+            )}
+          </div>
+          <textarea
+            rows={3}
+            value={noteDraft}
+            onChange={(e) => setNoteDraft(e.target.value)}
+            placeholder={
+              uiLang === 'fa'
+                ? 'نکات کلیدی، فرمول‌ها یا یادآوری‌های پروژه خود را اینجا بنویسید...'
+                : 'Write key takeaways, formula notes, or design reminders here...'
+            }
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+          />
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleSaveNote}
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+            >
+              {uiLang === 'fa' ? 'ذخیره یادداشت' : 'Save Note'}
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* 1. عنوان درس + 2. پیش‌نیازها + 3. اهداف یادگیری */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
@@ -117,6 +307,25 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <span className="text-slate-500 dark:text-slate-400">
               {t('درسنامه استاندارد دانشگاهی (۱۶ بخش)', 'Standard 16-Section University Lesson')}
             </span>
+            {ext && (
+              <>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                  <CalendarCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <span>{uiLang === 'fa' ? 'بازبینی علمی:' : 'Reviewed:'}</span>
+                  <span dir="ltr" className="font-mono-tabular font-semibold">{ext.lastReviewedDate}</span>
+                </span>
+              </>
+            )}
+            {rubricTotal !== null && (
+              <>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span className="inline-flex items-center gap-1 font-mono-tabular font-semibold text-emerald-700 dark:text-emerald-400">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>{rubricTotal}/100</span>
+                </span>
+              </>
+            )}
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
             {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
@@ -128,6 +337,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </div>
 
+        {ext && (
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {langMode === 'en' ? ext.standardDisclaimerEn : ext.standardDisclaimerFa}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="rounded-xl bg-slate-50 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 p-4 space-y-2">
             <div className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -136,7 +351,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             </div>
             <ul className="list-disc ps-5 space-y-1 text-xs text-slate-600 dark:text-slate-300">
               {(langMode === 'en' ? lesson.prerequisitesEn : lesson.prerequisitesFa).map((p, i) => (
-                <li key={i}>{p}</li>
+                <li key={i}><RichMathText text={p} /></li>
               ))}
             </ul>
           </div>
@@ -148,12 +363,136 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             </div>
             <ul className="list-disc ps-5 space-y-1 text-xs text-slate-600 dark:text-slate-300">
               {(langMode === 'en' ? lesson.learningObjectivesEn : lesson.learningObjectivesFa).map((o, i) => (
-                <li key={i}>{o}</li>
+                <li key={i}><RichMathText text={o} /></li>
               ))}
             </ul>
           </div>
         </div>
       </section>
+
+      {/* 11-Point Beginner Onboarding Section (when academicExt.beginnerOrientation exists) */}
+      {ext?.beginnerOrientation && (
+        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              <span>{t('۰. راهنمای ۱۱موردی ورود از صفر به این درس', '0. 11-Point Zero-Prerequisite Course Guide')}</span>
+            </h2>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {uiLang === 'fa' ? 'ویژه دانشجوی مبتدی و مرور پایه' : 'Beginner Friendly Guide'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-1">
+              <div className="font-bold text-teal-800 dark:text-teal-300">
+                {uiLang === 'fa' ? 'چرایی و موضوع درس' : 'What & Why'}
+              </div>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={langMode === 'en' ? ext.beginnerOrientation.whatAndWhyEn : ext.beginnerOrientation.whatAndWhyFa} />
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-1">
+              <div className="font-bold text-teal-800 dark:text-teal-300">
+                {uiLang === 'fa' ? 'نقش مهندس در این گام' : 'Engineer Role'}
+              </div>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={langMode === 'en' ? ext.beginnerOrientation.whatEngineerDoesEn : ext.beginnerOrientation.whatEngineerDoesFa} />
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-1">
+              <div className="font-bold text-teal-800 dark:text-teal-300">
+                {uiLang === 'fa' ? 'مسئله انسانی حل‌شده' : 'Human Problem Solved'}
+              </div>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={langMode === 'en' ? ext.beginnerOrientation.humanProblemSolvedEn : ext.beginnerOrientation.humanProblemSolvedFa} />
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/15 p-3.5 space-y-1.5">
+              <div className="font-bold text-amber-900 dark:text-amber-300">
+                {uiLang === 'fa' ? 'مثال‌های ملموس روزمره' : 'Everyday Physical Examples'}
+              </div>
+              <ul className="list-disc ps-4 space-y-1 text-slate-700 dark:text-slate-300">
+                {(langMode === 'en' ? ext.beginnerOrientation.everydayExamplesEn : ext.beginnerOrientation.everydayExamplesFa).map((ex, i) => (
+                  <li key={i}><RichMathText text={ex} /></li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-1.5">
+              <div className="font-bold text-slate-900 dark:text-white">
+                {uiLang === 'fa' ? 'نرم‌افزارها و نقشه مطالعه درس' : 'Tools & Lesson Roadmap'}
+              </div>
+              <ul className="list-disc ps-4 space-y-1 text-slate-700 dark:text-slate-300">
+                {(langMode === 'en' ? ext.beginnerOrientation.toolsAndSoftwareEn : ext.beginnerOrientation.toolsAndSoftwareFa).map((tItem, i) => (
+                  <li key={`t-${i}`}><RichMathText text={tItem} /></li>
+                ))}
+                {(langMode === 'en' ? ext.beginnerOrientation.lessonRoadmapEn : ext.beginnerOrientation.lessonRoadmapFa).map((rItem, i) => (
+                  <li key={`r-${i}`}><RichMathText text={rItem} /></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {ext.beginnerOrientation.readinessQuestions.length > 0 && (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  {t('سنجش سریع آمادگی پیش از مطالعه عمیق', 'Quick Readiness Check')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReadyChecked((p) => !p)}
+                  className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-teal-700 text-white cursor-pointer"
+                >
+                  {readyChecked
+                    ? uiLang === 'fa' ? 'مخفی کردن پاسخ' : 'Hide Check'
+                    : uiLang === 'fa' ? 'بررسی پاسخ' : 'Check Answer'}
+                </button>
+              </div>
+              {ext.beginnerOrientation.readinessQuestions.map((rq) => (
+                <div key={rq.id} className="space-y-2">
+                  <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                    <RichMathText text={langMode === 'en' ? rq.qEn : rq.qFa} />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(langMode === 'en' ? rq.optionsEn : rq.optionsFa).map((opt, oIdx) => {
+                      const chosen = readyAnswers[rq.id] === oIdx;
+                      return (
+                        <button
+                          key={oIdx}
+                          type="button"
+                          onClick={() => setReadyAnswers((p) => ({ ...p, [rq.id]: oIdx }))}
+                          className={`text-start px-3 py-1.5 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
+                            readyChecked && oIdx === rq.correctIndex
+                              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
+                              : readyChecked && chosen && oIdx !== rq.correctIndex
+                              ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
+                              : chosen
+                              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          <RichMathText text={opt} />
+                          {readyChecked && oIdx === rq.correctIndex && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                          {readyChecked && chosen && oIdx !== rq.correctIndex && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {readyChecked && (
+                    <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
+                      <RichMathText text={langMode === 'en' ? rq.explanationEn : rq.explanationFa} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
@@ -163,19 +502,53 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
           </h2>
           <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {langMode === 'en' ? lesson.introductionEn : lesson.introductionFa}
+            <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />
           </p>
         </div>
 
-        <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            {t('۵. آموزش مفهومی', '5. Conceptual Explanation')}
-          </h2>
+        <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {t('۵. آموزش مفهومی (به زبان ساده پیش از فرمول)', '5. Plain-Language Conceptual Intuition')}
+            </h2>
+            {lesson.facultyId === 'fac04' && (
+              <button
+                type="button"
+                onClick={() => setShowVisualStudio((p) => !p)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-300 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/30 text-teal-800 dark:text-teal-300 hover:border-teal-600 cursor-pointer"
+              >
+                <HardHat className="w-3.5 h-3.5" />
+                <span>
+                  {showVisualStudio
+                    ? uiLang === 'fa'
+                      ? 'بستن کارگاه انیمیشن تعاملی'
+                      : 'Hide Animated Lab'
+                    : uiLang === 'fa'
+                    ? 'باز کردن انیمیشن ماشین‌آلات، لایه‌ها و مصالح'
+                    : 'Open Animated Machines, Layers & Materials'}
+                </span>
+              </button>
+            )}
+          </div>
           <div className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
             {(langMode === 'en' ? lesson.conceptualExplanationEn : lesson.conceptualExplanationFa).map((para, i) => (
               <p key={i}><RichMathText text={para} /></p>
             ))}
           </div>
+          {lesson.facultyId === 'fac04' && showVisualStudio && (
+            <div className="pt-3">
+              <HighwayVisualStudio
+                langMode={langMode}
+                initialTab={defaultVisualTab ?? 'machinery'}
+                compactMode
+                onOpenCalculatorMode={
+                  onOpenCalculator
+                    ? (m) => onOpenCalculator('highway_lab', undefined, undefined, undefined, m)
+                    : undefined
+                }
+              />
+            </div>
+          )}
         </div>
 
         <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -205,19 +578,47 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <span>{t('۷. فرمول‌ها و تعریف نمادها', '7. Governing Formulas & Symbol Definitions')}</span>
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {lesson.formulas.map((f, i) => (
-              <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
+            {lesson.formulas.map((f, i) => {
+              const deep = ext?.formulaDetails?.find((fd) => fd.formulaIndex === i);
+              return (
+                <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2.5">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
+                  </div>
+                  <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <TextbookMath expr={f.latex} displayMode size="sm" />
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    <RichMathText text={langMode === 'en' ? f.symbolsEn : f.symbolsFa} />
+                  </p>
+                  {deep && (
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                      <div>
+                        <strong className="text-teal-800 dark:text-teal-300">
+                          {uiLang === 'fa' ? 'منطق و استخراج: ' : 'Derivation: '}
+                        </strong>
+                        <RichMathText text={langMode === 'en' ? deep.derivationEn : deep.derivationFa} />
+                      </div>
+                      <div>
+                        <strong className="text-slate-800 dark:text-slate-200">
+                          {uiLang === 'fa' ? 'فرضیات: ' : 'Assumptions: '}
+                        </strong>
+                        <RichMathText text={(langMode === 'en' ? deep.assumptionsEn : deep.assumptionsFa).join(' · ')} />
+                      </div>
+                      <div>
+                        <strong className="text-amber-800 dark:text-amber-300">
+                          {uiLang === 'fa' ? 'محدودیت: ' : 'Limits: '}
+                        </strong>
+                        <RichMathText text={(langMode === 'en' ? deep.limitationsEn : deep.limitationsFa).join(' · ')} />
+                      </div>
+                      <div dir="ltr" className="text-[10px] font-mono-tabular text-slate-500">
+                        {deep.standardBasis}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
-                  <TextbookMath expr={f.latex} displayMode size="sm" />
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  <RichMathText text={langMode === 'en' ? f.symbolsEn : f.symbolsFa} />
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -237,9 +638,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
               <tbody>
                 {lesson.units.map((u, i) => (
                   <tr key={i} className="border-b border-slate-100 dark:border-slate-800/60">
-                    <td className="py-2 pe-3 font-semibold text-slate-800 dark:text-slate-200">{langMode === 'en' ? u.quantityEn : u.quantityFa}</td>
+                    <td className="py-2 pe-3 font-semibold text-slate-800 dark:text-slate-200">
+                      <RichMathText text={langMode === 'en' ? u.quantityEn : u.quantityFa} />
+                    </td>
                     <td dir="ltr" className="py-2 px-3 font-mono-tabular text-teal-700 dark:text-teal-400 font-bold">{u.siUnit}</td>
-                    <td className="py-2 ps-3 text-slate-600 dark:text-slate-300">{langMode === 'en' ? u.noteEn : u.noteFa}</td>
+                    <td className="py-2 ps-3 text-slate-600 dark:text-slate-300">
+                      <RichMathText text={langMode === 'en' ? u.noteEn : u.noteFa} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -256,7 +661,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <span>{t('۹. مثال حل‌شده مرحله‌به‌مرحله', '9. Step-by-Step Worked Example')}</span>
           </h2>
           <div className="text-sm font-bold text-teal-800 dark:text-teal-300">
-            {langMode === 'en' ? lesson.workedExample.titleEn : lesson.workedExample.titleFa}
+            <RichMathText text={langMode === 'en' ? lesson.workedExample.titleEn : lesson.workedExample.titleFa} />
           </div>
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
             <RichMathText text={langMode === 'en' ? lesson.workedExample.givenEn : lesson.workedExample.givenFa} />
@@ -290,6 +695,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <GeotechDiagram type={lesson.diagramType} lang={uiLang} />
           ) : lesson.diagramType.startsWith('hwy_') ? (
             <HighwayDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('conc_') ? (
+            <ConcreteDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('steel_') ? (
+            <SteelDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('seis_') ? (
+            <SeismicDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('water_') ? (
+            <WaterEnvDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('surv_') ? (
+            <SurveyingDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('const_') ? (
+            <ConstructionDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('spec_') ? (
+            <SpecialStructuresDiagram type={lesson.diagramType} lang={uiLang} />
           ) : (
             <StaticsLessonDiagram type={lesson.diagramType} lang={uiLang} />
           )}
@@ -325,6 +744,104 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </ul>
         </div>
       </section>
+
+      {/* Tiered Worked Examples (Basic -> Intermediate -> Advanced) + Case Studies */}
+      {ext && (ext.tieredExamples?.length || ext.caseStudies?.length) ? (
+        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
+          {ext.tieredExamples && ext.tieredExamples.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {t('۹ب. مثال‌های حل‌شده سه‌سطحی (مقدماتی، متوسط، پیشرفته)', '9B. 3-Level Solved Examples (Basic, Intermediate, Advanced)')}
+              </h2>
+              <div className="space-y-4">
+                {ext.tieredExamples.map((ex, idx) => (
+                  <article
+                    key={idx}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-teal-800 dark:text-teal-300">
+                        {langMode === 'en' ? ex.levelEn : ex.levelFa}
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {langMode === 'en' ? ex.standardBasisEn : ex.standardBasisFa}
+                      </span>
+                    </div>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                      <RichMathText text={langMode === 'en' ? ex.titleEn : ex.titleFa} />
+                    </h3>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3 leading-relaxed">
+                      <RichMathText text={langMode === 'en' ? ex.givenEn : ex.givenFa} />
+                    </p>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                      <strong>{uiLang === 'fa' ? 'فرضیات: ' : 'Assumptions: '}</strong>
+                      <RichMathText text={(langMode === 'en' ? ex.assumptionsEn : ex.assumptionsFa).join(' · ')} />
+                    </div>
+                    <div className="space-y-2">
+                      {ex.steps.map((st, sIdx) => (
+                        <div key={sIdx} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-1.5">
+                          <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                            <RichMathText text={langMode === 'en' ? st.en : st.fa} />
+                          </div>
+                          {st.latex && (
+                            <div dir="ltr" className="overflow-x-auto flex justify-center text-teal-800 dark:text-teal-300">
+                              <TextbookMath expr={st.latex} displayMode size="sm" />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                      <RichMathText text={langMode === 'en' ? ex.answerEn : ex.answerFa} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {ext.caseStudies && ext.caseStudies.length > 0 && (
+            <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {t('۱۰ب. مطالعه موردی مهندسی و درس‌آموخته‌ها', '10B. Engineering Case Study & Lessons Learned')}
+              </h2>
+              {ext.caseStudies.map((cs) => (
+                <article
+                  key={cs.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {langMode === 'en' ? cs.titleEn : cs.titleFa}
+                    </h3>
+                    <span className="font-mono-tabular text-[11px] text-amber-800 dark:text-amber-300 font-semibold">
+                      {cs.isHypothetical
+                        ? uiLang === 'fa' ? 'مطالعه آموزشی فرضی (شفاف)' : 'Hypothetical Educational Case'
+                        : uiLang === 'fa' ? 'پروژه مستند' : 'Documented Project'}
+                    </span>
+                  </div>
+                  <div className="text-slate-500 dark:text-slate-400">
+                    {langMode === 'en' ? cs.contextEn : cs.contextFa} · {cs.standardBasis}
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong>{uiLang === 'fa' ? 'صورت مسئله: ' : 'Challenge: '}</strong>
+                    <RichMathText text={langMode === 'en' ? cs.problemEn : cs.problemFa} />
+                  </p>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong>{uiLang === 'fa' ? 'راه‌حل مهندسی: ' : 'Engineering Solution: '}</strong>
+                    <RichMathText text={langMode === 'en' ? cs.solutionSummaryEn : cs.solutionSummaryFa} />
+                  </p>
+                  <ul className="list-disc ps-4 space-y-1 text-slate-700 dark:text-slate-300">
+                    {(langMode === 'en' ? cs.lessonsLearnedEn : cs.lessonsLearnedFa).map((lItem, i) => (
+                      <li key={i}><RichMathText text={lItem} /></li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
 
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
@@ -370,6 +887,100 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             );
           })}
         </div>
+
+        {/* 4-Tier Practice Bank & End-of-Chapter Quiz */}
+        {ext?.tieredExercises && ext.tieredExercises.length > 0 && (
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              {t('بسته تمرینی ۴رده (مفهومی، عددی، ترکیبی، آزمون پایان فصل)', '4-Tier Practice Bank (Conceptual, Numerical, Combined, Quiz)')}
+            </h3>
+            <div className="space-y-3">
+              {ext.tieredExercises.map((tex) => {
+                const shown = !!revealedExercises[tex.id];
+                const isQuiz = tex.category === 'quiz' && tex.optionsFa && tex.optionsFa.length > 0;
+                const qChecked = !!tieredQuizChecked[tex.id];
+                const selectedOpt = tieredQuizAnswers[tex.id];
+
+                return (
+                  <div key={tex.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="space-y-1 flex-1">
+                        <div className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
+                          {langMode === 'en' ? tex.categoryEn : tex.categoryFa}
+                        </div>
+                        <div className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                          <RichMathText text={langMode === 'en' ? tex.questionEn : tex.questionFa} />
+                        </div>
+                      </div>
+
+                      {!isQuiz ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleExercise(tex.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
+                        >
+                          {shown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          <span>{shown ? (uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Solution') : (uiLang === 'fa' ? 'نمایش پاسخ تشریحی' : 'Show Solution')}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setTieredQuizChecked((p) => ({ ...p, [tex.id]: !p[tex.id] }))}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer shrink-0"
+                        >
+                          {qChecked
+                            ? uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Check'
+                            : uiLang === 'fa' ? 'بررسی گزینه' : 'Check Answer'}
+                        </button>
+                      )}
+                    </div>
+
+                    {isQuiz && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {(langMode === 'en' ? tex.optionsEn || tex.optionsFa! : tex.optionsFa!).map((opt, oIdx) => {
+                          const chosen = selectedOpt === oIdx;
+                          return (
+                            <button
+                              key={oIdx}
+                              type="button"
+                              onClick={() => setTieredQuizAnswers((p) => ({ ...p, [tex.id]: oIdx }))}
+                              className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
+                                qChecked && oIdx === tex.correctIndex
+                                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
+                                  : qChecked && chosen && oIdx !== tex.correctIndex
+                                  ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
+                                  : chosen
+                                  ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+                                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300'
+                              }`}
+                            >
+                              <RichMathText text={opt} />
+                              {qChecked && oIdx === tex.correctIndex && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                              {qChecked && chosen && oIdx !== tex.correctIndex && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {((!isQuiz && shown) || (isQuiz && qChecked)) && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <p className="text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                          <RichMathText text={langMode === 'en' ? tex.solutionEn : tex.solutionFa} />
+                        </p>
+                        {tex.solutionLatex && (
+                          <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-emerald-800 dark:text-emerald-300">
+                            <TextbookMath expr={tex.solutionLatex} displayMode size="sm" />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
@@ -382,7 +993,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <RichMathText text={langMode === 'en' ? lesson.summaryEn : lesson.summaryFa} />
           </p>
         </div>
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
           <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
             {t('۱۶. منابع معتبر دانشگاهی', '16. Academic References')}
           </h2>
@@ -391,6 +1002,35 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
               <li key={i}>{ref}</li>
             ))}
           </ul>
+
+          {resolvedBibliography.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+              {resolvedBibliography.map((bib) => (
+                <div
+                  key={bib.id}
+                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3 text-[11px] space-y-1"
+                >
+                  <div className="font-bold text-slate-900 dark:text-white">{bib.title}</div>
+                  <div className="text-slate-600 dark:text-slate-300">
+                    {bib.authorsOrOrg} · {bib.publisher} ({bib.edition}, {bib.year})
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
+                    <span dir="ltr" className="font-mono-tabular">{bib.isbnOrDoi}</span>
+                    <a
+                      href={bib.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-semibold hover:underline"
+                    >
+                      <span>{uiLang === 'fa' ? 'لینک رسمی' : 'Portal'}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
             {uiLang === 'fa'
               ? 'تذکر آموزشی: مطالب این درسنامه صرفاً جهت یادگیری مفاهیم مهندسی است و در پروژه‌های اجرایی رعایت آیین‌نامه‌های معتبر و تأیید مهندس مسئول الزامی است.'

@@ -14,17 +14,28 @@ import {
   ExternalLink,
   GraduationCap,
   Layers,
+  Lightbulb,
   Link2,
   Search,
   Sparkles,
   TableProperties,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityLessonView } from './UniversityLessonView';
+import { HighwayCoreHub } from './HighwayCoreHub';
+import { FACULTY_FOUNDATIONS } from '../data/faculty_foundations';
 import { FAC01_STATICS_LESSONS } from '../data/fac01_statics_lessons';
 import { FAC02_STRUCTURAL_LESSONS } from '../data/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../data/fac03_geotech_lessons';
 import { FAC04_HIGHWAY_LESSONS } from '../data/fac04_highway_lessons';
+import { FAC05_CONCRETE_LESSONS } from '../data/fac05_concrete_lessons';
+import { FAC06_STEEL_LESSONS } from '../data/fac06_steel_lessons';
+import { FAC07_SEISMIC_LESSONS } from '../data/fac07_seismic_lessons';
+import { FAC08_WATER_LESSONS } from '../data/fac08_water_lessons';
+import { FAC09_SURVEYING_LESSONS } from '../data/fac09_surveying_lessons';
+import { FAC10_CONSTRUCTION_LESSONS } from '../data/fac10_construction_lessons';
+import { FAC11_SPECIAL_LESSONS } from '../data/fac11_special_lessons';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import {
   UNIVERSITY_FACULTIES,
@@ -43,7 +54,10 @@ interface FacultiesPortalViewProps {
   onSelectFaculty: (id: string | null, lessonId?: string | null) => void;
   onNavigateAsset: (target: FacultyAssetTarget) => void;
   onOpenAllChapters: () => void;
+  onOpenCivilIntro?: () => void;
+  onOpenMechanicsIntro?: () => void;
 }
+
 
 const ACCENT_BADGE: Record<UniversityFaculty['accentColor'], string> = {
   teal: 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800',
@@ -79,6 +93,13 @@ const ALL_UNIVERSITY_LESSONS: Record<string, StandardUniversityLesson> = {
   ...FAC02_STRUCTURAL_LESSONS,
   ...FAC03_GEOTECH_LESSONS,
   ...FAC04_HIGHWAY_LESSONS,
+  ...FAC05_CONCRETE_LESSONS,
+  ...FAC06_STEEL_LESSONS,
+  ...FAC07_SEISMIC_LESSONS,
+  ...FAC08_WATER_LESSONS,
+  ...FAC09_SURVEYING_LESSONS,
+  ...FAC10_CONSTRUCTION_LESSONS,
+  ...FAC11_SPECIAL_LESSONS,
 };
 
 export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
@@ -88,6 +109,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   onSelectFaculty,
   onNavigateAsset,
   onOpenAllChapters,
+  onOpenCivilIntro,
+  onOpenMechanicsIntro,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
@@ -142,8 +165,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         lesson={activeLesson}
         langMode={langMode}
         onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
-        onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode) =>
-          onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode })
+        onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
+          onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
         }
       />
     );
@@ -162,6 +185,13 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
       activeFaculty.canonicalAssets.map((a) => [a.id, a])
     );
     const activeCount = activeFaculty.subtopics.filter((s) => s.status !== 'upcoming').length;
+    const foundation = FACULTY_FOUNDATIONS[activeFaculty.id];
+
+    const scrollToSection = (sectionId: string) => {
+      if (typeof document !== 'undefined') {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
 
     return (
       <div className="space-y-6">
@@ -198,19 +228,19 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           </div>
         </div>
 
-        {/* Faculty Header Card */}
-        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+        {/* Faculty Header Card + Order Jump Strip */}
+        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-mono-tabular font-bold ${ACCENT_BADGE[activeFaculty.accentColor]}`}>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span className={`font-mono-tabular font-bold ${ACCENT_BADGE[activeFaculty.accentColor]} px-2.5 py-0.5 rounded-md border`}>
                   {uiLang === 'fa' ? `دانشکده ${activeFaculty.num}` : `Faculty ${activeFaculty.num}`} · {activeFaculty.code}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <span className="text-slate-500 dark:text-slate-400">
                   {activeFaculty.readiness === 'active'
                     ? uiLang === 'fa'
-                      ? 'هسته اصلی فعال (MecMovies)'
-                      : 'Core Active (MecMovies)'
+                      ? 'دانشکده فعال (هسته دانشگاه عمران)'
+                      : 'Core Active (Civil Eng. University)'
                     : activeFaculty.readiness === 'partial'
                     ? uiLang === 'fa'
                       ? 'دارای ابزار و درس مشترک فعال'
@@ -236,90 +266,263 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
 
             <div className="bg-slate-50 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 rounded-xl p-4 min-w-[210px] space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'تعداد سرفصل‌ها:' : 'Syllabus Topics:'}</span>
-                <span className="font-mono-tabular font-bold text-slate-900 dark:text-white">{activeFaculty.subtopics.length}</span>
+                <span className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'فصول درسنامه تئوری:' : 'Theory Chapters:'}</span>
+                <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">{foundation.theorySections.length}</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'سرفصل متصل فعلی:' : 'Connected Now:'}</span>
-                <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">{activeCount}</span>
+                <span className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'سرفصل ۱۶بخشی:' : '16-Sec Syllabus:'}</span>
+                <span className="font-mono-tabular font-bold text-slate-900 dark:text-white">{activeCount}/{activeFaculty.subtopics.length}</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'ابزار و ماژول متصل:' : 'Canonical Links:'}</span>
+                <span className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'آزمایشگاه و ابزار:' : 'Connected Labs:'}</span>
                 <span className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">{activeFaculty.canonicalAssets.length}</span>
               </div>
             </div>
           </div>
+
+          {/* Reading Order Bar: 1. Textbook FIRST -> 2. Syllabus -> 3. Calculators */}
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollToSection('faculty-textbook-section')}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition-colors cursor-pointer"
+              >
+                {uiLang === 'fa' ? '۱. درسنامه و مبانی تئوری ساده (شروع)' : '1. Descriptive Textbook & Theory (Start)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('faculty-syllabus-section')}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer"
+              >
+                {uiLang === 'fa' ? '۲. سرفصل‌ها و دروس ۱۶بخشی' : '2. 16-Section Syllabus'}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('faculty-tools-section')}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer"
+              >
+                {uiLang === 'fa' ? '۳. آزمایشگاه‌ها و ابزارهای محاسباتی' : '3. Labs & Calculators'}
+              </button>
+            </div>
+
+            {onOpenCivilIntro && (
+              <button
+                type="button"
+                onClick={onOpenCivilIntro}
+                className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer flex items-center gap-1"
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'پیش‌فصل ۰: اصلاً عمران چیست؟' : 'Pre-Ch. 0: What Is Civil Eng.?'}</span>
+              </button>
+            )}
+          </div>
         </section>
 
-        {/* Connected Canonical Assets (Single Source of Truth — No Component Duplication) */}
-        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-              <span>{t('امکانات و ابزارهای متصل از هسته MecMovies', 'Connected Canonical Lessons & Tools')}</span>
-            </h2>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {uiLang === 'fa'
-                ? 'تمامی لینک‌ها بدون تکرار به نسخه اصلی ابزار/درس متصل می‌شوند'
-                : 'Single canonical instance per tool — shared cleanly across faculties'}
-            </span>
+          {/* ================================================================= */}
+        {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 4 ONLY (fac04)            */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac04' && (
+          <HighwayCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCalculatorMode={(highwayMode) =>
+              onNavigateAsset({
+                kind: 'calculator',
+                calcId: 'highway_lab',
+                highwayMode,
+              })
+            }
+          />
+        )}
+
+        {/* ================================================================= */}
+        {/* SECTION 1 (FIRST): PLAIN-LANGUAGE DESCRIPTIVE TEXTBOOK & THEORY   */}
+        {/* ================================================================= */}
+        <section
+          id="faculty-textbook-section"
+          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
+                <BookOpen className="w-4 h-4" />
+                <span>
+                  {t(
+                    'گام ۱ · پیش‌فصل ورود از دبیرستان و درسنامه کامل تئوری تشریحی',
+                    'Step 1 · High-School Bridge & Full Plain-Language Descriptive Textbook'
+                  )}
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                {t(
+                  `مبانی و تئوری به زبان ساده: ${activeFaculty.titleFa}`,
+                  `Plain-Language Theory Foundations: ${activeFaculty.titleEn}`
+                )}
+              </h2>
+            </div>
+
+            {activeFaculty.id === 'fac01' && onOpenMechanicsIntro && (
+              <button
+                type="button"
+                onClick={onOpenMechanicsIntro}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:border-amber-500 cursor-pointer flex items-center gap-1.5"
+              >
+                <span>{uiLang === 'fa' ? 'آزمایشگاه حسی فصل ۰: مقاومت مصالح چیست؟' : 'Ch. 0 Sandbox: Rigid vs. Deformable'}</span>
+                {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              </button>
+            )}
           </div>
 
-          {activeFaculty.canonicalAssets.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] p-5 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-3">
-              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span>
-                {t(
-                  `ابزارهای اختصاصی و دروس ۱۶بخشی این دانشکده طبق نقشه راه در فاز ${activeFaculty.targetPhase} به پروژه اضافه می‌شوند.`,
-                  `Dedicated 16-section lessons and calculators for this faculty are scheduled for Phase ${activeFaculty.targetPhase}.`
-                )}
-              </span>
+          {/* High-School Bridge */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-5 space-y-2.5">
+            <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+              <span>{t('پل از دروس دبیرستان به این دانشکده', 'High-School Physics & Math Bridge')}</span>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {activeFaculty.canonicalAssets.map((asset) => (
-                <button
-                  key={asset.id}
-                  type="button"
-                  onClick={() => onNavigateAsset(asset.target)}
-                  className="text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 dark:hover:border-teal-500 hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors flex items-start justify-between gap-3 cursor-pointer"
-                >
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="mt-0.5">{assetIcon(asset.target)}</div>
-                    <div className="min-w-0 space-y-1">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
-                        {langMode === 'en' ? asset.labelEn : asset.labelFa}
-                      </div>
-                      {langMode === 'bi' && (
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate" dir="ltr">
-                          {asset.labelEn}
-                        </div>
-                      )}
-                      <div className="flex items-center gap-1.5 pt-0.5">
-                        <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular text-[10px] font-semibold text-slate-700 dark:text-slate-300">
-                          {asset.badge}
-                        </span>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                          {asset.isPrimaryHome
-                            ? uiLang === 'fa' ? 'پایگاه اصلی' : 'Primary'
-                            : uiLang === 'fa' ? 'دسترسی مشترک' : 'Shared'}
-                        </span>
-                      </div>
-                    </div>
+            {(langMode === 'en' ? foundation.highSchoolBridgeEn : foundation.highSchoolBridgeFa).map((para, pIdx) => (
+              <p key={pIdx} className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={para} />
+              </p>
+            ))}
+            {langMode === 'bi' && (
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1" dir="ltr">
+                {foundation.highSchoolBridgeEn.map((para, pIdx) => (
+                  <p key={pIdx} className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <RichMathText text={para} />
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Physical Everyday Analogy */}
+          <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/15 p-5 space-y-2">
+            <div className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>{langMode === 'en' ? foundation.analogyTitleEn : foundation.analogyTitleFa}</span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <RichMathText text={langMode === 'en' ? foundation.analogyTextEn : foundation.analogyTextFa} />
+            </p>
+            {langMode === 'bi' && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-1" dir="ltr">
+                <RichMathText text={foundation.analogyTextEn} />
+              </p>
+            )}
+          </div>
+
+          {/* Descriptive Textbook Chapters */}
+          <div className="space-y-4">
+            {foundation.theorySections.map((sec) => (
+              <article
+                key={sec.num}
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0D161A] p-5 space-y-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-400">
+                      {uiLang === 'fa' ? `درس ${sec.num}` : `Unit ${sec.num}`}
+                    </span>
+                    <span aria-hidden="true" className="text-slate-400">·</span>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                      {langMode === 'en' ? sec.titleEn : sec.titleFa}
+                    </h3>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                </button>
-              ))}
-            </div>
-          )}
+                  {langMode === 'bi' && (
+                    <div className="text-xs font-medium text-teal-700 dark:text-teal-400" dir="ltr">
+                      {sec.titleEn}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2.5">
+                  {(langMode === 'en' ? sec.paragraphsEn : sec.paragraphsFa).map((para, idx) => (
+                    <p key={idx} className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <RichMathText text={para} />
+                    </p>
+                  ))}
+                  {langMode === 'bi' && (
+                    <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-1" dir="ltr">
+                      {sec.paragraphsEn.map((para, idx) => (
+                        <p key={idx} className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                          <RichMathText text={para} />
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {(sec.everydayExampleFa || sec.everydayExampleEn) && (
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] px-4 py-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <RichMathText
+                      text={
+                        langMode === 'en'
+                          ? sec.everydayExampleEn || ''
+                          : sec.everydayExampleFa || sec.everydayExampleEn || ''
+                      }
+                    />
+                  </div>
+                )}
+
+                {sec.formulaLatex && (
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-4 space-y-2">
+                    <div dir="ltr" className="text-center text-teal-800 dark:text-teal-300 overflow-x-auto py-1">
+                      <TextbookMath expr={sec.formulaLatex} displayMode size="sm" />
+                    </div>
+                    {(sec.formulaMeaningFa || sec.formulaMeaningEn) && (
+                      <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <RichMathText
+                          text={
+                            langMode === 'en'
+                              ? sec.formulaMeaningEn || ''
+                              : sec.formulaMeaningFa || sec.formulaMeaningEn || ''
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="rounded-lg bg-teal-50/70 dark:bg-teal-950/25 border border-teal-200 dark:border-teal-900/50 px-4 py-2.5 text-xs text-teal-900 dark:text-teal-200 leading-relaxed">
+                  <strong className="font-bold">
+                    {uiLang === 'fa' ? 'نکته کلیدی: ' : 'Key Takeaway: '}
+                  </strong>
+                  <RichMathText text={langMode === 'en' ? sec.keyIdeaEn : sec.keyIdeaFa} />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {t(
+                'پس از تسلط بر مبانی تئوری بالا، سرفصل‌های ۱۶بخشی تخصصی و سپس آزمایشگاه‌های محاسباتی در پایین آماده است.',
+                'Now that the physical theory is clear, explore the 16-section syllabus and live calculators below.'
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => scrollToSection('faculty-syllabus-section')}
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+            >
+              {uiLang === 'fa' ? 'رفتن به سرفصل‌های ۱۶بخشی ↓' : 'Continue to 16-Section Syllabus ↓'}
+            </button>
+          </div>
         </section>
 
-        {/* Approved Syllabus Subtopics Grid */}
-        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+        {/* ================================================================= */}
+        {/* SECTION 2 (SECOND): APPROVED SYLLABUS & 16-SECTION LESSONS GRID   */}
+        {/* ================================================================= */}
+        <section
+          id="faculty-syllabus-section"
+          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-              <span>{t('سرفصل‌ها و زیرموضوع‌های مصوب دانشکده', 'Faculty Syllabus & Subtopics')}</span>
+              <span>{t('گام ۲ · سرفصل‌ها و درسنامه‌های تخصصی ۱۶بخشی دانشکده', 'Step 2 · Faculty Syllabus & 16-Section Lessons')}</span>
             </h2>
             <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
               {activeFaculty.subtopics.length} {uiLang === 'fa' ? 'زیرموضوع' : 'Topics'}
@@ -404,6 +607,74 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             })}
           </div>
         </section>
+
+        {/* ================================================================= */}
+        {/* SECTION 3 (THIRD / LAST): CONNECTED CANONICAL LABS & TOOLS        */}
+        {/* ================================================================= */}
+        <section
+          id="faculty-tools-section"
+          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              <span>{t('گام ۳ · آزمایشگاه‌های محاسباتی و ابزارهای متصل', 'Step 3 · Connected Labs & Engineering Solvers')}</span>
+            </h2>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {uiLang === 'fa'
+                ? 'تمامی لینک‌ها بدون تکرار به نسخه اصلی ابزار/درس متصل می‌شوند'
+                : 'Single canonical instance per tool — shared cleanly across faculties'}
+            </span>
+          </div>
+
+          {activeFaculty.canonicalAssets.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] p-5 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-3">
+              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>
+                {t(
+                  `ابزارهای اختصاصی و دروس ۱۶بخشی این دانشکده طبق نقشه راه در فاز ${activeFaculty.targetPhase} به پروژه اضافه می‌شوند.`,
+                  `Dedicated 16-section lessons and calculators for this faculty are scheduled for Phase ${activeFaculty.targetPhase}.`
+                )}
+              </span>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {activeFaculty.canonicalAssets.map((asset) => (
+                <button
+                  key={asset.id}
+                  type="button"
+                  onClick={() => onNavigateAsset(asset.target)}
+                  className="text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 dark:hover:border-teal-500 hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="mt-0.5">{assetIcon(asset.target)}</div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                        {langMode === 'en' ? asset.labelEn : asset.labelFa}
+                      </div>
+                      {langMode === 'bi' && (
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate" dir="ltr">
+                          {asset.labelEn}
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1.5 pt-0.5">
+                        <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                          {asset.badge}
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                          {asset.isPrimaryHome
+                            ? uiLang === 'fa' ? 'پایگاه اصلی' : 'Primary'
+                            : uiLang === 'fa' ? 'دسترسی مشترک' : 'Shared'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     );
   }
@@ -419,15 +690,15 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-300 text-xs font-semibold">
               <GraduationCap className="w-4 h-4" />
-              <span>{t('ساختار دانشگاه دیجیتال مهندسی عمران (فاز ۱)', 'Civil Engineering Digital University (Phase 1)')}</span>
+              <span>{t('دانشگاه دیجیتال مهندسی عمران — سامانه جامع آموزشی', 'Civil Engineering Digital University')}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              {t('۱۱ دانشکده تخصصی مهندسی عمران و اتصال یکپارچه به هسته MecMovies', '11 Civil Engineering Faculties Integrated with MecMovies Core')}
+              {t('۱۱ دانشکده تخصصی دانشگاه عمران و آزمایشگاه‌های مهندسی', '11 Specialized Faculties & Interactive Engineering Labs')}
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {t(
-                'تمامی ۱۶ فصل، ۱۶۴ ماژول، ۲۰ ابزار محاسباتی تخصصی، تحلیلگر قاب دوبعدی P-Δ، استودیو سه‌بعدی و بانک مسائل بدون تغییر مسیرهای قبلی در دانشکده‌های تخصصی سازماندهی شده‌اند.',
-                'All 16 chapters, 164 modules, 20 engineering solvers, 2D P-Δ Frame analyzer, 3D studios, and problem banks are organized across 11 faculties while preserving all legacy routes and user progress.'
+                'تمامی ۱۶ فصل پایه، ۱۶۴ ماژول تعاملی، ۲۷ ابزار محاسباتی تخصصی، تحلیلگر قاب دوبعدی P-Δ، استودیو سه‌بعدی و بانک مسائل در ۱۱ دانشکده تخصصی سازماندهی شده‌اند.',
+                'All 16 foundation chapters, 164 interactive modules, 27 engineering solvers, 2D P-Δ Frame analyzer, 3D studios, and problem banks are organized across 11 specialized faculties.'
               )}
             </p>
           </div>
@@ -447,10 +718,41 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             </div>
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] px-3.5 py-2.5 text-center">
               <div className="text-lg font-bold font-mono-tabular text-sky-700 dark:text-sky-400">164</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'ماژول MecMovies' : 'Core Modules'}</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'ماژول پایه' : 'Core Modules'}</div>
             </div>
           </div>
         </div>
+
+        {/* Freshman Pre-Chapter 0 Callout for High-School Graduates */}
+        {onOpenCivilIntro && (
+          <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 shrink-0" />
+                <span>
+                  {t(
+                    'تازه از دبیرستان وارد شده‌اید یا نمی‌دانید مهندسی عمران دقیقاً چیست؟',
+                    'Fresh From High School or New to Civil Engineering?'
+                  )}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                {t(
+                  'از پیش‌فصل ۰ شروع کنید: توضیح کاملاً ساده بدون پیش‌نیاز + آزمایشگاه حسی انتقال بار و زلزله تا خاک.',
+                  'Start with Pre-Chapter 0: zero-prerequisite guide from high-school physics plus interactive load-path lab.'
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenCivilIntro}
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>{t('پیش‌فصل ۰: اصلاً عمران چیست؟', 'Pre-Chapter 0: What Is Civil Eng.?')}</span>
+              {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        )}
 
         {/* Filter & Search Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -576,7 +878,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                     onClick={() => onSelectFaculty(fac.id)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
                   >
-                    <span>{uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}</span>
+                    <span>{uiLang === 'fa' ? 'درسنامه و سرفصل‌ها' : 'Textbook & Faculty'}</span>
                     {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                   </button>
                 </div>

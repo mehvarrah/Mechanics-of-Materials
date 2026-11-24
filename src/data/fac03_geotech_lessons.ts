@@ -795,7 +795,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     code: 'GT-307',
     titleFa: 'مقاومت برشی خاک، معیار مور–کولمب و آزمایش‌های مکانیک خاک',
     titleEn: 'Soil Shear Strength, Mohr–Coulomb Failure & Lab Testing',
-    prerequisitesFa: ['دایره مور تنش‌ها (فصل ۱۲ MecMovies / ماشین‌حساب ۱۱)', 'تنش مؤثر'],
+    prerequisitesFa: ['دایره مور تنش‌ها (فصل ۱۲ دروس پایه / ماشین‌حساب ۱۱)', 'تنش مؤثر'],
     prerequisitesEn: ["Mohr's circle of stress (Calc 11)", 'Effective stress principle'],
     learningObjectivesFa: [
       'بیان معیار شکست خطی مور–کولمب بر حسب پارامترهای مؤثر (c′, φ′) و کل (cu, φu)',

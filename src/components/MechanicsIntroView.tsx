@@ -20,6 +20,7 @@ interface MechanicsIntroViewProps {
   langMode: LangMode;
   onOpenChapter: (chId: string) => void;
   onOpenChapters: () => void;
+  onOpenFaculty1?: () => void;
   onBackHome: () => void;
 }
 
@@ -71,6 +72,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
   langMode,
   onOpenChapter,
   onOpenChapters,
+  onOpenFaculty1,
   onBackHome,
 }) => {
   const isFa = langMode !== 'en';
@@ -152,13 +154,21 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
     <div className="space-y-6">
       {/* Breadcrumb */}
       <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+        <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
           <button type="button" onClick={onBackHome} className="hover:text-teal-700 cursor-pointer">
             {isFa ? 'خانه' : 'Home'}
           </button>
+          {onOpenFaculty1 && (
+            <>
+              <span aria-hidden="true">/</span>
+              <button type="button" onClick={onOpenFaculty1} className="hover:text-teal-700 cursor-pointer">
+                {isFa ? 'دانشکده ۱ (استاتیک و مصالح)' : 'Faculty 1 (Statics & Mechanics)'}
+              </button>
+            </>
+          )}
           <span aria-hidden="true">/</span>
           <span className="text-slate-800 dark:text-slate-200 font-medium">
-            {t('مقدمه: اصلاً مقاومت مصالح چیست؟', 'Introduction: What Is Mechanics of Materials?')}
+            {t('فصل ۰: اصلاً مقاومت مصالح چیست؟', 'Chapter 0: What Is Mechanics of Materials?')}
           </span>
         </div>
 

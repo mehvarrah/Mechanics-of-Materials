@@ -354,7 +354,7 @@ export const AdvancedTopicsView: React.FC<{
       {/* Header */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2">
         <div className="text-xs font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
-          {uiLang === 'fa' ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (خارج از فصول ۱ تا ۱۵ اصلی MecMovies)' : 'Separate Advanced Topics Track (Distinct from Core MecMovies Ch. 1–15)'}
+          {uiLang === 'fa' ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (خارج از فصول ۱ تا ۱۵ هسته پایه دانشگاه عمران)' : 'Separate Advanced Topics Track (Distinct from Core Ch. 1–15)'}
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
           {langMode === 'en'

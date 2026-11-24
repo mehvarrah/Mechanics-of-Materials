@@ -784,60 +784,185 @@ export const TextbookMath: React.FC<TextbookMathProps> = ({
 };
 
 // -----------------------------------------------------------------------------
-// <RichMathText /> — Parses explicit LaTeX delimiters ($...$, $$...$$, \(...\),
-// \[...\]) AND auto-formats engineering variables/subscripts inside prose so raw
-// underscores (`σ_avg`, `A_net`, `τ_pin`, `b_f`) render like printed textbooks!
+// <RichMathText /> — Parses markdown **bold** and `code` outside math, explicit
+// LaTeX delimiters ($...$, $$...$$, \(...\), \[...\]) AND auto-formats
+// engineering variables/subscripts inside prose so everything renders like
+// a printed textbook!
 // -----------------------------------------------------------------------------
 const DELIMITER_OR_SYM_RE =
   /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|[A-Za-zσςτεγδΔθφρναωπΣΦΩμ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπ]+(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
 
+type ProseSegment =
+  | { kind: 'text'; val: string }
+  | { kind: 'bold'; val: string }
+  | { kind: 'code'; val: string };
+
+function findClosingMathDelimiter(src: string, start: number): number {
+  if (src.startsWith('$$', start)) {
+    const close = src.indexOf('$$', start + 2);
+    return close !== -1 ? close + 2 : -1;
+  }
+  if (src[start] === '$') {
+    for (let j = start + 1; j < src.length; j++) {
+      if (src[j] === '\n') return -1;
+      if (src[j] === '\\') {
+        j++;
+        continue;
+      }
+      if (src[j] === '$') return j + 1;
+    }
+    return -1;
+  }
+  if (src.startsWith('\\(', start)) {
+    const close = src.indexOf('\\)', start + 2);
+    return close !== -1 ? close + 2 : -1;
+  }
+  if (src.startsWith('\\[', start)) {
+    const close = src.indexOf('\\]', start + 2);
+    return close !== -1 ? close + 2 : -1;
+  }
+  return -1;
+}
+
+function splitMarkdownProse(src: string): ProseSegment[] {
+  const out: ProseSegment[] = [];
+  let plainStart = 0;
+  let i = 0;
+
+  const pushPlain = (end: number) => {
+    if (end > plainStart) {
+      out.push({ kind: 'text', val: src.slice(plainStart, end) });
+    }
+  };
+
+  while (i < src.length) {
+    const mathEnd = findClosingMathDelimiter(src, i);
+    if (mathEnd > i) {
+      i = mathEnd;
+      continue;
+    }
+
+    if (src.startsWith('**', i) && i + 2 < src.length && !/\s/.test(src[i + 2])) {
+      let j = i + 2;
+      let closeIdx = -1;
+      while (j < src.length) {
+        if (src[j] === '\n') break;
+        const innerMathEnd = findClosingMathDelimiter(src, j);
+        if (innerMathEnd > j) {
+          j = innerMathEnd;
+          continue;
+        }
+        if (src.startsWith('**', j) && j > i + 2 && !/\s/.test(src[j - 1])) {
+          closeIdx = j;
+          break;
+        }
+        j++;
+      }
+      if (closeIdx !== -1) {
+        pushPlain(i);
+        out.push({ kind: 'bold', val: src.slice(i + 2, closeIdx) });
+        i = closeIdx + 2;
+        plainStart = i;
+        continue;
+      }
+    }
+
+    if (src[i] === '`' && i + 1 < src.length && !/\s/.test(src[i + 1])) {
+      let j = i + 1;
+      let closeIdx = -1;
+      while (j < src.length && j - i <= 80) {
+        if (src[j] === '\n') break;
+        if (src[j] === '`' && j > i + 1 && !/\s/.test(src[j - 1])) {
+          closeIdx = j;
+          break;
+        }
+        j++;
+      }
+      if (closeIdx !== -1) {
+        pushPlain(i);
+        out.push({ kind: 'code', val: src.slice(i + 1, closeIdx) });
+        i = closeIdx + 1;
+        plainStart = i;
+        continue;
+      }
+    }
+
+    i++;
+  }
+
+  pushPlain(src.length);
+  return out;
+}
+
+function renderMathAndVars(fragment: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  let last = 0;
+  const re = new RegExp(DELIMITER_OR_SYM_RE.source, 'g');
+  let m: RegExpExecArray | null;
+  let k = 0;
+
+  while ((m = re.exec(fragment)) !== null) {
+    if (m.index > last) {
+      nodes.push(<React.Fragment key={`${keyPrefix}-t-${k++}`}>{fragment.slice(last, m.index)}</React.Fragment>);
+    }
+    const tok = m[0];
+    const isDisplay = tok.startsWith('$$') || tok.startsWith('\\[');
+    const tex = expressionToLatex(tok);
+    const html = katex.renderToString(tex, {
+      displayMode: isDisplay,
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      maxSize: 500,
+      maxExpand: 200,
+    });
+    nodes.push(
+      <span
+        key={`${keyPrefix}-m-${k++}`}
+        dir="ltr"
+        className={
+          isDisplay
+            ? 'katex-textbook block my-2 text-center'
+            : 'katex-textbook inline-block align-baseline mx-0.5 text-[0.95em]'
+        }
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+    last = m.index + tok.length;
+  }
+
+  if (last < fragment.length) {
+    nodes.push(<React.Fragment key={`${keyPrefix}-t-${k++}`}>{fragment.slice(last)}</React.Fragment>);
+  }
+  return nodes;
+}
+
 export const RichMathText: React.FC<{ text: string; className?: string }> = ({ text, className = '' }) => {
   const safeText = typeof text === 'string' ? text : String(text ?? '');
-  const parts = useMemo(() => {
-    const out: { isMath: boolean; display: boolean; val: string }[] = [];
-    let last = 0;
-    const re = new RegExp(DELIMITER_OR_SYM_RE.source, 'g');
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(safeText)) !== null) {
-      if (m.index > last) {
-        out.push({ isMath: false, display: false, val: safeText.slice(last, m.index) });
-      }
-      const tok = m[0];
-      const isDisplay = tok.startsWith('$$') || tok.startsWith('\\[');
-      out.push({ isMath: true, display: isDisplay, val: tok });
-      last = m.index + tok.length;
-    }
-    if (last < safeText.length) {
-      out.push({ isMath: false, display: false, val: safeText.slice(last) });
-    }
-    return out;
-  }, [safeText]);
+  const segments = useMemo(() => splitMarkdownProse(safeText), [safeText]);
 
   return (
     <span className={className}>
-      {parts.map((part, idx) => {
-        if (!part.isMath) return <React.Fragment key={idx}>{part.val}</React.Fragment>;
-        const tex = expressionToLatex(part.val);
-        const html = katex.renderToString(tex, {
-          displayMode: part.display,
-          throwOnError: false,
-          strict: false,
-          trust: false,
-          maxSize: 500,
-          maxExpand: 200,
-        });
-        return (
-          <span
-            key={idx}
-            dir="ltr"
-            className={
-              part.display
-                ? 'katex-textbook block my-2 text-center'
-                : 'katex-textbook inline-block align-baseline mx-0.5 text-[0.95em]'
-            }
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        );
+      {segments.map((seg, idx) => {
+        if (seg.kind === 'bold') {
+          return (
+            <strong key={`b-${idx}`} className="font-bold text-slate-900 dark:text-white">
+              {renderMathAndVars(seg.val, `b-${idx}`)}
+            </strong>
+          );
+        }
+        if (seg.kind === 'code') {
+          return (
+            <code
+              key={`c-${idx}`}
+              dir="ltr"
+              className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 dark:bg-slate-800 text-teal-800 dark:text-teal-300 font-mono text-[0.88em]"
+            >
+              {seg.val}
+            </code>
+          );
+        }
+        return <React.Fragment key={`p-${idx}`}>{renderMathAndVars(seg.val, `p-${idx}`)}</React.Fragment>;
       })}
     </span>
   );

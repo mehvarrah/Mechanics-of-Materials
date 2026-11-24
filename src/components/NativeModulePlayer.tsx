@@ -1665,7 +1665,7 @@ const EngineeringGameStage: React.FC<GameStageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
           <Trophy className="w-4 h-4" />
-          <span>{uiLang === 'fa' ? 'چالش تعاملی MecMovies' : 'Interactive Mechanics Challenge'}</span>
+          <span>{uiLang === 'fa' ? 'چالش تعاملی مهندسی' : 'Interactive Mechanics Challenge'}</span>
         </div>
 
         <div className="flex items-center gap-4 text-xs font-mono-tabular">

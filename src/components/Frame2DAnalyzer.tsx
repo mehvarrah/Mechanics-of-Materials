@@ -3,19 +3,24 @@ import {
   AlertTriangle,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Eraser,
   FilePlus2,
   FileText,
   Hand,
+  Layers,
   Maximize2,
   Minimize2,
+  Minus,
   MousePointerClick,
   Pause,
   Play,
   Plus,
   Redo2,
   RotateCcw,
+  RotateCw,
   Sigma,
   SlidersHorizontal,
   Trash2,
@@ -691,7 +696,7 @@ const SupportGraphic: React.FC<{
       transform={`rotate(${-angleDeg} ${px} ${py})`}
       className={ghost ? 'opacity-75 pointer-events-none' : undefined}
     >
-      {!ghost && <rect x={px - 14} y={py + 3} width={28} height={20} rx={4} fill="transparent" />}
+      {!ghost && <rect x={px - 22} y={py} width={44} height={34} rx={8} fill="transparent" />}
       {support === 'fixed' && (
         <g className={strokeCls}>
           <line x1={px - 12} y1={py + 5} x2={px + 12} y2={py + 5} strokeWidth="2.4" />
@@ -855,17 +860,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [showInspectorInFs, setShowInspectorInFs] = useState<boolean>(false);
   const [fsStageSize, setFsStageSize] = useState<{ w: number; h: number }>({ w: 1280, h: 720 });
+  const [normalStageSize, setNormalStageSize] = useState<{ w: number; h: number }>({ w: BASE_SVG_W, h: BASE_SVG_H });
+  const [toolGroup, setToolGroup] = useState<'select' | 'draw' | 'support' | 'load'>('select');
+  const [showMobileLayersBar, setShowMobileLayersBar] = useState<boolean>(false);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const viewportStageRef = useRef<HTMLDivElement>(null);
   const ribbonRef = useRef<HTMLDivElement>(null);
+  const inspectorSectionRef = useRef<HTMLDivElement>(null);
   const dragInfoRef = useRef<DragInfo | null>(null);
   const suppressClickRef = useRef<boolean>(false);
   const uidCounterRef = useRef<number>(100);
   const prevExpandedRef = useRef<boolean>(false);
+  const lastNormalMobileRef = useRef<boolean | null>(null);
+  const activePointersRef = useRef<Map<number, { clientX: number; clientY: number; pointerType: string }>>(new Map());
+  const pinchRef = useRef<{ dist0: number; midX0: number; midY0: number; cam0: CameraState } | null>(null);
+  const lastPointerTypeRef = useRef<string>('mouse');
 
-  const svgW = isExpanded ? fsStageSize.w : BASE_SVG_W;
-  const svgH = isExpanded ? fsStageSize.h : BASE_SVG_H;
+  const svgW = isExpanded ? fsStageSize.w : normalStageSize.w;
+  const svgH = isExpanded ? fsStageSize.h : normalStageSize.h;
 
   const nextUid = (prefix: string) => {
     uidCounterRef.current += 1;
@@ -949,14 +962,38 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const canUndo = histIdx > 0;
   const canRedo = histIdx < history.length - 1;
 
-  // Measure fullscreen viewport stage so SVG fills 100vw x 100vh seamlessly with zero letterboxing
+  // Measure normal & fullscreen viewport stage so SVG adapts cleanly to phones (1:1 CSS parity) and 100vw x 100vh desktop
   useEffect(() => {
     if (!isExpanded) {
-      if (prevExpandedRef.current) {
-        prevExpandedRef.current = false;
-        setCamera(computeFitCamera(liveRef.current.model.nodes, BASE_SVG_W, BASE_SVG_H));
+      const measureNormal = (forceRefit: boolean) => {
+        const el = viewportStageRef.current;
+        const rect = el ? el.getBoundingClientRect() : null;
+        const cw = rect?.width || (typeof window !== 'undefined' ? window.innerWidth : BASE_SVG_W);
+        const isNarrow = cw > 0 && cw < 720;
+        const nextW = isNarrow ? Math.max(320, Math.round(cw)) : BASE_SVG_W;
+        const nextH = isNarrow ? Math.max(360, Math.min(430, Math.round(cw * 1.05))) : BASE_SVG_H;
+        setNormalStageSize((prev) => (prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }));
+        if (forceRefit || (lastNormalMobileRef.current !== null && lastNormalMobileRef.current !== isNarrow)) {
+          setCamera(computeFitCamera(liveRef.current.model.nodes, nextW, nextH));
+        }
+        lastNormalMobileRef.current = isNarrow;
+      };
+
+      const exitingFs = prevExpandedRef.current;
+      prevExpandedRef.current = false;
+      measureNormal(exitingFs);
+
+      let ro: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== 'undefined' && viewportStageRef.current) {
+        ro = new ResizeObserver(() => measureNormal(false));
+        ro.observe(viewportStageRef.current);
       }
-      return;
+      const onResize = () => measureNormal(false);
+      window.addEventListener('resize', onResize);
+      return () => {
+        ro?.disconnect();
+        window.removeEventListener('resize', onResize);
+      };
     }
 
     const prevOverflow = document.body.style.overflow;
@@ -965,7 +1002,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const measure = (shouldRefit: boolean) => {
       const el = viewportStageRef.current;
       const rect = el ? el.getBoundingClientRect() : null;
-      const w = Math.max(360, Math.round(rect?.width || window.innerWidth || 1280));
+      const w = Math.max(320, Math.round(rect?.width || window.innerWidth || 1280));
       const h = Math.max(360, Math.round(rect?.height || window.innerHeight || 720));
       setFsStageSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
       if (shouldRefit) {
@@ -992,15 +1029,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     };
   }, [isExpanded]);
 
-  // Close CAD ribbon dropdowns on outside click
+  // Close CAD ribbon dropdowns on outside click / touch
   useEffect(() => {
-    const onDocDown = (e: MouseEvent) => {
+    const onDocDown = (e: PointerEvent) => {
       if (ribbonRef.current && !ribbonRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
       }
     };
-    document.addEventListener('mousedown', onDocDown);
-    return () => document.removeEventListener('mousedown', onDocDown);
+    document.addEventListener('pointerdown', onDocDown);
+    return () => document.removeEventListener('pointerdown', onDocDown);
   }, []);
 
   // Animation loop for Deformed shape
@@ -1216,7 +1253,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     };
   };
 
-  const clientToSvgAndSnap = (clientX: number, clientY: number, overrideTool?: CanvasTool) => {
+  const clientToSvgAndSnap = (clientX: number, clientY: number, overrideTool?: CanvasTool, isTouch?: boolean) => {
     const svgEl = svgRef.current;
     const cam = liveRef.current.camera;
     const step = liveRef.current.snapStep;
@@ -1224,6 +1261,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const effTool = overrideTool ?? liveRef.current.tool;
     const isMemberLoadTool = effTool === 'load_p' || effTool === 'load_w' || effTool === 'load_m0';
     const isNodalLoadTool = effTool === 'load_fy' || effTool === 'load_fx' || effTool === 'load_mz';
+    const touchBoost = isTouch ?? lastPointerTypeRef.current === 'touch' ? 1.45 : 1;
     if (!svgEl) {
       return {
         px: 0,
@@ -1241,7 +1279,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const rawWy = cam.cy - (py - curH / 2) / cam.pxPerM;
 
     let snapNodeId: string | null = null;
-    let bestDist = isNodalLoadTool ? 38 : 15;
+    let bestDist = (isNodalLoadTool ? 40 : 18) * touchBoost;
     for (const n of curModel.nodes) {
       const nx = curW / 2 + (n.x - cam.cx) * cam.pxPerM;
       const ny = curH / 2 - (n.y - cam.cy) * cam.pxPerM;
@@ -1256,7 +1294,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     const memberSnap =
       snapNodeId && !isMemberLoadTool
         ? null
-        : findMemberSnap(px, py, curModel, cam, isMemberLoadTool ? 38 : 18, isMemberLoadTool);
+        : findMemberSnap(px, py, curModel, cam, (isMemberLoadTool ? 40 : 22) * touchBoost, isMemberLoadTool);
     const wx = isMemberLoadTool && memberSnap
       ? memberSnap.wx
       : snappedNode
@@ -1530,7 +1568,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     }));
   };
 
-  // Global Mouse Drag, Wheel-to-Cursor Zoom, and Keyboard Shortcuts
+  // Global Unified Pointer Drag, Two-Finger Pinch-Zoom/Pan, Wheel-to-Cursor Zoom, and Keyboard Shortcuts
   useEffect(() => {
     const svgEl = svgRef.current;
 
@@ -1557,10 +1595,45 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       svgEl.addEventListener('wheel', handleWheel, { passive: false });
     }
 
-    const handleWinMouseMove = (e: MouseEvent) => {
+    const handleWinPointerMove = (e: PointerEvent) => {
+      lastPointerTypeRef.current = e.pointerType || 'mouse';
+      if (activePointersRef.current.has(e.pointerId)) {
+        activePointersRef.current.set(e.pointerId, {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          pointerType: e.pointerType,
+        });
+      }
+
+      // Two-Finger Pinch-to-Zoom & Two-Finger Pan
+      if (activePointersRef.current.size >= 2 && pinchRef.current && svgEl) {
+        const pts = Array.from(activePointersRef.current.values());
+        const p1 = pts[0];
+        const p2 = pts[1];
+        const dist = Math.max(10, Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY));
+        const midX = (p1.clientX + p2.clientX) / 2;
+        const midY = (p1.clientY + p2.clientY) / 2;
+        const { dist0, midX0, midY0, cam0 } = pinchRef.current;
+        const curW = liveRef.current.svgW;
+        const curH = liveRef.current.svgH;
+        const { px: midPx0, py: midPy0 } = clientToSvgCoords(svgEl, midX0, midY0, curW, curH);
+        const { px: midPx, py: midPy } = clientToSvgCoords(svgEl, midX, midY, curW, curH);
+        const nextPx = Math.max(12, Math.min(220, cam0.pxPerM * (dist / Math.max(10, dist0))));
+        const wx0 = cam0.cx + (midPx0 - curW / 2) / cam0.pxPerM;
+        const wy0 = cam0.cy - (midPy0 - curH / 2) / cam0.pxPerM;
+        setCamera({
+          cx: wx0 - (midPx - curW / 2) / nextPx,
+          cy: wy0 + (midPy - curH / 2) / nextPx,
+          pxPerM: nextPx,
+        });
+        return;
+      }
+
       const drag = dragInfoRef.current;
       if (!drag || !svgEl) return;
 
+      const isTouch = e.pointerType === 'touch';
+      const slop = isTouch ? 8 : 4;
       const curW = liveRef.current.svgW;
       const curH = liveRef.current.svgH;
       const rect = svgEl.getBoundingClientRect();
@@ -1572,7 +1645,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       if (drag.kind === 'pan') {
         const dxClient = e.clientX - drag.startClientX;
         const dyClient = e.clientY - drag.startClientY;
-        if (Math.hypot(dxClient, dyClient) > 5) {
+        if (Math.hypot(dxClient, dyClient) > slop) {
           drag.moved = true;
           suppressClickRef.current = true;
         }
@@ -1587,9 +1660,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
 
       if (drag.kind === 'draw_member') {
-        const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY);
+        const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, undefined, isTouch);
         setHoverInfo({ wx, wy, snapNodeId, memberSnap });
-        if (Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) > 10) {
+        if (Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) > (isTouch ? 14 : 10)) {
           drag.moved = true;
         }
         return;
@@ -2166,12 +2239,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
     };
 
-    const handleWinMouseUp = (e: MouseEvent) => {
+    const handleWinPointerUp = (e: PointerEvent) => {
+      activePointersRef.current.delete(e.pointerId);
+      if (activePointersRef.current.size < 2) {
+        pinchRef.current = null;
+      }
       const drag = dragInfoRef.current;
       if (!drag) return;
 
+      const isTouch = e.pointerType === 'touch';
       if (drag.kind === 'draw_member' && drag.moved) {
-        const { wx, wy, snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY);
+        const { wx, wy, snapNodeId } = clientToSvgAndSnap(e.clientX, e.clientY, undefined, isTouch);
         const curNodes = liveRef.current.model.nodes;
         const { node: endNode, added } = getOrCreateNodeAt(curNodes, wx, wy, snapNodeId);
         if (endNode.id !== drag.startNodeId) {
@@ -2394,13 +2472,26 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       }
     };
 
-    window.addEventListener('mousemove', handleWinMouseMove);
-    window.addEventListener('mouseup', handleWinMouseUp);
+    const handleWinPointerCancel = (e: PointerEvent) => {
+      activePointersRef.current.delete(e.pointerId);
+      if (activePointersRef.current.size < 2) {
+        pinchRef.current = null;
+      }
+      dragInfoRef.current = null;
+      setActiveDragKind(null);
+      setSupportDragPreview(null);
+      setLoadDragPreview(null);
+    };
+
+    window.addEventListener('pointermove', handleWinPointerMove);
+    window.addEventListener('pointerup', handleWinPointerUp);
+    window.addEventListener('pointercancel', handleWinPointerCancel);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       if (svgEl) svgEl.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('mousemove', handleWinMouseMove);
-      window.removeEventListener('mouseup', handleWinMouseUp);
+      window.removeEventListener('pointermove', handleWinPointerMove);
+      window.removeEventListener('pointerup', handleWinPointerUp);
+      window.removeEventListener('pointercancel', handleWinPointerCancel);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -2567,8 +2658,30 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     return map[t] ?? null;
   };
 
-  const handleSvgMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
+  const handleSvgPointerDownCapture = (e: React.PointerEvent<SVGSVGElement>) => {
+    lastPointerTypeRef.current = e.pointerType || 'mouse';
+    activePointersRef.current.set(e.pointerId, {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      pointerType: e.pointerType,
+    });
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist0 = Math.max(10, Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY));
+      const midX0 = (pts[0].clientX + pts[1].clientX) / 2;
+      const midY0 = (pts[0].clientY + pts[1].clientY) / 2;
+      pinchRef.current = { dist0, midX0, midY0, cam0: { ...liveRef.current.camera } };
+      dragInfoRef.current = null;
+      setActiveDragKind(null);
+      setSupportDragPreview(null);
+      setLoadDragPreview(null);
+      suppressClickRef.current = true;
+    }
+  };
+
+  const handleSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     setOpenMenu(null);
+    if (activePointersRef.current.size >= 2) return;
     if (e.button === 1 || tool === 'pan' || (tool === 'select' && e.target === e.currentTarget)) {
       e.preventDefault();
       dragInfoRef.current = {
@@ -2703,9 +2816,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     }
   };
 
-  const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (dragInfoRef.current) return;
-    const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, tool);
+  const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (dragInfoRef.current || activePointersRef.current.size >= 2) return;
+    if (e.pointerType === 'touch') return;
+    const { wx, wy, snapNodeId, memberSnap } = clientToSvgAndSnap(e.clientX, e.clientY, tool, false);
     setHoverInfo({ wx, wy, snapNodeId, memberSnap });
   };
 
@@ -2841,8 +2955,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     setInspectorTab('editor');
   };
 
-  const handleNodeMouseDown = (e: React.MouseEvent, node: FrameNode) => {
-    if (e.button === 1) return;
+  const handleNodePointerDown = (e: React.PointerEvent, node: FrameNode) => {
+    if (e.button === 1 || activePointersRef.current.size >= 2) return;
     setOpenMenu(null);
     if (tool === 'select') {
       e.stopPropagation();
@@ -2963,8 +3077,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     setSelectedMemberId('');
   };
 
-  const handleSupportMouseDown = (e: React.MouseEvent, node: FrameNode) => {
-    if (e.button === 1 || node.support === 'free') return;
+  const handleSupportPointerDown = (e: React.PointerEvent, node: FrameNode) => {
+    if (e.button === 1 || node.support === 'free' || activePointersRef.current.size >= 2) return;
     setOpenMenu(null);
     if (tool === 'select' || supportToolToType(tool)) {
       e.stopPropagation();
@@ -3009,8 +3123,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     setSelectedMemberId('');
   };
 
-  const handleMemberMouseDown = (e: React.MouseEvent, m: FrameMember) => {
-    if (e.button === 1) return;
+  const handleMemberPointerDown = (e: React.PointerEvent, m: FrameMember) => {
+    if (e.button === 1 || activePointersRef.current.size >= 2) return;
     setOpenMenu(null);
     if (tool === 'select') {
       e.stopPropagation();
@@ -3582,12 +3696,20 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     setTool(id);
     setPendingStartNodeId(null);
     setOpenMenu(null);
-    if (id.startsWith('load_')) {
+    if (id === 'add_node' || id === 'add_frame' || id === 'add_truss' || id === 'hinge_release') {
+      setToolGroup('draw');
+    } else if (id.startsWith('sup_')) {
+      setToolGroup('support');
+    } else if (id.startsWith('load_')) {
+      setToolGroup('load');
       setShowLoads(true);
+    } else if (id === 'select' || id === 'pan' || id === 'delete_item') {
+      setToolGroup('select');
     }
   };
 
   const isMemberMenuActive = tool === 'add_frame' || tool === 'add_truss' || tool === 'hinge_release';
+  const isDrawGroupActive = isMemberMenuActive || tool === 'add_node';
   const isSupportMenuActive =
     tool === 'sup_fixed' || tool === 'sup_pin' || tool === 'sup_roller_y' || tool === 'sup_roller_x' || tool === 'sup_spring' || tool === 'sup_free';
   const isLoadMenuActive =
@@ -3667,23 +3789,23 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       ref={ribbonRef}
       className={
         isExpanded
-          ? 'flex flex-wrap items-center justify-center gap-1.5 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-xl px-2.5 py-1.5'
-          : 'flex flex-wrap items-center justify-between gap-2 bg-slate-100 dark:bg-[#172126] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2'
+          ? 'flex flex-wrap items-center justify-center gap-1.5 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-xl px-2 py-1.5 max-w-[calc(100vw-20px)]'
+          : 'flex flex-wrap items-center justify-between gap-2 bg-slate-100 dark:bg-[#172126] border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-2'
       }
     >
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
         {/* Select / Move */}
         <button
           type="button"
           onClick={() => selectCadTool('select')}
-          title={uiLang === 'fa' ? 'انتخاب و کشیدن با ماوس' : 'Select & Drag'}
-          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+          title={uiLang === 'fa' ? 'انتخاب و کشیدن' : 'Select & Drag'}
+          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
             tool === 'select'
               ? 'bg-teal-700 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
           }`}
         >
-          <MousePointerClick className="w-4 h-4" />
+          <MousePointerClick className="w-4 h-4 shrink-0" />
           <span>{uiLang === 'fa' ? 'انتخاب' : 'Select'}</span>
         </button>
 
@@ -3692,446 +3814,227 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           type="button"
           onClick={() => selectCadTool('pan')}
           title={uiLang === 'fa' ? 'جابجایی بوم' : 'Pan View'}
-          className={`min-h-[36px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+          className={`min-h-[40px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
             tool === 'pan'
               ? 'bg-teal-700 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
           }`}
         >
-          <Hand className="w-4 h-4" />
+          <Hand className="w-4 h-4 shrink-0" />
+          <span className="sm:hidden">{uiLang === 'fa' ? 'بوم' : 'Pan'}</span>
         </button>
 
-        <span className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-0.5" />
+        <span className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-0.5 shrink-0" />
 
-        {/* 1. Node Tool */}
+        {/* Draw Group (Member / Node / Hinge) */}
         <button
           type="button"
-          onClick={() => selectCadTool('add_node')}
-          title={uiLang === 'fa' ? 'افزودن گره' : 'Add Node'}
-          className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-            tool === 'add_node'
+          onClick={() => {
+            if (!isDrawGroupActive) {
+              selectCadTool('add_frame');
+            } else {
+              setToolGroup((g) => (g === 'draw' ? 'select' : 'draw'));
+            }
+          }}
+          title={uiLang === 'fa' ? 'رسم عضو، گره و مفصل' : 'Draw Members, Nodes & Hinges'}
+          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+            isDrawGroupActive || toolGroup === 'draw'
               ? 'bg-amber-500 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
           }`}
         >
-          <CadSvgIcon kind="node" />
-          <span className="hidden sm:inline">{uiLang === 'fa' ? 'گره' : 'Node'}</span>
+          <CadSvgIcon kind="member" />
+          <span>{uiLang === 'fa' ? 'ترسیم' : 'Draw'}</span>
         </button>
 
-              {/* 2. Member Dropdown (Frame, Truss, Section, Internal Hinge) */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setOpenMenu((m) => (m === 'member' ? null : 'member'))}
-                  title={uiLang === 'fa' ? 'اعضا و مفصل داخلی' : 'Members & Hinges'}
-                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                    isMemberMenuActive
-                      ? 'bg-amber-500 text-white shadow-sm'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <CadSvgIcon kind="member" />
-                  <span className="hidden sm:inline">{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
-                  <ChevronDown className="w-3.5 h-3.5 opacity-75" />
-                </button>
-                {openMenu === 'member' && (
-                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[225px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('add_frame')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'add_frame'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="member" />
-                      <span>{uiLang === 'fa' ? 'افزودن عضو قابی (خمشی)' : 'Add Frame Element'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('add_truss')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'add_truss'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="member" />
-                      <span>{uiLang === 'fa' ? 'افزودن عضو خرپایی (محوری)' : 'Add Truss Element'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInspectorTab('editor');
-                        setOpenMenu(null);
-                      }}
-                      className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    >
-                      <CadSvgIcon kind="section" />
-                      <span>{uiLang === 'fa' ? 'انتخاب پروفیل و مقاطع (IPE/HEB)' : 'Member Sections'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('hinge_release')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'hinge_release'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="hinge" />
-                      <span>{uiLang === 'fa' ? 'مفصل داخلی رهاسازی لنگر (M=0)' : 'Add Internal Pin / Hinge'}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+        {/* Supports Group */}
+        <button
+          type="button"
+          onClick={() => {
+            if (!isSupportMenuActive) {
+              selectCadTool('sup_pin');
+            } else {
+              setToolGroup((g) => (g === 'support' ? 'select' : 'support'));
+            }
+          }}
+          title={uiLang === 'fa' ? 'تکیه‌گاه‌ها' : 'Supports'}
+          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+            isSupportMenuActive || toolGroup === 'support'
+              ? 'bg-teal-700 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+          }`}
+        >
+          <CadSvgIcon kind="fixed" />
+          <span>{uiLang === 'fa' ? 'تکیه‌گاه' : 'Support'}</span>
+        </button>
 
-              {/* 3. Supports Dropdown (Fixed, Pin, Roller Y, Roller X, Free) */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setOpenMenu((m) => (m === 'support' ? null : 'support'))}
-                  title={uiLang === 'fa' ? 'تکیه‌گاه‌ها' : 'Supports'}
-                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                    isSupportMenuActive
-                      ? 'bg-teal-700 text-white shadow-sm'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <CadSvgIcon kind="fixed" />
-                  <span className="hidden sm:inline">{uiLang === 'fa' ? 'تکیه‌گاه' : 'Support'}</span>
-                  <ChevronDown className="w-3.5 h-3.5 opacity-75" />
-                </button>
-                {openMenu === 'support' && (
-                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[215px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('sup_fixed')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'sup_fixed'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="fixed" />
-                      <span>{uiLang === 'fa' ? 'تکیه‌گاه گیردار (Fixed)' : 'Fixed Support'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('sup_pin')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'sup_pin'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="pin" />
-                      <span>{uiLang === 'fa' ? 'تکیه‌گاه مفصلی (Pin)' : 'Hinge / Pin Support'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('sup_roller_y')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'sup_roller_y'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="roller" />
-                      <span>{uiLang === 'fa' ? 'غلتک افقی (Roller Y)' : 'Roller Support (Y)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('sup_roller_x')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'sup_roller_x'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="roller" />
-                      <span>{uiLang === 'fa' ? 'غلتک قائم (Roller X)' : 'Roller Support (X)'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('sup_spring')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'sup_spring'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <CadSvgIcon kind="fixed" />
-                      <span>{uiLang === 'fa' ? 'فنر الاستیک (Spring)' : 'Elastic Spring Support'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectCadTool('sup_free')}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer ${
-                        tool === 'sup_free'
-                          ? 'bg-rose-600 text-white'
-                          : 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30'
-                      }`}
-                    >
-                      <Trash2 className="w-4 h-4 shrink-0" />
-                      <span>{uiLang === 'fa' ? 'حذف تکیه‌گاه (آزاد)' : 'Delete Support'}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+        {/* Loads & Moments Group */}
+        <button
+          type="button"
+          onClick={() => {
+            if (!isLoadMenuActive) {
+              selectCadTool('load_p');
+            } else {
+              setToolGroup((g) => (g === 'load' ? 'select' : 'load'));
+            }
+          }}
+          title={uiLang === 'fa' ? 'بارها و ممان‌ها' : 'Loads & Moments'}
+          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+            isLoadMenuActive || toolGroup === 'load'
+              ? 'bg-rose-600 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+          }`}
+        >
+          <CadSvgIcon kind="point_load" />
+          <span>{uiLang === 'fa' ? 'بار / ممان' : 'Loads'}</span>
+        </button>
 
-              {/* 4. Loads & Moments Dropdown */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setOpenMenu((m) => (m === 'load' ? null : 'load'))}
-                  title={uiLang === 'fa' ? 'بارها و ممان‌ها' : 'Loads & Moments'}
-                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                    isLoadMenuActive
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <CadSvgIcon kind="point_load" />
-                  <span className="hidden sm:inline">{uiLang === 'fa' ? 'بار / ممان' : 'Loads'}</span>
-                  <ChevronDown className="w-3.5 h-3.5 opacity-75" />
-                </button>
-                {openMenu === 'load' && (
-                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[240px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-0.5 text-xs">
-                    {(
-                      [
-                        { id: 'load_fy' as const, icon: 'point_load' as const, activeCls: 'bg-rose-600 text-white', fa: 'بار متمرکز گره (قائم Fy)', en: 'Nodal Point Load (Fy)' },
-                        { id: 'load_fx' as const, icon: 'point_load' as const, activeCls: 'bg-rose-600 text-white', fa: 'بار متمرکز گره (افقی Fx)', en: 'Nodal Lateral Load (Fx)' },
-                        { id: 'load_p' as const, icon: 'point_load' as const, activeCls: 'bg-rose-600 text-white', fa: 'بار متمرکز روی عضو (P)', en: 'Member Point Load (P)' },
-                        { id: 'load_w' as const, icon: 'udl' as const, activeCls: 'bg-amber-500 text-white', fa: 'بار گسترده روی عضو (w)', en: 'Distributed Load (w)' },
-                        { id: 'load_m0' as const, icon: 'moment' as const, activeCls: 'bg-violet-600 text-white', fa: 'ممان متمرکز روی عضو (M₀)', en: 'Member Moment (M₀)' },
-                        { id: 'load_mz' as const, icon: 'moment' as const, activeCls: 'bg-violet-600 text-white', fa: 'ممان متمرکز گره (Mz)', en: 'Nodal Moment (Mz)' },
-                      ]
-                    ).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onMouseDown={(e) => {
-                          if (e.button !== 0) return;
-                          dragInfoRef.current = {
-                            kind: 'drop_palette_load',
-                            loadTool: item.id,
-                            val: brushVal,
-                            moved: false,
-                            startClientX: e.clientX,
-                            startClientY: e.clientY,
-                            fromDropdown: true,
-                          };
-                          setActiveDragKind('drop_palette_load');
-                        }}
-                        onClick={() => selectCadTool(item.id)}
-                        className={`w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing select-none ${
-                          tool === item.id
-                            ? item.activeCls
-                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <CadSvgIcon kind={item.icon} />
-                          <span>{uiLang === 'fa' ? item.fa : item.en}</span>
-                        </span>
-                        <span className="text-[10px] opacity-65 font-mono-tabular">
-                          {uiLang === 'fa' ? 'درگ/کلیک' : 'Drag'}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+        {/* Eraser */}
+        <button
+          type="button"
+          onClick={() => selectCadTool('delete_item')}
+          title={uiLang === 'fa' ? 'حذف گره، عضو، تکیه‌گاه یا بار با لمس/کلیک' : 'Eraser'}
+          className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+            tool === 'delete_item'
+              ? 'bg-rose-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+          }`}
+        >
+          <Eraser className="w-4 h-4 shrink-0" />
+          <span>{uiLang === 'fa' ? 'پاک‌کن' : 'Erase'}</span>
+        </button>
+      </div>
 
-              {/* 5. Multi-Layer Display & Diagrams Dropdown */}
-              <div className={isExpanded ? 'relative md:hidden' : 'relative'}>
-                <button
-                  type="button"
-                  onClick={() => setOpenMenu((m) => (m === 'diagram' ? null : 'diagram'))}
-                  title={uiLang === 'fa' ? 'لایه‌های نمایش و نمودارها' : 'Display Layers & Diagrams'}
-                  className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap"
-                >
-                  <CadSvgIcon kind="diagram" />
-                  <span>
-                    {isPureStructure
-                      ? uiLang === 'fa'
-                        ? 'سازه خالص'
-                        : 'Pure'
-                      : activeDiagram === 'none'
-                      ? uiLang === 'fa'
-                        ? 'بدون نمودار'
-                        : 'No Diagram'
-                      : activeDiagram === 'bmd'
-                      ? uiLang === 'fa'
-                        ? 'لنگر M'
-                        : 'BMD (M)'
-                      : activeDiagram === 'sfd'
-                      ? uiLang === 'fa'
-                        ? 'برش V'
-                        : 'SFD (V)'
-                      : activeDiagram === 'afd'
-                      ? uiLang === 'fa'
-                        ? 'محوری N'
-                        : 'AFD (N)'
-                      : activeDiagram === 'deformed'
-                      ? uiLang === 'fa'
-                        ? 'تغییرشکل'
-                        : 'Deflection'
-                      : uiLang === 'fa'
-                      ? 'تنش σ/fy'
-                      : 'Stress %'}
-                  </span>
-                  <ChevronDown className="w-3 h-3 opacity-75" />
-                </button>
-                {openMenu === 'diagram' && (
-                  <div className="absolute top-full mt-1.5 start-0 z-30 min-w-[250px] bg-white dark:bg-[#1C2329] border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 space-y-1 text-xs">
-                    {/* Quick Pure Structure Mode */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        togglePureStructure();
-                        setOpenMenu(null);
-                      }}
-                      className={`w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 font-semibold cursor-pointer ${
-                        isPureStructure
-                          ? 'bg-teal-700 text-white'
-                          : 'bg-slate-100/80 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      <span>{uiLang === 'fa' ? 'حالت خالص سازه (فقط هندسه)' : 'Pure Structure (Geometry Only)'}</span>
-                      <span className="font-mono-tabular text-[10px] opacity-80">
-                        {isPureStructure ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
+      {/* Snap Step & Mobile Inspector Shortcut */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 px-2 py-1.5 rounded-lg text-[11px] min-h-[36px]">
+          <span className="text-slate-500 dark:text-slate-400">
+            {uiLang === 'fa' ? 'گرید:' : 'Grid:'}
+          </span>
+          <select
+            value={snapStep}
+            onChange={(e) => setSnapStep(Number(e.target.value))}
+            dir="ltr"
+            className="bg-transparent font-mono-tabular font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+          >
+            <option value={0.25}>0.25m</option>
+            <option value={0.5}>0.5m</option>
+            <option value={1}>1.0m</option>
+          </select>
+        </div>
 
-                    {/* Simultaneous Multi-Select Visibility Layers */}
-                    <div className="px-2 pt-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-                      {uiLang === 'fa' ? 'لایه‌های هم‌زمان (چندانتخابی)' : 'Simultaneous Layers'}
-                    </div>
-                    {(
-                      [
-                        {
-                          checked: showLoads,
-                          toggle: () => setShowLoads((v) => !v),
-                          fa: 'بارهای خارجی (w, P, M₀, F)',
-                          en: 'External Loads (w, P, M₀)',
-                        },
-                        {
-                          checked: showReactions,
-                          toggle: () => setShowReactions((v) => !v),
-                          fa: 'عکس‌العمل تکیه‌گاه‌ها (R)',
-                          en: 'Support Reactions (Rx, Ry, M)',
-                        },
-                        {
-                          checked: showValues,
-                          toggle: () => setShowValues((v) => !v),
-                          fa: 'برچسب اعداد و مقادیر',
-                          en: 'Numeric Value Labels',
-                        },
-                      ] as const
-                    ).map((layer, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={layer.toggle}
-                        className="w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-3 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                      >
-                        <span>{uiLang === 'fa' ? layer.fa : layer.en}</span>
-                        <span
-                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                            layer.checked
-                              ? 'bg-teal-700 border-teal-700 text-white'
-                              : 'border-slate-400 dark:border-slate-500'
-                          }`}
-                        >
-                          {layer.checked && (
-                            <svg viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.2">
-                              <path d="M2.5 6.2l2.3 2.3 4.7-4.8" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                        </span>
-                      </button>
-                    ))}
-
-                    <div className="h-px bg-slate-200 dark:bg-slate-700 my-1" />
-                    <div className="px-2 pt-0.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-                      {uiLang === 'fa' ? 'نمودار تحلیلی' : 'Diagram Overlay'}
-                    </div>
-                    {(
-                      [
-                        { id: 'none', fa: 'بدون نمودار تحلیلی', en: 'None' },
-                        { id: 'afd', fa: 'نمودار نیروی محوری (AFD)', en: 'Axial Force Diagram' },
-                        { id: 'sfd', fa: 'نمودار نیروی برشی (SFD)', en: 'Shear Force Diagram' },
-                        { id: 'bmd', fa: 'نمودار لنگر خمشی (BMD)', en: 'Bending Moment Diagram' },
-                        { id: 'deformed', fa: 'منحنی تغییرشکل و خیز', en: 'Deflection (Scaled)' },
-                        { id: 'stress', fa: 'نسبت تنش و کنترل مقطع', en: 'Combined Stress Ratio' },
-                      ] as const
-                    ).map((opt) => {
-                      const active = activeDiagram === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveDiagram(opt.id);
-                            setOpenMenu(null);
-                          }}
-                          className="w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-3 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                        >
-                          <span>{uiLang === 'fa' ? opt.fa : opt.en}</span>
-                          <span
-                            className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                              active ? 'border-teal-600 dark:border-teal-400' : 'border-slate-400 dark:border-slate-500'
-                            }`}
-                          >
-                            {active && <span className="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* 6. Delete Click Tool */}
-              <button
-                type="button"
-                onClick={() => selectCadTool('delete_item')}
-                title={uiLang === 'fa' ? 'حذف گره، عضو، تکیه‌گاه یا بار با کلیک' : 'Eraser (Click item to delete)'}
-                className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                  tool === 'delete_item'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
-                }`}
-              >
-                <Eraser className="w-4 h-4" />
-                <span className="hidden sm:inline">{uiLang === 'fa' ? 'پاک‌کن' : 'Erase'}</span>
-              </button>
-            </div>
-
-            {/* Snap Step Selector */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-lg text-[11px]">
-              <span className="text-slate-500 dark:text-slate-400">
-                {uiLang === 'fa' ? 'گرید:' : 'Grid:'}
-              </span>
-              <select
-                value={snapStep}
-                onChange={(e) => setSnapStep(Number(e.target.value))}
-                dir="ltr"
-                className="bg-transparent font-mono-tabular font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                <option value={0.25}>0.25m</option>
-                <option value={0.5}>0.5m</option>
-                <option value={1}>1.0m</option>
-              </select>
-            </div>
+        {!isExpanded && (
+          <button
+            type="button"
+            onClick={() => inspectorSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="xl:hidden min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>{uiLang === 'fa' ? 'جدول/ویرایش' : 'Inspector'}</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 
   const contextualActionBars = (
     <>
+          {/* Tier 2 Draw Sub-Ribbon (Inline, Mobile-Friendly 1-Tap Chips) */}
+          {(isDrawGroupActive || toolGroup === 'draw') && (
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs ${
+                isExpanded
+                  ? 'bg-white/94 dark:bg-[#131D22]/94 backdrop-blur-md border border-amber-300/80 dark:border-amber-700/70 shadow-xl'
+                  : 'bg-amber-50/75 dark:bg-[#1D1912] border border-amber-200/80 dark:border-amber-900/50'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+                {(
+                  [
+                    { id: 'add_frame' as const, icon: 'member' as const, fa: 'عضو قاب (خمشی)', en: 'Frame Element' },
+                    { id: 'add_truss' as const, icon: 'member' as const, fa: 'عضو خرپا (محوری)', en: 'Truss Element' },
+                    { id: 'add_node' as const, icon: 'node' as const, fa: 'افزودن گره', en: 'Add Node' },
+                    { id: 'hinge_release' as const, icon: 'hinge' as const, fa: 'مفصل داخلی (M=0)', en: 'Internal Hinge' },
+                  ]
+                ).map((item) => {
+                  const active = tool === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectCadTool(item.id)}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                        active
+                          ? 'bg-amber-500 text-white shadow-sm'
+                          : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <CadSvgIcon kind={item.icon} />
+                      <span>{uiLang === 'fa' ? item.fa : item.en}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => selectCadTool('select')}
+                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {uiLang === 'fa' ? 'اتمام رسم' : 'Done'}
+              </button>
+            </div>
+          )}
+
+          {/* Tier 2 Support Sub-Ribbon (Inline 1-Tap Chips — No Clipped Popovers) */}
+          {(isSupportMenuActive || toolGroup === 'support') && (
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs ${
+                isExpanded
+                  ? 'bg-white/94 dark:bg-[#131D22]/94 backdrop-blur-md border border-teal-300/80 dark:border-teal-700/70 shadow-xl'
+                  : 'bg-teal-50/75 dark:bg-[#101C20] border border-teal-200/80 dark:border-teal-900/50'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+                {(
+                  [
+                    { id: 'sup_pin' as const, icon: 'pin' as const, fa: 'مفصلی (Pin)', en: 'Pin' },
+                    { id: 'sup_roller_y' as const, icon: 'roller' as const, fa: 'غلتک افقی', en: 'Roller Y' },
+                    { id: 'sup_roller_x' as const, icon: 'roller' as const, fa: 'غلتک قائم', en: 'Roller X' },
+                    { id: 'sup_fixed' as const, icon: 'fixed' as const, fa: 'گیردار (Fixed)', en: 'Fixed' },
+                    { id: 'sup_spring' as const, icon: 'fixed' as const, fa: 'فنر (Spring)', en: 'Spring' },
+                    { id: 'sup_free' as const, icon: 'node' as const, fa: 'حذف تکیه‌گاه', en: 'Free' },
+                  ]
+                ).map((item) => {
+                  const active = tool === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectCadTool(item.id)}
+                      className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                        active
+                          ? item.id === 'sup_free'
+                            ? 'bg-rose-600 text-white shadow-sm'
+                            : 'bg-teal-700 text-white shadow-sm'
+                          : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {item.id === 'sup_free' ? <Trash2 className="w-3.5 h-3.5 text-rose-500" /> : <CadSvgIcon kind={item.icon} />}
+                      <span>{uiLang === 'fa' ? item.fa : item.en}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => selectCadTool('select')}
+                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {uiLang === 'fa' ? 'انتخاب' : 'Select'}
+              </button>
+            </div>
+          )}
+
           {/* Pro Load Studio Contextual Floating Bar */}
           {isLoadMenuActive && (() => {
             const loadToolKey = tool as 'load_p' | 'load_w' | 'load_m0' | 'load_fy' | 'load_fx' | 'load_mz';
@@ -4163,9 +4066,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             const isMemberTarget = tool === 'load_w' || tool === 'load_p' || tool === 'load_m0';
 
             const loadQuickModes: { id: typeof loadToolKey; fa: string; en: string }[] = [
-              { id: 'load_p', fa: 'متمرکز عضو P', en: 'Point P' },
-              { id: 'load_w', fa: 'گسترده عضو w', en: 'Dist w' },
-              { id: 'load_m0', fa: 'ممان عضو M₀', en: 'Moment M₀' },
+              { id: 'load_p', fa: 'متمرکز P', en: 'Point P' },
+              { id: 'load_w', fa: 'گسترده w', en: 'Dist w' },
+              { id: 'load_m0', fa: 'ممان M₀', en: 'Moment M₀' },
               { id: 'load_fy', fa: 'گره Fy', en: 'Node Fy' },
               { id: 'load_fx', fa: 'گره Fx', en: 'Node Fx' },
               { id: 'load_mz', fa: 'گره Mz', en: 'Node Mz' },
@@ -4173,7 +4076,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
             return (
               <div
-                className={`flex flex-col gap-2 rounded-xl px-3 py-2 text-xs ${
+                className={`flex flex-col gap-2 rounded-xl px-2.5 sm:px-3 py-2 text-xs ${
                   isExpanded
                     ? 'bg-white/94 dark:bg-[#131D22]/94 backdrop-blur-md border border-rose-300/80 dark:border-rose-800/70 shadow-xl'
                     : 'bg-rose-50/75 dark:bg-[#1A161B] border border-rose-200/80 dark:border-rose-900/40'
@@ -4181,7 +4084,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               >
                 {/* Top row: Quick load-type tabs + Stamp onto Selected Member + Done */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1 bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-0.5">
+                  <div className="flex items-center gap-1 overflow-x-auto max-w-full bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-0.5">
                     {loadQuickModes.map((qm) => {
                       const active = tool === qm.id;
                       const activeCls =
@@ -4195,7 +4098,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           key={qm.id}
                           type="button"
                           onClick={() => selectCadTool(qm.id)}
-                          className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                          className={`min-h-[34px] px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                             active
                               ? activeCls
                               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -4231,9 +4134,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             );
                           }
                         }}
-                        className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-teal-600/50 dark:border-teal-500/50 text-teal-700 dark:text-teal-300 text-[11px] font-semibold cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap flex items-center gap-1"
+                        className="min-h-[34px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-teal-600/50 dark:border-teal-500/50 text-teal-700 dark:text-teal-300 text-[11px] font-semibold cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap flex items-center gap-1"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3.5 h-3.5" />
                         <span>
                           {uiLang === 'fa' ? `افزودن به ${activeMember.label}` : `Add to ${activeMember.label}`}
                         </span>
@@ -4242,20 +4145,20 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     <button
                       type="button"
                       onClick={() => selectCadTool('select')}
-                      className="px-2.5 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                      className="min-h-[34px] px-2.5 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                     >
-                      {uiLang === 'fa' ? 'بازگشت به انتخاب' : 'Done'}
+                      {uiLang === 'fa' ? 'انتخاب' : 'Done'}
                     </button>
                   </div>
                 </div>
 
-                {/* Bottom row: Draggable Load Chip + Magnitude + Direction + W Span/Trapezoid */}
+                {/* Bottom row: Draggable Load Chip + Steppers + Direction + W Span/Trapezoid */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {/* Draggable Load Token */}
+                  {/* Draggable Load Token (Touch + Pointer Friendly) */}
                   <button
                     type="button"
-                    onMouseDown={(e) => {
-                      if (e.button !== 0) return;
+                    onPointerDown={(e) => {
+                      if (e.button === 2) return;
                       e.preventDefault();
                       setShowLoads(true);
                       dragInfoRef.current = {
@@ -4280,43 +4183,53 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     title={
                       uiLang === 'fa'
                         ? isMemberTarget
-                          ? 'این نشان را با ماوس بکشید یا مستقیم روی عضو کلیک کنید (چند بار هم‌زمان پشتیبانی می‌شود)'
-                          : 'این نشان را با ماوس بکشید و روی هر گره رها کنید'
+                          ? 'این نشان را بکشید یا مستقیم روی عضو لمس/کلیک کنید'
+                          : 'این نشان را روی گره بکشید یا گره را لمس کنید'
                         : isMemberTarget
-                        ? 'Drag onto any member or click directly on a member (multiple loads stack)'
-                        : 'Drag onto any node to place load'
+                        ? 'Drag onto any member or tap directly on a member'
+                        : 'Drag onto any node or tap a node'
                     }
-                    className={`px-2.5 py-1 rounded-lg border shadow-sm font-mono-tabular font-bold flex items-center gap-1.5 cursor-grab active:cursor-grabbing select-none transition-transform active:scale-95 whitespace-nowrap ${chipColorCls}`}
+                    className={`touch-none min-h-[38px] px-2.5 py-1 rounded-lg border shadow-sm font-mono-tabular font-bold flex items-center gap-1.5 cursor-grab active:cursor-grabbing select-none transition-transform active:scale-95 whitespace-nowrap ${chipColorCls}`}
                   >
                     <CadSvgIcon kind={chipIconKind} />
                     <span dir="ltr">{chipLabel}</span>
                     <span className="text-[10px] font-sans opacity-90 bg-black/15 px-1.5 py-0.5 rounded">
-                      {uiLang === 'fa'
-                        ? isMemberTarget
-                          ? 'درگ یا کلیک روی عضو'
-                          : 'درگ روی گره'
-                        : isMemberTarget
-                        ? 'Drag / Click'
-                        : 'Drag to node'}
+                      {uiLang === 'fa' ? 'بکشید' : 'Drag'}
                     </span>
                   </button>
 
-                  {/* Primary Magnitude Input */}
-                  <label className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                    <span>{tool === 'load_w' ? 'w₁:' : tool === 'load_m0' || tool === 'load_mz' ? 'M:' : 'P:'}</span>
+                  {/* Primary Magnitude Input with −5 / +5 Steppers */}
+                  <div className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap" dir="ltr">
+                    <span className="text-[11px]">{tool === 'load_w' ? 'w₁:' : tool === 'load_m0' || tool === 'load_mz' ? 'M:' : 'P:'}</span>
+                    <button
+                      type="button"
+                      onClick={() => setBrushVal((v) => v - 5)}
+                      aria-label="Decrease load by 5"
+                      className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
                     <input
                       type="number"
                       step="5"
                       dir="ltr"
                       value={brushVal}
                       onChange={(e) => setBrushVal(Number(e.target.value) || 0)}
-                      className="w-16 px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
+                      className="w-16 min-h-[34px] px-2 py-1 text-center rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
                     />
-                  </label>
+                    <button
+                      type="button"
+                      onClick={() => setBrushVal((v) => v + 5)}
+                      aria-label="Increase load by 5"
+                      className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
                   {/* Optional w2 (Trapezoidal/Triangular) for load_w */}
                   {tool === 'load_w' && (
-                    <label className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    <label className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap" dir="ltr">
                       <span>w₂:</span>
                       <input
                         type="number"
@@ -4328,7 +4241,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           const raw = e.target.value;
                           setWEndBrush(raw === '' ? null : Number(raw) || 0);
                         }}
-                        className="w-16 px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
+                        className="w-16 min-h-[34px] px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
                       />
                     </label>
                   )}
@@ -5494,7 +5407,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             {(() => {
               const x0 = 38;
               const x1 = 318;
-              const scrubFromEvent = (e: React.MouseEvent<SVGSVGElement>) => {
+              const scrubFromEvent = (e: React.PointerEvent<SVGSVGElement>) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340;
                 const nextR = Math.min(1, Math.max(0, (svgX - x0) / (x1 - x0)));
@@ -5516,10 +5429,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               return (
                 <svg
                   viewBox="0 0 340 206"
-                  className="w-full h-48 select-none cursor-ew-resize"
-                  onMouseDown={scrubFromEvent}
-                  onMouseMove={(e) => {
-                    if (e.buttons === 1) scrubFromEvent(e);
+                  className="w-full h-48 select-none cursor-ew-resize touch-none"
+                  onPointerDown={(e) => {
+                    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+                    scrubFromEvent(e);
+                  }}
+                  onPointerMove={(e) => {
+                    if (e.buttons === 1 || e.pointerType === 'touch') scrubFromEvent(e);
                   }}
                 >
                   <line x1={x0} y1={nZero} x2={x1} y2={nZero} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
@@ -5759,50 +5675,58 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     >
       {/* Normal Mode Studio Header & Presets Bar */}
       {!isExpanded && (
-        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-            <div>
-              <div className="text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
+        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-3 sm:px-5 sm:py-4 space-y-2.5 sm:space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
+            <div className="min-w-0">
+              <div className="text-[11px] sm:text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
                 {uiLang === 'fa'
                   ? 'ایستگاه CAD تحلیل سازه دوبعدی (FEM / DSM)'
                   : '2D Structural CAD & FEA Workstation'}
               </div>
-              <h2 className={`${compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'} font-bold text-slate-900 dark:text-white`}>
+              <h2 className={`${compact ? 'text-base sm:text-lg' : 'text-base sm:text-xl'} font-bold text-slate-900 dark:text-white`}>
                 {langMode === 'en'
                   ? '2D Frame & Truss Structural Workstation'
                   : 'ایستگاه کاری تحلیل قاب، خرپا و تیرهای دوبعدی (FEM)'}
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                className="px-3 py-1.5 sm:py-2 rounded-lg text-xs font-semibold border border-teal-300 dark:border-teal-700/70 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-300 dark:border-teal-700/70 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? 'نمای تمام‌صفحه' : 'Fullscreen'}</span>
+                <span>{uiLang === 'fa' ? 'تمام‌صفحه' : 'Fullscreen'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleNewBlank}
-                className="px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? 'مدل جدید' : 'Blank'}</span>
+                <span>{uiLang === 'fa' ? 'جدید' : 'Blank'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
               </button>
               <button
                 type="button"
+                onClick={handleExportReport}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'گزارش' : 'Report'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={handleExportSvg}
-                className="px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>SVG</span>
@@ -5810,27 +5734,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>JSON</span>
               </button>
-              <button
-                type="button"
-                onClick={handleExportReport}
-                className="px-2.5 py-1.5 sm:py-2 rounded-lg text-xs font-semibold border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? 'گزارش محاسباتی' : 'Calc Report'}</span>
-              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={handleNewBlank}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 presetId === 'custom_blank'
                   ? 'bg-teal-700 text-white'
                   : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -5845,7 +5761,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectPreset(p.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-teal-700 text-white'
                       : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -5858,7 +5774,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           </div>
 
           {activePresetMeta && (
-            <div className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            <div className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
               <RichMathText text={uiLang === 'fa' ? activePresetMeta.descFa : activePresetMeta.descEn} />
             </div>
           )}
@@ -5882,7 +5798,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           className={
             isExpanded
               ? 'w-full h-full'
-              : 'min-w-0 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5'
+              : 'min-w-0 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-2 sm:p-4 flex flex-col gap-2'
           }
         >
           {/* Normal Mode Top Tool Ribbon, Layer Strip & Contextual Bars */}
@@ -5890,26 +5806,26 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             <>
               {cadToolDockBody}
 
-              <div className="flex flex-wrap items-center justify-between gap-2.5 bg-slate-50 dark:bg-[#0E171C] border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0E171C] border border-slate-200/80 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
+                <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
                   <button
                     type="button"
                     onClick={togglePureStructure}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       isPureStructure
                         ? 'bg-teal-700 text-white shadow-sm'
                         : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
                   >
-                    {uiLang === 'fa' ? 'سازه خالص' : 'Pure Structure'}
+                    {uiLang === 'fa' ? 'سازه خالص' : 'Pure'}
                   </button>
 
-                  <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+                  <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0" />
 
                   {(
                     [
                       { checked: showLoads, toggle: () => setShowLoads((v) => !v), fa: 'بارها', en: 'Loads' },
-                      { checked: showReactions, toggle: () => setShowReactions((v) => !v), fa: 'عکس‌العمل‌ها', en: 'Reactions' },
+                      { checked: showReactions, toggle: () => setShowReactions((v) => !v), fa: 'عکس‌العمل', en: 'Reactions' },
                       { checked: showValues, toggle: () => setShowValues((v) => !v), fa: 'اعداد', en: 'Values' },
                     ] as const
                   ).map((ly, i) => (
@@ -5917,7 +5833,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       key={i}
                       type="button"
                       onClick={ly.toggle}
-                      className={`px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
+                      className={`min-h-[34px] px-2 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
                         ly.checked
                           ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
                           : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
@@ -5939,23 +5855,23 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-[11px]">
+                <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+                  <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-[11px] shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleAnalysisMode('first_order')}
-                      className={`px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[30px] px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
                         (model.analysisMode ?? 'first_order') === 'first_order'
                           ? 'bg-teal-700 text-white'
                           : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {uiLang === 'fa' ? 'مرتبه ۱' : '1st Order'}
+                      {uiLang === 'fa' ? 'مرتبه ۱' : '1st'}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggleAnalysisMode('p_delta')}
-                      className={`px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[30px] px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
                         model.analysisMode === 'p_delta'
                           ? 'bg-indigo-600 text-white'
                           : 'text-slate-600 dark:text-slate-300'
@@ -5967,9 +5883,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   {(
                     [
                       { id: 'none', fa: 'هیچ', en: 'Off' },
-                      { id: 'bmd', fa: 'M', en: 'BMD' },
-                      { id: 'sfd', fa: 'V', en: 'SFD' },
-                      { id: 'afd', fa: 'N', en: 'AFD' },
+                      { id: 'bmd', fa: 'M', en: 'M' },
+                      { id: 'sfd', fa: 'V', en: 'V' },
+                      { id: 'afd', fa: 'N', en: 'N' },
                       { id: 'deformed', fa: 'خیز', en: 'Disp' },
                       { id: 'stress', fa: 'تنش', en: 'σ/fy' },
                     ] as const
@@ -5978,7 +5894,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       key={d.id}
                       type="button"
                       onClick={() => setActiveDiagram(d.id)}
-                      className={`px-2.5 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`min-h-[34px] px-2.5 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         activeDiagram === d.id
                           ? 'bg-slate-800 dark:bg-teal-700 text-white'
                           : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -5999,8 +5915,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             ref={viewportStageRef}
             className={
               isExpanded
-                ? 'relative w-full h-full bg-slate-50 dark:bg-[#081014] overflow-hidden'
-                : 'relative bg-slate-50 dark:bg-[#0B1216] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden'
+                ? 'relative w-full h-full bg-slate-50 dark:bg-[#081014] overflow-hidden touch-none'
+                : 'relative bg-slate-50 dark:bg-[#0B1216] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden touch-none'
             }
           >
             <svg
@@ -6008,11 +5924,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               direction="ltr"
               viewBox={`0 0 ${svgW} ${svgH}`}
               preserveAspectRatio="xMidYMid meet"
-              onMouseDown={handleSvgMouseDown}
-              onMouseMove={handleSvgMouseMove}
-              onMouseLeave={() => setHoverInfo(null)}
+              onPointerDownCapture={handleSvgPointerDownCapture}
+              onPointerDown={handleSvgPointerDown}
+              onPointerMove={handleSvgPointerMove}
+              onPointerLeave={() => setHoverInfo(null)}
               onClick={handleSvgClick}
-              className={`w-full block select-none [direction:ltr] ${
+              className={`w-full block select-none touch-none [direction:ltr] ${
                 isExpanded ? 'h-full' : 'h-auto'
               } ${
                 tool === 'add_node' ||
@@ -6312,11 +6229,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 return (
                   <g key={m.id}>
                     <g
-                      onMouseDown={(e) => handleMemberMouseDown(e, m)}
+                      onPointerDown={(e) => handleMemberPointerDown(e, m)}
                       onClick={(e) => handleMemberClick(e, m)}
                       className={tool === 'select' ? 'cursor-move' : 'cursor-pointer'}
                     >
-                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth="14" />
+                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth="24" />
                       <line
                         x1={x1}
                         y1={y1}
@@ -6465,8 +6382,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     : scaleCursorCls
                                   : 'pointer-events-none'
                               }`}
-                              onMouseDown={(e) => {
-                                if (tool !== 'select') return;
+                              onPointerDown={(e) => {
+                                if (tool !== 'select' || activePointersRef.current.size >= 2) return;
                                 e.stopPropagation();
                                 setSelectedMemberId(m.id);
                                 setSelectedNodeId('');
@@ -6509,9 +6426,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                   x2={tx2}
                                   y2={ty2}
                                   stroke="transparent"
-                                  strokeWidth="12"
+                                  strokeWidth="20"
                                   className={scaleCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6556,9 +6474,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                   x2={tx1}
                                   y2={ty1}
                                   stroke="transparent"
-                                  strokeWidth="12"
+                                  strokeWidth="20"
                                   className={spanCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6578,9 +6497,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                   x2={tx2}
                                   y2={ty2}
                                   stroke="transparent"
-                                  strokeWidth="12"
+                                  strokeWidth="20"
                                   className={spanCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6598,7 +6518,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 {/* Dedicated Base Span Start Handle (◀) */}
                                 <g
                                   className={spanCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6612,7 +6533,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     setActiveDragKind('span_w_start');
                                   }}
                                 >
-                                  <circle cx={gx1} cy={gy1} r="11" fill="transparent" stroke="none" />
+                                  <circle cx={gx1} cy={gy1} r="20" fill="transparent" stroke="none" />
                                   <g transform={`rotate(${memberAngleDeg} ${gx1} ${gy1})`} className="pointer-events-none">
                                     <rect
                                       x={gx1 - 4.5}
@@ -6634,7 +6555,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 {/* Dedicated Base Span End Handle (▶) */}
                                 <g
                                   className={spanCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6648,7 +6570,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     setActiveDragKind('span_w_end');
                                   }}
                                 >
-                                  <circle cx={gx2} cy={gy2} r="11" fill="transparent" stroke="none" />
+                                  <circle cx={gx2} cy={gy2} r="20" fill="transparent" stroke="none" />
                                   <g transform={`rotate(${memberAngleDeg} ${gx2} ${gy2})`} className="pointer-events-none">
                                     <rect
                                       x={gx2 - 4.5}
@@ -6671,11 +6593,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 <circle
                                   cx={tx1}
                                   cy={ty1}
-                                  r="10"
+                                  r="20"
                                   fill="transparent"
                                   stroke="none"
                                   className={scaleCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6707,11 +6630,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 <circle
                                   cx={tx2}
                                   cy={ty2}
-                                  r="10"
+                                  r="20"
                                   fill="transparent"
                                   stroke="none"
                                   className={scaleCursorCls}
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6801,8 +6725,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           >
                             <g
                               className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : tool === 'delete_item' ? 'cursor-pointer' : undefined}
-                              onMouseDown={(e) => {
-                                if (tool !== 'select') return;
+                              onPointerDown={(e) => {
+                                if (tool !== 'select' || activePointersRef.current.size >= 2) return;
                                 e.stopPropagation();
                                 setSelectedMemberId(m.id);
                                 setSelectedNodeId('');
@@ -6817,7 +6741,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 }
                               }}
                             >
-                              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="transparent" strokeWidth="14" />
+                              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="transparent" strokeWidth="22" />
                               <line x1={sx} y1={sy} x2={ex - ax * 3} y2={ey - ay * 3} strokeWidth={isPSel ? '2.8' : '2.1'} />
                               <polygon points={arrowPts} stroke="none" />
                             </g>
@@ -6826,11 +6750,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 <circle
                                   cx={sx}
                                   cy={sy}
-                                  r="10"
+                                  r="20"
                                   fill="transparent"
                                   stroke="none"
                                   className="cursor-ns-resize"
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6872,8 +6797,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           >
                             <g
                               className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : tool === 'delete_item' ? 'cursor-pointer' : undefined}
-                              onMouseDown={(e) => {
-                                if (tool !== 'select') return;
+                              onPointerDown={(e) => {
+                                if (tool !== 'select' || activePointersRef.current.size >= 2) return;
                                 e.stopPropagation();
                                 setSelectedMemberId(m.id);
                                 setSelectedNodeId('');
@@ -6888,7 +6813,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 }
                               }}
                             >
-                              <circle cx={cx} cy={cy} r="14" fill="transparent" stroke="none" />
+                              <circle cx={cx} cy={cy} r="22" fill="transparent" stroke="none" />
                               <MomentArrowGraphic cx={cx} cy={cy} r={11.5} val={ml.m0_kNm} strokeWidth={isMSel ? '2.7' : '2'} />
                               <circle cx={cx} cy={cy} r="2.6" className={isMSel ? 'fill-teal-600' : 'fill-violet-600'} />
                             </g>
@@ -6897,11 +6822,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                 <circle
                                   cx={cx}
                                   cy={cy - 11.5}
-                                  r="10"
+                                  r="20"
                                   fill="transparent"
                                   stroke="none"
                                   className="cursor-ns-resize"
-                                  onMouseDown={(e) => {
+                                  onPointerDown={(e) => {
+                                    if (activePointersRef.current.size >= 2) return;
                                     e.stopPropagation();
                                     setSelectedMemberId(m.id);
                                     setSelectedNodeId('');
@@ -6974,7 +6900,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     {/* Interactive Support Symbol (grab body to move position, click with Eraser to remove support) */}
                     {n.support !== 'free' && (
                       <g
-                        onMouseDown={(e) => handleSupportMouseDown(e, n)}
+                        onPointerDown={(e) => handleSupportPointerDown(e, n)}
                         onClick={(e) => handleSupportClick(e, n)}
                         className={tool === 'select' ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}
                       >
@@ -6997,10 +6923,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         <circle
                           cx={rotKnobX}
                           cy={rotKnobY}
-                          r="13"
+                          r="20"
                           fill="transparent"
                           className="cursor-grab active:cursor-grabbing"
-                          onMouseDown={(e) => {
+                          onPointerDown={(e) => {
+                            if (activePointersRef.current.size >= 2) return;
                             e.stopPropagation();
                             setSelectedNodeId(n.id);
                             setSelectedMemberId('');
@@ -7028,12 +6955,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
                     {/* Node Dot (grab center dot to move node coordinates) */}
                     <g
-                      onMouseDown={(e) => handleNodeMouseDown(e, n)}
+                      onPointerDown={(e) => handleNodePointerDown(e, n)}
                       onDoubleClick={(e) => handleNodeDoubleClick(e, n)}
                       onClick={(e) => handleNodeClick(e, n.id)}
                       className={tool === 'select' ? 'cursor-move' : 'cursor-pointer'}
                     >
-                      <circle cx={px} cy={py} r="10" fill="transparent" />
+                      <circle cx={px} cy={py} r="22" fill="transparent" />
                       <circle
                         cx={px}
                         cy={py}
@@ -7075,7 +7002,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             }
                           }}
                         >
-                          <line x1={startX} y1={py} x2={endX} y2={py} stroke="transparent" strokeWidth="12" />
+                          <line x1={startX} y1={py} x2={endX} y2={py} stroke="transparent" strokeWidth="20" />
                           <line x1={startX} y1={py} x2={endX} y2={py} strokeWidth="2.1" className="pointer-events-none" />
                           <polygon points={`${endX - dir * 5},${py - 3.2} ${endX - dir * 5},${py + 3.2} ${endX},${py}`} className="pointer-events-none" />
                           {tool === 'select' && (
@@ -7083,11 +7010,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               <circle
                                 cx={startX}
                                 cy={py}
-                                r="10"
+                                r="20"
                                 fill="transparent"
                                 stroke="none"
                                 className="cursor-ew-resize"
-                                onMouseDown={(e) => {
+                                onPointerDown={(e) => {
+                                  if (activePointersRef.current.size >= 2) return;
                                   e.stopPropagation();
                                   setSelectedNodeId(n.id);
                                   setSelectedMemberId('');
@@ -7132,7 +7060,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             }
                           }}
                         >
-                          <line x1={px} y1={startY} x2={px} y2={endY} stroke="transparent" strokeWidth="12" />
+                          <line x1={px} y1={startY} x2={px} y2={endY} stroke="transparent" strokeWidth="20" />
                           <line x1={px} y1={startY} x2={px} y2={endY} strokeWidth="2.1" className="pointer-events-none" />
                           <polygon points={`${px - 3.2},${endY + (down ? -5 : 5)} ${px + 3.2},${endY + (down ? -5 : 5)} ${px},${endY}`} className="pointer-events-none" />
                           {tool === 'select' && (
@@ -7140,11 +7068,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               <circle
                                 cx={px}
                                 cy={startY}
-                                r="10"
+                                r="20"
                                 fill="transparent"
                                 stroke="none"
                                 className="cursor-ns-resize"
-                                onMouseDown={(e) => {
+                                onPointerDown={(e) => {
+                                  if (activePointersRef.current.size >= 2) return;
                                   e.stopPropagation();
                                   setSelectedNodeId(n.id);
                                   setSelectedMemberId('');
@@ -7184,18 +7113,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           }
                         }}
                       >
-                        <circle cx={px} cy={py} r="14" fill="transparent" stroke="none" />
+                        <circle cx={px} cy={py} r="22" fill="transparent" stroke="none" />
                         <MomentArrowGraphic cx={px} cy={py} r={12.5} val={n.mz_kNm} strokeWidth="1.9" />
                         {tool === 'select' && (
                           <>
                             <circle
                               cx={px}
                               cy={py - 12.5}
-                              r="10"
+                              r="20"
                               fill="transparent"
                               stroke="none"
                               className="cursor-ns-resize"
-                              onMouseDown={(e) => {
+                              onPointerDown={(e) => {
+                                if (activePointersRef.current.size >= 2) return;
                                 e.stopPropagation();
                                 setSelectedNodeId(n.id);
                                 setSelectedMemberId('');
@@ -7587,16 +7517,42 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               })()}
             </svg>
 
+            {/* Live Touch Drag HUD Pill (above finger during drags & draws) */}
+            {(activeDragKind || pendingStartNodeId) && (
+              <div
+                dir="ltr"
+                className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-slate-900/90 dark:bg-slate-100/95 text-white dark:text-slate-900 font-mono-tabular text-[11px] font-bold shadow-lg flex items-center gap-2 whitespace-nowrap"
+              >
+                <span>
+                  {pendingStartNodeId
+                    ? uiLang === 'fa'
+                      ? 'انتخاب گره دوم برای اتصال عضو'
+                      : 'Tap end node / grid to finish member'
+                    : activeDragKind === 'rotate_support' && activeNode
+                    ? `${getSupportVisualAngle(activeNode)}°`
+                    : activeDragKind === 'pan'
+                    ? uiLang === 'fa'
+                      ? 'جابجایی بوم'
+                      : 'Panning Canvas'
+                    : hoverInfo
+                    ? `X=${hoverInfo.wx.toFixed(2)}m · Y=${hoverInfo.wy.toFixed(2)}m`
+                    : uiLang === 'fa'
+                    ? 'در حال تنظیم...'
+                    : 'Adjusting...'}
+                </span>
+              </div>
+            )}
+
             {/* Normal Mode Overlay Controls inside SVG Viewport */}
             {!isExpanded && (
               <>
-                <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => canUndo && setHistIdx((i) => i - 1)}
                     disabled={!canUndo}
                     title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
-                    className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                    className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
                   >
                     <Undo2 className="w-4 h-4" />
                   </button>
@@ -7605,19 +7561,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     onClick={() => canRedo && setHistIdx((i) => i + 1)}
                     disabled={!canRedo}
                     title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
-                    className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                    className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
                   >
                     <Redo2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="absolute bottom-8 right-2.5 flex flex-col items-end gap-1.5">
-                  <div className="flex items-center gap-1">
+                <div className="absolute bottom-9 right-2.5 flex flex-col items-end gap-1.5">
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={handleFitView}
                       title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
-                      className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                      className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
                     >
                       <Maximize2 className="w-4 h-4" />
                     </button>
@@ -7625,12 +7581,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       type="button"
                       onClick={() => handleZoomBy(1.2)}
                       title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
-                      className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                      className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
                     >
                       <ZoomIn className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <span dir="ltr" className="px-2 py-1 rounded-md bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 font-mono-tabular text-[11px] font-bold text-slate-700 dark:text-slate-200">
                       {zoomPct}%
                     </span>
@@ -7638,7 +7594,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       type="button"
                       onClick={() => handleZoomBy(1 / 1.2)}
                       title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
-                      className="p-2 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+                      className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
                     >
                       <ZoomOut className="w-4 h-4" />
                     </button>
@@ -7660,13 +7616,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             {isExpanded && (
               <>
                 {/* Top Floating Command Bar */}
-                <div className="absolute top-3 inset-x-3 z-30 flex flex-wrap items-center justify-center xl:justify-between gap-2 pointer-events-none">
+                <div className="absolute top-2.5 inset-x-2.5 sm:top-3 sm:inset-x-3 z-30 flex flex-wrap items-center justify-center xl:justify-between gap-1.5 sm:gap-2 pointer-events-none">
                   {/* Start Cluster: Presets & File Actions */}
-                  <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
+                  <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto max-w-full bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
                     <select
                       value={presetId}
                       onChange={(e) => (e.target.value === 'custom_blank' ? handleNewBlank() : handleSelectPreset(e.target.value))}
-                      className="max-w-[180px] px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 cursor-pointer"
+                      className="max-w-[140px] sm:max-w-[180px] px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 cursor-pointer shrink-0"
                     >
                       <option value="custom_blank">{uiLang === 'fa' ? 'بوم خالی (از صفر)' : 'Blank Canvas'}</option>
                       {FRAME_2D_PRESETS.map((p) => (
@@ -7679,25 +7635,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       type="button"
                       onClick={handleNewBlank}
                       title={uiLang === 'fa' ? 'شروع بوم خالی جدید' : 'New Blank Canvas'}
-                      className="min-h-[34px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <FilePlus2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
-                      <span>{uiLang === 'fa' ? 'مدل جدید' : 'Blank'}</span>
+                      <span className="hidden sm:inline">{uiLang === 'fa' ? 'جدید' : 'Blank'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleReset}
                       title={uiLang === 'fa' ? 'بازنشانی مدل فعلی' : 'Reset Model'}
-                      className="min-h-[34px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
+                      <span className="hidden md:inline">{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleExportSvg}
                       title="SVG"
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+                      className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
                     >
                       <Download className="w-3 h-3" />
                       <span>SVG</span>
@@ -7706,7 +7662,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       type="button"
                       onClick={handleExportJson}
                       title="JSON"
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+                      className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
                     >
                       <Download className="w-3 h-3" />
                       <span>JSON</span>
@@ -7715,7 +7671,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       type="button"
                       onClick={handleExportReport}
                       title={uiLang === 'fa' ? 'گزارش محاسباتی' : 'Calculation Report'}
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-700/70 text-indigo-800 dark:text-indigo-300 flex items-center gap-1 cursor-pointer"
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-700/70 text-indigo-800 dark:text-indigo-300 flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <FileText className="w-3 h-3" />
                       <span>{uiLang === 'fa' ? 'گزارش' : 'Report'}</span>
@@ -7724,7 +7680,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       type="button"
                       onClick={() => handleToggleAnalysisMode(model.analysisMode === 'p_delta' ? 'first_order' : 'p_delta')}
                       title={uiLang === 'fa' ? 'تغییر بین تحلیل مرتبه ۱ و مرتبه ۲ P-Δ' : 'Toggle 1st Order vs P-Delta 2nd Order'}
-                      className={`min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-bold cursor-pointer border ${
+                      className={`min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-bold cursor-pointer border shrink-0 ${
                         model.analysisMode === 'p_delta'
                           ? 'bg-indigo-600 border-indigo-500 text-white'
                           : 'bg-slate-100/80 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
@@ -7735,16 +7691,16 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </div>
 
                   {/* Center Cluster: Floating Main CAD Tool Ribbon */}
-                  <div className="pointer-events-auto">{cadToolDockBody}</div>
+                  <div className="pointer-events-auto max-w-full">{cadToolDockBody}</div>
 
                   {/* End Cluster: Undo/Redo, Inspector Drawer Toggle, Exit Fullscreen */}
-                  <div className="pointer-events-auto flex items-center gap-1.5 bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
+                  <div className="pointer-events-auto flex items-center gap-1 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
                     <button
                       type="button"
                       onClick={() => canUndo && setHistIdx((i) => i - 1)}
                       disabled={!canUndo}
                       title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
-                      className="p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700"
+                      className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
                     >
                       <Undo2 className="w-4 h-4" />
                     </button>
@@ -7753,7 +7709,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       onClick={() => canRedo && setHistIdx((i) => i + 1)}
                       disabled={!canRedo}
                       title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
-                      className="p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700"
+                      className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
                     >
                       <Redo2 className="w-4 h-4" />
                     </button>
@@ -7761,19 +7717,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowInspectorInFs((v) => !v)}
-                      className={`min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      className={`min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                         showInspectorInFs
                           ? 'bg-teal-700 text-white shadow-sm'
                           : 'bg-slate-100/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
                       }`}
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5" />
-                      <span>{uiLang === 'fa' ? 'پنل عددی' : 'Inspector'}</span>
+                      <span>{uiLang === 'fa' ? 'پنل' : 'Inspector'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={toggleFullscreen}
-                      className="min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       <Minimize2 className="w-3.5 h-3.5" />
                       <span>{uiLang === 'fa' ? 'خروج' : 'Exit'}</span>
@@ -7781,9 +7737,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </div>
                 </div>
 
-                {/* Top-Center Contextual Floating Bar (Load Chip / Deflection Animation) */}
-                {(isLoadMenuActive || activeDiagram === 'deformed') && (
-                  <div className="absolute top-[118px] xl:top-[72px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-24px)] space-y-1.5">
+                {/* Top-Center Contextual Floating Bar (Draw/Support/Load Chip/Deflection Animation) */}
+                {(isDrawGroupActive || toolGroup === 'draw' || isSupportMenuActive || toolGroup === 'support' || isLoadMenuActive || activeDiagram === 'deformed') && (
+                  <div className="absolute top-[156px] md:top-[116px] xl:top-[72px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-20px)] space-y-1.5">
                     {contextualActionBars}
                   </div>
                 )}
@@ -7967,6 +7923,86 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     </div>
                   </div>
 
+                  {/* Mobile Fullscreen Diagram & Layers Strip (< md) */}
+                  <div className="md:hidden pointer-events-auto flex flex-col gap-1.5">
+                    {showMobileLayersBar && (
+                      <div className="bg-white/95 dark:bg-[#0F191E]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 shadow-xl flex flex-wrap items-center gap-1.5 text-xs">
+                        <button
+                          type="button"
+                          onClick={togglePureStructure}
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+                            isPureStructure ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? 'سازه خالص' : 'Pure'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowLoads((v) => !v)}
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
+                            showLoads ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? 'بارها' : 'Loads'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowReactions((v) => !v)}
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
+                            showReactions ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? 'عکس‌العمل' : 'Reactions'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowValues((v) => !v)}
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
+                            showValues ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? 'اعداد' : 'Values'}
+                        </button>
+                      </div>
+                    )}
+                    <div className="bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-2 py-1.5 shadow-lg flex items-center gap-1 overflow-x-auto text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setShowMobileLayersBar((v) => !v)}
+                        className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer shrink-0 ${
+                          showMobileLayersBar ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                        <span>{uiLang === 'fa' ? 'لایه' : 'Layers'}</span>
+                      </button>
+                      <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0" />
+                      {(
+                        [
+                          { id: 'none', fa: 'هیچ', en: 'Off' },
+                          { id: 'bmd', fa: 'M', en: 'M' },
+                          { id: 'sfd', fa: 'V', en: 'V' },
+                          { id: 'afd', fa: 'N', en: 'N' },
+                          { id: 'deformed', fa: 'خیز', en: 'Disp' },
+                          { id: 'stress', fa: 'تنش', en: 'σ/fy' },
+                        ] as const
+                      ).map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => setActiveDiagram(d.id)}
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-mono-tabular font-semibold cursor-pointer shrink-0 ${
+                            activeDiagram === d.id
+                              ? 'bg-slate-800 dark:bg-teal-700 text-white'
+                              : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {uiLang === 'fa' ? d.fa : d.en}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Bottom Hint, Quick Selected Member Actions & Live Coordinates Bar */}
                   <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-lg rounded-xl px-3 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">
                     <span className="truncate max-w-full sm:max-w-[55%]">{toolHint}</span>
@@ -8015,17 +8051,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             {(dCount > 0 || pts.length > 0 || moms.length > 0) && (
                               <button
                                 type="button"
-                              onClick={() => {
-                                setSelectedLoad(null);
-                                commitModel((prev) => ({
-                                  ...prev,
-                                  members: prev.members.map((m) =>
-                                    m.id === activeMember.id
-                                      ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
-                                      : m
-                                  ),
-                                }));
-                              }}
+                                onClick={() => {
+                                  setSelectedLoad(null);
+                                  commitModel((prev) => ({
+                                    ...prev,
+                                    members: prev.members.map((m) =>
+                                      m.id === activeMember.id
+                                        ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
+                                        : m
+                                    ),
+                                  }));
+                                }}
                                 title={uiLang === 'fa' ? 'حذف همه بارهای عضو' : 'Clear all member loads'}
                                 className="px-1.5 py-0.5 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
                               >
@@ -8044,9 +8080,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </div>
                 </div>
 
-                {/* Floating Slide-Over Inspector Drawer (does not shrink canvas) */}
+                {/* Floating Slide-Over Inspector Drawer (bottom sheet on mobile, side drawer on desktop) */}
                 {showInspectorInFs && (
-                  <div className="absolute top-[118px] xl:top-[72px] bottom-14 end-3 z-30 w-[380px] max-w-[calc(100vw-24px)] bg-white/95 dark:bg-[#0F191E]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
+                  <div className="absolute bottom-14 inset-x-2 h-[54vh] md:h-auto md:inset-x-auto md:top-[116px] xl:top-[72px] md:bottom-14 md:end-3 z-30 md:w-[380px] max-w-[calc(100vw-16px)] bg-white/95 dark:bg-[#0F191E]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
                     <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
                       <span className="text-xs font-bold text-slate-800 dark:text-white">
                         {uiLang === 'fa' ? 'مشخصات عددی، جداول و نمودار عضو' : 'Numeric Inspector & Member Plots'}
@@ -8055,7 +8091,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         type="button"
                         onClick={() => setShowInspectorInFs(false)}
                         title={uiLang === 'fa' ? 'بستن پنل' : 'Close Inspector'}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -8069,17 +8105,316 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             )}
           </div>
 
-          {/* Normal Mode Selection Context Strip + 6-KPI Strip */}
+          {/* Normal Mode Selection Quick-Action Strip (Mobile Touch Alternative to Keyboard) */}
           {!isExpanded && (
             <>
+              {/* Quick-Edit Bar when a Load is Selected */}
+              {selectedLoad && (() => {
+                const targetMem = model.members.find((m) => m.id === selectedLoad.memberId);
+                if (!targetMem) return null;
+                if (selectedLoad.kind === 'w') {
+                  const dl = getMemberDistLoads(targetMem).find((d) => d.id === selectedLoad.loadId);
+                  if (!dl) return null;
+                  const patchDl = (patch: Partial<MemberDistLoad>) => {
+                    commitModel((prev) => ({
+                      ...prev,
+                      members: prev.members.map((m) => {
+                        if (m.id !== targetMem.id) return m;
+                        const nextDists = getMemberDistLoads(m).map((item) =>
+                          item.id === dl.id ? { ...item, ...patch } : item
+                        );
+                        return syncMemberLegacyLoadFields({ ...m, distLoads: nextDists });
+                      }),
+                    }));
+                  };
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-800/70 rounded-xl px-2.5 py-2 text-xs">
+                      <div className="flex items-center gap-1.5 font-mono-tabular font-bold text-amber-800 dark:text-amber-300" dir="ltr">
+                        <span>w ({targetMem.label}):</span>
+                        <span>{dl.w1_kNm}→{dl.w2_kNm ?? dl.w1_kNm} kN/m</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1" dir="ltr">
+                        <button
+                          type="button"
+                          onClick={() => patchDl({ w1_kNm: dl.w1_kNm - 5, w2_kNm: (dl.w2_kNm ?? dl.w1_kNm) - 5 })}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+                        >
+                          −5
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchDl({ w1_kNm: dl.w1_kNm + 5, w2_kNm: (dl.w2_kNm ?? dl.w1_kNm) + 5 })}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+                        >
+                          +5
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchDl({ w1_kNm: -dl.w1_kNm, w2_kNm: -(dl.w2_kNm ?? dl.w1_kNm) })}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+                        >
+                          ±
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchDl({ startRatio: 0, endRatio: 1 })}
+                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+                        >
+                          Full
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchDl({ startRatio: 0, endRatio: 0.5 })}
+                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+                        >
+                          ½ L
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchDl({ startRatio: 0.5, endRatio: 1 })}
+                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+                        >
+                          ½ R
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeMemberLoadItem(targetMem.id, 'w', dl.id)}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (selectedLoad.kind === 'p') {
+                  const pl = getMemberPointLoads(targetMem).find((p) => p.id === selectedLoad.loadId);
+                  if (!pl) return null;
+                  const patchPl = (patch: Partial<MemberPointLoad>) => {
+                    commitModel((prev) => ({
+                      ...prev,
+                      members: prev.members.map((m) => {
+                        if (m.id !== targetMem.id) return m;
+                        const nextPts = getMemberPointLoads(m).map((item) =>
+                          item.id === pl.id ? { ...item, ...patch } : item
+                        );
+                        return syncMemberLegacyLoadFields({ ...m, pointLoads: nextPts });
+                      }),
+                    }));
+                  };
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-rose-50/80 dark:bg-rose-950/30 border border-rose-300/80 dark:border-rose-800/70 rounded-xl px-2.5 py-2 text-xs">
+                      <div className="flex items-center gap-1.5 font-mono-tabular font-bold text-rose-700 dark:text-rose-300" dir="ltr">
+                        <span>P ({targetMem.label}):</span>
+                        <span>{pl.p_kN} kN @ {Math.round(pl.ratio * 100)}%</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1" dir="ltr">
+                        <button
+                          type="button"
+                          onClick={() => patchPl({ p_kN: pl.p_kN - 5 })}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+                        >
+                          −5
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchPl({ p_kN: pl.p_kN + 5 })}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+                        >
+                          +5
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchPl({ p_kN: -pl.p_kN })}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+                        >
+                          ±
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchPl({ ratio: Math.max(0.05, Math.round((pl.ratio - 0.05) * 100) / 100) })}
+                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+                          title="Move -5%"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => patchPl({ ratio: Math.min(0.95, Math.round((pl.ratio + 0.05) * 100) / 100) })}
+                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+                          title="Move +5%"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeMemberLoadItem(targetMem.id, 'p', pl.id)}
+                          className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const ml = getMemberMomentLoads(targetMem).find((mm) => mm.id === selectedLoad.loadId);
+                if (!ml) return null;
+                const patchMl = (patch: Partial<MemberMomentLoad>) => {
+                  commitModel((prev) => ({
+                    ...prev,
+                    members: prev.members.map((m) => {
+                      if (m.id !== targetMem.id) return m;
+                      const nextMoms = getMemberMomentLoads(m).map((item) =>
+                        item.id === ml.id ? { ...item, ...patch } : item
+                      );
+                      return syncMemberLegacyLoadFields({ ...m, momentLoads: nextMoms });
+                    }),
+                  }));
+                };
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-violet-50/80 dark:bg-violet-950/30 border border-violet-300/80 dark:border-violet-800/70 rounded-xl px-2.5 py-2 text-xs">
+                    <div className="flex items-center gap-1.5 font-mono-tabular font-bold text-violet-700 dark:text-violet-300" dir="ltr">
+                      <span>M₀ ({targetMem.label}):</span>
+                      <span>{ml.m0_kNm} kN·m @ {Math.round(ml.ratio * 100)}%</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1" dir="ltr">
+                      <button
+                        type="button"
+                        onClick={() => patchMl({ m0_kNm: ml.m0_kNm - 5 })}
+                        className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+                      >
+                        −5
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchMl({ m0_kNm: ml.m0_kNm + 5 })}
+                        className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+                      >
+                        +5
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchMl({ m0_kNm: -ml.m0_kNm })}
+                        className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+                      >
+                        ±
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchMl({ ratio: Math.max(0.05, Math.round((ml.ratio - 0.05) * 100) / 100) })}
+                        className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchMl({ ratio: Math.min(0.95, Math.round((ml.ratio + 0.05) * 100) / 100) })}
+                        className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeMemberLoadItem(targetMem.id, 'm0', ml.id)}
+                        className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Quick-Edit Bar when a Node is Selected */}
+              {activeNode && !selectedLoad && (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-teal-50/75 dark:bg-[#0D1E22] border border-teal-200 dark:border-teal-800/70 rounded-xl px-2.5 py-2 text-xs">
+                  <div className="flex items-center gap-2 font-mono-tabular text-slate-800 dark:text-slate-100">
+                    <span className="font-bold text-teal-700 dark:text-teal-400">
+                      {uiLang === 'fa' ? `گره ${activeNode.label}` : `Node ${activeNode.label}`}
+                    </span>
+                    <span dir="ltr" className="text-[11px] text-slate-500 dark:text-slate-400">
+                      ({activeNode.x}, {activeNode.y})
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {(
+                      [
+                        { id: 'free' as const, fa: 'آزاد', en: 'Free' },
+                        { id: 'pin' as const, fa: 'مفصل', en: 'Pin' },
+                        { id: 'roller_y' as const, fa: 'غلتک', en: 'Roller' },
+                        { id: 'fixed' as const, fa: 'گیردار', en: 'Fixed' },
+                        { id: 'spring' as const, fa: 'فنر', en: 'Spring' },
+                      ]
+                    ).map((sp) => (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        onClick={() =>
+                          updateNode(activeNode.id, {
+                            support: sp.id,
+                            supportAngleDeg: sp.id === 'free' ? undefined : activeNode.supportAngleDeg ?? 0,
+                            ...(sp.id === 'spring'
+                              ? {
+                                  springKy_kNm: activeNode.springKy_kNm ?? 1000,
+                                  springKx_kNm: activeNode.springKx_kNm ?? 0,
+                                  springKrz_kNmRad: activeNode.springKrz_kNmRad ?? 0,
+                                }
+                              : {}),
+                          })
+                        }
+                        className={`min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border ${
+                          activeNode.support === sp.id
+                            ? 'bg-teal-700 border-teal-700 text-white'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        {uiLang === 'fa' ? sp.fa : sp.en}
+                      </button>
+                    ))}
+                    {activeNode.support !== 'free' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = ((getSupportVisualAngle(activeNode) + 45 + 180) % 360) - 180;
+                          updateNode(activeNode.id, {
+                            support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+                            supportAngleDeg: next === -180 ? 180 : next,
+                          });
+                        }}
+                        className="min-h-[34px] px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/50 font-mono-tabular font-bold flex items-center gap-1 cursor-pointer"
+                        dir="ltr"
+                      >
+                        <RotateCw className="w-3 h-3" />
+                        <span>45°</span>
+                      </button>
+                    )}
+                    {model.nodes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => deleteNode(activeNode.id)}
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {activeMember && (() => {
                 const dists = getMemberDistLoads(activeMember);
                 const pts = getMemberPointLoads(activeMember);
                 const moms = getMemberMomentLoads(activeMember);
                 const hasAnyLoad = dists.length > 0 || pts.length > 0 || moms.length > 0;
                 return (
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[11px]">
-                    <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-slate-700 dark:text-slate-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-2 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-slate-700 dark:text-slate-200">
                       <span className="font-bold text-teal-700 dark:text-teal-400">
                         {uiLang === 'fa' ? `عضو ${activeMember.label}` : `Member ${activeMember.label}`}
                       </span>
@@ -8112,10 +8447,54 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       <button
                         type="button"
                         onClick={() => {
+                          const nextKind = activeMember.kind === 'frame' ? 'truss' : 'frame';
+                          updateMember(activeMember.id, {
+                            kind: nextKind,
+                            releaseStart: nextKind === 'truss',
+                            releaseEnd: nextKind === 'truss',
+                          });
+                        }}
+                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+                      >
+                        {activeMember.kind === 'frame'
+                          ? uiLang === 'fa' ? 'قاب' : 'Frame'
+                          : uiLang === 'fa' ? 'خرپا' : 'Truss'}
+                      </button>
+                      {activeMember.kind === 'frame' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => updateMember(activeMember.id, { releaseStart: !activeMember.releaseStart })}
+                            className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
+                              activeMember.releaseStart
+                                ? 'bg-amber-500 border-amber-500 text-white'
+                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                            }`}
+                            title={uiLang === 'fa' ? 'مفصل ابتدا' : 'Start Hinge'}
+                          >
+                            ○—
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateMember(activeMember.id, { releaseEnd: !activeMember.releaseEnd })}
+                            className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
+                              activeMember.releaseEnd
+                                ? 'bg-amber-500 border-amber-500 text-white'
+                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                            }`}
+                            title={uiLang === 'fa' ? 'مفصل انتها' : 'End Hinge'}
+                          >
+                            —○
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
                           setShowLoads(true);
                           applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
                         }}
-                        className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                       >
                         + w {dists.length > 0 ? `(${dists.length})` : ''}
                       </button>
@@ -8126,7 +8505,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
                           appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
                         }}
-                        className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                       >
                         + P {pts.length > 0 ? `(${pts.length})` : ''}
                       </button>
@@ -8137,7 +8516,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
                           appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
                         }}
-                        className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                       >
                         + M₀ {moms.length > 0 ? `(${moms.length})` : ''}
                       </button>
@@ -8155,9 +8534,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               ),
                             }));
                           }}
-                          className="px-2 py-1 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
+                          className="min-h-[34px] px-2 py-1 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
                         >
-                          {uiLang === 'fa' ? 'پاک‌کردن بارها' : 'Clear'}
+                          {uiLang === 'fa' ? 'پاک‌کردن بار' : 'Clear'}
+                        </button>
+                      )}
+                      {model.members.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => deleteMember(activeMember.id)}
+                          className="min-h-[34px] px-2 py-1 rounded bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{uiLang === 'fa' ? 'حذف عضو' : 'Del'}</span>
                         </button>
                       )}
                     </div>
@@ -8295,7 +8684,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
         {/* Normal Mode Right Inspector Deck */}
         {!isExpanded && (
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div
+            ref={inspectorSectionRef}
+            className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4"
+          >
             {inspectorPanelBody}
           </div>
         )}

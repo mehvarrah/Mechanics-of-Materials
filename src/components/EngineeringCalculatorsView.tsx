@@ -14,10 +14,24 @@ import { StaticsLessonDiagram } from './StaticsLessonDiagram';
 import { StructuralDiagram } from './StructuralDiagram';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
+import { ConcreteDiagram } from './ConcreteDiagram';
+import { SteelDiagram } from './SteelDiagram';
+import { SeismicDiagram } from './SeismicDiagram';
+import { WaterEnvDiagram } from './WaterEnvDiagram';
+import { SurveyingDiagram } from './SurveyingDiagram';
+import { ConstructionDiagram } from './ConstructionDiagram';
+import { SpecialStructuresDiagram } from './SpecialStructuresDiagram';
 import { calcStaticsLab, type StaticsModeId } from '../lib/statics_calculator';
 import { calcStructuralLab, type StructuralLabModeId } from '../lib/structural_analysis_calculator';
 import { calcGeotechLab, type GeotechModeId } from '../lib/geotech_calculator';
 import { calcHighwayLab, type HighwayModeId } from '../lib/highway_calculator';
+import { calcConcreteLab, type ConcreteModeId } from '../lib/concrete_calculator';
+import { calcSteelLab, type SteelModeId } from '../lib/steel_calculator';
+import { calcSeismicLab, type SeismicModeId } from '../lib/seismic_calculator';
+import { calcWaterEnvLab, type WaterEnvModeId } from '../lib/water_env_calculator';
+import { calcSurveyingLab, type SurveyingModeId } from '../lib/surveying_calculator';
+import { calcConstructionLab, type ConstructionModeId } from '../lib/construction_calculator';
+import { calcSpecialStructuresLab, type SpecialStructuresModeId } from '../lib/special_structures_calculator';
 import type { DiagramType } from '../data/module_specs';
 import {
   calcAxialStress,
@@ -62,7 +76,14 @@ export type CalculatorId =
   | 'statics_lab'
   | 'structural_lab'
   | 'geotech_lab'
-  | 'highway_lab';
+  | 'highway_lab'
+  | 'concrete_lab'
+  | 'steel_lab'
+  | 'seismic_lab'
+  | 'water_env_lab'
+  | 'surveying_lab'
+  | 'construction_lab'
+  | 'special_structures_lab';
 
 interface CalcMeta {
   id: CalculatorId;
@@ -93,7 +114,14 @@ export const CALCULATORS: CalcMeta[] = [
   { id: 'statics_lab', num: '17', fa: 'آزمایشگاه استاتیک (بردار، لنگر، تعادل، اصطکاک)', en: 'Statics Lab (Vectors, Moment, Eq., Friction)', chapterRef: 'Statics', defaults: { staticsMode: 'resultant', F1_kN: 40, theta1_deg: 30, F2_kN: 30, theta2_deg: 120, F3_kN: 25, theta3_deg: -60, Fx_kN: 12, Fy_kN: -20, x_m: 3.0, y_m: 1.5, Fc_kN: 15, dCouple_m: 0.8, L_m: 6.0, a_m: 2.0, P_kN: 30, alpha_deg: -60, w_kNm: 8, mass_kg: 50, theta_slope_deg: 25, mu_s: 0.35, mu_k: 0.25, P_pull_kN: 0.1 } },
   { id: 'structural_lab', num: '18', fa: 'آزمایشگاه تحلیل سازه (شیب-افت، هاردی کراس، خط تأثیر)', en: 'Structural Analysis Lab (Slope-Defl, Hardy Cross, IL)', chapterRef: 'CE-200', defaults: { structuralMode: 'slope_deflection', L1_m: 6.0, L2_m: 5.0, EI1_MNm2: 40, EI2_MNm2: 40, I1_rel: 1.5, I2_rel: 1.0, w1_kNm: 18, P2_kN: 40, deltaB_mm: 0, supportC: 'fixed', L_m: 12, x0_m: 4, P_live_kN: 120, w_live_kNm: 15 } },
   { id: 'geotech_lab', num: '19', fa: 'آزمایشگاه مکانیک خاک و پی (روابط فازی، تنش مؤثر، تحکیم، رانکین، باربری)', en: 'Geotechnical & Foundation Lab (Phase, Effective Stress, Consolidation, Rankine, Bearing)', chapterRef: 'CE-300', defaults: { geotechMode: 'phase_uscs', Gs: 2.68, e: 0.65, w_pct: 18, LL: 42, PL: 22, H1_m: 2.5, gamma1_kNm3: 17.5, H2_m: 4.0, gammaSat_kNm3: 19.8, q_kPa: 20, H_clay_m: 3.0, drainage: 'double', e0: 0.85, Cc: 0.32, Cs: 0.06, sigma0_kPa: 100, sigmaP_kPa: 140, deltaSigma_kPa: 80, Cv_m2yr: 2.5, t_yr: 1.0, H_wall_m: 5.0, phi_deg: 32, c_kPa: 0, gamma_kNm3: 18.5, GWT_depth_m: 5.0, shape: 'square', B_m: 2.0, Df_m: 1.2, FS: 3.0 } },
-  { id: 'highway_lab', num: '20', fa: 'آزمایشگاه راهسازی و ترافیک (قوس افقی، دید توقف/قائم، AASHTO 93، گرین‌شیلدز، خاکی)', en: 'Highway & Traffic Lab (Curves, SSD, AASHTO 93 SN, Greenshields, Earthwork/Runoff)', chapterRef: 'CE-400', defaults: { highwayMode: 'horizontal_curve', V_kmh: 90, e_pct: 6.0, fs: 0.12, R_m: 360, Delta_deg: 36, t_react_s: 2.5, decel_mps2: 3.4, G_grade_pct: -3.0, g1_pct: 3.5, g2_pct: -2.5, W18_M: 5.0, ZR: -1.282, S0: 0.45, deltaPSI: 1.7, MR_MPa: 55, a1: 0.44, D1_cm: 12, a2: 0.14, D2_cm: 20, m2: 1.0, a3: 0.11, D3_cm: 25, m3: 1.0, uf_kmh: 100, kj_vpkpl: 140, k_vpkpl: 42, PHF: 0.92, lanes: 2, V_hr: 2800, Ac1_m2: 28, Ac2_m2: 42, Af1_m2: 14, Af2_m2: 22, L_st_m: 50, f_shrink: 0.9, C_runoff: 0.72, I_mmhr: 65, A_ha: 4.5 } },
+  { id: 'highway_lab', num: '20', fa: 'آزمایشگاه راهسازی، ترافیک، حمل‌ونقل عمومی، اقتصاد و محیط زیست (۱۲ ماژول جامع)', en: 'Highway, Transit, Economics & Resilience Solver Lab (12 Comprehensive Modules)', chapterRef: 'CE-400', defaults: { highwayMode: 'horizontal_curve', V_kmh: 90, e_pct: 6.0, fs: 0.12, R_m: 360, Delta_deg: 36, laneW_m: 3.65, jerk_mps3: 0.6, t_react_s: 2.5, decel_mps2: 3.4, G_grade_pct: -3.0, g1_pct: 3.5, g2_pct: -2.5, W18_M: 5.0, ZR: -1.282, S0: 0.45, deltaPSI: 1.7, MR_MPa: 55, a1: 0.44, D1_cm: 12, a2: 0.14, D2_cm: 20, m2: 1.0, a3: 0.11, D3_cm: 25, m3: 1.0, P_axle_kN: 100, h_rigid_cm: 25, k_sub_MPam: 50, E_c_GPa: 28, uf_kmh: 100, kj_vpkpl: 140, k_vpkpl: 42, PHF: 0.92, lanes: 2, V_hr: 2800, HV_pct: 5, C_cycle_s: 90, g_eff_s: 40, sat_flow: 1900, Ac1_m2: 28, Ac2_m2: 42, Af1_m2: 14, Af2_m2: 22, L_st_m: 50, f_shrink: 0.9, C_runoff: 0.72, I_mmhr: 65, A_ha: 4.5, mat_Gmb: 2.357, mat_Gmm: 2.455, mat_Gsb: 2.620, mat_Gb: 1.030, mat_Pb_pct: 5.2, mat_pen_dmm: 65, mat_TRB_C: 49.0, mat_p25_MPa: 0.55, mat_LA_pct: 24.0, plan_Pi: 2400, plan_A1: 1200, plan_A2: 1800, plan_t1_min: 12, plan_t2_min: 18, plan_gamma: 2.0, plan_U_car: -1.20, plan_U_transit: -1.55, plan_Q_od: 3200, plan_r1_t0: 10.0, plan_r1_cap: 1800, plan_r2_t0: 14.0, plan_r2_cap: 2200, saf_L_km: 3.5, saf_AADT: 18500, saf_years: 3.0, saf_obs_crashes: 68, saf_fatal_crashes: 12, saf_spf_per_yr: 14.5, saf_k_disp: 0.35, saf_cmf_counter: 0.68, saf_v_kmh: 90, saf_lane_w: 3.65, drn_A_ha: 6.5, drn_C_rational: 0.62, drn_I_mmhr: 78, drn_L_basin_m: 420, drn_S_basin_pct: 3.5, drn_CN: 78, drn_P24_mm: 85, drn_ditch_b_m: 0.80, drn_ditch_y_m: 0.55, drn_S0_pct: 1.2, drn_n_ditch: 0.020, drn_culv_D_m: 0.90, con_Ac1_m2: 28, con_Ac2_m2: 44, con_Af1_m2: 14, con_Af2_m2: 20, con_L_st_m: 100, con_swell_pct: 25, con_shrink_pct: 12, con_haul_dist_m: 520, con_free_haul_m: 300, con_truck_cap_m3: 16, con_cycle_min: 18, con_exc_m3hr: 220, con_pci_now: 68, con_lcca_cap_k: 420, con_lcca_rate_pct: 5.0, con_lcca_life_yr: 12, trn_demand_pphpd: 9000, trn_veh_cap: 160, trn_load_factor: 0.85, trn_cycle_min: 54, trn_berths: 1.6, trn_dwell_s: 28, trn_gC_ratio: 1.0, trn_rail_v_kmh: 100, trn_rail_r_m: 750, trn_gauge_mm: 1435, trn_rail_cant_mm: 95, trn_v2x_pen_pct: 40, trn_base_cap_vphpl: 2100, eco_capex_m: 45.0, eco_om_m_yr: 1.2, eco_aadt: 24000, eco_tt_save_min: 6.5, eco_vott_hr: 12.5, eco_crash_red_yr: 9.5, eco_crash_cost_k: 180, eco_rate_pct: 5.0, eco_life_yr: 25, eco_noise_src_db: 76.0, eco_dist_m: 45.0, eco_barrier_atten_db: 8.0, eco_rap_pct: 30, eco_flood_return_yr: 50 } },
+  { id: 'concrete_lab', num: '21', fa: 'آزمایشگاه بتن و بتن‌آرمه (طرح اختلاط، خمش ویتنی، برش، ستون P-M، مهاری/پیش‌تنیده)', en: 'Concrete & RC Lab (ACI Mix, Beam Flexure/Shear, Column P-M, Anchorage & Prestress)', chapterRef: 'CE-500', defaults: { concreteMode: 'rc_beam_flexure', fc_MPa: 30, wc_ratio: 0.48, W_water_kg: 185, W_CA_kg: 1020, air_pct: 2.0, Gc: 3.15, G_CA: 2.68, G_FA: 2.65, b_mm: 300, d_mm: 520, fy_MPa: 400, As_mm2: 1570, Mu_kNm: 210, Vu_kN: 240, Av_mm2: 157, h_mm: 400, dPrime_mm: 60, Ast_mm2: 3217, c_na_mm: 220, db_mm: 20, psi_t: 1.0, psi_e: 1.0, confinement: 2.0, Ig_1e6mm4: 3200, L_span_m: 6.5, w_ser_kNm: 28, xi_time: 2.0, rho_prime: 0.005, Pi_kN: 850, ep_mm: 140, Ac_mm2: 180000 } },
+  { id: 'steel_lab', num: '22', fa: 'آزمایشگاه مهندسی فولاد (کششی، ستون AISC، کمانش LTB تیر، اتصالات پیچی/جوشی، تیرورق/مرکب)', en: 'Structural Steel Lab (Tension/Block Shear, Column Buckling, Beam LTB, Bolted/Weld, Plate Girder/Composite)', chapterRef: 'CE-600', defaults: { steelMode: 'tension_member', Fy_MPa: 240, Fu_MPa: 370, E_GPa: 200, Ag_mm2: 2800, t_plate_mm: 12, n_bolts_sec: 2, d_bolt_mm: 20, U_lag: 0.85, Agv_mm2: 2200, Anv_mm2: 1672, Ant_mm2: 736, Ubs: 1.0, Tu_kN: 450, KL_m: 4.2, r_min_mm: 52, bf_mm: 210, tf_mm: 13.5, Pu_kN: 1100, Zx_1e3mm3: 980, Sx_1e3mm3: 865, ry_mm: 41, J_1e3mm4: 480, ho_mm: 348, rts_mm: 48, Lb_m: 4.0, Cb: 1.0, d_beam_mm: 360, tw_mm: 8.0, Mu_kNm: 165, Fnv_MPa: 372, shear_planes: 1, N_bolts_tot: 4, Lc_mm: 28, Fexx_MPa: 480, w_weld_mm: 8, L_weld_mm: 320, hw_mm: 1100, a_stiff_mm: 1350, fc_MPa: 30, As_comp_mm2: 9400, Ac_mm2: 160000, Is_1e6mm4: 210, Ic_1e6mm4: 3100 } },
+  { id: 'seismic_lab', num: '23', fa: 'آزمایشگاه زلزله و دینامیک سازه (SDOF، مودال ۲طبقه، استاتیکی معادل، شکل‌پذیری/پیچش، جداسازی پایه)', en: 'Earthquake & Structural Dynamics Lab (SDOF, 2-DOF Modal, ELF, Ductility/Torsion, Base Isolation)', chapterRef: 'CE-700', defaults: { seismicMode: 'sdof_vibration', mass_t: 45, stiff_kNm: 8000, zeta_pct: 5.0, u0_mm: 20, v0_mps: 0.15, F0_kN: 120, omega_exc_rads: 11.0, m1_t: 120, m2_t: 90, k1_kNm: 24000, k2_kNm: 16000, Sa1_g: 0.55, Sa2_g: 0.72, W_total_kN: 18000, H_m: 21.0, Ct_coeff: 0.05, x_exp: 0.75, PGA_g: 0.35, T0_s: 0.15, Ts_s: 0.60, B_max: 2.50, R_factor: 6.5, I_imp: 1.2, Vy_kN: 2800, Ve_el_kN: 9200, delta_y_mm: 22, delta_u_mm: 96, T_struct_s: 0.85, B_plan_m: 24.0, e_inherent_m: 1.8, V_story_kN: 2400, W_super_kN: 12000, Kd_kNm: 9500, Qy_kN: 420, D_design_mm: 220, zeta_sup_pct: 5.0 } },
+  { id: 'water_env_lab', num: '24', fa: 'آزمایشگاه آب و محیط زیست (لوله، مانینگ کانال، هیدرولوژی/جهش، تصفیه آب، Streeter-Phelps)', en: 'Water & Environmental Lab (Pipe Darcy/HW, Open Channel, Hydrology/Jump, Clarifier, DO Sag)', chapterRef: 'CE-800', defaults: { waterMode: 'pipe_hydraulics', D_mm: 300, L_m: 450, Q_Ls: 110, eps_mm: 0.15, nu_1e6m2s: 1.004, C_hw: 120, sumK_minor: 3.5, b_m: 3.5, y_m: 1.4, z_side: 1.5, S0_slope: 0.0012, n_manning: 0.015, C_runoff: 0.65, i_mmhr: 55, A_ha: 32, L_watershed_m: 950, S_basin: 0.025, y1_jump_m: 0.42, v1_jump_mps: 7.8, Q_m3d: 12000, L_tank_m: 32, W_tank_m: 8, H_tank_m: 3.6, P_mix_W: 1800, V_rapid_m3: 6.5, mu_mPas: 1.002, BOD5_mgL: 240, k_bod_d: 0.23, k_d_d: 0.28, k_r_d: 0.65, DO_sat_mgL: 9.1, DO0_mgL: 6.8, t_travel_d: 2.2, BOD_out_mgL: 22 } },
+  { id: 'surveying_lab', num: '25', fa: 'آزمایشگاه نقشه‌برداری و ژئوماتیک (ترازیابی، پیمایش، قوس مسیر، حجم خاکی، فتوگرامتری/GNSS)', en: 'Surveying & Geomatics Lab (Leveling, Traverse, Route Curves, Prismoidal Volume, UAV/GNSS)', chapterRef: 'CE-900', defaults: { surveyingMode: 'diff_leveling', BM_A_m: 1245.62, sum_BS_m: 14.832, sum_FS_m: 11.418, true_BM_B_m: 1249.02, dist_km: 2.4, allow_k_mm: 12.0, N_start: 1000.0, E_start: 500.0, az1_deg: 38.5, d1_m: 125.0, az2_deg: 142.0, d2_m: 160.0, az3_deg: 276.2, d3_m: 176.8, R_m: 320, Delta_deg: 38, PI_stat_m: 2450, chord_sub_m: 20, A1_m2: 48, A2_m2: 92, Am_m2: 67, L_seg_m: 40, swell_pct: 22, shrink_pct: 12, f_mm: 35.0, H_agl_m: 180, h_obj_m: 24, r_img_mm: 14.5, px_um: 3.9, base_km: 12.0, gnss_a_mm: 5.0, gnss_b_ppm: 1.0 } },
+  { id: 'construction_lab', num: '26', fa: 'آزمایشگاه مدیریت ساخت و اجرا (CPM/PERT، ارزش کسب‌شده EVM، متره بتن، ناوگان خاکی، HSE/QC)', en: 'Construction Management Lab (CPM/PERT, Earned Value EVM, Concrete Take-Off, Equipment Fleet, HSE/QC)', chapterRef: 'CE-950', defaults: { constructionMode: 'cpm_pert', t_opt: 6, t_likely: 10, t_pess: 20, ES_day: 14, LS_day: 18, path_mean_days: 118, path_sd_days: 6.5, target_days: 125, BAC_k: 1200, PV_k: 540, EV_k: 480, AC_k: 525, n_cols: 16, b_col_m: 0.45, h_col_m: 0.45, H_col_m: 3.4, L_beam_tot_m: 110, b_beam_m: 0.35, d_beam_m: 0.50, rebar_kg_m3: 135, waste_pct: 4.0, bucket_m3: 1.4, fill_factor: 0.90, cycle_sec: 24, eff_min_hr: 50, swell_pct: 25, truck_cap_m3: 16, haul_round_min: 18, hours_worked: 420000, recordables: 4, lost_time_cases: 1, fc_spec_MPa: 30, mean_fc_MPa: 36.2, std_dev_MPa: 3.4 } },
+  { id: 'special_structures_lab', num: '27', fa: 'آزمایشگاه سازه‌های خاص و نوین (پل HL-93، تونل Q-System، برج بلند، دریا/سواحل، گنبد و کابل)', en: 'Special Structures Lab (HL-93 Bridge, Barton Q Tunnel, Tall Wind P-Delta, Offshore Wave, Shell/Cable)', chapterRef: 'CE-990', defaults: { specialMode: 'bridge_girder', L_span_m: 30, S_girder_m: 2.6, w_dead_kNm: 22.0, w_lane_kNm: 9.3, P_axle_heavy_kN: 145, IM_pct: 33, df_moment: 0.72, RQD_pct: 72, Jn: 9, Jr: 2.0, Ja: 2.0, Jw: 0.66, SRF: 2.5, B_span_m: 10.5, ESR: 1.0, t_liner_mm: 250, fc_liner_MPa: 30, H_bldg_m: 160, B_plan_m: 32, D_plan_m: 28, w_wind_kPa: 1.85, EI_eff_GNm2: 18000, GA_shear_GN: 8.5, W_gravity_MN: 420, H_wave_m: 4.5, T_wave_s: 9.0, d_water_m: 18.0, D_pile_m: 1.4, Cd_drag: 1.05, Cm_inertia: 2.0, rho_sea_kgm3: 1025, R_dome_m: 28, phi_edge_deg: 38, t_shell_mm: 120, q_surf_kPa: 4.5, E_shell_GPa: 28, L_cable_m: 80, sag_f_m: 7.5, w_cable_kNm: 18.0, A_cable_mm2: 2400 } },
 ];
 
 interface EngineeringCalculatorsViewProps {
@@ -103,6 +131,13 @@ interface EngineeringCalculatorsViewProps {
   initialStructuralMode?: StructuralLabModeId;
   initialGeotechMode?: GeotechModeId;
   initialHighwayMode?: HighwayModeId;
+  initialConcreteMode?: ConcreteModeId;
+  initialSteelMode?: SteelModeId;
+  initialSeismicMode?: SeismicModeId;
+  initialWaterMode?: WaterEnvModeId;
+  initialSurveyingMode?: SurveyingModeId;
+  initialConstructionMode?: ConstructionModeId;
+  initialSpecialMode?: SpecialStructuresModeId;
 }
 
 export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProps> = ({
@@ -112,6 +147,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   initialStructuralMode,
   initialGeotechMode,
   initialHighwayMode,
+  initialConcreteMode,
+  initialSteelMode,
+  initialSeismicMode,
+  initialWaterMode,
+  initialSurveyingMode,
+  initialConstructionMode,
+  initialSpecialMode,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [activeId, setActiveId] = useState<CalculatorId>(initialCalcId);
@@ -130,6 +172,27 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     }
     if (initialCalcId === 'highway_lab' && initialHighwayMode) {
       base.highwayMode = initialHighwayMode;
+    }
+    if (initialCalcId === 'concrete_lab' && initialConcreteMode) {
+      base.concreteMode = initialConcreteMode;
+    }
+    if (initialCalcId === 'steel_lab' && initialSteelMode) {
+      base.steelMode = initialSteelMode;
+    }
+    if (initialCalcId === 'seismic_lab' && initialSeismicMode) {
+      base.seismicMode = initialSeismicMode;
+    }
+    if (initialCalcId === 'water_env_lab' && initialWaterMode) {
+      base.waterMode = initialWaterMode;
+    }
+    if (initialCalcId === 'surveying_lab' && initialSurveyingMode) {
+      base.surveyingMode = initialSurveyingMode;
+    }
+    if (initialCalcId === 'construction_lab' && initialConstructionMode) {
+      base.constructionMode = initialConstructionMode;
+    }
+    if (initialCalcId === 'special_structures_lab' && initialSpecialMode) {
+      base.specialMode = initialSpecialMode;
     }
     return base;
   });
@@ -303,6 +366,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           fs: num('fs'),
           R_m: num('R_m'),
           Delta_deg: num('Delta_deg'),
+          laneW_m: num('laneW_m'),
+          jerk_mps3: num('jerk_mps3'),
           t_react_s: num('t_react_s'),
           decel_mps2: num('decel_mps2'),
           G_grade_pct: num('G_grade_pct'),
@@ -321,12 +386,20 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           a3: num('a3'),
           D3_cm: num('D3_cm'),
           m3: num('m3'),
+          P_axle_kN: num('P_axle_kN'),
+          h_rigid_cm: num('h_rigid_cm'),
+          k_sub_MPam: num('k_sub_MPam'),
+          E_c_GPa: num('E_c_GPa'),
           uf_kmh: num('uf_kmh'),
           kj_vpkpl: num('kj_vpkpl'),
           k_vpkpl: num('k_vpkpl'),
           PHF: num('PHF'),
           lanes: num('lanes'),
           V_hr: num('V_hr'),
+          HV_pct: num('HV_pct'),
+          C_cycle_s: num('C_cycle_s'),
+          g_eff_s: num('g_eff_s'),
+          sat_flow: num('sat_flow'),
           Ac1_m2: num('Ac1_m2'),
           Ac2_m2: num('Ac2_m2'),
           Af1_m2: num('Af1_m2'),
@@ -336,6 +409,378 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
           C_runoff: num('C_runoff'),
           I_mmhr: num('I_mmhr'),
           A_ha: num('A_ha'),
+          mat_Gmb: num('mat_Gmb'),
+          mat_Gmm: num('mat_Gmm'),
+          mat_Gsb: num('mat_Gsb'),
+          mat_Gb: num('mat_Gb'),
+          mat_Pb_pct: num('mat_Pb_pct'),
+          mat_pen_dmm: num('mat_pen_dmm'),
+          mat_TRB_C: num('mat_TRB_C'),
+          mat_p25_MPa: num('mat_p25_MPa'),
+          mat_LA_pct: num('mat_LA_pct'),
+          plan_Pi: num('plan_Pi'),
+          plan_A1: num('plan_A1'),
+          plan_A2: num('plan_A2'),
+          plan_t1_min: num('plan_t1_min'),
+          plan_t2_min: num('plan_t2_min'),
+          plan_gamma: num('plan_gamma'),
+          plan_U_car: num('plan_U_car'),
+          plan_U_transit: num('plan_U_transit'),
+          plan_Q_od: num('plan_Q_od'),
+          plan_r1_t0: num('plan_r1_t0'),
+          plan_r1_cap: num('plan_r1_cap'),
+          plan_r2_t0: num('plan_r2_t0'),
+          plan_r2_cap: num('plan_r2_cap'),
+          saf_L_km: num('saf_L_km'),
+          saf_AADT: num('saf_AADT'),
+          saf_years: num('saf_years'),
+          saf_obs_crashes: num('saf_obs_crashes'),
+          saf_fatal_crashes: num('saf_fatal_crashes'),
+          saf_spf_per_yr: num('saf_spf_per_yr'),
+          saf_k_disp: num('saf_k_disp'),
+          saf_cmf_counter: num('saf_cmf_counter'),
+          saf_v_kmh: num('saf_v_kmh'),
+          saf_lane_w: num('saf_lane_w'),
+          drn_A_ha: num('drn_A_ha'),
+          drn_C_rational: num('drn_C_rational'),
+          drn_I_mmhr: num('drn_I_mmhr'),
+          drn_L_basin_m: num('drn_L_basin_m'),
+          drn_S_basin_pct: num('drn_S_basin_pct'),
+          drn_CN: num('drn_CN'),
+          drn_P24_mm: num('drn_P24_mm'),
+          drn_ditch_b_m: num('drn_ditch_b_m'),
+          drn_ditch_y_m: num('drn_ditch_y_m'),
+          drn_S0_pct: num('drn_S0_pct'),
+          drn_n_ditch: num('drn_n_ditch'),
+          drn_culv_D_m: num('drn_culv_D_m'),
+          con_Ac1_m2: num('con_Ac1_m2'),
+          con_Ac2_m2: num('con_Ac2_m2'),
+          con_Af1_m2: num('con_Af1_m2'),
+          con_Af2_m2: num('con_Af2_m2'),
+          con_L_st_m: num('con_L_st_m'),
+          con_swell_pct: num('con_swell_pct'),
+          con_shrink_pct: num('con_shrink_pct'),
+          con_haul_dist_m: num('con_haul_dist_m'),
+          con_free_haul_m: num('con_free_haul_m'),
+          con_truck_cap_m3: num('con_truck_cap_m3'),
+          con_cycle_min: num('con_cycle_min'),
+          con_exc_m3hr: num('con_exc_m3hr'),
+          con_pci_now: num('con_pci_now'),
+          con_lcca_cap_k: num('con_lcca_cap_k'),
+          con_lcca_rate_pct: num('con_lcca_rate_pct'),
+          con_lcca_life_yr: num('con_lcca_life_yr'),
+          trn_demand_pphpd: num('trn_demand_pphpd'),
+          trn_veh_cap: num('trn_veh_cap'),
+          trn_load_factor: num('trn_load_factor'),
+          trn_cycle_min: num('trn_cycle_min'),
+          trn_berths: num('trn_berths'),
+          trn_dwell_s: num('trn_dwell_s'),
+          trn_gC_ratio: num('trn_gC_ratio'),
+          trn_rail_v_kmh: num('trn_rail_v_kmh'),
+          trn_rail_r_m: num('trn_rail_r_m'),
+          trn_gauge_mm: num('trn_gauge_mm'),
+          trn_rail_cant_mm: num('trn_rail_cant_mm'),
+          trn_v2x_pen_pct: num('trn_v2x_pen_pct'),
+          trn_base_cap_vphpl: num('trn_base_cap_vphpl'),
+          eco_capex_m: num('eco_capex_m'),
+          eco_om_m_yr: num('eco_om_m_yr'),
+          eco_aadt: num('eco_aadt'),
+          eco_tt_save_min: num('eco_tt_save_min'),
+          eco_vott_hr: num('eco_vott_hr'),
+          eco_crash_red_yr: num('eco_crash_red_yr'),
+          eco_crash_cost_k: num('eco_crash_cost_k'),
+          eco_rate_pct: num('eco_rate_pct'),
+          eco_life_yr: num('eco_life_yr'),
+          eco_noise_src_db: num('eco_noise_src_db'),
+          eco_dist_m: num('eco_dist_m'),
+          eco_barrier_atten_db: num('eco_barrier_atten_db'),
+          eco_rap_pct: num('eco_rap_pct'),
+          eco_flood_return_yr: num('eco_flood_return_yr'),
+        });
+      }
+      case 'concrete_lab': {
+        const cMode = (str('concreteMode') as ConcreteModeId) || 'rc_beam_flexure';
+        return calcConcreteLab(cMode, {
+          fc_MPa: num('fc_MPa'),
+          wc_ratio: num('wc_ratio'),
+          W_water_kg: num('W_water_kg'),
+          W_CA_kg: num('W_CA_kg'),
+          air_pct: num('air_pct'),
+          Gc: num('Gc'),
+          G_CA: num('G_CA'),
+          G_FA: num('G_FA'),
+          b_mm: num('b_mm'),
+          d_mm: num('d_mm'),
+          fy_MPa: num('fy_MPa'),
+          As_mm2: num('As_mm2'),
+          Mu_kNm: num('Mu_kNm'),
+          Vu_kN: num('Vu_kN'),
+          Av_mm2: num('Av_mm2'),
+          h_mm: num('h_mm'),
+          dPrime_mm: num('dPrime_mm'),
+          Ast_mm2: num('Ast_mm2'),
+          c_na_mm: num('c_na_mm'),
+          db_mm: num('db_mm'),
+          psi_t: num('psi_t'),
+          psi_e: num('psi_e'),
+          confinement: num('confinement'),
+          Ig_1e6mm4: num('Ig_1e6mm4'),
+          L_span_m: num('L_span_m'),
+          w_ser_kNm: num('w_ser_kNm'),
+          xi_time: num('xi_time'),
+          rho_prime: num('rho_prime'),
+          Pi_kN: num('Pi_kN'),
+          ep_mm: num('ep_mm'),
+          Ac_mm2: num('Ac_mm2'),
+        });
+      }
+      case 'steel_lab': {
+        const stMode = (str('steelMode') as SteelModeId) || 'tension_member';
+        return calcSteelLab(stMode, {
+          Fy_MPa: num('Fy_MPa'),
+          Fu_MPa: num('Fu_MPa'),
+          E_GPa: num('E_GPa'),
+          Ag_mm2: num('Ag_mm2'),
+          t_plate_mm: num('t_plate_mm'),
+          n_bolts_sec: num('n_bolts_sec'),
+          d_bolt_mm: num('d_bolt_mm'),
+          U_lag: num('U_lag'),
+          Agv_mm2: num('Agv_mm2'),
+          Anv_mm2: num('Anv_mm2'),
+          Ant_mm2: num('Ant_mm2'),
+          Ubs: num('Ubs'),
+          Tu_kN: num('Tu_kN'),
+          KL_m: num('KL_m'),
+          r_min_mm: num('r_min_mm'),
+          bf_mm: num('bf_mm'),
+          tf_mm: num('tf_mm'),
+          Pu_kN: num('Pu_kN'),
+          Zx_1e3mm3: num('Zx_1e3mm3'),
+          Sx_1e3mm3: num('Sx_1e3mm3'),
+          ry_mm: num('ry_mm'),
+          J_1e3mm4: num('J_1e3mm4'),
+          ho_mm: num('ho_mm'),
+          rts_mm: num('rts_mm'),
+          Lb_m: num('Lb_m'),
+          Cb: num('Cb'),
+          d_beam_mm: num('d_beam_mm'),
+          tw_mm: num('tw_mm'),
+          Mu_kNm: num('Mu_kNm'),
+          Fnv_MPa: num('Fnv_MPa'),
+          shear_planes: num('shear_planes'),
+          N_bolts_tot: num('N_bolts_tot'),
+          Lc_mm: num('Lc_mm'),
+          Fexx_MPa: num('Fexx_MPa'),
+          w_weld_mm: num('w_weld_mm'),
+          L_weld_mm: num('L_weld_mm'),
+          hw_mm: num('hw_mm'),
+          a_stiff_mm: num('a_stiff_mm'),
+          fc_MPa: num('fc_MPa'),
+          As_comp_mm2: num('As_comp_mm2'),
+          Ac_mm2: num('Ac_mm2'),
+          Is_1e6mm4: num('Is_1e6mm4'),
+          Ic_1e6mm4: num('Ic_1e6mm4'),
+        });
+      }
+      case 'seismic_lab': {
+        const seisMode = (str('seismicMode') as SeismicModeId) || 'sdof_vibration';
+        return calcSeismicLab(seisMode, {
+          mass_t: num('mass_t'),
+          stiff_kNm: num('stiff_kNm'),
+          zeta_pct: num('zeta_pct'),
+          u0_mm: num('u0_mm'),
+          v0_mps: num('v0_mps'),
+          F0_kN: num('F0_kN'),
+          omega_exc_rads: num('omega_exc_rads'),
+          m1_t: num('m1_t'),
+          m2_t: num('m2_t'),
+          k1_kNm: num('k1_kNm'),
+          k2_kNm: num('k2_kNm'),
+          Sa1_g: num('Sa1_g'),
+          Sa2_g: num('Sa2_g'),
+          W_total_kN: num('W_total_kN'),
+          H_m: num('H_m'),
+          Ct_coeff: num('Ct_coeff'),
+          x_exp: num('x_exp'),
+          PGA_g: num('PGA_g'),
+          T0_s: num('T0_s'),
+          Ts_s: num('Ts_s'),
+          B_max: num('B_max'),
+          R_factor: num('R_factor'),
+          I_imp: num('I_imp'),
+          Vy_kN: num('Vy_kN'),
+          Ve_el_kN: num('Ve_el_kN'),
+          delta_y_mm: num('delta_y_mm'),
+          delta_u_mm: num('delta_u_mm'),
+          T_struct_s: num('T_struct_s'),
+          B_plan_m: num('B_plan_m'),
+          e_inherent_m: num('e_inherent_m'),
+          V_story_kN: num('V_story_kN'),
+          W_super_kN: num('W_super_kN'),
+          Kd_kNm: num('Kd_kNm'),
+          Qy_kN: num('Qy_kN'),
+          D_design_mm: num('D_design_mm'),
+          zeta_sup_pct: num('zeta_sup_pct'),
+        });
+      }
+      case 'water_env_lab': {
+        const wMode = (str('waterMode') as WaterEnvModeId) || 'pipe_hydraulics';
+        return calcWaterEnvLab(wMode, {
+          D_mm: num('D_mm'),
+          L_m: num('L_m'),
+          Q_Ls: num('Q_Ls'),
+          eps_mm: num('eps_mm'),
+          nu_1e6m2s: num('nu_1e6m2s'),
+          C_hw: num('C_hw'),
+          sumK_minor: num('sumK_minor'),
+          b_m: num('b_m'),
+          y_m: num('y_m'),
+          z_side: num('z_side'),
+          S0_slope: num('S0_slope'),
+          n_manning: num('n_manning'),
+          C_runoff: num('C_runoff'),
+          i_mmhr: num('i_mmhr'),
+          A_ha: num('A_ha'),
+          L_watershed_m: num('L_watershed_m'),
+          S_basin: num('S_basin'),
+          y1_jump_m: num('y1_jump_m'),
+          v1_jump_mps: num('v1_jump_mps'),
+          Q_m3d: num('Q_m3d'),
+          L_tank_m: num('L_tank_m'),
+          W_tank_m: num('W_tank_m'),
+          H_tank_m: num('H_tank_m'),
+          P_mix_W: num('P_mix_W'),
+          V_rapid_m3: num('V_rapid_m3'),
+          mu_mPas: num('mu_mPas'),
+          BOD5_mgL: num('BOD5_mgL'),
+          k_bod_d: num('k_bod_d'),
+          k_d_d: num('k_d_d'),
+          k_r_d: num('k_r_d'),
+          DO_sat_mgL: num('DO_sat_mgL'),
+          DO0_mgL: num('DO0_mgL'),
+          t_travel_d: num('t_travel_d'),
+          BOD_out_mgL: num('BOD_out_mgL'),
+        });
+      }
+      case 'surveying_lab': {
+        const svMode = (str('surveyingMode') as SurveyingModeId) || 'diff_leveling';
+        return calcSurveyingLab(svMode, {
+          BM_A_m: num('BM_A_m'),
+          sum_BS_m: num('sum_BS_m'),
+          sum_FS_m: num('sum_FS_m'),
+          true_BM_B_m: num('true_BM_B_m'),
+          dist_km: num('dist_km'),
+          allow_k_mm: num('allow_k_mm'),
+          N_start: num('N_start'),
+          E_start: num('E_start'),
+          az1_deg: num('az1_deg'),
+          d1_m: num('d1_m'),
+          az2_deg: num('az2_deg'),
+          d2_m: num('d2_m'),
+          az3_deg: num('az3_deg'),
+          d3_m: num('d3_m'),
+          R_m: num('R_m'),
+          Delta_deg: num('Delta_deg'),
+          PI_stat_m: num('PI_stat_m'),
+          chord_sub_m: num('chord_sub_m'),
+          A1_m2: num('A1_m2'),
+          A2_m2: num('A2_m2'),
+          Am_m2: num('Am_m2'),
+          L_seg_m: num('L_seg_m'),
+          swell_pct: num('swell_pct'),
+          shrink_pct: num('shrink_pct'),
+          f_mm: num('f_mm'),
+          H_agl_m: num('H_agl_m'),
+          h_obj_m: num('h_obj_m'),
+          r_img_mm: num('r_img_mm'),
+          px_um: num('px_um'),
+          base_km: num('base_km'),
+          gnss_a_mm: num('gnss_a_mm'),
+          gnss_b_ppm: num('gnss_b_ppm'),
+        });
+      }
+      case 'construction_lab': {
+        const cMode = (str('constructionMode') as ConstructionModeId) || 'cpm_pert';
+        return calcConstructionLab(cMode, {
+          t_opt: num('t_opt'),
+          t_likely: num('t_likely'),
+          t_pess: num('t_pess'),
+          ES_day: num('ES_day'),
+          LS_day: num('LS_day'),
+          path_mean_days: num('path_mean_days'),
+          path_sd_days: num('path_sd_days'),
+          target_days: num('target_days'),
+          BAC_k: num('BAC_k'),
+          PV_k: num('PV_k'),
+          EV_k: num('EV_k'),
+          AC_k: num('AC_k'),
+          n_cols: num('n_cols'),
+          b_col_m: num('b_col_m'),
+          h_col_m: num('h_col_m'),
+          H_col_m: num('H_col_m'),
+          L_beam_tot_m: num('L_beam_tot_m'),
+          b_beam_m: num('b_beam_m'),
+          d_beam_m: num('d_beam_m'),
+          rebar_kg_m3: num('rebar_kg_m3'),
+          waste_pct: num('waste_pct'),
+          bucket_m3: num('bucket_m3'),
+          fill_factor: num('fill_factor'),
+          cycle_sec: num('cycle_sec'),
+          eff_min_hr: num('eff_min_hr'),
+          swell_pct: num('swell_pct'),
+          truck_cap_m3: num('truck_cap_m3'),
+          haul_round_min: num('haul_round_min'),
+          hours_worked: num('hours_worked'),
+          recordables: num('recordables'),
+          lost_time_cases: num('lost_time_cases'),
+          fc_spec_MPa: num('fc_spec_MPa'),
+          mean_fc_MPa: num('mean_fc_MPa'),
+          std_dev_MPa: num('std_dev_MPa'),
+        });
+      }
+      case 'special_structures_lab': {
+        const spMode = (str('specialMode') as SpecialStructuresModeId) || 'bridge_girder';
+        return calcSpecialStructuresLab(spMode, {
+          L_span_m: num('L_span_m'),
+          S_girder_m: num('S_girder_m'),
+          w_dead_kNm: num('w_dead_kNm'),
+          w_lane_kNm: num('w_lane_kNm'),
+          P_axle_heavy_kN: num('P_axle_heavy_kN'),
+          IM_pct: num('IM_pct'),
+          df_moment: num('df_moment'),
+          RQD_pct: num('RQD_pct'),
+          Jn: num('Jn'),
+          Jr: num('Jr'),
+          Ja: num('Ja'),
+          Jw: num('Jw'),
+          SRF: num('SRF'),
+          B_span_m: num('B_span_m'),
+          ESR: num('ESR'),
+          t_liner_mm: num('t_liner_mm'),
+          fc_liner_MPa: num('fc_liner_MPa'),
+          H_bldg_m: num('H_bldg_m'),
+          B_plan_m: num('B_plan_m'),
+          D_plan_m: num('D_plan_m'),
+          w_wind_kPa: num('w_wind_kPa'),
+          EI_eff_GNm2: num('EI_eff_GNm2'),
+          GA_shear_GN: num('GA_shear_GN'),
+          W_gravity_MN: num('W_gravity_MN'),
+          H_wave_m: num('H_wave_m'),
+          T_wave_s: num('T_wave_s'),
+          d_water_m: num('d_water_m'),
+          D_pile_m: num('D_pile_m'),
+          Cd_drag: num('Cd_drag'),
+          Cm_inertia: num('Cm_inertia'),
+          rho_sea_kgm3: num('rho_sea_kgm3'),
+          R_dome_m: num('R_dome_m'),
+          phi_edge_deg: num('phi_edge_deg'),
+          t_shell_mm: num('t_shell_mm'),
+          q_surf_kPa: num('q_surf_kPa'),
+          E_shell_GPa: num('E_shell_GPa'),
+          L_cable_m: num('L_cable_m'),
+          sag_f_m: num('sag_f_m'),
+          w_cable_kNm: num('w_cable_kNm'),
+          A_cable_mm2: num('A_cable_mm2'),
         });
       }
     }
@@ -378,12 +823,12 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-xs font-mono-tabular font-semibold text-teal-700 dark:text-teal-400">
-            {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۲۰ ابزار تخصصی' : 'Validated Engineering Calculators · 20 Precision Solvers'}
+            {uiLang === 'fa' ? 'موتور محاسبات مهندسی تاییدشده · ۲۷ ابزار تخصصی' : 'Validated Engineering Calculators · 27 Precision Solvers'}
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
             {langMode === 'en'
-              ? 'Statics, Mechanics, Structural, Geotechnical & Highway Calculators'
-              : 'مجموعه ۲۰ ابزار تخصصی استاتیک، مقاومت، سازه، ژئوتکنیک و راهسازی'}
+              ? 'Statics, Mechanics, Structures, Geotech, Highway, Water, Surveying, Management & Special Structures'
+              : 'مجموعه ۲۷ ابزار تخصصی تمام ۱۱ دانشکده عمران (از استاتیک و سازه تا آب، نقشه‌برداری، ساخت و سازه‌های خاص)'}
           </h1>
         </div>
 
@@ -392,7 +837,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             value={activeId}
             onChange={(e) => handleSelectCalc(e.target.value as CalculatorId)}
             aria-label={uiLang === 'fa' ? 'انتخاب ماشین‌حساب' : 'Select Calculator'}
-            className="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer max-w-[290px]"
+            className="w-full sm:w-auto max-w-full sm:max-w-[290px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer"
           >
             {CALCULATORS.map((c) => (
               <option key={c.id} value={c.id}>
@@ -411,7 +856,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             }`}
           >
             <PanelRight className="w-4 h-4" />
-            <span>{uiLang === 'fa' ? (showCalcRail ? 'بستن فهرست ابزارها' : 'فهرست ۱۹ ابزار') : showCalcRail ? 'Hide Tools' : 'All 19 Tools'}</span>
+            <span>{uiLang === 'fa' ? (showCalcRail ? 'بستن فهرست ابزارها' : 'فهرست ۲۷ ابزار') : showCalcRail ? 'Hide Tools' : 'All 27 Tools'}</span>
           </button>
         </div>
       </section>
@@ -1013,6 +1458,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <option value="pavement_sn">{uiLang === 'fa' ? '۳. طراحی روسازی انعطاف‌پذیر AASHTO 93' : '3. Flexible Pavement SN (AASHTO 93)'}</option>
                       <option value="traffic_flow">{uiLang === 'fa' ? '۴. جریان ترافیک گرین‌شیلدز، ظرفیت و LOS' : '4. Greenshields Traffic Flow & LOS'}</option>
                       <option value="earthwork_drainage">{uiLang === 'fa' ? '۵. عملیات خاکی جرم و رواناب زهکشی (روش منطقی)' : '5. Earthwork Mass Balance & Rational Runoff'}</option>
+                      <option value="materials_lab">{uiLang === 'fa' ? '۶. آزمایشگاه مصالح: مارشال، شاخص قیر PI و CBR بستر' : '6. Materials Lab: HMA Volumetrics, Bitumen PI & CBR'}</option>
+                      <option value="planning_demand">{uiLang === 'fa' ? '۷. برنامه‌ریزی حمل‌ونقل: مدل گرانشی، لوجیت و تعادل کاربر BPR' : '7. Transport Planning: Gravity, Logit & Wardrop BPR'}</option>
+                      <option value="safety_audit">{uiLang === 'fa' ? '۸. ایمنی راه: نرخ تصادف، بیز تجربی HSM، اقدام CMF و تیپر کارگاه' : '8. Road Safety: Crash Rate, Empirical Bayes, CMF & Work Zone'}</option>
+                      <option value="drainage_culvert">{uiLang === 'fa' ? '۹. زهکشی راه: بارش، حوضه (منطقی/SCS)، قنو مانینگ و کالورت' : '9. Highway Drainage: Rational/SCS Hydrology, Ditch & Culvert HW/D'}</option>
+                      <option value="construction_maintenance">{uiLang === 'fa' ? '۱۰. ساخت و نگهداری راه: دیاگرام جرم، ناوگان خاکی، PCI و LCCA' : '10. Construction & Asset Management: Mass Haul, Fleet, PCI & LCCA'}</option>
+                      <option value="transit_rail_its">{uiLang === 'fa' ? '۱۱. حمل‌ونقل عمومی (BRT/مترو)، مهندسی راه‌آهن و سامانه هوشمند ITS/V2X' : '11. Public Transit (BRT/Rail), Track Cant & Smart Mobility (ITS/V2X)'}</option>
+                      <option value="econ_env_resilience">{uiLang === 'fa' ? '۱۲. اقتصاد حمل‌ونقل (CBA/B/C)، صدا و کربن، راه سبز و تاب‌آوری اقلیمی' : '12. Transport Economics (NPV/B-C), Noise/CO₂, Green RAP & Resilience'}</option>
                     </select>
                   </label>
 
@@ -1023,6 +1475,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="fs" fa="ضریب اصطکاک جانبی f_s" en="Side Friction f_s" unit="" step={0.01} />
                       <NumberField k="R_m" fa="شعاع انتخابی قوس R" en="Selected Radius R" unit="m" step={10} />
                       <NumberField k="Delta_deg" fa="زاویه انحراف کل Δ" en="Deflection Angle Δ" unit="°" step={1} />
+                      <NumberField k="laneW_m" fa="عرض خط عبور w (محاسبه L_r)" en="Lane Width w (Runoff)" unit="m" step={0.05} />
+                      <NumberField k="jerk_mps3" fa="نرخ راحتی کلوتوئید C" en="Spiral Jerk Rate C" unit="m/s³" step={0.1} />
                     </>
                   )}
 
@@ -1052,6 +1506,10 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="D3_cm" fa="ضخامت لایه زیراساس D₃" en="Subbase Thickness D₃" unit="cm" step={1} />
                       <NumberField k="a3" fa="ضریب لایه زیراساس a₃" en="Subbase Coeff a₃" unit="" step={0.01} />
                       <NumberField k="m3" fa="ضریب زهکشی زیراساس m₃" en="Subbase Drainage m₃" unit="" step={0.05} />
+                      <NumberField k="P_axle_kN" fa="بار محوری آزمایشی کنترل آسیب (P)" en="Check Axle Load P (vs 80 kN)" unit="kN" step={5} />
+                      <NumberField k="h_rigid_cm" fa="ضخامت دال صلب بتنی مقایسه (h)" en="Rigid PCC Slab Thickness h" unit="cm" step={1} />
+                      <NumberField k="k_sub_MPam" fa="مدول عکس‌العمل بستر وینکلر k" en="Winkler Subgrade k-value" unit="MPa/m" step={5} />
+                      <NumberField k="E_c_GPa" fa="مدول الاستیسیته بتن دال E_c" en="Concrete Elastic Modulus E_c" unit="GPa" step={1} />
                     </>
                   )}
 
@@ -1063,6 +1521,10 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="V_hr" fa="حجم ساعتی یک جهت V" en="Directional Volume V" unit="veh/h" step={100} />
                       <NumberField k="PHF" fa="ضریب ساعت اوج PHF" en="Peak Hour Factor PHF" unit="" step={0.02} />
                       <NumberField k="lanes" fa="تعداد خط عبور هر جهت N" en="Lanes per Direction N" unit="" step={1} />
+                      <NumberField k="HV_pct" fa="درصد وسایل نقلیه سنگین HV" en="Heavy Vehicles HV" unit="%" step={1} />
+                      <NumberField k="C_cycle_s" fa="طول چرخه چراغ تقاطع C" en="Signal Cycle Length C" unit="s" step={5} />
+                      <NumberField k="g_eff_s" fa="زمان سبز مؤثر تقاطع g" en="Effective Green g" unit="s" step={2} />
+                      <NumberField k="sat_flow" fa="نرخ جریان اشباع تقاطع s" en="Saturation Flow s" unit="veh/h/ln" step={50} />
                     </>
                   )}
 
@@ -1077,6 +1539,718 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <NumberField k="C_runoff" fa="ضریب رواناب حوضه C" en="Rational Runoff Coeff C" unit="" step={0.02} />
                       <NumberField k="I_mmhr" fa="شدت بارش طراحی I" en="Rainfall Intensity I" unit="mm/h" step={5} />
                       <NumberField k="A_ha" fa="مساحت حوضه آبریز A" en="Catchment Area A" unit="ha" step={0.25} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'materials_lab' && (
+                    <>
+                      <NumberField k="mat_Gmb" fa="چگالی ویژه توده‌ای نمونه آسفالت G_mb" en="Compacted HMA Bulk Gravity G_mb" unit="" step={0.005} />
+                      <NumberField k="mat_Gmm" fa="حداکثر چگالی تئوری بدون هوا G_mm" en="Max Theoretical Gravity G_mm" unit="" step={0.005} />
+                      <NumberField k="mat_Gsb" fa="چگالی ویژه توده‌ای سنگدانه G_sb" en="Aggregate Bulk Gravity G_sb" unit="" step={0.01} />
+                      <NumberField k="mat_Gb" fa="چگالی ویژه قیر مصرفی G_b" en="Binder Specific Gravity G_b" unit="" step={0.005} />
+                      <NumberField k="mat_Pb_pct" fa="درصد وزنی کل قیر مخلوط P_b" en="Total Binder Content P_b" unit="%" step={0.1} />
+                      <NumberField k="mat_pen_dmm" fa="درجه نفوذ قیر در ۲۵°C (Pen)" en="Bitumen Penetration @ 25°C" unit="0.1mm" step={5} />
+                      <NumberField k="mat_TRB_C" fa="نقطه نرمی حلقه و گلوله T_R&B" en="Softening Point T_R&B" unit="°C" step={1} />
+                      <NumberField k="mat_p25_MPa" fa="تنش پیستون CBR در نفوذ ۲.۵۴ mm" en="CBR Piston Stress @ 2.54 mm" unit="MPa" step={0.05} />
+                      <NumberField k="mat_LA_pct" fa="درصد سایش سنگدانه لس‌آنجلس LA" en="Los Angeles Abrasion Loss" unit="%" step={1} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'planning_demand' && (
+                    <>
+                      <NumberField k="plan_Pi" fa="کل تولید سفر ناحیه مبدأ P_i" en="Origin Zone Trip Productions P_i" unit="trips/h" step={100} />
+                      <NumberField k="plan_A1" fa="شاخص جذب مقصد ۱ (A₁)" en="Destination 1 Attractions A₁" unit="jobs" step={100} />
+                      <NumberField k="plan_A2" fa="شاخص جذب مقصد ۲ (A₂)" en="Destination 2 Attractions A₂" unit="jobs" step={100} />
+                      <NumberField k="plan_t1_min" fa="زمان سفر به مقصد ۱ (t_i1)" en="Travel Time to Zone 1 (t_i1)" unit="min" step={1} />
+                      <NumberField k="plan_t2_min" fa="زمان سفر به مقصد ۲ (t_i2)" en="Travel Time to Zone 2 (t_i2)" unit="min" step={1} />
+                      <NumberField k="plan_gamma" fa="توان اصطکاک مدل گرانشی (γ)" en="Gravity Friction Exponent γ" unit="" step={0.2} />
+                      <NumberField k="plan_U_car" fa="مطلوبیت خودروی شخصی (U_auto)" en="Auto Utility U_auto" unit="utils" step={0.1} />
+                      <NumberField k="plan_U_transit" fa="مطلوبیت حمل‌ونقل عمومی/BRT (U_transit)" en="Transit/BRT Utility U_transit" unit="utils" step={0.1} />
+                      <NumberField k="plan_Q_od" fa="جریان خودرویی کریدور دو مسیره (Q_OD)" en="Corridor Two-Route Auto Flow Q_OD" unit="veh/h" step={100} />
+                      <NumberField k="plan_r1_t0" fa="زمان سفر آزاد مسیر ۱ (t₀,₁)" en="Route 1 Free-Flow Time t₀,₁" unit="min" step={1} />
+                      <NumberField k="plan_r1_cap" fa="ظرفیت مسیر ۱ (C₁)" en="Route 1 Capacity C₁" unit="veh/h" step={100} />
+                      <NumberField k="plan_r2_t0" fa="زمان سفر آزاد مسیر ۲ (t₀,₂)" en="Route 2 Free-Flow Time t₀,₂" unit="min" step={1} />
+                      <NumberField k="plan_r2_cap" fa="ظرفیت مسیر ۲ (C₂)" en="Route 2 Capacity C₂" unit="veh/h" step={100} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'safety_audit' && (
+                    <>
+                      <NumberField k="saf_L_km" fa="طول قطعه مورد بررسی L" en="Segment Length L" unit="km" step={0.5} />
+                      <NumberField k="saf_AADT" fa="میانگین تردد روزانه سالانه AADT" en="Traffic AADT" unit="veh/day" step={500} />
+                      <NumberField k="saf_years" fa="طول دوره آماری T" en="Study Period T" unit="years" step={1} />
+                      <NumberField k="saf_obs_crashes" fa="کل تصادفات مشاهده‌شده فرضی (N_obs)" en="Observed Crashes (Hypothetical)" unit="crashes" step={2} />
+                      <NumberField k="saf_fatal_crashes" fa="تصادفات شدید و فوتی (K+A)" en="Fatal + Severe Crashes (K+A)" unit="crashes" step={1} />
+                      <NumberField k="saf_spf_per_yr" fa="پیش‌بینی پایه مدل SPF سالانه" en="Baseline SPF Predicted / yr" unit="cr/yr" step={0.5} />
+                      <NumberField k="saf_k_disp" fa="پارامتر پراکندگی منفی‌دوجمله‌ای بیز k" en="Negative Binomial Overdispersion k" unit="" step={0.05} />
+                      <NumberField k="saf_cmf_counter" fa="ضریب تعدیل تصادف اقدام اصلاحی CMF" en="Countermeasure CMF Factor" unit="" step={0.02} />
+                      <NumberField k="saf_v_kmh" fa="سرعت بهره‌برداری کنترل تیپر کارگاه V" en="Operating Speed V (Work Zone)" unit="km/h" step={5} />
+                      <NumberField k="saf_lane_w" fa="عرض انحراف خط در کارگاه جاده‌ای W" en="Work-Zone Lane Shift W" unit="m" step={0.1} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'drainage_culvert' && (
+                    <>
+                      <NumberField k="drn_A_ha" fa="مساحت حوضه آبریز A" en="Catchment Area A" unit="ha" step={0.5} />
+                      <NumberField k="drn_C_rational" fa="ضریب رواناب وزنی منطقی C" en="Weighted Rational Runoff Coeff C" unit="" step={0.02} />
+                      <NumberField k="drn_I_mmhr" fa="شدت بارش طراحی در زمان تمرکز I" en="Design Rainfall Intensity I" unit="mm/h" step={2} />
+                      <NumberField k="drn_L_basin_m" fa="طول جریان آبراهه اصلی حوضه L" en="Main Flow Path Length L (Kirpich)" unit="m" step={20} />
+                      <NumberField k="drn_S_basin_pct" fa="شیب متوسط حوضه آبریز S_b" en="Average Basin Slope S_b" unit="%" step={0.5} />
+                      <NumberField k="drn_CN" fa="شماره منحنی SCS حوضه (CN)" en="SCS Curve Number (CN)" unit="" step={1} />
+                      <NumberField k="drn_P24_mm" fa="بارش طراحی ۲۴ ساعته P₂₄" en="24-h Design Storm Precipitation P₂₄" unit="mm" step={5} />
+                      <NumberField k="drn_ditch_b_m" fa="عرض کف قنو ذوزنقه‌ای b (شیب 1V:2H)" en="Ditch Bottom Width b (1V:2H)" unit="m" step={0.1} />
+                      <NumberField k="drn_ditch_y_m" fa="عمق آب طراحی قنو y" en="Ditch Design Water Depth y" unit="m" step={0.05} />
+                      <NumberField k="drn_S0_pct" fa="شیب طولی قنو و کالورت S₀" en="Longitudinal Slope S₀ (Ditch & Pipe)" unit="%" step={0.1} />
+                      <NumberField k="drn_n_ditch" fa="ضریب زبری مانینگ قنو n" en="Ditch Manning Roughness n" unit="" step={0.002} />
+                      <NumberField k="drn_culv_D_m" fa="قطر لوله کالورت بتنی D" en="Circular Concrete Culvert Dia D" unit="m" step={0.1} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'construction_maintenance' && (
+                    <>
+                      <NumberField k="con_Ac1_m2" fa="مساحت خاکبرداری مقطع ۱ (Ac₁)" en="Cut Area Section 1 (Ac₁)" unit="m²" step={2} />
+                      <NumberField k="con_Ac2_m2" fa="مساحت خاکبرداری مقطع ۲ (Ac₂)" en="Cut Area Section 2 (Ac₂)" unit="m²" step={2} />
+                      <NumberField k="con_Af1_m2" fa="مساحت خاکریزی مقطع ۱ (Af₁)" en="Fill Area Section 1 (Af₁)" unit="m²" step={2} />
+                      <NumberField k="con_Af2_m2" fa="مساحت خاکریزی مقطع ۲ (Af₂)" en="Fill Area Section 2 (Af₂)" unit="m²" step={2} />
+                      <NumberField k="con_L_st_m" fa="طول بازه عملیات خاکی L_st" en="Station Spacing L_st" unit="m" step={10} />
+                      <NumberField k="con_swell_pct" fa="درصد تورم برداشت خاک (Swell)" en="Bank-to-Loose Swell %" unit="%" step={1} />
+                      <NumberField k="con_shrink_pct" fa="درصد انقباض تراکم (Shrinkage)" en="Bank-to-Compacted Shrinkage %" unit="%" step={1} />
+                      <NumberField k="con_haul_dist_m" fa="فاصله متوسط حمل خاکریز L_haul" en="Average Haul Distance L_haul" unit="m" step={20} />
+                      <NumberField k="con_free_haul_m" fa="حد فاصله حمل رایگان L_free" en="Free-Haul Limit L_free" unit="m" step={25} />
+                      <NumberField k="con_truck_cap_m3" fa="ظرفیت شل دامپتراک (LCM)" en="Dump Truck Capacity (LCM)" unit="m³" step={1} />
+                      <NumberField k="con_cycle_min" fa="زمان رفت‌وبرگشت چرخه کامیون" en="Truck Round-Trip Cycle Time" unit="min" step={1} />
+                      <NumberField k="con_exc_m3hr" fa="بازده بارگیری بیل/لودر (LCM/h)" en="Excavator / Loader Output" unit="LCM/h" step={10} />
+                      <NumberField k="con_pci_now" fa="شاخص وضعیت فعلی روسازی (PCI)" en="Current Pavement Condition Index (PCI)" unit="" step={2} />
+                      <NumberField k="con_lcca_cap_k" fa="هزینه مداخله نگهداری (k/km)" en="Treatment Capital Cost (k-units/km)" unit="k/km" step={20} />
+                      <NumberField k="con_lcca_rate_pct" fa="نرخ تنزیل واقعی LCCA (r)" en="Real Discount Rate r" unit="%" step={0.5} />
+                      <NumberField k="con_lcca_life_yr" fa="عمر مفید گزینه بهسازی (n)" en="Treatment Service Life n" unit="yr" step={1} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'transit_rail_its' && (
+                    <>
+                      <NumberField k="trn_demand_pphpd" fa="تقاضای مسافر اوج جهت غالب (PPHPD)" en="Peak Directional Demand (PPHPD)" unit="pass/h" step={500} />
+                      <NumberField k="trn_veh_cap" fa="ظرفیت اسمی ناوگان (اتوبوس/قطار)" en="Vehicle / Trainset Design Capacity" unit="pass" step={10} />
+                      <NumberField k="trn_load_factor" fa="ضریب اشغال مجاز اوج (LF)" en="Peak Load Factor (LF)" unit="" step={0.05} />
+                      <NumberField k="trn_cycle_min" fa="زمان دور کامل رفت‌وبرگشت خط (T_c)" en="Round-Trip Cycle Time T_c" unit="min" step={2} />
+                      <NumberField k="trn_berths" fa="تعداد جایگاه مؤثر ایستگاه (N_eff)" en="Effective Station Berths N_eff" unit="" step={0.1} />
+                      <NumberField k="trn_dwell_s" fa="زمان متوسط توقف مسافرگیری در ایستگاه (t_d)" en="Mean Station Dwell Time t_d" unit="s" step={2} />
+                      <NumberField k="trn_gC_ratio" fa="نسبت سبز چراغ یا حق عبور اختصاصی (g/C)" en="Transit Green / Priority Ratio (g/C)" unit="" step={0.05} />
+                      <NumberField k="trn_rail_v_kmh" fa="سرعت بهره‌برداری قطار در قوس ریلی (V_rail)" en="Railway Curve Design Speed V_rail" unit="km/h" step={5} />
+                      <NumberField k="trn_rail_r_m" fa="شعاع قوس افقی خط آهن (R_rail)" en="Railway Horizontal Curve Radius R_rail" unit="m" step={50} />
+                      <NumberField k="trn_gauge_mm" fa="عرض استاندارد/عریض خط آهن (Gauge)" en="Track Gauge Width G" unit="mm" step={5} />
+                      <NumberField k="trn_rail_cant_mm" fa="بربلندی اجراشده ریل خارجی (E_a)" en="Applied Track Cant / Superelevation E_a" unit="mm" step={5} />
+                      <NumberField k="trn_v2x_pen_pct" fa="درصد نفوذ خودروهای متصل و خودران V2X/CACC" en="Connected / CACC Vehicle Penetration" unit="%" step={5} />
+                      <NumberField k="trn_base_cap_vphpl" fa="ظرفیت پایه خط با راننده انسانی (۰٪ V2X)" en="Baseline Human-Driven Lane Capacity" unit="veh/h/ln" step={50} />
+                    </>
+                  )}
+
+                  {str('highwayMode') === 'econ_env_resilience' && (
+                    <>
+                      <NumberField k="eco_capex_m" fa="هزینه سرمایه‌گذاری اولیه پروژه (C₀)" en="Initial Project Capital Cost (C₀)" unit="M" step={5} />
+                      <NumberField k="eco_om_m_yr" fa="هزینه نگهداری و بهره‌برداری سالانه (O&M)" en="Annual O&M Expenditure (M)" unit="M/yr" step={0.2} />
+                      <NumberField k="eco_aadt" fa="میانگین تردد روزانه کریدور (AADT)" en="Corridor Design AADT" unit="veh/day" step={1000} />
+                      <NumberField k="eco_tt_save_min" fa="صرفه‌جویی زمان سفر هر خودرو (Δt)" en="Travel-Time Saving per Vehicle" unit="min" step={0.5} />
+                      <NumberField k="eco_vott_hr" fa="ارزش اقتصادی هر ساعت زمان سفر (VOTT)" en="Value of Travel Time (VOTT)" unit="/veh-hr" step={0.5} />
+                      <NumberField k="eco_crash_red_yr" fa="کاهش مورد انتظار تصادفات جرحی/فوتی سالانه" en="Expected Crash Reduction (HSM)" unit="crash/yr" step={0.5} />
+                      <NumberField k="eco_crash_cost_k" fa="ارزش اجتماعی میانگین هر تصادف (هزار واحد)" en="Unit Crash Social Value (k)" unit="k" step={10} />
+                      <NumberField k="eco_rate_pct" fa="نرخ تنزیل اجتماعی سالانه (r)" en="Social Real Discount Rate (r)" unit="%" step={0.5} />
+                      <NumberField k="eco_life_yr" fa="افق ارزیابی اقتصادی و اقلیمی طرح (T)" en="Economic Evaluation Horizon (T)" unit="yr" step={5} />
+                      <NumberField k="eco_noise_src_db" fa="تراز صدای مرجع ترافیک در ۱۵ متری (L_eq,15m)" en="Reference Traffic Noise @ 15 m" unit="dBA" step={1} />
+                      <NumberField k="eco_dist_m" fa="فاصله گیرنده مسکونی تا محور جاده (d)" en="Receptor Distance from Roadway (d)" unit="m" step={5} />
+                      <NumberField k="eco_barrier_atten_db" fa="کاهش صدای دیوار آکوستیک / خاکریز (ΔL_b)" en="Acoustic Barrier Attenuation (ΔL_b)" unit="dBA" step={1} />
+                      <NumberField k="eco_rap_pct" fa="درصد آسفالت بازیافتی در مخلوط راه سبز (RAP)" en="Green Pavement RAP Share" unit="%" step={5} />
+                      <NumberField k="eco_flood_return_yr" fa="دوره بازگشت سیلاب طرح آبروها (T_r)" en="Drainage Flood Return Period (T_r)" unit="yr" step={10} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'concrete_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول تکنولوژی بتن و بتن‌آرمه' : 'Concrete & RC Solver Mode'}
+                    </span>
+                    <select
+                      value={str('concreteMode') || 'rc_beam_flexure'}
+                      onChange={(e) => setVal('concreteMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="mix_design">{uiLang === 'fa' ? '۱. طرح اختلاط حجم مطلق ACI 211' : '1. ACI 211 Absolute-Volume Mix Design'}</option>
+                      <option value="rc_beam_flexure">{uiLang === 'fa' ? '۲. تحلیل و طراحی خمشی تیر (ویتنی)' : '2. RC Beam Flexure (Whitney Block)'}</option>
+                      <option value="rc_beam_shear">{uiLang === 'fa' ? '۳. طراحی برشی خاموت تیر (ACI 318)' : '3. RC Beam Shear Stirrup Design'}</option>
+                      <option value="rc_column_pm">{uiLang === 'fa' ? '۴. ستون بتن‌آرمه و نقطه اندرکنش P-M' : '4. RC Column P-M Interaction Point'}</option>
+                      <option value="rc_anchorage_service">{uiLang === 'fa' ? '۵. طول مهاری، خیز بلندمدت و پیش‌تنیده' : '5. Anchorage, Creep Deflection & Prestress'}</option>
+                    </select>
+                  </label>
+
+                  {str('concreteMode') === 'mix_design' && (
+                    <>
+                      <NumberField k="fc_MPa" fa="مقاومت مشخصه بتن f′c" en="Concrete Strength f′c" unit="MPa" step={1} />
+                      <NumberField k="wc_ratio" fa="نسبت آب به سیمان w/c" en="Water/Cement Ratio w/c" unit="" step={0.01} />
+                      <NumberField k="W_water_kg" fa="وزن آب مخلوط در ۱ مترمکعب W_w" en="Mixing Water W_w" unit="kg/m³" step={5} />
+                      <NumberField k="W_CA_kg" fa="وزن شن (سنگدانه درشت) W_CA" en="Coarse Aggregate W_CA" unit="kg/m³" step={10} />
+                      <NumberField k="air_pct" fa="درصد هوای محبوس / حباب" en="Entrapped Air Content" unit="%" step={0.2} />
+                      <NumberField k="Gc" fa="چگالی ویژه سیمان G_c" en="Cement Spec. Gravity G_c" unit="" step={0.01} />
+                      <NumberField k="G_CA" fa="چگالی ویژه شن (SSD) G_CA" en="Coarse Agg. Spec. Gravity" unit="" step={0.01} />
+                      <NumberField k="G_FA" fa="چگالی ویژه ماسه (SSD) G_FA" en="Fine Agg. Spec. Gravity" unit="" step={0.01} />
+                    </>
+                  )}
+
+                  {(str('concreteMode') === 'rc_beam_flexure' || !str('concreteMode')) && (
+                    <>
+                      <NumberField k="b_mm" fa="عرض جان/تیر b" en="Beam Width b" unit="mm" step={25} />
+                      <NumberField k="d_mm" fa="عمق مؤثر کششی d" en="Effective Depth d" unit="mm" step={10} />
+                      <NumberField k="fc_MPa" fa="مقاومت فشاری بتن f′c" en="Concrete f′c" unit="MPa" step={1} />
+                      <NumberField k="fy_MPa" fa="تنش تسلیم میلگرد f_y" en="Rebar Yield f_y" unit="MPa" step={20} />
+                      <NumberField k="As_mm2" fa="مساحت میلگرد کششی A_s" en="Tension Steel Area A_s" unit="mm²" step={50} />
+                      <NumberField k="Mu_kNm" fa="لنگر خمشی ضریب‌دار تقاضا M_u" en="Factored Moment M_u" unit="kN·m" step={10} />
+                    </>
+                  )}
+
+                  {str('concreteMode') === 'rc_beam_shear' && (
+                    <>
+                      <NumberField k="b_mm" fa="عرض جان تیر b_w" en="Web Width b_w" unit="mm" step={25} />
+                      <NumberField k="d_mm" fa="عمق مؤثر d" en="Effective Depth d" unit="mm" step={10} />
+                      <NumberField k="fc_MPa" fa="مقاومت فشاری بتن f′c" en="Concrete f′c" unit="MPa" step={1} />
+                      <NumberField k="fy_MPa" fa="تنش تسلیم خاموت f_yt" en="Stirrup Yield f_yt" unit="MPa" step={20} />
+                      <NumberField k="Vu_kN" fa="نیروی برشی ضریب‌دار V_u" en="Factored Shear V_u" unit="kN" step={10} />
+                      <NumberField k="Av_mm2" fa="مساحت شاخه‌های یک خاموت A_v" en="Stirrup Legs Area A_v" unit="mm²" step={10} />
+                    </>
+                  )}
+
+                  {str('concreteMode') === 'rc_column_pm' && (
+                    <>
+                      <NumberField k="b_mm" fa="عرض ستون b" en="Column Width b" unit="mm" step={25} />
+                      <NumberField k="h_mm" fa="ارتفاع مقطع ستون h" en="Column Depth h" unit="mm" step={25} />
+                      <NumberField k="dPrime_mm" fa="فاصله مرکز میلگرد تا لبه d′" en="Steel Cover Centroid d′" unit="mm" step={5} />
+                      <NumberField k="fc_MPa" fa="مقاومت بتن f′c" en="Concrete f′c" unit="MPa" step={1} />
+                      <NumberField k="fy_MPa" fa="تنش تسلیم میلگرد f_y" en="Rebar Yield f_y" unit="MPa" step={20} />
+                      <NumberField k="Ast_mm2" fa="مساحت کل آرماتور طولی A_st" en="Total Longitudinal Steel A_st" unit="mm²" step={100} />
+                      <NumberField k="c_na_mm" fa="عمق مفروض تار خنثی c" en="Trial Neutral Axis Depth c" unit="mm" step={10} />
+                    </>
+                  )}
+
+                  {str('concreteMode') === 'rc_anchorage_service' && (
+                    <>
+                      <NumberField k="db_mm" fa="قطر میلگرد طولی d_b" en="Bar Diameter d_b" unit="mm" step={2} />
+                      <NumberField k="fc_MPa" fa="مقاومت فشاری بتن f′c" en="Concrete f′c" unit="MPa" step={1} />
+                      <NumberField k="fy_MPa" fa="تنش تسلیم میلگرد f_y" en="Rebar Yield f_y" unit="MPa" step={20} />
+                      <NumberField k="psi_t" fa="ضریب موقعیت میلگرد ψ_t" en="Top-Bar Factor ψ_t" unit="" step={0.1} />
+                      <NumberField k="psi_e" fa="ضریب پوشش اپوکسی ψ_e" en="Epoxy Coating Factor ψ_e" unit="" step={0.1} />
+                      <NumberField k="confinement" fa="عامل محصورشدگی (c_b+K_tr)/d_b" en="Confinement Term" unit="" step={0.1} />
+                      <NumberField k="Ig_1e6mm4" fa="ممان اینرسی خام مقطع I_g" en="Gross Moment of Inertia I_g" unit="×10⁶ mm⁴" step={100} />
+                      <NumberField k="L_span_m" fa="طول دهانه تیر L" en="Beam Span L" unit="m" step={0.5} />
+                      <NumberField k="w_ser_kNm" fa="بار گسترده سرویس ماندگار w" en="Sustained Service Load w" unit="kN/m" step={2} />
+                      <NumberField k="xi_time" fa="ضریب وابسته به زمان خزش ξ" en="Time-Dependent Factor ξ" unit="" step={0.2} />
+                      <NumberField k="rho_prime" fa="نسبت آرماتور فشاری ρ′" en="Compression Steel Ratio ρ′" unit="" step={0.001} />
+                      <NumberField k="Pi_kN" fa="نیروی اولیه پیش‌تنیدگی P_i" en="Initial Prestress Force P_i" unit="kN" step={25} />
+                      <NumberField k="ep_mm" fa="خروج از مرکزیت کابل e_p" en="Tendon Eccentricity e_p" unit="mm" step={10} />
+                      <NumberField k="Ac_mm2" fa="سطح مقطع بتن پیش‌تنیده A_c" en="Prestress Concrete Area A_c" unit="mm²" step={5000} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'steel_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول مهندسی سازه‌های فولادی' : 'Structural Steel Solver Mode'}
+                    </span>
+                    <select
+                      value={str('steelMode') || 'tension_member'}
+                      onChange={(e) => setVal('steelMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="tension_member">{uiLang === 'fa' ? '۱. عضو کششی، مقطع خالص و برش بلوکی' : '1. Tension Member & Block Shear'}</option>
+                      <option value="compression_member">{uiLang === 'fa' ? '۲. عضو فشاری و منحنی کمانش ستون AISC' : '2. Compression Column Buckling (AISC)'}</option>
+                      <option value="beam_ltb">{uiLang === 'fa' ? '۳. کمانش جانبی–پیچشی تیر (LTB) و برش جان' : '3. Beam Lateral-Torsional Buckling (LTB)'}</option>
+                      <option value="bolted_weld">{uiLang === 'fa' ? '۴. اتصالات پیچی (برش/لهیدگی) و جوش گوشه' : '4. Bolted & Fillet-Welded Connections'}</option>
+                      <option value="composite_plate">{uiLang === 'fa' ? '۵. تیرورق سخت‌کننده‌دار و ستون مرکب' : '5. Plate Girder Web & Composite Column'}</option>
+                    </select>
+                  </label>
+
+                  <NumberField k="Fy_MPa" fa="تنش تسلیم فولاد F_y" en="Steel Yield Stress F_y" unit="MPa" step={10} />
+                  <NumberField k="Fu_MPa" fa="مقاومت نهایی فولاد F_u" en="Steel Ultimate Stress F_u" unit="MPa" step={10} />
+                  <NumberField k="E_GPa" fa="مدول ارتجاعی فولاد E" en="Steel Elastic Modulus E" unit="GPa" step={5} />
+
+                  {(str('steelMode') === 'tension_member' || !str('steelMode')) && (
+                    <>
+                      <NumberField k="Ag_mm2" fa="مساحت ناخالص عضو A_g" en="Gross Area A_g" unit="mm²" step={100} />
+                      <NumberField k="t_plate_mm" fa="ضخامت ورق/بال متصل t" en="Plate Thickness t" unit="mm" step={1} />
+                      <NumberField k="n_bolts_sec" fa="تعداد سوراخ پیچ در مقطع خطی n" en="Bolts in Cross Section n" unit="" step={1} />
+                      <NumberField k="d_bolt_mm" fa="قطر پیچ d_bolt" en="Bolt Diameter d_bolt" unit="mm" step={2} />
+                      <NumberField k="U_lag" fa="ضریب تاخیر برشی U" en="Shear Lag Factor U" unit="" step={0.05} />
+                      <NumberField k="Agv_mm2" fa="سطح برش ناخالص بلوکی A_gv" en="Gross Shear Area A_gv" unit="mm²" step={50} />
+                      <NumberField k="Anv_mm2" fa="سطح برش خالص بلوکی A_nv" en="Net Shear Area A_nv" unit="mm²" step={50} />
+                      <NumberField k="Ant_mm2" fa="سطح کشش خالص بلوکی A_nt" en="Net Tension Area A_nt" unit="mm²" step={50} />
+                      <NumberField k="Ubs" fa="ضریب یکنواختی تنش بلوکی U_bs" en="Block Shear Uniformity U_bs" unit="" step={0.1} />
+                      <NumberField k="Tu_kN" fa="نیروی کششی ضریب‌دار تقاضا T_u" en="Factored Tension Demand T_u" unit="kN" step={25} />
+                    </>
+                  )}
+
+                  {str('steelMode') === 'compression_member' && (
+                    <>
+                      <NumberField k="Ag_mm2" fa="مساحت مقطع ستون A_g" en="Gross Column Area A_g" unit="mm²" step={100} />
+                      <NumberField k="KL_m" fa="طول مؤثر کمانش KL" en="Effective Length KL" unit="m" step={0.2} />
+                      <NumberField k="r_min_mm" fa="حداقل شعاع ژیراسیون r_min" en="Min Radius of Gyration r_min" unit="mm" step={2} />
+                      <NumberField k="bf_mm" fa="عرض بال پروفیل b_f" en="Flange Width b_f" unit="mm" step={10} />
+                      <NumberField k="tf_mm" fa="ضخامت بال پروفیل t_f" en="Flange Thickness t_f" unit="mm" step={0.5} />
+                      <NumberField k="Pu_kN" fa="نیروی فشاری ضریب‌دار تقاضا P_u" en="Factored Axial Demand P_u" unit="kN" step={50} />
+                    </>
+                  )}
+
+                  {str('steelMode') === 'beam_ltb' && (
+                    <>
+                      <NumberField k="Zx_1e3mm3" fa="مدول پلاستیک Z_x" en="Plastic Modulus Z_x" unit="×10³ mm³" step={20} />
+                      <NumberField k="Sx_1e3mm3" fa="مدول الاستیک S_x" en="Elastic Modulus S_x" unit="×10³ mm³" step={20} />
+                      <NumberField k="ry_mm" fa="شعاع ژیراسیون محور ضعیف r_y" en="Weak-Axis Radius r_y" unit="mm" step={2} />
+                      <NumberField k="J_1e3mm4" fa="ثابت پیچشی J" en="Torsional Constant J" unit="×10³ mm⁴" step={20} />
+                      <NumberField k="ho_mm" fa="فاصله بین مراکز دو بال h_o" en="Flange Centroid Dist. h_o" unit="mm" step={10} />
+                      <NumberField k="rts_mm" fa="شعاع مؤثر LTB (r_ts)" en="Effective Radius r_ts" unit="mm" step={2} />
+                      <NumberField k="Lb_m" fa="طول مهار نشده جانبی L_b" en="Unbraced Length L_b" unit="m" step={0.25} />
+                      <NumberField k="Cb" fa="ضریب اصلاح گرادیان لنگر C_b" en="Moment Gradient Factor C_b" unit="" step={0.05} />
+                      <NumberField k="d_beam_mm" fa="ارتفاع کل تیر d" en="Beam Depth d" unit="mm" step={10} />
+                      <NumberField k="tw_mm" fa="ضخامت جان t_w" en="Web Thickness t_w" unit="mm" step={0.5} />
+                      <NumberField k="Mu_kNm" fa="لنگر خمشی تقاضا M_u" en="Factored Moment M_u" unit="kN·m" step={10} />
+                    </>
+                  )}
+
+                  {str('steelMode') === 'bolted_weld' && (
+                    <>
+                      <NumberField k="d_bolt_mm" fa="قطر اسمی پیچ d" en="Bolt Diameter d" unit="mm" step={2} />
+                      <NumberField k="Fnv_MPa" fa="تنش برش اسمی پیچ F_nv" en="Bolt Nominal Shear F_nv" unit="MPa" step={10} />
+                      <NumberField k="shear_planes" fa="تعداد صفحه برش (۱ یا ۲)" en="Shear Planes m" unit="" step={1} />
+                      <NumberField k="N_bolts_tot" fa="تعداد کل پیچ‌های اتصال" en="Total Number of Bolts" unit="" step={1} />
+                      <NumberField k="t_plate_mm" fa="ضخامت ورق متصل t" en="Connected Plate Thick t" unit="mm" step={1} />
+                      <NumberField k="Lc_mm" fa="فاصله آزاد پارگی ورق L_c" en="Clear Tearout Dist. L_c" unit="mm" step={2} />
+                      <NumberField k="Fexx_MPa" fa="مقاومت کششی الکترود F_EXX" en="Weld Electrode F_EXX" unit="MPa" step={10} />
+                      <NumberField k="w_weld_mm" fa="اندازه ساق جوش گوشه w" en="Fillet Weld Leg w" unit="mm" step={1} />
+                      <NumberField k="L_weld_mm" fa="طول کل مؤثر جوش L_w" en="Total Weld Length L_w" unit="mm" step={20} />
+                      <NumberField k="Pu_kN" fa="نیروی برشی ضریب‌دار اتصال V_u" en="Applied Connection Shear V_u" unit="kN" step={20} />
+                    </>
+                  )}
+
+                  {str('steelMode') === 'composite_plate' && (
+                    <>
+                      <NumberField k="hw_mm" fa="ارتفاع آزاد جان تیرورق h_w" en="Girder Web Depth h_w" unit="mm" step={50} />
+                      <NumberField k="tw_mm" fa="ضخامت جان تیرورق t_w" en="Girder Web Thick t_w" unit="mm" step={1} />
+                      <NumberField k="a_stiff_mm" fa="فاصله سخت‌کننده‌های عرضی a" en="Stiffener Spacing a" unit="mm" step={50} />
+                      <NumberField k="bf_mm" fa="عرض ورق بال تیرورق b_f" en="Girder Flange Width b_f" unit="mm" step={20} />
+                      <NumberField k="tf_mm" fa="ضخامت ورق بال تیرورق t_f" en="Girder Flange Thick t_f" unit="mm" step={2} />
+                      <NumberField k="fc_MPa" fa="مقاومت فشاری بتن مرکب f′c" en="Composite Concrete f′c" unit="MPa" step={2} />
+                      <NumberField k="As_comp_mm2" fa="سطح مقطع پروفیل فولادی ستون A_s" en="Steel Core Area A_s" unit="mm²" step={200} />
+                      <NumberField k="Ac_mm2" fa="سطح مقطع هسته بتن ستون A_c" en="Concrete Core Area A_c" unit="mm²" step={5000} />
+                      <NumberField k="Is_1e6mm4" fa="ممان اینرسی فولاد ستون مرکب I_s" en="Steel Inertia I_s" unit="×10⁶ mm⁴" step={10} />
+                      <NumberField k="Ic_1e6mm4" fa="ممان اینرسی بتن ستون مرکب I_c" en="Concrete Inertia I_c" unit="×10⁶ mm⁴" step={100} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'seismic_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول مهندسی زلزله و دینامیک سازه' : 'Earthquake & Structural Dynamics Mode'}
+                    </span>
+                    <select
+                      value={str('seismicMode') || 'sdof_vibration'}
+                      onChange={(e) => setVal('seismicMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="sdof_vibration">{uiLang === 'fa' ? '۱. سیستم یک درجه آزادی (SDOF) و تشدید DAF' : '1. SDOF Free/Forced Vibration & Resonance'}</option>
+                      <option value="mdof_modal">{uiLang === 'fa' ? '۲. تحلیل مودال ۲طبقه MDOF و ترکیب SRSS' : '2. 2-Story MDOF Modal Eigenvalues & SRSS'}</option>
+                      <option value="equiv_static">{uiLang === 'fa' ? '۳. طیف طرح و برش پایه استاتیکی معادل (ELF)' : '3. Design Spectrum & Equivalent Static ELF'}</option>
+                      <option value="ductility_torsion">{uiLang === 'fa' ? '۴. شکل‌پذیری، ضریب رفتار Rμ و پیچش اتفاقی' : '4. Ductility μ, Rμ & Story Plan Torsion'}</option>
+                      <option value="base_isolation_damping">{uiLang === 'fa' ? '۵. جداساز پایه لرزه‌ای (LRB) و میرایی معادل' : '5. Base Isolation LRB & Equivalent Damping'}</option>
+                    </select>
+                  </label>
+
+                  {(str('seismicMode') === 'sdof_vibration' || !str('seismicMode')) && (
+                    <>
+                      <NumberField k="mass_t" fa="جرم مؤثر لرزه‌ای m" en="SDOF Mass m" unit="t (Mg)" step={5} />
+                      <NumberField k="stiff_kNm" fa="سختی جانبی فنر سازه k" en="Lateral Stiffness k" unit="kN/m" step={500} />
+                      <NumberField k="zeta_pct" fa="نسبت میرایی بحرانی ζ" en="Damping Ratio ζ" unit="%" step={0.5} />
+                      <NumberField k="u0_mm" fa="تغییرمکان اولیه آزاد u₀" en="Initial Displacement u₀" unit="mm" step={2} />
+                      <NumberField k="v0_mps" fa="سرعت اولیه آزاد v₀" en="Initial Velocity v₀" unit="m/s" step={0.05} />
+                      <NumberField k="F0_kN" fa="دامنه نیروی هارمونیک F₀" en="Harmonic Force Amplitude F₀" unit="kN" step={10} />
+                      <NumberField k="omega_exc_rads" fa="بسامد دایره‌ای تحریک ω" en="Forcing Frequency ω" unit="rad/s" step={0.5} />
+                    </>
+                  )}
+
+                  {str('seismicMode') === 'mdof_modal' && (
+                    <>
+                      <NumberField k="m1_t" fa="جرم طبقه اول m₁" en="Story 1 Mass m₁" unit="t" step={10} />
+                      <NumberField k="m2_t" fa="جرم طبقه دوم (بام) m₂" en="Story 2 Mass m₂" unit="t" step={10} />
+                      <NumberField k="k1_kNm" fa="سختی برشی طبقه اول k₁" en="Story 1 Stiffness k₁" unit="kN/m" step={1000} />
+                      <NumberField k="k2_kNm" fa="سختی برشی طبقه دوم k₂" en="Story 2 Stiffness k₂" unit="kN/m" step={1000} />
+                      <NumberField k="Sa1_g" fa="شتاب طیفی مود اول Sa₁" en="Mode 1 Spectral Accel Sa₁" unit="g" step={0.05} />
+                      <NumberField k="Sa2_g" fa="شتاب طیفی مود دوم Sa₂" en="Mode 2 Spectral Accel Sa₂" unit="g" step={0.05} />
+                    </>
+                  )}
+
+                  {str('seismicMode') === 'equiv_static' && (
+                    <>
+                      <NumberField k="W_total_kN" fa="وزن مؤثر لرزه‌ای ساختمان W" en="Seismic Weight W" unit="kN" step={500} />
+                      <NumberField k="H_m" fa="ارتفاع کل سازه از تراز پایه H" en="Building Height H" unit="m" step={1} />
+                      <NumberField k="Ct_coeff" fa="ضریب تجربی دوره تناوب C_t" en="Empirical Coefficient C_t" unit="" step={0.005} />
+                      <NumberField k="x_exp" fa="توان ارتفاع تجربی x" en="Height Exponent x" unit="" step={0.05} />
+                      <NumberField k="PGA_g" fa="شتاب مبنای طرح منطقه A" en="Design Base Accel PGA (A)" unit="g" step={0.05} />
+                      <NumberField k="T0_s" fa="دوره تناوب گوشه اول طیف T₀" en="Spectrum Corner T₀" unit="s" step={0.05} />
+                      <NumberField k="Ts_s" fa="دوره تناوب انتهای فلات T_s" en="Spectrum Plateau End T_s" unit="s" step={0.05} />
+                      <NumberField k="B_max" fa="حداکثر ضریب بازتاب طیف B_max" en="Max Spectral Factor B_max" unit="" step={0.1} />
+                      <NumberField k="R_factor" fa="ضریب رفتار سازه R" en="Response Modification Factor R" unit="" step={0.5} />
+                      <NumberField k="I_imp" fa="ضریب اهمیت ساختمان I" en="Importance Factor I" unit="" step={0.1} />
+                    </>
+                  )}
+
+                  {str('seismicMode') === 'ductility_torsion' && (
+                    <>
+                      <NumberField k="Vy_kN" fa="برش تسلیم سازه V_y" en="Yield Base Shear V_y" unit="kN" step={100} />
+                      <NumberField k="Ve_el_kN" fa="تقاضای برش الاستیک V_e" en="Elastic Base Shear Demand V_e" unit="kN" step={200} />
+                      <NumberField k="delta_y_mm" fa="تغییرمکان تسلیم δ_y" en="Yield Displacement δ_y" unit="mm" step={2} />
+                      <NumberField k="delta_u_mm" fa="تغییرمکان نهایی هدف δ_u" en="Ultimate Displacement δ_u" unit="mm" step={5} />
+                      <NumberField k="T_struct_s" fa="زمان تناوب بنیادی سازه T" en="Fundamental Period T" unit="s" step={0.05} />
+                      <NumberField k="B_plan_m" fa="بعد پلان عمود بر زلزله B" en="Plan Dimension B_plan" unit="m" step={1} />
+                      <NumberField k="e_inherent_m" fa="برون‌مرکزیت ذاتی (فاصله CM و CR)" en="Inherent Eccentricity e" unit="m" step={0.2} />
+                      <NumberField k="V_story_kN" fa="برش طبقه جهت لنگر پیچشی V" en="Story Shear V_story" unit="kN" step={100} />
+                    </>
+                  )}
+
+                  {str('seismicMode') === 'base_isolation_damping' && (
+                    <>
+                      <NumberField k="W_super_kN" fa="وزن روسازه روی جداسازها W" en="Superstructure Weight W" unit="kN" step={500} />
+                      <NumberField k="Kd_kNm" fa="سختی پس‌تسلیم جداساز K_d" en="Post-Yield Stiffness K_d" unit="kN/m" step={250} />
+                      <NumberField k="Qy_kN" fa="نیروی تسلیم مشخصه هسته سربی Q_y" en="Characteristic Strength Q_y" unit="kN" step={20} />
+                      <NumberField k="D_design_mm" fa="جابه‌جایی طرح جداساز D" en="Design Isolator Displacement D" unit="mm" step={10} />
+                      <NumberField k="zeta_sup_pct" fa="میرایی اضافی میراگر/روسازه" en="Supplemental Damping Ratio" unit="%" step={1} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'water_env_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول مهندسی آب و محیط زیست' : 'Water & Environmental Solver Mode'}
+                    </span>
+                    <select
+                      value={str('waterMode') || 'pipe_hydraulics'}
+                      onChange={(e) => setVal('waterMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="pipe_hydraulics">{uiLang === 'fa' ? '۱. جریان تحت فشار لوله (دارسی–ویسباخ و هیزن–ویلیامز)' : '1. Pipe Hydraulics (Darcy-Weisbach & Hazen-Williams)'}</option>
+                      <option value="open_channel">{uiLang === 'fa' ? '۲. جریان در کانال باز ذوزنقه‌ای (مانینگ و فرود)' : '2. Open-Channel Flow (Manning & Froude)'}</option>
+                      <option value="hydrology_structures">{uiLang === 'fa' ? '۳. هیدرولوژی (منطقی/کرپیچ) و جهش هیدرولیکی' : '3. Hydrology (Rational/Kirpich) & Hydraulic Jump'}</option>
+                      <option value="water_treatment">{uiLang === 'fa' ? '۴. تصفیه‌خانه آب: حوض ته‌نشینی (SOR) و اختلاط سریع G' : '4. Water Treatment: Clarifier SOR & Rapid-Mix G'}</option>
+                      <option value="wastewater_bod">{uiLang === 'fa' ? '۵. فاضلاب و محیط زیست: BOD و منحنی DO استریتر–فلپس' : '5. Wastewater BOD & Streeter-Phelps DO Sag'}</option>
+                    </select>
+                  </label>
+
+                  {(str('waterMode') === 'pipe_hydraulics' || !str('waterMode')) && (
+                    <>
+                      <NumberField k="D_mm" fa="قطر داخلی لوله D" en="Internal Pipe Diameter D" unit="mm" step={25} />
+                      <NumberField k="L_m" fa="طول مسیر لوله L" en="Pipe Length L" unit="m" step={25} />
+                      <NumberField k="Q_Ls" fa="دبی عبوری لوله Q" en="Flow Discharge Q" unit="L/s" step={5} />
+                      <NumberField k="eps_mm" fa="زبری مطلق جدار لوله ε" en="Absolute Roughness ε" unit="mm" step={0.01} />
+                      <NumberField k="nu_1e6m2s" fa="ویسکوزیته سینماتیک آب ν" en="Kinematic Viscosity ν" unit="×10⁻⁶ m²/s" step={0.05} />
+                      <NumberField k="C_hw" fa="ضریب زبری هیزن–ویلیامز C" en="Hazen-Williams Coeff C" unit="" step={5} />
+                      <NumberField k="sumK_minor" fa="مجموع ضرایب افت موضعی ∑K" en="Minor Loss Sum ∑K" unit="" step={0.5} />
+                    </>
+                  )}
+
+                  {str('waterMode') === 'open_channel' && (
+                    <>
+                      <NumberField k="b_m" fa="عرض کف کانال b" en="Channel Bottom Width b" unit="m" step={0.25} />
+                      <NumberField k="y_m" fa="عمق نرمال جریان y" en="Flow Depth y" unit="m" step={0.1} />
+                      <NumberField k="z_side" fa="شیب دیواره کناری (z افقی به ۱ قائم)" en="Side Slope z (zH:1V)" unit="" step={0.25} />
+                      <NumberField k="S0_slope" fa="شیب طولی بستر کانال S₀" en="Bed Slope S₀" unit="m/m" step={0.0002} />
+                      <NumberField k="n_manning" fa="ضریب زبری مانینگ n" en="Manning Roughness n" unit="" step={0.001} />
+                    </>
+                  )}
+
+                  {str('waterMode') === 'hydrology_structures' && (
+                    <>
+                      <NumberField k="C_runoff" fa="ضریب رواناب سطح حوضه C" en="Rational Runoff Coeff C" unit="" step={0.05} />
+                      <NumberField k="i_mmhr" fa="شدت بارش طرح i" en="Rainfall Intensity i" unit="mm/hr" step={5} />
+                      <NumberField k="A_ha" fa="مساحت حوضه آبریز A" en="Watershed Area A" unit="ha" step={2} />
+                      <NumberField k="L_watershed_m" fa="طول آبراهه اصلی حوضه L" en="Main Channel Length L" unit="m" step={50} />
+                      <NumberField k="S_basin" fa="شیب متوسط حوضه S" en="Basin Average Slope S" unit="m/m" step={0.005} />
+                      <NumberField k="y1_jump_m" fa="عمق جریان بالادست جهش y₁" en="Upstream Jump Depth y₁" unit="m" step={0.05} />
+                      <NumberField k="v1_jump_mps" fa="سرعت جریان بالادست جهش V₁" en="Upstream Velocity V₁" unit="m/s" step={0.2} />
+                    </>
+                  )}
+
+                  {str('waterMode') === 'water_treatment' && (
+                    <>
+                      <NumberField k="Q_m3d" fa="دبی روزانه تصفیه‌خانه Q" en="Plant Flow Rate Q" unit="m³/day" step={500} />
+                      <NumberField k="L_tank_m" fa="طول حوض ته‌نشینی L" en="Clarifier Length L" unit="m" step={2} />
+                      <NumberField k="W_tank_m" fa="عرض حوض ته‌نشینی W" en="Clarifier Width W" unit="m" step={0.5} />
+                      <NumberField k="H_tank_m" fa="عمق مفید حوض ته‌نشینی H" en="Clarifier Depth H" unit="m" step={0.2} />
+                      <NumberField k="P_mix_W" fa="توان همزن اختلاط سریع P" en="Rapid-Mix Power P" unit="W" step={100} />
+                      <NumberField k="V_rapid_m3" fa="حجم مخزن اختلاط سریع V" en="Rapid-Mix Volume V" unit="m³" step={0.5} />
+                      <NumberField k="mu_mPas" fa="ویسکوزیته دینامیکی آب μ" en="Dynamic Viscosity μ" unit="mPa·s" step={0.05} />
+                    </>
+                  )}
+
+                  {str('waterMode') === 'wastewater_bod' && (
+                    <>
+                      <NumberField k="BOD5_mgL" fa="BOD₅ مخلوط ابتدایی رودخانه" en="Initial River BOD₅" unit="mg/L" step={10} />
+                      <NumberField k="k_bod_d" fa="ثابت سرعت BOD آزمایشگاهی k" en="BOD Decay Rate k" unit="day⁻¹" step={0.02} />
+                      <NumberField k="k_d_d" fa="ضریب اکسیژن‌خواهی رودخانه k_d" en="Deoxygenation Rate k_d" unit="day⁻¹" step={0.02} />
+                      <NumberField k="k_r_d" fa="ضریب هوادهی مجدد رودخانه k_r" en="Reaeration Rate k_r" unit="day⁻¹" step={0.05} />
+                      <NumberField k="DO_sat_mgL" fa="اکسیژن محلول اشباع DO_sat" en="Saturation DO_sat" unit="mg/L" step={0.2} />
+                      <NumberField k="DO0_mgL" fa="اکسیژن محلول اولیه DO₀" en="Initial Mix DO₀" unit="mg/L" step={0.2} />
+                      <NumberField k="t_travel_d" fa="زمان حرکت آب تا ایستگاه هدف t" en="Downstream Travel Time t" unit="day" step={0.2} />
+                      <NumberField k="BOD_out_mgL" fa="BOD₅ خروجی تصفیه‌خانه" en="Effluent BOD₅" unit="mg/L" step={2} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'surveying_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول نقشه‌برداری و ژئوماتیک' : 'Surveying & Geomatics Mode'}
+                    </span>
+                    <select
+                      value={str('surveyingMode') || 'diff_leveling'}
+                      onChange={(e) => setVal('surveyingMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="diff_leveling">{uiLang === 'fa' ? '۱. ترازیابی تفاضلی، کنترل خطای بست و تعدیل' : '1. Differential Leveling & Closure Check'}</option>
+                      <option value="traverse_coords">{uiLang === 'fa' ? '۲. پیمایش بسته، مختصات و دقت نسبی باودیچ' : '2. Closed Traverse & Linear Misclosure'}</option>
+                      <option value="route_curves">{uiLang === 'fa' ? '۳. پیاده‌سازی قوس دایره‌ای مسیر و زوایای انحراف' : '3. Circular Curve Elements & Stakeout'}</option>
+                      <option value="earthwork_volume">{uiLang === 'fa' ? '۴. حجم عملیات خاکی منشوری و تبدیل BCM/LCM/CCM' : '4. Prismoidal Earthwork & Swell/Shrink'}</option>
+                      <option value="gnss_photogram">{uiLang === 'fa' ? '۵. فتوگرامتری پهپادی (GSD) و دقت خط مبنای GNSS' : '5. UAV Photogrammetry GSD & GNSS RMSE'}</option>
+                    </select>
+                  </label>
+
+                  {(str('surveyingMode') === 'diff_leveling' || !str('surveyingMode')) && (
+                    <>
+                      <NumberField k="BM_A_m" fa="تراز بنچمارک مبدأ H_A" en="Benchmark A Elevation" unit="m" step={0.1} />
+                      <NumberField k="sum_BS_m" fa="مجموع قرائت‌های عقب ∑BS" en="Sum of Backsights ∑BS" unit="m" step={0.05} />
+                      <NumberField k="sum_FS_m" fa="مجموع قرائت‌های جلو ∑FS" en="Sum of Foresights ∑FS" unit="m" step={0.05} />
+                      <NumberField k="true_BM_B_m" fa="تراز معلوم بنچمارک پایانی H_B" en="Known Benchmark B Elev." unit="m" step={0.1} />
+                      <NumberField k="dist_km" fa="طول کل مسیر ترازیابی K" en="Leveling Loop Length K" unit="km" step={0.2} />
+                      <NumberField k="allow_k_mm" fa="ضریب دقت مجاز آیین‌نامه k" en="Allowable Factor k" unit="mm/√km" step={1} />
+                    </>
+                  )}
+
+                  {str('surveyingMode') === 'traverse_coords' && (
+                    <>
+                      <NumberField k="N_start" fa="مختصات شمالی ایستگاه شروع N₀" en="Start Northing N₀" unit="m" step={10} />
+                      <NumberField k="E_start" fa="مختصات شرقی ایستگاه شروع E₀" en="Start Easting E₀" unit="m" step={10} />
+                      <NumberField k="az1_deg" fa="آزیموت ضلع اول α₁" en="Leg 1 Azimuth α₁" unit="deg" step={1} />
+                      <NumberField k="d1_m" fa="طول ضلع اول D₁" en="Leg 1 Distance D₁" unit="m" step={5} />
+                      <NumberField k="az2_deg" fa="آزیموت ضلع دوم α₂" en="Leg 2 Azimuth α₂" unit="deg" step={1} />
+                      <NumberField k="d2_m" fa="طول ضلع دوم D₂" en="Leg 2 Distance D₂" unit="m" step={5} />
+                      <NumberField k="az3_deg" fa="آزیموت ضلع سوم α₃" en="Leg 3 Azimuth α₃" unit="deg" step={1} />
+                      <NumberField k="d3_m" fa="طول ضلع سوم D₃" en="Leg 3 Distance D₃" unit="m" step={5} />
+                    </>
+                  )}
+
+                  {str('surveyingMode') === 'route_curves' && (
+                    <>
+                      <NumberField k="R_m" fa="شعاع قوس دایره‌ای مسیر R" en="Circular Curve Radius R" unit="m" step={10} />
+                      <NumberField k="Delta_deg" fa="زاویه انحراف کل مماس‌ها Δ" en="Deflection Angle Δ" unit="deg" step={1} />
+                      <NumberField k="PI_stat_m" fa="کیلومتراژ راس تقاطع PI" en="PI Station" unit="m" step={10} />
+                      <NumberField k="chord_sub_m" fa="گام طولی پیاده‌سازی وتر l" en="Stakeout Sub-Chord Step" unit="m" step={5} />
+                    </>
+                  )}
+
+                  {str('surveyingMode') === 'earthwork_volume' && (
+                    <>
+                      <NumberField k="A1_m2" fa="سطح مقطع عرضی ابتدایی A₁" en="End Area A₁" unit="m²" step={2} />
+                      <NumberField k="A2_m2" fa="سطح مقطع عرضی انتهایی A₂" en="End Area A₂" unit="m²" step={2} />
+                      <NumberField k="Am_m2" fa="سطح مقطع میانی A_m در L/2" en="Mid-Section Area A_m" unit="m²" step={2} />
+                      <NumberField k="L_seg_m" fa="فاصله بین دو پروفیل عرضی L" en="Station Interval L" unit="m" step={5} />
+                      <NumberField k="swell_pct" fa="درصد تورم خاک پس از گودبرداری" en="Soil Swell Factor" unit="%" step={2} />
+                      <NumberField k="shrink_pct" fa="درصد جمع‌شدگی پس از تراکم" en="Compaction Shrinkage" unit="%" step={2} />
+                    </>
+                  )}
+
+                  {str('surveyingMode') === 'gnss_photogram' && (
+                    <>
+                      <NumberField k="f_mm" fa="فاصله کانونی دوربین f" en="Camera Focal Length f" unit="mm" step={1} />
+                      <NumberField k="H_agl_m" fa="ارتفاع پرواز پهپاد بالای زمین H" en="Flying Height AGL H" unit="m" step={10} />
+                      <NumberField k="h_obj_m" fa="ارتفاع عارضه یا ساختمان h" en="Object/Building Height h" unit="m" step={2} />
+                      <NumberField k="r_img_mm" fa="فاصله شعاعی عارضه روی حسگر r" en="Radial Image Offset r" unit="mm" step={0.5} />
+                      <NumberField k="px_um" fa="اندازه پیکسل حسگر دوربین" en="Sensor Pixel Pitch" unit="μm" step={0.1} />
+                      <NumberField k="base_km" fa="طول خط مبنای ایستگاه GNSS" en="GNSS Baseline Length D" unit="km" step={1} />
+                      <NumberField k="gnss_a_mm" fa="خطای ثابت دستگاه گیرنده a" en="Receiver Constant Error a" unit="mm" step={0.5} />
+                      <NumberField k="gnss_b_ppm" fa="خطای وابسته به طول خط مبنا b" en="Baseline Scale Error b" unit="ppm" step={0.2} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'construction_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول مدیریت ساخت، زمان‌بندی و متره' : 'Construction Management Mode'}
+                    </span>
+                    <select
+                      value={str('constructionMode') || 'cpm_pert'}
+                      onChange={(e) => setVal('constructionMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="cpm_pert">{uiLang === 'fa' ? '۱. زمان‌بندی شبکه‌ای CPM/PERT و احتمال تکمیل' : '1. CPM Float & PERT Completion Probability'}</option>
+                      <option value="earned_value">{uiLang === 'fa' ? '۲. کنترل پروژه ارزش کسب‌شده (CPI، SPI و EAC)' : '2. Earned Value Management (EVM)'}</option>
+                      <option value="takeoff_concrete">{uiLang === 'fa' ? '۳. متره دقیق بتن، قالب‌بندی و میلگرد اسکلت' : '3. Concrete, Formwork & Rebar Take-Off'}</option>
+                      <option value="equipment_prod">{uiLang === 'fa' ? '۴. بهره‌وری ماشین‌آلات خاکی و بالانس ناوگان' : '4. Equipment Fleet Productivity & Cycle'}</option>
+                      <option value="safety_qc">{uiLang === 'fa' ? '۵. ایمنی کارگاه HSE (TRIR/LTIFR) و QC بتن ACI 214' : '5. HSE Safety Rates & ACI 214 Concrete QC'}</option>
+                    </select>
+                  </label>
+
+                  {(str('constructionMode') === 'cpm_pert' || !str('constructionMode')) && (
+                    <>
+                      <NumberField k="t_opt" fa="مدت خوش‌بینانه فعالیت t_o" en="Optimistic Duration t_o" unit="day" step={1} />
+                      <NumberField k="t_likely" fa="مدت محتمل‌ترین فعالیت t_m" en="Most Likely Duration t_m" unit="day" step={1} />
+                      <NumberField k="t_pess" fa="مدت بدبینانه فعالیت t_p" en="Pessimistic Duration t_p" unit="day" step={1} />
+                      <NumberField k="ES_day" fa="شروع زودهنگام فعالیت ES" en="Early Start ES" unit="day" step={1} />
+                      <NumberField k="LS_day" fa="شروع دیرهنگام فعالیت LS" en="Late Start LS" unit="day" step={1} />
+                      <NumberField k="path_mean_days" fa="میانگین مدت کل مسیر بحرانی" en="Critical Path Mean" unit="day" step={2} />
+                      <NumberField k="path_sd_days" fa="انحراف معیار مسیر بحرانی σ" en="Path Std. Deviation σ" unit="day" step={0.5} />
+                      <NumberField k="target_days" fa="مدت زمان هدف قراردادی T" en="Target Contract Date T" unit="day" step={1} />
+                    </>
+                  )}
+
+                  {str('constructionMode') === 'earned_value' && (
+                    <>
+                      <NumberField k="BAC_k" fa="بودجه کل مصوب پروژه BAC" en="Budget at Completion BAC" unit="k-unit" step={50} />
+                      <NumberField k="PV_k" fa="ارزش برنامه‌ریزی‌شده تا تاریخ گزارش PV" en="Planned Value PV" unit="k-unit" step={20} />
+                      <NumberField k="EV_k" fa="ارزش کسب‌شده کار انجام‌شده EV" en="Earned Value EV" unit="k-unit" step={20} />
+                      <NumberField k="AC_k" fa="هزینه واقعی صرف‌شده AC" en="Actual Cost AC" unit="k-unit" step={20} />
+                    </>
+                  )}
+
+                  {str('constructionMode') === 'takeoff_concrete' && (
+                    <>
+                      <NumberField k="n_cols" fa="تعداد ستون‌های هم‌تیپ طبقه" en="Number of Columns" unit="" step={1} />
+                      <NumberField k="b_col_m" fa="عرض مقطع ستون b" en="Column Width b" unit="m" step={0.05} />
+                      <NumberField k="h_col_m" fa="طول مقطع ستون h" en="Column Depth h" unit="m" step={0.05} />
+                      <NumberField k="H_col_m" fa="ارتفاع خالص بتن‌ریزی ستون H" en="Column Height H" unit="m" step={0.1} />
+                      <NumberField k="L_beam_tot_m" fa="مجموع طول خالص تیرهای سقف" en="Total Beam Length" unit="m" step={5} />
+                      <NumberField k="b_beam_m" fa="عرض مقطع تیر b" en="Beam Width" unit="m" step={0.05} />
+                      <NumberField k="d_beam_m" fa="ارتفاع آزاد تیر زیر دال d" en="Beam Stem Depth" unit="m" step={0.05} />
+                      <NumberField k="rebar_kg_m3" fa="شاخص مصرف آرماتور در بتن" en="Rebar Intensity" unit="kg/m³" step={5} />
+                      <NumberField k="waste_pct" fa="درصد پرت بتن در سفارش بچینگ" en="Concrete Waste Allowance" unit="%" step={0.5} />
+                    </>
+                  )}
+
+                  {str('constructionMode') === 'equipment_prod' && (
+                    <>
+                      <NumberField k="bucket_m3" fa="حجم اسمی باکت بیل مکانیکی" en="Bucket Heaped Capacity" unit="m³" step={0.1} />
+                      <NumberField k="fill_factor" fa="ضریب پرشدگی باکت" en="Bucket Fill Factor" unit="" step={0.05} />
+                      <NumberField k="cycle_sec" fa="زمان هر چرخه بارگیری بیل" en="Excavator Cycle Time" unit="sec" step={1} />
+                      <NumberField k="eff_min_hr" fa="راندمان کار مفید در ساعت" en="Job Efficiency" unit="min/hr" step={2} />
+                      <NumberField k="swell_pct" fa="درصد تورم خاک حفاری‌شده" en="Soil Swell Factor" unit="%" step={2} />
+                      <NumberField k="truck_cap_m3" fa="ظرفیت بارگیری هر کمپرسی" en="Haul Truck Capacity" unit="m³" step={1} />
+                      <NumberField k="haul_round_min" fa="زمان رفت‌وآمد و تخلیه کامیون" en="Truck Haul+Dump Time" unit="min" step={1} />
+                    </>
+                  )}
+
+                  {str('constructionMode') === 'safety_qc' && (
+                    <>
+                      <NumberField k="hours_worked" fa="کل نفر-ساعت کارکرد کارگاه" en="Total Man-Hours Worked" unit="hr" step={10000} />
+                      <NumberField k="recordables" fa="تعداد حوادث قابل ثبت OSHA" en="OSHA Recordable Cases" unit="" step={1} />
+                      <NumberField k="lost_time_cases" fa="تعداد حوادث منجر به اتلاف روز کاری" en="Lost-Time Cases" unit="" step={1} />
+                      <NumberField k="fc_spec_MPa" fa="مقاومت مشخصه طرح بتن f′c" en="Specified Strength f′c" unit="MPa" step={2} />
+                      <NumberField k="mean_fc_MPa" fa="میانگین نتایج آزمایش ۲۸ روزه" en="Sample Mean Strength" unit="MPa" step={0.5} />
+                      <NumberField k="std_dev_MPa" fa="انحراف معیار نمونه‌های کارگاه s" en="Sample Std. Deviation s" unit="MPa" step={0.2} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeId === 'special_structures_lab' && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {uiLang === 'fa' ? 'ماژول سازه‌های خاص (پل، تونل، برج، دریا و پوسته)' : 'Special Structures Module'}
+                    </span>
+                    <select
+                      value={str('specialMode') || 'bridge_girder'}
+                      onChange={(e) => setVal('specialMode', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    >
+                      <option value="bridge_girder">{uiLang === 'fa' ? '۱. پل‌سازی: بار متحرک HL-93، توزیع عرضی و Strength I' : '1. Bridge Girder: HL-93 Truck + Impact & Distribution'}</option>
+                      <option value="tunnel_rock_support">{uiLang === 'fa' ? '۲. تونل: شاخص سنگ Q بارتون و فشار آستر حلقوی' : '2. Tunnel: Barton Q-System & Liner Hoop Stress'}</option>
+                      <option value="tall_building_wind">{uiLang === 'fa' ? '۳. برج بلند: خیز خمشی–برشی باد و پایداری P-Delta' : '3. Tall Building: Wind Drift & P-Delta Stability'}</option>
+                      <option value="offshore_coastal">{uiLang === 'fa' ? '۴. دریا و سواحل: موج خطی اری و نیروی موریسون شمع' : '4. Offshore & Coastal: Airy Wave & Morison Force'}</option>
+                      <option value="shell_cable_spatial">{uiLang === 'fa' ? '۵. پوسته کروی، گنبد و کابل سهموی دهانه‌بلند' : '5. Thin Shell Dome Buckling & Parabolic Cable'}</option>
+                    </select>
+                  </label>
+
+                  {(str('specialMode') === 'bridge_girder' || !str('specialMode')) && (
+                    <>
+                      <NumberField k="L_span_m" fa="طول دهانه پل ساده L" en="Simple Span Length L" unit="m" step={1} />
+                      <NumberField k="S_girder_m" fa="فاصله محور تا محور شاه‌تیرها S" en="Girder Spacing S" unit="m" step={0.1} />
+                      <NumberField k="w_dead_kNm" fa="بار مرده گسترده هر شاه‌تیر w_DC" en="Girder Dead Load w_DC" unit="kN/m" step={1} />
+                      <NumberField k="w_lane_kNm" fa="بار خطی ترافیک HL-93" en="Design Lane Load" unit="kN/m" step={0.1} />
+                      <NumberField k="P_axle_heavy_kN" fa="بار محور سنگین کامیون HL-93" en="Heavy Truck Axle Load" unit="kN" step={5} />
+                      <NumberField k="IM_pct" fa="ضریب ضربه دینامیکی کامیون IM" en="Dynamic Load Allowance IM" unit="%" step={1} />
+                      <NumberField k="df_moment" fa="ضریب توزیع عرضی لنگر DF" en="Girder Moment Distribution DF" unit="" step={0.02} />
+                    </>
+                  )}
+
+                  {str('specialMode') === 'tunnel_rock_support' && (
+                    <>
+                      <NumberField k="RQD_pct" fa="شاخص کیفیت مغزه سنگ RQD" en="Rock Quality Designation RQD" unit="%" step={2} />
+                      <NumberField k="Jn" fa="ضریب تعداد دسته‌درزه‌ها Jn" en="Joint Set Number Jn" unit="" step={1} />
+                      <NumberField k="Jr" fa="ضریب زبری سطوح درزه Jr" en="Joint Roughness Jr" unit="" step={0.5} />
+                      <NumberField k="Ja" fa="ضریب هوازدگی و پرشدگی Ja" en="Joint Alteration Ja" unit="" step={0.5} />
+                      <NumberField k="Jw" fa="ضریب کاهش آب زیرزمینی Jw" en="Joint Water Factor Jw" unit="" step={0.05} />
+                      <NumberField k="SRF" fa="ضریب کاهش تنش برجا SRF" en="Stress Reduction Factor SRF" unit="" step={0.5} />
+                      <NumberField k="B_span_m" fa="عرض دهانه حفاری تونل B" en="Tunnel Span B" unit="m" step={0.5} />
+                      <NumberField k="ESR" fa="نسبت کاربری نگهداری ESR" en="Excavation Support Ratio ESR" unit="" step={0.1} />
+                      <NumberField k="t_liner_mm" fa="ضخامت آستر شاتکریت/بتن t" en="Concrete Liner Thickness t" unit="mm" step={20} />
+                      <NumberField k="fc_liner_MPa" fa="مقاومت فشاری بتن آستر f′c" en="Liner Concrete f′c" unit="MPa" step={2} />
+                    </>
+                  )}
+
+                  {str('specialMode') === 'tall_building_wind' && (
+                    <>
+                      <NumberField k="H_bldg_m" fa="ارتفاع کل برج H" en="Tower Height H" unit="m" step={5} />
+                      <NumberField k="B_plan_m" fa="بعد پلان در راستای باد B" en="Plan Depth Parallel to Wind B" unit="m" step={1} />
+                      <NumberField k="D_plan_m" fa="عرض پلان بادگیر D" en="Windward Plan Width D" unit="m" step={1} />
+                      <NumberField k="w_wind_kPa" fa="فشار باد معادل یکنواخت w" en="Equivalent Wind Pressure w" unit="kPa" step={0.1} />
+                      <NumberField k="EI_eff_GNm2" fa="سختی خمشی مؤثر کل سازه EI" en="Global Flexural Stiffness EI" unit="GN·m²" step={500} />
+                      <NumberField k="GA_shear_GN" fa="سختی برشی قاب پیرامونی GA" en="Global Shear Stiffness GA" unit="GN" step={0.5} />
+                      <NumberField k="W_gravity_MN" fa="مجموع وزن ثقلی کل ساختمان W" en="Total Gravity Weight W" unit="MN" step={20} />
+                    </>
+                  )}
+
+                  {str('specialMode') === 'offshore_coastal' && (
+                    <>
+                      <NumberField k="H_wave_m" fa="ارتفاع موج طراحی H" en="Design Wave Height H" unit="m" step={0.2} />
+                      <NumberField k="T_wave_s" fa="پریود موج طراحی T" en="Wave Period T" unit="s" step={0.5} />
+                      <NumberField k="d_water_m" fa="عمق آب از تراز میانگین d" en="Water Depth d" unit="m" step={1} />
+                      <NumberField k="D_pile_m" fa="قطر بیرونی شمع دریایی D" en="Pile Outer Diameter D" unit="m" step={0.1} />
+                      <NumberField k="Cd_drag" fa="ضریب پسار هیدرودینامیکی Cd" en="Drag Coefficient Cd" unit="" step={0.05} />
+                      <NumberField k="Cm_inertia" fa="ضریب لختی موریسون Cm" en="Inertia Coefficient Cm" unit="" step={0.1} />
+                      <NumberField k="rho_sea_kgm3" fa="چگالی آب دریا ρ" en="Seawater Density ρ" unit="kg/m³" step={5} />
+                    </>
+                  )}
+
+                  {str('specialMode') === 'shell_cable_spatial' && (
+                    <>
+                      <NumberField k="R_dome_m" fa="شعاع انحنای گنبد کروی R" en="Spherical Dome Radius R" unit="m" step={1} />
+                      <NumberField k="phi_edge_deg" fa="نیم‌زاویه بازشدگی لبه گنبد φ" en="Dome Opening Angle φ" unit="deg" step={2} />
+                      <NumberField k="t_shell_mm" fa="ضخامت پوسته جدارنازک t" en="Shell Thickness t" unit="mm" step={10} />
+                      <NumberField k="q_surf_kPa" fa="بار سطحی یکنواخت روی گنبد q" en="Uniform Shell Surface Load q" unit="kPa" step={0.5} />
+                      <NumberField k="E_shell_GPa" fa="مدول الاستیسیته پوسته E" en="Shell Elastic Modulus E" unit="GPa" step={2} />
+                      <NumberField k="L_cable_m" fa="دهانه افقی کابل معلق L" en="Cable Span Length L" unit="m" step={2} />
+                      <NumberField k="sag_f_m" fa="خیز میانی کابل سهموی f" en="Cable Midspan Sag f" unit="m" step={0.5} />
+                      <NumberField k="w_cable_kNm" fa="بار گسترده روی یک کابل w" en="Cable Distributed Load w" unit="kN/m" step={1} />
+                      <NumberField k="A_cable_mm2" fa="سطح مقطع مؤثر کابل فولادی A" en="Cable Steel Area A" unit="mm²" step={100} />
                     </>
                   )}
                 </>
@@ -1209,6 +2383,20 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                             ? 'hwy_traffic_greenshields'
                             : str('highwayMode') === 'earthwork_drainage'
                             ? 'hwy_earthwork_masshaul'
+                            : str('highwayMode') === 'materials_lab'
+                            ? 'hwy_marshall_volumetrics'
+                            : str('highwayMode') === 'planning_demand'
+                            ? 'hwy_user_equilibrium'
+                            : str('highwayMode') === 'safety_audit'
+                            ? 'hwy_safety_eb_clearzone'
+                            : str('highwayMode') === 'drainage_culvert'
+                            ? 'hwy_culvert_subsurface'
+                            : str('highwayMode') === 'construction_maintenance'
+                            ? 'hwy_maintenance_pci'
+                            : str('highwayMode') === 'transit_rail_its'
+                            ? 'hwy_transit_brt'
+                            : str('highwayMode') === 'econ_env_resilience'
+                            ? 'hwy_transport_cba'
                             : 'hwy_horizontal_curve'
                         }
                         params={{
@@ -1221,14 +2409,262 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                           D1_cm: safeDiagramNum('D1_cm', 12),
                           D2_cm: safeDiagramNum('D2_cm', 20),
                           D3_cm: safeDiagramNum('D3_cm', 25),
+                          h_rigid_cm: safeDiagramNum('h_rigid_cm', 25),
+                          k_sub_MPam: safeDiagramNum('k_sub_MPam', 50),
                           uf_kmh: safeDiagramNum('uf_kmh', 100),
                           kj_vpkpl: safeDiagramNum('kj_vpkpl', 140),
                           k_vpkpl: safeDiagramNum('k_vpkpl', 42),
+                          mat_Gmb: safeDiagramNum('mat_Gmb', 2.357),
+                          mat_Gmm: safeDiagramNum('mat_Gmm', 2.455),
+                          mat_Gsb: safeDiagramNum('mat_Gsb', 2.620),
+                          mat_Pb_pct: safeDiagramNum('mat_Pb_pct', 5.2),
+                          mat_p25_MPa: safeDiagramNum('mat_p25_MPa', 0.55),
+                          mat_LA_pct: safeDiagramNum('mat_LA_pct', 24),
+                          plan_Pi: safeDiagramNum('plan_Pi', 2400),
+                          plan_U_car: safeDiagramNum('plan_U_car', -1.2),
+                          plan_U_transit: safeDiagramNum('plan_U_transit', -1.55),
+                          plan_Q_od: safeDiagramNum('plan_Q_od', 3200),
+                          plan_r1_t0: safeDiagramNum('plan_r1_t0', 10.0),
+                          plan_r1_cap: safeDiagramNum('plan_r1_cap', 1800),
+                          plan_r2_t0: safeDiagramNum('plan_r2_t0', 14.0),
+                          plan_r2_cap: safeDiagramNum('plan_r2_cap', 2200),
+                          saf_years: safeDiagramNum('saf_years', 3.0),
+                          saf_obs_crashes: safeDiagramNum('saf_obs_crashes', 68),
+                          saf_spf_per_yr: safeDiagramNum('saf_spf_per_yr', 14.5),
+                          saf_k_disp: safeDiagramNum('saf_k_disp', 0.35),
+                          saf_cmf_counter: safeDiagramNum('saf_cmf_counter', 0.68),
+                          saf_v_kmh: safeDiagramNum('saf_v_kmh', 90),
+                          saf_lane_w: safeDiagramNum('saf_lane_w', 3.65),
+                          drn_A_ha: safeDiagramNum('drn_A_ha', 6.5),
+                          drn_C_rational: safeDiagramNum('drn_C_rational', 0.62),
+                          drn_I_mmhr: safeDiagramNum('drn_I_mmhr', 78),
+                          drn_ditch_b_m: safeDiagramNum('drn_ditch_b_m', 0.8),
+                          drn_ditch_y_m: safeDiagramNum('drn_ditch_y_m', 0.55),
+                          drn_S0_pct: safeDiagramNum('drn_S0_pct', 1.2),
+                          drn_culv_D_m: safeDiagramNum('drn_culv_D_m', 0.9),
+                          Ac1_m2: safeDiagramNum('Ac1_m2', 28),
+                          Ac2_m2: safeDiagramNum('Ac2_m2', 42),
+                          Af1_m2: safeDiagramNum('Af1_m2', 14),
+                          Af2_m2: safeDiagramNum('Af2_m2', 22),
+                          L_st_m: safeDiagramNum('L_st_m', 50),
+                          con_Ac1_m2: safeDiagramNum('con_Ac1_m2', 28),
+                          con_Ac2_m2: safeDiagramNum('con_Ac2_m2', 44),
+                          con_Af1_m2: safeDiagramNum('con_Af1_m2', 14),
+                          con_Af2_m2: safeDiagramNum('con_Af2_m2', 20),
+                          con_L_st_m: safeDiagramNum('con_L_st_m', 100),
+                          con_shrink_pct: safeDiagramNum('con_shrink_pct', 12),
+                          con_haul_dist_m: safeDiagramNum('con_haul_dist_m', 520),
+                          con_free_haul_m: safeDiagramNum('con_free_haul_m', 300),
+                          con_pci_now: safeDiagramNum('con_pci_now', 68),
+                          con_lcca_cap_k: safeDiagramNum('con_lcca_cap_k', 420),
+                          con_lcca_rate_pct: safeDiagramNum('con_lcca_rate_pct', 5.0),
+                          con_lcca_life_yr: safeDiagramNum('con_lcca_life_yr', 12),
+                          trn_demand_pphpd: safeDiagramNum('trn_demand_pphpd', 9000),
+                          trn_veh_cap: safeDiagramNum('trn_veh_cap', 160),
+                          trn_load_factor: safeDiagramNum('trn_load_factor', 0.85),
+                          trn_cycle_min: safeDiagramNum('trn_cycle_min', 54),
+                          trn_berths: safeDiagramNum('trn_berths', 1.6),
+                          trn_dwell_s: safeDiagramNum('trn_dwell_s', 28),
+                          trn_gC_ratio: safeDiagramNum('trn_gC_ratio', 1.0),
+                          trn_rail_v_kmh: safeDiagramNum('trn_rail_v_kmh', 100),
+                          trn_rail_r_m: safeDiagramNum('trn_rail_r_m', 750),
+                          trn_gauge_mm: safeDiagramNum('trn_gauge_mm', 1435),
+                          trn_rail_cant_mm: safeDiagramNum('trn_rail_cant_mm', 95),
+                          trn_v2x_pen_pct: safeDiagramNum('trn_v2x_pen_pct', 40),
+                          trn_base_cap_vphpl: safeDiagramNum('trn_base_cap_vphpl', 2100),
+                          eco_capex_m: safeDiagramNum('eco_capex_m', 45),
+                          eco_om_m_yr: safeDiagramNum('eco_om_m_yr', 1.2),
+                          eco_aadt: safeDiagramNum('eco_aadt', 24000),
+                          eco_tt_save_min: safeDiagramNum('eco_tt_save_min', 6.5),
+                          eco_vott_hr: safeDiagramNum('eco_vott_hr', 12.5),
+                          eco_crash_red_yr: safeDiagramNum('eco_crash_red_yr', 9.5),
+                          eco_crash_cost_k: safeDiagramNum('eco_crash_cost_k', 180),
+                          eco_rate_pct: safeDiagramNum('eco_rate_pct', 5.0),
+                          eco_life_yr: safeDiagramNum('eco_life_yr', 25),
+                          eco_noise_src_db: safeDiagramNum('eco_noise_src_db', 76),
+                          eco_dist_m: safeDiagramNum('eco_dist_m', 45),
+                          eco_barrier_atten_db: safeDiagramNum('eco_barrier_atten_db', 8),
+                          eco_rap_pct: safeDiagramNum('eco_rap_pct', 30),
+                          eco_flood_return_yr: safeDiagramNum('eco_flood_return_yr', 50),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'concrete_lab' ? (
+                      <ConcreteDiagram
+                        type={
+                          str('concreteMode') === 'mix_design'
+                            ? 'conc_mix_volumes'
+                            : str('concreteMode') === 'rc_beam_shear'
+                            ? 'conc_shear_truss'
+                            : str('concreteMode') === 'rc_column_pm'
+                            ? 'conc_column_pm'
+                            : str('concreteMode') === 'rc_anchorage_service'
+                            ? 'conc_prestress_tendon'
+                            : 'conc_beam_flexure'
+                        }
+                        params={{
+                          wc_ratio: safeDiagramNum('wc_ratio', 0.48),
+                          W_water_kg: safeDiagramNum('W_water_kg', 185),
+                          air_pct: safeDiagramNum('air_pct', 2.0),
+                          b_mm: safeDiagramNum('b_mm', 300),
+                          d_mm: safeDiagramNum('d_mm', 520),
+                          Pi_kN: safeDiagramNum('Pi_kN', 850),
+                          ep_mm: safeDiagramNum('ep_mm', 140),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'steel_lab' ? (
+                      <SteelDiagram
+                        type={
+                          str('steelMode') === 'compression_member'
+                            ? 'steel_column_buckling'
+                            : str('steelMode') === 'beam_ltb'
+                            ? 'steel_beam_ltb'
+                            : str('steelMode') === 'bolted_weld'
+                            ? 'steel_bolted_conn'
+                            : str('steelMode') === 'composite_plate'
+                            ? 'steel_plate_girder'
+                            : 'steel_tension_block'
+                        }
+                        params={{
+                          Fy_MPa: safeDiagramNum('Fy_MPa', 240),
+                          Fu_MPa: safeDiagramNum('Fu_MPa', 370),
+                          n_bolts_sec: safeDiagramNum('n_bolts_sec', 2),
+                          d_bolt_mm: safeDiagramNum('d_bolt_mm', 20),
+                          KL_m: safeDiagramNum('KL_m', 4.2),
+                          Lb_m: safeDiagramNum('Lb_m', 4.0),
+                          hw_mm: safeDiagramNum('hw_mm', 1100),
+                          N_bolts_tot: safeDiagramNum('N_bolts_tot', 4),
+                          w_weld_mm: safeDiagramNum('w_weld_mm', 8),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'seismic_lab' ? (
+                      <SeismicDiagram
+                        type={
+                          str('seismicMode') === 'mdof_modal'
+                            ? 'seis_mdof_modes'
+                            : str('seismicMode') === 'equiv_static'
+                            ? 'seis_design_spectrum'
+                            : str('seismicMode') === 'ductility_torsion'
+                            ? 'seis_ductility_pushover'
+                            : str('seismicMode') === 'base_isolation_damping'
+                            ? 'seis_base_isolation'
+                            : 'seis_sdof_resonance'
+                        }
+                        params={{
+                          zeta_pct: safeDiagramNum('zeta_pct', 5.0),
+                          omega_exc_rads: safeDiagramNum('omega_exc_rads', 11.0),
+                          Ts_s: safeDiagramNum('Ts_s', 0.60),
+                          B_max: safeDiagramNum('B_max', 2.50),
+                          Vy_kN: safeDiagramNum('Vy_kN', 2800),
+                          Ve_el_kN: safeDiagramNum('Ve_el_kN', 9200),
+                          B_plan_m: safeDiagramNum('B_plan_m', 24.0),
+                          e_inherent_m: safeDiagramNum('e_inherent_m', 1.8),
+                          Qy_kN: safeDiagramNum('Qy_kN', 420),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'water_env_lab' ? (
+                      <WaterEnvDiagram
+                        type={
+                          str('waterMode') === 'open_channel'
+                            ? 'water_open_channel'
+                            : str('waterMode') === 'hydrology_structures'
+                            ? 'water_hydraulic_jump'
+                            : str('waterMode') === 'water_treatment'
+                            ? 'water_treatment_basin'
+                            : str('waterMode') === 'wastewater_bod'
+                            ? 'water_do_sag'
+                            : 'water_pipe_egl'
+                        }
+                        params={{
+                          D_mm: safeDiagramNum('D_mm', 300),
+                          Q_Ls: safeDiagramNum('Q_Ls', 110),
+                          b_m: safeDiagramNum('b_m', 3.5),
+                          y_m: safeDiagramNum('y_m', 1.4),
+                          z_side: safeDiagramNum('z_side', 1.5),
+                          y1_jump_m: safeDiagramNum('y1_jump_m', 0.42),
+                          L_tank_m: safeDiagramNum('L_tank_m', 32),
+                          H_tank_m: safeDiagramNum('H_tank_m', 3.6),
+                          DO_sat_mgL: safeDiagramNum('DO_sat_mgL', 9.1),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'surveying_lab' ? (
+                      <SurveyingDiagram
+                        type={
+                          str('surveyingMode') === 'traverse_coords'
+                            ? 'surv_traverse_compass'
+                            : str('surveyingMode') === 'route_curves'
+                            ? 'surv_curve_layout'
+                            : str('surveyingMode') === 'earthwork_volume'
+                            ? 'surv_earthwork_prism'
+                            : str('surveyingMode') === 'gnss_photogram'
+                            ? 'surv_photogram_gnss'
+                            : 'surv_leveling_loop'
+                        }
+                        params={{
+                          BM_A_m: safeDiagramNum('BM_A_m', 1245.62),
+                          R_m: safeDiagramNum('R_m', 320),
+                          Delta_deg: safeDiagramNum('Delta_deg', 38),
+                          A1_m2: safeDiagramNum('A1_m2', 48),
+                          A2_m2: safeDiagramNum('A2_m2', 92),
+                          H_agl_m: safeDiagramNum('H_agl_m', 180),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'construction_lab' ? (
+                      <ConstructionDiagram
+                        type={
+                          str('constructionMode') === 'earned_value'
+                            ? 'const_evm_scurve'
+                            : str('constructionMode') === 'takeoff_concrete'
+                            ? 'const_takeoff_frame'
+                            : str('constructionMode') === 'equipment_prod'
+                            ? 'const_fleet_cycle'
+                            : str('constructionMode') === 'safety_qc'
+                            ? 'const_qc_hse_bell'
+                            : 'const_cpm_network'
+                        }
+                        params={{
+                          BAC_k: safeDiagramNum('BAC_k', 1200),
+                          n_cols: safeDiagramNum('n_cols', 16),
+                          truck_cap_m3: safeDiagramNum('truck_cap_m3', 16),
+                          fc_spec_MPa: safeDiagramNum('fc_spec_MPa', 30),
+                        }}
+                        lang={uiLang}
+                      />
+                    ) : activeId === 'special_structures_lab' ? (
+                      <SpecialStructuresDiagram
+                        type={
+                          str('specialMode') === 'tunnel_rock_support'
+                            ? 'spec_tunnel_qsys'
+                            : str('specialMode') === 'tall_building_wind'
+                            ? 'spec_tall_wind'
+                            : str('specialMode') === 'offshore_coastal'
+                            ? 'spec_offshore_wave'
+                            : str('specialMode') === 'shell_cable_spatial'
+                            ? 'spec_shell_cable'
+                            : 'spec_bridge_hl93'
+                        }
+                        params={{
+                          L_span_m: safeDiagramNum('L_span_m', 30),
+                          S_girder_m: safeDiagramNum('S_girder_m', 2.6),
+                          B_span_m: safeDiagramNum('B_span_m', 10.5),
+                          t_liner_mm: safeDiagramNum('t_liner_mm', 250),
+                          H_bldg_m: safeDiagramNum('H_bldg_m', 160),
+                          w_wind_kPa: safeDiagramNum('w_wind_kPa', 1.85),
+                          H_wave_m: safeDiagramNum('H_wave_m', 4.5),
+                          d_water_m: safeDiagramNum('d_water_m', 18),
+                          D_pile_m: safeDiagramNum('D_pile_m', 1.4),
+                          R_dome_m: safeDiagramNum('R_dome_m', 28),
+                          sag_f_m: safeDiagramNum('sag_f_m', 7.5),
                         }}
                         lang={uiLang}
                       />
                     ) : (() => {
-                      const diagMap: Record<Exclude<CalculatorId, 'statics_lab' | 'structural_lab' | 'geotech_lab' | 'highway_lab'>, DiagramType> = {
+                      const diagMap: Record<Exclude<CalculatorId, 'statics_lab' | 'structural_lab' | 'geotech_lab' | 'highway_lab' | 'concrete_lab' | 'steel_lab' | 'seismic_lab' | 'water_env_lab' | 'surveying_lab' | 'construction_lab' | 'special_structures_lab'>, DiagramType> = {
                         axial_stress: 'axial_bar',
                         strain: 'strain_bars',
                         axial_deform: 'thermal_axial',
