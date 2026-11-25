@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface StaticsLessonDiagramProps {
   type: LessonDiagramType;
@@ -121,7 +122,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         <circle cx="110" cy="148" r="4.5" fill="#0f172a" />
         <text x="92" y="164" fontSize="12" fontWeight="700" fill="#0f172a">O</text>
         <path d="M 134 134 A 26 26 0 1 1 92 126" fill="none" stroke="#d97706" strokeWidth="2" markerEnd="url(#momRed)" />
-        <text x="20" y="34" fontSize="11" fontWeight="600" fill="#d97706">M_O = x·Fy − y·Fx</text>
+        <text x="20" y="34" fontSize="11" fontWeight="600" fill="#d97706"><SvgSymText text="M_O = x·Fy − y·Fx" /></text>
       </svg>
     );
   }
@@ -216,7 +217,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         <text x="204" y="34" fontSize="11.5" fontWeight="700" fill="#e11d48">P = 30 kN</text>
         {/* Strut compression force */}
         <line x1="278" y1="86" x2="314" y2="70" stroke="#0f766e" strokeWidth="2.4" markerEnd="url(#frArr)" />
-        <text x="210" y="138" fontSize="11" fontWeight="700" fill="#d97706">F_BC (Two-Force Strut)</text>
+        <text x="210" y="138" fontSize="11" fontWeight="700" fill="#d97706"><SvgSymText text="F_BC (Two-Force Strut)" /></text>
         <circle cx="70" cy="62" r="5" fill="#fff" stroke="#0f172a" strokeWidth="2" />
         <circle cx="320" cy="62" r="5" fill="#fff" stroke="#0f172a" strokeWidth="2" />
         <circle cx="70" cy="162" r="5" fill="#fff" stroke="#0f172a" strokeWidth="2" />

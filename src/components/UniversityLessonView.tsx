@@ -19,6 +19,7 @@ import {
   HelpCircle,
   Lightbulb,
   ListChecks,
+  Menu,
   Sigma,
   XCircle,
 } from 'lucide-react';
@@ -28,12 +29,15 @@ import type { StandardUniversityLesson } from '../data/university_lessons_types'
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
 import {
-  readFac04Bookmarks,
-  readFac04Notes,
-  saveFac04Note,
-  toggleFac04Bookmark,
-  writeFac04LastLesson,
-} from './HighwayCoreHub';
+  readCompletedLessonIds,
+  readLessonBookmarks,
+  readLessonNotes,
+  saveLessonNote,
+  toggleLessonBookmark,
+  toggleLessonCompleted,
+  writeLastStudiedLesson,
+  type FacultyCurriculumNode,
+} from '../lib/study_progress';
 import { StaticsLessonDiagram } from './StaticsLessonDiagram';
 import { StructuralDiagram } from './StructuralDiagram';
 import { GeotechDiagram } from './GeotechDiagram';
@@ -62,6 +66,13 @@ interface UniversityLessonViewProps {
   lesson: StandardUniversityLesson;
   langMode: LangMode;
   onBackToFaculty: () => void;
+  facultyTitleFa?: string;
+  facultyTitleEn?: string;
+  curriculumPositionLabel?: string;
+  prevNode?: FacultyCurriculumNode | null;
+  nextNode?: FacultyCurriculumNode | null;
+  onNavigateNode?: (node: FacultyCurriculumNode) => void;
+  onOpenMobileOutline?: () => void;
   onOpenCalculator?: (
     calcId: CalculatorId,
     staticsMode?: StaticsModeId,
@@ -82,12 +93,20 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
   lesson,
   langMode,
   onBackToFaculty,
+  facultyTitleFa,
+  facultyTitleEn,
+  curriculumPositionLabel,
+  prevNode = null,
+  nextNode = null,
+  onNavigateNode,
+  onOpenMobileOutline,
   onOpenCalculator,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const [revealedExercises, setRevealedExercises] = useState<Record<string, boolean>>({});
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
+  const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [noteOpen, setNoteOpen] = useState<boolean>(false);
   const [noteDraft, setNoteDraft] = useState<string>('');
   const [noteSavedToast, setNoteSavedToast] = useState<boolean>(false);
@@ -108,12 +127,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
   const [showVisualStudio, setShowVisualStudio] = useState<boolean>(defaultVisualTab !== null);
 
   useEffect(() => {
-    if (lesson.facultyId !== 'fac04') return;
-    writeFac04LastLesson(lesson.subtopicId);
-    setIsBookmarked(readFac04Bookmarks().includes(lesson.subtopicId));
-    const notesMap = readFac04Notes();
+    writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
+    setIsBookmarked(readLessonBookmarks().includes(lesson.subtopicId));
+    setIsCompleted(readCompletedLessonIds().includes(lesson.subtopicId));
+    const notesMap = readLessonNotes();
     setNoteDraft(notesMap[lesson.subtopicId] || '');
-  }, [lesson.facultyId, lesson.subtopicId]);
+    setNoteOpen(false);
+    setShowVisualStudio(defaultVisualTab !== null);
+  }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -126,12 +147,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
   };
 
   const handleToggleBookmark = () => {
-    const next = toggleFac04Bookmark(lesson.subtopicId);
+    const next = toggleLessonBookmark(lesson.subtopicId);
     setIsBookmarked(next.includes(lesson.subtopicId));
   };
 
+  const handleToggleCompleted = () => {
+    const next = toggleLessonCompleted(lesson.subtopicId);
+    setIsCompleted(next.includes(lesson.subtopicId));
+  };
+
   const handleSaveNote = () => {
-    saveFac04Note(lesson.subtopicId, noteDraft);
+    saveLessonNote(lesson.subtopicId, noteDraft);
     setNoteSavedToast(true);
     if (typeof window !== 'undefined') {
       window.setTimeout(() => setNoteSavedToast(false), 1800);
@@ -154,56 +180,127 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onBackToFaculty}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
-          >
-            {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-            <span>{t('بازگشت به سرفصل‌های دانشکده', 'Back to Faculty Syllabus')}</span>
-          </button>
-
-          {lesson.facultyId === 'fac04' && (
-            <>
-              <button
-                type="button"
-                onClick={handleToggleBookmark}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  isBookmarked
-                    ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-400 text-amber-800 dark:text-amber-300'
-                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600'
-                }`}
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-                <span>
-                  {isBookmarked
-                    ? uiLang === 'fa'
-                      ? 'نشانک شده'
-                      : 'Bookmarked'
-                    : uiLang === 'fa'
-                    ? 'نشانک درس'
-                    : 'Bookmark'}
+      {/* Unified Breadcrumb + Lesson Quick Controls */}
+      <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <button
+              type="button"
+              onClick={onBackToFaculty}
+              className="font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer truncate max-w-[260px]"
+            >
+              {langMode === 'en'
+                ? facultyTitleEn || 'Faculty Syllabus'
+                : facultyTitleFa || 'سرفصل‌های دانشکده'}
+            </button>
+            <span aria-hidden="true">/</span>
+            <span className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
+              {lesson.code}
+            </span>
+            {curriculumPositionLabel && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+                  {curriculumPositionLabel}
                 </span>
-              </button>
+              </>
+            )}
+          </div>
 
-              <button
-                type="button"
-                onClick={() => setNoteOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  noteOpen || noteDraft.trim().length > 0
-                    ? 'bg-sky-50 dark:bg-sky-950/30 border-sky-400 text-sky-800 dark:text-sky-300'
-                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? 'یادداشت شخصی' : 'My Note'}</span>
-              </button>
-            </>
+          {onOpenMobileOutline && (
+            <button
+              type="button"
+              onClick={onOpenMobileOutline}
+              className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+            >
+              <Menu className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+              <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
+            </button>
           )}
         </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onBackToFaculty}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
+            >
+              {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+              <span>{uiLang === 'fa' ? 'نمای کلی دانشکده' : 'Faculty Hub'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleCompleted}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                isCompleted
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'bg-white dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>
+                {isCompleted
+                  ? uiLang === 'fa' ? 'تکمیل‌شده ✓' : 'Completed ✓'
+                  : uiLang === 'fa' ? 'ثبت تکمیل درس' : 'Mark Complete'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleBookmark}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                isBookmarked
+                  ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-400 text-amber-800 dark:text-amber-300'
+                  : 'bg-white dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600'
+              }`}
+            >
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>
+                {isBookmarked
+                  ? uiLang === 'fa' ? 'نشان‌شده' : 'Saved'
+                  : uiLang === 'fa' ? 'نشانک' : 'Save'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setNoteOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                noteOpen || noteDraft.trim().length > 0
+                  ? 'bg-sky-50 dark:bg-sky-950/30 border-sky-400 text-sky-800 dark:text-sky-300'
+                  : 'bg-white dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>{uiLang === 'fa' ? 'یادداشت' : 'Note'}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {onNavigateNode && (prevNode || nextNode) && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={!prevNode}
+                  onClick={() => prevNode && onNavigateNode(prevNode)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-teal-600 disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                >
+                  {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+                  <span>{uiLang === 'fa' ? 'قبلی' : 'Prev'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextNode}
+                  onClick={() => nextNode && onNavigateNode(nextNode)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                >
+                  <span>{uiLang === 'fa' ? 'بعدی' : 'Next'}</span>
+                  {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            )}
 
         {lesson.recommendedCalcId && onOpenCalculator && (
           <button
@@ -258,10 +355,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             </span>
           </button>
         )}
+        </div>
+        </div>
       </div>
 
-      {/* Personal Lesson Note Drawer */}
-      {lesson.facultyId === 'fac04' && noteOpen && (
+      {/* Personal Lesson Note Drawer (All 11 Faculties) */}
+      {noteOpen && (
         <section className="bg-white dark:bg-[#111D22] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -339,7 +438,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
 
         {ext && (
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            {langMode === 'en' ? ext.standardDisclaimerEn : ext.standardDisclaimerFa}
+            <RichMathText text={langMode === 'en' ? ext.standardDisclaimerEn : ext.standardDisclaimerFa} />
           </div>
         )}
 
@@ -612,7 +711,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                         <RichMathText text={(langMode === 'en' ? deep.limitationsEn : deep.limitationsFa).join(' · ')} />
                       </div>
                       <div dir="ltr" className="text-[10px] font-mono-tabular text-slate-500">
-                        {deep.standardBasis}
+                        <RichMathText text={deep.standardBasis} />
                       </div>
                     </div>
                   )}
@@ -764,7 +863,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                         {langMode === 'en' ? ex.levelEn : ex.levelFa}
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {langMode === 'en' ? ex.standardBasisEn : ex.standardBasisFa}
+                        <RichMathText text={langMode === 'en' ? ex.standardBasisEn : ex.standardBasisFa} />
                       </span>
                     </div>
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
@@ -812,7 +911,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {langMode === 'en' ? cs.titleEn : cs.titleFa}
+                      <RichMathText text={langMode === 'en' ? cs.titleEn : cs.titleFa} />
                     </h3>
                     <span className="font-mono-tabular text-[11px] text-amber-800 dark:text-amber-300 font-semibold">
                       {cs.isHypothetical
@@ -821,7 +920,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     </span>
                   </div>
                   <div className="text-slate-500 dark:text-slate-400">
-                    {langMode === 'en' ? cs.contextEn : cs.contextFa} · {cs.standardBasis}
+                    <RichMathText text={`${langMode === 'en' ? cs.contextEn : cs.contextFa} · ${cs.standardBasis}`} />
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                     <strong>{uiLang === 'fa' ? 'صورت مسئله: ' : 'Challenge: '}</strong>
@@ -989,7 +1088,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {t('۱۵. خلاصه درس', '15. Lesson Summary')}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-[1.85]">
             <RichMathText text={langMode === 'en' ? lesson.summaryEn : lesson.summaryFa} />
           </p>
         </div>
@@ -999,7 +1098,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </h2>
           <ul className="list-disc ps-5 space-y-1 text-xs text-slate-600 dark:text-slate-400" dir="ltr">
             {lesson.references.map((ref, i) => (
-              <li key={i}>{ref}</li>
+              <li key={i}><RichMathText text={ref} /></li>
             ))}
           </ul>
 
@@ -1038,6 +1137,117 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </p>
         </div>
       </section>
+
+      {/* Bottom Lesson Progression & Prev/Next Bar */}
+      <nav
+        aria-label={uiLang === 'fa' ? 'ناوبری پایان درس' : 'End of lesson navigation'}
+        className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="space-y-0.5">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">
+              {uiLang === 'fa' ? 'مطالعه این درس به پایان رسید' : 'End of Lesson'}
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              {uiLang === 'fa'
+                ? 'وضعیت تکمیل را ثبت کنید و به درس بعدی یا قبلی دانشکده بروید.'
+                : 'Mark this lesson complete and continue to the next or previous topic.'}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleCompleted}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              isCompleted
+                ? 'bg-emerald-600 border-emerald-600 text-white'
+                : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>
+              {isCompleted
+                ? uiLang === 'fa' ? 'این درس تکمیل شد ✓' : 'Lesson Completed ✓'
+                : uiLang === 'fa' ? 'ثبت تکمیل این درس' : 'Mark Lesson Completed'}
+            </span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {prevNode && onNavigateNode ? (
+            <button
+              type="button"
+              onClick={() => onNavigateNode(prevNode)}
+              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
+                <div className="min-w-0 space-y-0.5">
+                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {uiLang === 'fa' ? 'درس قبلی' : 'Previous Lesson'} · <span className="font-mono-tabular">{prevNode.code}</span>
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    {langMode === 'en' ? prevNode.titleEn : prevNode.titleFa}
+                  </div>
+                </div>
+              </div>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onBackToFaculty}
+              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
+            >
+              {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'آغاز سرفصل' : 'Start of Faculty'}
+                </div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  {uiLang === 'fa' ? 'بازگشت به نمای کلی دانشکده' : 'Back to Faculty Overview'}
+                </div>
+              </div>
+            </button>
+          )}
+
+          {nextNode && onNavigateNode ? (
+            <button
+              type="button"
+              onClick={() => onNavigateNode(nextNode)}
+              className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-[11px] font-semibold text-teal-100">
+                  {nextNode.kind === 'chapter'
+                    ? uiLang === 'fa' ? 'ادامه مسیر: فصل بعدی مقاومت مصالح' : 'Next: Mechanics Chapter'
+                    : uiLang === 'fa' ? 'درس بعدی' : 'Next Lesson'}{' '}
+                  · <span className="font-mono-tabular">{nextNode.code}</span>
+                </div>
+                <div className="text-sm font-bold text-white truncate">
+                  {langMode === 'en' ? nextNode.titleEn : nextNode.titleFa}
+                </div>
+              </div>
+              {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onBackToFaculty}
+              className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-[11px] font-semibold text-teal-100">
+                  {uiLang === 'fa' ? 'پایان سرفصل فعلی دانشکده' : 'End of Faculty Sequence'}
+                </div>
+                <div className="text-sm font-bold text-white truncate">
+                  {uiLang === 'fa' ? 'بازگشت به سرفصل‌های دانشکده' : 'Return to Faculty Syllabus'}
+                </div>
+              </div>
+              {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}
+            </button>
+          )}
+        </div>
+      </nav>
     </div>
   );
 };

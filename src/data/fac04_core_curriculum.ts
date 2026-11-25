@@ -2529,7 +2529,7 @@ export const FAC04_CAPSTONE_PROJECTS_13: CapstoneProject13Spec[] = [
     problemFa: 'تخصیص بودجه محدود سالانه راهداری بین ۱۰ قطعه جاده با وضعیت‌های متفاوت PCI (از ۴۰ تا ۸۸) برای بیشینه کردن سلامت شبکه.',
     problemEn: 'Allocate a capped annual maintenance budget across 10 road segments (PCI 40–88) to maximize network condition.',
     hypotheticalDataFa: 'داده فرضی: ۱۰۰ کیلومتر شبکه استانی، بودجه سالانه ۳.۵ میلیون دلار، هزینه‌های فوگ‌سیل، ماکروسرفیسینگ و روکش ضخیم.',
-    hypotheticalDataEn: 'Hypothetical: 100-km network, $3.5M annual budget, unit prices for fog seal, micro-surfacing, and structural overlay.',
+    hypotheticalDataEn: 'Hypothetical: 100-km network, USD 3.5M annual budget, unit prices for fog seal, micro-surfacing, and structural overlay.',
     assumptionsFa: 'نرخ تنزیل ۴٪ و تحلیل هزینه چرخه عمر (EUAC) در برابر راهبرد «بدترین اولویت دارد» (Worst-First).',
     assumptionsEn: '4% real discount rate comparing Preventive Preservation vs Worst-First reactive spending.',
     methodFa: '۱) برآورد نرخ افت سالانه PCI -> ۲) مقایسه هزینه-فایده نگهداری پیشگیرانه روی قطعات PCI = 75 در برابر بازسازی دیرهنگام -> ۳) بهینه‌سازی برنامه ۵ساله.',

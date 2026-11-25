@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface SeismicDiagramProps {
   type: LessonDiagramType;
@@ -183,7 +184,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
         <polygon points="190,45 184,35 196,35" fill="#0d9488" />
         {/* Rotation arc around CR */}
         <path d="M 272 80 A 35 35 0 0 1 272 130" fill="none" stroke="#dc2626" strokeWidth="2.2" />
-        <text x="190" y="18" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">V_story at CM</text>
+        <text x="190" y="18" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold"><SvgSymText text="V_story at CM" /></text>
         <text x="190" y="124" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">CM</text>
         <text x="242" y="124" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">CR</text>
         <text x="216" y="96" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[9px] font-bold">e={e}m</text>

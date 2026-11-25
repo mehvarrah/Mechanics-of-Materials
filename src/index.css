@@ -12,18 +12,31 @@
 
   html {
     scroll-behavior: smooth;
+    font-size: 16px;
     font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
-  html[lang="en"] {
+  html[lang="en"],
+  [dir="ltr"] {
     font-family: 'Plus Jakarta Sans', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  }
+
+  [dir="rtl"] {
+    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   body {
     margin: 0;
     padding: 0;
+    line-height: 1.8;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[lang="en"] body {
+    line-height: 1.65;
   }
 
   @media (prefers-reduced-motion: reduce) {

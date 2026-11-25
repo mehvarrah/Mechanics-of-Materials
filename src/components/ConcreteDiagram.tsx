@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface ConcreteDiagramProps {
   type: LessonDiagramType;
@@ -39,7 +40,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="330" y="100" textAnchor="middle" className="fill-white text-[10px] font-bold">Fine Agg</text>
         <text x="381" y="50" textAnchor="middle" className="fill-slate-500 text-[9px]">Air {air.toFixed(1)}%</text>
         <text x="210" y="162" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-semibold">
-          V_c + V_w + V_CA + V_FA + V_air = 1.000 m³
+          <SvgSymText text="V_c + V_w + V_CA + V_FA + V_air = 1.000 m³" />
         </text>
         <text x="210" y="200" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'توازن حجم مطلق اجزای بتن در یک مترمکعب (روش ACI 211)' : 'ACI 211 Absolute Volume Method for 1 m³ Concrete'}
@@ -61,14 +62,14 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <circle cx="80" cy="158" r="4.5" fill="#dc2626" />
         <circle cx="104" cy="158" r="4.5" fill="#dc2626" />
         <text x="80" y="25" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10px] font-bold">b = {b.toFixed(0)} mm</text>
-        <text x="80" y="173" textAnchor="middle" className="fill-rose-700 text-[9px] font-bold">A_s (d={d.toFixed(0)})</text>
+        <text x="80" y="173" textAnchor="middle" className="fill-rose-700 text-[9px] font-bold"><SvgSymText text={`A_s (d=${d.toFixed(0)})`} /></text>
         {/* Linear strain profile */}
         <line x1="195" y1="34" x2="195" y2="158" stroke="#64748b" strokeWidth="1.8" />
         <line x1="230" y1="34" x2="155" y2="158" stroke="#0284c7" strokeWidth="2.5" />
         <line x1="195" y1="34" x2="230" y2="34" stroke="#0284c7" strokeWidth="2" />
         <line x1="155" y1="158" x2="195" y2="158" stroke="#dc2626" strokeWidth="2" />
-        <text x="234" y="37" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">ε_cu=0.003</text>
-        <text x="150" y="171" textAnchor="end" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">ε_t</text>
+        <text x="234" y="37" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold"><SvgSymText text="ε_cu=0.003" /></text>
+        <text x="150" y="171" textAnchor="end" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold"><SvgSymText text="ε_t" /></text>
         {/* Whitney rectangular stress block */}
         <line x1="295" y1="34" x2="295" y2="158" stroke="#64748b" strokeWidth="1.8" />
         <rect x="295" y="34" width="65" height="46" fill="#0f766e" fillOpacity="0.28" stroke="#0f766e" strokeWidth="2" />
@@ -76,9 +77,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <polygon points="304,57 314,52 314,62" className="fill-teal-700" />
         <line x1="295" y1="158" x2="368" y2="158" stroke="#dc2626" strokeWidth="2.5" />
         <polygon points="374,158 364,153 364,163" className="fill-rose-600" />
-        <text x="366" y="47" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">0.85 f′_c</text>
-        <text x="366" y="61" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-semibold">C_c (a = β₁c)</text>
-        <text x="374" y="148" textAnchor="end" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">T_s = A_s f_s</text>
+        <text x="366" y="47" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold"><SvgSymText text="0.85 f′_c" /></text>
+        <text x="366" y="61" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-semibold"><SvgSymText text="C_c (a = β₁c)" /></text>
+        <text x="374" y="148" textAnchor="end" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold"><SvgSymText text="T_s = A_s f_s" /></text>
         <text x="210" y="206" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'پروفیل کرنش خطی و بلوک مستطیلی تنش معادل ویتنی (ACI 318)' : 'Linear Strain Compatibility & Whitney Rectangular Stress Block'}
         </text>
@@ -103,7 +104,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="152" y="46" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[10px] font-bold">Stirrup Spacing s</text>
         <text x="275" y="112" className="fill-rose-700 text-[10px] font-bold">45° Diagonal Crack</text>
         <text x="210" y="200" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
-          {lang === 'fa' ? 'مقاومت برشی مرکب بتن (V_c) و خاموت‌های عرضی (V_s = A_v f_yt d / s)' : 'Combined Concrete (V_c) + Stirrup (V_s) Diagonal Tension Resistance'}
+          <SvgSymText text={lang === 'fa' ? 'مقاومت برشی مرکب بتن (V_c) و خاموت‌های عرضی (V_s = A_v f_yt d / s)' : 'Combined Concrete (V_c) + Stirrup (V_s) Diagonal Tension Resistance'} />
         </text>
       </svg>
     );
@@ -121,9 +122,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="75" y1="74" x2="175" y2="74" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="5 3" />
         <path d="M 175 74 Q 222 92 232 108 Q 202 146 146 175" fill="none" stroke="#0284c7" strokeWidth="2.5" />
         <circle cx="290" cy="105" r="4.5" className="fill-rose-600" />
-        <text x="298" y="103" className="fill-rose-700 dark:fill-rose-400 text-[10px] font-bold">Balanced (P_b, M_b)</text>
-        <text x="82" y="38" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-bold">P_0</text>
-        <text x="82" y="67" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-semibold">0.80 φP_0 Cap</text>
+        <text x="298" y="103" className="fill-rose-700 dark:fill-rose-400 text-[10px] font-bold"><SvgSymText text="Balanced (P_b, M_b)" /></text>
+        <text x="82" y="38" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-bold"><SvgSymText text="P_0" /></text>
+        <text x="82" y="67" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-semibold"><SvgSymText text="0.80 φP_0 Cap" /></text>
         <text x="355" y="190" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-bold">M (kN·m)</text>
         <text x="210" y="208" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'نمودار اندرکنش محوری–خمشی ستون (ناحیه فشارکنترل بالای نقطه بالانس)' : 'Column P-M Interaction Envelope (Nominal vs. Factored Design)'}
@@ -143,11 +144,11 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="185" y1="45" x2="128" y2="102" stroke="#64748b" strokeDasharray="4 3" />
         <line x1="185" y1="160" x2="128" y2="102" stroke="#64748b" strokeDasharray="4 3" />
         <line x1="97" y1="102" x2="128" y2="102" stroke="#64748b" strokeDasharray="4 3" />
-        <text x="112" y="176" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[10px] font-bold">Two-Way (l_y / l_x &lt; 2)</text>
+        <text x="112" y="176" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[10px] font-bold"><SvgSymText text="Two-Way (l_y / l_x < 2)" /></text>
         {/* One-way slab */}
         <rect x="230" y="45" width="150" height="72" fill="#0284c7" fillOpacity="0.16" stroke="#0284c7" strokeWidth="2.2" />
         <line x1="305" y1="54" x2="305" y2="108" stroke="#0284c7" strokeWidth="2.5" />
-        <text x="305" y="138" textAnchor="middle" className="fill-sky-800 dark:fill-sky-300 text-[10px] font-bold">One-Way (l_y / l_x ≥ 2)</text>
+        <text x="305" y="138" textAnchor="middle" className="fill-sky-800 dark:fill-sky-300 text-[10px] font-bold"><SvgSymText text="One-Way (l_y / l_x ≥ 2)" /></text>
         <text x="210" y="206" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'مسیر انتقال بار دوطرفه به ۴ تیر در برابر خمش یک‌طرفه در دهانه کوتاه' : 'Tributary Load Paths in Two-Way vs. One-Way RC Slabs'}
         </text>
@@ -170,7 +171,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="125" y1="88" x2="125" y2="162" stroke="#0284c7" strokeWidth="2.2" strokeDasharray="3 3" />
         <text x="125" y="79" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">1-Way (at d)</text>
         <text x="282" y="130" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">Punching (d/2)</text>
-        <text x="210" y="176" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[10px] font-semibold">q_u Upward Soil Bearing</text>
+        <text x="210" y="176" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[10px] font-semibold"><SvgSymText text="q_u Upward Soil Bearing" /></text>
         <text x="210" y="205" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'مقاطع بحرانی برش یک‌طرفه (فاصله d) و برش پانچ (فاصله d/2 از بر ستون)' : 'Critical Shear Perimeters in Isolated RC Footings (d and d/2)'}
         </text>
@@ -187,8 +188,8 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="50" y1="98" x2="265" y2="98" stroke="#dc2626" strokeWidth="5" />
         <line x1="155" y1="112" x2="370" y2="112" stroke="#0f766e" strokeWidth="5" />
         <line x1="155" y1="74" x2="265" y2="74" stroke="#0284c7" strokeWidth="2" />
-        <text x="210" y="67" textAnchor="middle" className="fill-sky-700 text-[10px] font-bold">Lap Splice Length (1.3 l_d)</text>
-        <text x="210" y="142" textAnchor="middle" className="fill-slate-700 text-[10px] font-semibold">Bond Transfer Stress τ_b</text>
+        <text x="210" y="67" textAnchor="middle" className="fill-sky-700 text-[10px] font-bold"><SvgSymText text="Lap Splice Length (1.3 l_d)" /></text>
+        <text x="210" y="142" textAnchor="middle" className="fill-slate-700 text-[10px] font-semibold"><SvgSymText text="Bond Transfer Stress τ_b" /></text>
         <text x="210" y="198" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'انتقال تنش پیوستگی بتن و میلگرد در طول مهاری و وصله پوششی رده B' : 'Steel-Concrete Bond Stress Transfer & Class B Lap Splice'}
         </text>
@@ -205,9 +206,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
       {/* Parabolic tendon */}
       <path d="M 45 104 Q 210 154 375 104" fill="none" stroke="#0f766e" strokeWidth="3.5" />
       <line x1="210" y1="104" x2="210" y2="129" stroke="#dc2626" strokeWidth="2" />
-      <text x="220" y="122" className="fill-rose-700 text-[10px] font-bold">e_p</text>
-      <text x="32" y="108" textAnchor="end" className="fill-teal-700 text-[10px] font-bold">P_i</text>
-      <text x="388" y="108" textAnchor="start" className="fill-teal-700 text-[10px] font-bold">P_i</text>
+      <text x="220" y="122" className="fill-rose-700 text-[10px] font-bold"><SvgSymText text="e_p" /></text>
+      <text x="32" y="108" textAnchor="end" className="fill-teal-700 text-[10px] font-bold"><SvgSymText text="P_i" /></text>
+      <text x="388" y="108" textAnchor="start" className="fill-teal-700 text-[10px] font-bold"><SvgSymText text="P_i" /></text>
       <text x="210" y="45" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10px] font-bold">
         σ = −P/A ± P·e·y/I ± M·y/I
       </text>

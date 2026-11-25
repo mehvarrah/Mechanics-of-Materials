@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface SurveyingDiagramProps {
   type: LessonDiagramType;
@@ -67,9 +68,9 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
             <text x={Number(cx) + 8} y={Number(cy) - 6} className="fill-slate-700 dark:fill-slate-300 text-[9px] font-bold">{lbl}</text>
           </React.Fragment>
         ))}
-        <text x="148" y="168" textAnchor="start" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">Misclosure e_L</text>
+        <text x="148" y="168" textAnchor="start" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold"><SvgSymText text="Misclosure e_L" /></text>
         <text x="210" y="203" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
-          {lang === 'fa' ? 'پیمایش بسته چندضلعی، آزیموت اضلاع و بردار خطای بست خطی برای سرشکنی باودیچ' : 'Closed Traverse Polygon, Azimuth Legs & Linear Misclosure Vector e_L'}
+          <SvgSymText text={lang === 'fa' ? 'پیمایش بسته چندضلعی، آزیموت اضلاع و بردار خطای بست خطی برای سرشکنی باودیچ' : 'Closed Traverse Polygon, Azimuth Legs & Linear Misclosure Vector e_L'} />
         </text>
       </svg>
     );
@@ -115,9 +116,9 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
         <line x1="175" y1="155" x2="245" y2="155" stroke="#475569" strokeWidth="2" />
         <text x="125" y="130" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[10px] font-bold">A₁={A1}m²</text>
         <text x="305" y="115" textAnchor="middle" className="fill-amber-900 dark:fill-amber-300 text-[10px] font-bold">A₂={A2}m²</text>
-        <text x="210" y="174" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[9px] font-bold">Mid-Section A_m at L/2</text>
+        <text x="210" y="174" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[9px] font-bold"><SvgSymText text="Mid-Section A_m at L/2" /></text>
         <text x="210" y="203" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
-          {lang === 'fa' ? 'محاسبه دقیق حجم عملیات خاکی بین دو مقطع عرضی با فرمول منشوری' : 'Prismoidal Earthwork Volume Interpolation Between Cross-Sections A₁, A_m, A₂'}
+          <SvgSymText text={lang === 'fa' ? 'محاسبه دقیق حجم عملیات خاکی بین دو مقطع عرضی با فرمول منشوری' : 'Prismoidal Earthwork Volume Interpolation Between Cross-Sections A₁, A_m, A₂'} />
         </text>
       </svg>
     );

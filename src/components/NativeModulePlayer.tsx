@@ -111,6 +111,13 @@ interface NativeModulePlayerProps {
   initialScene?: number;
   initialPracticeTab?: PracticeSubTab;
   theme?: 'light' | 'dark';
+  facultyTitleFa?: string;
+  facultyTitleEn?: string;
+  onOpenFaculty?: () => void;
+  moduleIndex?: number;
+  totalModulesInChapter?: number;
+  onNextChapter?: () => void;
+  nextChapterLabel?: string;
 }
 
 type PracticeSubTab = 'tryone' | 'checkpoint' | 'game';
@@ -151,6 +158,13 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
   initialScene,
   initialPracticeTab,
   theme = 'light',
+  facultyTitleFa,
+  facultyTitleEn,
+  onOpenFaculty,
+  moduleIndex,
+  totalModulesInChapter,
+  onNextChapter,
+  nextChapterLabel,
 }) => {
   const spec = useMemo(() => getModuleSpec(modKey), [modKey]);
   const storyboard = useMemo(() => buildStoryboardForModule(spec), [spec]);
@@ -368,6 +382,19 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] px-4 py-2.5">
         <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
+            {onOpenFaculty && (facultyTitleFa || facultyTitleEn) && (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenFaculty}
+                  className="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {langMode === 'en' ? facultyTitleEn : facultyTitleFa}
+                </button>
+                <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>
+              </>
+            )}
+
             <button
               type="button"
               onClick={onBackToChapter}
@@ -380,9 +407,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             <button
               type="button"
               onClick={onOpenChapters}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {uiLang === 'fa' ? 'کل فصول' : 'All Chapters'}
+              {uiLang === 'fa' ? 'فهرست فصول' : 'Chapters'}
             </button>
 
             <span className="hidden lg:inline-block text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-md px-2">
@@ -1480,6 +1507,102 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             )}
           </div>
         )}
+
+        {/* Bottom Module Progression & Next / Prev Footer */}
+        <nav
+          aria-label={uiLang === 'fa' ? 'ناوبری پایان ماژول' : 'Bottom module progression'}
+          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {onSelectAdjacentModule && hasPrevModule ? (
+              <button
+                type="button"
+                onClick={() => onSelectAdjacentModule(-1)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] hover:border-teal-600 text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                <span>{uiLang === 'fa' ? 'ماژول قبلی' : 'Previous Module'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onBackToChapter}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] hover:border-teal-600 text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                <span>{uiLang === 'fa' ? 'بازگشت به فصل' : 'Back to Chapter'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onToggleCompleted}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                isCompleted
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white'
+              }`}
+            >
+              {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
+              <span>
+                {isCompleted
+                  ? uiLang === 'fa' ? 'تکمیل شد ✓' : 'Completed ✓'
+                  : uiLang === 'fa' ? 'ثبت تکمیل ماژول' : 'Mark Completed'}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {typeof moduleIndex === 'number' && typeof totalModulesInChapter === 'number' && totalModulesInChapter > 0 && (
+              <span className="font-mono-tabular text-xs text-slate-500 dark:text-slate-400">
+                {uiLang === 'fa'
+                  ? `ماژول ${moduleIndex + 1} از ${totalModulesInChapter}`
+                  : `Module ${moduleIndex + 1} of ${totalModulesInChapter}`}
+              </span>
+            )}
+
+            {onSelectAdjacentModule && hasNextModule ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onMarkCompleted();
+                  onSelectAdjacentModule(1);
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+              >
+                <span>{uiLang === 'fa' ? 'تکمیل و ماژول بعدی' : 'Complete & Next Module'}</span>
+                {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              </button>
+            ) : onNextChapter ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onMarkCompleted();
+                  onNextChapter();
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+              >
+                <span>
+                  {nextChapterLabel
+                    ? nextChapterLabel
+                    : uiLang === 'fa' ? 'تکمیل و رفتن به فصل بعدی' : 'Complete & Next Chapter'}
+                </span>
+                {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onMarkCompleted();
+                  onBackToChapter();
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+              >
+                <span>{uiLang === 'fa' ? 'پایان فصل و بازگشت به سرفصل' : 'Finish & Return to Chapter'}</span>
+              </button>
+            )}
+          </div>
+        </nav>
       </main>
     </div>
   );

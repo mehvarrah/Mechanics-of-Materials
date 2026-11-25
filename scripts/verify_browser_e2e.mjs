@@ -244,16 +244,23 @@ async function main() {
       }
     });
 
-    console.log('=== 3. Navigating Home, Checking RTL/LTR, Theme & Global Search ===');
+    console.log('=== 3. Navigating Home, Checking RTL/LTR, Fonts, Theme & Global Search ===');
     await cdp.send('Page.navigate', { url: BASE_URL });
-    const homeReady = await waitForText(cdp, 'MecMovies', 12000);
-    assert('Home view renders MecMovies heading', homeReady);
+    const homeReady =
+      (await waitForText(cdp, 'دانشگاه جامع و تعاملی مهندسی عمران', 12000)) ||
+      (await waitForText(cdp, 'Civil Engineering Digital University', 2000));
+    assert('Home view renders Civil Engineering University heading', homeReady);
+
+    const fontRtl = await cdp.evalExpr(`getComputedStyle(document.body).fontFamily`);
+    assert('RTL mode loads Vazirmatn typography', typeof fontRtl === 'string' && fontRtl.includes('Vazirmatn'), fontRtl);
 
     // Language switch EN -> FA -> BI
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'English')?.click()`);
     await new Promise((r) => setTimeout(r, 200));
     const dirEn = await cdp.evalExpr(`document.documentElement.dir`);
+    const fontLtr = await cdp.evalExpr(`getComputedStyle(document.body).fontFamily`);
     assert('Switching to English sets dir="ltr"', dirEn === 'ltr');
+    assert('LTR mode loads Plus Jakarta Sans typography', typeof fontLtr === 'string' && fontLtr.includes('Plus Jakarta Sans'), fontLtr);
 
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'فارسی')?.click()`);
     await new Promise((r) => setTimeout(r, 200));
@@ -271,14 +278,16 @@ async function main() {
     await new Promise((r) => setTimeout(r, 150));
 
     // Global Search modal -> Escape closes -> reopen -> open module -> shareable hash
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('۱۶۴') || b.textContent.includes('Search 164'))?.click()`);
-    await waitForSelector(cdp, 'input[placeholder*="Mohr"], input[placeholder*="دایره مور"]', 4000);
+    const openSearchScript = `Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('جستجوی جامع') || b.textContent.trim() === 'Search')?.click()`;
+    await cdp.evalExpr(openSearchScript);
+    const searchOpened = await waitForSelector(cdp, 'input[placeholder*="M1.1"], input[placeholder*="M6.5"]', 4000);
+    assert('Global search modal opens from header search button', searchOpened);
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     let searchClosed = false;
     for (let t = 0; t < 20; t++) {
       await new Promise((r) => setTimeout(r, 100));
-      const stillOpen = await cdp.evalExpr(`Boolean(document.querySelector('input[placeholder*="Mohr"], input[placeholder*="دایره مور"]'))`);
+      const stillOpen = await cdp.evalExpr(`Boolean(document.querySelector('input[placeholder*="M1.1"], input[placeholder*="M6.5"]'))`);
       if (!stillOpen) {
         searchClosed = true;
         break;
@@ -286,10 +295,10 @@ async function main() {
     }
     assert('Global search modal closes cleanly on Escape key', searchClosed);
 
-    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('۱۶۴') || b.textContent.includes('Search 164'))?.click()`);
-    await waitForSelector(cdp, 'input[placeholder*="Mohr"], input[placeholder*="دایره مور"]', 4000);
+    await cdp.evalExpr(openSearchScript);
+    await waitForSelector(cdp, 'input[placeholder*="M1.1"], input[placeholder*="M6.5"]', 4000);
     await cdp.evalExpr(`(() => {
-      const inp = document.querySelector('input[placeholder*="Mohr"], input[placeholder*="دایره مور"]');
+      const inp = document.querySelector('input[placeholder*="M1.1"], input[placeholder*="M6.5"]');
       if (!inp) return false;
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
       setter.call(inp, 'M12.10');
@@ -300,8 +309,18 @@ async function main() {
     assert('Global search returns M12.10 result', hitM1210);
     await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('M12.10'))?.click()`);
     const inPlayer = await waitForText(cdp, 'M12.10', 8000);
+    const hasPlayerNextBtn = await waitForText(cdp, 'ماژول بعدی', 4000) || (await waitForText(cdp, 'Next Module', 1000));
     const playerHash = await cdp.evalExpr(`window.location.hash`);
-    assert('Opening module updates URL hash to shareable #player/...', inPlayer && playerHash.startsWith('#player/ch12/'));
+    assert('Opening module updates URL hash to shareable #player/... with Next Module footer', inPlayer && hasPlayerNextBtn && playerHash.startsWith('#player/ch12/'));
+
+    console.log('=== 3B. Testing Unified Faculty Curriculum, Sidebar & Lesson Prev/Next Progression ===');
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#faculty/fac01?lesson=f1_vectors` });
+    const lessonLoaded = await waitForText(cdp, 'درس بعدی', 8000);
+    assert('Faculty 1 lesson renders sidebar & bottom Next Lesson progression button', lessonLoaded);
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('درس بعدی') || b.textContent.includes('Next Lesson'))?.click()`);
+    await new Promise((r) => setTimeout(r, 350));
+    const nextLessonHash = await cdp.evalExpr(`window.location.hash`);
+    assert('Clicking Next Lesson advances seamlessly to the next curriculum lesson', nextLessonHash.includes('lesson=') && !nextLessonHash.includes('lesson=f1_vectors'), nextLessonHash);
 
     console.log('=== 4. Testing Shareable Player Deep Link Reload & History Back/Forward ===');
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#ch01` });
@@ -379,7 +398,7 @@ async function main() {
       return true;
     })()`);
     const pDeltaFooterShown = await waitForText(cdp, 'مرتبه دوم P-Δ', 4000) || (await waitForText(cdp, 'Second-Order P-Δ', 1000));
-    const hasReportBtn = await cdp.evalExpr(`Boolean(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('گزارش محاسباتی') || b.textContent.includes('Calc Report')))`);
+    const hasReportBtn = await cdp.evalExpr(`Boolean(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('گزارش') || b.textContent.includes('Report') || (b.getAttribute('title') || '').includes('گزارش محاسباتی') || (b.getAttribute('title') || '').includes('Calculation Report')))`);
     assert('Frame2D P-Δ toggle activates second-order solver cleanly', pDeltaClicked && pDeltaFooterShown);
     assert('Frame2D Calc Report export button is rendered and accessible', hasReportBtn);
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +16,8 @@ import {
   Layers,
   Lightbulb,
   Link2,
+  Menu,
+  Play,
   Search,
   Sparkles,
   TableProperties,
@@ -24,6 +26,14 @@ import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityLessonView } from './UniversityLessonView';
 import { HighwayCoreHub } from './HighwayCoreHub';
+import { FacultySidebarNav } from './FacultySidebarNav';
+import {
+  STUDY_PROGRESS_EVENT,
+  buildFacultyCurriculum,
+  readCompletedLessonIds,
+  readLastStudiedLesson,
+  type FacultyCurriculumNode,
+} from '../lib/study_progress';
 import { FACULTY_FOUNDATIONS } from '../data/faculty_foundations';
 import { FAC01_STATICS_LESSONS } from '../data/fac01_statics_lessons';
 import { FAC02_STRUCTURAL_LESSONS } from '../data/fac02_structural_lessons';
@@ -56,6 +66,11 @@ interface FacultiesPortalViewProps {
   onOpenAllChapters: () => void;
   onOpenCivilIntro?: () => void;
   onOpenMechanicsIntro?: () => void;
+  completedModuleKeys?: string[];
+  chapterModuleKeysMap?: Record<string, string[]>;
+  onOpenChapter?: (chapterId: string) => void;
+  onOpenAdvancedTopic?: (topicId: string) => void;
+  onOpenHome?: () => void;
 }
 
 
@@ -111,11 +126,35 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   onOpenAllChapters,
   onOpenCivilIntro,
   onOpenMechanicsIntro,
+  completedModuleKeys = [],
+  chapterModuleKeysMap = {},
+  onOpenChapter,
+  onOpenAdvancedTopic,
+  onOpenHome,
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const [query, setQuery] = useState<string>('');
   const [readinessFilter, setReadinessFilter] = useState<'all' | FacultyReadiness>('all');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileOutlineOpen, setMobileOutlineOpen] = useState<boolean>(false);
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => readCompletedLessonIds());
+  const [lastStudied, setLastStudied] = useState<{ facultyId: string; lessonId: string } | null>(() =>
+    readLastStudiedLesson()
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setCompletedLessonIds(readCompletedLessonIds());
+      setLastStudied(readLastStudiedLesson());
+    };
+    sync();
+    if (typeof window !== 'undefined') {
+      window.addEventListener(STUDY_PROGRESS_EVENT, sync);
+      return () => window.removeEventListener(STUDY_PROGRESS_EVENT, sync);
+    }
+    return undefined;
+  }, [selectedFacultyId, selectedLessonId]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -156,19 +195,90 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
     : null;
   const activeLesson = resolvedLessonKey ? ALL_UNIVERSITY_LESSONS[resolvedLessonKey] || null : null;
 
+  const curriculumNodes = useMemo(
+    () => (activeFaculty ? buildFacultyCurriculum(activeFaculty.id, ALL_UNIVERSITY_LESSONS) : []),
+    [activeFaculty]
+  );
+
+  const handleSelectCurriculumNode = (node: FacultyCurriculumNode) => {
+    if (!activeFaculty) return;
+    if (node.kind === 'lesson') {
+      onSelectFaculty(activeFaculty.id, node.targetId);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    if (node.kind === 'chapter') {
+      if (onOpenChapter) {
+        onOpenChapter(node.targetId);
+      } else {
+        onNavigateAsset({ kind: 'chapter', chapterId: node.targetId });
+      }
+      return;
+    }
+    if (node.kind === 'advanced') {
+      if (onOpenAdvancedTopic) {
+        onOpenAdvancedTopic(node.targetId);
+      } else {
+        onNavigateAsset({ kind: 'advanced', topicId: node.targetId });
+      }
+    }
+  };
+
   // =========================================================================
-  // 16-SECTION LESSON VIEW (#faculty/fac01?lesson=<subtopicId>)
+  // WORKSPACE FOR ONE FACULTY (Lesson OR Overview + Persistent Curriculum Sidebar)
   // =========================================================================
   if (activeFaculty && activeLesson) {
+    const activeNodeKey = `lesson:${activeLesson.subtopicId}`;
+    const nodeIdx = curriculumNodes.findIndex((n) => n.key === activeNodeKey);
+    const prevNode = nodeIdx > 0 ? curriculumNodes[nodeIdx - 1] : null;
+    const nextNode =
+      nodeIdx >= 0 && nodeIdx < curriculumNodes.length - 1 ? curriculumNodes[nodeIdx + 1] : null;
+    const posLabel =
+      nodeIdx >= 0
+        ? uiLang === 'fa'
+          ? `بخش ${nodeIdx + 1} از ${curriculumNodes.length}`
+          : `Step ${nodeIdx + 1} of ${curriculumNodes.length}`
+        : undefined;
+
     return (
-      <UniversityLessonView
-        lesson={activeLesson}
-        langMode={langMode}
-        onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
-        onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
-          onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
-        }
-      />
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <FacultySidebarNav
+          langMode={langMode}
+          activeFaculty={activeFaculty}
+          nodes={curriculumNodes}
+          activeNodeKey={activeNodeKey}
+          completedLessonIds={completedLessonIds}
+          completedModuleKeys={completedModuleKeys}
+          chapterModuleKeysMap={chapterModuleKeysMap}
+          onSelectFaculty={(fid) => onSelectFaculty(fid, null)}
+          onSelectOverview={() => onSelectFaculty(activeFaculty.id, null)}
+          onSelectNode={handleSelectCurriculumNode}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          mobileOpen={mobileOutlineOpen}
+          onCloseMobile={() => setMobileOutlineOpen(false)}
+        />
+
+        <div className="flex-1 min-w-0 w-full">
+          <UniversityLessonView
+            lesson={activeLesson}
+            langMode={langMode}
+            facultyTitleFa={activeFaculty.titleFa}
+            facultyTitleEn={activeFaculty.titleEn}
+            curriculumPositionLabel={posLabel}
+            prevNode={prevNode}
+            nextNode={nextNode}
+            onNavigateNode={handleSelectCurriculumNode}
+            onOpenMobileOutline={() => setMobileOutlineOpen(true)}
+            onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
+            onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
+              onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
+            }
+          />
+        </div>
+      </div>
     );
   }
 
@@ -186,6 +296,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
     );
     const activeCount = activeFaculty.subtopics.filter((s) => s.status !== 'upcoming').length;
     const foundation = FACULTY_FOUNDATIONS[activeFaculty.id];
+    const integratedChapters = curriculumNodes.filter((n) => n.kind === 'chapter');
+    const firstLessonNode = curriculumNodes.find((n) => n.kind === 'lesson') || curriculumNodes[0] || null;
 
     const scrollToSection = (sectionId: string) => {
       if (typeof document !== 'undefined') {
@@ -194,39 +306,88 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
     };
 
     return (
-      <div className="space-y-6">
-        {/* Top Navigation Breadcrumb + Prev/Next */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => onSelectFaculty(null)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
-          >
-            {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-            <span>{t('بازگشت به ۱۱ دانشکده', 'Back to All 11 Faculties')}</span>
-          </button>
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <FacultySidebarNav
+          langMode={langMode}
+          activeFaculty={activeFaculty}
+          nodes={curriculumNodes}
+          activeNodeKey="overview"
+          completedLessonIds={completedLessonIds}
+          completedModuleKeys={completedModuleKeys}
+          chapterModuleKeysMap={chapterModuleKeysMap}
+          onSelectFaculty={(fid) => onSelectFaculty(fid, null)}
+          onSelectOverview={() => scrollToSection('faculty-textbook-section')}
+          onSelectNode={handleSelectCurriculumNode}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          mobileOpen={mobileOutlineOpen}
+          onCloseMobile={() => setMobileOutlineOpen(false)}
+        />
 
-          <div className="flex items-center gap-2">
-            {prevFac && (
+        <div className="flex-1 min-w-0 w-full space-y-6">
+          {/* Top Breadcrumb + Quick Curriculum Controls */}
+          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1.5 min-w-0">
+              {onOpenHome && (
+                <>
+                  <button type="button" onClick={onOpenHome} className="hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer">
+                    {uiLang === 'fa' ? 'خانه' : 'Home'}
+                  </button>
+                  <span aria-hidden="true">/</span>
+                </>
+              )}
               <button
                 type="button"
-                onClick={() => onSelectFaculty(prevFac.id)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                onClick={() => onSelectFaculty(null)}
+                className="hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer font-medium"
               >
-                {uiLang === 'fa' ? `← دانشکده ${prevFac.num}` : `← Faculty ${prevFac.num}`}
+                {uiLang === 'fa' ? '۱۱ دانشکده' : '11 Faculties'}
               </button>
-            )}
-            {nextFac && (
+              <span aria-hidden="true">/</span>
+              <span className="font-semibold text-slate-900 dark:text-white truncate">
+                {uiLang === 'fa' ? `دانشکده ${activeFaculty.num}: ${activeFaculty.titleFa}` : `Faculty ${activeFaculty.num}: ${activeFaculty.titleEn}`}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => onSelectFaculty(nextFac.id)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                onClick={() => setMobileOutlineOpen(true)}
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                {uiLang === 'fa' ? `دانشکده ${nextFac.num} →` : `Faculty ${nextFac.num} →`}
+                <Menu className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Course Outline'}</span>
               </button>
-            )}
+              {firstLessonNode && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectCurriculumNode(firstLessonNode)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+                >
+                  <Play className="w-3 h-3" />
+                  <span>{uiLang === 'fa' ? 'شروع درس اول' : 'Start Lesson 1'}</span>
+                </button>
+              )}
+              {prevFac && (
+                <button
+                  type="button"
+                  onClick={() => onSelectFaculty(prevFac.id)}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#0D161A] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                >
+                  {uiLang === 'fa' ? `قبلی: دانشکده ${prevFac.num}` : `Prev: Fac. ${prevFac.num}`}
+                </button>
+              )}
+              {nextFac && (
+                <button
+                  type="button"
+                  onClick={() => onSelectFaculty(nextFac.id)}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#0D161A] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                >
+                  {uiLang === 'fa' ? `بعدی: دانشکده ${nextFac.num}` : `Next: Fac. ${nextFac.num}`}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
 
         {/* Faculty Header Card + Order Jump Strip */}
         <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
@@ -532,11 +693,15 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {activeFaculty.subtopics.map((sub, idx) => {
               const linked = sub.linkedAssetId ? assetMap.get(sub.linkedAssetId) : undefined;
+              const lessonKey = sub.lessonId || sub.id;
+              const isDone = completedLessonIds.includes(lessonKey);
               return (
                 <div
                   key={sub.id}
                   className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${
-                    sub.status === 'active'
+                    isDone
+                      ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/15'
+                      : sub.status === 'active'
                       ? 'border-teal-200 dark:border-teal-900/60 bg-teal-50/30 dark:bg-teal-950/15'
                       : sub.status === 'shared_tool'
                       ? 'border-sky-200 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-950/15'
@@ -549,19 +714,26 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                          sub.status === 'active'
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+                          isDone
+                            ? 'text-emerald-700 dark:text-emerald-300'
+                            : sub.status === 'active'
+                            ? 'text-teal-700 dark:text-teal-300'
                             : sub.status === 'shared_tool'
-                            ? 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300'
-                            : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            ? 'text-sky-700 dark:text-sky-300'
+                            : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
-                        {sub.status === 'active'
-                          ? uiLang === 'fa' ? 'محتوای فعال' : 'Active Module'
-                          : sub.status === 'shared_tool'
-                          ? uiLang === 'fa' ? 'ابزار مشترک فعال' : 'Shared Tool Ready'
-                          : uiLang === 'fa' ? `توسعه فاز ${sub.targetPhase}` : `Phase ${sub.targetPhase}`}
+                        {isDone && <CheckCircle2 className="w-3 h-3" />}
+                        <span>
+                          {isDone
+                            ? uiLang === 'fa' ? 'تکمیل‌شده' : 'Completed'
+                            : sub.status === 'active'
+                            ? uiLang === 'fa' ? 'محتوای فعال' : 'Active Module'
+                            : sub.status === 'shared_tool'
+                            ? uiLang === 'fa' ? 'ابزار مشترک فعال' : 'Shared Tool Ready'
+                            : uiLang === 'fa' ? `توسعه فاز ${sub.targetPhase}` : `Phase ${sub.targetPhase}`}
+                        </span>
                       </span>
                     </div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white">
@@ -575,10 +747,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {sub.hasLesson && ALL_UNIVERSITY_LESSONS[sub.lessonId || sub.id] && (
+                    {sub.hasLesson && ALL_UNIVERSITY_LESSONS[lessonKey] && (
                       <button
                         type="button"
-                        onClick={() => onSelectFaculty(activeFaculty.id, sub.lessonId || sub.id)}
+                        onClick={() => onSelectFaculty(activeFaculty.id, lessonKey)}
                         className="inline-flex items-center justify-between gap-2 flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
                       >
                         <span className="truncate">{uiLang === 'fa' ? 'درسنامه ۱۶بخشی' : '16-Sec Lesson'}</span>
@@ -594,18 +766,80 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                         <span className="truncate">{linked.badge} · {uiLang === 'fa' ? 'ابزار / منبع' : 'Open Tool'}</span>
                         {isRtl ? <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
                       </button>
-                    ) : (
+                    ) : !sub.hasLesson ? (
                       <div className="text-[11px] text-slate-400 dark:text-slate-500 pt-0.5">
                         {uiLang === 'fa'
                           ? `درسنامه ۱۶بخشی در فاز ${sub.targetPhase} تکمیل می‌شود`
                           : `16-section syllabus scheduled in Phase ${sub.targetPhase}`}
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               );
             })}
           </div>
+
+          {/* Integrated Mechanics of Materials Chapters inside Faculty 1 / Faculty 2 */}
+          {integratedChapters.length > 0 && (
+            <div className="pt-5 mt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    {t(
+                      'بخش ب · کل مقاومت مصالح (۱۶ فصل و ۱۶۴ ماژول تعاملی در دانشکده ۱)',
+                      'Part B · Complete Mechanics of Materials (16 Chapters · 164 Modules)'
+                    )}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {t(
+                      'تمامی ۱۶ فصل و شبیه‌سازهای مقاومت مصالح به‌صورت یکپارچه زیرمجموعه دانشکده استاتیک و مقاومت مصالح هستند و از همین‌جا قابل پیمایش و تکمیل‌اند.',
+                      'All 16 Mechanics of Materials chapters & simulators are unified inside the Statics & Mechanics of Materials faculty.'
+                    )}
+                  </p>
+                </div>
+                {activeFaculty.id === 'fac01' && (
+                  <button
+                    type="button"
+                    onClick={onOpenAllChapters}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] hover:border-teal-600 text-slate-700 dark:text-slate-200 cursor-pointer"
+                  >
+                    {uiLang === 'fa' ? 'جدول فرمول‌های کل ۱۶ فصل' : 'All 16 Chapters Formulas'}
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {integratedChapters.map((chNode) => {
+                  const modKeys = chapterModuleKeysMap[chNode.targetId] || [];
+                  const modDoneCount = modKeys.filter((k) => completedModuleKeys.includes(k)).length;
+                  const modTotalCount = chNode.moduleCount || modKeys.length;
+                  const modPct = modTotalCount > 0 ? Math.round((modDoneCount / modTotalCount) * 100) : 0;
+
+                  return (
+                    <button
+                      key={chNode.key}
+                      type="button"
+                      onClick={() => handleSelectCurriculumNode(chNode)}
+                      className="text-start rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 p-3.5 space-y-2 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+                        <span className="font-bold text-teal-700 dark:text-teal-400">{chNode.code}</span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {modDoneCount}/{modTotalCount} {uiLang === 'fa' ? 'ماژول' : 'mod'}
+                        </span>
+                      </div>
+                      <div className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">
+                        {langMode === 'en' ? chNode.titleEn : chNode.titleFa}
+                      </div>
+                      <div className="w-full h-1 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <div className="h-full bg-teal-600 dark:bg-teal-400" style={{ width: `${modPct}%` }} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* ================================================================= */}
@@ -675,6 +909,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             </div>
           )}
         </section>
+        </div>
       </div>
     );
   }
@@ -722,6 +957,33 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Resume Last Studied Lesson Banner */}
+        {lastStudied && ALL_UNIVERSITY_LESSONS[lastStudied.lessonId] && (() => {
+          const rFac = getFacultyById(lastStudied.facultyId);
+          const rLesson = ALL_UNIVERSITY_LESSONS[lastStudied.lessonId];
+          if (!rFac || !rLesson) return null;
+          return (
+            <div className="rounded-xl border border-teal-200 dark:border-teal-900/60 bg-teal-50/70 dark:bg-teal-950/20 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-xs font-bold text-teal-800 dark:text-teal-300">
+                  {t('ادامه آخرین درس مطالعه‌شده', 'Continue Where You Left Off')} · <span className="font-mono-tabular">{rFac.code}</span>
+                </div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  {langMode === 'en' ? rLesson.titleEn : rLesson.titleFa}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectFaculty(rFac.id, rLesson.subtopicId)}
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'ادامه مطالعه درس' : 'Resume Lesson'}</span>
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Freshman Pre-Chapter 0 Callout for High-School Graduates */}
         {onOpenCivilIntro && (
@@ -849,22 +1111,14 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                     </p>
                   </div>
 
-                  {/* Preview first 4 subtopics */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {fac.subtopics.slice(0, 4).map((st) => (
-                      <span
-                        key={st.id}
-                        className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-[11px] text-slate-700 dark:text-slate-300 truncate max-w-[165px]"
-                      >
-                        {langMode === 'en' ? st.titleEn : st.titleFa}
-                      </span>
-                    ))}
-                    {fac.subtopics.length > 4 && (
-                      <span className="px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 text-[11px] font-mono-tabular text-slate-500">
-                        +{fac.subtopics.length - 4}
-                      </span>
-                    )}
-                  </div>
+                  {/* Clean Topic Preview Line (No Pill Clutter) */}
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 pt-0.5">
+                    {fac.subtopics
+                      .slice(0, 3)
+                      .map((st) => (langMode === 'en' ? st.titleEn : st.titleFa))
+                      .join(' · ')}
+                    {fac.subtopics.length > 3 ? ` (+${fac.subtopics.length - 3})` : ''}
+                  </p>
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">

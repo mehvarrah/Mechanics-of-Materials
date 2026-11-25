@@ -146,11 +146,11 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                           </span>
                           <div className="min-w-0">
                             <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                              {langMode === 'en' ? param.nameEn : param.nameFa}
+                              <RichMathText text={langMode === 'en' ? param.nameEn : param.nameFa} />
                             </div>
                             {langMode === 'bi' && (
                               <div className="text-[11px] text-teal-700 dark:text-teal-400 font-medium" dir="ltr">
-                                {param.nameEn}
+                                <RichMathText text={param.nameEn} />
                               </div>
                             )}
                           </div>

@@ -2993,7 +2993,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
     introductionEn:
       'Modern pavement engineering shifts from purely empirical equations to Mechanistic-Empirical design (`MEPDG`), forensic distress diagnosis (`FWD/IRI/PCI`), structural overlays, and circular asphalt recycling (`RAP/CIR/FDR`).',
     conceptualExplanationFa: [
-      'در طراحی مکانیستیک–تجربی (**MEPDG**)، ابتدا مدل چندلایه الاستیک (مثل بورمیستر) تحت طیف بار محوری واقعی و دمای فصلی، دو کرنش حیاتی را محاسبه می‌کند: ۱) **کرنش کششی افقی ($\varepsilon_t$) در الیاف زیرین لایه آسفالت** که عامل **ترک خستگی از پایین به بالا (`Bottom-Up Alligator Cracking`)** است؛ و ۲) **کرنش فشاری قائم ($\varepsilon_v$) در سطح بالایی خاک بستر** که اگر از حد مجاز بگذرد **شیارافتادگی سازه‌ای بستر (`Subgrade Rutting`)** ایجاد می‌کند.',
+      'در طراحی مکانیستیک–تجربی (**MEPDG**)، ابتدا مدل چندلایه الاستیک (مثل بورمیستر) تحت طیف بار محوری واقعی و دمای فصلی، دو کرنش حیاتی را محاسبه می‌کند: ۱) **کرنش کششی افقی ($\\varepsilon_t$) در الیاف زیرین لایه آسفالت** که عامل **ترک خستگی از پایین به بالا (`Bottom-Up Alligator Cracking`)** است؛ و ۲) **کرنش فشاری قائم ($\\varepsilon_v$) در سطح بالایی خاک بستر** که اگر از حد مجاز بگذرد **شیارافتادگی سازه‌ای بستر (`Subgrade Rutting`)** ایجاد می‌کند.',
       'هر کدام از این خرابی‌ها با یک معادله انتقالی (`Transfer Function`) به تعداد مجاز تکرار بار ($N_f$ و $N_d$) متصل می‌شود و چون در فصول گرم و سرد مدول آسفالت عوض می‌شود، از **قانون ماینر ($\sum n_i/N_i \le 1$)** برای جمع‌کردن خسارت فصلی استفاده می‌کنیم.',
       'هنگام مرمت، با **آزمایش غیرمخرب `FWD`** یک وزنه را روی آسفالت رها کرده و کاسه افت (`Deflection Basin`) را با سنسورهای ژئوفون ثبت می‌کنند: افت مرکز بار ($D_0$) سختی کل را نشان می‌دهد اما افت حسگر دورتر ($D_{1500}$) مستقیم مدول خاک بستر ($M_R$) را لو می‌دهد! سپس با شاخص **پریشانی روسازی (`PCI`: ۰ تا ۱۰۰)** و **ناهمواری بین‌المللی (`IRI`: m/km)** تصمیم می‌گیرند که آیا به نگهداری پیشگیرانه (میکروسرفیسینگ/فوگ‌سیل)، روکش سازه‌ای ($D_{ol}$)، **روکش بتنی سفیدروی (`Whitetopping`)** روی آسفالت، یا **بازیافت سرد/تمام‌عمق (`CIR`/`FDR`)** نیاز است.',
       'از منظر مهندسی پایدار، بازیافت مصالح آسفالتی تراشیده (`RAP`)، تولید **آسفالت گرم‌کاه (`WMA`)** در دمای ۳۰ درجه کمتر، استفاده از **پودر لاستیک بازیافتی (`CRM`)**، **آسفالت متخلخل (`OGFC`)** برای حذف پاشش آب باران و **روسازی خنک (`Cool Pavement`)** برای کاهش جزیره گرمایی شهرها، ستون‌های آینده راه‌سازی کم‌کربن هستند.',
@@ -3574,7 +3574,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
       '**آزمایش ۱ — دانه‌بندی سنگدانه و منحنی ۰.۴۵ فولر (`ASTM C136 / AASHTO T 27`)**: هدف: یافتن توزیع اندازه ذرات برای تعادل میان تراکم‌پذیری و فضای خالی لازم برای قیر ($VMA$). تجهیزات: الک‌های استاندارد ($19, 12.5, 9.5, 4.75, 2.36, 0.075\\;\\text{mm}$)، شیکر مکانیکی، ترازو و آون. اصول علمی: حداکثر چگالی نظری زمانی رخ می‌دهد که درصد ردشده متناسب با $(d/D)^{0.45}$ باشد؛ سوپرپیو با نقاط کنترل و پرهیز از ناحیه محدودشده (یا تجمع بیش‌ازحد ماسه ریزگرد) پایداری را تضمین می‌کند. روش: خشک‌کردن نمونه، الک‌کردن مکانیکی ۱۰–۱۵ دقیقه و توزین باقی‌مانده هر الک. خطای رایج: شستشنکردن فیلر عبوری الک ۲۰۰ با آب (`T 11`) پیش از الک خشک که باعث چسبیدن لایه رس روی دانه‌های درشت می‌شود.',
       '**آزمایش ۲ — وزن مخصوص توده‌ای/ظاهری و جذب آب (`ASTM C127/C128`)**: هدف: تفکیک حجم جامد سنگدانه و خلل‌وفرج قابل نفوذ آب برای طراحی دقیق حجمی آسفالت. تجهیزات: سبد سیمی غوطه‌ور، ترازوی آبی، پیكنومتر و مخروط استاندارد ماسه اشباع با سطح خشک (`SSD`). محاسبات: $G_{sb} = A/(B-C)$ و جذب آب $W_{\\text{abs}} = 100(B-A)/A$. تفسیر: سنگدانه با جذب آب $> 2\\%$ قیر بیشتری را درون منافذ خود می‌بلعد و نیازمند تصحیح قیر مؤثر است. خطای رایج: خشک‌کردن نادرست سطح دانه‌ها پیش از توزین حالت `SSD`.',
       '**آزمایش ۳ — سایش لس‌آنجلس (`ASTM C131`) و سلامت سولفات (`ASTM C88`)**: هدف `LA`: سنجش مقاومت سنگدانه در برابر خردشدگی ضربه‌ای–سایشی حین غلتک‌کوبی و ترافیک. تجهیزات: استوانه فولادی چرخان با گلوله‌های چدنی (۵۰۰ دور). محاسبات: درصد افت وزن عبوری الک ۱.۷ میلی‌متر. تفسیر: معمولاً $LA \\le 30\\%$ برای رویه آسفالت سنگین و $\\le 40\\%$ برای اساس الزامی است. هدف آزمایش سلامت (`Soundness`): سنجش دوام در برابر یخ‌زدن–ذوب و تبلور نمک در ۵ چرخه غوطه‌وری در محلول اشباع $Na_2SO_4$ یا $MgSO_4$ (معمولاً تلفات $\\le 12\\%$).',
-      '**آزمایش ۴ — هم‌ارز ماسه (`Sand Equivalent`, `ASTM D2419`)، تطاول/تورق و شکستگی (`ASTM D4791/D5821`)**: هدف `SE`: جداسازی ذرات رس مضر چسبنده از ماسه مفید؛ رس مانع چسبیدن قیر به سنگ و عامل اصلی عریانشدگی (`Stripping`) است. تجهیزات: استوانه مدرج، محلول لخته‌ساز کلرید کلسیم و میله وزنه‌دار. تفسیر: $SE \\ge 45\text{–}50\\%$ برای آسفالت ضروری است. همچنین دانه‌های سوزنی/پولکی (`Flakiness & Elongation`) زیر غلتک خرد می‌شوند و درصد شکستگی دووجهی بالا ($\\ge 85\text{–}95\\%$) قفل‌وبست اصطکاکی رویه در برابر شیارشدگی را تأمین می‌کند.',
+      '**آزمایش ۴ — هم‌ارز ماسه (`Sand Equivalent`, `ASTM D2419`)، تطاول/تورق و شکستگی (`ASTM D4791/D5821`)**: هدف `SE`: جداسازی ذرات رس مضر چسبنده از ماسه مفید؛ رس مانع چسبیدن قیر به سنگ و عامل اصلی عریانشدگی (`Stripping`) است. تجهیزات: استوانه مدرج، محلول لخته‌ساز کلرید کلسیم و میله وزنه‌دار. تفسیر: $SE \\ge 45\\text{–}50\\%$ برای آسفالت ضروری است. همچنین دانه‌های سوزنی/پولکی (`Flakiness & Elongation`) زیر غلتک خرد می‌شوند و درصد شکستگی دووجهی بالا ($\\ge 85\\text{–}95\\%$) قفل‌وبست اصطکاکی رویه در برابر شیارشدگی را تأمین می‌کند.',
       '**آزمایش ۵ — درجه نفوذ (`ASTM D5`)، نقطه نرمی حلقه و گلوله (`ASTM D36`) و شاخص `PI`**: هدف: اندازه‌گیری قوام قیر در دمای سرویس ($25^\\circ\\text{C}$) و دمای آغاز تغییر شکل پلاستیک، و استخراج حساسیت حرارتی قیر (`Penetration Index`). تجهیزات: سوزن استاندارد $100\\;\\text{g}$ به مدت $5\\;\\text{s}$ در حمام آب $25^\\circ\\text{C}$؛ دو حلقه برنجی و ساچمه فولادی $3.5\\;\\text{g}$ در حمام گلیسیرین/آب با نرخ گرم‌شدن $5^\\circ\\text{C/min}$. تفسیر: قیرهای جاده‌ای خالص معمولاً دارای $-1 \\le PI \\le +1$ هستند؛ قیر با $PI < -2$ در زمستان شکننده و در تابستان بیش‌ازحد نرم می‌شود، و قیر با $PI > +2$ خاصیت الاستیک/دمیده یا اصلاح‌پلیمری قوی دارد.',
       '**آزمایش ۶ — ویسکوزیته چرخشی بروکفیلد (`AASHTO T 316`)، پیرشدگی (`RTFOT/PAV`) و رئولوژی سوپرپیو (`DSR/BBR`)**: هدف: تعیین مستقیم رفتار مکانیکی قیر در سه مرحله زندگی (نو، بلافاصله بعد از کارخانه/پخش با `RTFOT` در $163^\\circ\\text{C}$ به مدت $85\\;\\text{min}$، و پس از ۷–۱۰ سال سرویس با `PAV` تحت فشار هوای $2.1\\;\\text{MPa}$ و دمای $90\\text{–}110^\\circ\\text{C}$). دستگاه `DSR` مدول برشی مختلط $|G^*|$ و زاویه فاز $\\delta$ (سهم کشسان در برابر ویسکوز) را می‌سنجد تا شیارشدگی ($G^*/\\sin\\delta$) و خستگی ($G^*\\sin\\delta$) را کنترل کند، و دستگاه `BBR` خزش تیرچه قیری در سرمای شدید را برای کنترل ترک حرارتی ($S \\le 300\\;\\text{MPa}$ و $m \\ge 0.30$) می‌سنجد.',
     ],
@@ -6017,7 +6017,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
       {
         id: 'f4_ex_plan1',
         questionFa: 'اگر تابع مطلوبیت خودرو $V_{\\text{car}} = -0.05\\,t - 0.10\\,c$ (زمان بر حسب دقیقه و هزینه بر حسب دلار/واحد پول) باشد، ارزش زمان سفر (`VOT`) چقدر است؟',
-        questionEn: 'Given utility $V_{\\text{car}} = -0.05\\,t\\;(\\text{min}) - 0.10\\,c\\;(\\$)$, compute the implied Value of Time (`VOT`) in $/h.',
+        questionEn: 'Given utility $V_{\\text{car}} = -0.05\\,t\\;(\\text{min}) - 0.10\\,c\\;(\\text{USD})$, compute the implied Value of Time (`VOT`) in USD/h.',
         solutionFa: '$VOT = (\\beta_t / \\beta_c)\\times 60 = (-0.05 / -0.10)\\times 60 = 0.50 \\times 60 = 30\\;\\text{\\$/h}$.',
         solutionEn: '$VOT = (-0.05 / -0.10) \\times 60 = \\$30/\\text{h}$.',
         solutionLatex: 'VOT = \\frac{-0.05}{-0.10}\\times 60 = 30\\;\\text{\\$/h}',
@@ -6206,7 +6206,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
           titleFa: 'مطالعه موردی فرضی: تحلیل شبکه ۴ ناحیه‌ای شهر پیش از احداث خط BRT در کریدور مرکزی',
           titleEn: 'Hypothetical Case Study: 4-Step Demand Audit of a Proposed Central BRT Corridor',
           contextFa: 'فرض داده‌ای: یک کلان‌شهر فرضی برای کاهش قفل‌شدگی پل اصلی مرکز شهر، دو گزینه را در مدل چهارمرحله‌ای آزمایش می‌کند: الف) عریض‌کردن پل خودرو با هزینه ۸۰ میلیون دلار؛ ب) اختصاص یک خط به سامانه BRT سریع همراه با حذف بخشی از پارکینگ حاشیه‌ای.',
-          contextEn: 'Hypothetical evaluation comparing highway bridge widening ($80M) vs. converting one bridge lane to dedicated BRT + downtown parking reform inside a 4-step network model.',
+          contextEn: 'Hypothetical evaluation comparing highway bridge widening (USD 80M) vs. converting one bridge lane to dedicated BRT + downtown parking reform inside a 4-step network model.',
           isHypothetical: true,
           standardBasis: 'Four-Step Feedback Equilibrium & NCHRP 716 Travel Forecasting Guidelines',
           problemFa: 'مهندسان بدون مدل برنامه‌ریزی تصور می‌کردند حذف یک خط خودرو به نفع اتوبوس بلافاصله ترافیک پل را به فاجعه می‌کشاند و عریض‌کردن پل مشکل را حل می‌کند.',
@@ -10639,7 +10639,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
       '5) Optimism Bias & Sensitivity Stress Testing: Appraisal manuals require testing robustness against CapEx overruns (+20%) and lower realized AADT.',
     ],
     definitions: [
-      { termFa: 'ارزش اقتصادی زمان سفر (VOTT / VTTS)', termEn: 'Value of Travel Time Savings (VOTT)', defFa: 'مبلغ پولی که جامعه یا مسافر حاضر است برای صرفه‌جویی یک ساعت در زمان سفر بپردازد (بر حسب واحد پول به ازای نفر–ساعت یا خودرو–ساعت).', defEn: 'Monetary valuation of one hour saved in passenger or freight travel time ($/veh-hr or $/person-hr).' },
+      { termFa: 'ارزش اقتصادی زمان سفر (VOTT / VTTS)', termEn: 'Value of Travel Time Savings (VOTT)', defFa: 'مبلغ پولی که جامعه یا مسافر حاضر است برای صرفه‌جویی یک ساعت در زمان سفر بپردازد (بر حسب واحد پول به ازای نفر–ساعت یا خودرو–ساعت).', defEn: 'Monetary valuation of one hour saved in passenger or freight travel time (USD/veh-hr or USD/person-hr).' },
       { termFa: 'نسبت منفعت به هزینه (B/C Ratio)', termEn: 'Benefit-Cost Ratio (B/C)', defFa: 'نسبت ارزش فعلی تمام منافع اجتماعی به ارزش فعلی کل هزینه‌های ساخت و نگهداری پروژه؛ شرط پذیرش اقتصادی مقدار بزرگ‌تر از ۱ است.', defEn: 'Ratio of Present Value of Benefits (PVB) to Present Value of Costs (PVC); projects require B/C > 1.0.' },
       { termFa: 'نرخ بازده داخلی اقتصادی (EIRR)', termEn: 'Economic Internal Rate of Return (IRR)', defFa: 'نرخ تنزیلی که ارزش فعلی خالص پروژه را دقیقاً برابر صفر می‌کند؛ اگر از نرخ تنزیل هدف (MARR) بزرگ‌تر باشد طرح سودآور است.', defEn: 'Discount rate that drives project Net Present Value identically to zero; economically viable when IRR > discount rate r.' },
       { termFa: 'قانون نصف در مازاد مصرف‌کننده', termEn: 'Consumer Surplus Rule of a Half', defFa: 'رابطه کلاسیک برآورد رفاه تغییر هزینه سفر در مدل‌های تقاضای کشسان که میانگین ترافیک قبل و بعد را در کاهش هزینه ضرب می‌کند.', defEn: 'Trapezoidal demand-curve approximation assigning full unit savings to base users and half savings to newly induced trips.' },
@@ -11808,8 +11808,8 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
           standardBasisEn: 'Basis: Projects 9, 11 & 12 — Coupled Flood Risk & Annualized Cost',
           titleFa: 'ارزیابی همزمان ارتقای آبرو برای تاب‌آوری اقلیمی با هزینه سالانه‌شده EUAC',
           titleEn: 'Evaluating Climate Culvert Upgrade via Annualized Cost (EUAC)',
-          givenFa: 'ارتقای یک باکس بتنی از T_r = 50 yr به 100 yr مبلغ 180 k$ اضافه هزینه دارد (نرخ تنزیل ۵٪، عمر ۴۰ سال). کاهش ریسک سیلاب در طول عمر و هزینه یکساله چقدر است؟',
-          givenEn: 'Upgrading a box culvert from Tr = 50 to 100 yr adds $180k CapEx (i = 5%, T = 40 yr). Compute 40-yr flood risk cut & EUAC.',
+          givenFa: 'ارتقای یک باکس بتنی از T_r = 50 yr به 100 yr مبلغ 180 هزار دلار اضافه هزینه دارد (نرخ تنزیل ۵٪، عمر ۴۰ سال). کاهش ریسک سیلاب در طول عمر و هزینه یکساله چقدر است؟',
+          givenEn: 'Upgrading a box culvert from Tr = 50 to 100 yr adds USD 180k CapEx (i = 5%, T = 40 yr). Compute 40-yr flood risk cut & EUAC.',
           assumptionsFa: ['مدل ایستای احتمال رخداد سیلاب در افق ۴۰ ساله.'],
           assumptionsEn: ['40-year independent annual exceedance risk.'],
           steps: [
@@ -11817,7 +11817,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
             { fa: 'گام ۲: هزینه معادل سالانه اضافی (CRF):', en: 'Step 2: Incremental EUAC (A/P, 5%, 40):', latex: '\\text{EUAC}_{\\Delta} = 180\\times\\frac{0.05(1.05)^{40}}{(1.05)^{40}-1} = 180\\times 0.05828 = 10.49\\;\\text{k/yr}' },
           ],
           answerFa: 'با پرداخت تنها ۱۰.۵ هزار دلار معادل سالانه، ریسک غرق‌شدن خاکریز در افق ۴۰ ساله از ۵۵.۴٪ به ۳۳.۱٪ سقوط می‌کند که نسبت به یک‌بار شسته‌شدن جاده فوق‌العاده به‌صرفه است.',
-          answerEn: 'For just $10.49k/yr annualized cost, 40-year flood failure probability drops from 55.4% to 33.1%.',
+          answerEn: 'For just USD 10.49k/yr annualized cost, 40-year flood failure probability drops from 55.4% to 33.1%.',
         },
       ],
       caseStudies: [

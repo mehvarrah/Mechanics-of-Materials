@@ -758,7 +758,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
               <text x="215" y="96" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
                 <SvgSymText text={`I_x = ${(Ix / 1e6).toFixed(2)}×10⁶`} />
               </text>
-              <text x="215" y="120" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">t_w = {tw} mm (fixed)</text>
+              <text x="215" y="120" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono"><SvgSymText text={`t_w = ${tw} mm (fixed)`} /></text>
             </svg>
           ),
           controls: (

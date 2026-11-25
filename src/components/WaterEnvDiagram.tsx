@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface WaterEnvDiagramProps {
   type: LessonDiagramType;
@@ -100,8 +101,8 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
         {/* Settling particle vector */}
         <line x1="85" y1="70" x2="295" y2="155" stroke="#dc2626" strokeWidth="2" strokeDasharray="5 3" />
         <line x1="85" y1="70" x2="180" y2="70" stroke="#0284c7" strokeWidth="2" />
-        <text x="140" y="64" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold">v_h</text>
-        <text x="210" y="108" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">Settling v_s &gt; SOR</text>
+        <text x="140" y="64" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-bold"><SvgSymText text="v_h" /></text>
+        <text x="210" y="108" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold"><SvgSymText text="Settling v_s > SOR" /></text>
         <text x="210" y="176" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[9px] font-bold">L = {L} m · H = {H} m (Sludge Zone Below)</text>
         <text x="210" y="203" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'حوضچه ته‌نشینی مستطیلی، مسیر سقوط ذره و نرخ بارگذاری سطحی SOR' : 'Rectangular Clarifier Trajectory: Settling Velocity vs. Surface Overflow Rate'}
@@ -123,8 +124,8 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
       <path d="M 55 72 Q 130 156 175 142 Q 250 112 380 58" fill="none" stroke="#0284c7" strokeWidth="3" />
       <circle cx="152" cy="143" r="5" fill="#dc2626" />
       <line x1="152" y1="45" x2="152" y2="143" stroke="#dc2626" strokeWidth="1.4" strokeDasharray="3 3" />
-      <text x="290" y="38" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">DO_sat = {DOsat} mg/L</text>
-      <text x="158" y="102" textAnchor="start" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">D_c (Critical Deficit at t_c)</text>
+      <text x="290" y="38" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold"><SvgSymText text={`DO_sat = ${DOsat} mg/L`} /></text>
+      <text x="158" y="102" textAnchor="start" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold"><SvgSymText text="D_c (Critical Deficit at t_c)" /></text>
       <text x="215" y="202" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
         {lang === 'fa' ? 'منحنی افت اکسیژن محلول استریتر–فلپس در پایین‌دست تخلیه فاضلاب' : 'Streeter-Phelps River Dissolved Oxygen (DO) Sag Profile'}
       </text>

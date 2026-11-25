@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface GeotechDiagramProps {
   type: LessonDiagramType;
@@ -100,7 +101,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <path d="M 242 115 L 260 148" stroke="#e11d48" strokeWidth="1.4" strokeDasharray="4 3" />
         <text x="58" y="56" fontSize="11" fontWeight="700" fill="#0369a1">ΔH (Head)</text>
         <text x="235" y="56" fontSize="10.5" fontWeight="600" fill="#0f766e">q = k · ΔH · (Nf / Nd)</text>
-        <text x="115" y="194" fontSize="10" fill="#475569">Impervious Stratum · Exit Gradient i_e &lt; i_cr / FS</text>
+        <text x="115" y="194" fontSize="10" fill="#475569"><SvgSymText text="Impervious Stratum · Exit Gradient i_e < i_cr / FS" /></text>
       </svg>
     );
   }
@@ -122,9 +123,9 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <line x1="230" y1="34" x2="230" y2="170" stroke="#334155" strokeWidth="1.5" />
         <polygon points="230,34 252,34 295,88 375,170 230,170" fill="#fecdd3" fillOpacity="0.45" stroke="#e11d48" strokeWidth="1.8" />
         <polygon points="230,88 282,170 230,170" fill="#bae6fd" fillOpacity="0.65" stroke="#0284c7" strokeWidth="1.8" />
-        <text x="342" y="164" fontSize="10.5" fontWeight="700" fill="#e11d48">σ_v</text>
+        <text x="342" y="164" fontSize="10.5" fontWeight="700" fill="#e11d48"><SvgSymText text="σ_v" /></text>
         <text x="255" y="164" fontSize="10.5" fontWeight="700" fill="#0284c7">u</text>
-        <text x="242" y="192" fontSize="10.5" fontWeight="700" fill="#0f766e">σ′_v = σ_v − u</text>
+        <text x="242" y="192" fontSize="10.5" fontWeight="700" fill="#0f766e"><SvgSymText text="σ′_v = σ_v − u" /></text>
       </svg>
     );
   }
@@ -137,7 +138,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <rect x="28" y="58" width="145" height="82" fill="#cbd5e1" stroke="#334155" strokeWidth="1.8" />
         <rect x="28" y="140" width="145" height="24" fill="#fde68a" stroke="#b45309" strokeWidth="1.2" />
         <text x="100" y="50" textAnchor="middle" fontSize="10" fontWeight="700" fill="#92400e">Sand (Drain)</text>
-        <text x="100" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">Clay (H_dr = H/2)</text>
+        <text x="100" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a"><SvgSymText text="Clay (H_dr = H/2)" /></text>
         <text x="100" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#92400e">Sand (Drain)</text>
 
         {/* Right: e - log sigma' curve */}
@@ -147,7 +148,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <circle cx="295" cy="70" r="4" fill="#e11d48" />
         <text x="250" y="55" fontSize="10" fontWeight="700" fill="#0284c7">Slope Cs</text>
         <text x="336" y="102" fontSize="10" fontWeight="700" fill="#0f766e">Slope Cc</text>
-        <text x="286" y="182" fontSize="10" fontWeight="700" fill="#e11d48">σ′_p (log σ′)</text>
+        <text x="286" y="182" fontSize="10" fontWeight="700" fill="#e11d48"><SvgSymText text="σ′_p (log σ′)" /></text>
         <text x="205" y="100" fontSize="10" fill="#475569" transform="rotate(-90 205 100)">Void Ratio e</text>
       </svg>
     );
@@ -173,7 +174,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <polygon points="270,36 300,36 368,152 270,152" fill="#fecdd3" fillOpacity="0.6" stroke="#e11d48" strokeWidth="1.8" />
         {/* Resultant Pa */}
         <line x1="255" y1="112" x2="142" y2="112" stroke="#e11d48" strokeWidth="2.6" markerEnd="url(#latArr)" />
-        <text x="195" y="104" fontSize="11.5" fontWeight="700" fill="#e11d48">P_a (at z̄)</text>
+        <text x="195" y="104" fontSize="11.5" fontWeight="700" fill="#e11d48"><SvgSymText text="P_a (at z̄)" /></text>
         <text x="40" y="96" fontSize="10.5" fontWeight="700" fill="#334155">H={H}m</text>
         <text x="275" y="170" fontSize="10" fontWeight="600" fill="#0f766e">Ka = tan²(45° - φ/2)</text>
       </svg>
@@ -198,7 +199,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <rect x="196" y="18" width="28" height="44" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
         <rect x="155" y="62" width="110" height="24" fill="#64748b" stroke="#0f172a" strokeWidth="1.8" />
         <line x1="210" y1="8" x2="210" y2="34" stroke="#0f766e" strokeWidth="2.8" markerEnd="url(#bcArr)" />
-        <text x="224" y="24" fontSize="11" fontWeight="700" fill="#0f766e">Q_all</text>
+        <text x="224" y="24" fontSize="11" fontWeight="700" fill="#0f766e"><SvgSymText text="Q_all" /></text>
 
         {/* General Shear Failure Zones */}
         <polygon points="155,86 265,86 210,126" fill="#fecdd3" fillOpacity="0.6" stroke="#e11d48" strokeWidth="1.6" />
@@ -206,7 +207,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <path d="M 265 86 Q 310 148 364 54" fill="none" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
         <text x="210" y="78" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ffffff">B = {B}m</text>
         <text x="275" y="76" fontSize="10" fontWeight="700" fill="#92400e">Df = {Df}m</text>
-        <text x="86" y="194" fontSize="10.5" fontWeight="600" fill="#0f766e">q_u = s_c·c·N_c + γ·D_f·N_q + s_γ·0.5·γ·B·N_γ</text>
+        <text x="86" y="194" fontSize="10.5" fontWeight="600" fill="#0f766e"><SvgSymText text="q_u = s_c·c·N_c + γ·D_f·N_q + s_γ·0.5·γ·B·N_γ" /></text>
       </svg>
     );
   }
@@ -228,14 +229,14 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
       <rect x="165" y="34" width="90" height="18" fill="#64748b" stroke="#0f172a" strokeWidth="1.6" />
       <rect x="194" y="52" width="32" height="104" fill="#94a3b8" stroke="#1e293b" strokeWidth="1.8" />
       <line x1="210" y1="8" x2="210" y2="32" stroke="#e11d48" strokeWidth="2.8" markerEnd="url(#plArr)" />
-      <text x="220" y="24" fontSize="11" fontWeight="700" fill="#e11d48">Q_u = Q_p + Q_s</text>
+      <text x="220" y="24" fontSize="11" fontWeight="700" fill="#e11d48"><SvgSymText text="Q_u = Q_p + Q_s" /></text>
 
       {/* Skin friction & End bearing arrows */}
       <line x1="184" y1="115" x2="184" y2="75" stroke="#0f766e" strokeWidth="2" markerEnd="url(#plArr)" />
       <line x1="236" y1="115" x2="236" y2="75" stroke="#0f766e" strokeWidth="2" markerEnd="url(#plArr)" />
       <line x1="210" y1="178" x2="210" y2="158" stroke="#0284c7" strokeWidth="2.5" markerEnd="url(#plArr)" />
-      <text x="255" y="102" fontSize="10" fontWeight="700" fill="#0f766e">Shaft Friction Q_s</text>
-      <text x="232" y="172" fontSize="10" fontWeight="700" fill="#0284c7">Tip Bearing Q_p</text>
+      <text x="255" y="102" fontSize="10" fontWeight="700" fill="#0f766e"><SvgSymText text="Shaft Friction Q_s" /></text>
+      <text x="232" y="172" fontSize="10" fontWeight="700" fill="#0284c7"><SvgSymText text="Tip Bearing Q_p" /></text>
     </svg>
   );
 };

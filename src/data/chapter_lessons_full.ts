@@ -813,7 +813,7 @@ export const CHAPTER_FULL_LESSONS: Record<string, ChapterFullLesson> = {
         titleFa: '۱. فرضیه برنولی و چرا تار خنثی از مرکز سطح می‌گذرد؟',
         titleEn: '1. Plane Sections Remain Plane & Why N.A. Passes Through Centroid',
         bodyFa:
-          'در خمش خالص، آزمایش نشان می‌دهد مقاطع صاف تیر پس از خم‌شدن همچنان مسطح می‌مانند و فقط نسبت به هم می‌چرخند. بنابراین کرنش خطی است ($\n\\varepsilon_x = -y/\\rho$) و در ماده الاستیک خطی، تنش نیز خطی است ($\n\\sigma_x = -My/I$).\nچون نیروی محوری خالص روی مقطع صفر است ($\n\\int \\sigma\\,dA = 0 \\Rightarrow \\int y\\,dA = 0$)، محور خنثی (محل $\\sigma=0$) **حتماً از مرکز سطح مقطع** عبور می‌کند!',
+          'در خمش خالص، آزمایش نشان می‌دهد مقاطع صاف تیر پس از خم‌شدن همچنان مسطح می‌مانند و فقط نسبت به هم می‌چرخند. بنابراین کرنش خطی است ($\\varepsilon_x = -y/\\rho$) و در ماده الاستیک خطی، تنش نیز خطی است ($\\sigma_x = -My/I$).\nچون نیروی محوری خالص روی مقطع صفر است ($\\int \\sigma\\,dA = 0 \\Rightarrow \\int y\\,dA = 0$)، محور خنثی (محل $\\sigma=0$) **حتماً از مرکز سطح مقطع** عبور می‌کند!',
         bodyEn:
           'Because plane cross-sections remain plane during pure bending, longitudinal strain and elastic stress vary linearly from zero at the Neutral Axis: $\\sigma_x = -My/I$.\nZero net axial force ($\\int \\sigma\\,dA = 0$) requires $\\int y\\,dA = 0$, proving the Neutral Axis must pass through the cross-section centroid in homogeneous beams.',
         formula: '\\sigma_x = -\\dfrac{M\\,y}{I} \\qquad , \\qquad \\sigma_{\\max} = \\dfrac{M\\,c}{I} = \\dfrac{M}{S}',
@@ -1011,7 +1011,7 @@ export const CHAPTER_FULL_LESSONS: Record<string, ChapterFullLesson> = {
         titleFa: '۲. روش برهم‌نهی و نکته طلایی سرآویزها (Overhangs)',
         titleEn: '2. Superposition & Cantilevered Overhangs',
         bodyFa:
-          'چون معادله خطی است، اثر همزمان چند بار برابر جمع خیزهای جداگانه در **یک نقطه مشخص $x$** از جدول ضمائم است. اما در تیرهایی که سرآویز دارند، یک اشتباه رایج رخ می‌دهد: نوک سرآویز نه تنها خودش مثل تیر طره‌ای خم می‌شود، بلکه تکیه‌گاه میانی هم کج شده است ($\n\\theta_B \\ne 0$) و کل سرآویز را به صورت صلب به اندازه $\\theta_B \\cdot a$ بالا یا پایین می‌برد!',
+          'چون معادله خطی است، اثر همزمان چند بار برابر جمع خیزهای جداگانه در **یک نقطه مشخص $x$** از جدول ضمائم است. اما در تیرهایی که سرآویز دارند، یک اشتباه رایج رخ می‌دهد: نوک سرآویز نه تنها خودش مثل تیر طره‌ای خم می‌شود، بلکه تکیه‌گاه میانی هم کج شده است ($\\theta_B \\ne 0$) و کل سرآویز را به صورت صلب به اندازه $\\theta_B \\cdot a$ بالا یا پایین می‌برد!',
         bodyEn:
           'Linearity lets us superpose tabulated single-load deflections evaluated at the same $x$. For overhanging beams, remember that support rotation $\\theta_B$ tilts the entire overhang rigidly by $\\theta_B\\cdot a$ in addition to the overhang’s own cantilever bending.',
         formula: 'v_{\\text{tip}} = \\theta_B\\cdot a + v_{\\text{cantilever}} \\qquad , \\qquad \\delta_{\\text{cant}}(P) = \\dfrac{PL^3}{3EI}',

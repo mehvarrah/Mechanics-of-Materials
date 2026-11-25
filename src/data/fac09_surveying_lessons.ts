@@ -434,7 +434,7 @@ export const FAC09_SURVEYING_LESSONS: Record<string, StandardUniversityLesson> =
       'GIS blends vector infrastructure attributes with raster Digital Elevation Models (DEMs) for drainage, slope, and route optimization.',
     ],
     definitions: [
-      { termFa: 'تفکیک‌پذیری زمینی پیکسل ($\\text{GSD}$)', termEn: 'Ground Sampling Distance', defFa: 'طول و عرض واقعی پوشش یک پیکسل دوربین روی زمین بر حسب $\\text{cm/px}$: معیار اصلی دقت نقشه پهپادی.', defEn: 'Physical ground width covered by a single image pixel ($\text{cm/px}$).' },
+      { termFa: 'تفکیک‌پذیری زمینی پیکسل ($\\text{GSD}$)', termEn: 'Ground Sampling Distance', defFa: 'طول و عرض واقعی پوشش یک پیکسل دوربین روی زمین بر حسب $\\text{cm/px}$: معیار اصلی دقت نقشه پهپادی.', defEn: 'Physical ground width covered by a single image pixel ($\\text{cm/px}$).' },
       { termFa: 'مدل رقومی زمین در برابر سطح ($\\text{DEM / DSM}$)', termEn: 'DEM vs. DSM Models', defFa: '$DSM$ شامل ارتفاع درختان و ساختمان‌هاست، اما $DEM/DTM$ زمین لخت (Bare Earth) برای محاسبه خطوط تراز و احجام خاکی است.', defEn: '$DSM$ captures buildings/canopy tops whereas bare-earth $DEM$ supplies true terrain elevations.' },
     ],
     formulas: [

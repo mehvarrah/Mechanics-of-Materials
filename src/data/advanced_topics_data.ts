@@ -376,7 +376,7 @@ export const ADVANCED_TOPICS_GUIDES: Record<string, AdvancedTopicRichGuide> = {
       conclusionFa:
         'شیب به دست آمده کاملاً منطبق با جدول پیوست C ($\\theta = wL^3/6EI$) و مثبت است؛ یعنی چرخش در همان جهت ساعتگرد کوپل فرضی $M_0$ رخ داده است.',
       conclusionEn:
-        'Matches Appendix C ($\theta = wL^3/6EI = 0.0036\\text{ rad}$); positive sign confirms rotation matches the assumed sense of $M_0$.',
+        'Matches Appendix C ($\\theta = wL^3/6EI = 0.0036\\text{ rad}$); positive sign confirms rotation matches the assumed sense of $M_0$.',
     },
     pitfallsFa: [
       'صفر کردن بار موهومی $Q_0 = 0$ پیش از گرفتن مشتق جزئی $\\partial M / \\partial Q_0$ که کل پاسخ را صفر می کند!',

@@ -13,7 +13,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import { TextbookMath, RichMathText } from './TextbookMath';
+import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
 import { Advanced3DViewer } from './Advanced3DViewer';
 import { Frame2DAnalyzer } from './Frame2DAnalyzer';
 import { CantileverVideoReplica } from './CantileverVideoReplica';
@@ -354,7 +354,7 @@ export const AdvancedTopicsView: React.FC<{
       {/* Header */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2">
         <div className="text-xs font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
-          {uiLang === 'fa' ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (خارج از فصول ۱ تا ۱۵ هسته پایه دانشگاه عمران)' : 'Separate Advanced Topics Track (Distinct from Core Ch. 1–15)'}
+          {uiLang === 'fa' ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (خارج از فصول ۱ تا ۱۶ هسته پایه دانشگاه عمران)' : 'Separate Advanced Topics Track (Distinct from Core Ch. 1–16)'}
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
           {langMode === 'en'
@@ -363,8 +363,8 @@ export const AdvancedTopicsView: React.FC<{
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
           {langMode === 'en'
-            ? 'Twelve supplementary university topics cleanly separated from the 15-chapter core curriculum, complete with prerequisites, assumptions, KaTeX equations, and interactive plot explorers.'
-            : 'دوازده مبحث تکمیلی مهندسی مکانیک و عمران به‌صورت مستقل از ۱۵ فصل اصلی کتاب مرجع فیلپات؛ شامل پیش‌نیازها، فرضیات اعتبار هر مدل و ابزارهای تحلیلی تعاملی.'}
+            ? 'Twelve supplementary university topics cleanly separated from the 16-chapter core curriculum, complete with prerequisites, assumptions, KaTeX equations, and interactive plot explorers.'
+            : 'دوازده مبحث تکمیلی مهندسی مکانیک و عمران به‌صورت مستقل از ۱۶ فصل اصلی هسته مقاومت مصالح؛ شامل پیش‌نیازها، فرضیات اعتبار هر مدل و ابزارهای تحلیلی تعاملی.'}
         </p>
       </section>
 
@@ -805,7 +805,7 @@ export const AdvancedTopicsView: React.FC<{
                       <input type="range" min={60} max={220} step={10} value={colE} onChange={(e) => setColE(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
                     <div className="space-y-1">
-                      <div className="flex justify-between"><span>σ_Y</span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span></div>
+                      <div className="flex justify-between"><span><RichMathText text="σ_Y" /></span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span></div>
                       <input type="range" min={150} max={450} step={25} value={colSigY} onChange={(e) => setColSigY(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                     </div>
                     {selectedId === 'elastic_stability' && (() => {
@@ -930,14 +930,14 @@ export const AdvancedTopicsView: React.FC<{
                       <input type="range" min={-300} max={300} step={10} value={testSig2} onChange={(e) => setTestSig2(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
                     <div className="space-y-1">
-                      <div className="flex justify-between"><span>σ_Y</span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span></div>
+                      <div className="flex justify-between"><span><RichMathText text="σ_Y" /></span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span></div>
                       <input type="range" min={150} max={450} step={25} value={colSigY} onChange={(e) => setColSigY(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                     </div>
                     <div className="grid grid-cols-2 gap-2 pt-1 font-mono-tabular">
                       <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
                         <div className="text-[10px] text-slate-500">von Mises FS</div>
                         <div className={`text-sm font-bold ${failureCalc.fsVM < 1 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
-                          {failureCalc.fsVM.toFixed(2)} (σ_vM={failureCalc.vm.toFixed(0)} MPa)
+                          {failureCalc.fsVM.toFixed(2)} (σ<sub>vM</sub>={failureCalc.vm.toFixed(0)} MPa)
                         </div>
                       </div>
                       <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
@@ -962,7 +962,7 @@ export const AdvancedTopicsView: React.FC<{
                       <line x1="130" y1={60 - (8 + holeDw * 28)} x2="130" y2="20" strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="1.5" />
                       <line x1="130" y1={60 + (8 + holeDw * 28)} x2="130" y2="100" strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="1.5" />
                       <text x="130" y="14" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
-                        K_t = {ktVal.toFixed(2)} · σ_max = {sigMaxHole.toFixed(0)} MPa
+                        <SvgSymText text={`K_t = ${ktVal.toFixed(2)} · σ_max = ${sigMaxHole.toFixed(0)} MPa`} />
                       </text>
                     </svg>
                   </div>
@@ -972,12 +972,12 @@ export const AdvancedTopicsView: React.FC<{
                       <input type="range" min={0.05} max={0.65} step={0.05} value={holeDw} onChange={(e) => setHoleDw(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
                     <div className="space-y-1">
-                      <div className="flex justify-between"><span>σ_nom</span><span dir="ltr" className="font-mono-tabular font-bold">{nomStress} MPa</span></div>
+                      <div className="flex justify-between"><span><RichMathText text="σ_nom" /></span><span dir="ltr" className="font-mono-tabular font-bold">{nomStress} MPa</span></div>
                       <input type="range" min={20} max={250} step={10} value={nomStress} onChange={(e) => setNomStress(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
                     <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
-                      <div className="text-[11px] text-slate-500">K_t = {ktVal.toFixed(2)}</div>
-                      <div className="text-base font-bold text-rose-600 dark:text-rose-400">σ_max = {sigMaxHole.toFixed(1)} MPa</div>
+                      <div className="text-[11px] text-slate-500">K<sub>t</sub> = {ktVal.toFixed(2)}</div>
+                      <div className="text-base font-bold text-rose-600 dark:text-rose-400">σ<sub>max</sub> = {sigMaxHole.toFixed(1)} MPa</div>
                     </div>
                   </div>
                 </div>
@@ -1034,7 +1034,7 @@ export const AdvancedTopicsView: React.FC<{
                             <polygon points={`70,56 ${70 + Math.min(82, crackA_mm * 2)},60 70,64`} className="fill-rose-600" />
                             <circle cx={70 + Math.min(82, crackA_mm * 2)} cy="60" r="8" className={KI_val >= KIc ? 'fill-rose-500/35 stroke-rose-500' : 'fill-amber-400/30 stroke-amber-500'} strokeWidth="1.5" />
                             <text x="130" y="115" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 font-mono-tabular text-[10px]">
-                              a = {crackA_mm} mm · a_crit = {aCritMm.toFixed(1)} mm
+                              <SvgSymText text={`a = ${crackA_mm} mm · a_crit = ${aCritMm.toFixed(1)} mm`} />
                             </text>
                           </svg>
                         </div>
@@ -1046,13 +1046,13 @@ export const AdvancedTopicsView: React.FC<{
                         <input type="range" min={2} max={40} step={1} value={crackA_mm} onChange={(e) => setCrackA_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span>K_Ic</span><span dir="ltr" className="font-mono-tabular font-bold">{KIc} MPa√m</span></div>
+                        <div className="flex justify-between"><span><RichMathText text="K_Ic" /></span><span dir="ltr" className="font-mono-tabular font-bold">{KIc} MPa√m</span></div>
                         <input type="range" min={20} max={110} step={5} value={KIc} onChange={(e) => setKIc(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                       </div>
                       <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
-                        <div className="text-[11px] text-slate-500">K_I = {KI_val.toFixed(1)} MPa√m · a_c = {aCritMm.toFixed(1)} mm</div>
+                        <div className="text-[11px] text-slate-500">K<sub>I</sub> = {KI_val.toFixed(1)} MPa√m · a<sub>c</sub> = {aCritMm.toFixed(1)} mm</div>
                         <div className={`text-sm font-bold ${KI_val >= KIc ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
-                          {KI_val >= KIc ? (uiLang === 'fa' ? 'رشد ناپایدار ترک!' : 'Unstable Fracture!') : uiLang === 'fa' ? 'ایمن (K_I < K_Ic)' : 'Safe (K_I < K_Ic)'}
+                          {KI_val >= KIc ? (uiLang === 'fa' ? 'رشد ناپایدار ترک!' : 'Unstable Fracture!') : uiLang === 'fa' ? <>ایمن (K<sub>I</sub> &lt; K<sub>Ic</sub>)</> : <>Safe (K<sub>I</sub> &lt; K<sub>Ic</sub>)</>}
                         </div>
                       </div>
                     </div>
@@ -1096,21 +1096,21 @@ export const AdvancedTopicsView: React.FC<{
                           E₁ = {E1.toFixed(1)} GPa · E₂ = {E2.toFixed(2)} GPa
                         </text>
                         <text x="285" y="182" textAnchor="end" className="fill-slate-500 font-mono-tabular text-[10px]">
-                          V_f = {(compVf * 100).toFixed(0)}%
+                          <SvgSymText text={`V_f = ${(compVf * 100).toFixed(0)}%`} />
                         </text>
                       </svg>
                     </div>
                     <div className="lg:col-span-5 space-y-2.5 text-xs">
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span>V_f</span><span dir="ltr" className="font-mono-tabular font-bold">{(compVf * 100).toFixed(0)}%</span></div>
+                        <div className="flex justify-between"><span><RichMathText text="V_f" /></span><span dir="ltr" className="font-mono-tabular font-bold">{(compVf * 100).toFixed(0)}%</span></div>
                         <input type="range" min={0.1} max={0.8} step={0.05} value={compVf} onChange={(e) => setCompVf(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span>E_f (Fiber)</span><span dir="ltr" className="font-mono-tabular font-bold">{compEf_GPa} GPa</span></div>
+                        <div className="flex justify-between"><span><RichMathText text="E_f (Fiber)" /></span><span dir="ltr" className="font-mono-tabular font-bold">{compEf_GPa} GPa</span></div>
                         <input type="range" min={70} max={380} step={10} value={compEf_GPa} onChange={(e) => setCompEf_GPa(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span>E_m (Matrix)</span><span dir="ltr" className="font-mono-tabular font-bold">{compEm_GPa.toFixed(1)} GPa</span></div>
+                        <div className="flex justify-between"><span><RichMathText text="E_m (Matrix)" /></span><span dir="ltr" className="font-mono-tabular font-bold">{compEm_GPa.toFixed(1)} GPa</span></div>
                         <input type="range" min={2.0} max={8.0} step={0.5} value={compEm_GPa} onChange={(e) => setCompEm_GPa(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                       </div>
                     </div>
@@ -1267,7 +1267,7 @@ export const AdvancedTopicsView: React.FC<{
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
                     <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>{uiLang === 'fa' ? 'انحراف محور خنثی در خمش نامتقارن (tan β = (I_z/I_y) tan θ)' : 'Unsymmetrical Bending Neutral-Axis Rotation Explorer'}</span>
+                    <span><RichMathText text={uiLang === 'fa' ? 'انحراف محور خنثی در خمش نامتقارن ($\\tan\\beta = (I_z/I_y)\\tan\\theta$)' : 'Unsymmetrical Bending Neutral-Axis Rotation Explorer'} /></span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                     <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
@@ -1297,7 +1297,7 @@ export const AdvancedTopicsView: React.FC<{
                           M θ = {unsymThetaDeg}°
                         </text>
                         <text x="-102" y="76" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
-                          N.A. β = {betaDeg.toFixed(1)}° (I_z/I_y = {(Iz / Iy).toFixed(2)})
+                          <SvgSymText text={`N.A. β = ${betaDeg.toFixed(1)}° (I_z/I_y = ${(Iz / Iy).toFixed(2)})`} />
                         </text>
                       </svg>
                     </div>

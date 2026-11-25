@@ -25,6 +25,14 @@ import { NativeModulePlayer } from '../src/components/NativeModulePlayer';
 import { StructuralAnimationStudio } from '../src/components/StructuralAnimationStudio';
 import { CantileverVideoReplica } from '../src/components/CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from '../src/components/TopicAnimationPlayer';
+import { FacultiesPortalView } from '../src/components/FacultiesPortalView';
+import { FacultySidebarNav } from '../src/components/FacultySidebarNav';
+import { UniversityLessonView } from '../src/components/UniversityLessonView';
+import { UniversityHomeView } from '../src/components/UniversityHomeView';
+import { FAC01_STATICS_LESSONS } from '../src/data/fac01_statics_lessons';
+import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
+import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
+import { buildFacultyCurriculum } from '../src/lib/study_progress';
 import { RichMathText, TextbookMath } from '../src/components/TextbookMath';
 
 let passed = 0;
@@ -49,6 +57,11 @@ function checkRender(label: string, element: React.ReactElement, requireKatex = 
     if (/\$\\[a-zA-Z]+/.test(cleaned) || /\$[A-Za-z0-9_]+\s*=/.test(cleaned)) {
       failed++;
       console.error(`❌ FAIL: ${label} has unrendered raw KaTeX $...$ math string`);
+      return;
+    }
+    if (html.includes('katex-error')) {
+      failed++;
+      console.error(`❌ FAIL: ${label} produced a KaTeX parse error (.katex-error)`);
       return;
     }
     if (requireKatex && !html.includes('katex')) {
@@ -207,10 +220,139 @@ for (const ch of chapters) {
         onToggleSaved={noop}
         onBackToChapter={noop}
         onOpenChapters={noop}
+        facultyTitleFa="دانشکده مهندسی عمران"
+        facultyTitleEn="Civil Engineering Faculty"
+        onOpenFaculty={noop}
+        moduleIndex={idx}
+        totalModulesInChapter={ch.movies.length}
+        onSelectAdjacentModule={noop}
+        hasPrevModule={idx > 0}
+        hasNextModule={idx < ch.movies.length - 1}
+        onNextChapter={noop}
       />,
       true
     );
   });
+}
+
+// 3. Faculty Sidebar, Faculties Portal (Fac01/Fac02/Fac04) & UniversityLessonView Prev/Next Verification
+for (const lm of ['bi', 'fa', 'en'] as const) {
+  checkRender(
+    `FacultiesPortalView all (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId={null}
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    false
+  );
+  checkRender(
+    `FacultiesPortalView fac01 overview (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac01"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+      onOpenChapter={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac01 lesson (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac01"
+      selectedLessonId="f1_vectors"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+      onOpenChapter={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac04 lesson (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac04"
+      selectedLessonId="f4_machinery"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+}
+
+const fac01 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac01')!;
+const fac01Nodes = buildFacultyCurriculum('fac01', { ...FAC01_STATICS_LESSONS, ...FAC04_HIGHWAY_LESSONS });
+checkRender(
+  'FacultySidebarNav (fac01)',
+  <FacultySidebarNav
+    langMode="bi"
+    activeFaculty={fac01}
+    nodes={fac01Nodes}
+    activeNodeKey="chapter:ch01"
+    completedLessonIds={['f1_vectors']}
+    completedModuleKeys={[]}
+    onSelectFaculty={noop}
+    onSelectOverview={noop}
+    onSelectNode={noop}
+  />,
+  false
+);
+
+const firstFac01Lesson = Object.values(FAC01_STATICS_LESSONS)[0];
+checkRender(
+  'UniversityLessonView with Prev/Next Nodes',
+  <UniversityLessonView
+    lesson={firstFac01Lesson}
+    langMode="bi"
+    onBackToFaculty={noop}
+    facultyTitleFa={fac01.titleFa}
+    facultyTitleEn={fac01.titleEn}
+    curriculumPositionLabel="بخش ۱ از ۲۴"
+    prevNode={null}
+    nextNode={fac01Nodes[1] || null}
+    onNavigateNode={noop}
+    onOpenMobileOutline={noop}
+  />,
+  true
+);
+
+for (const lm of ['bi', 'fa', 'en'] as const) {
+  checkRender(
+    `UniversityHomeView (${lm})`,
+    <UniversityHomeView
+      langMode={lm}
+      heroAnimPhase={0.35}
+      chapters={[
+        {
+          id: 'ch01',
+          num: 1,
+          faShort: 'تنش',
+          enShort: 'Stress',
+          done: 2,
+          total: 10,
+        },
+      ]}
+      totalModulesCount={164}
+      onOpenFaculties={noop}
+      onOpenCivilIntro={noop}
+      onOpenIntro={noop}
+      onOpenChaptersOverview={noop}
+      onOpenChapter={noop}
+      onOpenCalculators={noop}
+      onOpenAnimations={noop}
+      onOpenAppendices={noop}
+      onOpenAssignments={noop}
+      onOpenAdvanced={noop}
+    />,
+    true
+  );
 }
 
 console.log(`\nREACT DOM/SSR VERIFICATION SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} views)`);

@@ -21,6 +21,16 @@ import type { AssignmentTab } from './components/NativeAssignmentsView';
 import type { AnimationSceneId } from './components/StructuralAnimationStudio';
 import { CALCULATORS, type CalculatorId } from './components/EngineeringCalculatorsView';
 import { UniversityHomeView } from './components/UniversityHomeView';
+import { FacultySidebarNav } from './components/FacultySidebarNav';
+import {
+  STUDY_PROGRESS_EVENT,
+  buildFacultyCurriculum,
+  getOwnerFacultyForChapter,
+  readCompletedLessonIds,
+  type FacultyCurriculumNode,
+} from './lib/study_progress';
+import { FAC01_STATICS_LESSONS } from './data/fac01_statics_lessons';
+import { FAC02_STRUCTURAL_LESSONS } from './data/fac02_structural_lessons';
 import type { StaticsModeId } from './lib/statics_calculator';
 import type { StructuralLabModeId } from './lib/structural_analysis_calculator';
 import type { GeotechModeId } from './lib/geotech_calculator';
@@ -51,11 +61,11 @@ import {
 } from './lib/safe_storage';
 import {
   Search,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Bookmark,
   CheckCircle2,
-  Calendar,
   Sun,
   Moon,
   X,
@@ -158,9 +168,13 @@ export default function App() {
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [allChaptersSearch, setAllChaptersSearch] = useState<string>('');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
+  const [isResourcesOpen, setIsResourcesOpen] = useState<boolean>(false);
   const [isChapterSwitcherOpen, setIsChapterSwitcherOpen] = useState<boolean>(false);
+  const [chapterSidebarCollapsed, setChapterSidebarCollapsed] = useState<boolean>(false);
+  const [chapterMobileOutlineOpen, setChapterMobileOutlineOpen] = useState<boolean>(false);
   const [showFormulas, setShowFormulas] = useState<boolean>(true);
   const [showChapterAnim, setShowChapterAnim] = useState<boolean>(true);
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => readCompletedLessonIds());
 
   // Command search palette
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -223,6 +237,33 @@ export default function App() {
     () => data.chapters.reduce((acc, c) => acc + c.movies.length, 0),
     [data.chapters]
   );
+
+  const chapterModuleKeysMap = useMemo(() => {
+    const out: Record<string, string[]> = {};
+    for (const ch of data.chapters) {
+      out[ch.id] = ch.movies.map((m, idx) =>
+        ch.id === 'ch12' && idx === 13 ? 'ch12/m12_14_dup' : `${ch.id}/${m.file}`
+      );
+    }
+    return out;
+  }, [data.chapters]);
+
+  const ownerFacultyId = getOwnerFacultyForChapter(currentChapter.id);
+  const ownerFaculty = getFacultyById(ownerFacultyId) || UNIVERSITY_FACULTIES[0];
+  const ownerFacultyNodes = useMemo(
+    () =>
+      buildFacultyCurriculum(ownerFaculty.id, {
+        ...FAC01_STATICS_LESSONS,
+        ...FAC02_STRUCTURAL_LESSONS,
+      }),
+    [ownerFaculty.id]
+  );
+
+  useEffect(() => {
+    const syncLessons = () => setCompletedLessonIds(readCompletedLessonIds());
+    window.addEventListener(STUDY_PROGRESS_EVENT, syncLessons);
+    return () => window.removeEventListener(STUDY_PROGRESS_EVENT, syncLessons);
+  }, []);
 
   // Bilingual text helper
   const t = (fa: string, en: string) => {
@@ -970,7 +1011,7 @@ export default function App() {
             facultyCode: fac.code,
             facultyFa: fac.titleFa,
             facultyEn: fac.titleEn,
-            subtopicId: st.hasLesson ? st.id : undefined,
+            subtopicId: st.hasLesson ? (st.lessonId || st.id) : undefined,
             titleFa: st.titleFa,
             titleEn: st.titleEn,
             hasLesson: st.hasLesson,
@@ -1052,6 +1093,9 @@ export default function App() {
     const hasPrev = currentIdx > 0;
     const hasNext = currentIdx >= 0 && currentIdx < currentChapter.movies.length - 1;
 
+    const playerOwnerFacId = getOwnerFacultyForChapter(selectedChapterId);
+    const playerOwnerFac = getFacultyById(playerOwnerFacId);
+
     return (
       <MotionConfig reducedMotion="user">
         <ErrorBoundary langMode={langMode} onReset={() => openChapter(selectedChapterId)}>
@@ -1080,6 +1124,25 @@ export default function App() {
               initialScene={playerInitialScene}
               initialPracticeTab={playerInitialPracticeTab}
               theme={theme}
+              facultyTitleFa={playerOwnerFac?.titleFa}
+              facultyTitleEn={playerOwnerFac?.titleEn}
+              onOpenFaculty={playerOwnerFac ? () => openFaculties(playerOwnerFac.id) : undefined}
+              moduleIndex={currentIdx}
+              totalModulesInChapter={currentChapter.movies.length}
+              onNextChapter={
+                nextChapter
+                  ? () => openChapter(nextChapter.id)
+                  : () => openFaculties(playerOwnerFacId)
+              }
+              nextChapterLabel={
+                nextChapter
+                  ? uiLang === 'fa'
+                    ? `اتمام و فصل بعدی: ${getChapterDisplay(nextChapter).faShort}`
+                    : `Next Chapter: ${getChapterDisplay(nextChapter).enShort}`
+                  : uiLang === 'fa'
+                  ? 'پایان فصل و بازگشت به دانشکده'
+                  : 'Finish & Return to Faculty'
+              }
               onSelectAdjacentModule={(delta) => {
                 const targetIdx = currentIdx + delta;
                 const targetMovie = currentChapter.movies[targetIdx];
@@ -1112,11 +1175,14 @@ export default function App() {
             {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
           </button>
 
-          {/* Zone 2: 5 Concise Single-Line University Nav Links */}
+          {/* Zone 2: Modern University-First Navigation Links + Scoped Resources Popover */}
           <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm font-medium text-slate-600 dark:text-slate-300">
             <button
               type="button"
-              onClick={openHome}
+              onClick={() => {
+                setIsResourcesOpen(false);
+                openHome();
+              }}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
                 activeView === 'home'
                   ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
@@ -1127,48 +1193,143 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={openCivilIntro}
+              onClick={() => {
+                setIsResourcesOpen(false);
+                openFaculties(null);
+              }}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
-                activeView === 'civil_intro'
+                activeView === 'faculties' || activeView === 'chapter' || activeView === 'chapters'
                   ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
                   : ''
               }`}
             >
-              {uiLang === 'fa' ? 'پیش‌فصل ۰' : 'Pre-Ch. 0'}
+              {uiLang === 'fa' ? '۱۱ دانشکده' : '11 Faculties'}
             </button>
             <button
               type="button"
-              onClick={() => openFaculties(null)}
-              className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
-                activeView === 'faculties'
-                  ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
-                  : ''
-              }`}
-            >
-              {uiLang === 'fa' ? 'دانشکده‌ها (۱۱)' : 'Faculties (11)'}
-            </button>
-            <button
-              type="button"
-              onClick={openCalculators}
+              onClick={() => {
+                setIsResourcesOpen(false);
+                openCalculators();
+              }}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
                 activeView === 'calculators'
                   ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
                   : ''
               }`}
             >
-              {uiLang === 'fa' ? 'آزمایشگاه‌ها (۲۷)' : 'Solvers (27)'}
+              {uiLang === 'fa' ? '۲۷ آزمایشگاه' : '27 Solvers'}
             </button>
             <button
               type="button"
-              onClick={openChaptersOverview}
+              onClick={() => {
+                setIsResourcesOpen(false);
+                openAnimations('tension_comp');
+              }}
               className={`whitespace-nowrap shrink-0 cursor-pointer py-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
-                activeView === 'chapters' || activeView === 'chapter' || activeView === 'intro'
+                activeView === 'animations'
                   ? 'text-teal-700 dark:text-teal-400 font-semibold underline underline-offset-8 decoration-2'
                   : ''
               }`}
             >
-              {uiLang === 'fa' ? 'دروس پایه (۱۶)' : '16 Chapters'}
+              {uiLang === 'fa' ? 'استودیو ۳بعدی' : '3D Studio'}
             </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsResourcesOpen((prev) => !prev)}
+                aria-expanded={isResourcesOpen}
+                className={`whitespace-nowrap shrink-0 cursor-pointer py-1 inline-flex items-center gap-1 transition-colors hover:text-slate-950 dark:hover:text-white ${
+                  ['civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView)
+                    ? 'text-teal-700 dark:text-teal-400 font-semibold'
+                    : ''
+                }`}
+              >
+                <span>{uiLang === 'fa' ? 'منابع و ابزارها' : 'Resources'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isResourcesOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isResourcesOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setIsResourcesOpen(false)}
+                  />
+                  <div className="absolute top-full mt-2 start-0 z-40 w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] shadow-2xl p-2 space-y-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsResourcesOpen(false);
+                        openCivilIntro();
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-2.5 text-slate-800 dark:text-slate-100 cursor-pointer"
+                    >
+                      <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
+                      <div>
+                        <div className="font-bold">{uiLang === 'fa' ? 'پیش‌فصل ۰: شروع از دبیرستان' : 'Pre-Ch. 0: High-School Bridge'}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'اصلاً مهندسی عمران چیست؟' : 'Zero-prerequisite intuition'}</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsResourcesOpen(false);
+                        openAppendices();
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-800 dark:text-slate-100 cursor-pointer"
+                    >
+                      <TableProperties className="w-4 h-4 text-sky-600 shrink-0" />
+                      <div>
+                        <div className="font-bold">{uiLang === 'fa' ? 'ضمائم، پروفیل‌ها و جداول' : 'Appendices & Steel Tables'}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'جداول W، خیز تیرها و مصالح' : 'W-shapes, deflections & materials'}</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsResourcesOpen(false);
+                        openAssignments('solved');
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-800 dark:text-slate-100 cursor-pointer"
+                    >
+                      <BookOpenCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div>
+                        <div className="font-bold">{uiLang === 'fa' ? '۳۴ مسئله حل‌شده و آزمون‌ها' : '34 Solved Problems & Exams'}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'حل گام‌به‌گام و آزمون نمره‌دار' : 'Worked bank & 5 exams'}</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsResourcesOpen(false);
+                        openAdvanced();
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-800 dark:text-slate-100 cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4 text-violet-600 shrink-0" />
+                      <div>
+                        <div className="font-bold">{uiLang === 'fa' ? '۱۲ مبحث پیشرفته سازه' : '12 Advanced Topics'}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'کمانش، شکست، تحلیل ماتریسی' : 'Buckling, failure & FEM'}</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsResourcesOpen(false);
+                        openSaved();
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-800 dark:text-slate-100 cursor-pointer"
+                    >
+                      <Bookmark className="w-4 h-4 text-amber-500 shrink-0" />
+                      <div>
+                        <div className="font-bold">{uiLang === 'fa' ? 'نشان‌شده‌ها و پشتیبان JSON' : 'Saved & JSON Backup'}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'ذخیره و انتقال پیشرفت مطالعه' : 'Bookmarks & export/import'}</div>
+                      </div>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </nav>
 
           {/* Zone 3: Primary Search Action (+ Mobile-Only University Menu Trigger) */}
@@ -1177,6 +1338,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setIsMobileNavOpen(false);
+                setIsResourcesOpen(false);
                 setIsSearchOpen(true);
               }}
               className="px-3 lg:px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
@@ -1228,7 +1390,10 @@ export default function App() {
                 type="button"
                 onClick={() => openFaculties(null)}
                 className={`px-3 py-2 rounded-lg text-start font-semibold flex items-center gap-1.5 cursor-pointer ${
-                  activeView === 'faculties'
+                  activeView === 'faculties' ||
+                  activeView === 'chapters' ||
+                  activeView === 'chapter' ||
+                  activeView === 'intro'
                     ? 'bg-teal-700 text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
                 }`}
@@ -1250,27 +1415,15 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={openChaptersOverview}
+                onClick={() => openAnimations('tension_comp')}
                 className={`px-3 py-2 rounded-lg text-start font-medium flex items-center gap-1.5 cursor-pointer ${
-                  activeView === 'chapters' || activeView === 'chapter' || activeView === 'intro'
+                  activeView === 'animations'
                     ? 'bg-teal-700 text-white'
                     : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{uiLang === 'fa' ? 'دروس پایه (۱۶)' : '16 Chapters'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openAppendices()}
-                className={`px-3 py-2 rounded-lg text-start font-medium flex items-center gap-1.5 cursor-pointer ${
-                  activeView === 'appendices'
-                    ? 'bg-teal-700 text-white'
-                    : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <TableProperties className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{uiLang === 'fa' ? 'ضمائم و جداول' : 'Appendices'}</span>
+                <Cpu className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{uiLang === 'fa' ? 'استودیو ۳بعدی' : '3D Studio'}</span>
               </button>
               <button
                 type="button"
@@ -1286,15 +1439,15 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() => openAnimations('tension_comp')}
+                onClick={() => openAppendices()}
                 className={`px-3 py-2 rounded-lg text-start font-medium flex items-center gap-1.5 cursor-pointer ${
-                  activeView === 'animations'
+                  activeView === 'appendices'
                     ? 'bg-teal-700 text-white'
                     : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                <Cpu className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{uiLang === 'fa' ? 'انیمیشن ۳بعدی' : '3D Studio'}</span>
+                <TableProperties className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{uiLang === 'fa' ? 'ضمائم و جداول' : 'Appendices'}</span>
               </button>
               <button
                 type="button"
@@ -1311,89 +1464,45 @@ export default function App() {
               <button
                 type="button"
                 onClick={openSaved}
-                className={`px-3 py-2 rounded-lg text-start font-medium flex items-center gap-1.5 cursor-pointer ${
+                className={`col-span-2 px-3 py-2 rounded-lg text-start font-medium flex items-center gap-1.5 cursor-pointer ${
                   activeView === 'saved'
                     ? 'bg-teal-700 text-white'
                     : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{uiLang === 'fa' ? 'نشان‌شده‌ها' : 'Saved'}</span>
+                <span className="truncate">{uiLang === 'fa' ? 'نشان‌شده‌ها و پشتیبان JSON' : 'Saved & JSON Backup'}</span>
               </button>
             </div>
           </div>
         )}
       </header>
 
-      {/* Unified Academic Utility & Controls Bar (Consistent Across All Views) */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-[#0E181D]">
-        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3`}>
-          <div className="flex flex-wrap items-center gap-3 lg:gap-5 text-xs">
-            <div className="hidden md:flex items-center gap-4 text-slate-600 dark:text-slate-300 font-medium">
-              <button
-                type="button"
-                onClick={() => openAppendices()}
-                className={`whitespace-nowrap cursor-pointer transition-colors hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1.5 ${
-                  activeView === 'appendices' ? 'text-teal-700 dark:text-teal-400 font-semibold' : ''
-                }`}
-              >
-                <TableProperties className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
-                <span>{uiLang === 'fa' ? 'ضمائم و جداول' : 'Appendices'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openAssignments('solved')}
-                className={`whitespace-nowrap cursor-pointer transition-colors hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1.5 ${
-                  activeView === 'assignments' ? 'text-teal-700 dark:text-teal-400 font-semibold' : ''
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>{uiLang === 'fa' ? 'مسائل و آزمون' : 'Problems & Exams'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openAnimations('tension_comp')}
-                className={`whitespace-nowrap cursor-pointer transition-colors hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1.5 ${
-                  activeView === 'animations' ? 'text-teal-700 dark:text-teal-400 font-semibold' : ''
-                }`}
-              >
-                <Cpu className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                <span>{uiLang === 'fa' ? 'انیمیشن ۳بعدی' : '3D Studio'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openAdvanced()}
-                className={`whitespace-nowrap cursor-pointer transition-colors hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1.5 ${
-                  activeView === 'advanced' ? 'text-teal-700 dark:text-teal-400 font-semibold' : ''
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-                <span>{uiLang === 'fa' ? 'مباحث پیشرفته' : 'Advanced'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={openSaved}
-                className={`whitespace-nowrap cursor-pointer transition-colors hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1.5 ${
-                  activeView === 'saved' ? 'text-teal-700 dark:text-teal-400 font-semibold' : ''
-                }`}
-              >
-                <Bookmark className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>{uiLang === 'fa' ? 'نشان‌شده‌ها' : 'Saved'}</span>
-              </button>
-            </div>
-
-            <span className="hidden md:inline text-slate-300 dark:text-slate-700" aria-hidden="true">|</span>
-
-            <div className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+      {/* Clean Slim Controls & Progress Strip (Language, Theme & Study Progress) */}
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-[#0E181D]">
+        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-3`}>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-1.5">
               <span className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
                 {completedIds.length} / {totalModulesCount}
               </span>
-              <span>{uiLang === 'fa' ? 'تکمیل‌شده' : 'done'}</span>
+              <span>{uiLang === 'fa' ? 'ماژول تکمیل‌شده' : 'modules done'}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
-                {savedIds.length}
+                {completedLessonIds.length}
               </span>
-              <span>{uiLang === 'fa' ? 'نشان' : 'saved'}</span>
+              <span>{uiLang === 'fa' ? 'درس دانشگاهی' : 'lessons done'}</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={openSaved}
+                className="hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer flex items-center gap-1"
+              >
+                <span className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
+                  {savedIds.length}
+                </span>
+                <span>{uiLang === 'fa' ? 'نشان' : 'saved'}</span>
+              </button>
             </div>
           </div>
 
@@ -1705,7 +1814,7 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* VIEW: CHAPTER STUDIO (Formulas + Live Sandbox + All Modules) */}
+            {/* VIEW: CHAPTER STUDIO (Unified Inside Faculty 1 / Faculty 2 With Sidebar + Prev/Next) */}
             {activeView === 'chapter' && (
               <motion.div
                 key={`chapter-${currentChapter.id}`}
@@ -1713,12 +1822,38 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
-                className="space-y-6"
+                className="flex flex-col lg:flex-row gap-6 items-start"
               >
+                <FacultySidebarNav
+                  langMode={langMode}
+                  activeFaculty={ownerFaculty}
+                  nodes={ownerFacultyNodes}
+                  activeNodeKey={`chapter:${currentChapter.id}`}
+                  completedLessonIds={completedLessonIds}
+                  completedModuleKeys={completedIds}
+                  chapterModuleKeysMap={chapterModuleKeysMap}
+                  onSelectFaculty={(fid) => openFaculties(fid, null)}
+                  onSelectOverview={() => openFaculties(ownerFaculty.id, null)}
+                  onSelectNode={(node: FacultyCurriculumNode) => {
+                    if (node.kind === 'lesson') {
+                      openFaculties(ownerFaculty.id, node.targetId);
+                    } else if (node.kind === 'chapter') {
+                      openChapter(node.targetId);
+                    } else if (node.kind === 'advanced') {
+                      openAdvancedTo(node.targetId);
+                    }
+                  }}
+                  collapsed={chapterSidebarCollapsed}
+                  onToggleCollapse={() => setChapterSidebarCollapsed((c) => !c)}
+                  mobileOpen={chapterMobileOutlineOpen}
+                  onCloseMobile={() => setChapterMobileOutlineOpen(false)}
+                />
+
+                <div className="flex-1 min-w-0 w-full space-y-6">
                 {/* Chapter Header */}
                 <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={openHome}
@@ -1729,18 +1864,12 @@ export default function App() {
                       <span aria-hidden="true">/</span>
                       <button
                         type="button"
-                        onClick={() => openFaculties('fac01')}
-                        className="hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
+                        onClick={() => openFaculties(ownerFaculty.id)}
+                        className="hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer font-semibold text-teal-700 dark:text-teal-400"
                       >
-                        {uiLang === 'fa' ? 'دانشکده ۱' : 'Faculty 1'}
-                      </button>
-                      <span aria-hidden="true">/</span>
-                      <button
-                        type="button"
-                        onClick={openChaptersOverview}
-                        className="hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
-                      >
-                        {uiLang === 'fa' ? 'فصل‌ها' : 'Chapters'}
+                        {uiLang === 'fa'
+                          ? `دانشکده ${ownerFaculty.num}: ${ownerFaculty.titleFa}`
+                          : `Faculty ${ownerFaculty.num}: ${ownerFaculty.titleEn}`}
                       </button>
                       <span aria-hidden="true">/</span>
                       <span className="text-slate-800 dark:text-slate-200 font-medium">
@@ -1748,8 +1877,16 @@ export default function App() {
                       </span>
                     </div>
 
-                    {/* Scoped Chapter Switcher Toggle + Prev / Next Chapter Navigation */}
+                    {/* Scoped Chapter Switcher Toggle + Mobile Sidebar + Prev / Next Chapter Navigation */}
                     <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setChapterMobileOutlineOpen(true)}
+                        className="lg:hidden px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Menu className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                        <span>{uiLang === 'fa' ? 'فهرست دانشکده' : 'Outline'}</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => setIsChapterSwitcherOpen((prev) => !prev)}
@@ -1772,7 +1909,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => openChapter(nextChapter.id)}
-                          className="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                          className="px-2.5 py-1 rounded-md text-xs font-medium bg-teal-700 text-white hover:bg-teal-800 flex items-center gap-1 cursor-pointer whitespace-nowrap"
                         >
                           <span>{uiLang === 'fa' ? 'فصل بعدی' : 'Next Chapter'}</span>
                           {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
@@ -2196,6 +2333,81 @@ export default function App() {
                 {currentChapter.id === 'ch16' && (
                   <AppendicesReference langMode={langMode} />
                 )}
+
+                {/* Bottom Prev / Next Chapter Progression Bar */}
+                <nav
+                  aria-label={uiLang === 'fa' ? 'ناوبری پایان فصل' : 'Bottom chapter navigation'}
+                  className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                >
+                  {prevChapter ? (
+                    <button
+                      type="button"
+                      onClick={() => openChapter(prevChapter.id)}
+                      className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
+                    >
+                      {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                          {uiLang === 'fa' ? 'فصل قبلی' : 'Previous Chapter'}
+                        </div>
+                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {getChapterDisplay(prevChapter).primaryTitle}
+                        </div>
+                      </div>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openFaculties(ownerFaculty.id)}
+                      className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
+                    >
+                      {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                          {uiLang === 'fa' ? 'بازگشت به دانشکده' : 'Faculty Overview'}
+                        </div>
+                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {langMode === 'en' ? ownerFaculty.titleEn : ownerFaculty.titleFa}
+                        </div>
+                      </div>
+                    </button>
+                  )}
+
+                  {nextChapter ? (
+                    <button
+                      type="button"
+                      onClick={() => openChapter(nextChapter.id)}
+                      className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-[11px] font-semibold text-teal-100">
+                          {uiLang === 'fa' ? 'فصل بعدی' : 'Next Chapter'}
+                        </div>
+                        <div className="text-sm font-bold text-white truncate">
+                          {getChapterDisplay(nextChapter).primaryTitle}
+                        </div>
+                      </div>
+                      {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openFaculties(ownerFaculty.id)}
+                      className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-[11px] font-semibold text-teal-100">
+                          {uiLang === 'fa' ? 'پایان فصول مقاومت مصالح' : 'End of Mechanics Chapters'}
+                        </div>
+                        <div className="text-sm font-bold text-white truncate">
+                          {uiLang === 'fa' ? 'بازگشت به دانشکده ۱' : 'Return to Faculty 1'}
+                        </div>
+                      </div>
+                      {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}
+                    </button>
+                  )}
+                </nav>
+                </div>
               </motion.div>
             )}
 
@@ -2287,6 +2499,11 @@ export default function App() {
                   onOpenAllChapters={openChaptersOverview}
                   onOpenCivilIntro={openCivilIntro}
                   onOpenMechanicsIntro={openIntro}
+                  completedModuleKeys={completedIds}
+                  chapterModuleKeysMap={chapterModuleKeysMap}
+                  onOpenChapter={openChapter}
+                  onOpenAdvancedTopic={(topicId) => openAdvancedTo(topicId)}
+                  onOpenHome={openHome}
                 />
               </motion.div>
             )}
@@ -2319,7 +2536,7 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* VIEW: ADVANCED TOPICS (Separate Track Outside Core Ch. 1-15) */}
+            {/* VIEW: ADVANCED TOPICS (Separate Track Outside Core Ch. 1-16) */}
             {activeView === 'advanced' && (
               <motion.div
                 key="advanced"

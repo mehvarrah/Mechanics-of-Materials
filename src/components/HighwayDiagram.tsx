@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface HighwayDiagramProps {
   type: LessonDiagramType;
@@ -396,7 +397,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         <text x="280" y="191" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-bold">
           {lang === 'fa' ? 'سبز مؤثر (g)' : 'Effective Green (g)'}
         </text>
-        <text x="193" y="136" textAnchor="end" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-bold">Q_max = q·r</text>
+        <text x="193" y="136" textAnchor="end" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-bold"><SvgSymText text="Q_max = q·r" /></text>
         <text x="155" y="106" textAnchor="end" className="fill-sky-700 dark:fill-sky-300 text-[9.5px] font-bold">A(t) ~ q</text>
         <text x="275" y="114" textAnchor="start" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-bold">D(t) ~ s</text>
         <text x="318" y="34" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-semibold">
@@ -1202,7 +1203,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         {/* RSU Beacon Icon */}
         <rect x="305" y="34" width="88" height="32" rx="6" className="fill-teal-50 dark:fill-teal-950/40" stroke="#0d9488" />
         <text x="349" y="48" textAnchor="middle" className="fill-teal-900 dark:fill-teal-200 text-[8.5px] font-bold">RSU · V2I/V2V</text>
-        <text x="349" y="60" textAnchor="middle" className="fill-teal-700 dark:fill-teal-400 text-[8.5px]">h_CACC = 0.85 s</text>
+        <text x="349" y="60" textAnchor="middle" className="fill-teal-700 dark:fill-teal-400 text-[8.5px]"><SvgSymText text="h_CACC = 0.85 s" /></text>
         <text x="210" y="202" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px] font-semibold">
           {lang === 'fa'
             ? `ظرفیت هوشمند ITS/V2X: افزایش از ${baseCap.toFixed(0)} به ${curCap.toFixed(0)} خودرو/ساعت/خط (+${(((curCap - baseCap) / baseCap) * 100).toFixed(1)}٪)`

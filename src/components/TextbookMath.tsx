@@ -688,7 +688,7 @@ function astToLatex(node: AstNode): string {
   }
 }
 
-const LATEX_CMD_RE = /\\(?:dfrac|frac|text|mathrm|mathbf|bar|tilde|hat|left|right|sqrt|pi|sigma|tau|varepsilon|gamma|delta|Delta|theta|varphi|rho|nu|alpha|omega|mu|sum|int|approx|le|ge|neq|pm|mp|Rightarrow|leftrightarrow|cdot|times|max|min)\b/;
+const LATEX_CMD_RE = /\\[A-Za-z]+/;
 
 export function expressionToLatex(raw: string): string {
   const trimmed = raw.trim();
@@ -790,7 +790,7 @@ export const TextbookMath: React.FC<TextbookMathProps> = ({
 // a printed textbook!
 // -----------------------------------------------------------------------------
 const DELIMITER_OR_SYM_RE =
-  /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|[A-Za-zσςτεγδΔθφρναωπΣΦΩμ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπ]+(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
+  /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n\\])+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|[A-Za-zσςτεγδΔθφρναωπΣΦΩμ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπ]+(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
 
 type ProseSegment =
   | { kind: 'text'; val: string }
@@ -839,6 +839,11 @@ function splitMarkdownProse(src: string): ProseSegment[] {
     const mathEnd = findClosingMathDelimiter(src, i);
     if (mathEnd > i) {
       i = mathEnd;
+      continue;
+    }
+
+    if (src[i] === '\\' && i + 1 < src.length) {
+      i += 2;
       continue;
     }
 

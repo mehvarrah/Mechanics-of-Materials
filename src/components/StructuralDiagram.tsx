@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LessonDiagramType } from '../data/university_lessons_types';
+import { SvgSymText } from './TextbookMath';
 
 interface StructuralDiagramProps {
   type: LessonDiagramType;
@@ -96,11 +97,11 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         {/* Rotated tangent curve at B */}
         <path d="M 40 95 Q 130 120 210 95 Q 290 70 380 95" fill="none" stroke="#0284c7" strokeWidth="2.4" strokeDasharray="5 3" />
         <path d="M 192 84 A 20 20 0 0 1 228 84" fill="none" stroke="#e11d48" strokeWidth="2" markerEnd="url(#dmSky)" />
-        <text x="196" y="72" fontSize="12" fontWeight="700" fill="#e11d48">θ_B (DOF)</text>
+        <text x="196" y="72" fontSize="12" fontWeight="700" fill="#e11d48"><SvgSymText text="θ_B (DOF)" /></text>
         <text x="48" y="84" fontSize="10.5" fill="#475569">A (Fixed)</text>
         <text x="330" y="84" fontSize="10.5" fill="#475569">C (Fixed)</text>
         <text x="18" y="176" fontSize="11" fontWeight="600" fill="#0f766e">
-          [K] · {'{d}'} = {'{F}'}  →  K_BB · θ_B = M_0  (4EI/L₁ + 4EI/L₂)
+          <SvgSymText text="[K] · {d} = {F}  →  K_BB · θ_B = M_0  (4EI/L₁ + 4EI/L₂)" />
         </text>
       </svg>
     );
@@ -144,11 +145,11 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         {/* Loads indicator */}
         <text x="108" y="72" fontSize="10.5" fontWeight="700" fill="#0f766e">AB (L₁={L1}m, w₁)</text>
         <text x="270" y="72" fontSize="10.5" fontWeight="700" fill="#0284c7">BC (L₂={L2}m, P₂)</text>
-        <text x="48" y="138" fontSize="10" fill="#475569">M_AB</text>
-        <text x="180" y="138" fontSize="10" fill="#475569">M_BA | M_BC</text>
-        <text x="342" y="138" fontSize="10" fill="#475569">{supC === 'pinned' ? 'M_CB=0' : 'M_CB'}</text>
+        <text x="48" y="138" fontSize="10" fill="#475569"><SvgSymText text="M_AB" /></text>
+        <text x="180" y="138" fontSize="10" fill="#475569"><SvgSymText text="M_BA | M_BC" /></text>
+        <text x="342" y="138" fontSize="10" fill="#475569"><SvgSymText text={supC === 'pinned' ? 'M_CB=0' : 'M_CB'} /></text>
         <text x="16" y="185" fontSize="10.5" fontWeight="600" fill="#0f766e">
-          M_ij = (2EI/L)(2θ_i + θ_j - 3ψ_ij) + FEM_ij  (CCW +)
+          <SvgSymText text="M_ij = (2EI/L)(2θ_i + θ_j - 3ψ_ij) + FEM_ij  (CCW +)" />
         </text>
       </svg>
     );
@@ -169,9 +170,9 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
 
         {/* Distribution boxes around joint B */}
         <rect x="135" y="42" width="66" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" />
-        <text x="145" y="58" fontSize="10.5" fontWeight="700" fill="#0369a1">DF_BA</text>
+        <text x="145" y="58" fontSize="10.5" fontWeight="700" fill="#0369a1"><SvgSymText text="DF_BA" /></text>
         <rect x="219" y="42" width="66" height="24" rx="5" fill="#dcfce7" stroke="#15803d" />
-        <text x="229" y="58" fontSize="10.5" fontWeight="700" fill="#15803d">DF_BC</text>
+        <text x="229" y="58" fontSize="10.5" fontWeight="700" fill="#15803d"><SvgSymText text="DF_BC" /></text>
 
         {/* Carry-over curved arrows */}
         <path d="M 168 116 Q 105 150 48 116" fill="none" stroke="#7c3aed" strokeWidth="2" markerEnd="url(#mdArr)" />
@@ -179,7 +180,7 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <text x="72" y="148" fontSize="10" fontWeight="700" fill="#7c3aed">COF = 0.5 → A</text>
         <text x="275" y="148" fontSize="10" fontWeight="700" fill="#7c3aed">COF = 0.5 → C</text>
         <text x="24" y="186" fontSize="10.5" fill="#475569">
-          {lang === 'fa' ? 'DF_BA + DF_BC = 1.0 · لنگر متعادل‌کننده = -DF · ΔM_B' : 'DF_BA + DF_BC = 1.0 · Balanced Moment = -DF · ΔM_B'}
+          <SvgSymText text={lang === 'fa' ? 'DF_BA + DF_BC = 1.0 · لنگر متعادل‌کننده = -DF · ΔM_B' : 'DF_BA + DF_BC = 1.0 · Balanced Moment = -DF · ΔM_B'} />
         </text>
       </svg>
     );

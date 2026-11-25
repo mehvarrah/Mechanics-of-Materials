@@ -481,9 +481,13 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 {uiLang === 'fa' ? 'قانون کلی مرکز سطح مقاطع مرکب' : 'Composite Centroid Summation Law'}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                {uiLang === 'fa'
-                  ? 'برای حفره‌ها و سوراخ‌ها مساحت A_i را با علامت منفی (−) در جدول جایگذاری کنید.'
-                  : 'Treat cutouts and holes as negative areas (−A_i) in the summation table.'}
+                <RichMathText
+                  text={
+                    uiLang === 'fa'
+                      ? 'برای حفره‌ها و سوراخ‌ها مساحت A_i را با علامت منفی (−) در جدول جایگذاری کنید.'
+                      : 'Treat cutouts and holes as negative areas (−A_i) in the summation table.'
+                  }
+                />
               </p>
             </div>
             <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-teal-800 dark:text-teal-300 shrink-0">
@@ -500,7 +504,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-900 dark:text-white">
-                      {langMode === 'bi' ? `${shape.nameFa} · ${shape.nameEn}` : langMode === 'fa' ? shape.nameFa : shape.nameEn}
+                      <RichMathText text={langMode === 'bi' ? `${shape.nameFa} · ${shape.nameEn}` : langMode === 'fa' ? shape.nameFa : shape.nameEn} />
                     </span>
                     <span className="font-mono-tabular text-[11px] text-teal-700 dark:text-teal-400">
                       {shape.kind === 'area' ? (uiLang === 'fa' ? 'سطح' : 'Area') : uiLang === 'fa' ? 'خط / قوس' : 'Arc'}
@@ -569,7 +573,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3"
               >
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {langMode === 'bi' ? `${item.nameFa} · ${item.nameEn}` : langMode === 'fa' ? item.nameFa : item.nameEn}
+                  <RichMathText text={langMode === 'bi' ? `${item.nameFa} · ${item.nameEn}` : langMode === 'fa' ? item.nameFa : item.nameEn} />
                 </h3>
 
                 <div className="aspect-[240/115] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0C161A] overflow-hidden">
@@ -643,28 +647,28 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span>{uiLang === 'fa' ? 'عرض بال b_f' : 'Flange Width b_f'}</span>
+                  <span><RichMathText text={uiLang === 'fa' ? 'عرض بال b_f' : 'Flange Width b_f'} /></span>
                   <span dir="ltr" className="font-mono-tabular font-bold">{bf} mm</span>
                 </div>
                 <input type="range" min={60} max={240} step={5} value={bf} onChange={(e) => setBf(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span>{uiLang === 'fa' ? 'ضخامت بال t_f' : 'Flange Thick t_f'}</span>
+                  <span><RichMathText text={uiLang === 'fa' ? 'ضخامت بال t_f' : 'Flange Thick t_f'} /></span>
                   <span dir="ltr" className="font-mono-tabular font-bold">{tf} mm</span>
                 </div>
                 <input type="range" min={8} max={45} step={2} value={tf} onChange={(e) => setTf(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span>{uiLang === 'fa' ? 'ارتفاع جان h_w' : 'Web Height h_w'}</span>
+                  <span><RichMathText text={uiLang === 'fa' ? 'ارتفاع جان h_w' : 'Web Height h_w'} /></span>
                   <span dir="ltr" className="font-mono-tabular font-bold">{hw} mm</span>
                 </div>
                 <input type="range" min={60} max={240} step={5} value={hw} onChange={(e) => setHw(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span>{uiLang === 'fa' ? 'ضخامت جان t_w' : 'Web Thick t_w'}</span>
+                  <span><RichMathText text={uiLang === 'fa' ? 'ضخامت جان t_w' : 'Web Thick t_w'} /></span>
                   <span dir="ltr" className="font-mono-tabular font-bold">{tw} mm</span>
                 </div>
                 <input type="range" min={6} max={40} step={2} value={tw} onChange={(e) => setTw(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
@@ -726,10 +730,10 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                     <th className="py-2 px-2 text-start font-sans">{uiLang === 'fa' ? 'جزء' : 'Part'}</th>
                     <th className="py-2 px-2 text-end">A (mm²)</th>
                     <th className="py-2 px-2 text-end">ỹ (mm)</th>
-                    <th className="py-2 px-2 text-end">d_y (mm)</th>
-                    <th className="py-2 px-2 text-end">Ī_x (×10⁶)</th>
-                    <th className="py-2 px-2 text-end">A·d_y² (×10⁶)</th>
-                    <th className="py-2 px-2 text-end text-teal-700 dark:text-teal-400">I_x (×10⁶)</th>
+                    <th className="py-2 px-2 text-end">d<sub>y</sub> (mm)</th>
+                    <th className="py-2 px-2 text-end">Ī<sub>x</sub> (×10⁶)</th>
+                    <th className="py-2 px-2 text-end">A·d<sub>y</sub>² (×10⁶)</th>
+                    <th className="py-2 px-2 text-end text-teal-700 dark:text-teal-400">I<sub>x</sub> (×10⁶)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -809,14 +813,14 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                   <th className="py-2.5 px-2 text-start font-sans">{uiLang === 'fa' ? 'پروفیل' : 'Shape'}</th>
                   <th className="py-2.5 px-2 text-end">A (mm²)</th>
                   <th className="py-2.5 px-2 text-end">d (mm)</th>
-                  <th className="py-2.5 px-2 text-end">b_f (mm)</th>
-                  <th className="py-2.5 px-2 text-end">t_w (mm)</th>
-                  <th className="py-2.5 px-2 text-end">t_f (mm)</th>
-                  <th className="py-2.5 px-2 text-end text-teal-700 dark:text-teal-400">I_x (×10⁶)</th>
-                  <th className="py-2.5 px-2 text-end">S_x (×10³)</th>
-                  <th className="py-2.5 px-2 text-end">r_x (mm)</th>
-                  <th className="py-2.5 px-2 text-end">I_y (×10⁶)</th>
-                  <th className="py-2.5 px-2 text-end">r_y (mm)</th>
+                  <th className="py-2.5 px-2 text-end">b<sub>f</sub> (mm)</th>
+                  <th className="py-2.5 px-2 text-end">t<sub>w</sub> (mm)</th>
+                  <th className="py-2.5 px-2 text-end">t<sub>f</sub> (mm)</th>
+                  <th className="py-2.5 px-2 text-end text-teal-700 dark:text-teal-400">I<sub>x</sub> (×10⁶)</th>
+                  <th className="py-2.5 px-2 text-end">S<sub>x</sub> (×10³)</th>
+                  <th className="py-2.5 px-2 text-end">r<sub>x</sub> (mm)</th>
+                  <th className="py-2.5 px-2 text-end">I<sub>y</sub> (×10⁶)</th>
+                  <th className="py-2.5 px-2 text-end">r<sub>y</sub> (mm)</th>
                 </tr>
               </thead>
               <tbody>
@@ -868,8 +872,8 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                   <th className="py-2.5 px-2 text-end text-teal-700 dark:text-teal-400">E (GPa)</th>
                   <th className="py-2.5 px-2 text-end">G (GPa)</th>
                   <th className="py-2.5 px-2 text-end">ν</th>
-                  <th className="py-2.5 px-2 text-end text-amber-600 dark:text-amber-400">σ_Y (MPa)</th>
-                  <th className="py-2.5 px-2 text-end">σ_U (MPa)</th>
+                  <th className="py-2.5 px-2 text-end text-amber-600 dark:text-amber-400">σ<sub>Y</sub> (MPa)</th>
+                  <th className="py-2.5 px-2 text-end">σ<sub>U</sub> (MPa)</th>
                   <th className="py-2.5 px-2 text-end">α (10⁻⁶/°C)</th>
                   <th className="py-2.5 px-2 text-end">%EL</th>
                 </tr>
@@ -910,7 +914,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 {grp.equations.map((eqItem, i) => (
                   <div key={i} className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
                     <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      {langMode === 'bi' ? `${eqItem.nameFa} · ${eqItem.nameEn}` : langMode === 'fa' ? eqItem.nameFa : eqItem.nameEn}
+                      <RichMathText text={langMode === 'bi' ? `${eqItem.nameFa} · ${eqItem.nameEn}` : langMode === 'fa' ? eqItem.nameFa : eqItem.nameEn} />
                     </div>
                     <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={eqItem.latex} displayMode size="sm" />
