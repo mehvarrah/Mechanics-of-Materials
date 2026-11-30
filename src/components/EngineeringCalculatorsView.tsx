@@ -56,73 +56,8 @@ import {
   VesselType,
 } from '../lib/mechanics_calculators';
 
-export type CalculatorId =
-  | 'axial_stress'
-  | 'strain'
-  | 'axial_deform'
-  | 'torsion_angle'
-  | 'torsion_shear'
-  | 'section_inertia'
-  | 'bending_stress'
-  | 'transverse_shear'
-  | 'beam_reactions'
-  | 'beam_deflection'
-  | 'stress_transform'
-  | 'pressure_vessel'
-  | 'combined_load'
-  | 'factor_safety'
-  | 'column_buckling'
-  | 'frame_2d'
-  | 'statics_lab'
-  | 'structural_lab'
-  | 'geotech_lab'
-  | 'highway_lab'
-  | 'concrete_lab'
-  | 'steel_lab'
-  | 'seismic_lab'
-  | 'water_env_lab'
-  | 'surveying_lab'
-  | 'construction_lab'
-  | 'special_structures_lab';
-
-interface CalcMeta {
-  id: CalculatorId;
-  num: string;
-  fa: string;
-  en: string;
-  chapterRef: string;
-  defaults: Record<string, number | string>;
-}
-
-export const CALCULATORS: CalcMeta[] = [
-  { id: 'axial_stress', num: '01', fa: 'تنش محوری و اتکایی', en: 'Axial & Bearing Stress', chapterRef: 'Ch. 1', defaults: { P_kN: 80, A_mm2: 800, dHole_mm: 16, t_mm: 10 } },
-  { id: 'strain', num: '02', fa: 'کرنش نرمال و برشی', en: 'Normal & Shear Strain', chapterRef: 'Ch. 2', defaults: { deltaL_mm: 1.5, L0_mm: 1200, nu: 0.3, deltaS_mm: 0.4, h_mm: 200 } },
-  { id: 'axial_deform', num: '03', fa: 'تغییرطول محوری و حرارتی', en: 'Axial & Thermal Deformation', chapterRef: 'Ch. 5', defaults: { mode_axial: 'free', N1_kN: 60, L1_m: 1.5, A1_mm2: 600, N2_kN: -30, L2_m: 1.0, A2_mm2: 400, E_GPa: 200, E2_GPa: 200, alpha_1e6: 12, alpha2_1e6: 12, dT_C: 40, dT2_C: 40 } },
-  { id: 'torsion_angle', num: '04', fa: 'زاویه پیچش شفت', en: 'Shaft Angle of Twist', chapterRef: 'Ch. 6', defaults: { T_Nm: 900, L_m: 1.8, dOut_mm: 50, dIn_mm: 24, G_GPa: 77 } },
-  { id: 'torsion_shear', num: '05', fa: 'تنش برشی پیچشی و توان', en: 'Torsional Shear & Power', chapterRef: 'Ch. 6', defaults: { mode: 'torque', T_Nm: 850, power_kW: 45, rpm: 600, dOut_mm: 50, dIn_mm: 0, rho_mm: 25 } },
-  { id: 'section_inertia', num: '06', fa: 'ممان اینرسی و مدول مقطع', en: 'Moment of Inertia & Section', chapterRef: 'App. A', defaults: { shape: 'tee', b_mm: 140, h_mm: 120, t1_mm: 20, t2_mm: 16 } },
-  { id: 'bending_stress', num: '07', fa: 'تنش خمشی در تیرها', en: 'Beam Bending Stress', chapterRef: 'Ch. 8', defaults: { M_kNm: 24, I_1e6mm4: 45, c_mm: 100, y_mm: 100 } },
-  { id: 'transverse_shear', num: '08', fa: 'تنش برشی عرضی و شار', en: 'Transverse Shear & Flow', chapterRef: 'Ch. 9', defaults: { shearGeom: 'manual', V_kN: 60, Q_1e3mm3: 320, I_1e6mm4: 45, t_mm: 10, b_mm: 100, h_mm: 200, d_mm: 100, y_mm: 0 } },
-  { id: 'beam_reactions', num: '09', fa: 'واکنش تکیه‌گاه و V/M', en: 'Beam Reactions & Max V/M', chapterRef: 'Ch. 7', defaults: { beamType: 'ss_point_udl', L_m: 6, a_m: 2, P_kN: 30, w_kNm: 8 } },
-  { id: 'beam_deflection', num: '10', fa: 'خیز و شیب بیشینه تیر', en: 'Beam Deflection & Slope', chapterRef: 'Ch. 10', defaults: { caseId: 'ss_udl', loadVal: 18, L_m: 5, E_GPa: 200, I_1e6mm4: 45 } },
-  { id: 'stress_transform', num: '11', fa: 'تبدیل تنش و دایره مور', en: "Stress Transform & Mohr's", chapterRef: 'Ch. 12', defaults: { sx_MPa: 80, sy_MPa: -20, txy_MPa: 40, theta_deg: 25 } },
-  { id: 'pressure_vessel', num: '12', fa: 'مخازن تحت فشار (جدارنازک/ضخیم)', en: 'Pressure Vessels', chapterRef: 'Ch. 14', defaults: { vesselType: 'cylinder', p_MPa: 2.4, rIn_mm: 400, t_mm: 12, weldBeta_deg: 35 } },
-  { id: 'combined_load', num: '13', fa: 'بارگذاری ترکیبی روی شفت', en: 'Combined Loading Analysis', chapterRef: 'Ch. 15', defaults: { N_kN: 45, M_kNm: 1.8, T_Nm: 900, V_kN: 18, d_mm: 60 } },
-  { id: 'factor_safety', num: '14', fa: 'ضریب اطمینان و تعیین ابعاد', en: 'Factor of Safety & Sizing', chapterRef: 'Ch. 4', defaults: { P_kN: 95, sigmaFail_MPa: 250, targetFS: 1.8, actualArea_mm2: 750 } },
-  { id: 'column_buckling', num: '15', fa: 'کمانش ستون (اویلر / جانسون)', en: 'Column Buckling (Euler/Johnson)', chapterRef: 'Adv.', defaults: { E_GPa: 200, Imin_1e6mm4: 15.3, A_mm2: 5860, L_m: 4.5, K: 1.0, sigmaY_MPa: 250 } },
-  { id: 'frame_2d', num: '16', fa: 'تحلیل قاب و خرپای دوبعدی (FEM)', en: '2D Frame & Truss FEA', chapterRef: 'FEM', defaults: {} },
-  { id: 'statics_lab', num: '17', fa: 'آزمایشگاه استاتیک (بردار، لنگر، تعادل، اصطکاک)', en: 'Statics Lab (Vectors, Moment, Eq., Friction)', chapterRef: 'Statics', defaults: { staticsMode: 'resultant', F1_kN: 40, theta1_deg: 30, F2_kN: 30, theta2_deg: 120, F3_kN: 25, theta3_deg: -60, Fx_kN: 12, Fy_kN: -20, x_m: 3.0, y_m: 1.5, Fc_kN: 15, dCouple_m: 0.8, L_m: 6.0, a_m: 2.0, P_kN: 30, alpha_deg: -60, w_kNm: 8, mass_kg: 50, theta_slope_deg: 25, mu_s: 0.35, mu_k: 0.25, P_pull_kN: 0.1 } },
-  { id: 'structural_lab', num: '18', fa: 'آزمایشگاه تحلیل سازه (شیب-افت، هاردی کراس، خط تأثیر)', en: 'Structural Analysis Lab (Slope-Defl, Hardy Cross, IL)', chapterRef: 'CE-200', defaults: { structuralMode: 'slope_deflection', L1_m: 6.0, L2_m: 5.0, EI1_MNm2: 40, EI2_MNm2: 40, I1_rel: 1.5, I2_rel: 1.0, w1_kNm: 18, P2_kN: 40, deltaB_mm: 0, supportC: 'fixed', L_m: 12, x0_m: 4, P_live_kN: 120, w_live_kNm: 15 } },
-  { id: 'geotech_lab', num: '19', fa: 'آزمایشگاه مکانیک خاک و پی (روابط فازی، تنش مؤثر، تحکیم، رانکین، باربری)', en: 'Geotechnical & Foundation Lab (Phase, Effective Stress, Consolidation, Rankine, Bearing)', chapterRef: 'CE-300', defaults: { geotechMode: 'phase_uscs', Gs: 2.68, e: 0.65, w_pct: 18, LL: 42, PL: 22, H1_m: 2.5, gamma1_kNm3: 17.5, H2_m: 4.0, gammaSat_kNm3: 19.8, q_kPa: 20, H_clay_m: 3.0, drainage: 'double', e0: 0.85, Cc: 0.32, Cs: 0.06, sigma0_kPa: 100, sigmaP_kPa: 140, deltaSigma_kPa: 80, Cv_m2yr: 2.5, t_yr: 1.0, H_wall_m: 5.0, phi_deg: 32, c_kPa: 0, gamma_kNm3: 18.5, GWT_depth_m: 5.0, shape: 'square', B_m: 2.0, Df_m: 1.2, FS: 3.0 } },
-  { id: 'highway_lab', num: '20', fa: 'آزمایشگاه راهسازی، ترافیک، حمل‌ونقل عمومی، اقتصاد و محیط زیست (۱۲ ماژول جامع)', en: 'Highway, Transit, Economics & Resilience Solver Lab (12 Comprehensive Modules)', chapterRef: 'CE-400', defaults: { highwayMode: 'horizontal_curve', V_kmh: 90, e_pct: 6.0, fs: 0.12, R_m: 360, Delta_deg: 36, laneW_m: 3.65, jerk_mps3: 0.6, t_react_s: 2.5, decel_mps2: 3.4, G_grade_pct: -3.0, g1_pct: 3.5, g2_pct: -2.5, W18_M: 5.0, ZR: -1.282, S0: 0.45, deltaPSI: 1.7, MR_MPa: 55, a1: 0.44, D1_cm: 12, a2: 0.14, D2_cm: 20, m2: 1.0, a3: 0.11, D3_cm: 25, m3: 1.0, P_axle_kN: 100, h_rigid_cm: 25, k_sub_MPam: 50, E_c_GPa: 28, uf_kmh: 100, kj_vpkpl: 140, k_vpkpl: 42, PHF: 0.92, lanes: 2, V_hr: 2800, HV_pct: 5, C_cycle_s: 90, g_eff_s: 40, sat_flow: 1900, Ac1_m2: 28, Ac2_m2: 42, Af1_m2: 14, Af2_m2: 22, L_st_m: 50, f_shrink: 0.9, C_runoff: 0.72, I_mmhr: 65, A_ha: 4.5, mat_Gmb: 2.357, mat_Gmm: 2.455, mat_Gsb: 2.620, mat_Gb: 1.030, mat_Pb_pct: 5.2, mat_pen_dmm: 65, mat_TRB_C: 49.0, mat_p25_MPa: 0.55, mat_LA_pct: 24.0, plan_Pi: 2400, plan_A1: 1200, plan_A2: 1800, plan_t1_min: 12, plan_t2_min: 18, plan_gamma: 2.0, plan_U_car: -1.20, plan_U_transit: -1.55, plan_Q_od: 3200, plan_r1_t0: 10.0, plan_r1_cap: 1800, plan_r2_t0: 14.0, plan_r2_cap: 2200, saf_L_km: 3.5, saf_AADT: 18500, saf_years: 3.0, saf_obs_crashes: 68, saf_fatal_crashes: 12, saf_spf_per_yr: 14.5, saf_k_disp: 0.35, saf_cmf_counter: 0.68, saf_v_kmh: 90, saf_lane_w: 3.65, drn_A_ha: 6.5, drn_C_rational: 0.62, drn_I_mmhr: 78, drn_L_basin_m: 420, drn_S_basin_pct: 3.5, drn_CN: 78, drn_P24_mm: 85, drn_ditch_b_m: 0.80, drn_ditch_y_m: 0.55, drn_S0_pct: 1.2, drn_n_ditch: 0.020, drn_culv_D_m: 0.90, con_Ac1_m2: 28, con_Ac2_m2: 44, con_Af1_m2: 14, con_Af2_m2: 20, con_L_st_m: 100, con_swell_pct: 25, con_shrink_pct: 12, con_haul_dist_m: 520, con_free_haul_m: 300, con_truck_cap_m3: 16, con_cycle_min: 18, con_exc_m3hr: 220, con_pci_now: 68, con_lcca_cap_k: 420, con_lcca_rate_pct: 5.0, con_lcca_life_yr: 12, trn_demand_pphpd: 9000, trn_veh_cap: 160, trn_load_factor: 0.85, trn_cycle_min: 54, trn_berths: 1.6, trn_dwell_s: 28, trn_gC_ratio: 1.0, trn_rail_v_kmh: 100, trn_rail_r_m: 750, trn_gauge_mm: 1435, trn_rail_cant_mm: 95, trn_v2x_pen_pct: 40, trn_base_cap_vphpl: 2100, eco_capex_m: 45.0, eco_om_m_yr: 1.2, eco_aadt: 24000, eco_tt_save_min: 6.5, eco_vott_hr: 12.5, eco_crash_red_yr: 9.5, eco_crash_cost_k: 180, eco_rate_pct: 5.0, eco_life_yr: 25, eco_noise_src_db: 76.0, eco_dist_m: 45.0, eco_barrier_atten_db: 8.0, eco_rap_pct: 30, eco_flood_return_yr: 50 } },
-  { id: 'concrete_lab', num: '21', fa: 'آزمایشگاه بتن و بتن‌آرمه (طرح اختلاط، خمش ویتنی، برش، ستون P-M، مهاری/پیش‌تنیده)', en: 'Concrete & RC Lab (ACI Mix, Beam Flexure/Shear, Column P-M, Anchorage & Prestress)', chapterRef: 'CE-500', defaults: { concreteMode: 'rc_beam_flexure', fc_MPa: 30, wc_ratio: 0.48, W_water_kg: 185, W_CA_kg: 1020, air_pct: 2.0, Gc: 3.15, G_CA: 2.68, G_FA: 2.65, b_mm: 300, d_mm: 520, fy_MPa: 400, As_mm2: 1570, Mu_kNm: 210, Vu_kN: 240, Av_mm2: 157, h_mm: 400, dPrime_mm: 60, Ast_mm2: 3217, c_na_mm: 220, db_mm: 20, psi_t: 1.0, psi_e: 1.0, confinement: 2.0, Ig_1e6mm4: 3200, L_span_m: 6.5, w_ser_kNm: 28, xi_time: 2.0, rho_prime: 0.005, Pi_kN: 850, ep_mm: 140, Ac_mm2: 180000 } },
-  { id: 'steel_lab', num: '22', fa: 'آزمایشگاه مهندسی فولاد (کششی، ستون AISC، کمانش LTB تیر، اتصالات پیچی/جوشی، تیرورق/مرکب)', en: 'Structural Steel Lab (Tension/Block Shear, Column Buckling, Beam LTB, Bolted/Weld, Plate Girder/Composite)', chapterRef: 'CE-600', defaults: { steelMode: 'tension_member', Fy_MPa: 240, Fu_MPa: 370, E_GPa: 200, Ag_mm2: 2800, t_plate_mm: 12, n_bolts_sec: 2, d_bolt_mm: 20, U_lag: 0.85, Agv_mm2: 2200, Anv_mm2: 1672, Ant_mm2: 736, Ubs: 1.0, Tu_kN: 450, KL_m: 4.2, r_min_mm: 52, bf_mm: 210, tf_mm: 13.5, Pu_kN: 1100, Zx_1e3mm3: 980, Sx_1e3mm3: 865, ry_mm: 41, J_1e3mm4: 480, ho_mm: 348, rts_mm: 48, Lb_m: 4.0, Cb: 1.0, d_beam_mm: 360, tw_mm: 8.0, Mu_kNm: 165, Fnv_MPa: 372, shear_planes: 1, N_bolts_tot: 4, Lc_mm: 28, Fexx_MPa: 480, w_weld_mm: 8, L_weld_mm: 320, hw_mm: 1100, a_stiff_mm: 1350, fc_MPa: 30, As_comp_mm2: 9400, Ac_mm2: 160000, Is_1e6mm4: 210, Ic_1e6mm4: 3100 } },
-  { id: 'seismic_lab', num: '23', fa: 'آزمایشگاه زلزله و دینامیک سازه (SDOF، مودال ۲طبقه، استاتیکی معادل، شکل‌پذیری/پیچش، جداسازی پایه)', en: 'Earthquake & Structural Dynamics Lab (SDOF, 2-DOF Modal, ELF, Ductility/Torsion, Base Isolation)', chapterRef: 'CE-700', defaults: { seismicMode: 'sdof_vibration', mass_t: 45, stiff_kNm: 8000, zeta_pct: 5.0, u0_mm: 20, v0_mps: 0.15, F0_kN: 120, omega_exc_rads: 11.0, m1_t: 120, m2_t: 90, k1_kNm: 24000, k2_kNm: 16000, Sa1_g: 0.55, Sa2_g: 0.72, W_total_kN: 18000, H_m: 21.0, Ct_coeff: 0.05, x_exp: 0.75, PGA_g: 0.35, T0_s: 0.15, Ts_s: 0.60, B_max: 2.50, R_factor: 6.5, I_imp: 1.2, Vy_kN: 2800, Ve_el_kN: 9200, delta_y_mm: 22, delta_u_mm: 96, T_struct_s: 0.85, B_plan_m: 24.0, e_inherent_m: 1.8, V_story_kN: 2400, W_super_kN: 12000, Kd_kNm: 9500, Qy_kN: 420, D_design_mm: 220, zeta_sup_pct: 5.0 } },
-  { id: 'water_env_lab', num: '24', fa: 'آزمایشگاه آب و محیط زیست (لوله، مانینگ کانال، هیدرولوژی/جهش، تصفیه آب، Streeter-Phelps)', en: 'Water & Environmental Lab (Pipe Darcy/HW, Open Channel, Hydrology/Jump, Clarifier, DO Sag)', chapterRef: 'CE-800', defaults: { waterMode: 'pipe_hydraulics', D_mm: 300, L_m: 450, Q_Ls: 110, eps_mm: 0.15, nu_1e6m2s: 1.004, C_hw: 120, sumK_minor: 3.5, b_m: 3.5, y_m: 1.4, z_side: 1.5, S0_slope: 0.0012, n_manning: 0.015, C_runoff: 0.65, i_mmhr: 55, A_ha: 32, L_watershed_m: 950, S_basin: 0.025, y1_jump_m: 0.42, v1_jump_mps: 7.8, Q_m3d: 12000, L_tank_m: 32, W_tank_m: 8, H_tank_m: 3.6, P_mix_W: 1800, V_rapid_m3: 6.5, mu_mPas: 1.002, BOD5_mgL: 240, k_bod_d: 0.23, k_d_d: 0.28, k_r_d: 0.65, DO_sat_mgL: 9.1, DO0_mgL: 6.8, t_travel_d: 2.2, BOD_out_mgL: 22 } },
-  { id: 'surveying_lab', num: '25', fa: 'آزمایشگاه نقشه‌برداری و ژئوماتیک (ترازیابی، پیمایش، قوس مسیر، حجم خاکی، فتوگرامتری/GNSS)', en: 'Surveying & Geomatics Lab (Leveling, Traverse, Route Curves, Prismoidal Volume, UAV/GNSS)', chapterRef: 'CE-900', defaults: { surveyingMode: 'diff_leveling', BM_A_m: 1245.62, sum_BS_m: 14.832, sum_FS_m: 11.418, true_BM_B_m: 1249.02, dist_km: 2.4, allow_k_mm: 12.0, N_start: 1000.0, E_start: 500.0, az1_deg: 38.5, d1_m: 125.0, az2_deg: 142.0, d2_m: 160.0, az3_deg: 276.2, d3_m: 176.8, R_m: 320, Delta_deg: 38, PI_stat_m: 2450, chord_sub_m: 20, A1_m2: 48, A2_m2: 92, Am_m2: 67, L_seg_m: 40, swell_pct: 22, shrink_pct: 12, f_mm: 35.0, H_agl_m: 180, h_obj_m: 24, r_img_mm: 14.5, px_um: 3.9, base_km: 12.0, gnss_a_mm: 5.0, gnss_b_ppm: 1.0 } },
-  { id: 'construction_lab', num: '26', fa: 'آزمایشگاه مدیریت ساخت و اجرا (CPM/PERT، ارزش کسب‌شده EVM، متره بتن، ناوگان خاکی، HSE/QC)', en: 'Construction Management Lab (CPM/PERT, Earned Value EVM, Concrete Take-Off, Equipment Fleet, HSE/QC)', chapterRef: 'CE-950', defaults: { constructionMode: 'cpm_pert', t_opt: 6, t_likely: 10, t_pess: 20, ES_day: 14, LS_day: 18, path_mean_days: 118, path_sd_days: 6.5, target_days: 125, BAC_k: 1200, PV_k: 540, EV_k: 480, AC_k: 525, n_cols: 16, b_col_m: 0.45, h_col_m: 0.45, H_col_m: 3.4, L_beam_tot_m: 110, b_beam_m: 0.35, d_beam_m: 0.50, rebar_kg_m3: 135, waste_pct: 4.0, bucket_m3: 1.4, fill_factor: 0.90, cycle_sec: 24, eff_min_hr: 50, swell_pct: 25, truck_cap_m3: 16, haul_round_min: 18, hours_worked: 420000, recordables: 4, lost_time_cases: 1, fc_spec_MPa: 30, mean_fc_MPa: 36.2, std_dev_MPa: 3.4 } },
-  { id: 'special_structures_lab', num: '27', fa: 'آزمایشگاه سازه‌های خاص و نوین (پل HL-93، تونل Q-System، برج بلند، دریا/سواحل، گنبد و کابل)', en: 'Special Structures Lab (HL-93 Bridge, Barton Q Tunnel, Tall Wind P-Delta, Offshore Wave, Shell/Cable)', chapterRef: 'CE-990', defaults: { specialMode: 'bridge_girder', L_span_m: 30, S_girder_m: 2.6, w_dead_kNm: 22.0, w_lane_kNm: 9.3, P_axle_heavy_kN: 145, IM_pct: 33, df_moment: 0.72, RQD_pct: 72, Jn: 9, Jr: 2.0, Ja: 2.0, Jw: 0.66, SRF: 2.5, B_span_m: 10.5, ESR: 1.0, t_liner_mm: 250, fc_liner_MPa: 30, H_bldg_m: 160, B_plan_m: 32, D_plan_m: 28, w_wind_kPa: 1.85, EI_eff_GNm2: 18000, GA_shear_GN: 8.5, W_gravity_MN: 420, H_wave_m: 4.5, T_wave_s: 9.0, d_water_m: 18.0, D_pile_m: 1.4, Cd_drag: 1.05, Cm_inertia: 2.0, rho_sea_kgm3: 1025, R_dome_m: 28, phi_edge_deg: 38, t_shell_mm: 120, q_surf_kPa: 4.5, E_shell_GPa: 28, L_cable_m: 80, sag_f_m: 7.5, w_cable_kNm: 18.0, A_cable_mm2: 2400 } },
-];
+import { CALCULATORS, type CalcMeta, type CalculatorId } from '../data/calculators_catalog';
+export { CALCULATORS, type CalcMeta, type CalculatorId };
 
 interface EngineeringCalculatorsViewProps {
   langMode: LangMode;

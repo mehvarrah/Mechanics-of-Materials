@@ -23,6 +23,9 @@ import { FRAME_2D_PRESETS, SECTION_PROFILES } from '../src/lib/frame2d_engine';
 import { BEAM_48_CATALOG } from '../src/lib/beam48_engine';
 import { ADVANCED_TOPICS } from '../src/components/AdvancedTopicsView';
 import { ADVANCED_TOPICS_GUIDES } from '../src/data/advanced_topics_data';
+import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
+import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
+import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals';
 
 let passed = 0;
 let failed = 0;
@@ -172,6 +175,44 @@ if (fs.existsSync(indexHtmlPath)) {
   const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
   check('index.html has MecMovies title & description', indexHtml.includes('MecMovies') && indexHtml.includes('name="description"'));
   check('index.html has og:title & og:description', indexHtml.includes('og:title') && indexHtml.includes('og:description'));
+}
+
+console.log('=== 4. Verifying Faculty 3 Visual Figure Assets Exist on Disk ===');
+for (const [lessonKey, lesson] of Object.entries(FAC03_GEOTECH_LESSONS)) {
+  if (!lesson.visualFigures || lesson.visualFigures.length === 0) continue;
+  for (const fig of lesson.visualFigures) {
+    const cleanRef = fig.src.split('?')[0].split('#')[0];
+    const resolved = cleanRef.startsWith('/')
+      ? path.join(publicDir, cleanRef.slice(1))
+      : path.resolve(publicDir, cleanRef);
+    check(`Lesson ${lessonKey} visualFigure "${fig.src}" exists in public/`, fs.existsSync(resolved), resolved);
+  }
+}
+
+console.log('=== 4B. Verifying Faculty 2 Visual Figures & KaTeX Integrity ===');
+for (const [lessonKey, lesson] of Object.entries(FAC02_STRUCTURAL_LESSONS)) {
+  lesson.formulas.forEach((f, idx) => checkKatexStrict(`KaTeX ${lessonKey}.formulas[${idx}]`, f.latex));
+  if (!lesson.visualFigures || lesson.visualFigures.length === 0) continue;
+  for (const fig of lesson.visualFigures) {
+    const cleanRef = fig.src.split('?')[0].split('#')[0];
+    const resolved = cleanRef.startsWith('/')
+      ? path.join(publicDir, cleanRef.slice(1))
+      : path.resolve(publicDir, cleanRef);
+    check(`Lesson ${lessonKey} visualFigure "${fig.src}" exists in public/`, fs.existsSync(resolved), resolved);
+  }
+}
+
+console.log('=== 5. Verifying Strength of Materials (ch01..ch16) Visual Pack & Local Image Assets ===');
+for (const ch of chapters) {
+  const vp = MECHANICS_CHAPTER_VISUALS[ch.id];
+  check(`Chapter ${ch.id} has visual pack (photo + diagram + table)`, Boolean(vp && vp.photo?.src && vp.table?.rows?.length >= 3));
+  if (vp?.photo?.src) {
+    const cleanRef = vp.photo.src.split('?')[0].split('#')[0];
+    const resolved = cleanRef.startsWith('/')
+      ? path.join(publicDir, cleanRef.slice(1))
+      : path.resolve(publicDir, cleanRef);
+    check(`Chapter ${ch.id} visual photo "${vp.photo.src}" exists in public/`, fs.existsSync(resolved), resolved);
+  }
 }
 
 console.log(`\nSCHEMA & LINKS SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

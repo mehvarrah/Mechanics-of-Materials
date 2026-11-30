@@ -11,6 +11,9 @@ export const STUDY_STORAGE_KEYS = {
   legacyFac04Bookmarks: 'daneshkade_fac04_bookmarks',
   legacyFac04Notes: 'daneshkade_fac04_notes',
   legacyFac04Last: 'daneshkade_fac04_last_lesson',
+  legacyFac03Bookmarks: 'daneshkade_fac03_bookmarks',
+  legacyFac03Notes: 'daneshkade_fac03_notes',
+  legacyFac03Last: 'daneshkade_fac03_last_lesson',
 } as const;
 
 export const STUDY_PROGRESS_EVENT = 'daneshkade-study-progress-updated';
@@ -19,6 +22,7 @@ function emitProgressEvent() {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(STUDY_PROGRESS_EVENT));
     window.dispatchEvent(new Event('fac04-study-updated'));
+    window.dispatchEvent(new Event('fac03-study-updated'));
   }
 }
 
@@ -72,9 +76,10 @@ export function toggleLessonCompleted(lessonId: string): string[] {
 
 export function readLessonBookmarks(): string[] {
   const unified = readJsonArray(STUDY_STORAGE_KEYS.bookmarks);
-  const legacy = readJsonArray(STUDY_STORAGE_KEYS.legacyFac04Bookmarks);
-  if (legacy.length === 0) return unified;
-  return Array.from(new Set([...unified, ...legacy]));
+  const legacy04 = readJsonArray(STUDY_STORAGE_KEYS.legacyFac04Bookmarks);
+  const legacy03 = readJsonArray(STUDY_STORAGE_KEYS.legacyFac03Bookmarks);
+  if (legacy04.length === 0 && legacy03.length === 0) return unified;
+  return Array.from(new Set([...unified, ...legacy04, ...legacy03]));
 }
 
 export function toggleLessonBookmark(lessonId: string): string[] {
@@ -89,6 +94,10 @@ export function toggleLessonBookmark(lessonId: string): string[] {
       STUDY_STORAGE_KEYS.legacyFac04Bookmarks,
       JSON.stringify(next.filter((x) => x.startsWith('f4_')))
     );
+    window.localStorage.setItem(
+      STUDY_STORAGE_KEYS.legacyFac03Bookmarks,
+      JSON.stringify(next.filter((x) => x.startsWith('f3_')))
+    );
     emitProgressEvent();
   } catch {
     // Ignore storage restriction
@@ -99,6 +108,7 @@ export function toggleLessonBookmark(lessonId: string): string[] {
 export function readLessonNotes(): Record<string, string> {
   return {
     ...readJsonMap(STUDY_STORAGE_KEYS.legacyFac04Notes),
+    ...readJsonMap(STUDY_STORAGE_KEYS.legacyFac03Notes),
     ...readJsonMap(STUDY_STORAGE_KEYS.notes),
   };
 }
@@ -114,10 +124,13 @@ export function saveLessonNote(lessonId: string, note: string): Record<string, s
   try {
     window.localStorage.setItem(STUDY_STORAGE_KEYS.notes, JSON.stringify(next));
     const fac04Only: Record<string, string> = {};
+    const fac03Only: Record<string, string> = {};
     for (const [k, v] of Object.entries(next)) {
       if (k.startsWith('f4_')) fac04Only[k] = v;
+      if (k.startsWith('f3_')) fac03Only[k] = v;
     }
     window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac04Notes, JSON.stringify(fac04Only));
+    window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac03Notes, JSON.stringify(fac03Only));
     emitProgressEvent();
   } catch {
     // Ignore storage restriction
@@ -135,8 +148,10 @@ export function readLastStudiedLesson(): { facultyId: string; lessonId: string }
         return parsed;
       }
     }
-    const leg = window.localStorage.getItem(STUDY_STORAGE_KEYS.legacyFac04Last);
-    if (leg) return { facultyId: 'fac04', lessonId: leg };
+    const leg04 = window.localStorage.getItem(STUDY_STORAGE_KEYS.legacyFac04Last);
+    if (leg04) return { facultyId: 'fac04', lessonId: leg04 };
+    const leg03 = window.localStorage.getItem(STUDY_STORAGE_KEYS.legacyFac03Last);
+    if (leg03) return { facultyId: 'fac03', lessonId: leg03 };
   } catch {
     // Ignore
   }
@@ -152,6 +167,9 @@ export function writeLastStudiedLesson(facultyId: string, lessonId: string): voi
     );
     if (facultyId === 'fac04') {
       window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac04Last, lessonId);
+    }
+    if (facultyId === 'fac03') {
+      window.localStorage.setItem(STUDY_STORAGE_KEYS.legacyFac03Last, lessonId);
     }
     emitProgressEvent();
   } catch {

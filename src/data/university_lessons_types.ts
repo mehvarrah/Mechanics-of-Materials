@@ -12,12 +12,31 @@ export type LessonDiagramType =
   | 'frame_two_force_member'
   | 'friction_incline_wedge'
   | 'struct_determinacy'
+  | 'struct_load_path'
+  | 'struct_supports_dof'
+  | 'struct_prereq_fbd_chain'
+  | 'struct_det_beam_nvm'
+  | 'struct_truss_joints_sections'
+  | 'struct_det_frame_arch'
   | 'struct_force_method'
   | 'struct_disp_method'
   | 'struct_slope_deflection'
   | 'struct_moment_dist'
+  | 'struct_frame_sway_compare'
   | 'struct_influence_line'
+  | 'struct_energy_virtual_work'
+  | 'struct_castigliano_potential'
+  | 'struct_matrix_assembly'
+  | 'struct_stiffness_conditioning'
   | 'struct_3d_space'
+  | 'struct_moving_envelope'
+  | 'struct_arch_cable_tall'
+  | 'struct_buckling_pdelta'
+  | 'struct_nonlinear_pushover'
+  | 'struct_dynamics_sdof_mdof'
+  | 'struct_seismic_spectrum_th'
+  | 'struct_fem_mesh_conv'
+  | 'struct_software_workflow'
   | 'geo_phase_block'
   | 'geo_classification_chart'
   | 'geo_seepage_flownet'
@@ -26,6 +45,9 @@ export type LessonDiagramType =
   | 'geo_lateral_pressure'
   | 'geo_bearing_failure'
   | 'geo_deep_piles'
+  | 'geo_slope_stability'
+  | 'geo_seismic_liquefaction'
+  | 'geo_software_capstone'
   | 'hwy_functional_crosssection'
   | 'hwy_horizontal_curve'
   | 'hwy_vertical_sight'
@@ -146,6 +168,15 @@ export interface LessonExerciseItem {
   solutionLatex?: string;
 }
 
+export interface LessonVisualFigure {
+  src: string;
+  titleFa: string;
+  titleEn: string;
+  captionFa: string;
+  captionEn: string;
+  kind?: 'field_photo' | 'cross_section' | 'lab_setup';
+}
+
 export interface AcademicBibliographyEntry {
   id: string;
   title: string;
@@ -257,11 +288,108 @@ export interface TieredPracticeItem {
   solutionLatex?: string;
 }
 
+export interface BeforeYouStartPrereq {
+  id: string;
+  conceptFa: string;
+  conceptEn: string;
+  quickCheckFa: string;
+  quickCheckEn: string;
+  remedialTitleFa: string;
+  remedialTitleEn: string;
+  remedialBodyFa: string;
+  remedialBodyEn: string;
+  remedialLatex?: string;
+}
+
+export interface InteractiveMisconceptionRule {
+  matchValue?: number;
+  matchRange?: [number, number];
+  matchOptionIndex?: number;
+  feedbackFa: string;
+  feedbackEn: string;
+}
+
+export interface InteractiveWalkthroughStep {
+  id: string;
+  promptFa: string;
+  promptEn: string;
+  inputType: 'number' | 'choice';
+  unit?: string;
+  expectedNumber?: number;
+  tolerance?: number;
+  optionsFa?: string[];
+  optionsEn?: string[];
+  correctIndex?: number;
+  hintFa: string;
+  hintEn: string;
+  simplerExampleFa: string;
+  simplerExampleEn: string;
+  deeperNoteFa: string;
+  deeperNoteEn: string;
+  remedialNoteFa: string;
+  remedialNoteEn: string;
+  misconceptions: InteractiveMisconceptionRule[];
+  solutionFa: string;
+  solutionEn: string;
+  solutionLatex?: string;
+}
+
+export interface InteractiveWalkthroughProblem {
+  id: string;
+  level: 'basic' | 'intermediate' | 'advanced';
+  titleFa: string;
+  titleEn: string;
+  contextFa: string;
+  contextEn: string;
+  steps: InteractiveWalkthroughStep[];
+}
+
 export interface AcademicModuleMetadata {
   lastReviewedDate: string;
   standardDisclaimerFa: string;
   standardDisclaimerEn: string;
   beginnerOrientation?: BeginnerOrientation11;
+  beforeYouStartPrereqs?: BeforeYouStartPrereq[];
+  interactiveSandboxType?:
+    | 'support_dof_load'
+    | 'determinate_beams_trusses'
+    | 'indeterminate_classical'
+    | 'energy_methods_lab'
+    | 'matrix_stiffness_lab'
+    | 'moving_special_lab'
+    | 'stability_nonlinear_lab'
+    | 'dynamics_seismic_lab'
+    | 'fem_software_lab';
+  interactiveSandboxDefaultTab?:
+    | 'beam_nvm'
+    | 'truss_2d'
+    | 'frame_arch'
+    | 'force_method'
+    | 'slope_deflection_sway'
+    | 'hardy_cross_table'
+    | 'unit_load_beam_frame'
+    | 'truss_unit_load_least_work'
+    | 'potential_energy_spring_beam'
+    | 'element_transform'
+    | 'global_assembly_solve'
+    | 'conditioning_ill_diag'
+    | 'moving_load_il'
+    | 'truss_bridge_il'
+    | 'arch_cable_3d'
+    | 'buckling_euler'
+    | 'p_delta_frame'
+    | 'nonlinear_pushover'
+    | 'sdof_freq_damping'
+    | 'mdof_modal_rayleigh'
+    | 'spectrum_newmark'
+    | 'fem_bar_shapes'
+    | 'fem_beam_convergence'
+    | 'software_workflow_audit';
+  interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
+  physicalInterpretationFa?: string;
+  physicalInterpretationEn?: string;
+  methodComparisonFa?: string;
+  methodComparisonEn?: string;
   formulaDetails?: FormulaDeepDetail[];
   tieredExamples?: LeveledWorkedExample[];
   caseStudies?: EngineeringCaseStudy[];
@@ -318,6 +446,7 @@ export interface StandardUniversityLesson {
   diagramType: LessonDiagramType;
   diagramCaptionFa: string;
   diagramCaptionEn: string;
+  visualFigures?: LessonVisualFigure[];
   // 11. اشتباهات رایج
   commonMistakesFa: string[];
   commonMistakesEn: string[];

@@ -26,10 +26,23 @@ import { StructuralAnimationStudio } from '../src/components/StructuralAnimation
 import { CantileverVideoReplica } from '../src/components/CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from '../src/components/TopicAnimationPlayer';
 import { FacultiesPortalView } from '../src/components/FacultiesPortalView';
+import { GeotechCoreHub } from '../src/components/GeotechCoreHub';
+import { StructuralCoreHub } from '../src/components/StructuralCoreHub';
+import { StructuralIntroSandbox } from '../src/components/StructuralIntroSandbox';
+import { DeterminateStructuresLab } from '../src/components/DeterminateStructuresLab';
+import { IndeterminateStructuresLab } from '../src/components/IndeterminateStructuresLab';
+import { EnergyMethodsLab } from '../src/components/EnergyMethodsLab';
+import { MatrixStiffnessLab } from '../src/components/MatrixStiffnessLab';
+import { MovingLoadSpecialLab } from '../src/components/MovingLoadSpecialLab';
+import { StabilityNonlinearLab } from '../src/components/StabilityNonlinearLab';
+import { DynamicsSeismicLab } from '../src/components/DynamicsSeismicLab';
+import { FemSoftwareLab } from '../src/components/FemSoftwareLab';
 import { FacultySidebarNav } from '../src/components/FacultySidebarNav';
 import { UniversityLessonView } from '../src/components/UniversityLessonView';
 import { UniversityHomeView } from '../src/components/UniversityHomeView';
 import { FAC01_STATICS_LESSONS } from '../src/data/fac01_statics_lessons';
+import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
+import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
 import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
 import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { buildFacultyCurriculum } from '../src/lib/study_progress';
@@ -88,6 +101,11 @@ const chapters = (data as any).chapters as {
 checkRender(
   'MechanicsIntroView (bi)',
   <MechanicsIntroView langMode="bi" onOpenChapter={noop} onOpenChapters={noop} onBackHome={noop} />,
+  true
+);
+checkRender(
+  'MechanicsIntroView (fa)',
+  <MechanicsIntroView langMode="fa" onOpenChapter={noop} onOpenChapters={noop} onBackHome={noop} />,
   true
 );
 checkRender(
@@ -191,7 +209,9 @@ for (const ch of chapters) {
   const chTitleFa = FA_CHAPTERS[ch.id] || ch.title;
   const rich = CHAPTERS_RICH[ch.id];
   if (rich) {
-    checkRender(`ChapterStudyGuide ${ch.id}`, <ChapterStudyGuide chapterMeta={rich} langMode="bi" />, true);
+    checkRender(`ChapterStudyGuide ${ch.id} (bi)`, <ChapterStudyGuide chapterMeta={rich} langMode="bi" />, true);
+    checkRender(`ChapterStudyGuide ${ch.id} (fa)`, <ChapterStudyGuide chapterMeta={rich} langMode="fa" />, true);
+    checkRender(`ChapterStudyGuide ${ch.id} (en)`, <ChapterStudyGuide chapterMeta={rich} langMode="en" />, true);
   }
   checkRender(`ChapterSandbox ${ch.id}`, <ChapterSandbox chapterId={ch.id} langMode="bi" />, false);
 
@@ -270,6 +290,299 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
       onNavigateAsset={noop}
       onOpenAllChapters={noop}
       onOpenChapter={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac02 overview (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac02"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `StructuralCoreHub (${lm})`,
+    <StructuralCoreHub
+      langMode={lm}
+      lessonsMap={FAC02_STRUCTURAL_LESSONS}
+      onOpenLesson={noop}
+      onOpenCalculatorMode={noop}
+      onNavigateAsset={noop}
+    />,
+    true
+  );
+  checkRender(
+    `StructuralIntroSandbox (${lm})`,
+    <StructuralIntroSandbox langMode={lm} />,
+    false
+  );
+  for (const dTab of ['beam_nvm', 'truss_2d', 'frame_arch'] as const) {
+    checkRender(
+      `DeterminateStructuresLab (${dTab}, ${lm})`,
+      <DeterminateStructuresLab langMode={lm} defaultTab={dTab} />,
+      dTab !== 'beam_nvm'
+    );
+  }
+  for (const iTab of ['force_method', 'slope_deflection_sway', 'hardy_cross_table'] as const) {
+    checkRender(
+      `IndeterminateStructuresLab (${iTab}, ${lm})`,
+      <IndeterminateStructuresLab langMode={lm} defaultTab={iTab} />,
+      true
+    );
+  }
+  for (const eTab of ['unit_load_beam_frame', 'truss_unit_load_least_work', 'potential_energy_spring_beam'] as const) {
+    checkRender(
+      `EnergyMethodsLab (${eTab}, ${lm})`,
+      <EnergyMethodsLab langMode={lm} defaultTab={eTab} />,
+      eTab === 'potential_energy_spring_beam'
+    );
+  }
+  for (const mTab of ['element_transform', 'global_assembly_solve', 'conditioning_ill_diag'] as const) {
+    checkRender(
+      `MatrixStiffnessLab (${mTab}, ${lm})`,
+      <MatrixStiffnessLab langMode={lm} defaultTab={mTab} />,
+      false
+    );
+  }
+  for (const msTab of ['moving_load_il', 'truss_bridge_il', 'arch_cable_3d'] as const) {
+    checkRender(
+      `MovingLoadSpecialLab (${msTab}, ${lm})`,
+      <MovingLoadSpecialLab langMode={lm} defaultTab={msTab} />,
+      false
+    );
+  }
+  for (const f2Id of [
+    'f2_intro_foundations',
+    'f2_prereq_review',
+    'f2_det_indet',
+    'f2_det_beams_nvm',
+    'f2_truss_analysis',
+    'f2_frame_analysis',
+    'f2_force_method',
+    'f2_disp_method',
+    'f2_slope_deflection',
+    'f2_moment_dist',
+    'f2_energy_methods',
+    'f2_matrix',
+    'f2_stiffness',
+    'f2_influence_lines',
+    'f2_3d_structures',
+  ] as const) {
+    checkRender(
+      `FacultiesPortalView fac02 lesson ${f2Id} (${lm})`,
+      <FacultiesPortalView
+        langMode={lm}
+        selectedFacultyId="fac02"
+        selectedLessonId={f2Id}
+        onSelectFaculty={noop}
+        onNavigateAsset={noop}
+        onOpenAllChapters={noop}
+      />,
+      true
+    );
+  }
+  checkRender(
+    `FacultiesPortalView fac03 overview (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_phase (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_phase"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_classification (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_classification"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_compaction (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_compaction"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_permeability (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_permeability"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_effective_stress (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_effective_stress"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_consolidation (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_consolidation"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_shear_strength (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_shear_strength"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_site_investigation (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_site_investigation"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_lateral_pressure (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_lateral_pressure"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_excavation (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_excavation"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_bearing (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_bearing"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_deep_fdn (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_deep_fdn"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_slope_stability (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_slope_stability"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_seismic_liquefaction (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_seismic_liquefaction"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac03 lesson f3_software_capstone (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac03"
+      selectedLessonId="f3_software_capstone"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  checkRender(
+    `GeotechCoreHub (${lm})`,
+    <GeotechCoreHub
+      langMode={lm}
+      lessonsMap={FAC03_GEOTECH_LESSONS}
+      onOpenLesson={noop}
+      onOpenCalculatorMode={noop}
     />,
     true
   );
@@ -353,6 +666,90 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
     />,
     true
   );
+}
+
+// Phase 9 Verification: StabilityNonlinearLab (3 tabs x bi/fa/en) & SA-310 / SA-320 lessons
+for (const tab of ['buckling_euler', 'p_delta_frame', 'nonlinear_pushover'] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `StabilityNonlinearLab ${tab} (${lm})`,
+      <StabilityNonlinearLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+}
+
+for (const lid of ['f2_stability_buckling', 'f2_nonlinear_analysis'] as const) {
+  const lessonObj = FAC02_STRUCTURAL_LESSONS[lid];
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `Phase9 Lesson ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={lessonObj}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="تحلیل سازه"
+        facultyTitleEn="Structural Analysis"
+      />,
+      true
+    );
+  }
+}
+
+// Phase 10 Verification: DynamicsSeismicLab (3 tabs x bi/fa/en) & SA-401 / SA-402 lessons
+for (const tab of ['sdof_freq_damping', 'mdof_modal_rayleigh', 'spectrum_newmark'] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `DynamicsSeismicLab ${tab} (${lm})`,
+      <DynamicsSeismicLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+}
+
+for (const lid of ['f2_structural_dynamics', 'f2_seismic_analysis'] as const) {
+  const lessonObj = FAC02_STRUCTURAL_LESSONS[lid];
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `Phase10 Lesson ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={lessonObj}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="تحلیل سازه"
+        facultyTitleEn="Structural Analysis"
+      />,
+      true
+    );
+  }
+}
+
+// Phase 11 Verification: FemSoftwareLab (3 tabs x bi/fa/en) & SA-410 / SA-412 lessons
+for (const tab of ['fem_bar_shapes', 'fem_beam_convergence', 'software_workflow_audit'] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `FemSoftwareLab ${tab} (${lm})`,
+      <FemSoftwareLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+}
+
+for (const lid of ['f2_fem_basics', 'f2_software_workflows'] as const) {
+  const lessonObj = FAC02_STRUCTURAL_LESSONS[lid];
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `Phase11 Lesson ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={lessonObj}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="تحلیل سازه"
+        facultyTitleEn="Structural Analysis"
+      />,
+      true
+    );
+  }
 }
 
 console.log(`\nREACT DOM/SSR VERIFICATION SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} views)`);

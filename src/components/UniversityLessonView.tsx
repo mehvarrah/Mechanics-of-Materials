@@ -17,16 +17,21 @@ import {
   GraduationCap,
   HardHat,
   HelpCircle,
+  ImageOff,
   Lightbulb,
   ListChecks,
+  Maximize2,
   Menu,
   Sigma,
+  X,
   XCircle,
 } from 'lucide-react';
 import { HighwayVisualStudio, type VisualStudioTabId } from './HighwayVisualStudio';
 import type { LangMode } from './ChapterSandbox';
-import type { StandardUniversityLesson } from '../data/university_lessons_types';
+import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
 import { TextbookMath, RichMathText } from './TextbookMath';
+import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
+import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
 import {
   readCompletedLessonIds,
@@ -40,6 +45,16 @@ import {
 } from '../lib/study_progress';
 import { StaticsLessonDiagram } from './StaticsLessonDiagram';
 import { StructuralDiagram } from './StructuralDiagram';
+import { StructuralIntroSandbox } from './StructuralIntroSandbox';
+import { DeterminateStructuresLab } from './DeterminateStructuresLab';
+import { IndeterminateStructuresLab } from './IndeterminateStructuresLab';
+import { EnergyMethodsLab } from './EnergyMethodsLab';
+import { MatrixStiffnessLab } from './MatrixStiffnessLab';
+import { MovingLoadSpecialLab } from './MovingLoadSpecialLab';
+import { StabilityNonlinearLab } from './StabilityNonlinearLab';
+import { DynamicsSeismicLab } from './DynamicsSeismicLab';
+import { FemSoftwareLab } from './FemSoftwareLab';
+import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
 import { ConcreteDiagram } from './ConcreteDiagram';
@@ -125,6 +140,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       ? 'stage12_capstone'
       : null;
   const [showVisualStudio, setShowVisualStudio] = useState<boolean>(defaultVisualTab !== null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [lightboxFigure, setLightboxFigure] = useState<LessonVisualFigure | null>(null);
 
   useEffect(() => {
     writeLastStudiedLesson(lesson.facultyId, lesson.subtopicId);
@@ -133,8 +150,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
     const notesMap = readLessonNotes();
     setNoteDraft(notesMap[lesson.subtopicId] || '');
     setNoteOpen(false);
+    setLightboxFigure(null);
     setShowVisualStudio(defaultVisualTab !== null);
   }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab]);
+
+  useEffect(() => {
+    if (!lightboxFigure || typeof window === 'undefined') return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setLightboxFigure(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxFigure]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -165,8 +192,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
   };
 
   const ext = lesson.academicExt;
+  const allBibliographies = [...FAC02_BIBLIOGRAPHY, ...FAC03_BIBLIOGRAPHY, ...FAC04_BIBLIOGRAPHY];
   const resolvedBibliography = ext?.bibliographyIds
-    ? FAC04_BIBLIOGRAPHY.filter((b) => ext.bibliographyIds!.includes(b.id))
+    ? allBibliographies.filter((b) => ext.bibliographyIds!.includes(b.id))
     : [];
   const rubricTotal = ext?.qualityRubric
     ? ext.qualityRubric.depth25 +
@@ -469,6 +497,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
         </div>
       </section>
 
+      {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
+      {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
+        <BeforeYouStartDiagnostics items={ext.beforeYouStartPrereqs} langMode={langMode} />
+      )}
+
       {/* 11-Point Beginner Onboarding Section (when academicExt.beginnerOrientation exists) */}
       {ext?.beginnerOrientation && (
         <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
@@ -595,15 +628,75 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
 
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
-        <div className="space-y-2">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-            <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
-          </h2>
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />
-          </p>
-        </div>
+        {lesson.visualFigures && lesson.visualFigures.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 space-y-2.5">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
+              </h2>
+              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />
+              </p>
+            </div>
+            {(() => {
+              const primaryFig = lesson.visualFigures[0];
+              const isBroken = !!failedImages[primaryFig.src];
+              return (
+                <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] overflow-hidden">
+                  <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+                    {!isBroken ? (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxFigure(primaryFig)}
+                        aria-label={uiLang === 'fa' ? `بزرگ‌نمایی: ${primaryFig.titleFa}` : `Zoom: ${primaryFig.titleEn}`}
+                        className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+                      >
+                        <img
+                          src={primaryFig.src}
+                          alt={langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa}
+                          referrerPolicy="no-referrer"
+                          loading="eager"
+                          onError={() => setFailedImages((p) => ({ ...p, [primaryFig.src]: true }))}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                        <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                          <Maximize2 className="w-3 h-3" />
+                          <span>{uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Inspect'}</span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-500 dark:text-slate-400">
+                        <ImageOff className="w-6 h-6 text-slate-400" />
+                        <span className="text-xs font-semibold">
+                          {langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <figcaption className="p-3 space-y-1 border-t border-slate-200/80 dark:border-slate-800">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                      <RichMathText text={langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa} />
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <RichMathText text={langMode === 'en' ? primaryFig.captionEn : primaryFig.captionFa} />
+                    </p>
+                  </figcaption>
+                </figure>
+              );
+            })()}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
+            </h2>
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <RichMathText text={langMode === 'en' ? lesson.introductionEn : lesson.introductionFa} />
+            </p>
+          </div>
+        )}
 
         <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -814,6 +907,50 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             <RichMathText text={langMode === 'en' ? lesson.diagramCaptionEn : lesson.diagramCaptionFa} />
           </p>
+          {lesson.visualFigures && lesson.visualFigures.length > 1 && (
+            <div className="grid grid-cols-1 gap-3 pt-2">
+              {lesson.visualFigures.slice(1).map((fig) => {
+                const isBroken = !!failedImages[fig.src];
+                return (
+                  <figure
+                    key={fig.src}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] overflow-hidden"
+                  >
+                    <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+                      {!isBroken ? (
+                        <button
+                          type="button"
+                          onClick={() => setLightboxFigure(fig)}
+                          className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+                        >
+                          <img
+                            src={fig.src}
+                            alt={langMode === 'en' ? fig.titleEn : fig.titleFa}
+                            referrerPolicy="no-referrer"
+                            loading="eager"
+                            onError={() => setFailedImages((p) => ({ ...p, [fig.src]: true }))}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                        </button>
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-400">
+                          <ImageOff className="w-5 h-5" />
+                        </div>
+                      )}
+                    </div>
+                    <figcaption className="p-2.5 text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5">
+                      <div className="font-bold text-slate-900 dark:text-white">
+                        <RichMathText text={langMode === 'en' ? fig.titleEn : fig.titleFa} />
+                      </div>
+                      <div>
+                        <RichMathText text={langMode === 'en' ? fig.captionEn : fig.captionFa} />
+                      </div>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -844,6 +981,125 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
         </div>
       </section>
 
+      {/* Physical Interpretation (Block 14) & Method Comparison (Block 16) when provided */}
+      {ext && (ext.physicalInterpretationFa || ext.methodComparisonFa) && (
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {ext.physicalInterpretationFa && (
+            <div className="bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-900/50 rounded-2xl p-5 space-y-2">
+              <h2 className="text-sm sm:text-base font-bold text-teal-800 dark:text-teal-300">
+                {t('۱۴ب. تفسیر فیزیکی و رفتار سازه‌ای', '14B. Physical Meaning & Structural Behavior')}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={langMode === 'en' ? ext.physicalInterpretationEn || ext.physicalInterpretationFa : ext.physicalInterpretationFa} />
+              </p>
+            </div>
+          )}
+          {ext.methodComparisonFa && (
+            <div className="bg-white dark:bg-[#111D22] border border-sky-200 dark:border-sky-900/50 rounded-2xl p-5 space-y-2">
+              <h2 className="text-sm sm:text-base font-bold text-sky-800 dark:text-sky-300">
+                {t('۱۶ب. مقایسه روش‌ها و موارد کاربرد', '16B. Method Comparison & Applicability')}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={langMode === 'en' ? ext.methodComparisonEn || ext.methodComparisonFa : ext.methodComparisonFa} />
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Embedded Phase 3 / 4 / 5 Interactive Lab Sandboxes */}
+      {ext?.interactiveSandboxType === 'support_dof_load' && (
+        <StructuralIntroSandbox langMode={langMode} />
+      )}
+      {ext?.interactiveSandboxType === 'determinate_beams_trusses' && (
+        <DeterminateStructuresLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'truss_2d' ||
+            ext.interactiveSandboxDefaultTab === 'frame_arch'
+              ? ext.interactiveSandboxDefaultTab
+              : 'beam_nvm'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'indeterminate_classical' && (
+        <IndeterminateStructuresLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'slope_deflection_sway' ||
+            ext.interactiveSandboxDefaultTab === 'hardy_cross_table'
+              ? ext.interactiveSandboxDefaultTab
+              : 'force_method'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'energy_methods_lab' && (
+        <EnergyMethodsLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'truss_unit_load_least_work' ||
+            ext.interactiveSandboxDefaultTab === 'potential_energy_spring_beam'
+              ? ext.interactiveSandboxDefaultTab
+              : 'unit_load_beam_frame'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'matrix_stiffness_lab' && (
+        <MatrixStiffnessLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'global_assembly_solve' ||
+            ext.interactiveSandboxDefaultTab === 'conditioning_ill_diag'
+              ? ext.interactiveSandboxDefaultTab
+              : 'element_transform'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'moving_special_lab' && (
+        <MovingLoadSpecialLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'truss_bridge_il' ||
+            ext.interactiveSandboxDefaultTab === 'arch_cable_3d'
+              ? ext.interactiveSandboxDefaultTab
+              : 'moving_load_il'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'stability_nonlinear_lab' && (
+        <StabilityNonlinearLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'p_delta_frame' ||
+            ext.interactiveSandboxDefaultTab === 'nonlinear_pushover'
+              ? ext.interactiveSandboxDefaultTab
+              : 'buckling_euler'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'dynamics_seismic_lab' && (
+        <DynamicsSeismicLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'mdof_modal_rayleigh' ||
+            ext.interactiveSandboxDefaultTab === 'spectrum_newmark'
+              ? ext.interactiveSandboxDefaultTab
+              : 'sdof_freq_damping'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'fem_software_lab' && (
+        <FemSoftwareLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'fem_beam_convergence' ||
+            ext.interactiveSandboxDefaultTab === 'software_workflow_audit'
+              ? ext.interactiveSandboxDefaultTab
+              : 'fem_bar_shapes'
+          }
+        />
+      )}
+
       {/* Tiered Worked Examples (Basic -> Intermediate -> Advanced) + Case Studies */}
       {ext && (ext.tieredExamples?.length || ext.caseStudies?.length) ? (
         <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
@@ -860,7 +1116,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-teal-800 dark:text-teal-300">
-                        {langMode === 'en' ? ex.levelEn : ex.levelFa}
+                        <RichMathText text={langMode === 'en' ? ex.levelEn : ex.levelFa} />
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
                         <RichMathText text={langMode === 'en' ? ex.standardBasisEn : ex.standardBasisFa} />
@@ -941,6 +1197,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </section>
       ) : null}
+
+      {/* Interactive Step-by-Step Tutor (Solve-First vs Walkthrough + Misconception Feedback) */}
+      {ext?.interactiveWalkthroughs && ext.interactiveWalkthroughs.length > 0 && (
+        <InteractiveStepTutor problems={ext.interactiveWalkthroughs} langMode={langMode} />
+      )}
 
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
@@ -1092,6 +1353,30 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <RichMathText text={langMode === 'en' ? lesson.summaryEn : lesson.summaryFa} />
           </p>
         </div>
+        {ext?.glossaryAdditions && ext.glossaryAdditions.length > 0 && (
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              {t('۲۱. واژه‌نامه دوزبانه تخصصی این فصل', '21. Bilingual Technical Glossary')}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {ext.glossaryAdditions.map((g, gIdx) => (
+                <div key={gIdx} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2 font-bold text-teal-800 dark:text-teal-300">
+                    <span>{langMode === 'en' ? g.termEn : `${g.termFa} (${g.termEn})`}</span>
+                    {g.symbol && (
+                      <span dir="ltr" className="font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+                        {g.symbol}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <RichMathText text={langMode === 'en' ? g.noteEn : g.noteFa} />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
           <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
             {t('۱۶. منابع معتبر دانشگاهی', '16. Academic References')}
@@ -1248,6 +1533,47 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </div>
       </nav>
+
+      {lightboxFigure && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={langMode === 'en' ? lightboxFigure.titleEn : lightboxFigure.titleFa}
+          onClick={() => setLightboxFigure(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full rounded-2xl border border-slate-700 bg-[#0D161A] overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 text-white">
+              <div className="text-sm font-bold truncate">
+                <RichMathText text={langMode === 'en' ? lightboxFigure.titleEn : lightboxFigure.titleFa} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxFigure(null)}
+                aria-label={uiLang === 'fa' ? 'بستن تصویر' : 'Close image'}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                <span>{uiLang === 'fa' ? 'بستن' : 'Close'}</span>
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center max-h-[75vh]">
+              <img
+                src={lightboxFigure.src}
+                alt={langMode === 'en' ? lightboxFigure.titleEn : lightboxFigure.titleFa}
+                referrerPolicy="no-referrer"
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+            <div className="px-4 py-3 text-xs text-slate-300 leading-relaxed border-t border-slate-800">
+              <RichMathText text={langMode === 'en' ? lightboxFigure.captionEn : lightboxFigure.captionFa} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

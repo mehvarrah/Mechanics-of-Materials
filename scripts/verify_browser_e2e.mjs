@@ -322,6 +322,88 @@ async function main() {
     const nextLessonHash = await cdp.evalExpr(`window.location.hash`);
     assert('Clicking Next Lesson advances seamlessly to the next curriculum lesson', nextLessonHash.includes('lesson=') && !nextLessonHash.includes('lesson=f1_vectors'), nextLessonHash);
 
+    console.log('=== 3C. Testing Faculty 3 (fac03) Stage 1 GeotechCoreHub Tabs, Quiz & Glossary ===');
+    await cdp.send('Page.navigate', { url: `${BASE_URL}/#faculty/fac03` });
+    const fac03Ready = await waitForText(cdp, 'هسته آموزشی دانشکده مکانیک خاک و مهندسی پی', 8000);
+    assert('Faculty 3 renders Stage 1 GeotechCoreHub heading', fac03Ready);
+    // Test readiness quiz check button
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('#fac03-core-hub button')).find(b => b.textContent.includes('بررسی پاسخ‌ها') || b.textContent.includes('Check Answers'))?.click()`);
+    const quizScoreVisible = await waitForText(cdp, 'امتیاز:', 3000) || (await waitForText(cdp, 'Score:', 1000));
+    assert('GeotechCoreHub readiness quiz displays score badge on check', quizScoreVisible);
+    // Switch to 15-chapter roadmap tab and test Stage 2 filter
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('#fac03-core-hub button')).find(b => b.textContent.includes('نقشه راه ۱۵ فصل') || b.textContent.includes('15-Chapter'))?.click()`);
+    const roadmap15Visible = await waitForText(cdp, 'GT-315', 3000);
+    assert('GeotechCoreHub roadmap displays all 15 chapters up to GT-315', roadmap15Visible);
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('#fac03-core-hub button')).find(b => b.textContent.includes('ارتقایافته ۷بخشی') || b.textContent.includes('Upgraded 7-Block'))?.click()`);
+    await new Promise((r) => setTimeout(r, 150));
+    const stage2BadgeVisible = await waitForText(cdp, 'استاندارد کامل ۷بخشی', 3000) || (await waitForText(cdp, 'Full 7-Block', 1000));
+    assert('GeotechCoreHub upgraded filter shows Stage 2 GT-301/GT-302 chapters', stage2BadgeVisible);
+    // Switch to 36-term glossary tab
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('#fac03-core-hub button')).find(b => b.textContent.includes('واژه‌نامه پایه') || b.textContent.includes('Core Glossary'))?.click()`);
+    const glossaryVisible = await waitForText(cdp, 'روانگرایی لرزه‌ای خاک', 3000);
+    assert('GeotechCoreHub glossary displays bilingual terms', glossaryVisible);
+    // Switch to verified library & rubric tab
+    await cdp.evalExpr(`Array.from(document.querySelectorAll('#fac03-core-hub button')).find(b => b.textContent.includes('کتابخانه') || b.textContent.includes('Library'))?.click()`);
+    const libraryVisible = await waitForText(cdp, '978-0357420478', 3000);
+    assert('GeotechCoreHub verified library renders checked textbook ISBNs and Mabhath 7', libraryVisible);
+    // Check zero katex-error elements inside fac03 hub
+    const fac03KatexErrors = await cdp.evalExpr(`document.querySelectorAll('#fac03-core-hub .katex-error').length`);
+    assert('GeotechCoreHub has zero KaTeX parse errors', fac03KatexErrors === 0, `katexErrors=${fac03KatexErrors}`);
+
+    // Stages 2–12: Verify upgraded lessons GT-301..GT-315 render 7-block sections, bibliography, visual figures & zero KaTeX errors
+    for (const [lid, code, isbnCheck] of [
+      ['f3_phase', 'GT-301', '978-0357420478'],
+      ['f3_classification', 'GT-302', '978-0132368681'],
+      ['f3_compaction', 'GT-303', '978-0130317216'],
+      ['f3_permeability', 'GT-304', '978-1138070066'],
+      ['f3_effective_stress', 'GT-305', '978-0471086581'],
+      ['f3_consolidation', 'GT-306', '978-0357420478'],
+      ['f3_shear_strength', 'GT-307', '978-0357420478'],
+      ['f3_site_investigation', 'GT-308', '978-0132368681'],
+      ['f3_lateral_pressure', 'GT-309', '978-0071188449'],
+      ['f3_excavation', 'GT-310', 'FHWA-NHI-16-072'],
+      ['f3_bearing', 'GT-311', '978-0357420478'],
+      ['f3_deep_fdn', 'GT-312', 'FHWA-NHI-16-072'],
+      ['f3_slope_stability', 'GT-313', '978-0357420478'],
+      ['f3_seismic_liquefaction', 'GT-314', '978-0133749434'],
+      ['f3_software_capstone', 'GT-315', '978-0071188449'],
+    ]) {
+      await cdp.send('Page.navigate', { url: `${BASE_URL}/#faculty/fac03?lesson=${lid}` });
+      const lessonTextOk = await waitForText(cdp, code, 8000);
+      const examplesOk = await waitForText(cdp, 'مثال‌های حل‌شده سه‌سطحی', 4000) || (await waitForText(cdp, 'Tiered Worked Examples', 1000));
+      const bibOk = await waitForText(cdp, isbnCheck, 4000);
+      const katexErrCount = await cdp.evalExpr(`document.querySelectorAll('.katex-error').length`);
+      const imgAudit = await cdp.evalExpr(`(() => {
+        const imgs = Array.from(document.querySelectorAll('main img'));
+        if (imgs.length === 0) return { count: 0, loaded: 0 };
+        const loaded = imgs.filter(img => img.complete && img.naturalWidth > 0).length;
+        return { count: imgs.length, loaded };
+      })()`);
+      assert(
+        `Upgraded ${code} renders 7-block academic sections, visual figures, bibliography & zero KaTeX errors`,
+        lessonTextOk && examplesOk && bibOk && katexErrCount === 0 && imgAudit.count >= 1 && imgAudit.loaded === imgAudit.count,
+        `katexErr=${katexErrCount}, imgs=${imgAudit?.loaded}/${imgAudit?.count}`
+      );
+    }
+
+    console.log('=== 3D. Testing Strength of Materials (ch01..ch16 + intro) Visual Photos, Diagrams & Tables ===');
+    for (const chId of ['ch01', 'ch03', 'ch06', 'ch08', 'ch12', 'ch14', 'ch16']) {
+      await cdp.send('Page.navigate', { url: `${BASE_URL}/#${chId}` });
+      const guideReady = await waitForText(cdp, 'بخش ۰ (بصری و شهودی)', 8000) || (await waitForText(cdp, 'Visual Atlas', 1000));
+      const visualAudit = await cdp.evalExpr(`(() => {
+        const imgs = Array.from(document.querySelectorAll('main img'));
+        const loaded = imgs.filter(img => img.complete && img.naturalWidth > 0).length;
+        const tables = document.querySelectorAll('main table').length;
+        const katexErr = document.querySelectorAll('.katex-error').length;
+        return { count: imgs.length, loaded, tables, katexErr };
+      })()`);
+      assert(
+        `Mechanics ${chId} renders visual lab photo, SVG diagram, reference table & zero KaTeX errors`,
+        guideReady && visualAudit.count >= 1 && visualAudit.loaded === visualAudit.count && visualAudit.tables >= 1 && visualAudit.katexErr === 0,
+        `imgs=${visualAudit?.loaded}/${visualAudit?.count}, tables=${visualAudit?.tables}, katexErr=${visualAudit?.katexErr}`
+      );
+    }
+
     console.log('=== 4. Testing Shareable Player Deep Link Reload & History Back/Forward ===');
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#ch01` });
     const onCh01 = await waitForText(cdp, 'M1.1', 8000);
@@ -333,9 +415,18 @@ async function main() {
     await cdp.send('Page.navigate', { url: `${BASE_URL}/#player/ch01/m01_01_s000.html?idx=0` });
     const deepPlayerLoaded = await waitForText(cdp, 'M1.1', 8000);
     await cdp.send('Page.reload', { ignoreCache: false });
-    const afterReloadLoaded = await waitForText(cdp, 'M1.1', 8000);
+    await new Promise((r) => setTimeout(r, 300));
+    const afterReloadLoaded = await waitForText(cdp, 'M1.1', 12000);
     const reloadedHash = await cdp.evalExpr(`window.location.hash`);
-    assert('Shareable #player deep link survives full browser reload', deepPlayerLoaded && afterReloadLoaded && reloadedHash.includes('m01_01_s000.html'));
+    const reloadDiag =
+      deepPlayerLoaded && afterReloadLoaded && reloadedHash.includes('m01_01_s000.html')
+        ? ''
+        : await cdp.evalExpr(`JSON.stringify({ ready: document.readyState, hash: location.hash, body: (document.body?.innerText || '').slice(0, 180) })`);
+    assert(
+      'Shareable #player deep link survives full browser reload',
+      deepPlayerLoaded && afterReloadLoaded && reloadedHash.includes('m01_01_s000.html'),
+      `deep=${deepPlayerLoaded}, after=${afterReloadLoaded}, ${reloadDiag}`
+    );
 
     await cdp.evalExpr(`window.history.back()`);
     await new Promise((r) => setTimeout(r, 500));

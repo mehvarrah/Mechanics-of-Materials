@@ -5,11 +5,13 @@ import {
   BookOpen,
   CheckCircle2,
   Compass,
+  ImageOff,
   Layers,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Table2,
   Wrench,
 } from 'lucide-react';
 import { LangMode } from './ChapterSandbox';
@@ -83,6 +85,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
   };
 
   // Interactive Statics vs Mechanics of Materials Bar Lab
+  const [heroImgFailed, setHeroImgFailed] = useState<boolean>(false);
   const [loadKN, setLoadKN] = useState<number>(45);
   const [diameterMM, setDiameterMM] = useState<number>(18);
   const [materialId, setMaterialId] = useState<MaterialSpec['id']>('steel');
@@ -182,31 +185,116 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
         </button>
       </div>
 
-      {/* Hero: Clear Definition & Real-World Intuition */}
+      {/* Hero: Clear Definition & Real-World Intuition + Laboratory Photo */}
       <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="space-y-3 max-w-4xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
-            <BookOpen className="w-4 h-4" />
-            <span>{t('فصل صفر · پیش‌نیاز و شهود مهندسی', 'Chapter 0 · Engineering Intuition & Foundations')}</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
+              <BookOpen className="w-4 h-4" />
+              <span>{t('فصل صفر · پیش‌نیاز و شهود مهندسی', 'Chapter 0 · Engineering Intuition & Foundations')}</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight [text-wrap:balance]">
+              {langMode === 'en'
+                ? 'What Is Mechanics of Materials — And Why Do Engineers Need It?'
+                : 'مقاومت مصالح دقیقاً چیست و چرا پایه تمام طراحی‌های مهندسی است؟'}
+            </h1>
+
+            {langMode === 'bi' && (
+              <p className="text-sm font-medium text-teal-700 dark:text-teal-400" dir="ltr">
+                What Is Mechanics of Materials? Understanding Internal Forces, Stress, Strain & Safe Design
+              </p>
+            )}
+
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              {langMode === 'en'
+                ? 'In Statics, we pretend objects are perfectly rigid—they never stretch, bend, twist, or break. In the real world, every beam, cable, shaft, and bone deforms under load. Mechanics of Materials (Strength of Materials) bridges forces and geometry with real material behavior to tell us two vital things: (1) Will it break? and (2) How much will it deform?'
+                : 'در درس استاتیک فرض می‌کردیم اجسام کاملاً صلب هستند؛ یعنی هر چقدر نیرو به یک تیر یا میله وارد شود، نه کش می‌آید، نه خم می‌شود و نه می‌شکند! اما در دنیای واقعی هر جسمی زیر بار تغییر شکل می‌دهد و ظرفیت مشخصی دارد. علم «مقاومت مصالح» (Mechanics of Materials) رفتار درونی اجسام واقعی را بررسی می‌کند تا پیش از ساخت پل، ساختمان، خودرو یا هواپیما به دو سؤال حیاتی پاسخ دهد: ۱) آیا قطعه زیر بار می‌شکند؟ ۲) چقدر کش می‌آید، خم می‌شود یا می‌پیچد؟'}
+            </p>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight [text-wrap:balance]">
-            {langMode === 'en'
-              ? 'What Is Mechanics of Materials — And Why Do Engineers Need It?'
-              : 'مقاومت مصالح دقیقاً چیست و چرا پایه تمام طراحی‌های مهندسی است؟'}
-          </h1>
+          <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] overflow-hidden">
+            <div className="aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+              {!heroImgFailed ? (
+                <img
+                  src="/images/mechanics/mech_tensile_utm_specimen.jpg"
+                  alt={
+                    langMode === 'en'
+                      ? 'Universal Testing Machine pulling a ductile steel specimen'
+                      : 'آزمایش کشش نمونه فولادی در دستگاه یونیورسال مقاومت مصالح'
+                  }
+                  referrerPolicy="no-referrer"
+                  loading="eager"
+                  onError={() => setHeroImgFailed(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-500 dark:text-slate-400">
+                  <ImageOff className="w-6 h-6 text-slate-400" />
+                  <span className="text-xs font-semibold">
+                    {t('آزمایش کشش در دستگاه UTM', 'UTM Tensile Test Specimen')}
+                  </span>
+                </div>
+              )}
+            </div>
+            <figcaption className="p-3 text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-slate-800">
+              {t(
+                'آزمایش واقعی مقاومت مصالح: کشش نمونه فولادی در دستگاه UTM تا مرحله گلویی‌شدن برای سنجش هم‌زمان استحکام (σ) و تغییرطول (δ).',
+                'Real laboratory mechanics test: pulling a steel coupon with an extensometer to capture both strength (σ) and deformation (δ).'
+              )}
+            </figcaption>
+          </figure>
+        </div>
 
-          {langMode === 'bi' && (
-            <p className="text-sm font-medium text-teal-700 dark:text-teal-400" dir="ltr">
-              What Is Mechanics of Materials? Understanding Internal Forces, Stress, Strain & Safe Design
-            </p>
-          )}
-
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {langMode === 'en'
-              ? 'In Statics, we pretend objects are perfectly rigid—they never stretch, bend, twist, or break. In the real world, every beam, cable, shaft, and bone deforms under load. Mechanics of Materials (Strength of Materials) bridges forces and geometry with real material behavior to tell us two vital things: (1) Will it break? and (2) How much will it deform?'
-              : 'در درس استاتیک فرض می‌کردیم اجسام کاملاً صلب هستند؛ یعنی هر چقدر نیرو به یک تیر یا میله وارد شود، نه کش می‌آید، نه خم می‌شود و نه می‌شکند! اما در دنیای واقعی هر جسمی زیر بار تغییر شکل می‌دهد و ظرفیت مشخصی دارد. علم «مقاومت مصالح» (Mechanics of Materials) رفتار درونی اجسام واقعی را بررسی می‌کند تا پیش از ساخت پل، ساختمان، خودرو یا هواپیما به دو سؤال حیاتی پاسخ دهد: ۱) آیا قطعه زیر بار می‌شکند؟ ۲) چقدر کش می‌آید، خم می‌شود یا می‌پیچد؟'}
-          </p>
+        {/* Comparison Table: Statics vs. Mechanics of Materials */}
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
+            <Table2 className="w-4 h-4 shrink-0" />
+            <span>{t('جدول مقایسه سریع: استاتیک در برابر مقاومت مصالح', 'Quick Comparison: Statics vs. Mechanics of Materials')}</span>
+          </div>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#0D171B]">
+            <table className="w-full text-xs text-start border-collapse">
+              <thead>
+                <tr className="bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
+                  <th className="px-3.5 py-2.5 font-bold whitespace-nowrap">{isFa ? 'معیار مقایسه' : 'Comparison Criterion'}</th>
+                  <th className="px-3.5 py-2.5 font-bold whitespace-nowrap">{isFa ? 'استاتیک (Statics)' : 'Statics'}</th>
+                  <th className="px-3.5 py-2.5 font-bold whitespace-nowrap">{isFa ? 'مقاومت مصالح (Strength of Materials)' : 'Mechanics of Materials'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 font-mono-tabular">
+                <tr>
+                  <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{isFa ? 'فرض مدل جسم' : 'Body Idealization'}</td>
+                  <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">
+                    <RichMathText text={isFa ? 'جسم کاملاً صلب (بدون تغییرشکل)' : 'Perfectly rigid body ($\\delta = 0$)'} />
+                  </td>
+                  <td className="px-3.5 py-2.5 text-teal-800 dark:text-teal-300 font-semibold">
+                    <RichMathText text={isFa ? 'جسم تغییرشکل‌پذیر واقعی ($E, G, \\nu$)' : 'Deformable real body ($E, G, \\nu$)'} />
+                  </td>
+                </tr>
+                <tr className="bg-teal-50/40 dark:bg-teal-950/15">
+                  <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{isFa ? 'خروجی اصلی تحلیل' : 'Primary Outputs'}</td>
+                  <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">{isFa ? 'عکس‌العمل تکیه‌گاه و نیروهای خارجی' : 'Support reactions & external resultants'}</td>
+                  <td className="px-3.5 py-2.5 text-teal-800 dark:text-teal-300 font-semibold">
+                    <RichMathText text={isFa ? 'تنش ($\\sigma, \\tau$)، کرنش ($\\varepsilon, \\gamma$) و خیز/تغییرطول' : 'Internal stress ($\\sigma,\\tau$), strain ($\\varepsilon,\\gamma$) & deflection'} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{isFa ? 'توانایی حل سازه نامعین' : 'Indeterminate Systems'}</td>
+                  <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">
+                    <RichMathText text={isFa ? 'فقط سازه‌های معین استاتیکی ($\\sum F=0, \\sum M=0$)' : 'Determinate only ($\\sum F=0, \\sum M=0$)'} />
+                  </td>
+                  <td className="px-3.5 py-2.5 text-teal-800 dark:text-teal-300 font-semibold">{isFa ? 'حل سازه‌های نامعین با معادلات سازگاری هندسی' : 'Solves indeterminate beams/bars via compatibility'}</td>
+                </tr>
+                <tr className="bg-teal-50/40 dark:bg-teal-950/15">
+                  <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{isFa ? 'نقش در طراحی ایمن' : 'Design Decision'}</td>
+                  <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">{isFa ? 'فقط مقدار بار روی قطعه را می‌دهد' : 'Determines force carried by member'}</td>
+                  <td className="px-3.5 py-2.5 text-teal-800 dark:text-teal-300 font-semibold">
+                    <RichMathText text={isFa ? 'انتخاب مقطع ایمن، ابعاد، جنس و ضریب اطمینان ($FS$)' : 'Sizes cross-section, material & Factor of Safety ($FS$)'} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* 4 Everyday Examples */}

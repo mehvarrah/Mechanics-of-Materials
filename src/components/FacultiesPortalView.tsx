@@ -26,6 +26,8 @@ import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityLessonView } from './UniversityLessonView';
 import { HighwayCoreHub } from './HighwayCoreHub';
+import { GeotechCoreHub } from './GeotechCoreHub';
+import { StructuralCoreHub } from './StructuralCoreHub';
 import { FacultySidebarNav } from './FacultySidebarNav';
 import {
   STUDY_PROGRESS_EVENT,
@@ -479,6 +481,43 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             )}
           </div>
         </section>
+
+        {/* ================================================================= */}
+        {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 2 (fac02)                 */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac02' && (
+          <StructuralCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCalculatorMode={(calcId, structuralMode) =>
+              onNavigateAsset({
+                kind: 'calculator',
+                calcId,
+                structuralMode,
+              })
+            }
+            onNavigateAsset={onNavigateAsset}
+          />
+        )}
+
+          {/* ================================================================= */}
+        {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 3 (fac03)                 */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac03' && (
+          <GeotechCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCalculatorMode={(geotechMode) =>
+              onNavigateAsset({
+                kind: 'calculator',
+                calcId: 'geotech_lab',
+                geotechMode,
+              })
+            }
+          />
+        )}
 
           {/* ================================================================= */}
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 4 ONLY (fac04)            */}

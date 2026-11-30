@@ -1,6 +1,23 @@
 import type { StandardUniversityLesson } from './university_lessons_types';
+import { FAC02_PHASE3_LESSONS, F2_DET_INDET_ACADEMIC_EXT } from './fac02_phase3_lessons';
+import { FAC02_PHASE4_LESSONS } from './fac02_phase4_lessons';
+import { FAC02_PHASE5_UPGRADES } from './fac02_phase5_extensions';
+import { FAC02_PHASE6_LESSONS } from './fac02_phase6_lessons';
+import { FAC02_PHASE7_LESSONS } from './fac02_phase7_lessons';
+import { FAC02_PHASE8_LESSONS } from './fac02_phase8_lessons';
+import { FAC02_PHASE9_LESSONS } from './fac02_phase9_lessons';
+import { FAC02_PHASE10_LESSONS } from './fac02_phase10_lessons';
+import { FAC02_PHASE11_LESSONS } from './fac02_phase11_lessons';
 
 export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> = {
+  ...FAC02_PHASE3_LESSONS,
+  ...FAC02_PHASE4_LESSONS,
+  ...FAC02_PHASE6_LESSONS,
+  ...FAC02_PHASE7_LESSONS,
+  ...FAC02_PHASE8_LESSONS,
+  ...FAC02_PHASE9_LESSONS,
+  ...FAC02_PHASE10_LESSONS,
+  ...FAC02_PHASE11_LESSONS,
   f2_det_indet: {
     subtopicId: 'f2_det_indet',
     facultyId: 'fac02',
@@ -129,6 +146,7 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
       'Leet, K., Uang, C. M., & Gilbert, A. (2018). Fundamentals of Structural Analysis, Chapter 3.',
     ],
     recommendedCalcId: 'frame_2d',
+    academicExt: F2_DET_INDET_ACADEMIC_EXT,
   },
 
   f2_force_method: {
@@ -263,6 +281,8 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
       'Hibbeler, R. C. (2022). Structural Analysis (11th Ed.), Chapter 10.',
       'Ghali, A., Neville, A. M., & Brown, T. G. (2017). Structural Analysis: A Unified Classical and Matrix Approach.',
     ],
+    recommendedCalcId: 'frame_2d',
+    ...FAC02_PHASE5_UPGRADES.f2_force_method,
   },
 
   f2_disp_method: {
@@ -354,9 +374,9 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
       answerFa: 'پاسخ نهایی: دوران گره B برابر +0.75 mrad و کوپل ۳۰ بین دو دهانه مساوی تقسیم می‌شود (۱۵ در B و ۷.۵ در تکیه‌گاه‌های گیردار A و C).',
       answerEn: 'Answer: θ_B = +0.75 mrad; the 30 kN·m couple splits equally (15 kN·m at B and 7.5 kN·m carried over to A and C).',
     },
-    diagramType: 'struct_disp_method',
-    diagramCaptionFa: 'مدل‌سازی تک درجه آزادی چرخشی θ_B در تیر پیوسته دوسرگیردار و معادله ماتریسی سختی.',
-    diagramCaptionEn: 'Single rotational DOF θ_B in a two-span continuous beam and direct stiffness assembly.',
+    diagramType: 'struct_frame_sway_compare',
+    diagramCaptionFa: 'قاب نامعین ۳ درجه آزادی (θ_B، θ_C و تغییرمکان جانبی Δ) و اثر نسبت سختی تیر به ستون (Ib/Ic) در توزیع لنگر.',
+    diagramCaptionEn: '3-DOF sway portal frame (θ_B, θ_C, Δ) illustrating beam-to-column stiffness ratio (Ib/Ic) moment distribution.',
     commonMistakesFa: [
       'فراموش کردن معکوس‌سازی علامت لنگرهای گیرداری هنگام انتقال به سمت راست معادله [K]{d} = {F_ext} - {F_FEM}.',
       'تبدیل نکردن سختی EI از MN·m² به kN·m² که باعث خطای ضریب ۱۰۰۰ در دوران‌ها می‌شود.',
@@ -398,6 +418,7 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
       'Kassimali, A. (2020). Structural Analysis (6th Ed.), Chapters 17–18.',
     ],
     recommendedCalcId: 'frame_2d',
+    ...FAC02_PHASE5_UPGRADES.f2_disp_method,
   },
 
   f2_slope_deflection: {
@@ -534,6 +555,7 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
     ],
     recommendedCalcId: 'structural_lab',
     recommendedStructuralMode: 'slope_deflection',
+    ...FAC02_PHASE5_UPGRADES.f2_slope_deflection,
   },
 
   f2_moment_dist: {
@@ -670,276 +692,6 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
     ],
     recommendedCalcId: 'structural_lab',
     recommendedStructuralMode: 'moment_dist',
-  },
-
-  f2_influence_lines: {
-    subtopicId: 'f2_influence_lines',
-    facultyId: 'fac02',
-    code: 'SA-206',
-    titleFa: 'خطوط تأثیر و تحلیل بارهای متحرک پل و جرثقیل',
-    titleEn: 'Influence Lines & Moving Load Envelopes',
-    prerequisitesFa: ['تعادل تیر معین و دیاگرام برش و لنگر', 'آشنایی با حرکت بار زنده متمرکز و گسترده'],
-    prerequisitesEn: ['Determinate beam V & M diagrams', 'Concentrated and distributed live loads'],
-    learningObjectivesFa: [
-      'تمایز اساسی میان نمودار برش/لنگر (بار ثابت در تمام طول) و خط تأثیر (پاسخ یک مقطع خاص به حرکت بار واحد)',
-      'رسم سریع کیفی و کمی خطوط تأثیر با قضیه مولر–برسلو (Müller–Breslau Principle)',
-      'یافتن بحرانی‌ترین چیدمان بارهای متحرک متمرکز و گسترده زنده برای حداکثر برش و لنگر',
-    ],
-    learningObjectivesEn: [
-      'Distinguish SFD/BMD (fixed loads across x) from an Influence Line (response at fixed x0 as unit load moves)',
-      'Construct qualitative and quantitative influence lines via the Müller–Breslau Principle',
-      'Compute maximum shear and moment envelopes under moving concentrated and pattern uniform live loads',
-    ],
-    introductionFa:
-      'در طراحی پل‌ها، عرشه‌های بزرگراهی و تیرهای حمال جرثقیل سقفی، بار زنده دائماً در حال حرکت است. خط تأثیر به مهندس نشان می‌دهد که بار متحرک دقیقاً در چه نقطه‌ای قرار گیرد تا واکنش، برش یا لنگر یک مقطع مشخص به بیشترین مقدار خود برسد.',
-    introductionEn:
-      'Bridges and crane girders carry moving live loads whose critical position varies by response quantity. Influence lines identify exactly where live loads must be placed to maximize reaction, shear, or bending moment at any target section.',
-    conceptualExplanationFa: [
-      'خط تأثیر یک کمیت (مانند لنگر M در مقطع x0) تابعی از موقعیت بار واحد x است که مقدار M_x0 را به‌ازای قرارگیری بار واحد عمودی ۱ در نقطه x می‌دهد. طبق قضیه مولر–برسلو، اگر قید متناظر با آن کمیت را آزاد کرده و جابه‌جایی واحد مثبت اعمال کنیم، شکل تغییریافته تیر دقیقاً همان خط تأثیر خواهد بود.',
-      'برای محاسبه اثر بارهای واقعی: هر بار متمرکز P در مختصه y خط تأثیر ضرب می‌شود (P·y) و بار گسترده زنده w روی نواحی هم‌علامت (مثبت یا منفی) خط تأثیر قرار گرفته و در مساحت زیر نمودار آن ناحیه ضرب می‌شود (w·Area).',
-    ],
-    conceptualExplanationEn: [
-      'An influence line plots the variation of one function (e.g., M at fixed section x0) as a unit load moves across coordinate x. By Müller–Breslau, releasing the corresponding restraint and imposing a unit positive displacement traces the exact influence line shape.',
-      'To evaluate live-load responses, multiply each point load by its ordinate (ΣP·y) and place uniform live load w exclusively over positive or negative influence lobes (w·Area) to obtain absolute envelopes.',
-    ],
-    definitions: [
-      {
-        termFa: 'قضیه مولر–برسلو (Müller–Breslau)',
-        termEn: 'Müller–Breslau Principle',
-        defFa: 'خط تأثیر هر تابع نیرو برابر با شکل خط کشسان (یا خط شکسته صلب در سازه‌های معین) ناشی از جابه‌جایی واحد در راستای آن نیروست.',
-        defEn: 'The influence line for any force/moment function matches the deflected shape caused by a unit displacement corresponding to that function.',
-      },
-      {
-        termFa: 'پرش واحد در خط تأثیر برش (Δ = 1.0)',
-        termEn: 'Unit Shear Jump (Δ = 1.0)',
-        defFa: 'در مقطع x0، خط تأثیر برش یک پرش عمودی به اندازه مجموع قدرمطلق مختصه چپ و راست برابر دقیقاً ۱.۰ دارد.',
-        defEn: 'At section x0, IL(V) jumps vertically by |V⁻| + |V⁺| = 1.0 while keeping equal slopes on both segments.',
-      },
-    ],
-    formulas: [
-      {
-        nameFa: 'مختصات خط تأثیر تیر ساده به طول L در مقطع x0',
-        nameEn: 'Simply Supported Beam Influence Line Ordinates at x0',
-        latex: 'IL_V(x_0^-) = -\\frac{x_0}{L},\\quad IL_V(x_0^+) = \\frac{L-x_0}{L},\\quad IL_M(x_0) = \\frac{x_0(L-x_0)}{L}',
-        symbolsFa: 'L: طول دهانه تیر ساده، x0: فاصله مقطع بررسی از تکیه‌گاه چپ A.',
-        symbolsEn: 'L: simple span length, x0: section coordinate from left support A.',
-      },
-      {
-        nameFa: 'پوش پاسخ تحت بار متمرکز P و گسترده زنده w',
-        nameEn: 'Live-Load Envelope Superposition',
-        latex: 'R_{\\max} = \\sum P_k\\,y(x_k) + w_{\\text{live}}\\int_{\\text{lobe}} y(x)\\,dx',
-        symbolsFa: 'y(x): مختصه خط تأثیر، انتگرال روی ناحیه مثبت یا منفی متناسب با بیشینه یا کمینه بودن اثر است.',
-        symbolsEn: 'y(x): influence ordinate; integral is taken over positive or negative lobes separately.',
-      },
-    ],
-    units: [
-      { quantityFa: 'خط تأثیر واکنش / برش', quantityEn: 'IL(R), IL(V)', siUnit: 'kN/kN (dimensionless)', noteFa: 'بدون بعد', noteEn: 'Dimensionless ratio' },
-      { quantityFa: 'خط تأثیر لنگر', quantityEn: 'IL(M)', siUnit: 'm (kN·m/kN)', noteFa: 'واحد طول؛ مساحت زیر IL(M) بر حسب m² است', noteEn: 'Length unit; area under IL(M) is in m²' },
-    ],
-    workedExample: {
-      titleFa: 'پوش بیشینه برش و لنگر تیر پل به طول ۱۲ متر در مقطع x0 = 4 m',
-      titleEn: 'Maximum Shear & Moment Envelopes at x0 = 4 m of a 12 m Bridge Girder',
-      givenFa: 'تیر ساده به طول L = 12 m تحت عبور بار متمرکز متحرک P = 120 kN و بار گسترده زنده الگویی w_live = 15 kN/m قرار دارد. بیشینه برش مثبت، منفی و بیشینه لنگر در x0 = 4 m را بیابید.',
-      givenEn: 'A 12 m simple girder carries a moving point load P = 120 kN and pattern uniform live load w_live = 15 kN/m. Find V⁺, V⁻, and M_max at x0 = 4 m.',
-      steps: [
-        {
-          fa: 'گام ۱: محاسبه مختصات کلیدی خطوط تأثیر برش و لنگر در x0 = 4 m',
-          en: 'Step 1: Compute key influence line ordinates at x0 = 4 m',
-          latex: 'IL_V(4^-)=-\\frac{4}{12}=-0.3333,\\quad IL_V(4^+)=+\\frac{8}{12}=+0.6667,\\quad IL_M(4)=\\frac{4\\times 8}{12}=2.667\\;\\text{m}',
-        },
-        {
-          fa: 'گام ۲: مساحت مثلث مثبت برش (روی طول ۸ متر سمت راست) و مثلث کل لنگر (روی کل دهانه ۱۲ متر)',
-          en: 'Step 2: Areas of positive shear lobe and total moment triangle',
-          latex: 'A_V^+=\\frac{1}{2}(8)(0.6667)=2.667\\;\\text{m},\\quad A_M=\\frac{1}{2}(12)(2.667)=16.0\\;\\text{m}^2',
-        },
-        {
-          fa: 'گام ۳: ترکیب بار متمرکز روی قله با بار گسترده روی ناحیه بحرانی',
-          en: 'Step 3: Combine point load at peak with pattern UDL',
-          latex: 'V^+=120(0.6667)+15(2.667)=120.0\\;\\text{kN},\\quad M_{\\max}=120(2.667)+15(16.0)=560.0\\;\\text{kN}\\cdot\\text{m}',
-        },
-      ],
-      answerFa: 'پاسخ نهایی: در مقطع x0 = 4 m بیشینه برش مثبت +120.0 kN، بیشینه برش منفی -50.0 kN و بیشینه لنگر +560.0 kN·m است.',
-      answerEn: 'Answer: At x0 = 4 m, V⁺ = +120.0 kN, V⁻ = -50.0 kN, and M_max = +560.0 kN·m.',
-    },
-    diagramType: 'struct_influence_line',
-    diagramCaptionFa: 'خطوط تأثیر برش IL(V) با پرش واحد ۱.۰ و خط تأثیر لنگر مثلثی IL(M) در مقطع x₀.',
-    diagramCaptionEn: 'Shear influence line IL(V) with unit jump 1.0 and triangular moment influence line IL(M) at x₀.',
-    commonMistakesFa: [
-      'قرار دادن بار گسترده زنده روی تمام دهانه هنگام محاسبه V⁺ (بار زنده باید فقط روی ناحیه هم‌علامت مثبت یا منفی چیده شود).',
-      'فراموش کردن واحد متر (m) برای مختصه خط تأثیر لنگر خمشى.',
-    ],
-    commonMistakesEn: [
-      'Placing uniform live load across the entire span when computing peak shear V⁺ instead of pattern-loading only the positive lobe.',
-      'Forgetting that IL(M) ordinates carry length units (m), making area under IL(M) carry units of m².',
-    ],
-    practicalNotesFa: [
-      'در طراحی پل برای بار مرده از کل مساحت خط تأثیر (جبری) و برای بار زنده از بیشینه مساحت نواحی هم‌علامت استفاده می‌شود.',
-    ],
-    practicalNotesEn: [
-      'Dead loads act over the entire span (algebraic sum of positive + negative areas), whereas live loads are patterned selectively over critical lobes.',
-    ],
-    exercises: [
-      {
-        id: 'ex_il_1',
-        questionFa: 'قله خط تأثیر لنگر وسط دهانه یک تیر ساده ۱۶ متری چند متر است؟',
-        questionEn: 'What is the peak ordinate of the midspan bending moment influence line on a 16 m simple beam?',
-        solutionFa: 'در وسط دهانه x0 = L/2 = 8 m، قله خط تأثیر برابر L/4 = 16/4 = 4.00 m است.',
-        solutionEn: 'At midspan (x0 = L/2), the peak IL(M) equals L/4 = 16/4 = 4.00 m.',
-        solutionLatex: 'IL_M(L/2) = \\frac{(L/2)(L/2)}{L} = \\frac{L}{4} = 4.00\\;\\text{m}',
-      },
-      {
-        id: 'ex_il_2',
-        questionFa: 'در مثال حل‌شده بالا (L = 12 m, x0 = 4 m)، بیشینه برش منفی V⁻ تحت P = 120 kN و w_live = 15 kN/m را محاسبه کنید.',
-        questionEn: 'Verify V⁻ at x0 = 4 m in the worked example for P = 120 kN and w_live = 15 kN/m.',
-        solutionFa: 'ناحیه منفی از x=0 تا x=4 با ارتفاع 0.3333- و مساحت (1/2)(4)(0.3333)=0.6667 است؛ پس V⁻ = -120(0.3333) - 15(0.6667) = -40 - 10 = -50.0 kN.',
-        solutionEn: 'Negative lobe (0 to 4 m) has ordinate -1/3 and area 2/3 m, giving V⁻ = -40 - 10 = -50.0 kN.',
-        solutionLatex: 'V^- = -120\\left(\\frac{4}{12}\\right) - 15\\left(\\frac{1}{2}\\cdot 4\\cdot\\frac{4}{12}\\right) = -50.0\\;\\text{kN}',
-      },
-    ],
-    summaryFa:
-      'خطوط تأثیر ابزار اصلی تعیین بحرانی‌ترین موقعیت بارهای متحرک برای واکنش‌ها، برش و لنگر در پل‌ها و سازه‌های صنعتی هستند.',
-    summaryEn:
-      'Influence lines identify worst-case moving-load positions and live-load envelopes for bridge and crane-girder reactions, shear, and moment.',
-    references: [
-      'Hibbeler, R. C. (2022). Structural Analysis (11th Ed.), Chapter 6.',
-      'AASHTO LRFD Bridge Design Specifications (Influence Surface & Live Load Placement Concepts).',
-    ],
-    recommendedCalcId: 'structural_lab',
-    recommendedStructuralMode: 'influence_line',
-  },
-
-  f2_3d_structures: {
-    subtopicId: 'f2_3d_structures',
-    facultyId: 'fac02',
-    code: 'SA-207',
-    titleFa: 'تحلیل سازه‌های سه‌بعدی (خرپا و قاب فضایی ۶ درجه آزادی)',
-    titleEn: '3D Structural Analysis (Space Trusses & 6-DOF Space Frames)',
-    prerequisitesFa: ['تحلیل ماتریسی و روش سختی مستقیم دوبعدی', 'پیچش مقطع (J) و خمش دو محوره (Iy, Iz)'],
-    prerequisitesEn: ['2D matrix stiffness method', 'Saint-Venant torsion (GJ) and biaxial bending (EIy, EIz)'],
-    learningObjectivesFa: [
-      'محاسبه کسینوس‌های هادی فضایی (l, m, n) در خرپاهای سه‌بعدی و معادله تعادل 3D گره‌ای',
-      'شناخت ۶ درجه آزادی هر گره در قاب فضایی (ux, uy, uz, θx, θy, θz) و ماتریس سختی موضعی 12×12',
-      'درک نقش بردار جهت‌گیری محور فرعی (Local Web Orientation / Auxiliary Vector) برای تمایز تیرها و ستون‌ها در فضا',
-    ],
-    learningObjectivesEn: [
-      'Compute 3D direction cosines (l, m, n) and spatial nodal equilibrium for space trusses',
-      'Formulate 6 DOFs/node (3 translations + 3 rotations) and the 12×12 space-frame element matrix',
-      'Understand the auxiliary orientation vector required to define principal bending axes Iy, Iz in 3D space',
-    ],
-    introductionFa:
-      'ساختمان‌های نامنظم، سوله‌های فضاکار، دکل‌های انتقال نیرو و پل‌های قوسی رفتاری تماماً سه‌بعدی دارند که با فرض صفحه‌ای دوبعدی قابل تحلیل نیستند. تحلیل سازه‌های سه‌بعدی بسط طبیعی روش سختی مستقیم به فضای XYZ همراه با اندرکنش خمش دومحوره و پیچش است.',
-    introductionEn:
-      'Irregular buildings, space-truss roofs, transmission towers, and curved bridges exhibit 3D behavior—combining biaxial bending, axial force, and torsion—that requires full 3D matrix stiffness analysis beyond planar 2D idealizations.',
-    conceptualExplanationFa: [
-      'در خرپای فضایی (Space Truss)، هر گره ۳ درجه آزادی انتقالی (ux, uy, uz) دارد و ماتریس سختی عضو 6×6 است. در فضای سه‌بعدی شرط ضروری پایداری یک خرپای ساده، چهاروجهی (Tetrahedron) پایه به‌جای مثلث است و معادله تعادل هر گره ۳ معادله مستقل فراهم می‌آورد (m + r = 3j برای معینی).',
-      'در قاب فضایی (Space Frame)، هر گره دارای ۶ درجه آزادی (۳ انتقال و ۳ دوران) بوده و هر عضو با دو گره دارای ماتریس سختی 12×12 است که محوری (EA/L)، پیچشی (GJ/L) و خمش در دو صفحه عمودبرهم (EIy, EIz) را هم‌زمان شامل می‌شود. برای تعریف یکتای صفحه خمش قوی و ضعیف در فضا، علاوه‌بر دو گره ابتدا و انتها به یک نقطه یا بردار کمکی جهت‌گیری (Roll Angle) نیاز است.',
-    ],
-    conceptualExplanationEn: [
-      'In a 3D space truss, each joint has 3 translational DOFs (ux, uy, uz), forming 6×6 member matrices and determinacy criterion m + r = 3j anchored by rigid tetrahedra.',
-      'In a 3D space frame, each node has 6 DOFs (3 translations + 3 rotations), creating a 12×12 local stiffness matrix coupling axial (EA/L), torsional (GJ/L), and biaxial flexural stiffnesses (EIy, EIz). An auxiliary orientation vector is mandatory to orient principal axes in 3D space.',
-    ],
-    definitions: [
-      {
-        termFa: 'کسینوس‌های هادی فضایی (l, m, n)',
-        termEn: '3D Direction Cosines (l, m, n)',
-        defFa: 'مولفه‌های بردار یکه در امتداد محور طولی عضو: l = Δx/L، m = Δy/L و n = Δz/L با شرط l² + m² + n² = 1.',
-        defEn: 'Unit vector components along the member axis: l = Δx/L, m = Δy/L, n = Δz/L satisfying l² + m² + n² = 1.',
-      },
-      {
-        termFa: 'سختی پیچشی سن‌ونان (GJ/L)',
-        termEn: 'Saint-Venant Torsional Stiffness (GJ/L)',
-        defFa: 'رابطه گشتاور پیچشی و زاویه پیچش حول محور طولی عضو x_local در ماتریس 12×12 قاب فضایی.',
-        defEn: 'Torsional torque-twist stiffness around local longitudinal axis x′ inside the 12×12 frame matrix.',
-      },
-    ],
-    formulas: [
-      {
-        nameFa: 'طول فضایی و کسینوس‌های هادی عضو بین دو گره',
-        nameEn: '3D Element Length & Direction Cosines',
-        latex: 'L = \\sqrt{\\Delta x^2 + \\Delta y^2 + \\Delta z^2},\\quad l=\\frac{\\Delta x}{L},\\;m=\\frac{\\Delta y}{L},\\;n=\\frac{\\Delta z}{L}',
-        symbolsFa: 'Δx, Δy, Δz: تفاضل مختصات گره انتها و ابتدا در دستگاه مختصات جهانی XYZ.',
-        symbolsEn: 'Δx, Δy, Δz: global coordinate increments from start node to end node.',
-      },
-      {
-        nameFa: 'تبدیل سختی قاب فضایی و درجه نامعینی خرپای فضایی',
-        nameEn: '3D Transformation & Space Truss Determinacy',
-        latex: '\\mathbf{K}_{\\text{global}} = \\mathbf{T}_{12\\times 12}^T\\,\\mathbf{k}_{\\text{local}}\\,\\mathbf{T}_{12\\times 12},\\qquad D_s^{\\text{truss,3D}} = (m + r) - 3j',
-        symbolsFa: 'T_12×12: ماتریس دوران بلوکی-قطری از ۴ ماتریس کسینوس ۳×۳؛ r≥6 حداقل تکیه‌گاه در فضاست.',
-        symbolsEn: 'T_12×12: block-diagonal rotation matrix of four 3×3 cosine matrices; r≥6 supports needed in 3D.',
-      },
-    ],
-    units: [
-      { quantityFa: 'سختی پیچشی (GJ)', quantityEn: 'Torsional Rigidity (GJ)', siUnit: 'kN·m²', noteFa: 'J: ثابت پیچش سن‌ونان (برای غیرمدور ≠ Ip)', noteEn: 'J: Saint-Venant torsion constant (≠ Ip for non-circular)' },
-      { quantityFa: 'درجه آزادی کل قاب فضایی', quantityEn: 'Total Space Frame DOFs', siUnit: '6·j', noteFa: '۶ برابر تعداد گره‌ها پیش از اعمال قیدها', noteEn: '6 DOFs per node prior to boundary constraints' },
-    ],
-    workedExample: {
-      titleFa: 'محاسبه کسینوس‌های هادی و مولفه‌های جهانی نیروی یک عضو خرپای فضایی',
-      titleEn: 'Direction Cosines & Global Force Components of a 3D Space Truss Bar',
-      givenFa: 'یک عضو فضایی از مبدأ A(0, 0, 0) به گره B(3, 4, 12) متر کشیده شده و تحت نیروی کششی محوری N = +65 kN قرار دارد.',
-      givenEn: 'A 3D truss member connects A(0, 0, 0) to B(3, 4, 12) m under axial tension N = +65 kN.',
-      steps: [
-        {
-          fa: 'گام ۱: محاسبه طول فضایی دقیق عضو AB',
-          en: 'Step 1: Compute exact 3D element length',
-          latex: 'L = \\sqrt{3^2 + 4^2 + 12^2} = \\sqrt{9 + 16 + 144} = \\sqrt{169} = 13.0\\;\\text{m}',
-        },
-        {
-          fa: 'گام ۲: تعیین کسینوس‌های هادی و کنترل شرط یکه‌بودن بردار',
-          en: 'Step 2: Evaluate direction cosines and unit-norm check',
-          latex: 'l=\\frac{3}{13},\\quad m=\\frac{4}{13},\\quad n=\\frac{12}{13},\\qquad l^2+m^2+n^2=\\frac{9+16+144}{169}=1.000',
-        },
-        {
-          fa: 'گام ۳: استخراج مولفه‌های نیروی محوری در دستگاه جهانی XYZ',
-          en: 'Step 3: Resolve axial force into global XYZ components',
-          latex: 'F_x=65\\left(\\frac{3}{13}\\right)=15\\;\\text{kN},\\quad F_y=65\\left(\\frac{4}{13}\\right)=20\\;\\text{kN},\\quad F_z=65\\left(\\frac{12}{13}\\right)=60\\;\\text{kN}',
-        },
-      ],
-      answerFa: 'پاسخ نهایی: طول عضو ۱۳.۰ متر و مولفه‌های جهانی نیرو برابر (Fx=15, Fy=20, Fz=60) kN هستند (√(15²+20²+60²) = 65 kN).',
-      answerEn: 'Answer: L = 13.0 m and global force components are (15, 20, 60) kN.',
-    },
-    diagramType: 'struct_3d_space',
-    diagramCaptionFa: 'نمای قاب فضایی و ۶ درجه آزادی گره‌ای (سه انتقال و سه دوران) در ماتریس سختی 12×12.',
-    diagramCaptionEn: '3D space frame bay illustrating 6 nodal DOFs (3 translations + 3 rotations) in a 12×12 element matrix.',
-    commonMistakesFa: [
-      'جایگذاری ممان اینرسی قطبی Ip به‌جای ثابت پیچشی سن‌ونان J برای مقاطع I-شکل یا مستطیلی در تحلیل قاب فضایی.',
-      'فراموش کردن اینکه یک سازه سه‌بعدی صلب حداقل به r = 6 واکنش تکیه‌گاهی مستقل (غیرهم‌صفحه و غیرموازی) نیاز دارد.',
-    ],
-    commonMistakesEn: [
-      'Substituting polar moment of inertia Ip instead of Saint-Venant torsion constant J for non-circular 3D frame sections.',
-      'Forgetting that rigid 3D space structures require at least r = 6 non-parallel, non-coplanar support reactions.',
-    ],
-    practicalNotesFa: [
-      'در ساختمان‌های متقارن منظم بدون پیچش پلان، می‌توان دو قاب عمودبرهم را جداگانه با تحلیلگر قاب دوبعدی (ابزار ۱۶) بررسی کرد؛ اما در نامنظمی پیچشی، مدل سه‌بعدی الزامی است.',
-    ],
-    practicalNotesEn: [
-      'Symmetric regular frames can often be decoupled into orthogonal 2D planes (Tool 16), whereas torsionally irregular structures require full 3D space analysis.',
-    ],
-    exercises: [
-      {
-        id: 'ex_3d_1',
-        questionFa: 'یک خرپای فضایی دارای j = 8 گره و دو تکیه‌گاه کروی (هر کدام ۳ واکنش) و دو غلتک تک‌محوره است (r = 8). چند عضو برای معینی استاتیکی لازم است؟',
-        questionEn: 'A space truss has j = 8 joints and r = 8 independent support reactions. How many members m make it statically determinate?',
-        solutionFa: 'شرط معینی خرپای فضایی m + r = 3j است ⇒ m = 3(8) - 8 = 16 عضو.',
-        solutionEn: 'Using m + r = 3j gives m = 3(8) - 8 = 16 members.',
-        solutionLatex: 'm = 3j - r = 3(8) - 8 = 16',
-      },
-      {
-        id: 'ex_3d_2',
-        questionFa: 'اگر یک قاب فضایی دارای ۲ گره آزاد و ۲ گره کاملاً گیردار باشد، ابعاد ماتریس سختی کاهش‌یافته [K_ff] چند در چند است؟',
-        questionEn: 'What is the size of the reduced global stiffness matrix [K_ff] for a 3D frame with 2 free nodes and 2 fixed supports?',
-        solutionFa: 'هر گره آزاد دارای ۶ درجه آزادی است ⇒ ۲ × ۶ = ۱۲ درجه آزادی فعال ⇒ ماتریس ۱۲×۱۲.',
-        solutionEn: 'Each free node has 6 DOFs, giving 2 × 6 = 12 active DOFs ⇒ a 12×12 matrix.',
-        solutionLatex: 'D_k = 6 \\times 2 = 12 \\implies [K_{ff}] \\in \\mathbb{R}^{12\\times 12}',
-      },
-    ],
-    summaryFa:
-      'تحلیل سه‌بعدی با بسط درجات آزادی به ۶ مولفه در گره و تبدیل ماتریسی [T]ᵀ[k][T]، رفتار فضایی پیچش و خمش دو محوره را مدل‌سازی می‌کند.',
-    summaryEn:
-      '3D structural analysis extends matrix stiffness to 6 DOFs/node via [T]ᵀ[k][T], capturing biaxial bending, axial force, and Saint-Venant torsion simultaneously.',
-    references: [
-      'McGuire, W., Gallagher, R. H., & Ziemian, R. D. (2000). Matrix Structural Analysis (2nd Ed.), Chapter 5.',
-      'Kassimali, A. (2020). Matrix Analysis of Structures (3rd Ed.), Chapters 6–8.',
-    ],
-    recommendedCalcId: 'frame_2d',
+    ...FAC02_PHASE5_UPGRADES.f2_moment_dist,
   },
 };

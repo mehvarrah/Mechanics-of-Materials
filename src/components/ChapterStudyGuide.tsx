@@ -1,18 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
   Calculator,
   CheckCircle2,
   Compass,
+  ImageOff,
+  Layers,
   Lightbulb,
   ListChecks,
+  Maximize2,
   Sigma,
+  Table2,
   Wrench,
+  X,
 } from 'lucide-react';
 import type { ChapterRichMeta } from '../data/chapters_rich';
 import { CHAPTER_FULL_LESSONS } from '../data/chapter_lessons_full';
+import { MECHANICS_CHAPTER_VISUALS } from '../data/mechanics_chapter_visuals';
 import type { LangMode } from './ChapterSandbox';
+import { MechanicsChapterDiagram } from './MechanicsChapterDiagram';
 import { RichMathText, TextbookMath } from './TextbookMath';
 
 interface ChapterStudyGuideProps {
@@ -29,8 +36,24 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
   compactHeader = false,
 }) => {
   const [activeTab, setActiveTab] = useState<StudyTab>('concepts');
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const fullLesson = CHAPTER_FULL_LESSONS[chapterMeta.id];
+  const visualPack = MECHANICS_CHAPTER_VISUALS[chapterMeta.id];
+
+  useEffect(() => {
+    setLightboxOpen(false);
+  }, [chapterMeta.id]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxOpen]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -41,8 +64,8 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
   const tabs: { id: StudyTab; fa: string; en: string; icon: React.ReactNode }[] = [
     {
       id: 'concepts',
-      fa: '۱. پارامترها و درسنامه جامع',
-      en: '1. Parameters & Full Lesson',
+      fa: '۱. تصاویر، نمودارها و درسنامه',
+      en: '1. Visuals, Tables & Lesson',
       icon: <BookOpen className="w-3.5 h-3.5 shrink-0" />,
     },
     {
@@ -74,8 +97,8 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
             <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
             <span>
               {compactHeader
-                ? t('درسنامه جامع و تشریح پارامترهای فصل', 'Comprehensive Chapter Guide & Parameters')
-                : t('درسنامه جامع مهندسی فصل (پارامترها، مفاهیم و مثال حل‌شده)', 'Complete Chapter Textbook Guide (Parameters, Theory & Worked Example)')}
+                ? t('درسنامه مصور، جدول و تشریح پارامترهای فصل', 'Visual Guide, Tables & Parameters')
+                : t('درسنامه جامع و مصور فصل (تصویر واقعی، نمودار تحلیلی، جدول و مثال)', 'Complete Visual Chapter Guide (Lab Photo, Diagram, Tables & Theory)')}
             </span>
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular" dir="ltr">
@@ -110,9 +133,121 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
       <div className="p-5 sm:p-6">
         {activeTab === 'concepts' && (
           <div className="space-y-7">
+            {/* PART 0: VISUAL LAB PHOTO & BESPOKE ENGINEERING DIAGRAM */}
+            {visualPack && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
+                    <Layers className="w-4 h-4 shrink-0" />
+                    <span>
+                      {t(
+                        'بخش ۰ (بصری و شهودی): تصویر آزمایشگاهی واقعی و نمودار مفهومی فصل',
+                        'Visual Atlas: Laboratory View & Conceptual Master Diagram'
+                      )}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {uiLang === 'fa' ? 'برای بزرگ‌نمایی روی تصویر کلیک کنید' : 'Click photo to inspect full size'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                  {/* Real Engineering Photo Card */}
+                  <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] overflow-hidden flex flex-col">
+                    <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+                      {!failedImages[visualPack.photo.src] ? (
+                        <button
+                          type="button"
+                          onClick={() => setLightboxOpen(true)}
+                          aria-label={
+                            uiLang === 'fa'
+                              ? `بزرگ‌نمایی: ${visualPack.photo.titleFa}`
+                              : `Inspect: ${visualPack.photo.titleEn}`
+                          }
+                          className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+                        >
+                          <img
+                            src={visualPack.photo.src}
+                            alt={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                            referrerPolicy="no-referrer"
+                            loading="eager"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [visualPack.photo.src]: true }))
+                            }
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                          <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                            <Maximize2 className="w-3 h-3" />
+                            <span>{uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Inspect'}</span>
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-500 dark:text-slate-400">
+                          <ImageOff className="w-6 h-6 text-slate-400" />
+                          <span className="text-xs font-semibold">
+                            {langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <figcaption className="p-3.5 flex-1 flex flex-col justify-between gap-2 border-t border-slate-200/80 dark:border-slate-800">
+                      <div className="space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                          <RichMathText
+                            text={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                          />
+                        </div>
+                        {langMode === 'bi' && (
+                          <div className="text-[11px] text-teal-700 dark:text-teal-400 font-medium" dir="ltr">
+                            <RichMathText text={visualPack.photo.titleEn} />
+                          </div>
+                        )}
+                        <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <RichMathText
+                            text={langMode === 'en' ? visualPack.photo.captionEn : visualPack.photo.captionFa}
+                          />
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/60 px-2.5 py-1.5 text-[11px] text-teal-900 dark:text-teal-200 leading-relaxed">
+                        <RichMathText
+                          text={langMode === 'en' ? visualPack.photo.calloutEn : visualPack.photo.calloutFa}
+                        />
+                      </div>
+                    </figcaption>
+                  </figure>
+
+                  {/* Bespoke Vector Chapter Schematic / Plot */}
+                  <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+                    <div className="space-y-0.5">
+                      <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                        <RichMathText
+                          text={langMode === 'en' ? visualPack.diagram.titleEn : visualPack.diagram.titleFa}
+                        />
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <RichMathText
+                          text={langMode === 'en' ? visualPack.diagram.subtitleEn : visualPack.diagram.subtitleFa}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 p-2 overflow-hidden">
+                      <MechanicsChapterDiagram chapterId={chapterMeta.id} langMode={langMode} />
+                    </div>
+
+                    <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <RichMathText
+                        text={langMode === 'en' ? visualPack.diagram.captionEn : visualPack.diagram.captionFa}
+                      />
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* PART 1 (FIRST): COMPLETE PARAMETER & SYMBOL GLOSSARY */}
             {fullLesson && fullLesson.parameters.length > 0 && (
-              <div className="space-y-3">
+              <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                     <Sigma className="w-4 h-4 shrink-0" />
@@ -248,6 +383,91 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                 </ul>
               </div>
             </div>
+
+            {/* PART 2.5: STRUCTURED ENGINEERING COMPARISON & REFERENCE TABLE */}
+            {visualPack && visualPack.table && (
+              <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
+                    <Table2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      <RichMathText
+                        text={langMode === 'en' ? visualPack.table.titleEn : visualPack.table.titleFa}
+                      />
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <RichMathText
+                      text={langMode === 'en' ? visualPack.table.subtitleEn : visualPack.table.subtitleFa}
+                    />
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#0D171B]">
+                  <table className="w-full text-xs text-start border-collapse">
+                    <thead>
+                      <tr className="bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
+                        {(langMode === 'en' ? visualPack.table.headersEn : visualPack.table.headersFa).map(
+                          (hdr, hIdx) => (
+                            <th key={hIdx} className="px-3.5 py-2.5 font-bold whitespace-nowrap">
+                              <RichMathText text={hdr} />
+                            </th>
+                          )
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">
+                      {visualPack.table.rows.map((row, rIdx) => {
+                        const primaryCells = langMode === 'en' ? row.cellsEn : row.cellsFa;
+                        return (
+                          <tr
+                            key={rIdx}
+                            className={
+                              row.highlight
+                                ? 'bg-teal-50/45 dark:bg-teal-950/20'
+                                : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/30'
+                            }
+                          >
+                            {primaryCells.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-3.5 py-2.5 align-top leading-relaxed font-mono-tabular ${
+                                  cIdx === 0
+                                    ? 'font-bold text-slate-900 dark:text-white'
+                                    : 'text-slate-700 dark:text-slate-300'
+                                }`}
+                              >
+                                <RichMathText text={cell} />
+                                {langMode === 'bi' && row.cellsEn[cIdx] && cIdx === 0 && (
+                                  <div
+                                    className="text-[10.5px] font-normal text-teal-700 dark:text-teal-400 mt-0.5"
+                                    dir="ltr"
+                                  >
+                                    <RichMathText text={row.cellsEn[cIdx]} />
+                                  </div>
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {(visualPack.table.noteFa || visualPack.table.noteEn) && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <RichMathText
+                      text={
+                        langMode === 'en'
+                          ? visualPack.table.noteEn || ''
+                          : visualPack.table.noteFa || ''
+                      }
+                    />
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* PART 3: STRUCTURED TEXTBOOK SUB-LESSONS */}
             {fullLesson && fullLesson.lessons.length > 0 && (
@@ -573,6 +793,51 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
           </div>
         )}
       </div>
+
+      {/* Photo Inspection Lightbox Modal */}
+      {lightboxOpen && visualPack && !failedImages[visualPack.photo.src] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-3xl w-full bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-2xl"
+          >
+            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                <RichMathText
+                  text={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label={uiLang === 'fa' ? 'بستن بزرگ‌نمایی' : 'Close inspection view'}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-slate-950 aspect-[4/3] w-full overflow-hidden">
+              <img
+                src={visualPack.photo.src}
+                alt={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <RichMathText
+                text={langMode === 'en' ? visualPack.photo.captionEn : visualPack.photo.captionFa}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

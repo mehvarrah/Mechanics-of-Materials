@@ -19,7 +19,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { TOPIC_ANIM_META, type TopicAnimId } from './data/topic_anim_meta';
 import type { AssignmentTab } from './components/NativeAssignmentsView';
 import type { AnimationSceneId } from './components/StructuralAnimationStudio';
-import { CALCULATORS, type CalculatorId } from './components/EngineeringCalculatorsView';
+import { CALCULATORS, type CalculatorId } from './data/calculators_catalog';
 import { UniversityHomeView } from './components/UniversityHomeView';
 import { FacultySidebarNav } from './components/FacultySidebarNav';
 import {
@@ -88,34 +88,47 @@ import {
   Menu,
 } from 'lucide-react';
 
-const NativeModulePlayer = React.lazy(() =>
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+): React.LazyExoticComponent<T> {
+  return React.lazy(async () => {
+    try {
+      return await factory();
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+      return await factory();
+    }
+  });
+}
+
+const NativeModulePlayer = lazyWithRetry(() =>
   import('./components/NativeModulePlayer').then((m) => ({ default: m.NativeModulePlayer }))
 );
-const NativeAssignmentsView = React.lazy(() =>
+const NativeAssignmentsView = lazyWithRetry(() =>
   import('./components/NativeAssignmentsView').then((m) => ({ default: m.NativeAssignmentsView }))
 );
-const AppendicesReference = React.lazy(() =>
+const AppendicesReference = lazyWithRetry(() =>
   import('./components/AppendicesReference').then((m) => ({ default: m.AppendicesReference }))
 );
-const MechanicsIntroView = React.lazy(() =>
+const MechanicsIntroView = lazyWithRetry(() =>
   import('./components/MechanicsIntroView').then((m) => ({ default: m.MechanicsIntroView }))
 );
-const CivilIntroView = React.lazy(() =>
+const CivilIntroView = lazyWithRetry(() =>
   import('./components/CivilIntroView').then((m) => ({ default: m.CivilIntroView }))
 );
-const EngineeringCalculatorsView = React.lazy(() =>
+const EngineeringCalculatorsView = lazyWithRetry(() =>
   import('./components/EngineeringCalculatorsView').then((m) => ({ default: m.EngineeringCalculatorsView }))
 );
-const AdvancedTopicsView = React.lazy(() =>
+const AdvancedTopicsView = lazyWithRetry(() =>
   import('./components/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }))
 );
-const StructuralAnimationStudio = React.lazy(() =>
+const StructuralAnimationStudio = lazyWithRetry(() =>
   import('./components/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
 );
-const TopicAnimationPlayer = React.lazy(() =>
+const TopicAnimationPlayer = lazyWithRetry(() =>
   import('./components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }))
 );
-const FacultiesPortalView = React.lazy(() =>
+const FacultiesPortalView = lazyWithRetry(() =>
   import('./components/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }))
 );
 

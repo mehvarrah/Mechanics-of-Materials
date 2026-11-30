@@ -212,6 +212,135 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     );
   }
 
+  if (type === 'geo_slope_stability') {
+    return (
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+        <defs>
+          <marker id="slpArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
+          </marker>
+        </defs>
+        {/* Slope Profile */}
+        <polygon points="20,175 110,175 235,55 395,55 395,175" fill="#fef3c7" fillOpacity="0.45" />
+        <polyline points="20,175 110,175 235,55 395,55" fill="none" stroke="#92400e" strokeWidth="2.2" />
+
+        {/* Phreatic groundwater line */}
+        <path d="M 110 175 Q 205 122 395 104" fill="none" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="5 3" />
+        <text x="305" y="98" fontSize="9.5" fontWeight="700" fill="#0284c7">GWT / Phreatic</text>
+
+        {/* Circular slip arc */}
+        <path d="M 115 175 A 138 138 0 0 0 308 55" fill="none" stroke="#e11d48" strokeWidth="2.4" />
+        {/* Center O and Radius R */}
+        <circle cx="145" cy="36" r="3.5" fill="#0f766e" />
+        <text x="153" y="34" fontSize="10" fontWeight="700" fill="#0f766e">O (Center)</text>
+        <line x1="145" y1="36" x2="215" y2="148" stroke="#0f766e" strokeWidth="1.3" strokeDasharray="3 3" />
+        <text x="168" y="88" fontSize="10" fontWeight="700" fill="#0f766e">R</text>
+
+        {/* Vertical slices */}
+        <line x1="175" y1="112" x2="175" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="215" y1="74" x2="215" y2="150" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="255" y1="55" x2="255" y2="120" stroke="#64748b" strokeWidth="1.2" />
+
+        {/* Slice weight & angle */}
+        <line x1="235" y1="76" x2="235" y2="112" stroke="#e11d48" strokeWidth="2" markerEnd="url(#slpArr)" />
+        <text x="239" y="94" fontSize="10" fontWeight="700" fill="#e11d48"><SvgSymText text="W_i" /></text>
+        <text x="218" y="166" fontSize="9.5" fontWeight="700" fill="#334155"><SvgSymText text="α_i, u_i" /></text>
+
+        <text x="24" y="194" fontSize="10" fontWeight="700" fill="#0f766e">
+          <SvgSymText text="FS = Σ[c'·b_i + (W_i − u_i·b_i)tanφ'] / [m_α · ΣW_i·sinα_i]" />
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'geo_seismic_liquefaction') {
+    return (
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+        {/* Left: Untreated Liquefiable Zone */}
+        <rect x="20" y="54" width="175" height="24" fill="#fef3c7" fillOpacity="0.6" stroke="#d97706" strokeWidth="1.2" />
+        <rect x="20" y="78" width="175" height="68" fill="#bae6fd" fillOpacity="0.55" stroke="#0284c7" strokeWidth="1.2" />
+        <rect x="20" y="146" width="175" height="28" fill="#cbd5e1" stroke="#334155" strokeWidth="1.4" />
+        <line x1="20" y1="78" x2="195" y2="78" stroke="#0284c7" strokeWidth="2" strokeDasharray="4 3" />
+        {/* Tilted building & sand boil */}
+        <polygon points="75,54 135,62 140,28 80,20" fill="#fecdd3" stroke="#e11d48" strokeWidth="1.6" />
+        <path d="M 46 78 L 46 52 M 40 52 Q 46 44 52 52" fill="none" stroke="#e11d48" strokeWidth="1.6" />
+        <text x="32" y="114" fontSize="9.5" fontWeight="700" fill="#e11d48"><SvgSymText text="Loose Sand (r_u → 1)" /></text>
+        <text x="48" y="164" fontSize="9.5" fontWeight="700" fill="#334155">Bedrock (Vs,30)</text>
+
+        {/* Right: Stone Columns Mitigation */}
+        <rect x="225" y="54" width="175" height="24" fill="#fef3c7" fillOpacity="0.6" stroke="#d97706" strokeWidth="1.2" />
+        <rect x="225" y="78" width="175" height="68" fill="#d1fae5" fillOpacity="0.45" stroke="#059669" strokeWidth="1.2" />
+        <rect x="225" y="146" width="175" height="28" fill="#cbd5e1" stroke="#334155" strokeWidth="1.4" />
+        {/* Stone columns */}
+        <rect x="248" y="54" width="16" height="92" fill="#94a3b8" stroke="#334155" strokeWidth="1.2" />
+        <rect x="292" y="54" width="16" height="92" fill="#94a3b8" stroke="#334155" strokeWidth="1.2" />
+        <rect x="336" y="54" width="16" height="92" fill="#94a3b8" stroke="#334155" strokeWidth="1.2" />
+        <rect x="372" y="54" width="16" height="92" fill="#94a3b8" stroke="#334155" strokeWidth="1.2" />
+        {/* Level building */}
+        <rect x="268" y="20" width="84" height="34" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.6" />
+        <text x="275" y="40" fontSize="9.5" fontWeight="700" fill="#0f766e">Stone Columns</text>
+        <text x="234" y="164" fontSize="9.5" fontWeight="700" fill="#059669"><SvgSymText text="Reduced CSR (K_G), Drain" /></text>
+
+        <text x="64" y="193" fontSize="10.5" fontWeight="700" fill="#0f766e">
+          <SvgSymText text="FS_liq = (CRR_7.5 · MSF) / CSR ≥ 1.25" />
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'geo_software_capstone') {
+    return (
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+        {/* Left Zone: FEM Mesh (PLAXIS 2D / RS2) vs LEM */}
+        <rect x="16" y="18" width="188" height="148" rx="8" fill="#f8fafc" fillOpacity="0.85" stroke="#cbd5e1" strokeWidth="1.2" />
+        <text x="110" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f766e">
+          FEM Mesh (Hardening Soil)
+        </text>
+        {/* Excavation cutaway + diaphragm wall + tieback anchors */}
+        <polygon points="28,62 96,62 96,104 192,104 192,150 28,150" fill="#bae6fd" fillOpacity="0.45" stroke="#0284c7" strokeWidth="1.3" />
+        {/* Triangular mesh lines */}
+        <polyline points="28,62 62,84 96,62 62,104 28,104 62,84 62,130 96,104 144,126 192,104" fill="none" stroke="#0f766e" strokeOpacity="0.45" strokeWidth="1" />
+        <line x1="62" y1="130" x2="144" y2="126" stroke="#0f766e" strokeOpacity="0.45" strokeWidth="1" />
+        <line x1="96" y1="104" x2="96" y2="150" stroke="#0f766e" strokeOpacity="0.45" strokeWidth="1" />
+        <line x1="144" y1="104" x2="144" y2="150" stroke="#0f766e" strokeOpacity="0.45" strokeWidth="1" />
+        {/* Diaphragm wall + anchors */}
+        <rect x="93" y="56" width="6" height="84" fill="#475569" stroke="#0f172a" strokeWidth="1.2" />
+        <line x1="93" y1="74" x2="52" y2="90" stroke="#e11d48" strokeWidth="1.8" />
+        <line x1="93" y1="90" x2="54" y2="106" stroke="#e11d48" strokeWidth="1.8" />
+        <text x="40" y="52" fontSize="8.5" fontWeight="700" fill="#e11d48">
+          <SvgSymText text="E_ur ≈ 3·E_50" />
+        </text>
+        <text x="145" y="96" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0369a1">
+          <SvgSymText text="δ_h < 0.002H" />
+        </text>
+
+        {/* Right Zone: 5 Capstone Modules Matrix */}
+        <rect x="216" y="18" width="188" height="148" rx="8" fill="#f8fafc" fillOpacity="0.85" stroke="#cbd5e1" strokeWidth="1.2" />
+        <text x="310" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="#334155">
+          5 Capstone Projects + Hand QA
+        </text>
+        <rect x="226" y="44" width="168" height="20" rx="4" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1" />
+        <text x="232" y="57" fontSize="8.5" fontWeight="700" fill="#0f766e">1. Piled-Raft Mat (SAFE k_s)</text>
+
+        <rect x="226" y="68" width="168" height="20" rx="4" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1" />
+        <text x="232" y="81" fontSize="8.5" fontWeight="700" fill="#0369a1">2. Deep Cut Anchors (PLAXIS HS)</text>
+
+        <rect x="226" y="92" width="168" height="20" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="1" />
+        <text x="232" y="105" fontSize="8.5" fontWeight="700" fill="#92400e">3. Dam Seepage + Slope (SEEP/W)</text>
+
+        <rect x="226" y="116" width="168" height="20" rx="4" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1" />
+        <text x="232" y="129" fontSize="8.5" fontWeight="700" fill="#5b21b6">4. Bridge Pile Group (GEC-12)</text>
+
+        <rect x="226" y="140" width="168" height="20" rx="4" fill="#ffe4e6" stroke="#e11d48" strokeWidth="1" />
+        <text x="232" y="153" fontSize="8.5" fontWeight="700" fill="#be123c">5. Liquefaction Columns (K_G, PVD)</text>
+
+        <text x="48" y="191" fontSize="10" fontWeight="700" fill="#0f766e">
+          <SvgSymText text="ΣM_sf (FEM) ≈ FS_Bishop (LEM) — Always Cross-Check by Hand" />
+        </text>
+      </svg>
+    );
+  }
+
   // geo_deep_piles
   return (
     <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
