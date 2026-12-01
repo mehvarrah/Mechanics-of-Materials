@@ -152,6 +152,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
     setNoteOpen(false);
     setLightboxFigure(null);
     setShowVisualStudio(defaultVisualTab !== null);
+    setRevealedExercises({});
+    setReadyAnswers({});
+    setReadyChecked(false);
+    setTieredQuizAnswers({});
+    setTieredQuizChecked({});
+    setFailedImages({});
   }, [lesson.facultyId, lesson.subtopicId, defaultVisualTab]);
 
   useEffect(() => {

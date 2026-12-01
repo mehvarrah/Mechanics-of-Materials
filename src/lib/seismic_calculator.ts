@@ -391,10 +391,11 @@ export function calcSeismicLab(mode: SeismicModeId, raw: SeismicLabInputs): Calc
 
   const D_m = D_mm / 1000;
   // LRB bilinear parameters: K1 = 10*Kd -> yield displacement Dy = Qy / (K1 - Kd) = Qy / (9*Kd)
-  const Dy_m = Qy > 0 ? Math.min(0.4 * D_m, Qy / (9 * Kd)) : 0;
-  const Keff = Kd + Qy / D_m; // kN/m
+  const Dy_m = Qy > 0 ? Qy / (9 * Kd) : 0;
+  const isElastic = Qy > 0 && D_m <= Dy_m;
+  const Keff = isElastic ? 10 * Kd : Kd + Qy / D_m; // kN/m
   const Teff = 2 * Math.PI * Math.sqrt(Wsup / (G_ACC * Keff));
-  const Ed_kJm = 4 * Qy * Math.max(0, D_m - Dy_m); // energy dissipated per cycle (kJ = kN·m)
+  const Ed_kJm = isElastic ? 0 : 4 * Qy * Math.max(0, D_m - Dy_m); // energy dissipated per cycle (kJ = kN·m)
   const beta_hyst = Ed_kJm / (2 * Math.PI * Keff * D_m * D_m);
   const beta_eff = beta_hyst + zetaSup / 100;
   const beta_pct = beta_eff * 100;
@@ -405,6 +406,10 @@ export function calcSeismicLab(mode: SeismicModeId, raw: SeismicLabInputs): Calc
 
   const warningsFa: string[] = [];
   const warningsEn: string[] = [];
+  if (isElastic) {
+    warningsFa.push(`تغییرمکان طراحی (${D_mm.toFixed(1)} mm) کوچک‌تر یا مساوی تغییرمکان تسلیم هسته سربی (D_y = ${(Dy_m * 1000).toFixed(1)} mm) است؛ جداساز در ناحیه الاستیک باقی می‌ماند و استهلاک هیسترزیس صفر است.`);
+    warningsEn.push(`Design displacement (${D_mm.toFixed(1)} mm) <= yield displacement Dy (${(Dy_m * 1000).toFixed(1)} mm); isolator remains elastic with zero hysteretic damping.`);
+  }
   if (Teff < 2.0) {
     warningsFa.push(`زمان تناوب مؤثر سیستم جداسازشده (T_eff = ${Teff.toFixed(2)} s) کمتر از ۲.۰ ثانیه است؛ برای جداسازی مؤثر معمولاً T_eff ≥ 2.0–3.0 s هدف‌گذاری می‌شود.`);
     warningsEn.push(`Effective isolated period (${Teff.toFixed(2)} s) is under 2.0 s; softer isolators improve period-shift isolation.`);

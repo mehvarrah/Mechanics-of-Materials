@@ -302,7 +302,18 @@ export function calcSteelLab(mode: SteelModeId, raw: SteelLabInputs): CalcOutput
 
     const phiMn_kNm = 0.90 * Mn_kNm;
     const Aw = dBeam * tw;
-    const phiVn_kN = 1.0 * 0.60 * Fy * Aw * 1e-3; // Cv1=1.0 compact web reference
+    const hOverTw = dBeam / tw;
+    const webCompactLim = 2.24 * Math.sqrt(E_MPa / Fy);
+    let phiV = 1.0;
+    let Cv1 = 1.0;
+    if (hOverTw > webCompactLim) {
+      // AISC 360 G2.1(b) for unstiffened webs (kv = 5.34)
+      phiV = 0.90;
+      const kv = 5.34;
+      const cvLim = 1.10 * Math.sqrt((kv * E_MPa) / Fy);
+      Cv1 = hOverTw <= cvLim ? 1.0 : cvLim / hOverTw;
+    }
+    const phiVn_kN = phiV * 0.60 * Fy * Aw * Cv1 * 1e-3;
     const util = phiMn_kNm > 1e-6 ? Mu / phiMn_kNm : 999;
 
     const warningsFa: string[] = [];
@@ -315,6 +326,10 @@ export function calcSteelLab(mode: SteelModeId, raw: SteelLabInputs): CalcOutput
       warningsFa.push(`${zoneFa}: کاهش طول مهار نشده جانبی یا استفاده از C_b > 1 ظرفیت خمشی را تا M_p بازیابی می‌کند.`);
       warningsEn.push(`${zoneEn}: bracing compression flange closer to Lp recovers full plastic strength Mp.`);
     }
+    if (hOverTw > webCompactLim) {
+      warningsFa.push(`لاغری جان (d/t_w = ${hOverTw.toFixed(1)} > ${webCompactLim.toFixed(1)}) از حد فشردگی AISC G2.1 فراتر رفت؛ ضرایب φ_v = 0.90 و C_v1 = ${Cv1.toFixed(3)} اعمال شد.`);
+      warningsEn.push(`Web slenderness (d/tw = ${hOverTw.toFixed(1)} > ${webCompactLim.toFixed(1)}) exceeds AISC G2.1(a); φv = 0.90 and Cv1 = ${Cv1.toFixed(3)} applied.`);
+    }
 
     return {
       ok: true,
@@ -326,7 +341,7 @@ export function calcSteelLab(mode: SteelModeId, raw: SteelLabInputs): CalcOutput
         { id: 'Lr', labelFa: 'طول حد کمانش الاستیک (L_r)', labelEn: 'Elastic LTB Limit L_r', value: Lr_mm / 1000, unit: 'm', decimals: 2 },
         { id: 'Mn', labelFa: 'مقاومت خمشی اسمی تیر (M_n)', labelEn: 'Nominal Flexural Capacity M_n', value: Mn_kNm, unit: 'kN·m', decimals: 1 },
         { id: 'phiMn', labelFa: 'مقاومت خمشی طراحی (0.90 M_n)', labelEn: 'Design Flexural Capacity φ_b M_n', value: phiMn_kNm, unit: 'kN·m', decimals: 1, highlight: true },
-        { id: 'phiVn', labelFa: 'ظرفیت برشی جان فشرده (φ_v V_n)', labelEn: 'Compact Web Shear Capacity', value: phiVn_kN, unit: 'kN', decimals: 1 },
+        { id: 'phiVn', labelFa: `ظرفیت برشی جان (φ_v V_n، C_v1=${Cv1.toFixed(2)})`, labelEn: `Web Shear Capacity (Cv1=${Cv1.toFixed(2)})`, value: phiVn_kN, unit: 'kN', decimals: 1 },
         { id: 'util', labelFa: 'نسبت بهره‌برداری (M_u / φ_b M_n)', labelEn: 'Utilization Ratio', value: util, unit: '', decimals: 2, highlight: true },
       ],
       steps: [

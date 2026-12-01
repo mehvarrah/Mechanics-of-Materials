@@ -25,6 +25,10 @@ import { ADVANCED_TOPICS } from '../src/components/AdvancedTopicsView';
 import { ADVANCED_TOPICS_GUIDES } from '../src/data/advanced_topics_data';
 import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
+import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
+import { FAC02_BIBLIOGRAPHY } from '../src/data/fac02_core_curriculum';
+import { FAC03_BIBLIOGRAPHY } from '../src/data/fac03_core_curriculum';
+import { FAC04_BIBLIOGRAPHY } from '../src/data/fac04_core_curriculum';
 import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals';
 
 let passed = 0;
@@ -212,6 +216,27 @@ for (const ch of chapters) {
       ? path.join(publicDir, cleanRef.slice(1))
       : path.resolve(publicDir, cleanRef);
     check(`Chapter ${ch.id} visual photo "${vp.photo.src}" exists in public/`, fs.existsSync(resolved), resolved);
+  }
+}
+
+console.log('=== 6. Verifying Academic Bibliography References Across Core Faculties ===');
+const validBibIds = new Set<string>([
+  ...FAC02_BIBLIOGRAPHY.map((b) => b.id),
+  ...FAC03_BIBLIOGRAPHY.map((b) => b.id),
+  ...FAC04_BIBLIOGRAPHY.map((b) => b.id),
+]);
+for (const [facName, dict] of [
+  ['fac02', FAC02_STRUCTURAL_LESSONS],
+  ['fac03', FAC03_GEOTECH_LESSONS],
+  ['fac04', FAC04_HIGHWAY_LESSONS],
+] as const) {
+  const seen = new Set<string>();
+  for (const lesson of Object.values(dict)) {
+    if (seen.has(lesson.subtopicId)) continue;
+    seen.add(lesson.subtopicId);
+    for (const bid of lesson.academicExt?.bibliographyIds ?? []) {
+      check(`${facName}/${lesson.subtopicId} bibliographyId "${bid}" resolves`, validBibIds.has(bid));
+    }
   }
 }
 

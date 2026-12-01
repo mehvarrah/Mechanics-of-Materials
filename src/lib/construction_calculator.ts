@@ -159,13 +159,25 @@ export function calcConstructionLab(mode: ConstructionModeId, raw: ConstructionL
     const eac = bac / cpi;
     const etc = eac - ac;
     const vac = bac - eac;
-    const tcpi = (bac - ev) / Math.max(1e-6, bac - ac);
+    const bacExhausted = ac >= bac;
+    const tcpi =
+      ev >= bac
+        ? 0
+        : bacExhausted
+        ? (bac - ev) / Math.max(1e-6, eac - ac)
+        : (bac - ev) / Math.max(1e-6, bac - ac);
 
     const warningsFa: string[] = [];
     const warningsEn: string[] = [];
+    if (bacExhausted) {
+      warningsFa.push(`هزینه واقعی (AC = ${ac.toFixed(1)}) به بودجه مصوب اولیه (BAC = ${bac.toFixed(1)}) رسیده یا از آن عبور کرده است؛ شاخص TCPI بر مبنای برآورد جدید EAC محاسبه شد.`);
+      warningsEn.push(`Actual Cost (AC = ${ac.toFixed(1)}) has reached or exceeded BAC (${bac.toFixed(1)}); TCPI is computed against revised EAC.`);
+    }
     if (cpi < 1.0 || spi < 1.0) {
-      warningsFa.push(`پروژه دارای انحراف منفی (CPI = ${cpi.toFixed(2)}, SPI = ${spi.toFixed(2)}) است؛ یعنی با تأخیر زمانی و اضافه هزینه پیش می‌رود.`);
-      warningsEn.push(`Project is ${spi < 1 ? 'behind schedule' : 'ahead'} (SPI=${spi.toFixed(2)}) and ${cpi < 1 ? 'over budget' : 'under budget'} (CPI=${cpi.toFixed(2)}).`);
+      const schedFa = spi < 1 ? 'با تأخیر زمانی' : 'جلوتر یا مطابق برنامه';
+      const costFa = cpi < 1 ? 'با اضافه‌هزینه' : 'در محدوده بودجه';
+      warningsFa.push(`پروژه دارای انحراف عملکرد (CPI = ${cpi.toFixed(2)}، SPI = ${spi.toFixed(2)}) است؛ وضعیت: ${schedFa} و ${costFa}.`);
+      warningsEn.push(`Project is ${spi < 1 ? 'behind schedule' : 'on/ahead of schedule'} (SPI=${spi.toFixed(2)}) and ${cpi < 1 ? 'over budget' : 'on/under budget'} (CPI=${cpi.toFixed(2)}).`);
     }
 
     return {
@@ -329,7 +341,8 @@ export function calcConstructionLab(mode: ConstructionModeId, raw: ConstructionL
   const ltifr = (lt * 1000000) / hrs; // Lost Time Injury Frequency Rate per 1M man-hrs
   const covPct = (sdFc / meanFc) * 100;
   const fcr1 = fcSpec + 1.34 * sdFc;
-  const fcr2 = fcSpec + 2.33 * sdFc - 3.5; // SI metric equivalent of -500 psi for fc <= 35 MPa
+  // ACI 318 / ACI 301 SI: for fc' <= 35 MPa -> fc' + 2.33*s - 3.5; for fc' > 35 MPa -> 0.90*fc' + 2.33*s
+  const fcr2 = fcSpec > 35 ? 0.90 * fcSpec + 2.33 * sdFc : fcSpec + 2.33 * sdFc - 3.5;
   const fcrReq = Math.max(fcr1, fcr2);
   const qcMargin = meanFc - fcrReq;
 

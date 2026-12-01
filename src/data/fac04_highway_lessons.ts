@@ -7057,7 +7057,7 @@ export const FAC04_HIGHWAY_LESSONS: Record<string, StandardUniversityLesson> = {
         { termFa: 'پتانسیل بهبود ایمنی (PSI)', termEn: 'Potential for Safety Improvement (PSI)', symbol: 'PSI', noteFa: 'اختلاف $N_{\\text{EB}} - N_{\\text{pred}}$ که میزان خطر مازاد واقعی سایت نسبت به راه‌های مشابه را می‌سنجد.', noteEn: 'Excess expected crashes ($N_{\\text{EB}} - N_{\\text{pred}}$) above peer network average.' },
         { termFa: 'ماتریس هادون (Haddon Matrix)', termEn: 'Haddon Crash Matrix', symbol: '3x3', noteFa: 'جدول سه‌درسه‌سویه عوامل انسانی، خودرو و راه در زمان‌های قبل، حین و پس از تصادف برای یافتن نقاط مداخله.', noteEn: '3x3 epidemiologic framework crossing pre/during/post crash phases with human, vehicle, and road factors.' },
       ],
-      bibliographyIds: ['code_aashto_hsm', 'portal_piarc', 'portal_fhwa', 'ref_garber_hoel', 'ref_mannering'],
+      bibliographyIds: ['code_aashto_hsm', 'portal_piarc', 'portal_fhwa', 'ref_garber_hoel', 'ref_mannering_washburn'],
       qualityRubric: {
         depth25: 25,
         fromZero20: 19,

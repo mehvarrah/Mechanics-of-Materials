@@ -102,8 +102,12 @@ export function calcGeotechLab(mode: GeotechModeId, raw: GeotechLabInputs): Calc
     const PI = LL - PL;
     const PI_A_line = 0.73 * (LL - 20);
     const fineClass =
-      LL < 50
-        ? PI >= Math.max(4, PI_A_line)
+      PL > LL || (LL === 0 && PL === 0)
+        ? 'ML (NP — Non-Plastic Silt)'
+        : LL < 50
+        ? PI >= 4 && PI <= 7 && PI >= PI_A_line
+          ? 'CL-ML (Silty Clay)'
+          : PI > 7 && PI >= PI_A_line
           ? 'CL (Low-Plasticity Clay)'
           : 'ML (Low-Plasticity Silt)'
         : PI >= PI_A_line
@@ -337,29 +341,55 @@ export function calcGeotechLab(mode: GeotechModeId, raw: GeotechLabInputs): Calc
     const Kp = Math.pow(Math.tan(Math.PI / 4 + phi / 2), 2);
     const K0 = 1 - Math.sin(phi);
 
-    // Tension crack depth (neglecting surcharge tension reduction if present or raw formula)
+    // Exact Rankine tension crack depth: sigma'_a(z) = (q + gamma*z)*Ka - 2*c*sqrt(Ka) = 0
+    // => z_crack = (2*c/sqrt(Ka) - q) / gamma = (2*c - q*sqrt(Ka)) / (gamma*sqrt(Ka))
     const sqrtKa = Math.sqrt(Ka);
-    const z_crack = c > 0 ? Math.max(0, (2 * c - q * Ka * sqrtKa) / (gamma * sqrtKa)) : 0;
-
-    // Effective submerged backfill calculation with water table depth z_gwt (clamped to [0, H])
     const zw = Math.min(H, z_gwt);
     const hw = Math.max(0, H - zw);
     const gamma_eff_below = Math.max(0.1, gamma - GAMMA_W);
 
-    // Active lateral thrust components above and below water table + hydrostatic water pressure
-    // Top to zw: surcharge q*Ka + soil triangular 0..gamma*zw*Ka - 2*c*sqrt(Ka)
-    // Integrate carefully from z_start = min(H, z_crack) to H for dry/saturated soil, keeping simple clean engineering split:
-    const Pa_surcharge = Math.max(0, q * Ka * H - 2 * c * sqrtKa * H);
-    const Pa_soil_above = 0.5 * gamma * zw * zw * Ka;
-    const Pa_soil_below = hw > 0 ? gamma * zw * Ka * hw + 0.5 * gamma_eff_below * hw * hw * Ka : 0;
+    const sigmaTop = q * Ka - 2 * c * sqrtKa;
+    const sigmaGwt = (q + gamma * zw) * Ka - 2 * c * sqrtKa;
+    const sigmaBot = (q + gamma * zw + gamma_eff_below * hw) * Ka - 2 * c * sqrtKa;
+
+    let z_crack = 0;
+    if (c > 0 && sigmaTop < 0) {
+      if (sigmaGwt >= 0 && sigmaGwt > sigmaTop) {
+        z_crack = (-sigmaTop / (sigmaGwt - sigmaTop)) * zw;
+      } else if (hw > 0 && sigmaBot >= 0 && sigmaBot > sigmaGwt) {
+        z_crack = zw + (-sigmaGwt / (sigmaBot - sigmaGwt)) * hw;
+      } else {
+        z_crack = Math.max(0, (2 * c - q * sqrtKa) / (gamma * sqrtKa));
+      }
+    }
+
+    // Exact piecewise-linear integration of max(0, sigma'_a(z)) over [z1, z2] for thrust & moment about wall base z = H
+    const integratePositiveSegment = (z1: number, z2: number, s1: number, s2: number) => {
+      const dz = z2 - z1;
+      if (dz <= 1e-12 || s2 <= 0) return { P: 0, M: 0 };
+      if (s1 >= 0) {
+        const P_rect = s1 * dz;
+        const P_tri = 0.5 * (s2 - s1) * dz;
+        const arm_rect = H - (z1 + dz / 2);
+        const arm_tri = H - (z1 + (2 * dz) / 3);
+        return { P: P_rect + P_tri, M: P_rect * arm_rect + P_tri * arm_tri };
+      }
+      // Crosses zero at z0 inside (z1, z2)
+      const z0 = z1 + (-s1 / (s2 - s1)) * dz;
+      const dzPos = z2 - z0;
+      const P_tri = 0.5 * s2 * dzPos;
+      const arm_tri = H - (z0 + (2 * dzPos) / 3);
+      return { P: P_tri, M: P_tri * arm_tri };
+    };
+
+    const segAbove = integratePositiveSegment(0, zw, sigmaTop, sigmaGwt);
+    const segBelow = integratePositiveSegment(zw, H, sigmaGwt, sigmaBot);
     const Pw = hw > 0 ? 0.5 * GAMMA_W * hw * hw : 0;
-    const Pa_total = Math.max(0, Pa_surcharge + Pa_soil_above + Pa_soil_below + Pw);
+    const Pa_soil = segAbove.P + segBelow.P;
+    const Pa_total = Pa_soil + Pw;
 
     // Moments about wall base for center of pressure z_bar
-    const M_base =
-      Math.max(0, q * Ka - 2 * c * sqrtKa) * H * (H / 2) +
-      Pa_soil_above * (hw + zw / 3) +
-      (hw > 0 ? gamma * zw * Ka * hw * (hw / 2) + 0.5 * gamma_eff_below * hw * hw * Ka * (hw / 3) + Pw * (hw / 3) : 0);
+    const M_base = segAbove.M + segBelow.M + (hw > 0 ? Pw * (hw / 3) : 0);
     const z_bar = Pa_total > 1e-9 ? M_base / Pa_total : H / 3;
 
     // Passive resistance for dry soil column of height H (for toe check reference)

@@ -208,9 +208,10 @@ export function calcConcreteLab(mode: ConcreteModeId, raw: ConcreteLabInputs): C
       warningsFa.push(`درصد آرماتور کششی ρ = ${(rho * 100).toFixed(3)}% کمتر از حداقل آیین‌نامه‌ای ρ_min = ${(rhoMin * 100).toFixed(3)}% است (ریسک گسیختگی ترد هنگام ترک‌خوردگی).`);
       warningsEn.push(`Steel ratio ρ = ${(rho * 100).toFixed(3)}% is below ACI minimum ρ_min = ${(rhoMin * 100).toFixed(3)}%.`);
     }
-    if (eps_t < 0.004) {
-      warningsFa.push(`کرنش کششی میلگرد (ε_t = ${eps_t.toFixed(4)}) کمتر از آستانه حداقل آیین‌نامه‌ای 0.004 (یا حد کشش‌کنترل 0.005) است؛ مقطع بیش‌مسلح/انتقالی است.`);
-      warningsEn.push(`Net tensile steel strain ε_t = ${eps_t.toFixed(4)} is below 0.004/0.005 tension-controlled threshold.`);
+    const epsTc = eps_y + 0.003;
+    if (eps_t < epsTc) {
+      warningsFa.push(`کرنش کششی میلگرد (ε_t = ${eps_t.toFixed(4)}) کمتر از آستانه کشش‌کنترل ACI 318-19 (ε_ty + 0.003 = ${epsTc.toFixed(4)}) است؛ مقطع در ناحیه انتقالی یا فشارکنترل قرار دارد.`);
+      warningsEn.push(`Net tensile steel strain ε_t = ${eps_t.toFixed(4)} is below the ACI 318-19 tension-controlled limit (ε_ty + 0.003 = ${epsTc.toFixed(4)}).`);
     }
     if (util > 1.0) {
       warningsFa.push(`لنگر تقاضا (M_u = ${Mu.toFixed(1)} kN·m) از ظرفیت طراحی φM_n = ${phiMn_kNm.toFixed(1)} kN·m بیشتر است.`);
@@ -467,7 +468,7 @@ export function calcConcreteLab(mode: ConcreteModeId, raw: ConcreteLabInputs): C
     warningsEn,
     results: [
       { id: 'ld', labelFa: 'طول مهاری کششی مستقیم (l_d)', labelEn: 'Tension Development Length l_d', value: ld, unit: 'mm', decimals: 0, highlight: true },
-      { id: 'lap_B', labelFa: 'طول وصله پوششی رده l_lap,B) B)', labelEn: 'Class B Tension Lap Splice', value: l_lap_B, unit: 'mm', decimals: 0, highlight: true },
+      { id: 'lap_B', labelFa: 'طول وصله پوششی رده B (l_lap,B)', labelEn: 'Class B Tension Lap Splice', value: l_lap_B, unit: 'mm', decimals: 0, highlight: true },
       { id: 'delta_i', labelFa: 'خیز آنی سرویس با I_eff ≈ 0.65 I_g', labelEn: 'Immediate Deflection Δ_i', value: delta_i_mm, unit: 'mm', decimals: 2 },
       { id: 'lambda_delta', labelFa: 'ضریب افزایش خیز بلندمدت (λ_Δ)', labelEn: 'Long-Term Multiplier λ_Δ', value: lambdaDelta, unit: '', decimals: 2 },
       { id: 'delta_tot', labelFa: 'خیز کل با خزش و جمع‌شدگی (Δ_tot)', labelEn: 'Total Long-Term Deflection', value: delta_total_mm, unit: 'mm', decimals: 2, highlight: true },

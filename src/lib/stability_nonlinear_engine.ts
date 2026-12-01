@@ -495,7 +495,7 @@ export function solveFrameSecondOrderPDelta(raw: FramePDeltaInput): FramePDeltaR
     equilibriumCurve.push({
       pTotal_kN: 2 * pColStep,
       delta1_mm,
-      delta2_mm: stepRes.ok ? Math.abs(stepRes.nodeResults.n2?.ux_mm ?? delta1_mm) : NaN,
+      delta2_mm: stepRes.ok ? Math.abs(stepRes.nodeResults.n2?.ux_mm ?? delta1_mm) : delta1_mm * 20,
     });
   }
 

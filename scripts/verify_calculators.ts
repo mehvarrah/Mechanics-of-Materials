@@ -41,6 +41,17 @@ import {
   generateFrame2DReportHtml,
   generateFrame2DReportMarkdown,
 } from '../src/lib/frame2d_report';
+import { calcGeotechLab } from '../src/lib/geotech_calculator';
+import { calcSpecialStructuresLab } from '../src/lib/special_structures_calculator';
+import { calcSteelLab } from '../src/lib/steel_calculator';
+import { calcConcreteLab } from '../src/lib/concrete_calculator';
+import { calcSeismicLab } from '../src/lib/seismic_calculator';
+import { calcWaterEnvLab } from '../src/lib/water_env_calculator';
+import { calcConstructionLab } from '../src/lib/construction_calculator';
+import { solveSdofDynamicsDamping } from '../src/lib/dynamics_seismic_engine';
+import { solveBeamFemConvergence } from '../src/lib/fem_mesh_engine';
+import { solveFrameSecondOrderPDelta } from '../src/lib/stability_nonlinear_engine';
+import { solveDeterminateFrameArch } from '../src/lib/determinate_structures_engine';
 
 let passed = 0;
 let failed = 0;
@@ -1123,6 +1134,107 @@ console.log('=== Verifying Phase-Next Frame2D Features (Springs, Settlements, Th
   assertTrue('Calc Report HTML includes P-Delta mode & residuals', htmlEn.includes('P-Δ') && htmlEn.includes('Equilibrium Residuals:'));
   assertTrue('Calc Report Persian HTML renders RTL & disclaimer', htmlFa.includes('dir="rtl"') && htmlFa.includes('آیین‌نامه‌ای'));
   assertTrue('Calc Report Markdown renders structured sections', mdEn.includes('# 2D Structural Analysis Calculation Report') && mdEn.includes('Member Internal Force Envelopes'));
+}
+
+console.log('=== Verifying Full-Site Civil Engineering Audit Regression Suite ===');
+
+// A12.1: Geotech Rankine lateral earth pressure with cohesion, surcharge tension crack, and USCS CL-ML / NP
+{
+  // Clay wall: c=20 kPa, phi=0, gamma=18 kN/m^3, H=5 m, q=0, dry (z_gwt=5 m)
+  // Ka = 1, z_c = 2c/gamma = 40/18 = 2.2222 m; active triangle height = 5 - 2.2222 = 2.7778 m; sigma_bot = 18*5 - 40 = 50 kPa
+  // Pa = 0.5 * 50 * (5 - 40/18) = 69.4444 kN/m; z_bar = (5 - 40/18)/3 = 0.9259 m
+  const clayWall = calcGeotechLab('lateral_earth', { H_wall_m: 5, phi_deg: 0, c_kPa: 20, gamma_kNm3: 18, q_kPa: 0, GWT_depth_m: 5 });
+  assertTrue('Geotech cohesive Rankine wall solves', clayWall.ok);
+  assertClose('Geotech clay Rankine Pa = 69.444 kN/m', val(clayWall, 'Pa_total'), 69.4444, 0.05);
+  assertClose('Geotech clay Rankine z_bar = 0.926 m', val(clayWall, 'z_bar'), 0.9259, 0.01);
+
+  // Surcharge tension crack depth check: phi=30 (Ka=1/3, sqrtKa=1/sqrt(3)), c=15, gamma=18, q=20
+  // Exact z_c = (2*c/sqrtKa - q) / gamma = (30*sqrt(3) - 20) / 18 = 1.7756 m
+  const surchWall = calcGeotechLab('lateral_earth', { H_wall_m: 6, phi_deg: 30, c_kPa: 15, gamma_kNm3: 18, q_kPa: 20, GWT_depth_m: 6 });
+  assertTrue('Geotech cohesive+surcharge wall solves', surchWall.ok);
+  assertTrue('Geotech surcharge tension crack warning shows ~1.78 m', surchWall.warningsEn.some((w) => w.includes('1.78')));
+
+  // USCS CL-ML dual symbol (LL=25, PL=19 => PI=6, PI_A=3.65 => 4 <= PI <= 7 & above A-line)
+  const uscsClMl = calcGeotechLab('phase_uscs', { Gs: 2.68, e: 0.65, w_pct: 20, LL: 25, PL: 19 });
+  assertTrue('Geotech USCS classifies CL-ML dual symbol', uscsClMl.ok && uscsClMl.warningsEn.some((w) => w.includes('CL-ML')));
+}
+
+// A12.2: Special Structures HL-93 short-span truck envelope & deep-water Morison wave stability
+{
+  // L=5 m: single heavy axle 145*5/4 = 181.25 kN*m MUST govern over 2-axle (117.8 kN*m)
+  const shortBridge = calcSpecialStructuresLab('bridge_girder', { L_span_m: 5, S_girder_m: 2.5, P_axle_heavy_kN: 145, w_lane_kNm: 9.3, IM_pct: 33, df_moment: 0.7, w_dead_kNm: 15 });
+  assertTrue('Bridge short-span HL-93 solves', shortBridge.ok);
+  assertClose('Bridge L=5 m governed by single axle P*L/4 = 181.25', val(shortBridge, 'm_truck'), 181.25, 1e-3);
+
+  // Deep-water Morison wave (d=500 m, T=3 s => kd ~ 223): must remain completely finite (no sinh overflow)
+  const deepWave = calcSpecialStructuresLab('offshore_coastal', { H_wave_m: 4, T_wave_s: 3, d_water_m: 500, D_pile_m: 1.2, Cd_drag: 1.0, Cm_inertia: 2.0, rho_sea_kgm3: 1025 });
+  assertTrue('Offshore deep-water Morison wave finite', deepWave.ok && deepWave.results.every((r) => Number.isFinite(r.value)));
+  assertTrue('Offshore deep-water force positive', val(deepWave, 'f_tot') > 0);
+}
+
+// A12.3: Steel AISC 360 G2.1 slender web shear reduction (phi_v = 0.90, Cv1 < 1)
+{
+  // Fy=345 MPa, E=200000 MPa => 2.24*sqrt(E/Fy) = 53.94; d=1000, tw=10 => d/tw=100 > 53.94
+  // kv=5.34 => lim = 1.10*sqrt(5.34*200000/345) = 61.186 => Cv1 = 61.186/100 = 0.61186
+  // phiVn = 0.90 * 0.60 * 345 * 10000 * 0.61186 * 1e-3 = 1139.9 kN
+  const slenderBeam = calcSteelLab('beam_ltb', { Fy_MPa: 345, Zx_1e3mm3: 3000, Sx_1e3mm3: 2600, ry_mm: 48, J_1e3mm4: 2000, rts_mm: 55, ho_mm: 970, Lb_m: 2.0, Cb: 1.0, Mu_kNm: 500, d_beam_mm: 1000, tw_mm: 10 });
+  assertTrue('Steel slender web beam solves with warning', slenderBeam.ok && slenderBeam.warningsEn.some((w) => w.includes('G2.1')));
+  assertClose('Steel slender web shear phiVn = 1139.9 kN', val(slenderBeam, 'phiVn'), 1139.9, 1.0);
+}
+
+// A12.4: Concrete ACI 318-19 strain threshold & Persian lap splice label
+{
+  const concAnc = calcConcreteLab('rc_anchorage_service', {});
+  assertTrue('Concrete anchorage lap_B Persian label well-formed', concAnc.ok && concAnc.results.some((r) => r.id === 'lap_B' && r.labelFa.includes('رده B (l_lap,B)')));
+}
+
+// A12.5: Seismic Base Isolation elastic pre-yield regime (D_m <= D_y => Ed = 0, Keff = 10*Kd)
+{
+  // Kd = 1000 kN/m, Qy = 900 kN => Dy = 900/(9*1000) = 0.10 m = 100 mm; test D = 50 mm < Dy
+  const elasticIso = calcSeismicLab('base_isolation_damping', { W_super_kN: 5000, Kd_kNm: 1000, Qy_kN: 900, D_design_mm: 50, zeta_sup_pct: 5 });
+  assertTrue('Seismic elastic LRB solves with elastic warning', elasticIso.ok && elasticIso.warningsEn.some((w) => w.includes('elastic')));
+  assertClose('Seismic elastic LRB Keff = 10*Kd = 10000', val(elasticIso, 'Keff'), 10000, 1e-3);
+  assertClose('Seismic elastic LRB Ed = 0', val(elasticIso, 'Ed'), 0, 1e-6);
+  assertClose('Seismic elastic LRB beta_eff = zeta_sup = 5%', val(elasticIso, 'betaPct'), 5, 1e-3);
+}
+
+// A12.6: Water & Env exact /360 Rational Q, subcritical jump guard (dE = 0), and non-negative DO clamp
+{
+  const subJump = calcWaterEnvLab('hydrology_structures', { C_runoff: 0.6, i_mmhr: 60, A_ha: 10, L_watershed_m: 500, S_basin: 0.02, y1_jump_m: 1.5, v1_jump_mps: 2.0 });
+  assertTrue('Water subcritical hydrology solves', subJump.ok);
+  assertClose('Water Rational Q exact C*i*A/360 = 1.00 m3/s', val(subJump, 'Qp'), 1.0, 1e-6);
+  assertClose('Water subcritical jump dE = 0 (never negative)', val(subJump, 'dE'), 0, 1e-9);
+  assertClose('Water subcritical jump y2 = y1', val(subJump, 'y2'), 1.5, 1e-9);
+
+  const septic = calcWaterEnvLab('wastewater_bod', { BOD5_mgL: 400, BOD_out_mgL: 20, k_bod_d: 0.23, k_d_d: 0.4, k_r_d: 0.2, DO_sat_mgL: 8.5, DO0_mgL: 6.0, t_travel_d: 2.0 });
+  assertTrue('Water septic river clamps DOmin >= 0 with warning', septic.ok && val(septic, 'DOmin') === 0 && septic.warningsEn.some((w) => w.includes('anaerobic')));
+}
+
+// A12.7: Construction EVM AC >= BAC TCPI & ACI 318 high-strength concrete > 35 MPa
+{
+  const overrunEvm = calcConstructionLab('earned_value', { BAC_k: 1000, PV_k: 900, EV_k: 800, AC_k: 1050 });
+  assertTrue('Construction EVM AC > BAC finite TCPI & warning', overrunEvm.ok && Number.isFinite(val(overrunEvm, 'tcpi')) && val(overrunEvm, 'tcpi') < 5 && overrunEvm.warningsEn.some((w) => w.includes('exceeded BAC')));
+
+  // fc' = 50 MPa (> 35), s = 4 MPa => max(50 + 5.36 = 55.36, 0.90*50 + 9.32 = 54.32) = 55.36; for s=8 => max(60.72, 63.64) = 63.64 MPa
+  const highFc = calcConstructionLab('safety_qc', { hours_worked: 200000, recordables: 1, lost_time_cases: 0, fc_spec_MPa: 50, mean_fc_MPa: 64, std_dev_MPa: 8 });
+  assertTrue('Construction ACI high-strength QC solves', highFc.ok);
+  assertClose('Construction ACI fc>35 MPa fcr = 0.90*50 + 2.33*8 = 63.64', val(highFc, 'fcr'), 63.64, 1e-3);
+}
+
+// A12.8: Dynamics overdamped impulse peak, FEM odd-N propped_udl parity, P-Delta finite curve, Arch residual
+{
+  const overSdof = solveSdofDynamicsDamping({ mass_t: 10, stiffness_kNm: 1000, zetaRatio: 1.25, u0_mm: 0, v0_mps: 0, forceAmp_kN: 10, forceOmega_rads: 10, impulse_kNs: 10 });
+  // v0 = 10/10 = 1 m/s = 1000 mm/s, wn = 10 rad/s; critical would be 100/e = 36.788 mm; overdamped zeta=1.25 MUST be strictly smaller (~31.78 mm)
+  assertTrue('Dynamics overdamped impulse peak < critical damping peak', overSdof.uImpulsePeak_mm < 100 / Math.E - 4 && overSdof.uImpulsePeak_mm > 30);
+
+  const femOdd = solveBeamFemConvergence({ preset: 'propped_udl', length_m: 6, E_GPa: 200, I_cm4: 10000, w0_kNm: 20, numElements: 3, loadMode: 'consistent_hermite' });
+  assertClose('FEM propped_udl odd N=3 Frame2D parity matches Hermite midspan', femOdd.frame2dParityDisp_mm, femOdd.femTipOrMidDisp_mm, 1e-3);
+
+  const buckledFrame = solveFrameSecondOrderPDelta({ height_m: 6, span_m: 6, E_GPa: 200, Ic_cm4: 1000, Ib_cm4: 2000, Ac_cm2: 40, pColumn_kN: 10000, vLateral_kN: 20, baseFixed: false });
+  assertTrue('Stability P-Delta buckled equilibriumCurve has no NaN', buckledFrame.equilibriumCurve.every((pt) => Number.isFinite(pt.delta2_mm)));
+
+  const archRes = solveDeterminateFrameArch('three_hinged_arch', 20, 5, 100, 10);
+  assertTrue('Determinate 3-hinged arch crown moment residual < 1e-9', archRes.eqResidual < 1e-9);
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

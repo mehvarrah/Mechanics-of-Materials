@@ -129,15 +129,25 @@ export function solveSdofDynamicsDamping(raw: SdofDynamicsInput): SdofDynamicsRe
   const uStatic_mm = (F0 / k) * 1000;
   const dafHarmonic = evalDafFormula(beta, zeta);
   const phaseRad = Math.atan2(2 * zeta * beta, 1 - beta * beta);
-  const phaseAngleDeg = ((phaseRad * 180) / Math.PI + 360) % 180 || (beta >= 1 ? 180 : 0);
+  const phaseAngleDeg = (phaseRad * 180) / Math.PI;
   const uHarmonicAmp_mm = uStatic_mm * dafHarmonic;
 
   // Duhamel unit impulse velocity jump: v(0+) = I0 / m (m/s -> mm/s)
   const vImp_mms = (I0 / m) * 1000;
-  const uImpulsePeak_mm =
-    zeta < 0.999
-      ? (vImp_mms / wn) * Math.exp((-zeta / Math.sqrt(Math.max(1e-6, 1 - zeta * zeta))) * Math.atan(Math.sqrt(1 - zeta * zeta) / Math.max(1e-6, zeta)))
-      : vImp_mms / (wn * Math.E);
+  let uImpulsePeak_mm: number;
+  if (zeta < 0.999) {
+    const rt = Math.sqrt(Math.max(1e-6, 1 - zeta * zeta));
+    uImpulsePeak_mm = (vImp_mms / wn) * Math.exp((-zeta / rt) * Math.atan(rt / Math.max(1e-9, zeta)));
+  } else if (zeta <= 1.001) {
+    uImpulsePeak_mm = vImp_mms / (wn * Math.E);
+  } else {
+    // Exact overdamped peak: u'(t*) = 0 => t* = ln(r2/r1) / (r2 - r1)
+    const sq = Math.sqrt(zeta * zeta - 1);
+    const r1 = wn * (zeta - sq);
+    const r2 = wn * (zeta + sq);
+    const tStar = Math.log(r2 / r1) / (r2 - r1);
+    uImpulsePeak_mm = evalSdofFreeValue(0, vImp_mms, wn, zeta, tStar);
+  }
 
   const tMax = Math.max(1.5, Math.min(8, 5 * Tn));
   const nPts = 140;

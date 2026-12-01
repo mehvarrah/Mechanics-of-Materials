@@ -114,23 +114,25 @@ export function calcSpecialStructuresLab(
     // HL-93 proportionate truck axles: 0.241*Pheavy (~35 kN), Pheavy (145 kN), Pheavy (145 kN) at 4.3 m + 4.3 m spacing
     const Pfront = (35 / 145) * Pheavy;
     const Ptot = Pfront + 2 * Pheavy;
-    // Maximum single-span truck moment by absolute max moment rule
-    let M_truck = (Pheavy * L) / 4; // fallback single axle
-    if (L >= 10.3) {
-      // Three axles on span; resultant acts at distance x_bar from middle axle towards heavy rear
-      // Standard AASHTO HL-93 formula for L >= 12.2 m (or exact positioning of middle axle at midspan offset)
-      const dMid = (4.3 * (Pheavy - Pfront)) / Ptot; // offset of resultant from middle axle (~0.715 m)
-      const xR = L / 2 + dMid / 2; // distance of resultant from right support when middle axle is at L/2 - dMid/2
-      const R_left = (Ptot * (L - xR)) / L;
-      const xMiddleFromLeft = L / 2 - dMid / 2;
-      M_truck = R_left * xMiddleFromLeft - Pfront * Math.max(0, 4.3);
-      // Verify 2-axle (145+145) case if front is off span
-      const xMid2 = L / 2 - 4.3 / 4;
-      const M_two = (2 * Pheavy * (L - (xMid2 + 4.3 / 2)) / L) * xMid2;
+    // Maximum single-span HL-93 truck moment across valid 1-, 2-, and 3-axle on-span configurations
+    const M_single = (Pheavy * L) / 4;
+    let M_truck = M_single;
+
+    // 2 heavy axles (145 + 145 kN) spaced 4.3 m apart: critical axle at xMid2 = L/2 - 4.3/4
+    const xMid2 = L / 2 - 4.3 / 4;
+    if (xMid2 > 0 && xMid2 + 4.3 <= L) {
+      const M_two = ((2 * Pheavy * (L - (xMid2 + 4.3 / 2))) / L) * xMid2;
       if (M_two > M_truck) M_truck = M_two;
-    } else if (L >= 4.3) {
-      const xMid2 = L / 2 - 4.3 / 4;
-      M_truck = (2 * Pheavy * (L - (xMid2 + 4.3 / 2)) / L) * xMid2;
+    }
+
+    // 3 axles (35 + 145 + 145 kN) at 4.3 m + 4.3 m spacing: resultant offset dMid toward rear heavy axle
+    const dMid = (4.3 * (Pheavy - Pfront)) / Ptot; // offset of resultant from middle axle (~0.715 m)
+    const xMiddleFromLeft = L / 2 - dMid / 2;
+    if (xMiddleFromLeft >= 4.3 && xMiddleFromLeft + 4.3 <= L) {
+      const xR = L / 2 + dMid / 2; // distance of resultant from LEFT support
+      const R_left = (Ptot * (L - xR)) / L;
+      const M_three = R_left * xMiddleFromLeft - Pfront * 4.3;
+      if (M_three > M_truck) M_truck = M_three;
     }
 
     const M_lane = (wLane * L * L) / 8;
@@ -397,11 +399,15 @@ export function calcSpecialStructuresLab(
     const A_pile = (Math.PI * Dpile * Dpile) / 4;
     const fI_surf_kNm = (rho * Cm * A_pile * aMax) / 1000;
 
-    // Exact depth-integrated total Morison force over z in [-d, 0]:
-    // int_{-d}^0 cosh^2(k(d+z)) dz = (2kd + sinh(2kd)) / (4k)
-    // int_{-d}^0 cosh(k(d+z)) dz = sinh(kd) / k
-    const kD_coeff = (0.5 * rho * Cd * Dpile * Math.pow((Math.PI * Hw) / (Tw * Math.sinh(kd)), 2) * (2 * kd + Math.sinh(2 * kd))) / (4 * k) / 1000;
-    const kI_coeff = (rho * Cm * A_pile * ((2 * Math.PI * Math.PI * Hw) / (Tw * Tw * Math.sinh(kd))) * Math.sinh(kd)) / k / 1000;
+    // Exact overflow-free depth-integrated total Morison force over z in [-d, 0]:
+    // (2kd + sinh(2kd)) / sinh^2(kd) = 2*coth(kd) + 2*kd / sinh^2(kd)
+    // and sinh(kd) / sinh(kd) = 1 identically in inertia integral
+    const dragDepthFactor =
+      2 * cothKd + (kd < 150 ? (2 * kd) / (Math.sinh(kd) * Math.sinh(kd)) : 0);
+    const kD_coeff =
+      (0.5 * rho * Cd * Dpile * Math.pow((Math.PI * Hw) / Tw, 2) * dragDepthFactor) / (4 * k) / 1000;
+    const kI_coeff =
+      (rho * Cm * A_pile * ((2 * Math.PI * Math.PI * Hw) / (Tw * Tw))) / k / 1000;
 
     // Max over phase theta in [0, pi/2] of F(theta) = kD*cos(theta)^2 + kI*sin(theta)
     let F_total_max_kN = Math.max(kD_coeff, kI_coeff);

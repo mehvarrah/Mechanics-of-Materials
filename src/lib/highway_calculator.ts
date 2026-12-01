@@ -1345,7 +1345,10 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
       {
         labelFa: '۲. ارتفاع رواناب حوضه با شماره منحنی SCS-CN در بارش ۲۴ ساعته',
         labelEn: '2. SCS Curve Number Direct Runoff Depth Calculation',
-        eqLatex: `S = \\frac{25400}{${CN.toFixed(0)}} - 254 = ${S_scs_mm.toFixed(1)}\\;\\text{mm},\\quad Q_{\\text{SCS}} = \\frac{(${P24_mm.toFixed(1)} - 0.2S)^2}{${P24_mm.toFixed(1)} + 0.8S} = ${Q_scs_mm.toFixed(1)}\\;\\text{mm}`,
+        eqLatex:
+          P24_mm <= 0.2 * S_scs_mm
+            ? `S = \\frac{25400}{${CN.toFixed(0)}} - 254 = ${S_scs_mm.toFixed(1)}\\;\\text{mm},\\quad P_{24}=${P24_mm.toFixed(1)} \\le I_a=${(0.2 * S_scs_mm).toFixed(1)} \\implies Q_{\\text{SCS}} = 0.0\\;\\text{mm}`
+            : `S = \\frac{25400}{${CN.toFixed(0)}} - 254 = ${S_scs_mm.toFixed(1)}\\;\\text{mm},\\quad Q_{\\text{SCS}} = \\frac{(${P24_mm.toFixed(1)} - 0.2S)^2}{${P24_mm.toFixed(1)} + 0.8S} = ${Q_scs_mm.toFixed(1)}\\;\\text{mm}`,
       },
       {
         labelFa: '۳. ظرفیت قنو ذوزنقه‌ای کنار راه با معادله مانینگ (شیب دیواره 1V:2H)',
@@ -1900,7 +1903,7 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
       {
         labelFa: '۱. منافع سالانه صرفه‌جویی زمان سفر (VTTS) و کاهش تصادفات',
         labelEn: '1. Annual Travel-Time Savings & Crash Reduction Monetization',
-        eqLatex: `B_{\\text{yr}}=\\frac{${annualVeh.toLocaleString('en-US')}\\cdot(${eco_tt_min.toFixed(1)}/60)\\cdot ${eco_vott.toFixed(1)}}{10^6}+\\frac{${eco_crash_red.toFixed(1)}\\cdot ${eco_crash_cost_k.toFixed(0)}}{1000}=${eco_annual_ben_m.toFixed(2)}\\;\\text{M/yr}`,
+        eqLatex: `B_{\\text{yr}}=\\frac{${annualVeh.toLocaleString('en-US').replace(/,/g, '{,}')}\\cdot(${eco_tt_min.toFixed(1)}/60)\\cdot ${eco_vott.toFixed(1)}}{10^6}+\\frac{${eco_crash_red.toFixed(1)}\\cdot ${eco_crash_cost_k.toFixed(0)}}{1000}=${eco_annual_ben_m.toFixed(2)}\\;\\text{M/yr}`,
       },
       {
         labelFa: '۲. تنزیل جریانات نقدی اقتصادی: ارزش فعلی خالص (NPV) و نسبت B/C',

@@ -104,8 +104,9 @@ export function calcWaterEnvLab(mode: WaterEnvModeId, raw: WaterEnvLabInputs): C
       regimeFa = 'جریان آرام (لایه ای)';
       regimeEn = 'Laminar (Re < 2100)';
     } else {
-      // Explicit Swamee-Jain approximation to Colebrook-White
-      const term = epsD / 3.7 + 5.74 / Math.pow(Re, 0.9);
+      // Explicit Swamee-Jain approximation to Colebrook-White (clamp extreme relative roughness to prevent log10 collapse)
+      const epsDEff = Math.min(0.15, epsD);
+      const term = Math.min(0.95, epsDEff / 3.7 + 5.74 / Math.pow(Re, 0.9));
       f = 0.25 / Math.pow(Math.log10(term), 2);
       if (Re <= 4000) {
         regimeFa = 'ناحیه بحرانی/انتقالی';
@@ -229,14 +230,15 @@ export function calcWaterEnvLab(mode: WaterEnvModeId, raw: WaterEnvLabInputs): C
       return invalid('ضریب رواناب (0 < C ≤ 1)، شدت بارش، مساحت حوضه و مشخصات جهش هیدرولیکی باید معتبر باشند.', 'Valid 0 < C <= 1, positive rainfall intensity, area, slope, y1, and v1 required.');
     }
 
-    const Qpeak = 0.00278 * C * iMmHr * AHa; // C * i(mm/hr) * A(ha) / 360 = m3/s (exact 1/(3.6e5)*10^4 = 1/360 = 0.0027778)
+    const Qpeak = (C * iMmHr * AHa) / 360; // Exact SI conversion: C * i(mm/hr) * A(ha) / 360 = m3/s
     // Kirpich Time of Concentration (min): tc = 0.0195 * L^0.77 * S^-0.385
     const tcMin = 0.0195 * Math.pow(Lbasin, 0.77) * Math.pow(Sbasin, -0.385);
     const Fr1 = v1 / Math.sqrt(G * y1);
-    const y2 = 0.5 * y1 * (Math.sqrt(1 + 8 * Fr1 * Fr1) - 1);
-    const dE = Math.pow(y2 - y1, 3) / (4 * y1 * y2);
+    const hasJump = Fr1 > 1.0;
+    const y2 = hasJump ? 0.5 * y1 * (Math.sqrt(1 + 8 * Fr1 * Fr1) - 1) : y1;
+    const dE = hasJump ? Math.pow(y2 - y1, 3) / (4 * y1 * y2) : 0;
     const E1 = y1 + (v1 * v1) / (2 * G);
-    const effJumpPct = (dE / E1) * 100;
+    const effJumpPct = hasJump ? (dE / E1) * 100 : 0;
 
     const warningsFa: string[] = [];
     const warningsEn: string[] = [];
@@ -369,12 +371,15 @@ export function calcWaterEnvLab(mode: WaterEnvModeId, raw: WaterEnvLabInputs): C
     Dt = ((kd * L0) / (kr - kd)) * (Math.exp(-kd * tTrav) - Math.exp(-kr * tTrav)) + D0 * Math.exp(-kr * tTrav);
   }
 
-  const DOmin = DOsat - Dc;
-  const DO_at_t = DOsat - Dt;
+  const DOmin = Math.max(0, DOsat - Dc);
+  const DO_at_t = Math.max(0, DOsat - Dt);
 
   const warningsFa: string[] = [];
   const warningsEn: string[] = [];
-  if (DOmin < 4.0) {
+  if (Dc >= DOsat) {
+    warningsFa.push(`کمبود اکسیژن بحرانی (D_c = ${Dc.toFixed(2)} mg/L ≥ DO_sat) منجر به شرایط بی‌هوازی/سپتیک کامل در رودخانه (DO_min = 0 mg/L) می‌شود.`);
+    warningsEn.push(`Critical deficit (D_c = ${Dc.toFixed(2)} mg/L >= DO_sat) depletes dissolved oxygen completely (anaerobic/septic reach, DO_min = 0 mg/L).`);
+  } else if (DOmin < 4.0) {
     warningsFa.push(`اکسیژن محلول بحرانی رودخانه (DO_min = ${DOmin.toFixed(2)} mg/L) زیر حد استاندارد حیات آبزیان (۴.۰ mg/L) افت می‌کند.`);
     warningsEn.push(`Critical river DO (${DOmin.toFixed(2)} mg/L) drops below 4.0 mg/L aquatic life threshold.`);
   }

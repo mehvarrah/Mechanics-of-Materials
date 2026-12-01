@@ -597,7 +597,7 @@ export function solveDeterminateFrameArch(
   const yQuarter = 0.75 * h;
   const mSimpleQuarter = rAy * quarterX - 0.5 * w * quarterX * quarterX;
   const mArchQuarter = mSimpleQuarter - thrustH * yQuarter;
-  const eqResidual = Math.max(Math.abs(thrustH - thrustH), Math.abs(rAy + rBy - (P + w * L)));
+  const eqResidual = Math.max(Math.abs(mSimpleMid - thrustH * h), Math.abs(rAy + rBy - (P + w * L)));
 
   return {
     kind,

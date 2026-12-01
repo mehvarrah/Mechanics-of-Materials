@@ -950,7 +950,24 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{uiLang === 'fa' ? 'هندسه مقطع' : 'Cross Section'}</span>
                     <select
                       value={str('shape')}
-                      onChange={(e) => setVal('shape', e.target.value)}
+                      onChange={(e) => {
+                        const nextShape = e.target.value;
+                        setInputs((prev) => {
+                          const next: Record<string, number | string> = { ...prev, shape: nextShape };
+                          const bCur = Number(prev.b_mm);
+                          const hCur = Number(prev.h_mm);
+                          const t1Cur = Number(prev.t1_mm);
+                          if (nextShape === 'hollow_circle' && Number.isFinite(bCur) && bCur > 0 && (!Number.isFinite(hCur) || hCur >= bCur)) {
+                            next.h_mm = Math.round(bCur * 0.7);
+                          } else if (nextShape === 'hollow_rect' && Number.isFinite(bCur) && Number.isFinite(hCur) && Number.isFinite(t1Cur)) {
+                            const maxT = Math.min(bCur, hCur) / 2;
+                            if (t1Cur >= maxT && maxT > 2) {
+                              next.t1_mm = Math.max(1, Math.round(maxT * 0.35));
+                            }
+                          }
+                          return next;
+                        });
+                      }}
                       className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                     >
                       <option value="rect">{uiLang === 'fa' ? 'مستطیل (b × h)' : 'Rectangle'}</option>
@@ -2222,7 +2239,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         <RichMathText text={langMode === 'bi' ? `${r.labelFa}` : langMode === 'fa' ? r.labelFa : r.labelEn} />
                       </div>
                       {langMode === 'bi' && (
-                        <div className="text-[10px] text-slate-400 dark:text-slate-500" dir="ltr">{r.labelEn}</div>
+                        <div className="text-[10px] text-slate-400 dark:text-slate-500" dir="ltr">
+                          <RichMathText text={r.labelEn} />
+                        </div>
                       )}
                       <div dir="ltr" className={`text-lg font-bold font-mono-tabular mt-1 ${r.highlight ? 'text-teal-800 dark:text-teal-300' : 'text-slate-900 dark:text-white'}`}>
                         {Number.isFinite(r.value) ? r.value.toFixed(r.decimals ?? 2) : '—'} {r.unit}

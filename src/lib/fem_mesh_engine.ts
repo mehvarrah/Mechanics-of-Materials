@@ -611,10 +611,26 @@ export function solveBeamFemConvergence(raw: BeamFemInput): BeamFemResult {
     members: members2d,
     analysisMode: 'first_order',
   });
-  const parityNodeId =
-    raw.preset === 'propped_udl' ? `n${Math.floor(N / 2) + 1}` : `n${N + 1}`;
-  const parityNode = f2Res.nodeResults[parityNodeId];
-  const frame2dParityDisp_mm = parityNode ? Math.abs(parityNode.uy_mm) : femKeyDisp_mm;
+  let frame2dParityDisp_mm = femKeyDisp_mm;
+  if (raw.preset === 'propped_udl') {
+    const midX = 0.5 * L;
+    const eMid = Math.min(N - 1, Math.floor(midX / h));
+    const xiMid = Math.max(0, Math.min(1, (midX - eMid * h) / h));
+    const nA = f2Res.nodeResults[`n${eMid + 1}`];
+    const nB = f2Res.nodeResults[`n${eMid + 2}`];
+    if (nA && nB) {
+      const sfMid = evalShapeFunctions(xiMid);
+      const uyMid =
+        sfMid.hermiteN1 * nA.uy_mm +
+        sfMid.hermiteN2_divL * h * nA.theta_mrad +
+        sfMid.hermiteN3 * nB.uy_mm +
+        sfMid.hermiteN4_divL * h * nB.theta_mrad;
+      frame2dParityDisp_mm = Math.abs(uyMid);
+    }
+  } else {
+    const tipNode = f2Res.nodeResults[`n${N + 1}`];
+    if (tipNode) frame2dParityDisp_mm = Math.abs(tipNode.uy_mm);
+  }
   const frame2dParityMoment_kNm = f2Res.memberResults.reduce(
     (mx, mr) => Math.max(mx, mr.maxAbsM_kNm),
     0
