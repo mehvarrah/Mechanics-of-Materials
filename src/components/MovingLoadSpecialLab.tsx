@@ -240,7 +240,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
         <div className="space-y-5">
           {/* Controls bar */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap gap-1.5 justify-between items-center">
                 <div className="flex flex-wrap gap-1.5">
                   {(
@@ -421,7 +421,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
             </div>
 
             {/* Right: Live SVG Deck + IL + Envelope */}
-            <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   {isFa ? 'شبیه‌ساز زنده عبور محورها روی عرشه، خط تأثیر و پوش کلی پل' : 'Live Deck Traversal, Section Influence Line & Span Envelope'}
@@ -563,7 +563,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
           {/* Numeric Readout Cards + frame2d parity */}
           {movingRes.valid && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="text-slate-500">{isFa ? 'لنگر لحظه‌ای M(x₀) کامیون' : 'Instant Truck M(x₀)'}</div>
                 <div dir="ltr" className="text-base font-bold font-mono-tabular text-sky-700 dark:text-sky-400 mt-1">
                   {movingRes.currentM_x0_kNm.toFixed(2)} kN·m
@@ -572,7 +572,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                   V(x₀) = <span dir="ltr" className="font-mono-tabular">{movingRes.currentV_x0_kN.toFixed(2)} kN</span>
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="text-slate-500">{isFa ? 'بیشینه لنگر کامیون در x₀' : 'Max Truck M(x₀)'}</div>
                 <div dir="ltr" className="text-base font-bold font-mono-tabular text-emerald-700 dark:text-emerald-400 mt-1">
                   {movingRes.mMaxTrain_x0_kNm.toFixed(2)} kN·m
@@ -581,7 +581,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                   +w_live → <span dir="ltr" className="font-mono-tabular">{movingRes.mMaxEnv_x0_kNm.toFixed(1)} kN·m</span>
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="text-slate-500">{isFa ? 'پوش برش V⁺ / V⁻ در x₀' : 'Shear Envelope V⁺ / V⁻'}</div>
                 <div dir="ltr" className="text-sm font-bold font-mono-tabular text-teal-700 dark:text-teal-400 mt-1">
                   +{movingRes.vPosEnv_x0_kN.toFixed(1)} / {movingRes.vNegEnv_x0_kN.toFixed(1)} kN
@@ -590,7 +590,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                   Jump = <span dir="ltr" className="font-mono-tabular">{movingRes.ilV_jump.toFixed(3)}</span>
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="text-slate-500">{isFa ? 'واکنش تکیه‌گاه A (و ممیزی FEM)' : 'Reaction R_A & Parity'}</div>
                 <div dir="ltr" className="text-base font-bold font-mono-tabular text-violet-700 dark:text-violet-400 mt-1">
                   {movingRes.currentRA_kN.toFixed(2)} kN
@@ -605,7 +605,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
           )}
 
           {/* Student self-check */}
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs space-y-1">
               <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <HelpCircle className="w-4 h-4 text-sky-600" />
@@ -650,7 +650,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
       {/* TAB 2: BRIDGE TRUSS PANEL INFLUENCE LINE */}
       {activeTab === 'truss_bridge_il' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+          <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 text-xs">
             <h5 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
               {isFa ? 'تنظیمات خرپای پل با انتقال بار از تیرهای عرضی (Floorbeam)' : 'Pratt/Warren Truss Bridge Panel Influence Parameters'}
             </h5>
@@ -728,7 +728,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+          <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
             <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
               {isFa
                 ? `خط تأثیر نیروی وتر پایینی و عضو قطری پانل #${trussRes.targetPanel} (زاویه قطر = ${trussRes.diagAngleDeg.toFixed(1)}°)`
@@ -788,7 +788,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
       {activeTab === 'arch_cable_3d' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
           {/* Card 1: Parabolic Arch vs Suspension Cable vs Beam */}
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <h5 className="font-bold text-sm text-teal-800 dark:text-teal-300">
               {isFa ? 'الف) قوس سهموی در برابر کابل و تیر ساده' : 'A) Parabolic Arch vs. Cable & Simple Beam'}
             </h5>
@@ -836,7 +836,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
           </div>
 
           {/* Card 2: 3D Space Member Direction Cosines */}
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <h5 className="font-bold text-sm text-sky-800 dark:text-sky-300">
               {isFa ? 'ب) کسینوس‌های هادی و نیروی عضو ۳بعدی' : 'B) 3D Space Member Cosines & Force Components'}
             </h5>
@@ -882,7 +882,7 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
           </div>
 
           {/* Card 3: Tall Building Lateral Drift Comparator */}
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <h5 className="font-bold text-sm text-rose-800 dark:text-rose-300">
               {isFa ? 'ج) تغییرمکان جانبی برج (دیوار، قاب، دوگانه)' : 'C) Tall Lateral Drift: Shear Wall vs. Frame vs. Dual'}
             </h5>

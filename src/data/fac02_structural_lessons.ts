@@ -8,6 +8,7 @@ import { FAC02_PHASE8_LESSONS } from './fac02_phase8_lessons';
 import { FAC02_PHASE9_LESSONS } from './fac02_phase9_lessons';
 import { FAC02_PHASE10_LESSONS } from './fac02_phase10_lessons';
 import { FAC02_PHASE11_LESSONS } from './fac02_phase11_lessons';
+import { FAC02_PHASE12_LESSONS } from './fac02_phase12_lessons';
 
 export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> = {
   ...FAC02_PHASE3_LESSONS,
@@ -18,6 +19,7 @@ export const FAC02_STRUCTURAL_LESSONS: Record<string, StandardUniversityLesson> 
   ...FAC02_PHASE9_LESSONS,
   ...FAC02_PHASE10_LESSONS,
   ...FAC02_PHASE11_LESSONS,
+  ...FAC02_PHASE12_LESSONS,
   f2_det_indet: {
     subtopicId: 'f2_det_indet',
     facultyId: 'fac02',

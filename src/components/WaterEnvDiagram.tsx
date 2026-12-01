@@ -23,7 +23,7 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
     const QLs = num('Q_Ls', 110);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Pipe Flow EGL and HGL Profile">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Reservoir tank */}
         <rect x="25" y="42" width="52" height="118" fill="#bae6fd" fillOpacity="0.65" stroke="#0284c7" strokeWidth="2" />
         <line x1="25" y1="54" x2="77" y2="54" stroke="#0284c7" strokeWidth="2" />
@@ -51,7 +51,7 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
     const z = num('z_side', 1.5);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Trapezoidal Open Channel Cross Section">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Channel earth bank */}
         <path d="M 45 55 L 115 55 L 155 155 L 265 155 L 305 55 L 375 55" fill="none" stroke="#475569" strokeWidth="3.2" />
         {/* Water fill */}
@@ -71,7 +71,7 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
     const y1 = num('y1_jump_m', 0.42);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Hydraulic Jump Stilling Basin">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Spillway toe & apron */}
         <path d="M 30 38 Q 65 42 85 155 L 385 155" fill="none" stroke="#334155" strokeWidth="3.5" />
         {/* Supercritical sheet -> Jump -> Subcritical tailwater */}
@@ -93,7 +93,7 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
     const H = num('H_tank_m', 3.6);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Rectangular Sedimentation Basin Flow Path">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <rect x="45" y="55" width="330" height="105" fill="#e0f2fe" fillOpacity="0.45" stroke="#334155" strokeWidth="2.5" />
         {/* Baffle & weir */}
         <line x1="75" y1="55" x2="75" y2="122" stroke="#0d9488" strokeWidth="2.5" />
@@ -115,7 +115,7 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
   const DOsat = num('DO_sat_mgL', 9.1);
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Streeter-Phelps Dissolved Oxygen Sag Curve">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       <line x1="55" y1="168" x2="385" y2="168" stroke="#64748b" strokeWidth="1.6" />
       <line x1="55" y1="168" x2="55" y2="28" stroke="#64748b" strokeWidth="1.6" />
       {/* DO saturation line */}

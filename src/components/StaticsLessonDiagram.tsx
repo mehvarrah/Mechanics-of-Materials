@@ -16,7 +16,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
   // Keep vector labels clean & LTR inside technical SVG diagrams
   if (type === 'statics_fbd_intro') {
     return (
-      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="stArrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />
@@ -66,7 +66,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const ry = y1 + (y2 - oy) + (f3 > 0 ? y3 - oy : 0);
 
     return (
-      <svg viewBox="0 0 420 210" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 210" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="vecSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
@@ -102,7 +102,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const px = 110 + Math.max(-60, Math.min(200, x * 45));
     const py = 148 - Math.max(-45, Math.min(95, y * 42));
     return (
-      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="momArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />
@@ -132,7 +132,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
     const a = Math.max(0, Math.min(L, params?.a_m ?? 2));
     const axPos = 70 + (a / L) * 280;
     return (
-      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="eqArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />
@@ -165,7 +165,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
 
   if (type === 'truss_joint_section') {
     return (
-      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="trLoad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
@@ -197,7 +197,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
 
   if (type === 'frame_two_force_member') {
     return (
-      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="frArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />
@@ -231,7 +231,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
   // friction_incline_wedge
   const theta = Math.max(5, Math.min(55, params?.theta_slope_deg ?? 25));
   return (
-    <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+    <svg viewBox="0 0 420 200" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
       <defs>
         <marker id="fricTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />

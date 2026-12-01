@@ -687,7 +687,7 @@ export const FAC02_PHASE9_LESSONS: Record<string, StandardUniversityLesson> = {
           formulaIndex: 1,
           derivationFa: 'از بسط تیلور معادله تعادل غیرخطی $R(u + \\Delta u) \\approx R(u) + K_T(u)\\Delta u = F_{\\text{ext}}$، معادله اصلاح مماسی نیوتن–رافسون با نرخ همگرایی درجه دوم به دست می‌آید.',
           derivationEn: 'First-order Taylor expansion of $R(u + \\Delta u) = F_{\\text{ext}}$ yields the quadratic-convergent Newton–Raphson tangent update.',
-          assumptionsFa: ['مشتق‌‌پذیری موضعی منحنی $R(u)$ و معکوس‌پذیر بودن $[K_T]$'],
+          assumptionsFa: ['مشتق‌پذیری موضعی منحنی $R(u)$ و معکوس‌پذیر بودن $[K_T]$'],
           assumptionsEn: ['Piecewise smooth resistance curve with nonsingular $[K_T]$'],
           limitationsFa: ['نزدیک نقطه قله (Limit Point / Snap-Through) که $K_T \\to 0$ است، نیوتن–رافسون کنترل نیرو واگرا می‌شود و باید به روش طول قوس (Arc-Length) یا کنترل جابه‌جایی رفت'],
           limitationsEn: ['Force-controlled Newton–Raphson fails near snap-through limit points ($K_T\\to 0$), requiring displacement-control or Arc-Length Riks solvers'],

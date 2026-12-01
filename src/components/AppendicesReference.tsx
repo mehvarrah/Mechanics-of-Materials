@@ -151,12 +151,12 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-4 shadow-xs">
         <div className="space-y-1">
-          <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
+          <div className="text-xs font-mono-tabular font-bold text-[#D49A42]">
             {uiLang === 'fa' ? 'ضمائم مهندسی مقاومت مصالح · جداول مرجع استاندارد' : 'Engineering Appendices · Standard Mechanics Reference Tables'}
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
             {langMode === 'en'
               ? 'Beam Deflections, Centroids & Moments of Inertia Reference'
               : 'ضمائم کامل: جداول خیز و شیب تیرها، مرکز سطح و ممان اینرسی مقاطع'}
@@ -194,7 +194,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
       {tab === 'deflections' && (
         <div className="space-y-6">
           {/* Interactive Beam Deflection Calculator */}
-          <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -207,7 +207,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
               <select
                 value={selectedBeamId}
                 onChange={(e) => setSelectedBeamId(e.target.value as BeamDeflectionCase['id'])}
-                className="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] text-slate-900 dark:text-white max-w-full"
+                className="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white max-w-full"
               >
                 {BEAM_DEFLECTION_CASES.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -224,7 +224,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 </div>
                 <div
                   dir="ltr"
-                  className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col items-center gap-2 overflow-x-auto text-teal-800 dark:text-teal-300"
+                  className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col items-center gap-2 overflow-x-auto text-teal-800 dark:text-teal-300"
                 >
                   <TextbookMath expr={selectedBeam.maxDeflectionEq} displayMode size="sm" />
                   <TextbookMath expr={selectedBeam.slopeEq} displayMode size="xs" />
@@ -332,7 +332,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
 
                 {/* Live Metric Results */}
                 <div className="grid grid-cols-3 gap-3 pt-1">
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       <RichMathText text={uiLang === 'fa' ? 'خیز بیشینه |v_max|' : 'Max Deflection |v_max|'} />
                     </div>
@@ -340,7 +340,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                       {beamCalcResult.vMaxMm.toFixed(2)} mm
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       <RichMathText text={uiLang === 'fa' ? 'شیب انتهایی θ_max' : 'Max Slope θ_max'} />
                     </div>
@@ -348,7 +348,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                       {beamCalcResult.thetaMaxMrad.toFixed(2)} mrad
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       <RichMathText text={uiLang === 'fa' ? 'بیشینه لنگر M_max' : 'Max Moment M_max'} />
                     </div>
@@ -389,7 +389,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             {filteredBeams.map((beam, idx) => (
               <article
                 key={beam.id}
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
@@ -427,7 +427,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
 
                 <div className="space-y-2 pt-1">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 space-y-1">
+                    <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 space-y-1">
                       <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         {uiLang === 'fa' ? 'خیز بیشینه' : 'Max Deflection'}
                       </div>
@@ -436,7 +436,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                       </div>
                     </div>
 
-                    <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 space-y-1">
+                    <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 space-y-1">
                       <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         {uiLang === 'fa' ? 'شیب انتهایی / بیشینه' : 'End / Max Slope'}
                       </div>
@@ -446,7 +446,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                     </div>
                   </div>
 
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 space-y-1">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 space-y-1">
                     <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                       {uiLang === 'fa' ? 'معادله خط الاستیک v(x)' : 'Elastic Curve Equation v(x)'}
                     </div>
@@ -475,7 +475,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
       {/* =================================================================== */}
       {tab === 'centroids' && (
         <div className="space-y-5">
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {uiLang === 'fa' ? 'قانون کلی مرکز سطح مقاطع مرکب' : 'Composite Centroid Summation Law'}
@@ -490,7 +490,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 />
               </p>
             </div>
-            <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-teal-800 dark:text-teal-300 shrink-0">
+            <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-teal-800 dark:text-teal-300 shrink-0">
               <TextbookMath expr={'\\bar{x} = \\dfrac{\\sum \\tilde{x}_i A_i}{\\sum A_i} , \\bar{y} = \\dfrac{\\sum \\tilde{y}_i A_i}{\\sum A_i}'} displayMode size="sm" />
             </div>
           </div>
@@ -499,7 +499,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             {CENTROID_SHAPES.map((shape) => (
               <div
                 key={shape.id}
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
@@ -519,7 +519,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 <div className="space-y-2">
                   <div
                     dir="ltr"
-                    className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-3 text-teal-800 dark:text-teal-300 overflow-x-auto"
+                    className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-3 text-teal-800 dark:text-teal-300 overflow-x-auto"
                   >
                     <TextbookMath expr={shape.measureEq} displayMode={false} size="xs" />
                     <span className="text-slate-300 dark:text-slate-700">|</span>
@@ -547,14 +547,14 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             {GENERAL_SECTION_LAWS.map((law, i) => (
               <div
                 key={i}
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5"
               >
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {langMode === 'bi' ? `${law.titleFa} · ${law.titleEn}` : langMode === 'fa' ? law.titleFa : law.titleEn}
                 </h3>
                 <div
                   dir="ltr"
-                  className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex items-center justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
+                  className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex items-center justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
                 >
                   <TextbookMath expr={law.eq} displayMode size="xs" />
                 </div>
@@ -570,7 +570,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             {INERTIA_SHAPES.map((item) => (
               <div
                 key={item.id}
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3"
               >
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   <RichMathText text={langMode === 'bi' ? `${item.nameFa} · ${item.nameEn}` : langMode === 'fa' ? item.nameFa : item.nameEn} />
@@ -581,15 +581,15 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 </div>
 
                 <div dir="ltr" className="space-y-1.5 text-slate-800 dark:text-slate-200">
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
                     <span className="text-[11px] font-semibold text-slate-500">Īx, Īy</span>
                     <TextbookMath expr={`${item.ixCentroidEq} , ${item.iyCentroidEq}`} displayMode={false} size="xs" />
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto text-teal-800 dark:text-teal-300">
                     <span className="text-[11px] font-semibold text-slate-500">Base / J</span>
                     <TextbookMath expr={item.baseOrPolarEq} displayMode={false} size="xs" />
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
                     <span className="text-[11px] font-semibold text-slate-500">A &amp; r</span>
                     <TextbookMath expr={`${item.areaEq} , ${item.radiusGyrationEq}`} displayMode={false} size="xs" />
                   </div>
@@ -606,7 +606,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
       {tab === 'composite' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Controls + Live Cross-Section SVG */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-5">
+          <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-5">
             <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
               {(
                 [
@@ -679,37 +679,37 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
           {/* Right Live Breakdown Table & Section Properties */}
           <div className="lg:col-span-7 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
                 <div className="text-[11px] text-slate-500"><RichMathText text={uiLang === 'fa' ? 'مرکز سطح ȳ (از کف)' : 'Centroid ȳ (from bottom)'} /></div>
                 <div dir="ltr" className="text-lg font-bold font-mono-tabular text-amber-600 dark:text-amber-400 mt-0.5">
                   {compositeData.yBar.toFixed(2)} mm
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
                 <div className="text-[11px] text-slate-500"><RichMathText text={uiLang === 'fa' ? 'ممان اینرسی I_x' : 'Inertia I_x'} /></div>
                 <div dir="ltr" className="text-lg font-bold font-mono-tabular text-teal-700 dark:text-teal-300 mt-0.5">
                   {(compositeData.Ix / 1e6).toFixed(3)} ×10⁶ mm⁴
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
                 <div className="text-[11px] text-slate-500"><RichMathText text={uiLang === 'fa' ? 'ممان اینرسی I_y' : 'Inertia I_y'} /></div>
                 <div dir="ltr" className="text-lg font-bold font-mono-tabular text-slate-900 dark:text-white mt-0.5">
                   {(compositeData.Iy / 1e6).toFixed(3)} ×10⁶ mm⁴
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
                 <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'مساحت کل A' : 'Total Area A'}</div>
                 <div dir="ltr" className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white mt-0.5">
                   {compositeData.totalA.toFixed(0)} mm²
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
                 <div className="text-[11px] text-slate-500"><RichMathText text={uiLang === 'fa' ? 'مدول مقطع بحرانی S_x,min' : 'Min Section Mod S_x'} /></div>
                 <div dir="ltr" className="text-base font-bold font-mono-tabular text-rose-600 dark:text-rose-400 mt-0.5">
                   {(Math.min(compositeData.SxTop, compositeData.SxBot) / 1e3).toFixed(1)} ×10³ mm³
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
                 <div className="text-[11px] text-slate-500"><RichMathText text={uiLang === 'fa' ? 'شعاع ژیراسیون r_x' : 'Radius of Gyration r_x'} /></div>
                 <div dir="ltr" className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white mt-0.5">
                   {compositeData.rx.toFixed(2)} mm
@@ -718,7 +718,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             </div>
 
             {/* Step-by-Step Parallel-Axis Breakdown Table */}
-            <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3 overflow-x-auto">
+            <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3 overflow-x-auto">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {uiLang === 'fa'
                   ? 'جدول گام‌به‌گام مرکز سطح و قضیه محورهای موازی (اشتاینر)'
@@ -752,7 +752,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                       </td>
                     </tr>
                   ))}
-                  <tr className="font-bold bg-slate-50 dark:bg-[#0D171B]">
+                  <tr className="font-bold bg-slate-50 dark:bg-[#0B1722]">
                     <td className="py-2.5 px-2 font-sans">{uiLang === 'fa' ? 'مجموع کل' : 'Total Σ'}</td>
                     <td className="py-2.5 px-2 text-end">{compositeData.totalA.toFixed(0)}</td>
                     <td className="py-2.5 px-2 text-end">ȳ={compositeData.yBar.toFixed(1)}</td>
@@ -774,7 +774,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
       {/* TAB 5: APPENDIX B — STRUCTURAL STEEL SHAPES (SI METRIC)             */}
       {/* =================================================================== */}
       {tab === 'steel_shapes' && (
-        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -849,7 +849,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
       {/* TAB 6: APPENDIX D — AVERAGE PROPERTIES OF SELECTED MATERIALS        */}
       {/* =================================================================== */}
       {tab === 'materials' && (
-        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {uiLang === 'fa'
@@ -906,17 +906,17 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
       {tab === 'equations' && (
         <div className="space-y-5">
           {FUNDAMENTAL_EQUATIONS_SUMMARY.map((grp) => (
-            <section key={grp.id} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <section key={grp.id} className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {langMode === 'bi' ? `${grp.titleFa} · ${grp.titleEn}` : langMode === 'fa' ? grp.titleFa : grp.titleEn}
               </h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {grp.equations.map((eqItem, i) => (
-                  <div key={i} className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+                  <div key={i} className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
                     <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       <RichMathText text={langMode === 'bi' ? `${eqItem.nameFa} · ${eqItem.nameEn}` : langMode === 'fa' ? eqItem.nameFa : eqItem.nameEn} />
                     </div>
-                    <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={eqItem.latex} displayMode size="sm" />
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">

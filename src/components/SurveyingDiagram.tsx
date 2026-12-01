@@ -22,7 +22,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
     const bmA = num('BM_A_m', 1245.62);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Differential Leveling Sight Line">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Rolling ground */}
         <path d="M 30 160 Q 150 148 240 135 T 390 112" fill="none" stroke="#64748b" strokeWidth="2.5" />
         {/* Level tripod in center */}
@@ -48,7 +48,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
   if (type === 'surv_traverse_compass') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Closed Traverse Loop & Linear Misclosure">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* North arrow */}
         <line x1="65" y1="95" x2="65" y2="38" stroke="#0d9488" strokeWidth="2" />
         <polygon points="65,32 60,42 70,42" fill="#0d9488" />
@@ -81,7 +81,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
     const Delta = num('Delta_deg', 38);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Circular Route Curve Setting-Out">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <line x1="55" y1="150" x2="210" y2="42" stroke="#64748b" strokeWidth="1.8" strokeDasharray="5 3" />
         <line x1="210" y1="42" x2="365" y2="150" stroke="#64748b" strokeWidth="1.8" strokeDasharray="5 3" />
         {/* Circular arc */}
@@ -107,7 +107,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
     const A2 = num('A2_m2', 92);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Earthwork Prismoidal Section Volume">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* End sections A1 and A2 */}
         <polygon points="75,155 95,95 155,95 175,155" fill="#f59e0b" fillOpacity="0.28" stroke="#d97706" strokeWidth="2.2" />
         <polygon points="245,155 268,62 342,62 365,155" fill="#f59e0b" fillOpacity="0.42" stroke="#d97706" strokeWidth="2.2" />
@@ -128,7 +128,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
   const H = num('H_agl_m', 180);
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="UAV Photogrammetry Scale & GNSS Baseline">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       {/* Camera sensor + rays */}
       <rect x="175" y="34" width="70" height="12" fill="#0f172a" rx="2" />
       <circle cx="210" cy="58" r="5" fill="#d97706" />

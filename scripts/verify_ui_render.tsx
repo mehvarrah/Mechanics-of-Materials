@@ -37,6 +37,7 @@ import { MovingLoadSpecialLab } from '../src/components/MovingLoadSpecialLab';
 import { StabilityNonlinearLab } from '../src/components/StabilityNonlinearLab';
 import { DynamicsSeismicLab } from '../src/components/DynamicsSeismicLab';
 import { FemSoftwareLab } from '../src/components/FemSoftwareLab';
+import { CapstoneProjectsLab } from '../src/components/CapstoneProjectsLab';
 import { FacultySidebarNav } from '../src/components/FacultySidebarNav';
 import { UniversityLessonView } from '../src/components/UniversityLessonView';
 import { UniversityHomeView } from '../src/components/UniversityHomeView';
@@ -742,6 +743,34 @@ for (const lid of ['f2_fem_basics', 'f2_software_workflows'] as const) {
       `Phase11 Lesson ${lid} (${lm})`,
       <UniversityLessonView
         lesson={lessonObj}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="تحلیل سازه"
+        facultyTitleEn="Structural Analysis"
+      />,
+      true
+    );
+  }
+}
+
+// Phase 12 Verification: CapstoneProjectsLab (3 tabs x bi/fa/en) & SA-420 lesson
+for (const tab of ['hand_vs_matrix_audit', 'eleven_capstones_studio', 'qa_report_builder'] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `CapstoneProjectsLab ${tab} (${lm})`,
+      <CapstoneProjectsLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+}
+
+{
+  const capstoneLesson = FAC02_STRUCTURAL_LESSONS['f2_capstone_projects'];
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `Phase12 Lesson f2_capstone_projects (${lm})`,
+      <UniversityLessonView
+        lesson={capstoneLesson}
         langMode={lm}
         onBackToFaculty={noop}
         facultyTitleFa="تحلیل سازه"

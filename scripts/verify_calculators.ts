@@ -43,6 +43,26 @@ import {
 } from '../src/lib/frame2d_report';
 import { calcGeotechLab } from '../src/lib/geotech_calculator';
 import { calcSpecialStructuresLab } from '../src/lib/special_structures_calculator';
+import {
+  STEEL_GRADE_PRESETS,
+  computeSteelStressStrain,
+  compareSteelGradesAxial,
+  computeSteelTempAndWeldability,
+} from '../src/lib/steel_materials_engine';
+import {
+  STEEL_PROFILE_PRESETS,
+  computeSteelSectionProperties,
+  computeLrfdVsAsdDesign,
+} from '../src/lib/steel_sections_design_engine';
+import {
+  STEEL_COLUMN_PRESETS,
+  STEEL_BEAM_PRESETS,
+  computeTensionMemberDesign,
+  computeCompressionColumnDesign,
+  computeCbFromQuarterPoints,
+  computeBeamFlexureLtbShear,
+  computeBeamColumnInteraction,
+} from '../src/lib/steel_members_design_engine';
 import { calcSteelLab } from '../src/lib/steel_calculator';
 import { calcConcreteLab } from '../src/lib/concrete_calculator';
 import { calcSeismicLab } from '../src/lib/seismic_calculator';
@@ -52,6 +72,33 @@ import { solveSdofDynamicsDamping } from '../src/lib/dynamics_seismic_engine';
 import { solveBeamFemConvergence } from '../src/lib/fem_mesh_engine';
 import { solveFrameSecondOrderPDelta } from '../src/lib/stability_nonlinear_engine';
 import { solveDeterminateFrameArch } from '../src/lib/determinate_structures_engine';
+import {
+  runCapstoneBenchmark,
+  CAPSTONE_PROJECTS_11,
+  CAPSTONE_QA_CHECKLIST,
+  buildCapstoneAuditReportMarkdown,
+} from '../src/lib/capstone_structural_engine';
+import { calcStructuralLab } from '../src/lib/structural_analysis_calculator';
+import {
+  solveForceMethodBeam,
+  solveSlopeDeflectionPortalFrame,
+  solveHardyCross3Span,
+} from '../src/lib/indeterminate_structures_engine';
+import {
+  solveUnitLoadBeamFrame,
+  solveTrussEnergyLab,
+  solvePotentialEnergySpringSystem,
+} from '../src/lib/energy_methods_engine';
+import {
+  inspectElementStiffnessTransform,
+  solveMatrixAssemblyLab,
+  analyzeNumericalConditioning,
+} from '../src/lib/matrix_stiffness_engine';
+import {
+  solveMovingLoadInfluenceLab,
+  solveBridgeTrussPanelIL,
+  solveSpecialStructuresLab,
+} from '../src/lib/influence_special_engine';
 
 let passed = 0;
 let failed = 0;
@@ -1235,6 +1282,552 @@ console.log('=== Verifying Full-Site Civil Engineering Audit Regression Suite ==
 
   const archRes = solveDeterminateFrameArch('three_hinged_arch', 20, 5, 100, 10);
   assertTrue('Determinate 3-hinged arch crown moment residual < 1e-9', archRes.eqResidual < 1e-9);
+}
+
+// ============================================================================
+// A13. FACULTY 2 (STRUCTURAL ANALYSIS — CE-200) PHASES 1–13 COMPLETE SUITE
+// ============================================================================
+console.log('\n--- A13. Faculty 2 (Structural Analysis) Complete Engine & Phase 12 Capstone Audit ---');
+
+// A13.1: Phase 12 Capstone Cross-Method Benchmarks (Lab #22) + 11 Capstones + QA Report
+{
+  assertTrue('Phase 12 CAPSTONE_PROJECTS_11 has exactly 11 projects (Topics 161-171)', CAPSTONE_PROJECTS_11.length === 11);
+  assertTrue(
+    'Phase 12 CAPSTONE_PROJECTS_11 covers exact sequential topics 161..171',
+    CAPSTONE_PROJECTS_11.every((p, idx) => p.num === idx + 1 && p.topicNumber === 161 + idx)
+  );
+  assertTrue('Phase 12 CAPSTONE_QA_CHECKLIST has 8 audit gates', CAPSTONE_QA_CHECKLIST.length === 8);
+
+  const bm1Fixed = runCapstoneBenchmark({
+    benchmarkId: 'capstone_continuous_beam',
+    L1_m: 6,
+    L2_m: 5,
+    w1_kNm: 18,
+    P2_kN: 45,
+    EI_MNm2: 40,
+    deltaB_mm: 10,
+    supportC: 'fixed',
+  });
+  assertTrue('Capstone BM1 (fixed C + 10mm settlement) passes Hand vs Frame2D parity', bm1Fixed.ok && bm1Fixed.allChecksPassed && bm1Fixed.equilibriumPass);
+  assertTrue('Capstone BM1 (fixed C) maxRelDiffPct < 0.5%', bm1Fixed.maxRelDiffPct < 0.5);
+
+  const bm1Pinned = runCapstoneBenchmark({
+    benchmarkId: 'capstone_continuous_beam',
+    L1_m: 6,
+    L2_m: 6,
+    w1_kNm: 20,
+    P2_kN: 30,
+    EI_MNm2: 35,
+    deltaB_mm: 0,
+    supportC: 'pinned',
+  });
+  assertTrue('Capstone BM1 (pinned C) passes Hand vs Frame2D parity', bm1Pinned.ok && bm1Pinned.allChecksPassed && bm1Pinned.equilibriumPass);
+
+  const bm2Truss = runCapstoneBenchmark({
+    benchmarkId: 'capstone_bridge_truss',
+    trussSpan_m: 16,
+    trussHeight_m: 4,
+    trussLoadP_kN: 100,
+  });
+  assertTrue('Capstone BM2 (Pratt truss) passes Joints/Sections vs 2D Matrix FEM parity', bm2Truss.ok && bm2Truss.allChecksPassed && bm2Truss.equilibriumPass);
+  assertTrue('Capstone BM2 maxRelDiffPct < 0.5%', bm2Truss.maxRelDiffPct < 0.5);
+
+  const bm3PDelta = runCapstoneBenchmark({
+    benchmarkId: 'capstone_portal_pdelta',
+    portalHeight_m: 4.5,
+    portalSpan_m: 6.0,
+    portalGravityP_kN: 250,
+    portalLateralH_kN: 30,
+    portalIc_cm4: 18000,
+  });
+  assertTrue('Capstone BM3 (Portal Frame P-Delta) solves & passes B2/drift audit', bm3PDelta.ok && bm3PDelta.allChecksPassed && bm3PDelta.equilibriumPass);
+
+  const bm4Seismic = runCapstoneBenchmark({
+    benchmarkId: 'capstone_seismic_3story',
+    storyMass_t: 45,
+    storyStiff_kNm: 45000,
+    pga_g: 0.35,
+  });
+  assertTrue('Capstone BM4 (3-Story Seismic Modal) solves & passes modal mass / Rayleigh check', bm4Seismic.ok && bm4Seismic.allChecksPassed && bm4Seismic.equilibriumPass);
+
+  const reportFa = buildCapstoneAuditReportMarkdown(bm1Fixed, CAPSTONE_QA_CHECKLIST.map((q) => q.id), 'fa');
+  const reportEn = buildCapstoneAuditReportMarkdown(bm4Seismic, [CAPSTONE_QA_CHECKLIST[0].id], 'en');
+  assertTrue('Capstone Markdown report (fa) contains audit table & 8/8 QA count', reportFa.includes('SA-420') && reportFa.includes('(8/8)'));
+  assertTrue('Capstone Markdown report (en) contains audit table & 1/8 QA count', reportEn.includes('SA-420') && reportEn.includes('(1/8)'));
+}
+
+// A13.2: Classical Structural Analysis Calculator (`calcStructuralLab`)
+{
+  const sd = calcStructuralLab('slope_deflection', { L1_m: 6, L2_m: 5, EI1_MNm2: 40, EI2_MNm2: 40, w1_kNm: 18, P2_kN: 40, deltaB_mm: 0, supportC: 'fixed' });
+  assertTrue('calcStructuralLab slope_deflection solves', sd.ok && sd.results.length >= 6);
+  const md = calcStructuralLab('moment_dist', { L1_m: 6, L2_m: 5, EI1_MNm2: 40, EI2_MNm2: 40, w1_kNm: 18, P2_kN: 40, deltaB_mm: 0, supportC: 'fixed' });
+  assertTrue('calcStructuralLab moment_dist solves', md.ok);
+  assertClose('Slope-Deflection & Moment Distribution agree on M_BA', val(sd, 'M_BA'), val(md, 'M_BA'), 0.25);
+
+  const il = calcStructuralLab('influence_line', { L_m: 12, x0_m: 4, P_live_kN: 100, w_live_kNm: 15 });
+  assertTrue('calcStructuralLab influence_line solves', il.ok);
+  // At x0=4, L=12: IL_M peak = 4*8/12 = 2.6667 m; M_live = 100*(8/3) + 15*(12*2.6667/2) = 266.67 + 240 = 506.67 kN*m
+  assertClose('Influence line peak moment ordinate ab/L = 2.6667', val(il, 'ilM_peak'), 8 / 3, 1e-3);
+
+  const badSd = calcStructuralLab('slope_deflection', { L1_m: -2, L2_m: 5 });
+  assertTrue('calcStructuralLab rejects negative span', !badSd.ok);
+}
+
+// A13.3: Indeterminate Structures Engine (`indeterminate_structures_engine.ts`)
+{
+  const fm1 = solveForceMethodBeam('propped_udl', 6, 20, 0, 40000, 0, 0);
+  // Classic propped cantilever under pure UDL: R_B = 3*w*L/8 = 3*20*6/8 = 45 kN, M_A = w*L^2/8 = 90 kN*m
+  assertTrue('Force method Ds=1 propped UDL valid & equilibrium closed', fm1.valid && Math.abs(fm1.sumFyResidual_kN) < 1e-6 && Math.abs(fm1.compatResidual_mm) < 1e-5);
+  assertClose('Force method Ds=1 propped UDL R_B = 3wL/8 = 45 kN', fm1.redundantX1_kN, 45, 1e-2);
+  assertClose('Force method Ds=1 propped UDL M_A = wL^2/8 = 90 kN*m', Math.abs(fm1.mA_CCW_kNm), 90, 1e-2);
+
+  // Combined UDL (w=20) + midspan P=40: R_B = 45 + (5/16)*40 = 57.5 kN, M_A = 90 + (3/16)*40*6 = 135 kN*m
+  const fm1Combo = solveForceMethodBeam('propped_udl', 6, 20, 40, 40000, 0, 0);
+  assertClose('Force method Ds=1 UDL+P R_B = 57.5 kN', fm1Combo.redundantX1_kN, 57.5, 1e-2);
+  assertClose('Force method Ds=1 UDL+P M_A = 135 kN*m', Math.abs(fm1Combo.mA_CCW_kNm), 135, 1e-2);
+
+  const fm2 = solveForceMethodBeam('two_span_2redundant', 6, 20, 40, 40000, 5, 0);
+  assertTrue('Force method Ds=2 two-span with settlement valid & equilibrium closed', fm2.valid && Math.abs(fm2.sumFyResidual_kN) < 1e-5);
+
+  const portal = solveSlopeDeflectionPortalFrame(6, 4, 1.5, 40, 15, 0, 25000);
+  assertTrue(
+    'Slope-Deflection sway portal frame closes joint & global equilibrium',
+    portal.valid && portal.maxJointResidual_kNm < 1e-5 && portal.globalFxResidual_kN < 1e-5 && portal.globalFyResidual_kN < 1e-5
+  );
+
+  const hc = solveHardyCross3Span(6, 7, 5, 1, 1.2, 1, 18, 60, 14, 'fixed', 'pinned', 8);
+  assertTrue('Hardy Cross 3-span valid & sum of DFs = 1 at B and C', hc.valid && Math.abs(hc.dfBA + hc.dfBC - 1) < 1e-6 && Math.abs(hc.dfCB + hc.dfCD - 1) < 1e-6);
+  assertTrue('Hardy Cross 3-span converges within 0.5 kN*m of exact slope-deflection', hc.maxDiffFromExact_kNm < 0.5);
+}
+
+// A13.4: Energy Methods Engine (`energy_methods_engine.ts`)
+{
+  const ul = solveUnitLoadBeamFrame('cantilever_udl_point', 'deflection', 5, 4, 12, 30, 20, 5, 5, 40000, 2000000, false);
+  // Tip deflection of cantilever L=5, w=12, P=30 at a=5, EI=40000 kN*m^2:
+  // delta = P*L^3/(3*EI) + w*L^4/(8*EI) = (30*125/120000 + 12*625/320000)*1000 = 54.6875 mm
+  assertTrue('Unit Load cantilever valid & Castigliano matches virtual work', ul.valid && Math.abs(ul.totalDisp - ul.castiglianoCheckDisp) < 1e-4);
+  assertClose('Unit Load cantilever tip deflection = 54.6875 mm', ul.totalDisp * 1000, 54.6875, 0.15);
+
+  const ulSimple = solveUnitLoadBeamFrame('simple_beam_asym', 'deflection', 8, 4, 0, 50, 0, 2.5, 5.5, 40000, 2000000, false);
+  assertTrue('Simple beam Maxwell-Betti reciprocity non-null', ulSimple.valid && ulSimple.maxwellDeltaCA_mmPerKN !== null && ulSimple.maxwellDeltaAC_mmPerKN !== null);
+  assertClose('Maxwell-Betti reciprocity delta_CA == delta_AC', ulSimple.maxwellDeltaCA_mmPerKN ?? 0, ulSimple.maxwellDeltaAC_mmPerKN ?? 1, 1e-5);
+
+  const trDet = solveTrussEnergyLab('det_truss_4node', 'vertical_D', 3, 4, 80, 0, 200000, 1);
+  assertTrue('Truss Energy Lab determinate 4-node closes energy balance U == We', trDet.valid && Math.abs(trDet.energyBalanceResidual_kJ) < 1e-4 && Math.abs(trDet.sumFyResidual_kN) < 1e-6);
+
+  const trIndet = solveTrussEnergyLab('indet_3bar_least_work', 'vertical_D', 3, 4, 80, 0, 200000, 1.5);
+  assertTrue('Truss Energy Lab indeterminate 3-bar Castigliano least-work solves', trIndet.valid && Math.abs(trIndet.sumFyResidual_kN) < 1e-6 && (trIndet.redundantForceX1_kN ?? 0) > 0);
+
+  const pe = solvePotentialEnergySpringSystem(2000, 40, 30);
+  // v_eq = P/K = 40/2000 = 0.02 m = 20 mm; Pi(trial=30 mm) > Pi_min(20 mm)
+  assertTrue('Potential Energy spring minimum holds: Pi(trial) > Pi_min', pe.valid && pe.piAtTrial_kJ > pe.piMin_kJ);
+  assertClose('Potential Energy spring equilibrium v_eq = 20 mm', pe.vEquilibrium_mm, 20, 1e-5);
+}
+
+// A13.5: Matrix Stiffness Engine (`matrix_stiffness_engine.ts`)
+{
+  const kTruss = inspectElementStiffnessTransform('truss_2d', 5, 36.87, 200, 20, 100);
+  assertTrue('Element stiffness transform (truss 2D) symmetric & row-sum zero', kTruss.valid && kTruss.symmetryResidual < 1e-8 && kTruss.translationalRowSumResidual < 1e-8);
+
+  const kFrame = inspectElementStiffnessTransform('frame_2d', 6, 30, 200, 45, 12000);
+  assertTrue('Element stiffness transform (frame 2D) symmetric & row-sum zero', kFrame.valid && kFrame.symmetryResidual < 1e-6 && kFrame.translationalRowSumResidual < 1e-6);
+
+  const asm1 = solveMatrixAssemblyLab('truss_2bar_spring', 1.2, 45, 50, -80, 5000, 18);
+  assertTrue('Matrix assembly preset 1 (2-bar + spring) matches Frame2D & closes equilibrium', asm1.valid && asm1.frame2dMaxDispDiff_mm < 1e-2 && asm1.eqResidualFx_kN < 1e-4 && asm1.eqResidualFy_kN < 1e-4);
+
+  const asm2 = solveMatrixAssemblyLab('frame_beam_portal', 1.0, 35, 30, 0, 0, 20);
+  assertTrue('Matrix assembly preset 2 (beam/portal) matches Frame2D & energy audit', asm2.valid && asm2.frame2dMaxDispDiff_mm < 1e-2 && asm2.energyAuditDiff_kJ < 1e-4);
+
+  const cond = analyzeNumericalConditioning(6, 15);
+  assertTrue('Numerical conditioning sweep valid with high kappa at contrast 1e6', cond.valid && cond.kappaSpring > 1e5);
+}
+
+// A13.6: Moving Loads, Influence Lines & Special Structures Engine (`influence_special_engine.ts`)
+{
+  const ilSimple = solveMovingLoadInfluenceLab({
+    spanMode: 'simple_beam',
+    totalSpan_m: 20,
+    x0_m: 8,
+    xLead_m: 10,
+    axleLoads_kN: [35, 145, 145],
+    axleSpacings_m: [4.3, 4.3],
+    wLive_kNm: 9.3,
+  });
+  assertTrue('Moving Load IL simple beam shear jump == 1.0 & M peak == ab/L', ilSimple.valid && Math.abs(ilSimple.ilV_jump - 1) < 1e-6 && Math.abs(ilSimple.ilM_peak - (8 * 12) / 20) < 1e-4);
+
+  const ilCont = solveMovingLoadInfluenceLab({
+    spanMode: 'continuous_2span',
+    totalSpan_m: 24,
+    x0_m: 6,
+    xLead_m: 8,
+    axleLoads_kN: [35, 145, 145],
+    axleSpacings_m: [4.3, 4.3],
+    wLive_kNm: 9.3,
+  });
+  assertTrue('Moving Load IL 2-span continuous matches Frame2D within 0.5 kN*m', ilCont.valid && ilCont.frame2dMidspanMomentDiff_kNm < 0.5);
+
+  const bridgeIL = solveBridgeTrussPanelIL(6, 24, 4, 2, 120, 10);
+  assertTrue('Bridge Truss Panel IL produces positive chord tension & reversing diagonals', bridgeIL.valid && bridgeIL.maxBottomChordTension_kN > 0 && bridgeIL.maxDiagTension_kN > 0 && bridgeIL.maxDiagComp_kN < 0);
+
+  const spec = solveSpecialStructuresLab({
+    span_m: 30,
+    riseOrSag_m: 6,
+    wDead_kNm: 25,
+    wLive_kNm: 10,
+    dx_m: 3,
+    dy_m: 4,
+    dz_m: 12,
+    axialForce3D_kN: 130,
+    buildingHeight_m: 36,
+    lateralLoadQ_kNm: 40,
+    wallEI_MNm2: 18000,
+    frameGA_MN: 450,
+  });
+  // Total uniform load w = wDead + wLive = 35 kN/m => H = w*L^2/(8*f) = 35*900/48 = 656.25 kN; parabolic arch balanced M == 0; 3D unit norm == 1; dual drift < wall & frame
+  assertTrue('Special structures lab valid', spec.valid);
+  assertClose('Parabolic arch horizontal thrust H = (wD+wL)L^2/(8f) = 656.25 kN', spec.horizThrustH_kN, 656.25, 1e-2);
+  assertClose('Parabolic arch balanced uniform-load bending moment == 0', spec.archBalancedMoment_kNm, 0, 1e-6);
+  assertClose('3D bar direction-cosine norm check == 1.0', spec.normCheck, 1, 1e-9);
+  assertTrue('Dual wall-frame top drift strictly less than isolated wall & frame drifts', spec.dualTopDrift_mm < spec.wallTopDrift_mm && spec.dualTopDrift_mm < spec.frameTopDrift_mm);
+}
+
+// A14: Steel Structures Faculty Phase 3 — Materials, Stress-Strain, Fire & Weldability Engine (`steel_materials_engine.ts`)
+{
+  assertTrue('Steel presets contain 5 standard grades', STEEL_GRADE_PRESETS.length === 5);
+
+  const st37 = computeSteelStressStrain({ Fy_MPa: 240, Fu_MPa: 370, E_GPa: 200, eps_sh: 0.015, eps_u: 0.16, eps_f: 0.26 });
+  assertTrue('ST37 stress-strain solves & meets seismic ductility', st37.ok && st37.meetsSeismicDuctility);
+  assertClose('ST37 yield strain = 0.0012', st37.eps_y, 0.0012, 1e-6);
+  assertClose('ST37 shear modulus G = 200 / 2.6 = 76.923 GPa', st37.G_GPa, 200 / 2.6, 1e-3);
+  assertClose('ST37 elastic resilience ur = 240^2 / (2*200000) = 0.144 MJ/m^3', st37.resilience_MJm3, 0.144, 1e-5);
+  assertClose('ST37 Fu/Fy = 370/240 = 1.5417', st37.Fu_to_Fy, 370 / 240, 1e-4);
+  assertTrue('ST37 total toughness UT > 70 MJ/m^3', st37.toughness_MJm3 > 70 && st37.points.length >= 40);
+
+  const a992 = computeSteelStressStrain({ Fy_MPa: 345, Fu_MPa: 450, E_GPa: 200, eps_sh: 0.014, eps_u: 0.14, eps_f: 0.21 });
+  assertTrue('A992 stress-strain solves & meets seismic ductility', a992.ok && a992.meetsSeismicDuctility);
+  assertClose('A992 yield strain = 0.001725', a992.eps_y, 0.001725, 1e-6);
+  assertClose('A992 elastic resilience ur = 0.29756 MJ/m^3', a992.resilience_MJm3, (345 * 345) / 400000, 1e-5);
+
+  // Invalid input rejection (NaN, Fu <= Fy, negative E)
+  assertTrue('Steel engine rejects NaN Fy', !computeSteelStressStrain({ Fy_MPa: Number.NaN, Fu_MPa: 400 }).ok);
+  assertTrue('Steel engine rejects Fu <= Fy', !computeSteelStressStrain({ Fy_MPa: 350, Fu_MPa: 340 }).ok);
+  assertTrue('Steel engine rejects out-of-range E', !computeSteelStressStrain({ Fy_MPa: 240, Fu_MPa: 370, E_GPa: 50 }).ok);
+
+  // Multi-grade axial comparison: identical elastic elongation at E=200 GPa, scaled LRFD capacity
+  const cmp = compareSteelGradesAxial(['ST37_S235', 'ASTM_A992'], 2500, 4.0, 350, 520);
+  assertTrue('Axial grade comparison solves for ST37 and A992', cmp.ok && cmp.rows.length === 2);
+  assertClose('ST37 elastic elongation = 2.80 mm', cmp.rows[0].elasticElongation_mm, 2.8, 1e-5);
+  assertClose('A992 elastic elongation identical = 2.80 mm (E invariant)', cmp.rows[1].elasticElongation_mm, 2.8, 1e-5);
+  assertClose('ST37 LRFD gross capacity = 0.9*240*2500/1000 = 540 kN', cmp.rows[0].lrfdGrossCapacity_kN, 540, 1e-4);
+  assertClose('A992 LRFD gross capacity = 0.9*345*2500/1000 = 776.25 kN', cmp.rows[1].lrfdGrossCapacity_kN, 776.25, 1e-4);
+
+  // EN 1993-1-2 elevated temperature & IIW CEV weldability
+  const t20 = computeSteelTempAndWeldability({ temp_C: 20, Fy20_MPa: 355, C_pct: 0.16, Mn_pct: 0.78, CrMoV_pct: 0.05, NiCu_pct: 0.09 });
+  assertTrue('Temp/weld 20°C solves with excellent weldability', t20.ok && t20.weldabilityClass === 'excellent');
+  assertClose('20°C ky = 1.0, kE = 1.0', t20.ky, 1.0, 1e-6);
+  assertClose('Mild plate IIW CEV = 0.306', t20.cev, 0.306, 1e-4);
+
+  const t550 = computeSteelTempAndWeldability({ temp_C: 550, Fy20_MPa: 355, C_pct: 0.18, Mn_pct: 1.26, CrMoV_pct: 0.05, NiCu_pct: 0.15 });
+  assertTrue('Temp/weld 550°C solves with moderate_preheat class', t550.ok && t550.weldabilityClass === 'moderate_preheat');
+  assertClose('550°C ky midpoint (0.78+0.47)/2 = 0.625', t550.ky, 0.625, 1e-5);
+  assertClose('550°C kE midpoint (0.60+0.31)/2 = 0.455', t550.kE, 0.455, 1e-5);
+  assertClose('A992 heat IIW CEV = 0.410', t550.cev, 0.41, 1e-4);
+
+  const t600 = computeSteelTempAndWeldability({ temp_C: 600, Fy20_MPa: 355, C_pct: 0.23, Mn_pct: 1.38, CrMoV_pct: 0.15, NiCu_pct: 0.15 });
+  assertTrue('Temp/weld 600°C solves with high_crack_risk class', t600.ok && t600.weldabilityClass === 'high_crack_risk');
+  assertClose('600°C Fy = 0.47 * 355 = 166.85 MPa', t600.Fy_temp_MPa, 166.85, 1e-3);
+  assertClose('600°C E = 0.31 * 200 = 62.0 GPa', t600.E_temp_GPa, 62.0, 1e-3);
+  assertClose('High-alloy plate IIW CEV = 0.500', t600.cev, 0.5, 1e-4);
+
+  assertTrue('Temp/weld rejects out-of-range temperature', !computeSteelTempAndWeldability({ temp_C: 1200, Fy20_MPa: 240, C_pct: 0.17, Mn_pct: 0.85 }).ok);
+}
+
+// A15: Steel Structures Faculty Phase 4 — Cross-Section Geometry, Compactness & LRFD/ASD Engine (`steel_sections_design_engine.ts`)
+{
+  assertTrue('Steel profile catalog contains 9 standard profiles', STEEL_PROFILE_PRESETS.length === 9);
+
+  // IPE 300 exact plate-model properties in ST37 (Fy=240 MPa)
+  const ipe300 = computeSteelSectionProperties({ family: 'I_SHAPE', d_mm: 300, bf_mm: 150, tf_mm: 10.7, tw_mm: 7.1, Fy_MPa: 240, memberMode: 'flexure' });
+  assertTrue('IPE 300 flexure solves & is fully Compact', ipe300.ok && ipe300.overallClass === 'compact');
+  assertClose('IPE 300 plate-model A = 5188.06 mm^2', ipe300.A_mm2, 5188.06, 0.5);
+  assertClose('IPE 300 plate-model Ix = 7999.5 cm^4', ipe300.Ix_cm4, 7999.5, 2.0);
+  assertClose('IPE 300 plate-model Zx = 602.1 cm^3', ipe300.Zx_cm3, 602.1, 0.5);
+  assertClose('IPE 300 shape factor Zx/Sx = 1.129', ipe300.shapeFactorX, 1.129, 0.005);
+  assertClose('IPE 300 plastic moment Mp = 144.5 kN*m', ipe300.Mp_kNm, 144.5, 0.3);
+
+  // W310x97 (W12x65): Compact in Fy=240 MPa, Noncompact flange in A992 (Fy=345 MPa)
+  const w310_240 = computeSteelSectionProperties({ family: 'I_SHAPE', d_mm: 308, bf_mm: 305, tf_mm: 15.4, tw_mm: 9.9, Fy_MPa: 240, memberMode: 'flexure' });
+  const w310_345 = computeSteelSectionProperties({ family: 'I_SHAPE', d_mm: 308, bf_mm: 305, tf_mm: 15.4, tw_mm: 9.9, Fy_MPa: 345, memberMode: 'flexure' });
+  assertTrue('W310x97 is Compact in Fy=240 MPa', w310_240.ok && w310_240.overallClass === 'compact');
+  assertTrue('W310x97 flange becomes Noncompact in A992 (Fy=345 MPa)', w310_345.ok && w310_345.flangeCheck.classification === 'noncompact' && w310_345.overallClass === 'noncompact');
+
+  // Slender plate girder web check (h = 818, tw = 6, Fy = 355 => lambda_w = 136.33 > lambda_rw = 135.33)
+  const pgSlender = computeSteelSectionProperties({ family: 'I_SHAPE', d_mm: 850, bf_mm: 260, tf_mm: 16, tw_mm: 6, Fy_MPa: 355, memberMode: 'flexure' });
+  assertTrue('Thin-web plate girder flagged Slender in flexure', pgSlender.ok && pgSlender.webCheck.classification === 'slender' && pgSlender.overallClass === 'slender');
+
+  // Closed HSS 200x200x10 Box torsion constant >> IPE 300 & symmetric rx == ry
+  const hss200 = computeSteelSectionProperties({ family: 'HSS_BOX', d_mm: 200, bf_mm: 200, tf_mm: 10, tw_mm: 10, Fy_MPa: 355, memberMode: 'compression' });
+  assertTrue('HSS 200x200x10 compression solves & is Non-Slender', hss200.ok && hss200.overallClass === 'compact');
+  assertClose('HSS square box rx == ry', hss200.rx_mm, hss200.ry_mm, 1e-6);
+  assertTrue('HSS closed box J >> open IPE 300 J (> 300x)', hss200.J_cm4 > ipe300.J_cm4 * 300);
+
+  // Invalid geometry rejection
+  assertTrue('Section engine rejects d <= 2*tf', !computeSteelSectionProperties({ family: 'I_SHAPE', d_mm: 20, bf_mm: 100, tf_mm: 12, tw_mm: 6 }).ok);
+  assertTrue('Section engine rejects NaN bf', !computeSteelSectionProperties({ family: 'I_SHAPE', d_mm: 300, bf_mm: Number.NaN, tf_mm: 10, tw_mm: 6 }).ok);
+
+  // LRFD vs ASD comparison: D=120, L=90 (L/D=0.75) => Ru=288, Rn_req_LRFD=320, Rn_req_ASD=350.7
+  const laLow = computeLrfdVsAsdDesign({ dead_D: 120, live_L: 90, wind_W: 0, seismic_E: 0, nominalStrength_Rn: 350, limitState: 'yielding_flexure_comp' });
+  assertTrue('LRFD/ASD low L/D solves', laLow.ok);
+  assertClose('LRFD govRu = 1.2(120)+1.6(90) = 288', laLow.govRu, 288, 1e-4);
+  assertClose('ASD govRa = 120+90 = 210', laLow.govRa, 210, 1e-4);
+  assertClose('LRFD required Rn = 320.0', laLow.rnReqLRFD, 320, 1e-3);
+  assertClose('ASD required Rn = 350.7', laLow.rnReqASD, 350.7, 1e-3);
+  assertTrue('LRFD more economical than ASD at L/D=0.75', laLow.rnReqLRFD < laLow.rnReqASD);
+
+  // Exact calibration crossover at L/D = 3.0 with phi=0.75, Omega=2.00 (exact 1.50/0.75 = 2.00)
+  const laCalib = computeLrfdVsAsdDesign({ dead_D: 100, live_L: 300, wind_W: 0, seismic_E: 0, nominalStrength_Rn: 800, limitState: 'rupture_net_block' });
+  assertTrue('LRFD/ASD calibration point solves', laCalib.ok);
+  assertClose('LRFD == ASD exact convergence at L/D=3 (Rn_req = 800)', laCalib.rnReqLRFD, laCalib.rnReqASD, 1e-6);
+  assertClose('DCR == 1.000 in both LRFD & ASD at calibration point', laCalib.dcrLRFD, 1.0, 1e-6);
+
+  // Invalid negative loads / zero Rn rejection
+  assertTrue('LRFD/ASD rejects negative load', !computeLrfdVsAsdDesign({ dead_D: -10, live_L: 50, wind_W: 0, seismic_E: 0, nominalStrength_Rn: 500, limitState: 'yielding_flexure_comp' }).ok);
+  assertTrue('LRFD/ASD rejects zero Rn', !computeLrfdVsAsdDesign({ dead_D: 100, live_L: 50, wind_W: 0, seismic_E: 0, nominalStrength_Rn: 0, limitState: 'yielding_flexure_comp' }).ok);
+}
+
+// A16: Steel Structures Faculty Phase 5 — Member Design Engine (`steel_members_design_engine.ts`)
+{
+  assertTrue('Column presets contain 5 profiles', STEEL_COLUMN_PRESETS.length === 5);
+  assertTrue('Beam presets contain 4 profiles', STEEL_BEAM_PRESETS.length === 4);
+
+  // 1) Tension member: stagger (s^2/4g) path flip, shear lag U, block shear governing, LRFD vs ASD
+  const tensStagger = computeTensionMemberDesign({
+    format: 'LRFD',
+    Fy_MPa: 240,
+    Fu_MPa: 370,
+    Ag_mm2: 3000,
+    t_mm: 12,
+    dBolt_mm: 20,
+    holeAllowance_mm: 2,
+    nHolesStraight: 2,
+    nHolesStagger: 3,
+    nDiagSegments: 2,
+    staggerPitch_s_mm: 40,
+    gauge_g_mm: 60,
+    U_lag: 0.85,
+    Agv_mm2: 2400,
+    Anv_mm2: 1608,
+    Ant_mm2: 600,
+    Ubs: 1.0,
+    memberLength_m: 4.5,
+    rMin_mm: 22,
+    demand_kN: 400,
+  });
+  // Straight An = 3000 - 2*22*12 = 2472 mm^2; Stagger An = 3000 - 3*22*12 + 2*(1600/240)*12 = 2208 + 160 = 2368 mm^2 (governs!)
+  // Ae = 0.85 * 2368 = 2012.8 mm^2
+  // PnYield = 720 -> LRFD 648; PnRupture = 370*2012.8e-3 = 744.74 -> LRFD 558.55
+  // Block shear: 0.6*370*1608 + 1*370*600 = 356.976 + 222.0 = 578.98 vs 0.6*240*2400 + 222 = 567.60 (shear yielding governs!) -> LRFD 0.75*567.6 = 425.70
+  assertTrue('Tension stagger + block shear solves', tensStagger.ok);
+  assertTrue('Staggered zigzag path governs over straight path (2368 < 2472)', tensStagger.governingPath === 'staggered');
+  assertClose('Tension An_stagger = 2368 mm^2', tensStagger.An_mm2, 2368, 0.2);
+  assertClose('Tension Ae = 2012.8 mm^2', tensStagger.Ae_mm2, 2012.8, 0.2);
+  assertTrue('Block shear governs & shear yielding controls', tensStagger.governingState === 'block_shear' && tensStagger.blockShearShearGov === 'shear_yielding');
+  assertClose('Tension LRFD block shear = 425.70 kN', tensStagger.activeGoverning_kN, 425.7, 0.2);
+  assertClose('Tension ASD block shear = 567.60 / 2.00 = 283.80 kN', tensStagger.asdBlock_kN, 283.8, 0.2);
+  assertTrue('Tension slenderness L/r = 204.5 <= 300 passes', tensStagger.slendernessOk);
+  assertTrue('Tension rejects invalid Fu < Fy', !computeTensionMemberDesign({ ...tensStagger, Fy_MPa: 400, Fu_MPa: 350, Ag_mm2: 3000, t_mm: 12, dBolt_mm: 20, holeAllowance_mm: 2, nHolesStraight: 2, nHolesStagger: 0, nDiagSegments: 0, staggerPitch_s_mm: 0, gauge_g_mm: 60, U_lag: 1, Agv_mm2: 2000, Anv_mm2: 1500, Ant_mm2: 500, Ubs: 1, memberLength_m: 3, rMin_mm: 20, demand_kN: 100 }).ok);
+
+  // 2) Compression columns: HEB 240 flexural, open cruciform pure torsional, UNP 240 FTB, HSS 200 closed box, elastic buckling
+  const heb240 = computeCompressionColumnDesign({
+    format: 'LRFD',
+    presetId: 'heb240',
+    Fy_MPa: 240,
+    Lx_m: 7.2,
+    Kx: 1.0,
+    Ly_m: 3.6,
+    Ky: 1.0,
+    Lz_m: 3.6,
+    Kz: 1.0,
+    demand_kN: 1500,
+  });
+  assertTrue('HEB 240 mid-braced weak axis shifts governing mode to flexural_x', heb240.ok && heb240.governingMode === 'flexural_x' && heb240.regime === 'inelastic');
+  assertClose('HEB 240 governing slenderness = 69.84', heb240.slendernessGov, 69.835, 0.1);
+  assertClose('HEB 240 LRFD capacity = 1787 kN', heb240.activeCapacity_kN, 1787.0, 5.0);
+
+  const cruciform = computeCompressionColumnDesign({
+    format: 'LRFD',
+    presetId: 'cruciform220',
+    Fy_MPa: 240,
+    Lx_m: 3.0,
+    Kx: 1.0,
+    Ly_m: 3.0,
+    Ky: 1.0,
+    Lz_m: 3.0,
+    Kz: 1.0,
+    demand_kN: 400,
+  });
+  assertTrue('Open cruciform governed by pure torsional buckling (E4)', cruciform.ok && cruciform.governingMode === 'torsional');
+
+  const unp240 = computeCompressionColumnDesign({
+    format: 'LRFD',
+    presetId: 'unp240',
+    Fy_MPa: 240,
+    Lx_m: 4.5,
+    Kx: 1.0,
+    Ly_m: 1.5,
+    Ky: 1.0,
+    Lz_m: 4.5,
+    Kz: 1.0,
+    demand_kN: 300,
+  });
+  assertTrue('Singly symmetric UNP 240 with braced y-axis governed by flexural_torsional (FTB)', unp240.ok && unp240.governingMode === 'flexural_torsional' && unp240.FeFT_MPa !== null);
+
+  const hssCol = computeCompressionColumnDesign({
+    format: 'ASD',
+    presetId: 'hss200',
+    Fy_MPa: 355,
+    Lx_m: 10.0,
+    Kx: 1.0,
+    Ly_m: 10.0,
+    Ky: 1.0,
+    Lz_m: 10.0,
+    Kz: 1.0,
+    demand_kN: 500,
+  });
+  assertTrue('Long HSS 200x200x10 enters elastic regime & immune to torsion', hssCol.ok && hssCol.regime === 'elastic' && hssCol.Fez_MPa > 10 * hssCol.Fey_MPa);
+  assertTrue('Column engine rejects negative length', !computeCompressionColumnDesign({ format: 'LRFD', presetId: 'heb240', Fy_MPa: 240, Lx_m: -4, Kx: 1, Ly_m: 4, Ky: 1, Lz_m: 4, Kz: 1, demand_kN: 500 }).ok);
+
+  // 3) Flexural beam: Cb quarter points, IPE 400 Zone 1/2, IPE 300 Zone 3 elastic LTB, web shear & L/360 deflection
+  assertClose('Cb uniform moment = 1.000', computeCbFromQuarterPoints(100, 100, 100, 100), 1.0, 1e-6);
+  assertClose('Cb simple UDL = 1.136', computeCbFromQuarterPoints(100, 75, 100, 75), 12.5 / 11.0, 1e-4);
+  assertClose('Cb midspan point load = 1.316', computeCbFromQuarterPoints(100, 50, 100, 50), 12.5 / 9.5, 1e-4);
+
+  const ipe400Z2 = computeBeamFlexureLtbShear({
+    format: 'LRFD',
+    presetId: 'ipe400',
+    Fy_MPa: 240,
+    Lb_m: 4.5,
+    Cb: 1.14,
+    momentDemand_kNm: 220,
+    shearDemand_kN: 160,
+    span_m: 8.0,
+    serviceLiveUDL_kNm: 16.0,
+  });
+  assertTrue('IPE 400 at Lb=4.5m solves in inelastic_ltb & passes all checks', ipe400Z2.ok && ipe400Z2.ltbZone === 'inelastic_ltb' && ipe400Z2.isAdequate);
+  assertClose('IPE 400 Lp = 2.01 m', ipe400Z2.Lp_m, 2.007, 0.01);
+  assertClose('IPE 400 Lr = 6.50 m', ipe400Z2.Lr_m, 6.50, 0.03);
+  assertClose('IPE 400 LRFD phi*Mn (Cb=1.14) = 253.9 kN*m', ipe400Z2.activeMomentCap_kNm, 253.9, 1.0);
+  assertClose('IPE 400 compact web shear phi_v*Vn = 495.4 kN (phi_v=1.0)', ipe400Z2.activeShearCap_kN, 495.36, 0.5);
+  assertClose('IPE 400 live-load deflection = 18.45 mm <= 22.22 mm', ipe400Z2.deflectionLive_mm, 18.45, 0.1);
+
+  const ipe300Z3 = computeBeamFlexureLtbShear({
+    format: 'ASD',
+    presetId: 'ipe300',
+    Fy_MPa: 345,
+    Lb_m: 7.0,
+    Cb: 1.0,
+    momentDemand_kNm: 50,
+    shearDemand_kN: 80,
+    span_m: 7.0,
+    serviceLiveUDL_kNm: 10.0,
+  });
+  assertTrue('IPE 300 at Lb=7.0m enters elastic_ltb zone & fails moment in ASD', ipe300Z3.ok && ipe300Z3.ltbZone === 'elastic_ltb' && !ipe300Z3.isAdequate);
+  assertClose('IPE 300 Zone 3 ASD capacity = 41.8 kN*m', ipe300Z3.activeMomentCap_kNm, 41.83, 0.5);
+  assertTrue('Beam engine rejects Cb < 1.0', !computeBeamFlexureLtbShear({ format: 'LRFD', presetId: 'ipe400', Fy_MPa: 240, Lb_m: 3, Cb: 0.8, momentDemand_kNm: 100, shearDemand_kN: 50, span_m: 6, serviceLiveUDL_kNm: 10 }).ok);
+
+  // 4) Beam-Column interaction: LRFD B1/B2 + H1-1a, biaxial H1-1b, ASD alpha=1.6, Tension-Bending (B1=B2=1), Instability guard
+  const bcLrfd = computeBeamColumnInteraction({
+    format: 'LRFD',
+    axialMode: 'compression',
+    Pr_kN: 800,
+    Pc_kN: 2000,
+    Mnt_x_kNm: 80,
+    Mlt_x_kNm: 110,
+    Mry_kNm: 0,
+    Mcx_kNm: 340,
+    Mcy_kNm: 150,
+    Cm: 0.85,
+    Pe1_kN: 4000,
+    Pstory_kN: 6000,
+    PeStory_kN: 30000,
+  });
+  assertTrue('Beam-column LRFD B1/B2 H1-1a solves & adequate', bcLrfd.ok && bcLrfd.governingEquation === 'H1-1a' && bcLrfd.isAdequate);
+  assertClose('Beam-column LRFD B1 = 1.0625', bcLrfd.B1, 1.0625, 1e-4);
+  assertClose('Beam-column LRFD B2 = 1.2500', bcLrfd.B2, 1.25, 1e-4);
+  assertClose('Beam-column LRFD Mrx = 222.5 kN*m', bcLrfd.Mrx_kNm, 222.5, 0.05);
+  assertClose('Beam-column LRFD H1-1a = 0.9817', bcLrfd.interactionIndex, 0.9817, 1e-3);
+
+  const bcH1b = computeBeamColumnInteraction({
+    format: 'LRFD',
+    axialMode: 'compression',
+    Pr_kN: 270,
+    Pc_kN: 1800,
+    Mnt_x_kNm: 160,
+    Mlt_x_kNm: 0,
+    Mry_kNm: 45,
+    Mcx_kNm: 320,
+    Mcy_kNm: 150,
+    Cm: 0.6,
+    Pe1_kN: 8000,
+    Pstory_kN: 2000,
+    PeStory_kN: 40000,
+  });
+  assertTrue('Corner column selects H1-1b when Pr/Pc = 0.15 < 0.20', bcH1b.ok && bcH1b.governingEquation === 'H1-1b');
+  assertClose('Corner column biaxial H1-1b = 0.875', bcH1b.interactionIndex, 0.875, 1e-3);
+
+  const bcAsdComp = computeBeamColumnInteraction({
+    format: 'ASD',
+    axialMode: 'compression',
+    Pr_kN: 500,
+    Pc_kN: 1200,
+    Mnt_x_kNm: 50,
+    Mlt_x_kNm: 70,
+    Mry_kNm: 0,
+    Mcx_kNm: 200,
+    Mcy_kNm: 100,
+    Cm: 1.0,
+    Pe1_kN: 4000,
+    Pstory_kN: 4000,
+    PeStory_kN: 25600,
+  });
+  assertTrue('ASD beam-column uses alpha=1.6 & flags overstress (1.109 > 1.0)', bcAsdComp.ok && bcAsdComp.alpha === 1.6 && !bcAsdComp.isAdequate);
+  assertClose('ASD B1 = 1.250, B2 = 1.3333', bcAsdComp.B1 + bcAsdComp.B2, 1.25 + 4 / 3, 1e-4);
+  assertClose('ASD compression interaction = 1.109', bcAsdComp.interactionIndex, 1.1093, 2e-3);
+
+  const bcAsdTens = computeBeamColumnInteraction({
+    format: 'ASD',
+    axialMode: 'tension',
+    Pr_kN: 500,
+    Pc_kN: 1200,
+    Mnt_x_kNm: 50,
+    Mlt_x_kNm: 70,
+    Mry_kNm: 0,
+    Mcx_kNm: 200,
+    Mcy_kNm: 100,
+    Cm: 1.0,
+    Pe1_kN: 4000,
+    Pstory_kN: 4000,
+    PeStory_kN: 25600,
+  });
+  assertTrue('Tension + bending enforces B1 = B2 = 1.0 & passes (0.950 <= 1.0)', bcAsdTens.ok && bcAsdTens.B1 === 1 && bcAsdTens.B2 === 1 && bcAsdTens.isAdequate);
+  assertClose('Tension + bending H1-1a = 0.950', bcAsdTens.interactionIndex, 0.95, 1e-3);
+
+  const bcUnstable = computeBeamColumnInteraction({
+    format: 'LRFD',
+    axialMode: 'compression',
+    Pr_kN: 4100,
+    Pc_kN: 5000,
+    Mnt_x_kNm: 50,
+    Mlt_x_kNm: 50,
+    Mry_kNm: 0,
+    Mcx_kNm: 300,
+    Mcy_kNm: 150,
+    Cm: 1.0,
+    Pe1_kN: 4000,
+    Pstory_kN: 5000,
+    PeStory_kN: 30000,
+  });
+  assertTrue('Beam-column rejects member instability alpha*Pr >= Pe1', !bcUnstable.ok);
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

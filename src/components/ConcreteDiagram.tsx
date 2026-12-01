@@ -24,7 +24,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
     const air = num('air_pct', 2.0);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Absolute Volume Proportions">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <text x="210" y="28" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
           1.00 m³ Absolute Volume Composition (w/c = {wc.toFixed(2)}, Water = {Ww.toFixed(0)} kg)
         </text>
@@ -54,7 +54,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
     const d = num('d_mm', 520);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="RC Beam Whitney Stress Block">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Beam cross section */}
         <rect x="38" y="34" width="84" height="145" rx="4" fill="#cbd5e1" stroke="#475569" strokeWidth="2" />
         <line x1="38" y1="88" x2="122" y2="88" stroke="#0f766e" strokeWidth="1.5" strokeDasharray="4 3" />
@@ -90,7 +90,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
   if (type === 'conc_shear_truss') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="RC Beam Shear Crack and Stirrups">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <rect x="40" y="55" width="340" height="102" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
         {/* Top/bottom longitudinal bars */}
         <line x1="48" y1="68" x2="372" y2="68" stroke="#334155" strokeWidth="3" />
@@ -113,7 +113,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
   if (type === 'conc_column_pm') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="RC Column P-M Interaction Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <line x1="75" y1="175" x2="365" y2="175" stroke="#64748b" strokeWidth="1.8" />
         <line x1="75" y1="175" x2="75" y2="25" stroke="#64748b" strokeWidth="1.8" />
         {/* Nominal P-M curve */}
@@ -136,7 +136,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
   if (type === 'conc_slab_two_way') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="One-Way vs Two-Way Slab Load Path">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Two-way slab */}
         <rect x="40" y="45" width="145" height="115" fill="#0f766e" fillOpacity="0.16" stroke="#0f766e" strokeWidth="2.2" />
         <line x1="40" y1="45" x2="97" y2="102" stroke="#64748b" strokeDasharray="4 3" />
@@ -159,7 +159,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
   if (type === 'conc_footing_shear') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="RC Footing One-Way and Punching Shear">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Footing pad */}
         <rect x="65" y="96" width="290" height="58" fill="#cbd5e1" stroke="#334155" strokeWidth="2" />
         {/* Column */}
@@ -182,7 +182,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
   if (type === 'conc_anchorage_lap') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Rebar Development Length and Lap Splice">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <rect x="35" y="55" width="350" height="105" rx="6" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.8" />
         {/* Lap spliced bars */}
         <line x1="50" y1="98" x2="265" y2="98" stroke="#dc2626" strokeWidth="5" />
@@ -200,7 +200,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
   // conc_prestress_tendon
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Prestressed Concrete Tendon Drape">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       <rect x="45" y="58" width="330" height="92" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
       <line x1="45" y1="104" x2="375" y2="104" stroke="#94a3b8" strokeDasharray="4 3" />
       {/* Parabolic tendon */}

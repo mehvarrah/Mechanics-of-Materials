@@ -27,7 +27,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     const airH = voidH - waterH;
 
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Phase Column Box */}
         <rect x="135" y="28" width="120" height={airH} fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
         <rect x="135" y={28 + airH} width="120" height={waterH} fill="#bae6fd" stroke="#0284c7" strokeWidth="1.5" />
@@ -60,7 +60,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   if (type === 'geo_classification_chart') {
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Axes */}
         <line x1="50" y1="168" x2="390" y2="168" stroke="#334155" strokeWidth="1.8" />
         <line x1="50" y1="22" x2="50" y2="168" stroke="#334155" strokeWidth="1.8" />
@@ -84,7 +84,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   if (type === 'geo_seepage_flownet') {
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Upstream water & soil */}
         <rect x="25" y="34" width="175" height="36" fill="#bae6fd" fillOpacity="0.65" />
         <rect x="25" y="70" width="370" height="106" fill="#fde68a" fillOpacity="0.35" />
@@ -110,7 +110,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     const H1 = Number(params?.H1_m ?? 2.5);
     const H2 = Number(params?.H2_m ?? 4.0);
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Soil layers */}
         <rect x="25" y="34" width="165" height="54" fill="#fef3c7" stroke="#d97706" strokeWidth="1.4" />
         <rect x="25" y="88" width="165" height="82" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.4" />
@@ -132,7 +132,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   if (type === 'geo_consolidation') {
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Left: Double-drained clay layer */}
         <rect x="28" y="34" width="145" height="24" fill="#fde68a" stroke="#b45309" strokeWidth="1.2" />
         <rect x="28" y="58" width="145" height="82" fill="#cbd5e1" stroke="#334155" strokeWidth="1.8" />
@@ -157,7 +157,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
   if (type === 'geo_lateral_pressure') {
     const H = Number(params?.H_wall_m ?? 5);
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="latArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
@@ -185,7 +185,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     const B = Number(params?.B_m ?? 2.0);
     const Df = Number(params?.Df_m ?? 1.2);
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="bcArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />
@@ -214,7 +214,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   if (type === 'geo_slope_stability') {
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         <defs>
           <marker id="slpArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
@@ -255,7 +255,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   if (type === 'geo_seismic_liquefaction') {
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Left: Untreated Liquefiable Zone */}
         <rect x="20" y="54" width="175" height="24" fill="#fef3c7" fillOpacity="0.6" stroke="#d97706" strokeWidth="1.2" />
         <rect x="20" y="78" width="175" height="68" fill="#bae6fd" fillOpacity="0.55" stroke="#0284c7" strokeWidth="1.2" />
@@ -290,7 +290,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   if (type === 'geo_software_capstone') {
     return (
-      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+      <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Left Zone: FEM Mesh (PLAXIS 2D / RS2) vs LEM */}
         <rect x="16" y="18" width="188" height="148" rx="8" fill="#f8fafc" fillOpacity="0.85" stroke="#cbd5e1" strokeWidth="1.2" />
         <text x="110" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f766e">
@@ -343,7 +343,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
 
   // geo_deep_piles
   return (
-    <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+    <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
       <defs>
         <marker id="plArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />

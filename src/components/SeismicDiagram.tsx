@@ -21,7 +21,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
   if (type === 'seis_fault_waves') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Earthquake Fault Rupture and Seismic Waves">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Ground surface & layers */}
         <rect x="20" y="75" width="380" height="22" fill="#e2e8f0" className="dark:fill-slate-800" />
         <rect x="20" y="97" width="380" height="88" fill="#cbd5e1" fillOpacity="0.45" className="dark:fill-slate-900" />
@@ -59,7 +59,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
     const omega = num('omega_exc_rads', 11);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="SDOF Oscillator and Dynamic Amplification Curve">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Left: SDOF Mass-Spring-Damper */}
         <rect x="32" y="42" width="76" height="32" rx="4" fill="#0d9488" />
         <text x="70" y="62" textAnchor="middle" className="fill-white text-[11px] font-bold">m</text>
@@ -90,7 +90,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
   if (type === 'seis_mdof_modes') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="2-DOF Modal Shapes">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Mode 1 */}
         <line x1="80" y1="175" x2="155" y2="175" stroke="#475569" strokeWidth="2.5" />
         <line x1="115" y1="175" x2="115" y2="45" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
@@ -118,7 +118,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
     const Bmax = num('B_max', 2.5);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Elastic vs Design Response Spectrum">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <line x1="55" y1="175" x2="385" y2="175" stroke="#64748b" strokeWidth="1.6" />
         <line x1="55" y1="175" x2="55" y2="25" stroke="#64748b" strokeWidth="1.6" />
         {/* Elastic spectrum B */}
@@ -143,7 +143,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
     const Ve = num('Ve_el_kN', 9200);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Ductility Pushover and Force Reduction R">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <line x1="55" y1="175" x2="380" y2="175" stroke="#64748b" strokeWidth="1.6" />
         <line x1="55" y1="175" x2="55" y2="25" stroke="#64748b" strokeWidth="1.6" />
         {/* Elastic projection line */}
@@ -172,7 +172,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
     const e = num('e_inherent_m', 1.8);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Plan Eccentricity and Seismic Torsion">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Floor slab plan */}
         <rect x="90" y="45" width="240" height="120" rx="4" fill="#cbd5e1" fillOpacity="0.45" stroke="#334155" strokeWidth="2" />
         {/* CM and CR */}
@@ -199,7 +199,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
     const Qy = num('Qy_kN', 420);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Base Isolation Bilinear Hysteresis">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Left: Isolated building */}
         <rect x="35" y="40" width="90" height="100" fill="#334155" rx="3" />
         {/* LRB bearings */}
@@ -226,7 +226,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
   // seis_capacity_design
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Capacity Design Strong-Column Weak-Beam Mechanism">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       {/* 2-bay frame */}
       <line x1="75" y1="168" x2="75" y2="42" stroke="#1e293b" strokeWidth="5" />
       <line x1="210" y1="168" x2="210" y2="42" stroke="#1e293b" strokeWidth="5" />

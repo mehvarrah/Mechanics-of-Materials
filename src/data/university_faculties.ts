@@ -173,7 +173,7 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     subtopics: [
       { id: 'f2_intro_foundations', titleFa: 'مبانی تحلیل سازه از صفر: مسیر بار، بارها و تکیه‌گاه‌ها', titleEn: 'Intro from Zero: Load Paths, Loads & Supports (SA-101)', status: 'active', targetPhase: 3, linkedAssetId: 'f2_frame2d', hasLesson: true },
       { id: 'f2_prereq_review', titleFa: 'مرور یکپارچه پیش‌نیازها (بردار، FBD، هوک، دیفرانسیل، ماتریس)', titleEn: 'Integrated Prerequisites Review (SA-102)', status: 'active', targetPhase: 3, linkedAssetId: 'f2_ch07_shared', hasLesson: true },
-      { id: 'f2_det_indet', titleFa: 'سازههای معین و نامعین', titleEn: 'Determinate & Indeterminate Structures', status: 'active', targetPhase: 3, linkedAssetId: 'f2_ch11', hasLesson: true },
+      { id: 'f2_det_indet', titleFa: 'سازه‌های معین و نامعین', titleEn: 'Determinate & Indeterminate Structures', status: 'active', targetPhase: 3, linkedAssetId: 'f2_ch11', hasLesson: true },
       { id: 'f2_det_beams_nvm', titleFa: 'تیرهای معین، گربر و نمودارهای N-V-M و تغییرشکل', titleEn: 'Determinate Beams, Gerber & N-V-M / Deflection (SA-210)', status: 'active', targetPhase: 4, linkedAssetId: 'f2_ch07_shared', hasLesson: true },
       { id: 'f2_truss_analysis', titleFa: 'تحلیل خرپا (گره‌ها، مقاطع ریتر، اعضای صفر)', titleEn: 'Truss Analysis (Joints, Sections & Zero-Force)', status: 'active', targetPhase: 4, linkedAssetId: 'f2_frame2d', hasLesson: true },
       { id: 'f2_frame_analysis', titleFa: 'تحلیل قاب معین و قوس سه‌مفصلی (مرتبه اول)', titleEn: 'Determinate Frames & 3-Hinged Arches (1st Order)', status: 'active', targetPhase: 4, linkedAssetId: 'f2_frame2d', hasLesson: true },
@@ -192,6 +192,7 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
       { id: 'f2_seismic_analysis', titleFa: 'تحلیل لرزه‌ای: طیف پاسخ، مشارکت مودها (SRSS/CQC)، پیچش و مرز طراحی (SA-402)', titleEn: 'Seismic Analysis: Spectra, Modal Participation, Torsion & Code Boundaries (SA-402)', status: 'active', targetPhase: 10, linkedAssetId: 'f2_calc_seismic', hasLesson: true },
       { id: 'f2_fem_basics', titleFa: 'مبانی روش اجزای محدود (توابع شکل، گسسته‌سازی و همگرایی مش) (SA-410)', titleEn: 'Finite Element Method Basics: Shape Functions & Mesh Convergence (SA-410)', status: 'active', targetPhase: 11, linkedAssetId: 'f2_adv_fem', hasLesson: true },
       { id: 'f2_software_workflows', titleFa: 'گردش کار نرم‌افزارهای تحلیل سازه (ETABS, SAP2000, OpenSees, ABAQUS) و ممیزی (SA-412)', titleEn: 'Structural Software Workflows (ETABS, SAP2000, OpenSees, ABAQUS) & QA Audit (SA-412)', status: 'active', targetPhase: 11, linkedAssetId: 'f2_frame2d', hasLesson: true },
+      { id: 'f2_capstone_projects', titleFa: 'پروژه‌های جامع تحلیل سازه (۱۱ پروژه ۱۶۱–۱۷۱)، مقایسه سه‌جانبه و گزارش‌نویسی (SA-420)', titleEn: 'Integrated Structural Capstones (11 Projects 161–171), Cross-Audit & Reporting (SA-420)', status: 'active', targetPhase: 12, linkedAssetId: 'f2_frame2d', hasLesson: true },
     ],
     canonicalAssets: [
       { id: 'f2_frame2d', labelFa: 'تحلیلگر قاب و خرپای دوبعدی (FEM + P-Δ + گزارش)', labelEn: '2D Frame & Truss FEM + P-Δ + Report', badge: 'FEM Primary', isPrimaryHome: true, target: { kind: 'calculator', calcId: 'frame_2d' } },
@@ -380,8 +381,11 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     readiness: 'active',
     targetPhase: 7,
     subtopics: [
+      { id: 'f6_intro_fundamentals', titleFa: 'مبانی سازه‌های فولادی، مسیر بار و نقشه‌خوانی', titleEn: 'Steel Structures Fundamentals, Load Path & Drawings', status: 'active', targetPhase: 3, linkedAssetId: 'f6_frame2d', hasLesson: true },
       { id: 'f6_properties', titleFa: 'خواص فولاد ساختمانی', titleEn: 'Structural Steel Properties', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_materials', hasLesson: true },
       { id: 'f6_stress_strain', titleFa: 'منحنی تنش و کرنش', titleEn: 'Steel Stress-Strain Curve', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_mat_lab', hasLesson: true, lessonId: 'f6_properties' },
+      { id: 'f6_sections_geometry', titleFa: 'هندسه مقاطع، خواص سطح مقطع و فشردگی', titleEn: 'Cross-Section Geometry, Properties & Compactness', status: 'active', targetPhase: 4, linkedAssetId: 'f6_shapes', hasLesson: true },
+      { id: 'f6_design_philosophy', titleFa: 'فلسفه طراحی، حالات حدی و LRFD در برابر ASD', titleEn: 'Design Philosophy, Limit States & LRFD vs. ASD', status: 'active', targetPhase: 4, linkedAssetId: 'f6_calc_tension', hasLesson: true },
       { id: 'f6_tension', titleFa: 'اعضای کششی', titleEn: 'Tension Members & Net Area', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_calc_tension', hasLesson: true },
       { id: 'f6_compression', titleFa: 'اعضای فشاری', titleEn: 'Compression Members', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_calc_comp', hasLesson: true },
       { id: 'f6_buckling', titleFa: 'کمانش کلی و موضعی', titleEn: 'Global & Local Buckling', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_adv_buckling', hasLesson: true, lessonId: 'f6_compression' },

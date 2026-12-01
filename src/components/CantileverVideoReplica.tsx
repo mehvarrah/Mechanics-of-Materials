@@ -695,9 +695,9 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     <div className="rounded-2xl overflow-hidden border border-slate-700/80 bg-[#091117] text-slate-100 shadow-lg">
       {/* Top Blueprint Header */}
       <div className="px-4 py-2.5 border-b border-slate-800 bg-[#0D1720] flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 font-bold tracking-wide text-cyan-300">
-          <Film className="w-4 h-4 text-cyan-400" />
-          <span className="font-mono-tabular">
+        <div className="flex items-center gap-2 font-bold ltr:tracking-wide text-cyan-300">
+          <Film className="w-4 h-4 text-cyan-400 shrink-0" />
+          <span>
             {t('انیمیشن جامع تیر طره‌ای (کپی دقیق مهندسی)', 'CANTILEVER BEAM: POINT LOAD AT FREE END')}
           </span>
         </div>

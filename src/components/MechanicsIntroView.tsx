@@ -156,7 +156,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
           <button type="button" onClick={onBackHome} className="hover:text-teal-700 cursor-pointer">
             {isFa ? 'خانه' : 'Home'}
@@ -186,7 +186,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       </div>
 
       {/* Hero: Clear Definition & Real-World Intuition + Laboratory Photo */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
@@ -213,7 +213,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             </p>
           </div>
 
-          <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] overflow-hidden">
+          <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] overflow-hidden">
             <div className="aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
               {!heroImgFailed ? (
                 <img
@@ -252,7 +252,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             <Table2 className="w-4 h-4 shrink-0" />
             <span>{t('جدول مقایسه سریع: استاتیک در برابر مقاومت مصالح', 'Quick Comparison: Statics vs. Mechanics of Materials')}</span>
           </div>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#0D171B]">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#0B1722]">
             <table className="w-full text-xs text-start border-collapse">
               <thead>
                 <tr className="bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
@@ -335,7 +335,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
           ].map((ex, i) => (
             <div
               key={i}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-4 flex flex-col justify-between gap-2.5"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-2.5"
             >
               <div className="space-y-1.5">
                 <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60">
@@ -354,7 +354,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       </section>
 
       {/* Interactive Comparison Lab: Statics (Rigid) vs Mechanics of Materials (Deformable) */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-400">
@@ -385,7 +385,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
         </div>
 
         {/* Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
           {/* Load Slider */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -450,7 +450,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                     className={`px-2 py-2 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-500'
+                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-500'
                     }`}
                   >
                     {m.id === 'steel'
@@ -487,7 +487,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
               </span>
             </div>
 
-            <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 overflow-hidden">
               <svg viewBox="0 0 320 220" className="w-full h-56 select-none">
                 {/* Support ceiling */}
                 <rect x="65" y="16" width="190" height="10" fill="#64748B" rx="2" />
@@ -558,7 +558,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
               </span>
             </div>
 
-            <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 overflow-hidden">
               <svg viewBox="0 0 320 220" className="w-full h-56 select-none">
                 {/* Support ceiling */}
                 <rect x="65" y="16" width="190" height="10" fill="#64748B" rx="2" />
@@ -679,7 +679,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
 
         {/* Live Textbook Formula Readout Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-4 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4 space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t('تنش عمودی درونی', 'Internal Normal Stress')}
             </div>
@@ -691,7 +691,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-4 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4 space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t('کرنش (تغییر طول نسبی)', 'Axial Strain')}
             </div>
@@ -703,7 +703,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-4 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4 space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t('افزایش طول میله', 'Total Elongation')}
             </div>
@@ -715,7 +715,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-4 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4 space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {t('ضریب اطمینان طراحی', 'Factor of Safety')}
             </div>
@@ -734,7 +734,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       </section>
 
       {/* Section 2: Three Fundamental Pillars of Engineering Design */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             {t('سه سؤال طلایی در هر طراحی مهندسی', 'The 3 Core Questions of Structural Design')}
@@ -776,7 +776,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
           ].map((pillar) => (
             <div
               key={pillar.num}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] p-5 space-y-3"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 space-y-3"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-teal-700 text-white">
@@ -788,7 +788,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
               </h3>
               <div
                 dir="ltr"
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-center text-teal-800 dark:text-teal-300 overflow-x-auto"
               >
                 <TextbookMath expr={pillar.eq} displayMode size="sm" />
               </div>
@@ -801,7 +801,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       </section>
 
       {/* Section 3: The 3-Step Analysis Engine */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
         <div className="flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
           <Wrench className="w-4 h-4" />
           <span>{t('الگوریتم مشترک کل کتاب', 'The 3-Step Problem-Solving Method Across All Chapters')}</span>
@@ -840,14 +840,14 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
           ].map((s, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] p-5 space-y-3"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 space-y-3"
             >
               <div className="text-xs font-bold text-amber-700 dark:text-amber-400">
                 {t(s.stepFa, s.stepEn)}
               </div>
               <div
                 dir="ltr"
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-center text-slate-900 dark:text-white"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 text-center text-slate-900 dark:text-white"
               >
                 <TextbookMath expr={s.formula} displayMode size="sm" />
               </div>
@@ -863,7 +863,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       <StructuralAnimationStudio langMode={langMode} initialScene="tension_comp" compact />
 
       {/* Section 4: Roadmap of the 4 Main Loadings -> Chapters */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -931,7 +931,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
           ].map((group, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] p-5 flex flex-col justify-between gap-4"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -939,7 +939,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                 </h3>
                 <div
                   dir="ltr"
-                  className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                  className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                 >
                   <TextbookMath expr={group.eq} displayMode size="xs" />
                 </div>
@@ -954,7 +954,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                     key={ch.id}
                     type="button"
                     onClick={() => onOpenChapter(ch.id)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                   >
                     {langMode === 'en' ? ch.labelEn : ch.labelFa}
                   </button>

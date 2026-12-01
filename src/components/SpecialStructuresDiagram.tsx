@@ -22,7 +22,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
     const S = num('S_girder_m', 2.6);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Bridge Girder HL-93 Live Load Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Deck girder span */}
         <rect x="40" y="128" width="340" height="12" rx="2" fill="#0d9488" />
         {/* Supports */}
@@ -60,7 +60,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
     const tMm = num('t_liner_mm', 250);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Tunnel Rock Mass Support & Liner Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Surrounding fractured rock mass */}
         <rect x="36" y="26" width="348" height="156" rx="10" fill="#d97706" fillOpacity="0.1" stroke="#b45309" strokeWidth="1.2" strokeDasharray="5 3" />
         {/* Tunnel arch opening + concrete liner */}
@@ -96,7 +96,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
     const wWind = num('w_wind_kPa', 1.85);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Tall Building Lateral Wind Drift Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Ground line */}
         <line x1="60" y1="176" x2="360" y2="176" stroke="#334155" strokeWidth="3" />
         {/* Original vertical core outline */}
@@ -133,7 +133,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
     const Dp = num('D_pile_m', 1.4);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Offshore Monopile Airy Wave Morison Force">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Seabed */}
         <rect x="35" y="164" width="350" height="16" fill="#b45309" fillOpacity="0.25" />
         <line x1="35" y1="164" x2="385" y2="164" stroke="#78350f" strokeWidth="2.5" />
@@ -167,7 +167,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
   const f = num('sag_f_m', 7.5);
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Spatial Thin Dome & Parabolic Cable Diagram">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       {/* Left: Spherical thin dome + tension ring */}
       <path d="M 42 156 A 78 65 0 0 1 198 156" fill="#0d9488" fillOpacity="0.18" stroke="#0d9488" strokeWidth="3" />
       <line x1="40" y1="156" x2="200" y2="156" stroke="#d97706" strokeWidth="3.5" />

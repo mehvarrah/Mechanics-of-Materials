@@ -386,7 +386,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
 
   return (
     <section
-      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
       dir={isFa ? 'rtl' : 'ltr'}
     >
       {/* Header */}
@@ -441,7 +441,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
             className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border text-start transition-colors cursor-pointer ${
               activeTab === tab.id
                 ? 'bg-teal-700 text-white border-teal-700'
-                : 'bg-slate-50 dark:bg-[#0D171B] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500'
+                : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500'
             }`}
           >
             {isFa ? tab.fa : tab.en}
@@ -454,7 +454,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
         <div className="space-y-5">
           {/* Controls */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
+            <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -462,7 +462,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border cursor-pointer ${
                     barPreset === 'uniform_udl_axial'
                       ? 'bg-sky-700 text-white border-sky-700'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                   }`}
                 >
                   {isFa ? 'میله منشوری با بار گسترده q₀' : 'Uniform Bar + Distributed q₀'}
@@ -473,7 +473,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border cursor-pointer ${
                     barPreset === 'tapered_tip_load'
                       ? 'bg-sky-700 text-white border-sky-700'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                   }`}
                 >
                   {isFa ? 'میله غیرمنشوری A(x) با بار نوک P' : 'Tapered Bar A(x) + Tip Load P'}
@@ -511,7 +511,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 1 && v <= 16) setBarLength(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
                 <label className="block text-xs">
@@ -528,7 +528,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 10 && v <= 400) setBarE(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
                 <label className="block text-xs">
@@ -545,7 +545,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 10 && v <= 300) setBarArea(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
                 <label className="block text-xs">
@@ -564,7 +564,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 5 && v <= 500) setBarLoad(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
               </div>
@@ -583,7 +583,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   onChange={(e) => setShapeXi(Number(e.target.value))}
                   className="w-full accent-sky-700"
                 />
-                <div className="grid grid-cols-3 gap-1.5 mt-2 text-[11px] tabular-nums bg-white dark:bg-[#111D22] p-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                <div className="grid grid-cols-3 gap-1.5 mt-2 text-[11px] tabular-nums bg-white dark:bg-[#122333] p-2 rounded-lg border border-slate-200 dark:border-slate-800">
                   <span>N₁(lin)={(shapeVal.barN1).toFixed(3)}</span>
                   <span>N₂(lin)={(shapeVal.barN2).toFixed(3)}</span>
                   <span>N₁+N₂=1.000</span>
@@ -597,7 +597,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
             {/* KPI + Charts */}
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'تغییرمکان انتهای آزاد (FEM / دقیق)' : 'Tip Disp. (FEM / Exact)'}
                   </div>
@@ -608,7 +608,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     {isFa ? `خطا: ${barRes.tipDispErrorPct.toFixed(2)}٪` : `Err: ${barRes.tipDispErrorPct.toFixed(2)}%`}
                   </div>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'تنش المان ۱ (پله‌ای) / دقیق پایه' : 'Elem-1 Stress / Exact Root'}
                   </div>
@@ -616,7 +616,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     {barRes.rootStressFem_MPa.toFixed(2)} / {barRes.rootStressExact_MPa.toFixed(2)} MPa
                   </div>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'انرژی کرنشی U (FEM ≤ دقیق)' : 'Strain Energy U (FEM ≤ Exact)'}
                   </div>
@@ -624,7 +624,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     {barRes.strainEnergyFem_J.toFixed(2)} / {barRes.strainEnergyExact_J.toFixed(2)} J
                   </div>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'خطای انرژی (قضیه کران پایین)' : 'Energy Error (Stiffer Bound)'}
                   </div>
@@ -635,12 +635,12 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
               </div>
 
               {/* SVG 1: Stress Staircase vs Exact */}
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="flex flex-wrap items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
                   <span>{isFa ? 'پرش تنش بین المان‌های خطی (پله‌ای قرمز) در برابر پاسخ دقیق (آبی)' : 'Inter-Element Constant Stress Jumps (Red) vs Exact Axial Stress (Blue)'}</span>
                   <span className="text-[11px] text-slate-500">MPa</span>
                 </div>
-                <svg viewBox={`0 0 ${barStressSvg.W} ${barStressSvg.H}`} className="w-full h-auto bg-white dark:bg-[#111D22] rounded-lg border border-slate-200 dark:border-slate-800">
+                <svg viewBox={`0 0 ${barStressSvg.W} ${barStressSvg.H}`} className="w-full h-auto bg-white dark:bg-[#122333] rounded-lg border border-slate-200 dark:border-slate-800">
                   <line x1={barStressSvg.padL} y1={barStressSvg.H - barStressSvg.padB} x2={barStressSvg.W - barStressSvg.padR} y2={barStressSvg.H - barStressSvg.padB} stroke="#94a3b8" strokeWidth="1" />
                   <line x1={barStressSvg.padL} y1={barStressSvg.padT} x2={barStressSvg.padL} y2={barStressSvg.H - barStressSvg.padB} stroke="#94a3b8" strokeWidth="1" />
                   <path d={barStressSvg.exactPath} fill="none" stroke="#0284c7" strokeWidth="2.2" />
@@ -654,12 +654,12 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
               </div>
 
               {/* SVG 2: Shape Functions */}
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="flex flex-wrap items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
                   <span>{isFa ? 'توابع شکل خطی میله (نقطه‌چین) و مکعبی هرمیت تیر (پیوسته)' : 'Linear Bar Shape Functions (Dashed) vs Cubic Hermite Beam Functions (Solid)'}</span>
                   <span className="text-[11px] tabular-nums text-sky-700 dark:text-sky-300">ξ = {shapeXi.toFixed(2)}</span>
                 </div>
-                <svg viewBox={`0 0 ${shapePlotSvg.W} ${shapePlotSvg.H}`} className="w-full h-auto bg-white dark:bg-[#111D22] rounded-lg border border-slate-200 dark:border-slate-800">
+                <svg viewBox={`0 0 ${shapePlotSvg.W} ${shapePlotSvg.H}`} className="w-full h-auto bg-white dark:bg-[#122333] rounded-lg border border-slate-200 dark:border-slate-800">
                   <line x1={shapePlotSvg.padL} y1={shapePlotSvg.yMap(0)} x2={shapePlotSvg.W - shapePlotSvg.padR} y2={shapePlotSvg.yMap(0)} stroke="#cbd5e1" strokeWidth="1" />
                   <line x1={shapePlotSvg.padL} y1={shapePlotSvg.padT} x2={shapePlotSvg.padL} y2={shapePlotSvg.H - shapePlotSvg.padB} stroke="#94a3b8" strokeWidth="1" />
                   <line x1={shapePlotSvg.xMap(shapeXi)} y1={shapePlotSvg.padT} x2={shapePlotSvg.xMap(shapeXi)} y2={shapePlotSvg.H - shapePlotSvg.padB} stroke="#0f766e" strokeWidth="1.2" strokeDasharray="3 2" />
@@ -681,7 +681,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
 
           {/* Student Check + Convergence Table */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
                 <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-300" />
                 <span>
@@ -695,7 +695,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                 value={studentStressGuess}
                 onChange={(e) => setStudentStressGuess(e.target.value)}
                 placeholder={isFa ? 'مثال: 26.25 (یا با ارقام فارسی)' : 'e.g. 26.25'}
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-3 py-2 text-xs tabular-nums"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-3 py-2 text-xs tabular-nums"
               />
               {hasGuess && (
                 <div className={`text-xs font-semibold flex items-center gap-1.5 ${guessCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
@@ -713,7 +713,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
               )}
             </div>
 
-            <div className="lg:col-span-7 overflow-x-auto bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+            <div className="lg:col-span-7 overflow-x-auto bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <table className="w-full text-xs tabular-nums">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
@@ -752,7 +752,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
       {activeTab === 'fem_beam_convergence' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
+            <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
               <div className="grid grid-cols-3 gap-1.5">
                 {(
                   [
@@ -768,7 +768,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     className={`py-2 px-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
                       beamPreset === p.id
                         ? 'bg-sky-700 text-white border-sky-700'
-                        : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                     }`}
                   >
                     {isFa ? p.fa : p.en}
@@ -783,7 +783,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                     beamLoadMode === 'consistent_hermite'
                       ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                   }`}
                 >
                   {isFa ? 'بار گره‌ای سازگار (هرمیت)' : 'Consistent Hermite Loads'}
@@ -794,7 +794,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                     beamLoadMode === 'lumped_nodal'
                       ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                   }`}
                 >
                   {isFa ? 'بار متمرکز گره‌ای (Lumped)' : 'Lumped Nodal Forces'}
@@ -830,7 +830,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 1 && v <= 16) setBeamLength(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
                 <label className="block text-xs">
@@ -845,7 +845,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 1 && v <= 120) setBeamW0(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
                 <label className="block text-xs">
@@ -860,7 +860,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 10 && v <= 400) setBeamE(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
                 <label className="block text-xs">
@@ -875,12 +875,12 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                       const v = normalizeNumInput(e.target.value);
                       if (Number.isFinite(v) && v >= 500 && v <= 200000) setBeamI(v);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs tabular-nums"
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </label>
               </div>
 
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-xs space-y-1">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-xs space-y-1">
                 <div className="font-bold text-teal-800 dark:text-teal-300 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4" />
                   <span>{isFa ? 'تطبیق زنده با حل‌گر Frame2D (آزمایشگاه ۲۱):' : 'Live Parity Check vs. solveFrame2D Engine:'}</span>
@@ -900,7 +900,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
 
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'خیز کلیدی FEM / دقیق' : 'Key Disp. FEM / Exact'}
                   </div>
@@ -908,7 +908,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     {beamRes.femTipOrMidDisp_mm.toFixed(2)} / {beamRes.exactTipOrMidDisp_mm.toFixed(2)} mm
                   </div>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'خطای خیز مش فعلی' : 'Current Disp. Error'}
                   </div>
@@ -916,7 +916,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     {beamRes.dispErrorPct.toFixed(3)}%
                   </div>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'لنگر پایه (انحنای EIv″ / دقیق)' : 'Root M (Curv. / Exact)'}
                   </div>
@@ -924,7 +924,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     {beamRes.femMaxMoment_kNm.toFixed(2)} / {beamRes.exactMaxMoment_kNm.toFixed(2)} kN·m
                   </div>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFa ? 'خطای لنگر بدون اصلاح FEM' : 'Raw Curvature M Err%'}
                   </div>
@@ -934,11 +934,11 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                 </div>
               </div>
 
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
                   {isFa ? 'منحنی خیز FEM هرمیت (قرمز) در برابر خط کشسان تحلیلی دقیق (آبی)' : 'Hermite FEM Elastic Curve (Red) vs Exact Analytical Deflection (Blue)'}
                 </div>
-                <svg viewBox={`0 0 ${beamProfileSvg.W} ${beamProfileSvg.H}`} className="w-full h-auto bg-white dark:bg-[#111D22] rounded-lg border border-slate-200 dark:border-slate-800">
+                <svg viewBox={`0 0 ${beamProfileSvg.W} ${beamProfileSvg.H}`} className="w-full h-auto bg-white dark:bg-[#122333] rounded-lg border border-slate-200 dark:border-slate-800">
                   <line x1={beamProfileSvg.padL} y1={beamProfileSvg.y0} x2={beamProfileSvg.W - beamProfileSvg.padR} y2={beamProfileSvg.y0} stroke="#94a3b8" strokeDasharray="3 2" strokeWidth="1" />
                   <path d={beamProfileSvg.exDispPath} fill="none" stroke="#0284c7" strokeWidth="2.4" />
                   <path d={beamProfileSvg.femDispPath} fill="none" stroke="#e11d48" strokeWidth="2" strokeDasharray="5 3" />
@@ -948,11 +948,11 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                 </svg>
               </div>
 
-              <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+              <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
                   {isFa ? 'نمودار همگرایی h-refinement: کاهش خطای درصدی با افزایش N از ۱ به ۲۰' : 'h-Refinement Convergence: Relative Error (%) vs Mesh Count N = 1..20'}
                 </div>
-                <svg viewBox={`0 0 ${beamConvSvg.W} ${beamConvSvg.H}`} className="w-full h-auto bg-white dark:bg-[#111D22] rounded-lg border border-slate-200 dark:border-slate-800">
+                <svg viewBox={`0 0 ${beamConvSvg.W} ${beamConvSvg.H}`} className="w-full h-auto bg-white dark:bg-[#122333] rounded-lg border border-slate-200 dark:border-slate-800">
                   <line x1={beamConvSvg.padL} y1={beamConvSvg.H - beamConvSvg.padB} x2={beamConvSvg.W - beamConvSvg.padR} y2={beamConvSvg.H - beamConvSvg.padB} stroke="#94a3b8" strokeWidth="1" />
                   <line x1={beamConvSvg.padL} y1={beamConvSvg.padT} x2={beamConvSvg.padL} y2={beamConvSvg.H - beamConvSvg.padB} stroke="#94a3b8" strokeWidth="1" />
                   <line x1={beamConvSvg.xMap(beamRes.numElements)} y1={beamConvSvg.padT} x2={beamConvSvg.xMap(beamRes.numElements)} y2={beamConvSvg.H - beamConvSvg.padB} stroke="#0f766e" strokeDasharray="3 2" strokeWidth="1.2" />
@@ -974,7 +974,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
       {activeTab === 'software_workflow_audit' && (
         <div className="space-y-5">
           {/* Live Benchmark Cross-Audit */}
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 {isFa ? 'ممیزی زنده مدل معیار: حل دستی مهندسی در برابر حل‌گر ماتریسی Frame2D' : 'Live Benchmark Cross-Audit: Hand Bound vs Matrix Frame2D Solver'}
@@ -994,7 +994,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       benchId === b.id
                         ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                     }`}
                   >
                     {isFa ? b.fa : b.en}
@@ -1004,31 +1004,31 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                 <div className="text-[11px] text-slate-500">{isFa ? benchRes.handTargetLabelFa : benchRes.handTargetLabelEn}</div>
                 <div className="text-sm font-bold text-sky-700 dark:text-sky-300 tabular-nums mt-0.5">
                   {benchRes.handTargetValue.toFixed(2)} {benchRes.unit}
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                 <div className="text-[11px] text-slate-500">{isFa ? 'خروجی حل‌گر ماتریسی' : 'Matrix FEM Output'}</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
                   {benchRes.femSolverValue.toFixed(2)} {benchRes.unit}
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                 <div className="text-[11px] text-slate-500">{isFa ? 'اختلاف درصدی' : 'Diff %'}</div>
                 <div className="text-sm font-bold text-teal-700 dark:text-teal-300 tabular-nums mt-0.5">
                   {benchRes.diffPct.toFixed(3)}%
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
                 <div className="text-[11px] text-slate-500">{isFa ? 'باقیمانده تعادل کلی' : 'Max Eq. Residual'}</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
                   {benchRes.equilibriumMaxResidual.toExponential(1)}
                 </div>
               </div>
-              <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex flex-col justify-center">
+              <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex flex-col justify-center">
                 <div className="text-[11px] text-slate-500">{isFa ? 'وضعیت ممیزی' : 'Audit Status'}</div>
                 <div className={`text-xs font-bold flex items-center gap-1 mt-0.5 ${benchRes.passedAudit ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1053,7 +1053,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
               ).map((item) => (
                 <label
                   key={item.id}
-                  className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 cursor-pointer"
+                  className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -1079,7 +1079,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                 return (
                   <div
                     key={sc.id}
-                    className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-2.5"
+                    className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-2.5"
                   >
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-relaxed">
                       {isFa ? sc.symptomFa : sc.symptomEn}
@@ -1095,7 +1095,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                               ? idx === sc.correctIdx
                                 ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-600 text-emerald-800 dark:text-emerald-300 font-semibold'
                                 : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-800 dark:text-rose-300 font-semibold'
-                              : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                              : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
                           }`}
                         >
                           {opt}
@@ -1114,7 +1114,7 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
           </div>
 
           {/* Software Comparison Matrix (Topics 150-155 & 160) */}
-          <div className="overflow-x-auto bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+          <div className="overflow-x-auto bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
             <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
               {isFa
                 ? 'مقایسه تطبیقی نرم‌افزارهای تحلیل سازه، نقاط تمرکز و حدود نسخه/مجوز (مباحث ۱۵۰–۱۶۰):'

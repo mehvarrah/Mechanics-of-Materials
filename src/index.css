@@ -1,21 +1,106 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Unified un-subsetted Vazirmatn variable font (keeps Arabic/Persian letters and U+200C ZWNJ in a single font file) */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Unified Civil Engineering Visual Identity Tokens («دانشگاه عمران»)
+   60% White/Off-White (#FFFFFF / #F4F6F8) · 30% Petroleum Navy (#173B59) · 10% Engineering Gold (#D49A42) · Steel Gray (#647783) */
+@theme {
+  --color-navy-950: #0C2133;
+  --color-navy-900: #102B42;
+  --color-navy-800: #173B59;
+  --color-navy-700: #1F4E75;
+  --color-navy-600: #2A6391;
+  --color-navy-400: #6BA0C7;
+  --color-navy-300: #9AC0DC;
+  --color-navy-200: #CADCEB;
+  --color-navy-100: #E5EFF6;
+  --color-navy-50: #F2F6FA;
+
+  --color-gold-700: #986921;
+  --color-gold-600: #BC8430;
+  --color-gold-500: #D49A42;
+  --color-gold-400: #E1AE5F;
+  --color-gold-300: #ECC789;
+  --color-gold-100: #FAF0DC;
+  --color-gold-50: #FDF9F0;
+
+  --color-steel-700: #46555F;
+  --color-steel-600: #556773;
+  --color-steel-500: #647783;
+  --color-steel-400: #8295A1;
+  --color-steel-300: #A8B7C1;
+  --color-steel-200: #D3DCE2;
+  --color-steel-100: #E8EEF2;
+
+  --color-canvas: #F4F6F8;
+
+  /* Harmonize legacy primary brand tokens (teal -> Deep Petroleum Navy, amber -> Engineering Gold)
+     so all 60+ calculators, labs, chapters, and diagrams share one cohesive academic identity. */
+  --color-teal-950: #0C2133;
+  --color-teal-900: #102B42;
+  --color-teal-800: #12314B;
+  --color-teal-700: #173B59;
+  --color-teal-600: #1F4E75;
+  --color-teal-500: #2A6391;
+  --color-teal-400: #72A8D1;
+  --color-teal-300: #9EC5E1;
+  --color-teal-200: #C8DCEA;
+  --color-teal-100: #E4EEF5;
+  --color-teal-50: #F1F6FA;
+
+  --color-amber-950: #2D1E08;
+  --color-amber-900: #4B330E;
+  --color-amber-800: #714D17;
+  --color-amber-700: #996A22;
+  --color-amber-600: #BD8530;
+  --color-amber-500: #D49A42;
+  --color-amber-400: #E2B061;
+  --color-amber-300: #EDC88A;
+  --color-amber-200: #F0DDB8;
+  --color-amber-100: #FAF1DF;
+  --color-amber-50: #FDF9F1;
+}
+
 @layer base {
   :root {
     color-scheme: light;
+    --surface-canvas: #F4F6F8;
+    --surface-card: #FFFFFF;
+    --surface-subtle: #EAEFF3;
+    --ink-primary: #1A242D;
+    --ink-secondary: #647783;
+    --brand-navy: #173B59;
+    --brand-gold: #D49A42;
+    --brand-steel: #647783;
   }
 
   .dark {
     color-scheme: dark;
+    --surface-canvas: #0B1722;
+    --surface-card: #122333;
+    --surface-subtle: #182C3F;
+    --ink-primary: #E6EDF3;
+    --ink-secondary: #94A8B6;
+    --brand-navy: #173B59;
+    --brand-gold: #E1AE5F;
+    --brand-steel: #7E94A3;
   }
 
   html {
     scroll-behavior: smooth;
     font-size: 16px;
     font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    text-rendering: optimizeLegibility;
-    font-feature-settings: "kern" 1, "liga" 1;
+    font-kerning: normal;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html[lang="en"],
@@ -30,13 +115,58 @@
   body {
     margin: 0;
     padding: 0;
-    line-height: 1.8;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    line-height: 1.85;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   html[lang="en"] body {
     line-height: 1.65;
+  }
+
+  /* Optical comfort in dark mode: gentle tracking for LTR Latin text */
+  .dark [dir="ltr"] {
+    letter-spacing: 0.008em;
+  }
+
+  /* Accessible Engineering Gold / Navy focus ring across keyboard & touch navigation */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #D49A42;
+    outline-offset: 2px;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible,
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible {
+    outline-color: #E1AE5F;
+  }
+
+  /* Soft custom scrollbars in Steel Gray for calm long-form study */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 119, 131, 0.32);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(23, 59, 89, 0.55);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -47,23 +177,53 @@
       scroll-behavior: auto !important;
     }
   }
+  /* Keep Cartesian SVG coordinates LTR so text-anchor="start" never clips in RTL pages,
+     while plaintext bidi preserves natural RTL order for Persian SVG labels and LTR for math symbols (+X, +Y, +M). */
+  svg {
+    direction: ltr;
+  }
+
+  svg text,
+  svg tspan {
+    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif;
+    unicode-bidi: plaintext;
+  }
 }
 
 .font-mono-tabular {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: 'IBM Plex Mono', 'Vazirmatn', ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .katex-textbook {
   direction: ltr;
   unicode-bidi: isolate;
+  max-width: 100%;
 }
 
 .katex-textbook .katex-display {
-  margin: 0.15rem 0;
+  margin: 0.2rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
 }
 
 .katex-textbook .katex {
-  font-size: 1.06em;
-  line-height: 1.4;
+  font-size: 1.05em;
+  line-height: 1.45;
+}
+
+/* Hide horizontal scrollbar on clean mobile filter/tab strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe-area spacing for iOS/Android bottom tab bars */
+.pb-safe {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
 }

@@ -154,7 +154,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
   const cursorPx = mapX(cursorX);
 
   return (
-    <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+    <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
       {/* Header & Beam Navigation Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="space-y-1">
@@ -235,7 +235,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={uiLang === 'fa' ? 'جستجوی شماره یا نوع بار (مثل مثلثی، گربر)...' : 'Filter 48 beams (e.g. Gerber, UDL, B14)...'}
-            className="w-full ps-8 pe-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-teal-600"
+            className="w-full ps-8 pe-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-teal-600"
           />
         </div>
       </div>
@@ -253,7 +253,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
               className={`px-2 py-2 rounded-lg border text-start transition-colors cursor-pointer flex flex-col justify-between gap-0.5 ${
                 isSel
                   ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-400 dark:bg-teal-600'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] hover:border-teal-500/60 text-slate-700 dark:text-slate-200'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-500/60 text-slate-700 dark:text-slate-200'
               }`}
             >
               <span className="font-mono-tabular text-[11px] font-bold leading-none">
@@ -501,7 +501,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
           </div>
 
           {/* Live Sliders: Section Probe x & Load Multiplier */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -553,7 +553,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
         {/* Right 5 cols: Step-by-Step Key Point Explanations & Equilibrium Summary */}
         <div className="lg:col-span-5 space-y-4">
           {/* Active Key-Point Walkthrough Card */}
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-400">
                 {uiLang === 'fa'
@@ -602,7 +602,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
               )}
             </div>
 
-            <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300 text-center">
+            <div dir="ltr" className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300 text-center">
               <RichMathText text={activeKeyPoint.formulaStr} />
             </div>
 
@@ -672,7 +672,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
           </div>
 
           {/* Static Equilibrium Reactions Strip */}
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-xs space-y-1">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-xs space-y-1">
             <div className="font-bold text-slate-800 dark:text-slate-100">
               <RichMathText text={uiLang === 'fa' ? solved.equilibriumSummaryFa : solved.equilibriumSummaryEn} />
             </div>

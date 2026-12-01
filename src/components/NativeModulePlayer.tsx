@@ -377,17 +377,17 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
   }, [spec.fields, simParams, langMode]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B1316] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#F6F7F8] dark:bg-[#0B1722] text-slate-800 dark:text-slate-100">
       {/* Control Deck Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] px-4 py-2.5">
-        <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#101A1F]/95 backdrop-blur-md px-4 py-2">
+        <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
             {onOpenFaculty && (facultyTitleFa || facultyTitleEn) && (
               <>
                 <button
                   type="button"
                   onClick={onOpenFaculty}
-                  className="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="hidden sm:inline-flex min-h-[38px] items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {langMode === 'en' ? facultyTitleEn : facultyTitleFa}
                 </button>
@@ -398,16 +398,16 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             <button
               type="button"
               onClick={onBackToChapter}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isRtl ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
-              <span>{uiLang === 'fa' ? chapterTitleFa : chapterTitleEn}</span>
+              <span className="max-w-[160px] sm:max-w-none truncate">{uiLang === 'fa' ? chapterTitleFa : chapterTitleEn}</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenChapters}
-              className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden md:inline-flex min-h-[38px] items-center px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {uiLang === 'fa' ? 'فهرست فصول' : 'Chapters'}
             </button>
@@ -417,15 +417,16 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {onSelectAdjacentModule && (
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   disabled={!hasPrevModule}
                   onClick={() => onSelectAdjacentModule(-1)}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                   title={uiLang === 'fa' ? 'ماژول قبلی' : 'Previous module'}
+                  aria-label={uiLang === 'fa' ? 'ماژول قبلی' : 'Previous module'}
                 >
                   {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                 </button>
@@ -433,8 +434,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   type="button"
                   disabled={!hasNextModule}
                   onClick={() => onSelectAdjacentModule(1)}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-35 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                   title={uiLang === 'fa' ? 'ماژول بعدی' : 'Next module'}
+                  aria-label={uiLang === 'fa' ? 'ماژول بعدی' : 'Next module'}
                 >
                   {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                 </button>
@@ -444,34 +446,36 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             <button
               type="button"
               onClick={onToggleCompleted}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              aria-label={isCompleted ? t('تکمیل شد', 'Completed') : t('تکمیل ماژول', 'Mark Done')}
+              className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 isCompleted
                   ? 'bg-emerald-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Circle className="w-3.5 h-3.5" />}
+              {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
               <span className="hidden sm:inline">{isCompleted ? t('تکمیل شد', 'Completed') : t('تکمیل ماژول', 'Mark Done')}</span>
             </button>
 
             <button
               type="button"
               onClick={onToggleSaved}
-              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+              className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                 isSaved
                   ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400'
                   : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white'
               }`}
               title={uiLang === 'fa' ? 'نشان‌گذاری' : 'Bookmark'}
+              aria-label={uiLang === 'fa' ? 'نشان‌گذاری' : 'Bookmark'}
             >
               <Bookmark className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div className="hidden sm:flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
               {(
                 [
-                  { id: 'bi', label: 'FA+EN' },
                   { id: 'fa', label: 'فارسی' },
+                  { id: 'bi', label: 'دوزبانه' },
                   { id: 'en', label: 'EN' },
                 ] as const
               ).map((opt) => (
@@ -479,9 +483,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => onLangModeChange(opt.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`px-2 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     langMode === opt.id
-                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-semibold shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -493,19 +497,19 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
         </div>
       </header>
 
-      {/* Top Interactive Mode Stepper */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-[#0E181D] px-4 py-2.5">
-        <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* Top Interactive Mode Stepper (Single-Row Smooth Scroll on Mobile) */}
+      <div className="border-b border-slate-200/80 dark:border-slate-800 bg-slate-100/60 dark:bg-[#0F191E] px-4 py-2">
+        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
             {scenes.map((sc) => (
               <button
                 key={sc.id}
                 type="button"
                 onClick={() => setSceneIdx(sc.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   sceneIdx === sc.id
                     ? 'bg-teal-700 text-white'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 {langMode === 'bi' ? `${sc.fa} · ${sc.en}` : langMode === 'fa' ? sc.fa : sc.en}
@@ -513,7 +517,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             ))}
           </div>
 
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="hidden md:block text-xs text-slate-500 dark:text-slate-400 shrink-0">
             {langMode === 'bi' ? `${categoryFa} · ${categoryEn}` : langMode === 'fa' ? categoryFa : categoryEn}
           </div>
         </div>
@@ -522,7 +526,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
       {/* Main Workspace */}
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Module Header Summary */}
-        <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
+        <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{primaryTitle}</h1>
           {langMode === 'bi' && (
             <div className="text-sm font-medium text-teal-700 dark:text-teal-400" dir="ltr">
@@ -548,12 +552,12 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                     idx === slideIdx
                       ? 'bg-amber-500 text-slate-950 font-bold'
-                      : 'bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-600'
+                      : 'bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-600'
                   }`}
                 >
                   <span className="font-mono-tabular">{idx + 1}.</span>
                   <span className="truncate max-w-[160px] sm:max-w-[210px]">
-                    {langMode === 'en' ? sl.titleEn.replace(/^Step \d+:\s*/, '') : sl.titleFa.replace(/^گام \d+:\s*/, '')}
+                    {langMode === 'en' ? sl.titleEn.replace(/^Step \d+:\s*/, '') : sl.titleFa.replace(/^گام [\d۰-۹]+:\s*/, '')}
                   </span>
                 </button>
               ))}
@@ -562,9 +566,9 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             {/* Two-Zone Synchronized Movie Stage + Narration Blackboard */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               {/* Interactive Animated Visual Canvas (7 cols) */}
-              <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
                 {/* 2D Animation vs 3D Three.js Stage Switcher */}
-                <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] flex flex-wrap items-center justify-between gap-2">
+                <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/75 dark:bg-slate-800">
                     <button
                       type="button"
@@ -711,7 +715,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
               </div>
 
               {/* Teaching Narration Blackboard (5 cols) */}
-              <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
+              <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-bold">
                     <span>
@@ -783,7 +787,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   {activeSlide.eq && (
                     <div
                       dir="ltr"
-                      className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                      className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                     >
                       <TextbookMath expr={activeSlide.eq} displayMode size="md" />
                     </div>
@@ -831,7 +835,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
             )}
 
             {/* Live Sliders + Comparative Stress Readout Bars (always accessible cleanly beneath the lesson!) */}
-            <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                   <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -919,7 +923,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
         {/* SCENE 1: WORKED EXAMPLE WALKTHROUGH */}
         {sceneIdx === 1 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="aspect-[380/220] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
                 <EngineeringDiagram diagram={spec.diagram} modKey={modKey} params={simParams} animPhase={0.65} mode="stage" langMode={langMode} />
               </div>
@@ -955,7 +959,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
+            <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {t('حل گام‌به‌گام مثال عددی', 'Step-by-Step Worked Solution')}
@@ -973,7 +977,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                 {spec.fields.map((f, idx) => {
                   const ans = f.compute(simParams);
                   return (
-                    <div key={f.id} className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+                    <div key={f.id} className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                           <span className="font-mono-tabular text-teal-700 dark:text-teal-400 me-2">
@@ -989,7 +993,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
                       <div
                         dir="ltr"
-                        className="bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2.5 flex items-center justify-center text-slate-800 dark:text-slate-100 overflow-x-auto"
+                        className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2.5 flex items-center justify-center text-slate-800 dark:text-slate-100 overflow-x-auto"
                       >
                         <TextbookMath expr={f.formulaStr} displayMode size="sm" />
                       </div>
@@ -1056,7 +1060,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
             {practiceTab === 'tryone' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-teal-700 dark:text-teal-400">
                       {t('مسئله تصادفی فعلی', 'Randomized Problem Instance')}
@@ -1077,7 +1081,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
                   <div className="grid grid-cols-2 gap-2">
                     {spec.params.map((pm) => (
-                      <div key={pm.key} className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs">
+                      <div key={pm.key} className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs">
                         <div className="text-slate-500 dark:text-slate-400 text-[11px]">
                           {langMode === 'en' ? pm.labelEn : pm.labelFa}
                         </div>
@@ -1091,7 +1095,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
                 <form
                   onSubmit={handleCheckTryOne}
-                  className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5"
+                  className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -1123,7 +1127,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                               value={tryInputs[f.id] || ''}
                               onChange={(e) => setTryInputs((prev) => ({ ...prev, [f.id]: e.target.value }))}
                               placeholder={uiLang === 'fa' ? 'عدد را وارد کنید...' : 'Enter value...'}
-                              className={`flex-1 px-3 py-2 rounded-lg border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0D171B] focus:outline-none ${
+                              className={`flex-1 px-3 py-2 rounded-lg border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0B1722] focus:outline-none ${
                                 st === 'correct'
                                   ? 'border-emerald-500 text-emerald-700 dark:text-emerald-300'
                                   : st === 'wrong'
@@ -1180,7 +1184,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   const isOk = chosen === cp.answerIdx;
 
                   return (
-                    <div key={idx} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div key={idx} className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
                       <div className="space-y-1">
                         <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                           {uiLang === 'fa' ? `پرسش مفهومی ${idx + 1}` : `Concept Question ${idx + 1}`}
@@ -1214,7 +1218,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                                   ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 font-semibold'
                                   : answered && isSelected && !isAnswer
                                   ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
-                                  : 'border-slate-200 dark:border-slate-700 hover:border-teal-600 bg-slate-50 dark:bg-[#0D171B]'
+                                  : 'border-slate-200 dark:border-slate-700 hover:border-teal-600 bg-slate-50 dark:bg-[#0B1722]'
                               }`}
                             >
                               <span>
@@ -1333,7 +1337,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
               };
 
               return (
-                <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <div className="flex items-center gap-2 text-sm font-bold text-teal-800 dark:text-teal-300">
                       <Sigma className="w-4 h-4 shrink-0" />
@@ -1363,13 +1367,13 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                           return (
                             <div
                               key={p.key}
-                              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-3.5 space-y-1.5"
+                              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] p-3.5 space-y-1.5"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 min-w-0">
                                   <span
                                     dir="ltr"
-                                    className="px-2 py-0.5 rounded-md bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold text-xs shrink-0"
+                                    className="px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold text-xs shrink-0"
                                   >
                                     <TextbookMath expr={displaySym} displayMode={false} size="xs" />
                                   </span>
@@ -1419,14 +1423,14 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                               </span>
                               <span
                                 dir="ltr"
-                                className="text-[11px] font-mono-tabular px-2 py-0.5 rounded bg-white dark:bg-[#111D22] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                                className="text-[11px] font-mono-tabular px-2 py-0.5 rounded bg-white dark:bg-[#122333] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
                               >
                                 {f.unit || '—'}
                               </span>
                             </div>
                             <div
                               dir="ltr"
-                              className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                              className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                             >
                               <TextbookMath expr={f.formulaStr} displayMode={false} size="xs" />
                             </div>
@@ -1441,7 +1445,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {spec.theorySteps.map((step, i) => (
-                <div key={i} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2.5">
+                <div key={i} className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2.5">
                   <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                     {uiLang === 'fa' ? `مفهوم اختصاصی ماژول ${i + 1}` : `Module Concept ${i + 1}`}
                   </div>
@@ -1461,7 +1465,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   {step.eq && (
                     <div
                       dir="ltr"
-                      className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                      className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                     >
                       <TextbookMath expr={step.eq} displayMode size="md" />
                     </div>
@@ -1478,7 +1482,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   {chapterMeta.formulas.map((f, idx) => (
                     <div
                       key={idx}
-                      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2"
+                      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2"
                     >
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         <RichMathText
@@ -1493,7 +1497,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       </div>
                       <div
                         dir="ltr"
-                        className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                        className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                       >
                         <TextbookMath expr={f.eq} displayMode size="md" />
                       </div>
@@ -1511,14 +1515,14 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
         {/* Bottom Module Progression & Next / Prev Footer */}
         <nav
           aria-label={uiLang === 'fa' ? 'ناوبری پایان ماژول' : 'Bottom module progression'}
-          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+          className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
         >
           <div className="flex flex-wrap items-center gap-3">
             {onSelectAdjacentModule && hasPrevModule ? (
               <button
                 type="button"
                 onClick={() => onSelectAdjacentModule(-1)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] hover:border-teal-600 text-slate-800 dark:text-slate-100 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600 text-slate-800 dark:text-slate-100 cursor-pointer"
               >
                 {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                 <span>{uiLang === 'fa' ? 'ماژول قبلی' : 'Previous Module'}</span>
@@ -1527,7 +1531,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
               <button
                 type="button"
                 onClick={onBackToChapter}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] hover:border-teal-600 text-slate-800 dark:text-slate-100 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600 text-slate-800 dark:text-slate-100 cursor-pointer"
               >
                 {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                 <span>{uiLang === 'fa' ? 'بازگشت به فصل' : 'Back to Chapter'}</span>
@@ -1784,7 +1788,7 @@ const EngineeringGameStage: React.FC<GameStageProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
 
   return (
-    <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
+    <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
           <Trophy className="w-4 h-4" />
@@ -1821,7 +1825,7 @@ const EngineeringGameStage: React.FC<GameStageProps> = ({
             type="button"
             disabled={!!gameFeedback}
             onClick={() => onAnswer(idx === item.answerIdx, item.explainFa, item.explainEn)}
-            className="text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] hover:border-teal-600 transition-colors text-sm font-medium cursor-pointer disabled:cursor-default"
+            className="text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600 transition-colors text-sm font-medium cursor-pointer disabled:cursor-default"
           >
             <RichMathText
               text={langMode === 'bi' ? `${ch.fa} · ${ch.en}` : langMode === 'fa' ? ch.fa : ch.en}

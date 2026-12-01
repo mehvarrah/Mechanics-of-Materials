@@ -388,7 +388,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
   return (
     <section
       aria-label={t('آزمایشگاه تعاملی مبانی تحلیل سازه', 'Interactive Structural Foundations Lab')}
-      className="bg-white dark:bg-[#111D22] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-white dark:bg-[#122333] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-5 sm:p-6 space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="space-y-1">
@@ -411,7 +411,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
@@ -426,7 +426,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
           className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'supports_dof'
               ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
           }`}
         >
           {uiLang === 'fa' ? 'آزمایشگاه ۱: تکیه‌گاه‌ها، DOF و پایداری' : 'Lab 1: Supports, DOFs & Stability'}
@@ -437,7 +437,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
           className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'beam_fbd'
               ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
           }`}
         >
           {uiLang === 'fa' ? 'آزمایشگاه ۲: جابه‌جایی بار و واکنش‌های FBD' : 'Lab 2: Load Position & FBD Reactions'}
@@ -448,7 +448,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Controls */}
           <div className="lg:col-span-5 space-y-3.5">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
               <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                 {uiLang === 'fa' ? 'تکیه‌گاه چپ (نقطه A)' : 'Left Support (Point A)'}
               </label>
@@ -461,7 +461,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       leftSupport === kind
                         ? 'bg-sky-600 border-sky-600 text-white'
-                        : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {kind === 'fixed'
@@ -476,7 +476,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
               <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                 {uiLang === 'fa' ? 'تکیه‌گاه راست (نقطه B)' : 'Right Support (Point B)'}
               </label>
@@ -489,7 +489,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       rightSupport === kind
                         ? 'bg-sky-600 border-sky-600 text-white'
-                        : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {kind === 'fixed'
@@ -504,7 +504,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
               </div>
             </div>
 
-            <label className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
+            <label className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
               <span>{uiLang === 'fa' ? 'افزودن مفصل داخلی در وسط دهانه (C: c = 1)' : 'Insert Internal Hinge at Midspan (C: c = 1)'}</span>
               <input
                 type="checkbox"
@@ -519,28 +519,28 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
               <button
                 type="button"
                 onClick={() => { setLeftSupport('pin'); setRightSupport('roller'); setHasMiddleHinge(false); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
               >
                 {uiLang === 'fa' ? 'تیر ساده' : 'Simple Beam'}
               </button>
               <button
                 type="button"
                 onClick={() => { setLeftSupport('fixed'); setRightSupport('roller'); setHasMiddleHinge(true); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
               >
                 {uiLang === 'fa' ? 'تیر گربر (معین)' : 'Gerber Beam'}
               </button>
               <button
                 type="button"
                 onClick={() => { setLeftSupport('roller'); setRightSupport('roller'); setHasMiddleHinge(false); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 hover:border-rose-500 cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-rose-500 cursor-pointer"
               >
                 {uiLang === 'fa' ? '۲ غلتک (ناپایدار)' : '2 Rollers (Unstable)'}
               </button>
               <button
                 type="button"
                 onClick={() => { setLeftSupport('fixed'); setRightSupport('fixed'); setHasMiddleHinge(false); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 hover:border-sky-600 cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-sky-600 cursor-pointer"
               >
                 {uiLang === 'fa' ? 'دوسرگیردار (Ds=3)' : 'Fixed-Fixed (Ds=3)'}
               </button>
@@ -549,7 +549,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
 
           {/* Computed Diagram & Diagnostic */}
           <div className="lg:col-span-7 space-y-3.5">
-            <svg viewBox="0 0 430 170" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+            <svg viewBox="0 0 430 170" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
               <text x="16" y="22" fontSize="10.5" fontWeight="700" fill={isStable ? '#0f766e' : '#e11d48'}>
                 {uiLang === 'fa' ? supportAnalysis.diagnosisFa : supportAnalysis.diagnosisEn}
               </text>
@@ -574,19 +574,19 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
             </svg>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'واکنش‌ها (r)' : 'Reactions (r)'}</div>
                 <div className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white">{supportAnalysis.reactionsCount}</div>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'معادلات (3+c)' : 'Eqns (3+c)'}</div>
                 <div className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white">{3 + supportAnalysis.conditionEqCount}</div>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'نامعینی (Ds)' : 'Static (Ds)'}</div>
                 <div className="text-base font-bold font-mono-tabular text-teal-700 dark:text-teal-400">{supportAnalysis.ds}</div>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'آزادی گره (Dk)' : 'Joint DOFs (Dk)'}</div>
                 <div className="text-base font-bold font-mono-tabular text-sky-700 dark:text-sky-400">{supportAnalysis.dkGeneral}</div>
               </div>
@@ -622,7 +622,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                 className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   beamCase === 'simply_supported'
                     ? 'bg-sky-600 border-sky-600 text-white'
-                    : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {uiLang === 'fa' ? 'تیر ساده (مفصل + غلتک)' : 'Simple Beam (Pin + Roller)'}
@@ -633,14 +633,14 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                 className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   beamCase === 'cantilever'
                     ? 'bg-sky-600 border-sky-600 text-white'
-                    : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {uiLang === 'fa' ? 'تیر طره (گیردار در A)' : 'Cantilever (Fixed at A)'}
               </button>
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 text-xs">
+            <div className="space-y-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-700 dark:text-slate-300">{uiLang === 'fa' ? 'طول دهانه L (m)' : 'Span L (m)'}</span>
                 <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">{spanM.toFixed(1)} m</span>
@@ -708,7 +708,7 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
               </div>
             ) : (
               <>
-                <svg viewBox="0 0 430 195" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+                <svg viewBox="0 0 430 195" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                   <defs>
                     <marker id={arrTeal} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                       <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e" />
@@ -777,13 +777,13 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                 </svg>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">R_Ay</div>
                     <div dir="ltr" className="text-sm font-bold font-mono-tabular text-teal-700 dark:text-teal-400">
                       {fbdResult.rAy_kN.toFixed(2)} kN
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       {beamCase === 'cantilever' ? 'M_A' : 'R_By'}
                     </div>
@@ -793,13 +793,13 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                         : `${fbdResult.rBy_kN.toFixed(2)} kN`}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">V_max</div>
                     <div dir="ltr" className="text-sm font-bold font-mono-tabular text-rose-700 dark:text-rose-400">
                       {fbdResult.maxShear_kN.toFixed(2)} kN
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">M_max</div>
                     <div dir="ltr" className="text-sm font-bold font-mono-tabular text-amber-700 dark:text-amber-400">
                       {fbdResult.maxMoment_kNm.toFixed(2)} kN·m

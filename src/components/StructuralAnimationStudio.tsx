@@ -1543,7 +1543,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
   };
 
   return (
-    <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+    <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
       {/* Header Row & Scene Selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
@@ -1633,7 +1633,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
                 className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                   isSel
                     ? 'bg-cyan-700 text-white border-cyan-600'
-                    : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-cyan-500'
+                    : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-cyan-500'
                 }`}
               >
                 {langMode === 'en' ? m.en.split(':')[0] : m.fa.split(':')[0]}

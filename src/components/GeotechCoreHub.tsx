@@ -242,26 +242,26 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
   return (
     <section
       id="fac03-core-hub"
-      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6"
+      className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs"
     >
       {/* Clean Typographic Academic Header & Continue Study CTA */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#647783]/20 dark:border-[#243B4E] pb-5">
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-            <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
+            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
               STAGE 1 · CORE HUB
             </span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
+            <span aria-hidden="true" className="text-[#647783]/60">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <CalendarCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+              <CalendarCheck className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>
                 {uiLang === 'fa' ? 'آخرین بازبینی علمی: ' : 'Last Scientific Review: '}
-                <span dir="ltr" className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
+                <span dir="ltr" className="font-mono-tabular font-semibold text-[#173B59] dark:text-slate-200">
                   {FAC03_LAST_SCIENTIFIC_REVIEW}
                 </span>
               </span>
             </span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
+            <span aria-hidden="true" className="text-[#647783]/60">·</span>
             <span className="font-mono-tabular">
               {uiLang === 'fa'
                 ? `${FAC03_ROADMAP_15.length} فصل · ${FAC03_GLOSSARY.length} واژه · ${FAC03_BIBLIOGRAPHY.length} مرجع رسمی`
@@ -269,13 +269,13 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
             </span>
           </div>
 
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
             {t(
               'هسته آموزشی دانشکده مکانیک خاک و مهندسی پی (از صفر تا طراحی ژئوتکنیکی)',
               'Geotechnical & Foundation Engineering Core (Zero-Prerequisite to Design)'
             )}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6] max-w-3xl leading-relaxed">
             {t(
               'پیش از ورود به روابط سه‌فازی و طراحی شالوده، نقشه راه ۱۵ فصل این دانشکده، مرور فیزیک و ریاضی پایه، آزمونک آمادگی، واژه‌نامه دوزبانه و مراجع مبحث هفتم را اینجا ببینید.',
               'Review the 15-chapter geotechnical roadmap, high-school physics/math bridge, readiness quiz, 36-term glossary, and verified bibliography before starting.'
@@ -288,7 +288,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
             <button
               type="button"
               onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span>
@@ -302,7 +302,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
             <button
               type="button"
               onClick={() => onOpenLesson('f3_phase')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>
@@ -315,16 +315,16 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
           <button
             type="button"
             onClick={() => onOpenCalculatorMode('phase_uscs')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#173B59] hover:bg-[#12314B] text-white transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Calculator className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <Calculator className="w-3.5 h-3.5 text-[#E8BA6B]" />
             <span>{uiLang === 'fa' ? 'آزمایشگاه مکانیک خاک (ابزار ۱۹)' : 'Geotech Lab (Tool 19)'}</span>
           </button>
         </div>
       </div>
 
       {/* Single-Line Scrollable Functional Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-[#647783]/20 dark:border-[#243B4E]">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -334,11 +334,11 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                 active
-                  ? 'bg-teal-700 border-teal-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                  ? 'bg-[#173B59] border-[#173B59] text-white'
+                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-slate-300 hover:border-[#D49A42]'
               }`}
             >
-              {tab.icon}
+              <span className={active ? 'text-[#E8BA6B]' : 'text-[#647783] dark:text-[#94A8B6]'}>{tab.icon}</span>
               <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
             </button>
           );
@@ -351,7 +351,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
       {activeTab === 'orientation' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
+            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                 {t('۱. مکانیک خاک چیست و چرا به وجود آمد؟', '1. What Is Soil Mechanics & Why Did It Evolve?')}
               </h3>
@@ -366,7 +366,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
+            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                 {t('۲. مهندس ژئوتکنیک در پروژه چه می‌کند؟', '2. What Does a Geotech Engineer Do?')}
               </h3>
@@ -381,7 +381,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
+            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                 {t('۳. چه مسئله انسانی و شهری را حل می‌کند؟', '3. What Human Problems Does It Solve?')}
               </h3>
@@ -399,7 +399,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
 
           {/* 4 & 5: Real Applications + Everyday Examples */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 space-y-2.5">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2.5">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۴. کاربردهای کلیدی در پروژه‌های واقعی', '4. Real Engineering Applications')}</span>
@@ -443,7 +443,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               {FAC03_CORE_ORIENTATION.foundationalTerms.map((term, i) => (
                 <div
                   key={i}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-3.5 space-y-1"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-teal-800 dark:text-teal-300">
                     <RichMathText text={langMode === 'en' ? term.termEn : term.termFa} />
@@ -463,7 +463,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
 
           {/* 7-10: Civil Connections, Tools & 12-Stage Roadmap Summary */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۷ و ۸. پیوند با شاخه‌های عمران و ریاضی پایه', '7 & 8. Branch Links & Math Core')}</span>
@@ -489,9 +489,9 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Wrench className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                <Wrench className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۹. تجهیزات، آزمایشگاه و نرم‌افزارها', '9. Lab, Field & Software Stack')}</span>
               </h3>
               <ul className="list-disc ps-4 space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -506,7 +506,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{t('۱۰. مسیر یادگیری گام‌به‌گام ۱۵ فصل', '10. Step-by-Step 15-Chapter Path')}</span>
@@ -542,7 +542,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               {FAC03_PREREQ_REFRESHERS.map((mod) => (
                 <article
                   key={mod.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-3 flex flex-col justify-between"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -571,14 +571,14 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                   <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                     <div
                       dir="ltr"
-                      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
+                      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
                     >
                       <TextbookMath expr={mod.keyFormulaLatex} displayMode size="sm" />
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       <RichMathText text={langMode === 'en' ? mod.formulaMeaningEn : mod.formulaMeaningFa} />
                     </p>
-                    <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5">
+                    <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5">
                       <p className="text-[11px] text-slate-700 dark:text-slate-300">
                         <RichMathText text={langMode === 'en' ? mod.miniExampleEn : mod.miniExampleFa} />
                       </p>
@@ -593,7 +593,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
           </div>
 
           {/* 11. Interactive Readiness Self-Check Quiz */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-5 space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -615,7 +615,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
 
               <div className="flex items-center gap-2">
                 {quizChecked && (
-                  <span className="font-mono-tabular text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300">
+                  <span className="font-mono-tabular text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300">
                     {uiLang === 'fa' ? `امتیاز: ${quizScore}/۵` : `Score: ${quizScore}/5`}
                   </span>
                 )}
@@ -632,7 +632,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     setQuizAnswers({});
                     setQuizChecked(false);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'شروع مجدد' : 'Reset'}</span>
@@ -648,7 +648,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                 return (
                   <div
                     key={q.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-4 space-y-2.5"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-2.5"
                   >
                     <div className="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed">
                       <span className="font-mono-tabular text-teal-700 dark:text-teal-400 me-1.5">
@@ -660,7 +660,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                       {opts.map((opt, optIdx) => {
                         const chosen = selected === optIdx;
                         let cls =
-                          'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 hover:border-teal-500';
+                          'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-500';
                         if (quizChecked) {
                           if (optIdx === q.correctIndex) {
                             cls =
@@ -698,7 +698,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                         className={`rounded-lg px-3 py-2 text-[11px] leading-relaxed border ${
                           isCorrect
                             ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-900 dark:text-emerald-200'
-                            : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                            : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         <RichMathText
@@ -764,7 +764,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     roadmapFilter === f.id
                       ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
                   }`}
                 >
                   {uiLang === 'fa' ? f.fa : f.en}
@@ -799,8 +799,8 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     isFlagship
                       ? 'border-teal-300 dark:border-teal-800 bg-teal-50/30 dark:bg-teal-950/15'
                       : mod.status === 'existing_core'
-                      ? 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A]'
-                      : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/40 dark:bg-[#0B1418]'
+                      ? 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722]'
+                      : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/40 dark:bg-[#0B1722]'
                   }`}
                 >
                   <div className="space-y-2">
@@ -865,7 +865,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenCalculatorMode(mod.linkedCalcMode!)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 text-sky-700 dark:text-sky-300 hover:border-sky-500 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:border-teal-500 cursor-pointer"
                         >
                           <Calculator className="w-3 h-3" />
                           <span>{uiLang === 'fa' ? 'آزمایشگاه ۱۹' : 'Lab 19'}</span>
@@ -898,7 +898,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     ? 'جستجو در ۳۶ اصطلاح، نماد یا تعریف (مثلاً USCS، تنش مؤثر، OCR، SPT، روانگرایی)...'
                     : 'Search 36 terms, symbols, or definitions (e.g., USCS, OCR, SPT, Consolidation)...'
                 }
-                className="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-xs text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+                className="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-xs text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
               />
             </div>
 
@@ -909,7 +909,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   glossaryCategory === 'all'
                     ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
                 }`}
               >
                 {uiLang === 'fa' ? `همه (${FAC03_GLOSSARY.length})` : `All (${FAC03_GLOSSARY.length})`}
@@ -923,7 +923,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                       glossaryCategory === cat
                         ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                        : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
                     }`}
                   >
                     {uiLang === 'fa'
@@ -936,7 +936,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
           </div>
 
           {filteredGlossary.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
               {uiLang === 'fa'
                 ? 'اصطلاحی مطابق جستجوی شما یافت نشد.'
                 : 'No glossary terms match your filter.'}
@@ -948,7 +948,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                 return (
                   <article
                     key={item.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -979,7 +979,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                       <RichMathText text={langMode === 'en' ? item.defEn : item.defFa} />
                     </p>
 
-                    <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       <strong className="text-slate-800 dark:text-slate-200">
                         {uiLang === 'fa' ? 'کاربرد: ' : 'Example: '}
                       </strong>
@@ -1001,7 +1001,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
       {activeTab === 'library' && (
         <div className="space-y-5">
           {/* Code separation & accuracy notice */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-1.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-1.5">
             <div className="text-xs font-bold text-slate-900 dark:text-white">
               {t(
                 'تفکیک شفاف استانداردهای ملی و بین‌المللی در دانشکده مکانیک خاک و پی',
@@ -1035,7 +1035,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     libTypeFilter === btn.id
                       ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
                   }`}
                 >
                   {uiLang === 'fa' ? btn.fa : btn.en}
@@ -1049,7 +1049,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                 libAccessFilter === 'free'
                   ? 'bg-emerald-700 border-emerald-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-600'
+                  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-600'
               }`}
             >
               {uiLang === 'fa' ? 'فقط دسترسی آزاد / رایگان' : 'Free / Open Access Only'}
@@ -1061,7 +1061,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
             {filteredLibrary.map((entry) => (
               <article
                 key={entry.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 flex flex-col justify-between gap-3"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
@@ -1112,7 +1112,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
           </div>
 
           {/* Standard 7-Block Course Blueprint & 100-Point Rubric */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-5 space-y-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Award className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -1136,7 +1136,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
-              <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-3.5 grid grid-cols-2 gap-2 text-[11px]">
+              <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-3.5 grid grid-cols-2 gap-2 text-[11px]">
                 <div>
                   {uiLang === 'fa' ? 'عمق و دقت علمی:' : 'Scientific Depth:'}{' '}
                   <strong className="font-mono-tabular text-teal-700 dark:text-teal-300">
@@ -1198,7 +1198,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Bookmarks List */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Bookmark className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -1210,7 +1210,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </div>
 
               {bookmarks.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] p-4 text-xs text-slate-500 dark:text-slate-400 space-y-2">
+                <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 text-xs text-slate-500 dark:text-slate-400 space-y-2">
                   <p>
                     {t(
                       'هنوز درسی از مکانیک خاک را نشانک نکرده‌اید. درون هر درس با دکمه «نشانک درس» می‌توانید آن را برای مرور سریع اینجا ذخیره کنید.',
@@ -1236,7 +1236,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     return (
                       <div
                         key={lid}
-                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 flex items-center justify-between gap-2"
+                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 flex items-center justify-between gap-2"
                       >
                         <button
                           type="button"
@@ -1266,10 +1266,10 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
             </div>
 
             {/* Study Notes List */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                  <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>{t('یادداشت‌های مطالعه من', 'My Geotech Study Notes')}</span>
                 </h3>
                 <span className="font-mono-tabular text-xs text-slate-500">
@@ -1278,7 +1278,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
               </div>
 
               {Object.keys(notes).length === 0 ? (
-                <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] p-4 text-xs text-slate-500 dark:text-slate-400">
+                <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 text-xs text-slate-500 dark:text-slate-400">
                   {t(
                     'درون هر درسنامه می‌توانید نکات مهم آزمایشگاهی، امتحانی یا پروژه را در باکس «یادداشت شخصی» بنویسید تا در مرورگر ذخیره بماند.',
                     'Add personal exam, lab, or design reminders inside any lesson to keep them saved in your browser.'
@@ -1292,7 +1292,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     return (
                       <div
                         key={lid}
-                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-2"
+                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <button
@@ -1310,7 +1310,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                                   setEditingNoteId(lid);
                                   setEditingNoteDraft(content);
                                 }}
-                                className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                                className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                               >
                                 {uiLang === 'fa' ? 'ویرایش' : 'Edit'}
                               </button>
@@ -1332,7 +1332,7 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                               rows={3}
                               value={editingNoteDraft}
                               onChange={(e) => setEditingNoteDraft(e.target.value)}
-                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] p-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] p-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
                             />
                             <div className="flex items-center gap-2">
                               <button

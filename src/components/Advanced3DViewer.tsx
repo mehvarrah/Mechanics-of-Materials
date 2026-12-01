@@ -189,7 +189,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
   };
 
   return (
-    <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
       <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px]">
         <span className="font-semibold text-teal-700 dark:text-teal-400 flex items-center gap-1.5">
           <Box className="w-3.5 h-3.5" />

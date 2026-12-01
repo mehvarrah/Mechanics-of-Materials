@@ -352,16 +352,16 @@ export const AdvancedTopicsView: React.FC<{
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2">
-        <div className="text-xs font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-2 shadow-xs">
+        <div className="text-xs font-mono-tabular font-bold text-[#D49A42]">
           {uiLang === 'fa' ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (خارج از فصول ۱ تا ۱۶ هسته پایه دانشگاه عمران)' : 'Separate Advanced Topics Track (Distinct from Core Ch. 1–16)'}
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
           {langMode === 'en'
             ? 'Advanced Mechanics of Materials & Structural Stability'
             : 'مباحث پیشرفته مقاومت مصالح، پایداری سازه و معیارهای شکست'}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
+        <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6] max-w-3xl">
           {langMode === 'en'
             ? 'Twelve supplementary university topics cleanly separated from the 16-chapter core curriculum, complete with prerequisites, assumptions, KaTeX equations, and interactive plot explorers.'
             : 'دوازده مبحث تکمیلی مهندسی مکانیک و عمران به‌صورت مستقل از ۱۶ فصل اصلی هسته مقاومت مصالح؛ شامل پیش‌نیازها، فرضیات اعتبار هر مدل و ابزارهای تحلیلی تعاملی.'}
@@ -370,7 +370,7 @@ export const AdvancedTopicsView: React.FC<{
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left Topic Index */}
-        <aside className="xl:col-span-4 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-1">
+        <aside className="xl:col-span-4 bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-3 space-y-1 shadow-xs">
           {ADVANCED_TOPICS.map((item) => {
             const active = item.id === selectedId;
             return (
@@ -380,11 +380,11 @@ export const AdvancedTopicsView: React.FC<{
                 onClick={() => setSelectedId(item.id)}
                 className={`w-full text-start px-3 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-teal-700 text-white font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                    ? 'bg-[#173B59] text-white font-semibold'
+                    : 'text-[#1A242D] dark:text-slate-300 hover:bg-[#F4F6F8] dark:hover:bg-[#173B59]/40'
                 }`}
               >
-                <span className={`font-mono-tabular text-[11px] shrink-0 ${active ? 'text-amber-300' : 'text-teal-700 dark:text-teal-400 font-bold'}`}>
+                <span className={`font-mono-tabular text-[11px] shrink-0 ${active ? 'text-[#E8BA6B]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'}`}>
                   {item.num}.
                 </span>
                 <span className="truncate">
@@ -397,16 +397,16 @@ export const AdvancedTopicsView: React.FC<{
 
         {/* Right Topic Content + Interactive Explorer */}
         <div className="xl:col-span-8 space-y-5">
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
-            <div className="space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-4">
-              <div className="text-xs font-semibold text-teal-700 dark:text-teal-400">
+          <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-5 shadow-xs">
+            <div className="space-y-1.5 border-b border-[#647783]/15 dark:border-[#243B4E] pb-4">
+              <div className="text-xs font-semibold text-[#647783] dark:text-[#94A8B6]">
                 <RichMathText text={uiLang === 'fa' ? `پیش‌نیاز: ${topic.prereqFa}` : `Prerequisites: ${topic.prereqEn}`} />
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
                 <RichMathText text={langMode === 'en' ? topic.titleEn : topic.titleFa} />
               </h2>
               {langMode === 'bi' && (
-                <div className="text-xs text-teal-700 dark:text-teal-400 font-medium" dir="ltr">
+                <div className="text-xs text-[#647783] dark:text-[#94A8B6] font-medium" dir="ltr">
                   <RichMathText text={topic.titleEn} />
                 </div>
               )}
@@ -440,7 +440,7 @@ export const AdvancedTopicsView: React.FC<{
               </div>
               <div className="space-y-2">
                 {topic.equations.map((eq, idx) => (
-                  <div key={idx} dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div key={idx} dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={eq} displayMode size="sm" />
                   </div>
                 ))}
@@ -502,13 +502,13 @@ export const AdvancedTopicsView: React.FC<{
                       {richGuide.parameters.map((param, pIdx) => (
                         <div
                           key={pIdx}
-                          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-3.5 space-y-1.5"
+                          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] p-3.5 space-y-1.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <span
                                 dir="ltr"
-                                className="px-2 py-0.5 rounded-lg bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold shrink-0"
+                                className="px-2 py-0.5 rounded-lg bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold shrink-0"
                               >
                                 <TextbookMath expr={param.symbol} displayMode={false} size="sm" />
                               </span>
@@ -594,7 +594,7 @@ export const AdvancedTopicsView: React.FC<{
                           {sec.formula && (
                             <div
                               dir="ltr"
-                              className="bg-slate-50 dark:bg-[#0B1418] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
+                              className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
                             >
                               <TextbookMath expr={sec.formula} displayMode size="sm" />
                             </div>
@@ -608,7 +608,7 @@ export const AdvancedTopicsView: React.FC<{
                 {studyTab === 'example' && (
                   <div className="space-y-4">
                     {/* Solving Workflow */}
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] p-4 space-y-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-teal-800 dark:text-teal-300">
                         <ListChecks className="w-4 h-4 shrink-0" />
                         <span>{uiLang === 'fa' ? 'الگوریتم گام‌به‌گام تحلیل و حل مسائل' : 'Step-by-Step Analysis Procedure'}</span>
@@ -637,7 +637,7 @@ export const AdvancedTopicsView: React.FC<{
                       </div>
                       <div className="space-y-2">
                         {richGuide.workedExample.steps.map((exStep, exIdx) => (
-                          <div key={exIdx} className="bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1.5">
+                          <div key={exIdx} className="bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1.5">
                             <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                               <RichMathText text={langMode === 'en' ? exStep.labelEn : exStep.labelFa} />
                             </div>
@@ -737,7 +737,7 @@ export const AdvancedTopicsView: React.FC<{
                     {bucklingView === '3d' ? (
                       <Advanced3DViewer mode="buckling" langMode={langMode} colK={colK} theme={theme} />
                     ) : (
-                      <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                         <svg viewBox="0 0 310 200" className="sm:col-span-8 w-full h-auto select-none">
                           <line x1="42" y1="165" x2="292" y2="165" className="stroke-slate-500" strokeWidth="1.8" />
                           <line x1="42" y1="165" x2="42" y2="22" className="stroke-slate-500" strokeWidth="1.8" />
@@ -814,7 +814,7 @@ export const AdvancedTopicsView: React.FC<{
                       const arg = Math.min(1.45, (90 / 2) * Math.sqrt(sigmaAvg / (colE * 1000)));
                       const secMax = sigmaAvg * (1 + secantEcc_mm * 0.04 * (1 / Math.cos(arg)));
                       return (
-                        <div className="space-y-1.5 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+                        <div className="space-y-1.5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
                           <div className="flex justify-between">
                             <span>{uiLang === 'fa' ? 'برون‌محوری e' : 'Eccentricity e'}</span>
                             <span dir="ltr" className="font-mono-tabular font-bold">{secantEcc_mm} mm</span>
@@ -852,7 +852,7 @@ export const AdvancedTopicsView: React.FC<{
                     <span>{uiLang === 'fa' ? 'آزمایشگاه انرژی کرنشی و قضیه کاستیلیانو (تیر طره‌ای)' : "Interactive Energy & Castigliano's Theorem Explorer"}</span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                       <svg viewBox="0 0 360 150" className="w-full h-36 select-none">
                         <rect x="28" y="34" width="14" height="72" className="fill-slate-400 dark:fill-slate-600" />
                         <line x1="42" y1="62" x2="310" y2="62" strokeDasharray="5 3" className="stroke-slate-400" strokeWidth="1.5" />
@@ -901,7 +901,7 @@ export const AdvancedTopicsView: React.FC<{
                   <span>{uiLang === 'fa' ? 'مقایسه سطح تسلیم فون‌میسز (بیضی) و ترسکا (شش‌ضلعی)' : 'Tresca Hexagon vs von Mises Ellipse Explorer'}</span>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                  <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <svg viewBox="-150 -150 300 300" className="w-full max-w-[260px] mx-auto h-auto select-none">
                       <line x1="-135" y1="0" x2="135" y2="0" className="stroke-slate-400" strokeWidth="1" />
                       <line x1="0" y1="-135" x2="0" y2="135" className="stroke-slate-400" strokeWidth="1" />
@@ -934,13 +934,13 @@ export const AdvancedTopicsView: React.FC<{
                       <input type="range" min={150} max={450} step={25} value={colSigY} onChange={(e) => setColSigY(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                     </div>
                     <div className="grid grid-cols-2 gap-2 pt-1 font-mono-tabular">
-                      <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
                         <div className="text-[10px] text-slate-500">von Mises FS</div>
                         <div className={`text-sm font-bold ${failureCalc.fsVM < 1 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
                           {failureCalc.fsVM.toFixed(2)} (σ<sub>vM</sub>={failureCalc.vm.toFixed(0)} MPa)
                         </div>
                       </div>
-                      <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
                         <div className="text-[10px] text-slate-500">Tresca FS</div>
                         <div className={`text-sm font-bold ${failureCalc.fsTresca < 1 ? 'text-rose-600' : 'text-amber-600 dark:text-amber-400'}`}>
                           {failureCalc.fsTresca.toFixed(2)} (max={failureCalc.tresca.toFixed(0)} MPa)
@@ -955,10 +955,10 @@ export const AdvancedTopicsView: React.FC<{
             {topic.interactiveKind === 'kt_fatigue' && (
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                  <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <svg viewBox="0 0 260 120" className="w-full h-28 select-none">
                       <rect x="42" y="20" width="176" height="80" rx="4" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
-                      <circle cx="130" cy="60" r={8 + holeDw * 28} className="fill-white dark:fill-[#0D171B] stroke-rose-500" strokeWidth="2.4" />
+                      <circle cx="130" cy="60" r={8 + holeDw * 28} className="fill-white dark:fill-[#0B1722] stroke-rose-500" strokeWidth="2.4" />
                       <line x1="130" y1={60 - (8 + holeDw * 28)} x2="130" y2="20" strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="1.5" />
                       <line x1="130" y1={60 + (8 + holeDw * 28)} x2="130" y2="100" strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="1.5" />
                       <text x="130" y="14" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
@@ -975,7 +975,7 @@ export const AdvancedTopicsView: React.FC<{
                       <div className="flex justify-between"><span><RichMathText text="σ_nom" /></span><span dir="ltr" className="font-mono-tabular font-bold">{nomStress} MPa</span></div>
                       <input type="range" min={20} max={250} step={10} value={nomStress} onChange={(e) => setNomStress(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
-                    <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
+                    <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
                       <div className="text-[11px] text-slate-500">K<sub>t</sub> = {ktVal.toFixed(2)}</div>
                       <div className="text-base font-bold text-rose-600 dark:text-rose-400">σ<sub>max</sub> = {sigMaxHole.toFixed(1)} MPa</div>
                     </div>
@@ -1028,7 +1028,7 @@ export const AdvancedTopicsView: React.FC<{
                           theme={theme}
                         />
                       ) : (
-                        <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                           <svg viewBox="0 0 260 120" className="w-full h-36 select-none">
                             <rect x="70" y="16" width="120" height="88" rx="4" className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
                             <polygon points={`70,56 ${70 + Math.min(82, crackA_mm * 2)},60 70,64`} className="fill-rose-600" />
@@ -1049,7 +1049,7 @@ export const AdvancedTopicsView: React.FC<{
                         <div className="flex justify-between"><span><RichMathText text="K_Ic" /></span><span dir="ltr" className="font-mono-tabular font-bold">{KIc} MPa√m</span></div>
                         <input type="range" min={20} max={110} step={5} value={KIc} onChange={(e) => setKIc(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                       </div>
-                      <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
                         <div className="text-[11px] text-slate-500">K<sub>I</sub> = {KI_val.toFixed(1)} MPa√m · a<sub>c</sub> = {aCritMm.toFixed(1)} mm</div>
                         <div className={`text-sm font-bold ${KI_val >= KIc ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
                           {KI_val >= KIc ? (uiLang === 'fa' ? 'رشد ناپایدار ترک!' : 'Unstable Fracture!') : uiLang === 'fa' ? <>ایمن (K<sub>I</sub> &lt; K<sub>Ic</sub>)</> : <>Safe (K<sub>I</sub> &lt; K<sub>Ic</sub>)</>}
@@ -1085,7 +1085,7 @@ export const AdvancedTopicsView: React.FC<{
                     <span>{uiLang === 'fa' ? 'آزمایشگاه قانون مخلوط‌های کامپوزیت (سختی طولی E₁ و عرضی E₂)' : 'Composite Rule of Mixtures Explorer (E₁ Longitudinal vs E₂ Transverse)'}</span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                       <svg viewBox="0 0 310 195" className="w-full h-44 select-none">
                         <line x1="42" y1="165" x2="290" y2="165" className="stroke-slate-500" strokeWidth="1.6" />
                         <line x1="42" y1="165" x2="42" y2="24" className="stroke-slate-500" strokeWidth="1.6" />
@@ -1134,7 +1134,7 @@ export const AdvancedTopicsView: React.FC<{
                     <span>{uiLang === 'fa' ? 'تعیین موقعیت مرکز برش ناودانی (e = 3b² / (6b + h))' : 'C-Channel Shear Center Offset Explorer'}</span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                       <svg viewBox="0 0 280 155" className="w-full h-36 select-none">
                         <line x1="40" y1="78" x2="250" y2="78" strokeDasharray="4 3" className="stroke-slate-400" strokeWidth="1" />
                         <polyline
@@ -1163,7 +1163,7 @@ export const AdvancedTopicsView: React.FC<{
                         <div className="flex justify-between"><span>{uiLang === 'fa' ? 'ارتفاع جان h' : 'Web Height h'}</span><span dir="ltr" className="font-mono-tabular font-bold">{chanH_mm} mm</span></div>
                         <input type="range" min={80} max={240} step={10} value={chanH_mm} onChange={(e) => setChanH_mm(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                       </div>
-                      <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300">
+                      <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300">
                         e = 3b²/(6b + h) = {e_mm.toFixed(2)} mm
                       </div>
                     </div>
@@ -1221,7 +1221,7 @@ export const AdvancedTopicsView: React.FC<{
                     <Frame2DAnalyzer langMode={langMode} compact />
                   ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                      <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+                      <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
                         <svg viewBox="0 0 280 110" className="w-full h-28 select-none">
                           <rect x="20" y="25" width="12" height="60" className="fill-slate-400 dark:fill-slate-600" />
                           <rect x="32" y="42" width={85 + shift2} height="26" className="fill-teal-600/25 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
@@ -1270,7 +1270,7 @@ export const AdvancedTopicsView: React.FC<{
                     <span><RichMathText text={uiLang === 'fa' ? 'انحراف محور خنثی در خمش نامتقارن ($\\tan\\beta = (I_z/I_y)\\tan\\theta$)' : 'Unsymmetrical Bending Neutral-Axis Rotation Explorer'} /></span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                       <svg viewBox="-110 -85 220 170" className="w-full h-40 select-none">
                         <rect x={-rx} y={-ry} width={2 * rx} height={2 * ry} className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
                         <line x1="-85" y1="0" x2="85" y2="0" strokeDasharray="3 3" className="stroke-slate-400" strokeWidth="1" />

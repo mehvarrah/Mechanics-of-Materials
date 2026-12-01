@@ -1,7 +1,7 @@
 # IMPLEMENTATION_STATUS — وضعیت واقعی پیاده‌سازی قابلیت‌ها
 
-**تاریخ به‌روزرسانی:** 2026-11-15  
-این سند وضعیت واقعی تمام بخش‌های MecMovies 4.0 را بدون اغراق و بر اساس کد منبع و خروجی ابزارهای تاییدشده طبقه‌بندی می‌کند.
+**تاریخ به‌روزرسانی:** 2026-12-01  
+این سند وضعیت واقعی تمام بخش‌های دانشگاه دیجیتال مهندسی عمران و MecMovies 4.0 را بدون اغراق و بر اساس کد منبع و خروجی ابزارهای تاییدشده طبقه‌بندی می‌کند.
 
 ### کلید دسته‌بندی وضعیت‌ها
 - `SOURCE VERIFIED`: فهرست و ساختار با مرجع اصلی MecMovies تطبیق داده شده است.
@@ -81,3 +81,14 @@
 |---|---|---|
 | ۱۲ مبحث تکمیلی مستقل از ۱۵ فصل اصلی | `EQUATIONS VERIFIED` / `UI TESTED` | شامل کمانش اویلر، روش‌های انرژی، قضیه دوم کاستیلیانو، تمرکز تنش $K_t$، خستگی $S\\text{–}N$، مکانیک شکست $K_I$، معیارهای تسلیم، کامپوزیت‌ها، مرکز برش، مبانی FEM 1D، خمش نامتقارن و فرمول سکانت با عنوان‌های KaTeX (`RichMathText`). |
 | ۱۲/۱۲ اکتشافگر زنده SVG + شبیه‌ساز سه‌بعدی `Advanced3DViewer.tsx` | `SIMULATION VERIFIED` | شبیه‌ساز سه‌بعدی تعاملی برای **کمانش ستون** و **بازشدگی ترک مد $I$** همراه با ابزارهای تعاملی کامل برای هر ۱۲ مبحث (قانون مخلوط‌های کامپوزیت، مرکز برش ناودانی، حل‌گر ۲المانه `FEM 1D`، زاویه محور خنثی در خمش نامتقارن و فرمول سکانت). |
+
+---
+
+## ۶. دانشکده ۲ — تحلیل سازه (`fac02` / `CE-200` · فازهای ۱ تا ۱۳)
+
+| بخش / قابلیت | وضعیت واقعی | جزئیات دقیق فنی |
+|---|---|---|
+| پوشش کامل ۱۷۱ سرفصل تخصصی در ۱۵ ماژول و ۲۲ درس ۱۶بخشی (`SA-101` تا `SA-420`) | `EQUATIONS VERIFIED` / `UI TESTED` | همه ۲۲ درس دارای `academicExt`، پیش‌نیازها، مثال‌های سطح‌بندی‌شده، تمرین تعاملی مرحله‌به‌مرحله، و آزمایشگاه مجازی اختصاصی (`interactiveSandboxType`) هستند. |
+| ۲۲/۲۲ آزمایشگاه مجازی تعاملی متصل به موتورهای تحلیلی واقعی (`FAC02_VIRTUAL_LABS_PLAN`) | `CALCULATION TESTED` / `SIMULATION VERIFIED` | شامل `StructuralIntroSandbox`، `DeterminateStructuresLab`، `IndeterminateStructuresLab`، `EnergyMethodsLab`، `MatrixStiffnessLab`، `MovingLoadSpecialLab`، `StabilityNonlinearLab`، `DynamicsSeismicLab`، `FemSoftwareLab` و **آزمایشگاه ۲۲ (`CapstoneProjectsLab`)**. |
+| پروژه جامع فاز ۱۲ (`SA-420` · مباحث ۱۶۱ تا ۱۷۱) و موتور ممیزی چندروشی (`capstone_structural_engine.ts`) | `CALCULATION TESTED` / `UI TESTED` | راستی‌آزمایی زنده بین روش دستی و ماتریسی در ۴ مسئله معیار (تیر ممتد با نشست، خرپای پل پرات، قاب P-Delta و ساختمان ۳طبقه لرزه‌ای)، استودیوی ۱۱ پروژه جامع و تولیدکننده گزارش ممیزی Markdown با چک‌لیست ۸مرحله‌ای QA. |
+| آزمون‌های رگرسیون و کنترل یکپارچگی فاز ۱۳ (`verify_calculators.ts`, `verify_ui_render.tsx`, `verify_schema_links.ts`) | `CALCULATION TESTED` / `UI TESTED` | پوشش تست تحلیلی برای تمامی ۸ موتور تحلیل سازه (`frame2d`, `structural_analysis_calculator`, `determinate`, `indeterminate`, `energy`, `matrix_stiffness`, `influence_special`, `stability_nonlinear`, `dynamics_seismic`, `fem_mesh`, `capstone_structural`)، رندر SSR سه‌زبانه و کنترل صفر-شکاف ۱۷۱ سرفصل. |

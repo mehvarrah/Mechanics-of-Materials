@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       : this.props.fallbackTitleFa || 'در نمایش این بخش خطای غیرمنتظره رخ داد';
 
     return (
-      <div className="bg-white dark:bg-[#111D22] border border-rose-200 dark:border-rose-900/60 rounded-2xl p-6 text-center space-y-4 my-4">
+      <div className="bg-white dark:bg-[#122333] border border-rose-200 dark:border-rose-900/60 rounded-2xl p-6 text-center space-y-4 my-4">
         <AlertTriangle className="w-8 h-8 text-rose-600 dark:text-rose-400 mx-auto" />
         <div className="space-y-1">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>

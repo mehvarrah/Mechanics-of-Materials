@@ -297,7 +297,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
   return (
     <div className="space-y-5">
       {/* Material Selector + Interactive Toggles Bar */}
-      <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -432,7 +432,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
       {/* Main Two-Zone Synchronized Stage: ASTM Tensile Machine + Precision Sigma-Epsilon Plot */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Zone 1: Synchronized Tensile Specimen & Crosshead Rig (5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100 dark:border-slate-800">
             <span className="font-bold text-slate-800 dark:text-slate-100">
               {uiLang === 'fa' ? 'نمونه استاندارد ASTM تحت کشش محوری' : 'Live Tensile Specimen & Extensometer'}
@@ -561,19 +561,19 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-center text-[11px]">
-            <div className="bg-slate-50 dark:bg-[#0D171B] rounded-lg p-2">
+            <div className="bg-slate-50 dark:bg-[#0B1722] rounded-lg p-2">
               <div className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'کرنش کل ε' : 'Total Strain ε'}</div>
               <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">
                 {(activeEps * 100).toFixed(2)}%
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] rounded-lg p-2">
+            <div className="bg-slate-50 dark:bg-[#0B1722] rounded-lg p-2">
               <div className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'بازیابی الاستیک ε_e' : 'Elastic ε_e'}</div>
               <div dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                 {(loadedState.elasticStrain * 100).toFixed(3)}%
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] rounded-lg p-2">
+            <div className="bg-slate-50 dark:bg-[#0B1722] rounded-lg p-2">
               <div className="text-slate-500 dark:text-slate-400">{uiLang === 'fa' ? 'مانده پلاستیک ε_p' : 'Plastic Set ε_p'}</div>
               <div dir="ltr" className="font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
                 {(loadedState.plasticStrain * 100).toFixed(2)}%
@@ -583,7 +583,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
         </div>
 
         {/* Zone 2: Precision Interactive Sigma-Epsilon Diagram (7 cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+        <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
               {uiLang === 'fa'
@@ -839,7 +839,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
       {/* Live Engineering Readouts + Synchronized Regime Pedagogy Card */}
       {!compact && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-6 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+          <div className="lg:col-span-6 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-400">
               <Layers className="w-4 h-4" />
               <span>{uiLang === 'fa' ? regimeInfo.titleFa : regimeInfo.titleEn}</span>
@@ -852,43 +852,43 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
                 <RichMathText text={regimeInfo.descEn} />
               </p>
             )}
-            <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 flex justify-center text-teal-800 dark:text-teal-300 overflow-x-auto">
+            <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 flex justify-center text-teal-800 dark:text-teal-300 overflow-x-auto">
               <TextbookMath expr={regimeInfo.eq} displayMode size="sm" />
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start">
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+          <div className="lg:col-span-6 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'تنش مهندسی σ_eng' : 'Eng. Stress σ_eng'}</div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-teal-700 dark:text-teal-300 mt-0.5">
                 {activeSigma.toFixed(1)} MPa
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'تنش واقعی σ_true' : 'True Stress σ_true'}</div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-rose-600 dark:text-rose-400 mt-0.5">
                 {(isUnloaded ? activeSigma : loadedState.sigmaTrue_MPa).toFixed(1)} MPa
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'مدول یانگ E' : "Young's E"}</div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white mt-0.5">
                 {mat.E_GPa} GPa
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'مقاومت تسلیم σ_Y' : 'Yield σ_Y'}</div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-amber-600 dark:text-amber-400 mt-0.5">
                 {mat.sigmaY_MPa} MPa
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'مدول تاب‌آوری u_r' : 'Resilience u_r'}</div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-teal-700 dark:text-teal-300 mt-0.5">
                 {energies.resilience_kJ_m3.toFixed(1)} kJ/m³
               </div>
             </div>
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
               <div className="text-[11px] text-slate-500">{uiLang === 'fa' ? 'مدول چقرمگی u_T' : 'Toughness u_T'}</div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-amber-600 dark:text-amber-400 mt-0.5">
                 {energies.toughness_MJ_m3.toFixed(1)} MJ/m³

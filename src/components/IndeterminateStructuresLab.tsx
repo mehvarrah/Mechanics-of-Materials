@@ -218,7 +218,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
   return (
     <section
       id="indeterminate-structures-lab"
-      className="bg-white dark:bg-[#111D22] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm"
+      className="bg-white dark:bg-[#122333] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm"
     >
       {/* Header + Reset */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -278,7 +278,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
             className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
               activeTab === tab.id
                 ? 'bg-sky-700 border-sky-700 text-white shadow-sm'
-                : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
             }`}
           >
             <RichMathText text={uiLang === 'fa' ? tab.fa : tab.en} />
@@ -292,7 +292,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
       {activeTab === 'force_method' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Controls */}
-          <div className="lg:col-span-5 space-y-3.5 bg-slate-50/70 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div className="lg:col-span-5 space-y-3.5 bg-slate-50/70 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -307,7 +307,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                 className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
                   fmMode === 'propped_udl'
                     ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {uiLang === 'fa' ? 'تیر گیردار-غلتک (Ds=1)' : 'Propped Cantilever (Ds=1)'}
@@ -325,7 +325,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                 className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
                   fmMode === 'two_span_2redundant'
                     ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {uiLang === 'fa' ? 'تیر ۳ دهانه (Ds=2)' : '3-Span Beam (Ds=2)'}
@@ -345,7 +345,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   setFmSettleB(0);
                   setFmThermOrSettleC(0);
                 }}
-                className="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 {uiLang === 'fa' ? 'مثال مرجع w=12' : 'Benchmark w=12'}
               </button>
@@ -513,7 +513,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
           <div className="lg:col-span-7 space-y-4">
             <svg
               viewBox="0 0 540 245"
-              className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+              className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
             >
               <defs>
                 <marker id={arrRed} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -581,7 +581,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
 
             {/* Matrix / Equation Readout Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-1.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-1.5">
                 <div className="font-bold text-teal-800 dark:text-teal-300">
                   {t('ضرایب انعطاف‌پذیری و تغییرشکل پایه', 'Primary Displacements & Flexibility Matrix')}
                 </div>
@@ -598,7 +598,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-1.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-1.5">
                 <div className="font-bold text-sky-800 dark:text-sky-300">
                   {t('واکنش‌ها و کنترل تعادل', 'Solved Reactions & Equilibrium Check')}
                 </div>
@@ -650,7 +650,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                     setFmQuizChecked(false);
                   }}
                   placeholder={uiLang === 'fa' ? 'مثلاً 27.0' : 'e.g. 27.0'}
-                  className="w-36 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D161A] text-xs font-mono-tabular text-slate-900 dark:text-white"
+                  className="w-36 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-mono-tabular text-slate-900 dark:text-white"
                 />
                 <button
                   type="button"
@@ -708,7 +708,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
       {activeTab === 'slope_deflection_sway' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Controls */}
-          <div className="lg:col-span-4 space-y-3 bg-slate-50/70 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
+          <div className="lg:col-span-4 space-y-3 bg-slate-50/70 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
             <div className="font-bold text-teal-800 dark:text-teal-300">
               {t('تنظیمات قاب نامعین ۳درجه‌آزادی (ABCD)', '3-DOF Indeterminate Sway Frame Controls')}
             </div>
@@ -820,7 +820,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   className={`w-full text-start px-3 py-2 rounded-xl border font-bold cursor-pointer flex items-center justify-between ${
                     selectedPfSeg === seg.id
                       ? 'bg-sky-700 border-sky-700 text-white'
-                      : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   <span>{uiLang === 'fa' ? seg.labelFa : seg.labelEn}</span>
@@ -840,7 +840,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
               return (
                 <svg
                   viewBox="0 0 540 245"
-                  className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+                  className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
                 >
                   <defs>
                     <marker id={arrBlue} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -913,7 +913,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
               );
             })()}
 
-            <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-slate-50/80 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-slate-50/80 dark:bg-[#0B1722] p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                 <div className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
@@ -937,7 +937,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
       {activeTab === 'hardy_cross_table' && (
         <div className="space-y-4">
           {/* Controls bar */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50/70 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50/70 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
             <div className="space-y-2">
               <div className="font-bold text-slate-800 dark:text-slate-200">
                 {uiLang === 'fa' ? 'تکیه‌گاه‌های بیرونی (A و D)' : 'Outer Supports (A & D)'}
@@ -951,7 +951,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                     className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
                       hcSupA === st
                         ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     A: {st === 'fixed' ? (uiLang === 'fa' ? 'گیردار' : 'Fixed') : uiLang === 'fa' ? 'مفصلی' : 'Pinned'}
@@ -967,7 +967,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                     className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
                       hcSupD === st
                         ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     D: {st === 'fixed' ? (uiLang === 'fa' ? 'گیردار' : 'Fixed') : uiLang === 'fa' ? 'مفصلی (۳/۴)' : 'Pinned (3/4)'}
@@ -1033,7 +1033,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-xs text-center border-collapse">
               <thead>
-                <tr className="bg-slate-100 dark:bg-[#0D161A] text-slate-800 dark:text-slate-200 font-bold border-b border-slate-200 dark:border-slate-800">
+                <tr className="bg-slate-100 dark:bg-[#0B1722] text-slate-800 dark:text-slate-200 font-bold border-b border-slate-200 dark:border-slate-800">
                   <th className="p-2.5 text-start">{uiLang === 'fa' ? 'مرحله / گره' : 'Step / End'}</th>
                   <th className="p-2.5">AB</th>
                   <th className="p-2.5">BA</th>
@@ -1084,7 +1084,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                       <td className="p-2 text-slate-400">0.00</td>
                       <td className="p-2 text-slate-400">↓ CO</td>
                     </tr>
-                    <tr className="bg-slate-50/60 dark:bg-[#0D161A]/60 text-violet-700 dark:text-violet-300">
+                    <tr className="bg-slate-50/60 dark:bg-[#0B1722]/60 text-violet-700 dark:text-violet-300">
                       <td className="p-2 text-start font-sans">
                         {uiLang === 'fa' ? `انتقال COF = 0.5 (${row.cycle})` : `Carry-Over (${row.cycle})`}
                       </td>
@@ -1159,7 +1159,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                     setHcChecked(false);
                   }}
                   placeholder="kN·m"
-                  className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D161A] font-mono-tabular text-slate-900 dark:text-white"
+                  className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-mono-tabular text-slate-900 dark:text-white"
                 />
               </label>
               <label className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
@@ -1173,7 +1173,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                     setHcChecked(false);
                   }}
                   placeholder="kN·m"
-                  className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D161A] font-mono-tabular text-slate-900 dark:text-white"
+                  className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-mono-tabular text-slate-900 dark:text-white"
                 />
               </label>
               <button

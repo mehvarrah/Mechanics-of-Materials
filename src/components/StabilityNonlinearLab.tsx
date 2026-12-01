@@ -208,7 +208,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Controls */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
+            <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-900 dark:text-white">
                   {isFa ? 'شرایط تکیه‌گاهی دو سر ستون و مشخصات مقطع' : 'Column End Restraints & Section Properties'}
@@ -241,7 +241,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border text-start cursor-pointer transition-colors ${
                       endCond === item.id
                         ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500'
+                        : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500'
                     }`}
                   >
                     {isFa ? item.fa : item.en}
@@ -284,7 +284,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
               </div>
 
               {/* Quick Interactive Check */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3 space-y-2 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 space-y-2 text-xs">
                 <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <HelpCircle className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                   <span>
@@ -299,7 +299,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
                     value={studentPcrInput}
                     onChange={(e) => setStudentPcrInput(e.target.value)}
                     placeholder={isFa ? 'مثلاً 2133' : 'e.g. 2133'}
-                    className="flex-1 px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] text-xs font-mono-tabular"
+                    className="flex-1 px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-xs font-mono-tabular"
                     dir="ltr"
                   />
                   {checkQuizBuckling === 'correct' && (
@@ -319,7 +319,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
             </div>
 
             {/* Dual SVG: Mode Shape + Load-Deflection Bifurcation vs Imperfection */}
-            <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <svg viewBox="0 0 540 215" className="w-full h-auto">
                 {/* Left pane: Mode Shape */}
                 <text x="12" y="16" fontSize="10" fontWeight="700" fill="#0f766e">
@@ -383,25 +383,25 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
 
               {/* Numerical readout grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'بار بحرانی اویلر P_cr' : 'Euler P_cr (Exact)'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white mt-0.5">
                     {buckRes.pEuler_kN.toFixed(1)} kN
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'کمانش ماتریسی [Ke-PKg]' : 'FEM [Ke-PKg] Eigen'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400 mt-0.5">
                     {buckRes.pMatrixEigen_kN.toFixed(1)} kN ({buckRes.matrixVsExactDiffPct.toFixed(2)}%)
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'خیز مرتبه دوم δ' : '2nd-Order Deflection δ'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-amber-700 dark:text-amber-400 mt-0.5">
                     {buckRes.amplifiedDeflection_mm.toFixed(1)} mm (×{buckRes.amplificationFactor.toFixed(2)})
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'ناحیه حاکم' : 'Governing Regime'}</div>
                   <div className={`font-bold mt-0.5 ${buckRes.isElasticEulerGoverned ? 'text-teal-700 dark:text-teal-400' : 'text-rose-700 dark:text-rose-400'}`}>
                     {buckRes.isElasticEulerGoverned
@@ -425,7 +425,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
       {/* ===================================================================== */}
       {activeTab === 'p_delta_frame' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
+          <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-900 dark:text-white">
                 {isFa ? 'پارامترهای قاب خمشی و بار ثقلی هم‌زمان' : 'Portal Frame Geometry & Simultaneous Gravity/Lateral Loads'}
@@ -473,7 +473,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
               </label>
             </div>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3 text-xs space-y-1.5">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-slate-600 dark:text-slate-300">{isFa ? 'شاخص پایداری θ = ΣP·Δ₁ / (V·H):' : 'Stability Index θ = ΣP·Δ₁ / (V·H):'}</span>
                 <span dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">{pDeltaRes.stabilityIndexTheta.toFixed(4)}</span>
@@ -494,7 +494,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
           </div>
 
           {/* Right SVG + Comparison KPIs */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             {!pDeltaRes.okSecondOrder && (
               <div className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-2.5 text-xs text-rose-800 dark:text-rose-200 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -545,19 +545,19 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
             </svg>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500">{isFa ? 'دریفت مرتبه اول Δ₁' : '1st-Order Drift Δ₁'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">{pDeltaRes.delta1_mm.toFixed(2)} mm</div>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500">{isFa ? 'دریفت مرتبه دوم Δ₂' : '2nd-Order Drift Δ₂'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-rose-600">{pDeltaRes.delta2_mm.toFixed(2)} mm</div>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500">{isFa ? 'لنگر ستون مرتبه اول' : '1st-Order M_col'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-slate-800 dark:text-slate-200">{pDeltaRes.colMoment1st_kNm.toFixed(1)} kN·m</div>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                 <div className="text-[11px] text-slate-500">{isFa ? 'لنگر ستون مرتبه دوم' : '2nd-Order M_col'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-rose-600">
                   {pDeltaRes.colMoment2nd_kNm.toFixed(1)} kN·m (+{pDeltaRes.momentAmplificationPct.toFixed(1)}%)
@@ -575,7 +575,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Controls */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
+            <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
@@ -593,7 +593,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       pushMode === m.id
                         ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                        : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     {isFa ? m.fa : m.en}
@@ -636,7 +636,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
               </div>
 
               {/* Hinge-step slider */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3 space-y-2 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 space-y-2 text-xs">
                 <div className="flex justify-between font-semibold text-slate-800 dark:text-slate-200">
                   <span>{isFa ? 'توالی تشکیل مفصل پلاستیک (گام به گام):' : 'Step-by-Step Plastic Hinge Playback:'}</span>
                   <span dir="ltr" className="font-mono-tabular text-sky-700 dark:text-sky-400">
@@ -668,7 +668,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
             </div>
 
             {/* Right: Structural Hinge Map + Capacity Pushover Curve */}
-            <div className="lg:col-span-7 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <svg viewBox="0 0 560 215" className="w-full h-auto">
                 {/* Left mini structural diagram showing active plastic hinges */}
                 <text x="12" y="16" fontSize="10" fontWeight="700" fill="#0f766e">
@@ -750,19 +750,19 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
 
               {/* Capacity Summary Metrics */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'بار اولین مفصل V_y' : 'First Yield V_y'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">{pushRes.firstYieldForce_kN.toFixed(1)} kN</div>
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'بار مکانیسم / ظرفیت V_u' : 'Mechanism Capacity V_u'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-400">{pushRes.collapseForce_kN.toFixed(1)} kN</div>
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'اضافه‌مقاومت Ω = V_u/V_y' : 'Overstrength Ω = V_u/V_y'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">×{pushRes.overstrengthOmega.toFixed(2)}</div>
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-2.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-2.5">
                   <div className="text-[11px] text-slate-500">{isFa ? 'شکل‌پذیری (μ = δ_u/δ_y)' : 'Ductility Ratio μ'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-amber-700 dark:text-amber-400">{pushRes.ductilityMu.toFixed(2)}</div>
                 </div>
@@ -771,7 +771,7 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
           </div>
 
           {/* Newton-Raphson Equilibrium Convergence Table */}
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold text-slate-900 dark:text-white inline-flex items-center gap-1.5">
                 <Play className="w-3.5 h-3.5 text-sky-600" />

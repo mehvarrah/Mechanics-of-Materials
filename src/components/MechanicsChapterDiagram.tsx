@@ -41,7 +41,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Double-Shear Clevis Joint & 4 Stress Modes */}
-          <rect x="14" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="144" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? '۴ حالت بحرانی در اتصال پینی دوبرشی' : '4 Critical Stress Modes in Clevis Joint'}
           </text>
@@ -76,7 +76,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Oblique Plane Stress Curve vs Angle θ */}
-          <rect x="286" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="286" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="416" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'تغییر تنش روی صفحه مایل با زاویه θ' : 'Oblique Stress Variation vs. θ'}
           </text>
@@ -113,7 +113,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Normal Strain & Small-Displacement Projection */}
-          <rect x="14" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="144" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'کرنش نرمال و تقریب جابجایی کوچک' : 'Normal Strain & Small-Angle Projection'}
           </text>
@@ -140,7 +140,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Shear Strain Angular Distortion */}
-          <rect x="286" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="286" y="14" width="260" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="416" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'اعوجاج زاویه‌ای و کرنش برشی (رادیان)' : 'Angular Distortion & Shear Strain γ'}
           </text>
@@ -171,7 +171,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Full Stress-Strain Curve (Ductile vs Brittle vs 0.2% Offset) */}
-          <rect x="14" y="14" width="338" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="338" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="183" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'نمودار کامل تنش–کرنش (فولاد نرم در برابر آلومینیوم و چدن ترد)' : 'Stress–Strain Curves: Ductile Steel vs. 0.2% Offset vs. Brittle'}
           </text>
@@ -214,7 +214,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Poisson Lateral Contraction & Elastic Constants */}
-          <rect x="362" y="14" width="184" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="362" y="14" width="184" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="454" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'انقباض عرضی پواسون (ν)' : 'Poisson Contraction (ν)'}
           </text>
@@ -245,7 +245,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Factor of Safety Margin Bar */}
-          <rect x="14" y="14" width="246" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="246" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="137" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'ضریب اطمینان (FS) و حاشیه تنش مجاز' : 'Factor of Safety Margin'}
           </text>
@@ -274,13 +274,13 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Stress Concentration Profile Around Circular Hole */}
-          <rect x="272" y="14" width="274" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="272" y="14" width="274" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="409" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'تمرکز تنش کنار سوراخ (σ_max = K_t · σ_nom)' : 'Stress Concentration at Circular Hole'}
           </text>
           {/* Perforated plate */}
           <rect x="306" y="72" width="160" height="90" rx="3" className="fill-slate-200/70 dark:fill-slate-800 stroke-slate-500" strokeWidth="1.5" />
-          <circle cx="386" cy="117" r="18" className="fill-white dark:fill-[#0B1418] stroke-rose-600 dark:stroke-rose-400" strokeWidth="1.8" />
+          <circle cx="386" cy="117" r="18" className="fill-white dark:fill-[#0B1722] stroke-rose-600 dark:stroke-rose-400" strokeWidth="1.8" />
           {/* Stress spike profile next to hole */}
           <path d="M 386 72 L 424 72 L 424 98 L 444 98 L 424 98 M 386 162 L 424 162 L 424 136 L 444 136" fill="none" className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="1.4" />
           <path d="M 412 72 Q 414 96 446 98" fill="none" className="stroke-rose-600 dark:stroke-rose-400" strokeWidth="2.4" />
@@ -305,7 +305,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Top: Stepped Compound Bar */}
-          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="280" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'میله پله‌ای محوری + نمودار نیروی داخلی N(x) + سازگاری تغییرطول' : 'Stepped Axial Bar, N(x) Diagram & Thermal Compatibility'}
           </text>
@@ -342,7 +342,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right box: Superposition & Thermal Rules */}
-          <rect x="376" y="54" width="154" height="178" rx="8" className="fill-white dark:fill-[#111D22] stroke-slate-200 dark:stroke-slate-700" />
+          <rect x="376" y="54" width="154" height="178" rx="8" className="fill-white dark:fill-[#122333] stroke-slate-200 dark:stroke-slate-700" />
           <text x="453" y="76" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
             {isFa ? 'جمع آثار و سازگاری' : 'Compatibility Rules'}
           </text>
@@ -369,7 +369,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Solid vs Hollow Linear Torsion Shear Profile */}
-          <rect x="14" y="14" width="272" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="272" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="150" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'توزیع خطی تنش برشی پیچشی (توپر و لوله)' : 'Linear Torsional Shear Profile: Solid vs. Pipe'}
           </text>
@@ -385,7 +385,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
           {/* Hollow pipe */}
           <circle cx="214" cy="116" r="46" className="fill-amber-100/80 dark:fill-amber-950/50 stroke-amber-700 dark:stroke-amber-400" strokeWidth="2" />
-          <circle cx="214" cy="116" r="26" className="fill-white dark:fill-[#0B1418] stroke-amber-700 dark:stroke-amber-400" strokeWidth="1.6" />
+          <circle cx="214" cy="116" r="26" className="fill-white dark:fill-[#0B1722] stroke-amber-700 dark:stroke-amber-400" strokeWidth="1.6" />
           <text x="214" y="120" textAnchor="middle" className="fill-slate-500 text-[9.5px] font-mono">
             <SvgSymText text="r_i → c" />
           </text>
@@ -400,7 +400,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Gear Train & Power Transmission */}
-          <rect x="298" y="14" width="248" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="298" y="14" width="248" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="422" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'انتقال توان (P=Tω) و نسبت دنده‌ها' : 'Power & Gear-Train Compatibility'}
           </text>
@@ -429,7 +429,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
       return (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
-          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="280" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'زنجیره انتگرال‌گیری گرافیکی: بار w(x) ← برش V(x) ← لنگر خمشی M(x)' : 'Graphical Integration Cascade: Load w(x) → Shear V(x) → Moment M(x)'}
           </text>
@@ -459,7 +459,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right Rules Box */}
-          <rect x="360" y="50" width="170" height="190" rx="8" className="fill-white dark:fill-[#111D22] stroke-slate-200 dark:stroke-slate-700" />
+          <rect x="360" y="50" width="170" height="190" rx="8" className="fill-white dark:fill-[#122333] stroke-slate-200 dark:stroke-slate-700" />
           <text x="445" y="72" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
             {isFa ? 'قوانین طلایی V-M' : 'Differential Rules'}
           </text>
@@ -488,7 +488,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
       return (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
-          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="280" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'سینماتیک خمش خالص: فرضیه برنولی، تار خنثی و توزیع خطی تنش خمشی' : 'Pure Bending: Neutral Axis, Linear Strain & Flexural Stress Block'}
           </text>
@@ -535,7 +535,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Parabolic Shear in Rectangle vs I-Beam */}
-          <rect x="14" y="14" width="318" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="318" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="173" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'توزیع سهموی برش عرضی (مستطیل در برابر جان تیرآهن I)' : 'Parabolic Shear τ = VQ/(Ib): Rect vs. I-Beam Web'}
           </text>
@@ -561,7 +561,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Built-up Box Beam Fastener Shear Flow */}
-          <rect x="344" y="14" width="202" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="344" y="14" width="202" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="445" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'جریان برش و گام میخ q=VQ/I' : 'Shear Flow & Nail Spacing s'}
           </text>
@@ -589,12 +589,12 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
       return (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
-          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="280" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'منحنی الاستیک تیر، انتگرال‌گیری مضاعف و مقایسه تیر طره با دوسر ساده' : 'Elastic Deflection Curve (EI v″ = M) & Boundary Conditions'}
           </text>
           {/* Left: Cantilever Deflection */}
-          <rect x="28" y="48" width="242" height="148" rx="8" className="fill-white dark:fill-[#111D22] stroke-slate-200 dark:stroke-slate-700" />
+          <rect x="28" y="48" width="242" height="148" rx="8" className="fill-white dark:fill-[#122333] stroke-slate-200 dark:stroke-slate-700" />
           <text x="149" y="66" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10.5px] font-bold">
             {isFa ? 'تیر طره با بار نوک P' : 'Cantilever Beam (End Load P)'}
           </text>
@@ -615,7 +615,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Simply Supported Deflection */}
-          <rect x="290" y="48" width="242" height="148" rx="8" className="fill-white dark:fill-[#111D22] stroke-slate-200 dark:stroke-slate-700" />
+          <rect x="290" y="48" width="242" height="148" rx="8" className="fill-white dark:fill-[#122333] stroke-slate-200 dark:stroke-slate-700" />
           <text x="411" y="66" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[10.5px] font-bold">
             {isFa ? 'تیر دوسر ساده با بار میانی P' : 'Simply Supported (Midspan Load P)'}
           </text>
@@ -646,12 +646,12 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
       return (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
-          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="280" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'روش برهم‌نهی در تیرهای نامعین استاتیکی (تیر یکسر گیردار – یکسر غلتکی)' : 'Superposition Compatibility for Statically Indeterminate Propped Cantilever'}
           </text>
           {/* Actual Indeterminate Beam */}
-          <rect x="26" y="54" width="152" height="114" rx="8" className="fill-white dark:fill-[#111D22] stroke-teal-500/70" />
+          <rect x="26" y="54" width="152" height="114" rx="8" className="fill-white dark:fill-[#122333] stroke-teal-500/70" />
           <text x="102" y="72" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-bold">
             {isFa ? 'سازه واقعی نامعین' : 'Actual Indeterminate'}
           </text>
@@ -666,7 +666,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           <text x="192" y="114" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[16px] font-bold">=</text>
 
           {/* Primary Released Cantilever under w */}
-          <rect x="206" y="54" width="152" height="114" rx="8" className="fill-white dark:fill-[#111D22] stroke-slate-200 dark:stroke-slate-700" />
+          <rect x="206" y="54" width="152" height="114" rx="8" className="fill-white dark:fill-[#122333] stroke-slate-200 dark:stroke-slate-700" />
           <text x="282" y="72" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[10px] font-bold">
             {isFa ? '۱. تیر معین زیر بار w' : '1. Primary Load (w)'}
           </text>
@@ -680,7 +680,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           <text x="372" y="114" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[16px] font-bold">+</text>
 
           {/* Redundant Force R_B */}
-          <rect x="386" y="54" width="152" height="114" rx="8" className="fill-white dark:fill-[#111D22] stroke-slate-200 dark:stroke-slate-700" />
+          <rect x="386" y="54" width="152" height="114" rx="8" className="fill-white dark:fill-[#122333] stroke-slate-200 dark:stroke-slate-700" />
           <text x="462" y="72" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[10px] font-bold">
             {isFa ? '۲. عکس‌العمل اضافی R_B' : '2. Redundant Force'}
           </text>
@@ -707,7 +707,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Stress Element */}
-          <rect x="14" y="14" width="218" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="218" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="123" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'المان تنش دوبعدی' : '2D Plane Stress Element'}
           </text>
@@ -733,7 +733,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Mohr's Circle */}
-          <rect x="244" y="14" width="302" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="244" y="14" width="302" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="395" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'دایره مور تنش: تنش‌های اصلی σ₁,₂ و بیشینه برش R' : 'Mohr’s Circle: Center C, Radius R, Principal Stresses'}
           </text>
@@ -768,7 +768,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: 45-deg Rectangular & 60-deg Delta Strain Rosettes */}
-          <rect x="14" y="14" width="256" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="256" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="142" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'رزت کرنش‌سنج ۳بازویی (۴۵° و ۶۰°)' : '3-Arm Strain Gage Rosettes (45° & 60°)'}
           </text>
@@ -805,7 +805,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Strain Mohr's Circle + Hooke 2D Conversion */}
-          <rect x="282" y="14" width="264" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="282" y="14" width="264" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="414" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'دایره مور کرنش و تبدیل به تنش (قانون هوک دوبعدی)' : 'Strain Mohr’s Circle (ε vs γ/2) & 2D Hooke'}
           </text>
@@ -831,7 +831,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Cylindrical vs Spherical Pressure Vessel */}
-          <rect x="14" y="14" width="290" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="290" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="159" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'مخزن استوانه‌ای در برابر کروی جدارنازک (r/t ≥ 10)' : 'Thin-Walled Cylinder vs. Sphere (r/t ≥ 10)'}
           </text>
@@ -863,7 +863,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Out-of-Plane 3D Mohr's Circle Proof */}
-          <rect x="316" y="14" width="230" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="316" y="14" width="230" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="431" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'برش مطلق سه‌بعدی در دیواره مخزن' : '3D Mohr Circle & Max Shear'}
           </text>
@@ -889,7 +889,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
       return (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
-          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="532" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="280" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'سوپرپوزیشن تنش‌های مرکب (N, V, M, T) در نقاط بحرانی H و K' : 'Combined Loading Stress Superposition Map at Points H & K'}
           </text>
@@ -907,7 +907,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Circular Cross-Section with H (top) and K (NA side) */}
-          <circle cx="316" cy="116" r="46" className="fill-white dark:fill-[#111D22] stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
+          <circle cx="316" cy="116" r="46" className="fill-white dark:fill-[#122333] stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
           <line x1="262" y1="116" x2="370" y2="116" className="stroke-amber-500" strokeWidth="1.3" strokeDasharray="3 2" />
           <circle cx="316" cy="70" r="5" className="fill-rose-600" />
           <circle cx="362" cy="116" r="5" className="fill-sky-600" />
@@ -947,7 +947,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
         <svg viewBox="0 0 560 270" className="w-full h-auto select-none">
           {renderSvgDefs()}
           {/* Left: Composite T-Section & Parallel Axis Theorem */}
-          <rect x="14" y="14" width="268" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="14" y="14" width="268" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="148" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'مرکز سطح (ȳ) و قضیه محورهای موازی (I)' : 'Composite Centroid & Parallel-Axis Theorem'}
           </text>
@@ -972,7 +972,7 @@ export const MechanicsChapterDiagram: React.FC<MechanicsChapterDiagramProps> = (
           </text>
 
           {/* Right: Standard Shape Inertias */}
-          <rect x="294" y="14" width="252" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1418] stroke-slate-200 dark:stroke-slate-800" />
+          <rect x="294" y="14" width="252" height="242" rx="10" className="fill-slate-50/80 dark:fill-[#0B1722] stroke-slate-200 dark:stroke-slate-800" />
           <text x="420" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {isFa ? 'جدول بصری ممان اینرسی مقاطع پایه' : 'Standard Cross-Section Inertia Profiles'}
           </text>

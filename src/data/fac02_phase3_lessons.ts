@@ -894,6 +894,7 @@ export const FAC02_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
           remedialLatex: 'E = 200\\;\\text{GPa} = 2\\times 10^8\\;\\text{kN/m}^2,\\qquad I = 1000\\;\\text{cm}^4 = 10^{-5}\\;\\text{m}^4',
         },
       ],
+      interactiveSandboxType: 'support_dof_load',
       formulaDetails: [
         {
           formulaIndex: 0,

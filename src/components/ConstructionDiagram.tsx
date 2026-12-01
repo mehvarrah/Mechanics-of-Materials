@@ -20,7 +20,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
   if (type === 'const_cpm_network') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="CPM Critical Path Network Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Critical path top/bottom arrows */}
         <line x1="78" y1="95" x2="145" y2="55" stroke="#dc2626" strokeWidth="2.5" />
         <line x1="205" y1="55" x2="275" y2="95" stroke="#dc2626" strokeWidth="2.5" />
@@ -60,7 +60,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
     const bac = num('BAC_k', 1200);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Earned Value S-Curve Performance">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <line x1="55" y1="168" x2="380" y2="168" stroke="#64748b" strokeWidth="1.6" />
         <line x1="55" y1="168" x2="55" y2="28" stroke="#64748b" strokeWidth="1.6" />
         {/* Planned Value S-curve */}
@@ -85,7 +85,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
     const nCols = num('n_cols', 16);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete & Formwork Quantity Take-Off Grid">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Structural bay grid */}
         {[85, 205, 325].map((x) => (
           <rect key={x} x={x} y="62" width="16" height="96" fill="#0d9488" rx="1" />
@@ -107,7 +107,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
     const cap = num('truck_cap_m3', 16);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Excavator & Dump Truck Fleet Cycle">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Closed cycle loop */}
         <ellipse cx="210" cy="105" rx="135" ry="52" fill="none" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="6 3" />
         {/* Excavator station */}
@@ -129,7 +129,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
   const fc = num('fc_spec_MPa', 30);
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="ACI 214 Concrete Quality Control Normal Distribution">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       <line x1="45" y1="165" x2="375" y2="165" stroke="#64748b" strokeWidth="1.6" />
       {/* Normal bell curve */}
       <path d="M 65 164 Q 145 162 185 88 Q 225 22 265 88 Q 305 162 365 164" fill="#0d9488" fillOpacity="0.16" stroke="#0d9488" strokeWidth="2.8" />

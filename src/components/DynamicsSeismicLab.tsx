@@ -197,7 +197,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
   const structMarkerY = 186 - (Math.min(maxSpecVal * 1.08, structMarkerVal) / (maxSpecVal * 1.08)) * 150;
 
   return (
-    <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+    <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
       {/* Header & Tabs */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="space-y-1">
@@ -213,7 +213,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-[#0D161A] rounded-xl border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-[#0B1722] rounded-xl border border-slate-200 dark:border-slate-800">
           {(
             [
               {
@@ -239,7 +239,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-white dark:bg-[#111D22] text-slate-900 dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -256,7 +256,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Controls */}
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-900 dark:text-white">
                   {t('پارامترهای نوسانگر یک درجه آزادی (SDOF)', 'SDOF Mass–Spring–Damper Controls')}
@@ -290,7 +290,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                     setSdofZetaPct(5);
                     setSdofOmega(11.0);
                   }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
                 >
                   {isFa ? 'ساختمان ۵٪ میرایی' : '5% Building Frame'}
                 </button>
@@ -311,7 +311,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   onClick={() => {
                     setSdofZetaPct(100);
                   }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
                 >
                   {isFa ? 'میرایی بحرانی (ζ=100٪)' : 'Critical (ζ=100%)'}
                 </button>
@@ -417,37 +417,37 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
 
               {/* Metrics Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
                   <div className="text-[10px] text-slate-500">{isFa ? 'فرکانس طبیعی ωₙ' : 'Natural ωₙ'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">
                     {sdofRes.wn_rads.toFixed(2)} rad/s
                   </div>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
                   <div className="text-[10px] text-slate-500">{isFa ? 'دوره تناوب Tₙ' : 'Period Tₙ'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                     {sdofRes.Tn_s.toFixed(3)} s
                   </div>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
                   <div className="text-[10px] text-slate-500">{isFa ? 'میرایی بحرانی c_cr' : 'Critical c_cr'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">
                     {sdofRes.cCritical_kNsm.toFixed(1)} kN·s/m
                   </div>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
                   <div className="text-[10px] text-slate-500">{isFa ? 'نسبت فرکانس β' : 'Freq Ratio β'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">
                     {sdofRes.betaRatio.toFixed(3)}
                   </div>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
                   <div className="text-[10px] text-slate-500">{isFa ? 'ضریب تقویت DAF' : 'Harmonic DAF'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-rose-700 dark:text-rose-400">
                     {sdofRes.dafHarmonic.toFixed(2)}×
                   </div>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
                   <div className="text-[10px] text-slate-500">{isFa ? 'کاهش لگاریتمی δ' : 'Log Decr δ'}</div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">
                     {sdofRes.logDecrement.toFixed(3)}
@@ -480,7 +480,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                     onChange={(e) => setStudentTnInput(e.target.value)}
                     placeholder={isFa ? 'مثلاً 0.471' : 'e.g. 0.471'}
                     dir="ltr"
-                    className="w-32 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] text-xs font-mono-tabular text-slate-900 dark:text-white"
+                    className="w-32 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-xs font-mono-tabular text-slate-900 dark:text-white"
                   />
                   {studentTnChecked && (
                     <span
@@ -510,7 +510,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
             {/* Dual Visual SVG Charts (Free Vibration Damping Overlay + DAF Curves) */}
             <div className="lg:col-span-7 space-y-4">
               {/* Top SVG: Free Vibration Response u(t) Comparing Damped vs Undamped */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0D161A] p-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     {isFa ? 'نمودار ارتعاش آزاد u(t) (میرا در برابر نامیرا)' : 'Free Vibration Response u(t): Damped vs. Undamped'}
@@ -519,7 +519,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                     {sdofRes.dampingRegime.toUpperCase()} · u_st(F₀) = {sdofRes.uStatic_mm.toFixed(2)} mm · u_amp = {sdofRes.uHarmonicAmp_mm.toFixed(2)} mm
                   </span>
                 </div>
-                <svg viewBox="0 0 410 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1418] border border-slate-200 dark:border-slate-800">
+                <svg viewBox="0 0 410 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                   <line x1="44" y1="104" x2="390" y2="104" stroke="#cbd5e1" strokeWidth="1.2" />
                   <line x1="44" y1="22" x2="44" y2="184" stroke="#64748b" strokeWidth="1.3" />
                   <polyline fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" points={undampedPoly} />
@@ -534,7 +534,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
               </div>
 
               {/* Bottom SVG: Harmonic DAF Resonance Overlay for zeta = 0%, 2%, 5%, 20% + Active */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0D161A] p-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     {isFa ? 'آزمایشگاه ۱۷ · هم‌پوشانی منحنی تشدید DAF (ζ = 0%, 2%, 5%, 20%)' : 'Lab #17 · Resonance Amplification Curves (ζ = 0%, 2%, 5%, 20%)'}
@@ -543,7 +543,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                     β = {sdofRes.betaRatio.toFixed(2)} → DAF = {sdofRes.dafHarmonic.toFixed(2)} · φ = {sdofRes.phaseAngleDeg.toFixed(0)}°
                   </span>
                 </div>
-                <svg viewBox="0 0 410 206" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1418] border border-slate-200 dark:border-slate-800">
+                <svg viewBox="0 0 410 206" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                   <line x1="44" y1="186" x2="392" y2="186" stroke="#475569" strokeWidth="1.4" />
                   <line x1="44" y1="24" x2="44" y2="186" stroke="#475569" strokeWidth="1.4" />
                   {/* beta = 1.0 resonance vertical line */}
@@ -577,7 +577,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
       {activeTab === 'mdof_modal_rayleigh' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-900 dark:text-white">
                   {t('مشخصات قاب برشی سه‌طبقه [M] و [K]', '3-Story Shear Building [M] & [K] Inputs')}
@@ -635,7 +635,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
               </div>
 
               {/* Rayleigh Coefficients & SRSS vs CQC Comparison */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-2 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-2 text-xs">
                 <div className="font-bold text-slate-800 dark:text-slate-200">
                   {t('ضرایب میرایی رایلی [C] = α[M] + β[K] و ترکیب مودها', 'Rayleigh Damping & Modal Combination (SRSS vs. CQC)')}
                 </div>
@@ -660,7 +660,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
 
             {/* Right: Side-by-Side 3 Mode Shapes SVG + Modal Parameters Table */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0D161A] p-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     {isFa ? 'مقایسه هم‌زمان شکل مودهای ارتعاشی ۱، ۲ و ۳ (نرمال‌شده در بام = ±1.0)' : 'Natural Mode Shapes Φ₁, Φ₂, Φ₃ (Roof Normalized = 1.0)'}
@@ -669,7 +669,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                     T₁={mdofRes.modes[0].period_s.toFixed(3)}s · T₂={mdofRes.modes[1].period_s.toFixed(3)}s · T₃={mdofRes.modes[2].period_s.toFixed(3)}s
                   </span>
                 </div>
-                <svg viewBox="0 0 420 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1418] border border-slate-200 dark:border-slate-800">
+                <svg viewBox="0 0 420 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                   {mdofRes.modes.map((mInfo, idx) => {
                     const cx = 75 + idx * 135;
                     const baseY = 172;
@@ -715,7 +715,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
 
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-xs border-collapse">
-                  <thead className="bg-slate-50 dark:bg-[#0D161A] text-slate-600 dark:text-slate-300">
+                  <thead className="bg-slate-50 dark:bg-[#0B1722] text-slate-600 dark:text-slate-300">
                     <tr className="border-b border-slate-200 dark:border-slate-800">
                       <th className="py-2 px-3 text-start">{isFa ? 'مود' : 'Mode'}</th>
                       <th className="py-2 px-2 text-end">ωₙ (rad/s)</th>
@@ -752,7 +752,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
       {activeTab === 'spectrum_newmark' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-900 dark:text-white">
                   {t('تنظیمات تحریک، گام زمانی نیومارک و سازه', 'Excitation, Newmark-β & Structure Controls')}
@@ -781,7 +781,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   <select
                     value={thPreset}
                     onChange={(e) => setThPreset(e.target.value as GroundMotionPresetId)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
                   >
                     <option value="synthetic_eq">{isFa ? 'موجک لرزه‌ای آموزشی (مصنوعی)' : 'Educational Seismic Wavelet'}</option>
                     <option value="half_sine_pulse">{isFa ? 'پالس نیم‌سینوسی ضربه‌ای' : 'Half-Sine Impulse Pulse'}</option>
@@ -795,7 +795,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   <select
                     value={thScheme}
                     onChange={(e) => setThScheme(e.target.value as NewmarkSchemeId)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
                   >
                     <option value="average_accel">{isFa ? 'شتاب متوسط (β=1/4، همواره پایدار)' : 'Avg Accel (β=1/4, Uncond. Stable)'}</option>
                     <option value="linear_accel">{isFa ? 'شتاب خطی (β=1/6، شرط Δt/Tn≤0.551)' : 'Linear Accel (β=1/6, Δt/Tn≤0.551)'}</option>
@@ -832,7 +832,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   </span>
                 </div>
               ) : (
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-2.5 text-[11px] space-y-1 font-mono-tabular">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-2.5 text-[11px] space-y-1 font-mono-tabular">
                   <div className="flex justify-between">
                     <span className="text-slate-500">{isFa ? 'بیشینه تغییرمکان تاریخچه:' : 'Time-History u_max:'}</span>
                     <span className="font-bold text-teal-700 dark:text-teal-400">{thRes.peakDisplacement_mm.toFixed(2)} mm</span>
@@ -860,7 +860,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
 
             {/* Right: Newmark u(t) + Elastic Response Spectrum Sa(T)/Sd(T) */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0D161A] p-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     {isFa ? 'آزمایشگاه ۱۹ · پاسخ تاریخچه زمانی نیومارک u(t)' : 'Lab #19 · Newmark-β Displacement Time-History u(t)'}
@@ -869,7 +869,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                     v_max = {thRes.peakVelocity_mps.toFixed(2)} m/s · a_tot,max = {thRes.peakTotalAccel_g.toFixed(2)} g
                   </span>
                 </div>
-                <svg viewBox="0 0 410 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1418] border border-slate-200 dark:border-slate-800">
+                <svg viewBox="0 0 410 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                   <line x1="44" y1="106" x2="392" y2="106" stroke="#cbd5e1" strokeWidth="1.2" />
                   <line x1="44" y1="22" x2="44" y2="184" stroke="#64748b" strokeWidth="1.3" />
                   <polyline fill="none" stroke={thRes.isNumericallyStable ? '#0284c7' : '#e11d48'} strokeWidth="2.2" points={thDispPoly} />
@@ -879,7 +879,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                 </svg>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0D161A] p-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     {isFa ? 'آزمایشگاه ۱۸ · طیف پاسخ الاستیک (ζ = 2%, 5%, 10%)' : 'Lab #18 · Computed Elastic Response Spectrum (ζ = 2%, 5%, 10%)'}
@@ -889,7 +889,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                       type="button"
                       onClick={() => setSpectrumMetric('Sa')}
                       className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
-                        spectrumMetric === 'Sa' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#111D22] text-slate-600 dark:text-slate-300'
+                        spectrumMetric === 'Sa' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       Sₐ (g)
@@ -898,14 +898,14 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                       type="button"
                       onClick={() => setSpectrumMetric('Sd')}
                       className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
-                        spectrumMetric === 'Sd' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#111D22] text-slate-600 dark:text-slate-300'
+                        spectrumMetric === 'Sd' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       S_d (mm)
                     </button>
                   </div>
                 </div>
-                <svg viewBox="0 0 410 206" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1418] border border-slate-200 dark:border-slate-800">
+                <svg viewBox="0 0 410 206" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                   <line x1="44" y1="186" x2="392" y2="186" stroke="#475569" strokeWidth="1.4" />
                   <line x1="44" y1="24" x2="44" y2="186" stroke="#475569" strokeWidth="1.4" />
                   <polyline fill="none" stroke="#e11d48" strokeWidth="1.6" points={specPolyFor(2)} />

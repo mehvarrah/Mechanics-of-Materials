@@ -91,11 +91,11 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
   // Expanded remedial card state
   const [activeRefresherId, setActiveRefresherId] = useState<string>(FAC02_PREREQ_REFRESHERS[0].id);
 
-  // Roadmap filter
-  const [roadmapFilter, setRoadmapFilter] = useState<'all' | 'active_now' | 'upcoming'>('all');
+  // Roadmap filter (Foundation vs Advanced — every filter populated)
+  const [roadmapFilter, setRoadmapFilter] = useState<'all' | 'foundation' | 'advanced'>('all');
 
-  // Labs filter
-  const [labFilter, setLabFilter] = useState<'all' | 'ready' | 'planned'>('all');
+  // Labs filter (Core 1–11 vs Advanced 12–22 — every filter populated)
+  const [labFilter, setLabFilter] = useState<'all' | 'core_1_11' | 'adv_12_22'>('all');
 
   // Library filters
   const [libTypeFilter, setLibTypeFilter] = useState<
@@ -150,20 +150,18 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
   const filteredRoadmap = useMemo(() => {
     if (roadmapFilter === 'all') return FAC02_CURRICULUM_MODULES;
-    if (roadmapFilter === 'active_now') {
-      return FAC02_CURRICULUM_MODULES.filter(
-        (m) => m.status === 'existing_core' || m.existingLessonIds.length > 0
-      );
+    if (roadmapFilter === 'foundation') {
+      return FAC02_CURRICULUM_MODULES.filter((m) => m.order <= 8);
     }
-    return FAC02_CURRICULUM_MODULES.filter((m) => m.status !== 'existing_core');
+    return FAC02_CURRICULUM_MODULES.filter((m) => m.order >= 9);
   }, [roadmapFilter]);
 
   const filteredLabs = useMemo(() => {
     if (labFilter === 'all') return FAC02_VIRTUAL_LABS_PLAN;
-    if (labFilter === 'ready') {
-      return FAC02_VIRTUAL_LABS_PLAN.filter((l) => l.status !== 'planned');
+    if (labFilter === 'core_1_11') {
+      return FAC02_VIRTUAL_LABS_PLAN.filter((l) => l.labNum <= 11);
     }
-    return FAC02_VIRTUAL_LABS_PLAN.filter((l) => l.status === 'planned');
+    return FAC02_VIRTUAL_LABS_PLAN.filter((l) => l.labNum >= 12);
   }, [labFilter]);
 
   const filteredLibrary = useMemo(() => {
@@ -177,7 +175,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
   }, [libTypeFilter, libAccessFilter]);
 
   const lastLessonObj = lastLessonId ? lessonsMap[lastLessonId] : undefined;
-  const starterLesson = lessonsMap.f2_det_indet;
+  const starterLesson = lessonsMap.f2_intro_foundations || lessonsMap.f2_det_indet;
 
   const tabs: { id: StructuralHubTabId; fa: string; en: string; icon: React.ReactNode }[] = [
     {
@@ -237,36 +235,17 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
     setNotes(fac02Notes);
   };
 
-  const launchLabHost = (hostAsset: string) => {
-    if (hostAsset.includes('frame_2d')) {
-      onOpenCalculatorMode('frame_2d');
-      return;
+  const READY_REMEDIAL_MAP: Record<string, { id: string; num: string }> = {
+    f2_ready_1: { id: 'pre_vectors_fbd', num: 'P1' },
+    f2_ready_2: { id: 'pre_mech_materials', num: 'P2' },
+    f2_ready_3: { id: 'pre_vectors_fbd', num: 'P1' },
+  };
+
+  const jumpToRefresher = (refId: string) => {
+    setActiveRefresherId(refId);
+    if (typeof document !== 'undefined') {
+      document.getElementById('fac02-remedial-station')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    if (hostAsset.includes('slope_deflection')) {
-      onOpenCalculatorMode('structural_lab', 'slope_deflection');
-      return;
-    }
-    if (hostAsset.includes('moment_dist')) {
-      onOpenCalculatorMode('structural_lab', 'moment_dist');
-      return;
-    }
-    if (hostAsset.includes('influence_line')) {
-      onOpenCalculatorMode('structural_lab', 'influence_line');
-      return;
-    }
-    if (hostAsset.includes('beam_reactions') || hostAsset.includes('beam48')) {
-      onOpenCalculatorMode('beam_reactions');
-      return;
-    }
-    if (hostAsset.includes('seismic_lab')) {
-      onOpenCalculatorMode('seismic_lab');
-      return;
-    }
-    if (hostAsset.includes('statics_lab') && onNavigateAsset) {
-      onNavigateAsset({ kind: 'calculator', calcId: 'statics_lab', staticsMode: 'rigid_eq' });
-      return;
-    }
-    onOpenCalculatorMode('structural_lab', 'slope_deflection');
   };
 
   const activeRefresher =
@@ -275,28 +254,28 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
   return (
     <section
       id="fac02-core-hub"
-      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 space-y-6"
+      className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-5 sm:p-8 space-y-6 shadow-xs"
     >
       {/* Clean Typographic Academic Header & Quick Launchers */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#647783]/20 dark:border-[#243B4E] pb-5">
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-            <span className="font-mono-tabular font-semibold text-sky-700 dark:text-sky-400">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
+            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
               CE-200
             </span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
+            <span aria-hidden="true" className="text-[#647783]/60">·</span>
             <span>{uiLang === 'fa' ? 'چارچوب جامع دانشکده تحلیل سازه' : 'Structural Analysis Hub'}</span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
+            <span aria-hidden="true" className="text-[#647783]/60">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <CalendarCheck className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <CalendarCheck className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>
                 {uiLang === 'fa' ? 'بازبینی علمی: ' : 'Reviewed: '}
-                <span dir="ltr" className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
+                <span dir="ltr" className="font-mono-tabular font-semibold text-[#173B59] dark:text-slate-200">
                   {FAC02_LAST_SCIENTIFIC_REVIEW}
                 </span>
               </span>
             </span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
+            <span aria-hidden="true" className="text-[#647783]/60">·</span>
             <span className="font-mono-tabular">
               {uiLang === 'fa'
                 ? '۱۵ بخش (۱۷۱ سرفصل) · ۲۲ آزمایشگاه · ۱۶ منبع'
@@ -304,13 +283,13 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
             </span>
           </div>
 
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white text-balance">
+          <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white text-balance">
             {t(
               'هسته آموزشی دانشکده تحلیل سازه (از استاتیک پایه تا دینامیک و اجزای محدود)',
               'Structural Analysis Academic Core (Zero-Prerequisite to Dynamics & FEM)'
             )}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6] max-w-3xl leading-relaxed">
             {t(
               'از مبانی مسیر انتقال بار و مرور جبرانی ریاضی و استاتیک شروع کنید، نقشه راه کامل ۱۷۱ سرفصل را ببینید و نتایج حل دستی را با حل‌گر ماتریسی قاب و تیر مقایسه کنید.',
               'Start with load-path intuition and math/statics refreshers, track the 171-topic curriculum map, and verify hand solutions against matrix and classical solvers.'
@@ -323,7 +302,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
             <button
               type="button"
               onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span>
@@ -336,11 +315,15 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           ) : starterLesson ? (
             <button
               type="button"
-              onClick={() => onOpenLesson('f2_det_indet')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+              onClick={() => onOpenLesson(starterLesson.subtopicId)}
+              className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>{uiLang === 'fa' ? 'شروع درس پایه (SA-201)' : 'Start Core Lesson (SA-201)'}</span>
+              <span>
+                {uiLang === 'fa'
+                  ? `شروع از صفر (${starterLesson.code})`
+                  : `Start from Zero (${starterLesson.code})`}
+              </span>
               {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
             </button>
           ) : null}
@@ -348,25 +331,25 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           <button
             type="button"
             onClick={() => onOpenCalculatorMode('frame_2d')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-sky-600 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#173B59] hover:bg-[#12314B] text-white transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Calculator className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <Calculator className="w-3.5 h-3.5 text-[#E8BA6B]" />
             <span>{uiLang === 'fa' ? 'تحلیلگر قاب و خرپا (ابزار ۱۶)' : '2D Frame FEM (Tool 16)'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenCalculatorMode('structural_lab', 'slope_deflection')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-sky-600 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#647783]/30 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <FlaskConical className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <FlaskConical className="w-3.5 h-3.5 text-[#D49A42]" />
             <span>{uiLang === 'fa' ? 'آزمایشگاه کلاسیک (ابزار ۱۸)' : 'Classical Lab (Tool 18)'}</span>
           </button>
         </div>
       </div>
 
       {/* Single-Line Functional Navigation Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 border-b border-[#647783]/20 dark:border-[#243B4E]">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -374,13 +357,13 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
+              className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                 active
-                  ? 'bg-sky-700 border-sky-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-500'
+                  ? 'bg-[#173B59] border-[#173B59] text-white'
+                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-slate-300 hover:border-[#D49A42]'
               }`}
             >
-              {tab.icon}
+              <span className={active ? 'text-[#E8BA6B]' : 'text-[#647783] dark:text-[#94A8B6]'}>{tab.icon}</span>
               <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
             </button>
           );
@@ -393,8 +376,8 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
       {activeTab === 'orientation' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-sky-800 dark:text-sky-300">
+            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
+              <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                 {t('۱. تحلیل سازه چیست و چرا به وجود آمد؟', '1. What Is Structural Analysis?')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -408,8 +391,8 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-sky-800 dark:text-sky-300">
+            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
+              <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                 {t('۲. مهندس تحلیل‌گر در پروژه چه می‌کند؟', '2. What Does the Analyst Do?')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -423,8 +406,8 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-sky-800 dark:text-sky-300">
+            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
+              <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
                 {t('۳. تفاوت تحلیل با طراحی و استاتیک', '3. Analysis vs. Design & Statics')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -441,9 +424,9 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
           {/* 4 & 5: Real Applications + Everyday Intuition */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 space-y-2.5">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2.5">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۴. کاربرد در پل‌ها، ساختمان‌ها و سوله‌ها', '4. Real Structural Engineering Applications')}</span>
               </h3>
               <ul className="list-disc ps-5 space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -485,9 +468,9 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               {FAC02_CORE_ORIENTATION.foundationalTerms.map((term, i) => (
                 <div
                   key={i}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-3.5 space-y-1"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-sky-800 dark:text-sky-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-teal-800 dark:text-teal-300">
                     <RichMathText text={langMode === 'en' ? term.termEn : term.termFa} />
                     {langMode === 'bi' && (
                       <span dir="ltr" className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -505,9 +488,9 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
           {/* 7-10: Cross-Discipline Links & Roadmap Summary */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۷. پیوند تحلیل سازه با استاتیک، مقاومت مصالح، زلزله و طراحی', '7. Connection Across Civil Disciplines')}</span>
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -531,7 +514,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Wrench className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۸. ابزارها و نقشه ۴ مرحله‌ای یادگیری', '8. Tools & 4-Stage Learning Path')}</span>
@@ -550,13 +533,13 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           </div>
 
           {/* Interactive Remedial Prerequisite Bridge (P1..P4) */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 sm:p-5 space-y-4">
+          <div id="fac02-remedial-station" className="min-w-0 overflow-x-clip rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-0.5">
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+              <div className="space-y-0.5 min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
                   {t('۹. ایستگاه جبرانی پیش‌نیازها (مرور سریع ریاضی و مکانیک دبیرستان)', '9. Remedial Prerequisite Station (High-School Math & Mechanics)')}
                 </h3>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   {t(
                     'اگر هر مفهومی برایتان ناآشناست، بدون نگرانی کارت جبرانی مربوطه را اینجا مرور کنید.',
                     'Unfamiliar with a concept? Select a quick remedial refresher card below.'
@@ -565,42 +548,48 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {FAC02_PREREQ_REFRESHERS.map((ref) => {
                 const isSelected = ref.id === activeRefresher.id;
+                const cleanTitle =
+                  uiLang === 'fa'
+                    ? ref.titleFa.replace(/^مرور جبرانی [\d۰-۹]+:\s*/, '')
+                    : ref.titleEn.replace(/^Remedial \d+:\s*/, '');
                 return (
                   <button
                     key={ref.id}
                     type="button"
                     onClick={() => setActiveRefresherId(ref.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`w-full min-w-0 flex items-start gap-2 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-start whitespace-normal leading-snug ${
                       isSelected
-                        ? 'bg-sky-700 border-sky-700 text-white'
-                        : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500'
+                        ? 'bg-teal-700 border-teal-700 text-white'
+                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
                     }`}
                   >
-                    <span className="font-mono-tabular me-1.5">{ref.num}</span>
-                    <span>{uiLang === 'fa' ? ref.titleFa.replace(/^مرور جبرانی \d+:\s*/, '') : ref.titleEn.replace(/^Remedial \d+:\s*/, '')}</span>
+                    <span className="font-mono-tabular shrink-0 opacity-90">{ref.num}</span>
+                    <span className="min-w-0 break-words">
+                      <RichMathText text={cleanTitle} />
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-4 space-y-3">
+            <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
-                  {langMode === 'en' ? activeRefresher.titleEn : activeRefresher.titleFa}
+                <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                  <RichMathText text={langMode === 'en' ? activeRefresher.titleEn : activeRefresher.titleFa} />
                 </div>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   {langMode === 'en' ? activeRefresher.highSchoolSourceEn : activeRefresher.highSchoolSourceFa}
                 </span>
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 <RichMathText text={langMode === 'en' ? activeRefresher.whyNeededEn : activeRefresher.whyNeededFa} />
               </p>
 
-              <ul className="list-disc ps-5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <ul className="list-disc ps-5 space-y-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 {(langMode === 'en' ? activeRefresher.conceptsEn : activeRefresher.conceptsFa).map((c, idx) => (
                   <li key={idx}>
                     <RichMathText text={c} />
@@ -609,17 +598,17 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </ul>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-3 space-y-1.5">
+                <div className="min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3 space-y-1.5">
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {t('رابطه کلیدی', 'Key Formula')}
                   </div>
                   <TextbookMath expr={activeRefresher.keyFormulaLatex} displayMode size="sm" />
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                    {langMode === 'en' ? activeRefresher.formulaMeaningEn : activeRefresher.formulaMeaningFa}
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <RichMathText text={langMode === 'en' ? activeRefresher.formulaMeaningEn : activeRefresher.formulaMeaningFa} />
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-3 space-y-1.5">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3 space-y-1.5">
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {t('مثال عددی سریع', 'Quick Numerical Check')}
                   </div>
@@ -635,7 +624,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateAsset(REMEDIAL_ASSET_TARGETS[activeRefresher.relatedFac01Asset!])}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/25 text-sky-800 dark:text-sky-300 hover:border-sky-500 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/60 dark:bg-teal-950/25 text-teal-800 dark:text-teal-300 hover:border-teal-500 transition-colors cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>{t('مرور عمیق‌تر در دانشکده ۱ (استاتیک و مقاومت)', 'Open Deep Refresher in Faculty 1')}</span>
@@ -646,21 +635,21 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           </div>
 
           {/* Interactive 3-Question Readiness Diagnostic */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 {t('۱۰. آزمونک تشخیص آمادگی پیش از شروع فصل اول', '10. Pre-Course Readiness Self-Check')}
               </h3>
               <div className="flex items-center gap-2">
                 {quizChecked && (
-                  <span className="font-mono-tabular text-xs font-bold text-sky-700 dark:text-sky-300">
+                  <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300">
                     {quizScore}/{FAC02_CORE_ORIENTATION.readinessQuestions.length}
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => setQuizChecked(true)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {uiLang === 'fa' ? 'بررسی پاسخ‌ها' : 'Check Answers'}
                 </button>
@@ -670,7 +659,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     setQuizAnswers({});
                     setQuizChecked(false);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-500 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-500 cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'پاک‌کردن' : 'Reset'}</span>
@@ -685,10 +674,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                 return (
                   <div
                     key={q.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-3.5 space-y-2.5"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-2.5"
                   >
                     <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                      <span className="font-mono-tabular me-1.5 text-sky-700 dark:text-sky-400">
+                      <span className="font-mono-tabular me-1.5 text-teal-700 dark:text-teal-400">
                         {qIdx + 1}.
                       </span>
                       <RichMathText text={langMode === 'en' ? q.qEn : q.qFa} />
@@ -708,8 +697,8 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                                   ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500 text-emerald-900 dark:text-emerald-200'
                                   : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-900 dark:text-rose-200'
                                 : selected
-                                ? 'bg-sky-50 dark:bg-sky-950/30 border-sky-600 text-sky-900 dark:text-sky-200'
-                                : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                                ? 'bg-teal-50 dark:bg-teal-950/30 border-teal-600 text-teal-900 dark:text-teal-200'
+                                : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-teal-400'
                             }`}
                           >
                             <span><RichMathText text={opt} /></span>
@@ -726,22 +715,25 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     </div>
 
                     {quizChecked && (
-                      <div className="text-[11px] text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[11px] text-slate-700 dark:text-slate-300 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
                         <span>
                           <strong className={isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
                             {isCorrect ? (uiLang === 'fa' ? 'صحیح: ' : 'Correct: ') : (uiLang === 'fa' ? 'راهنمایی جبرانی: ' : 'Review Tip: ')}
                           </strong>
                           <RichMathText text={langMode === 'en' ? q.explanationEn : q.explanationFa} />
                         </span>
-                        {!isCorrect && (
-                          <button
-                            type="button"
-                            onClick={() => setActiveRefresherId('pre_vectors_fbd')}
-                            className="text-sky-700 dark:text-sky-400 font-semibold hover:underline cursor-pointer shrink-0"
-                          >
-                            {uiLang === 'fa' ? 'مرور پیش‌نیاز P1 ↑' : 'Open Remedial P1 ↑'}
-                          </button>
-                        )}
+                        {!isCorrect && (() => {
+                          const rem = READY_REMEDIAL_MAP[q.id] || { id: 'pre_vectors_fbd', num: 'P1' };
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => jumpToRefresher(rem.id)}
+                              className="text-teal-700 dark:text-teal-400 font-semibold hover:underline cursor-pointer shrink-0"
+                            >
+                              {uiLang === 'fa' ? `مرور پیش‌نیاز ${rem.num} ↑` : `Open Remedial ${rem.num} ↑`}
+                            </button>
+                          );
+                        })()}
                       </div>
                     )}
                   </div>
@@ -758,21 +750,21 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
       {activeTab === 'roadmap' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0D161A] rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0B1722] rounded-xl border border-slate-200 dark:border-slate-800">
               {(
                 [
                   { id: 'all', fa: `همه (${FAC02_CURRICULUM_MODULES.length})`, en: `All (${FAC02_CURRICULUM_MODULES.length})` },
-                  { id: 'active_now', fa: 'دارای درس/محتوای فعال', en: 'Active Lessons' },
-                  { id: 'upcoming', fa: 'برنامه‌ریزی فازهای ۳ تا ۱۲', en: 'Phases 3–12 Plan' },
+                  { id: 'foundation', fa: 'مبانی و کلاسیک (بخش ۱–۸)', en: 'Foundation & Classical (1–8)' },
+                  { id: 'advanced', fa: 'ماتریسی، دینامیک، FEM و پروژه (۹–۱۵)', en: 'Matrix, Dynamics, FEM & Capstones (9–15)' },
                 ] as const
               ).map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setRoadmapFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     roadmapFilter === f.id
-                      ? 'bg-white dark:bg-[#111D22] text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -793,12 +785,12 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               return (
                 <article
                   key={mod.code}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 space-y-3"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">
+                        <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                           {String(mod.order).padStart(2, '0')} · {mod.code}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -818,8 +810,9 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
                     <div className="text-xs font-semibold">
                       {isExisting ? (
-                        <span className="text-emerald-700 dark:text-emerald-400">
-                          {uiLang === 'fa' ? `فعال (ارتقا فاز ${mod.targetPhase})` : `Active (Upgrade Ph.${mod.targetPhase})`}
+                        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                          <span>{uiLang === 'fa' ? `فعال کامل (فاز ${mod.targetPhase})` : `Active Complete (Ph.${mod.targetPhase})`}</span>
                         </span>
                       ) : (
                         <span className="text-amber-700 dark:text-amber-400">
@@ -875,7 +868,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                               key={lid}
                               type="button"
                               onClick={() => onOpenLesson(lid)}
-                              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer whitespace-nowrap"
                             >
                               <BookOpen className="w-3.5 h-3.5" />
                               <span>{targetLesson.code}</span>
@@ -887,9 +880,9 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenCalculatorMode(mod.linkedCalcId!, mod.linkedStructuralMode)}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-200 hover:border-sky-500 transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <Calculator className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                          <Calculator className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                           <span>{uiLang === 'fa' ? 'ابزار محاسباتی مرتبط' : 'Linked Lab'}</span>
                         </button>
                       )}
@@ -908,21 +901,21 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
       {activeTab === 'labs' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0D161A] rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0B1722] rounded-xl border border-slate-200 dark:border-slate-800">
               {(
                 [
                   { id: 'all', fa: `همه (${FAC02_VIRTUAL_LABS_PLAN.length})`, en: `All (${FAC02_VIRTUAL_LABS_PLAN.length})` },
-                  { id: 'ready', fa: 'آماده در سامانه', en: 'Available Now' },
-                  { id: 'planned', fa: 'توسعه در فازهای آتی', en: 'Planned Labs' },
+                  { id: 'core_1_11', fa: 'مبانی، معین و کلاسیک (۱–۱۱)', en: 'Core & Classical (1–11)' },
+                  { id: 'adv_12_22', fa: 'خط تأثیر، کمانش، دینامیک، FEM و پروژه (۱۲–۲۲)', en: 'Advanced, Dynamics, FEM & Capstone (12–22)' },
                 ] as const
               ).map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setLabFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     labFilter === f.id
-                      ? 'bg-white dark:bg-[#111D22] text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -943,31 +936,20 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filteredLabs.map((lab) => {
-              const ready = lab.status !== 'planned';
+              const targetLesson = lessonsMap[lab.lessonId];
               return (
                 <div
                   key={lab.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-mono-tabular font-bold text-slate-500 dark:text-slate-400">
                         {uiLang === 'fa' ? `آزمایشگاه ${lab.labNum}` : `Lab ${lab.labNum}`} · Ph.{lab.targetPhase}
                       </span>
-                      <span
-                        className={`font-semibold ${
-                          lab.status === 'existing_core'
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : lab.status === 'existing_partial'
-                            ? 'text-sky-700 dark:text-sky-400'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        {lab.status === 'existing_core'
-                          ? uiLang === 'fa' ? 'فعال کامل' : 'Active Core'
-                          : lab.status === 'existing_partial'
-                          ? uiLang === 'fa' ? 'فعال پایه (قابل تکمیل)' : 'Base Ready'
-                          : uiLang === 'fa' ? `برنامه فاز ${lab.targetPhase}` : `Phase ${lab.targetPhase}`}
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{uiLang === 'fa' ? 'فعال کامل' : 'Active Core'}</span>
                       </span>
                     </div>
 
@@ -984,21 +966,37 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200 dark:border-slate-800 text-[11px]">
                     <span className="text-slate-500 dark:text-slate-400">
                       {langMode === 'en' ? lab.scientificLimitationEn : lab.scientificLimitationFa}
                     </span>
 
-                    {ready && (
-                      <button
-                        type="button"
-                        onClick={() => launchLabHost(lab.hostAsset)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <FlaskConical className="w-3.5 h-3.5" />
-                        <span>{uiLang === 'fa' ? 'اجرای آزمایشگاه' : 'Open Lab'}</span>
-                      </button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {targetLesson && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(lab.lessonId)}
+                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {uiLang === 'fa'
+                              ? `اجرای آزمایشگاه (${targetLesson.code})`
+                              : `Open Lab (${targetLesson.code})`}
+                          </span>
+                        </button>
+                      )}
+                      {lab.calcId && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCalculatorMode(lab.calcId!, lab.structuralMode)}
+                          className="inline-flex items-center gap-1 min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <Calculator className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                          <span>{uiLang === 'fa' ? 'حل‌گر مستقل' : 'Solver'}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -1007,12 +1005,12 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
           {/* 100-Point Assessment Rubric & 22-Block Lesson Standard */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                   {t('شاخص ارزیابی کیفیت دانشکده (۱۰۰ امتیاز · حدنصاب ۸۵)', 'Quality Audit Rubric (100 Points · Min 85)')}
                 </h3>
-                <span className="font-mono-tabular text-xs font-bold text-sky-700 dark:text-sky-400">
+                <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-400">
                   ≥ {FAC02_COURSE_ASSESSMENT_SPEC.minimumReleaseThreshold}/100
                 </span>
               </div>
@@ -1040,7 +1038,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2.5">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2.5">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 {t('ساختار ۲۲بخشی اجباری هر مبحث در فازهای ۳ تا ۱۲', 'Mandatory 22-Block Lesson Standard (Phases 3–12)')}
               </h3>
@@ -1062,7 +1060,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
       {activeTab === 'library' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0D161A] rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0B1722] rounded-xl border border-slate-200 dark:border-slate-800">
               {(
                 [
                   { id: 'all', label: uiLang === 'fa' ? 'همه منابع' : 'All Sources' },
@@ -1077,7 +1075,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                   onClick={() => setLibTypeFilter(f.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     libTypeFilter === f.id
-                      ? 'bg-white dark:bg-[#111D22] text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1092,7 +1090,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                 libAccessFilter === 'free'
                   ? 'bg-emerald-700 border-emerald-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500'
+                  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500'
               }`}
             >
               {uiLang === 'fa' ? 'فقط دسترسی آزاد / رایگان' : 'Free / Open Access Only'}
@@ -1103,7 +1101,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
             {filteredLibrary.map((bib) => (
               <div
                 key={bib.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 space-y-2"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                   <span>{bib.sourceType} · {bib.level}</span>
@@ -1137,7 +1135,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     href={bib.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-teal-700 dark:text-teal-400 hover:underline"
                   >
                     <span>{uiLang === 'fa' ? 'پورتال رسمی ناشر/مرجع' : 'Official Portal'}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1148,7 +1146,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           </div>
 
           {/* Code Families & Boundary Notice */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 sm:p-5 space-y-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 sm:p-5 space-y-3">
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
               {t('خانواده‌های استاندارد و مرز آموزش تحلیل با طراحی حرفه‌ای', 'Design Code Families & Analysis-vs-Design Boundaries')}
             </h3>
@@ -1156,7 +1154,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               {FAC02_STANDARDS_FAMILIES.map((std) => (
                 <div
                   key={std.id}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-1"
+                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-900 dark:text-white">
                     <span>{std.codeFamily}</span>
@@ -1184,7 +1182,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Bookmarks */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Bookmark className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <span>{t('دروس نشان‌شده تحلیل سازه', 'Bookmarked Structural Lessons')}</span>
@@ -1201,12 +1199,12 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     return (
                       <div
                         key={bmId}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] px-3 py-2 text-xs"
                       >
                         <button
                           type="button"
                           onClick={() => onOpenLesson(bmId)}
-                          className="font-semibold text-sky-700 dark:text-sky-400 hover:underline text-start cursor-pointer"
+                          className="font-semibold text-teal-700 dark:text-teal-400 hover:underline text-start cursor-pointer"
                         >
                           <span className="font-mono-tabular me-1.5">{lsn.code}</span>
                           <span>{langMode === 'en' ? lsn.titleEn : lsn.titleFa}</span>
@@ -1227,9 +1225,9 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
             </div>
 
             {/* Study Notes */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D161A] p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>{t('یادداشت‌های شخصی دروس', 'Personal Lesson Notes')}</span>
               </h3>
               {Object.keys(notes).length === 0 ? (
@@ -1244,13 +1242,13 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     return (
                       <div
                         key={lid}
-                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-2 text-xs"
+                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => onOpenLesson(lid)}
-                            className="font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                            className="font-bold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                           >
                             {lsn ? `${lsn.code}: ${langMode === 'en' ? lsn.titleEn : lsn.titleFa}` : lid}
                           </button>
@@ -1261,7 +1259,7 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                                 setEditingNoteId(lid);
                                 setEditingNoteDraft(noteText);
                               }}
-                              className="text-slate-500 hover:text-sky-600 cursor-pointer"
+                              className="text-slate-500 hover:text-teal-600 cursor-pointer"
                             >
                               {uiLang === 'fa' ? 'ویرایش' : 'Edit'}
                             </button>
@@ -1281,13 +1279,13 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                               value={editingNoteDraft}
                               onChange={(e) => setEditingNoteDraft(e.target.value)}
                               rows={3}
-                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] p-2 text-xs text-slate-800 dark:text-slate-200"
+                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] p-2 text-xs text-slate-800 dark:text-slate-200"
                             />
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => handleSaveInlineNote(lid)}
-                                className="px-2.5 py-1 rounded-md bg-sky-700 text-white font-semibold cursor-pointer"
+                                className="px-2.5 py-1 rounded-md bg-teal-700 text-white font-semibold cursor-pointer"
                               >
                                 {uiLang === 'fa' ? 'ذخیره' : 'Save'}
                               </button>

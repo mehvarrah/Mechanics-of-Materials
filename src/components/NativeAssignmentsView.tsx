@@ -316,7 +316,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
         <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
           <button type="button" onClick={onBackHome} className="hover:text-teal-700 cursor-pointer">
             {uiLang === 'fa' ? 'خانه' : 'Home'}
@@ -368,7 +368,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
             return (
               <div
                 key={wk.week}
-                className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
@@ -393,7 +393,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition-colors cursor-pointer ${
                           done
                             ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
-                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] hover:border-teal-600'
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600'
                         }`}
                       >
                         {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3 h-3 text-amber-600" />}
@@ -411,11 +411,11 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
       {/* TAB 2: EXERCISES & TRY-ONE MATRIX */}
       {activeTab === 'exercises' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <select
               value={exFilterCh}
               onChange={(e) => setExFilterCh(e.target.value)}
-              className="px-3 py-2 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] text-slate-900 dark:text-white"
+              className="px-3 py-2 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white"
             >
               <option value="all">{uiLang === 'fa' ? 'همه فصل‌ها (۱ تا ۱۶)' : 'All 16 Chapters'}</option>
               {chapters.map((ch) => (
@@ -432,7 +432,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 value={exQuery}
                 onChange={(e) => setExQuery(e.target.value)}
                 placeholder={t('جستجو در عنوان تمرین...', 'Filter exercise title...')}
-                className="w-full ps-9 pe-3 py-2 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B]"
+                className="w-full ps-9 pe-3 py-2 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722]"
               />
             </div>
 
@@ -450,7 +450,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
-                  className="text-start bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-teal-600 rounded-xl p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+                  className="text-start bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 hover:border-teal-600 rounded-xl p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -483,7 +483,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 key={item.key}
                 type="button"
                 onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
-                className="text-start bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 hover:border-amber-500 rounded-xl p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
+                className="text-start bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 hover:border-amber-500 rounded-xl p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="text-xs font-semibold text-teal-700 dark:text-teal-400">
@@ -510,7 +510,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
       {activeTab === 'finalexam' && (
         <div className="space-y-5">
           {/* Controls & Configuration Card */}
-          <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -530,7 +530,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2.5">
-                <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200">
                   <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                   <span>{formatTimer(elapsedSec)}</span>
                 </div>
@@ -569,7 +569,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                     setExamSubmitted(false);
                     setElapsedSec(0);
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] text-slate-900 dark:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white"
                 >
                   <option value="all">{uiLang === 'fa' ? 'آزمون جامع کل کتاب (فصول ۱ تا ۱۶)' : 'Comprehensive Exam (Ch 1–16)'}</option>
                   {chapters.map((ch) => (
@@ -675,7 +675,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
 
           {/* Questions List */}
           {activeExamQuestions.length === 0 ? (
-            <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-3">
+            <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-3">
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {uiLang === 'fa'
                   ? 'برای این فصل و سطح فیلتر خاص سوالی یافت نشد؛ فیلتر سطح را روی «همه سطوح» قرار دهید.'
@@ -697,7 +697,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 const ok = examSubmitted ? isQuestionCorrect(q) : false;
 
                 return (
-                  <div key={q.id} className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+                  <div key={q.id} className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                         {uiLang === 'fa' ? `سوال ${qIdx + 1} · ${q.chTitleFa}` : `Question ${qIdx + 1} · ${q.chTitleEn}`}
@@ -750,7 +750,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                                   ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30'
                                   : isSelected
                                   ? 'border-teal-700 bg-teal-50 dark:bg-teal-950/30 font-semibold'
-                                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] hover:border-teal-600'
+                                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600'
                               }`}
                             >
                               <span>
@@ -777,7 +777,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                           value={rawNum}
                           onChange={(e) => setNumInputs((prev) => ({ ...prev, [q.id]: e.target.value }))}
                           placeholder={uiLang === 'fa' ? 'پاسخ عددی...' : 'Enter value...'}
-                          className={`w-48 px-3.5 py-2 rounded-xl border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0D171B] focus:outline-none ${
+                          className={`w-48 px-3.5 py-2 rounded-xl border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0B1722] focus:outline-none ${
                             examSubmitted
                               ? ok
                                 ? 'border-emerald-500 text-emerald-700 dark:text-emerald-300'
@@ -808,7 +808,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
 
                     {/* Solution Explanation & Formula after grading */}
                     {examSubmitted && (
-                      <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2.5">
                         {q.formulaTex && (
                           <div dir="ltr" className="text-teal-800 dark:text-teal-300 flex justify-center overflow-x-auto py-1">
                             <TextbookMath expr={q.formulaTex} displayMode size="sm" />
@@ -836,7 +836,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
 
           {/* Saved Exam History */}
           {examHistory.length > 0 && (
-            <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+            <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
               <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                 {t('سابقه آزمون‌های ثبت‌شده اخیر', 'Recent Exam History')}
               </div>
@@ -844,7 +844,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 {examHistory.map((h) => (
                   <div
                     key={h.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] px-3.5 py-2.5 flex items-center justify-between text-xs"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] px-3.5 py-2.5 flex items-center justify-between text-xs"
                   >
                     <div className="min-w-0">
                       <div className="font-bold text-slate-800 dark:text-slate-100 truncate">{h.scope}</div>

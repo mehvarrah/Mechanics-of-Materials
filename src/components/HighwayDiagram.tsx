@@ -25,7 +25,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const V = num('V_kmh', 90);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Horizontal Circular Curve Plan">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Tangents & PI */}
         <line x1="40" y1="165" x2="210" y2="42" stroke="#64748b" strokeWidth="2" strokeDasharray="5 4" />
         <line x1="210" y1="42" x2="380" y2="165" stroke="#64748b" strokeWidth="2" strokeDasharray="5 4" />
@@ -66,7 +66,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const isSag = g1 < g2;
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Vertical Curve & Sight Distance">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {!isSag ? (
           <>
             <line x1="40" y1="155" x2="210" y2="55" stroke="#64748b" strokeWidth="1.8" strokeDasharray="5 4" />
@@ -110,7 +110,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const D3 = num('D3_cm', 25);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Pavement Layer System">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Wheel load */}
         <rect x="182" y="16" width="56" height="20" rx="6" className="fill-slate-800 dark:fill-slate-200" />
         <line x1="210" y1="36" x2="210" y2="54" stroke="#e11d48" strokeWidth="2.5" />
@@ -156,7 +156,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const isCongested = k > kj / 2;
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Greenshields Flow Density Curve">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Regime Shading */}
         <rect x="65" y="48" width="145" height="127" fill="#0f766e" fillOpacity="0.06" />
         <rect x="210" y="48" width="145" height="127" fill="#e11d48" fillOpacity="0.06" />
@@ -208,7 +208,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const netM = vCutComp - vFillComp;
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Earthwork Cut Fill and Mass Haul Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Datum / Grade Line */}
         <line x1="30" y1="115" x2="390" y2="115" stroke="#475569" strokeWidth="1.8" />
         {/* Cut hill + Fill valley */}
@@ -244,7 +244,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const Qpeak = (C * I * A) / 360;
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Crown Drainage and Side Ditch">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Crowned roadway + ditches */}
         <polyline points="20,90 55,155 95,155 120,108 210,96 300,108 325,155 365,155 400,90" fill="none" stroke="#334155" strokeWidth="3" />
         {/* Water surface in ditches */}
@@ -290,7 +290,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const markerY = 172 - (pci / 100) * 132;
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Pavement PCI Deterioration Curve">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Zone bands */}
         <rect x="55" y="40" width="325" height="39" fill="#10b981" fillOpacity="0.10" />
         <rect x="55" y="79" width="325" height="40" fill="#f59e0b" fillOpacity="0.10" />
@@ -326,9 +326,9 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
   if (type === 'hwy_intersection_interchange') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Intersections, Roundabouts & Interchanges Comparison">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Panel 1: 4-leg at-grade conflict zone */}
-        <rect x="14" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x="14" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#122333]" stroke="#cbd5e1" strokeWidth="1" />
         <line x1="75" y1="36" x2="75" y2="152" stroke="#475569" strokeWidth="16" />
         <line x1="25" y1="94" x2="125" y2="94" stroke="#475569" strokeWidth="16" />
         <circle cx="68" cy="87" r="3" className="fill-rose-600" />
@@ -340,7 +340,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Panel 2: Modern Roundabout */}
-        <rect x="149" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x="149" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#122333]" stroke="#cbd5e1" strokeWidth="1" />
         <line x1="210" y1="36" x2="210" y2="152" stroke="#64748b" strokeWidth="12" />
         <line x1="160" y1="94" x2="260" y2="94" stroke="#64748b" strokeWidth="12" />
         <circle cx="210" cy="94" r="24" fill="none" stroke="#0f766e" strokeWidth="12" />
@@ -350,7 +350,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Panel 3: Grade-Separated Interchange + Ped/Bike */}
-        <rect x="284" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x="284" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#122333]" stroke="#cbd5e1" strokeWidth="1" />
         <line x1="345" y1="36" x2="345" y2="152" stroke="#334155" strokeWidth="12" />
         <line x1="295" y1="94" x2="395" y2="94" stroke="#0284c7" strokeWidth="14" />
         <path d="M 308 94 Q 345 48 345 56" fill="none" stroke="#f59e0b" strokeWidth="3.5" />
@@ -372,7 +372,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
   if (type === 'hwy_signal_queue') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Signal Timing D/D/1 Cumulative Arrival Departure Queue Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Axes */}
         <line x1="55" y1="168" x2="375" y2="168" stroke="#64748b" strokeWidth="1.8" />
         <line x1="55" y1="168" x2="55" y2="28" stroke="#64748b" strokeWidth="1.8" />
@@ -417,7 +417,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const k = num('k_sub_MPam', 50);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Rigid Concrete Pavement Slab, Dowels, Curling and Winkler Springs">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Wheel load */}
         <rect x="120" y="14" width="52" height="18" rx="5" className="fill-slate-800 dark:fill-slate-200" />
         <line x1="146" y1="32" x2="146" y2="52" stroke="#e11d48" strokeWidth="2.5" />
@@ -471,7 +471,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
   if (type === 'hwy_pavement_distress') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Mechanistic-Empirical Pavement Strains Fatigue and Rutting">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Dual tire wheel */}
         <rect x="165" y="16" width="38" height="18" rx="4" className="fill-slate-800 dark:fill-slate-200" />
         <rect x="217" y="16" width="38" height="18" rx="4" className="fill-slate-800 dark:fill-slate-200" />
@@ -518,7 +518,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const laPct = num('mat_LA_pct', 24);
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Aggregate Sieve Gradation Curve and Soaked CBR Penetration Test">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Left panel: 0.45-Power Fuller Gradation & Control Points */}
         <line x1="34" y1="30" x2="34" y2="170" stroke="#64748b" strokeWidth="1.5" />
         <line x1="34" y1="170" x2="215" y2="170" stroke="#64748b" strokeWidth="1.5" />
@@ -576,7 +576,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="HMA Marshall and Superpave Volumetric Phase Diagram">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Left: HMA Volumetric Block Diagram */}
         {/* Air Voids Va */}
         <rect x="44" y="34" width="94" height="26" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
@@ -654,7 +654,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Four-Step Urban Transportation Planning Flowchart">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Land Use & Socioeconomics Top Banner */}
         <rect x="115" y="14" width="190" height="24" rx="6" fill="#0f766e" fillOpacity="0.14" stroke="#0f766e" strokeWidth="1.2" />
         <text x="210" y="30" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[9.5px] font-bold">
@@ -777,7 +777,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Wardrop User Equilibrium Two-Route BPR Curves">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Plot Axes */}
         <line x1="46" y1="30" x2="46" y2="172" stroke="#64748b" strokeWidth="1.5" />
         <line x1="370" y1="30" x2="370" y2="172" stroke="#64748b" strokeWidth="1.5" />
@@ -843,7 +843,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Empirical Bayes Crash Screening and CMF Countermeasure Effect">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <text x="210" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-bold">
           {lang === 'fa'
             ? `غربالگری بیز تجربی (w = ${wEB.toFixed(2)}) و کاهش تصادف با ضریب CMF = ${cmf.toFixed(2)}`
@@ -882,7 +882,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Forgiving Clear Zone Guardrail & Work Zone Taper">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         <text x="210" y="18" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-bold">
           {lang === 'fa'
             ? 'حاشیه بخشنده (Clear Zone + گاردریل) و ناحیه‌های ایمنی کارگاه جاده‌ای'
@@ -890,7 +890,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Top Panel: Cross-Section Clear Zone */}
-        <rect x="18" y="28" width="384" height="82" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x="18" y="28" width="384" height="82" rx="8" className="fill-white dark:fill-[#122333]" stroke="#cbd5e1" strokeWidth="1" />
         {/* Road pavement */}
         <rect x="34" y="64" width="120" height="12" fill="#334155" />
         <rect x="154" y="65" width="36" height="10" fill="#94a3b8" />
@@ -960,7 +960,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Culvert Hydraulics and Riprap Scour Protection">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Roadway Embankment Trapezoid */}
         <polygon points="105,165 145,56 275,56 315,165" fill="#d97706" fillOpacity="0.22" stroke="#b45309" strokeWidth="1.5" />
         {/* Pavement + Subsurface OGDB underdrain layer at crest */}
@@ -1019,7 +1019,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const nTrucks = Math.max(1, Math.ceil(exc / Math.max(1, truckHr)));
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Construction Fleet and Paving Train">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Stage 1: Excavator / Loader */}
         <rect x="20" y="42" width="112" height="118" rx="8" className="fill-amber-50 dark:fill-amber-950/30" stroke="#d97706" strokeWidth="1.5" />
         <rect x="44" y="88" width="52" height="26" rx="4" fill="#d97706" />
@@ -1082,7 +1082,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const barW = Math.min(196, Math.max(20, vc * 140));
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="BRT Transit Station Capacity and Fleet Loop">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Dedicated BRT Median Lane & Station Platform */}
         <rect x="24" y="42" width="372" height="24" rx="4" fill="#cbd5e1" />
         <text x="210" y="57" textAnchor="middle" className="fill-slate-800 text-[9.5px] font-bold">
@@ -1135,7 +1135,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const tiltPx = Math.min(28, Math.max(0, (Ea / 160) * 24));
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Railway Track Cross Section and Cant Deficiency">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Ballast Trapezoid */}
         <polygon points="75,172 115,134 305,134 345,172" fill="#94a3b8" opacity="0.45" stroke="#64748b" />
         {/* Cant-tilted Concrete Sleeper */}
@@ -1187,7 +1187,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const curY = Math.max(36, Math.min(168, 165 - ((curCap - 1500) / 3000) * 115));
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="ITS V2X CACC Penetration vs Freeway Lane Capacity">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Grid & Axes */}
         <line x1="45" y1="34" x2="45" y2="168" stroke="#64748b" strokeWidth="1.5" />
         <line x1="45" y1="168" x2="385" y2="168" stroke="#64748b" strokeWidth="1.5" />
@@ -1236,7 +1236,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Transport Economics Cost-Benefit Cash Flow">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Baseline */}
         <line x1="35" y1="158" x2="220" y2="158" stroke="#64748b" strokeWidth="1.5" />
         {/* PV Cost vs PV Benefit Bars */}
@@ -1255,7 +1255,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
           {lang === 'fa' ? 'ارزش حال منافع' : 'PV Benefits'}
         </text>
         {/* Summary CBA Card Inside SVG */}
-        <rect x="236" y="34" width="160" height="128" rx="8" className="fill-white dark:fill-[#111D22]" stroke={isViable ? '#0d9488' : '#e11d48'} strokeWidth="1.5" />
+        <rect x="236" y="34" width="160" height="128" rx="8" className="fill-white dark:fill-[#122333]" stroke={isViable ? '#0d9488' : '#e11d48'} strokeWidth="1.5" />
         <text x="316" y="54" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9px] font-semibold">
           {lang === 'fa' ? `افق ${life.toFixed(0)} سال · تنزیل ${(rate * 100).toFixed(1)}٪` : `${life.toFixed(0)}-yr Horizon @ ${(rate * 100).toFixed(1)}%`}
         </text>
@@ -1291,7 +1291,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Traffic Noise Spreading & Acoustic Barrier">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Ground & Roadway */}
         <line x1="25" y1="158" x2="395" y2="158" stroke="#64748b" strokeWidth="2" />
         <rect x="36" y="146" width="66" height="12" fill="#334155" />
@@ -1318,7 +1318,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
           {`d = ${dist.toFixed(0)} m`}
         </text>
         {/* FHWA NAC 67 dBA Threshold Badge */}
-        <rect x="242" y="24" width="154" height="36" rx="7" className="fill-white dark:fill-[#111D22]" stroke={isOver ? '#e11d48' : '#059669'} />
+        <rect x="242" y="24" width="154" height="36" rx="7" className="fill-white dark:fill-[#122333]" stroke={isOver ? '#e11d48' : '#059669'} />
         <text x="319" y="40" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">FHWA NAC Residential Limit: 67 dBA</text>
         <text x="319" y="53" textAnchor="middle" className={isOver ? 'fill-rose-600 text-[9px] font-bold' : 'fill-emerald-700 dark:fill-emerald-400 text-[9px] font-bold'}>
           {isOver ? '▲ Exceeds 67 dBA Criterion' : '✓ Within 67 dBA NAC Limit'}
@@ -1342,9 +1342,9 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
 
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Green Highway RAP & Climate Flood Resilience">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Left Card: Green Pavement RAP Share */}
-        <rect x="26" y="34" width="174" height="128" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#0d9488" strokeWidth="1.5" />
+        <rect x="26" y="34" width="174" height="128" rx="8" className="fill-white dark:fill-[#122333]" stroke="#0d9488" strokeWidth="1.5" />
         <text x="113" y="56" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[10px] font-bold">
           {lang === 'fa' ? 'آسفالت بازیافتی راه سبز (RAP)' : 'Green Highway RAP Mix'}
         </text>
@@ -1361,7 +1361,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Right Card: Climate Flood Resilience */}
-        <rect x="220" y="34" width="174" height="128" rx="8" className="fill-white dark:fill-[#111D22]" stroke={riskHigh ? '#d97706' : '#0284c7'} strokeWidth="1.5" />
+        <rect x="220" y="34" width="174" height="128" rx="8" className="fill-white dark:fill-[#122333]" stroke={riskHigh ? '#d97706' : '#0284c7'} strokeWidth="1.5" />
         <text x="307" y="56" textAnchor="middle" className="fill-sky-800 dark:fill-sky-300 text-[10px] font-bold">
           {lang === 'fa' ? 'تاب‌آوری سیلاب اقلیمی' : 'Climate Flood Resilience'}
         </text>
@@ -1387,30 +1387,30 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
   if (type === 'hwy_bim_workflow') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway BIM, GIS & Traffic Simulation Toolchain">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Stage 1: GIS / DEM */}
-        <rect x="18" y="34" width="84" height="72" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#0d9488" strokeWidth="1.5" />
+        <rect x="18" y="34" width="84" height="72" rx="8" className="fill-white dark:fill-[#122333]" stroke="#0d9488" strokeWidth="1.5" />
         <text x="60" y="54" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-bold">GIS / DEM</text>
         <text x="60" y="70" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px]">QGIS · ArcGIS</text>
         <text x="60" y="84" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px]">LiDAR / Corridor</text>
         <line x1="102" y1="70" x2="118" y2="70" stroke="#0d9488" strokeWidth="1.8" />
         <polygon points="118,66 125,70 118,74" fill="#0d9488" />
         {/* Stage 2: Corridor 3D BIM */}
-        <rect x="125" y="34" width="86" height="72" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#0284c7" strokeWidth="1.5" />
+        <rect x="125" y="34" width="86" height="72" rx="8" className="fill-white dark:fill-[#122333]" stroke="#0284c7" strokeWidth="1.5" />
         <text x="168" y="54" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9.5px] font-bold">3D BIM Design</text>
         <text x="168" y="70" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px]">Civil 3D / OpenRoads</text>
         <text x="168" y="84" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px]">Align · Cut/Fill</text>
         <line x1="211" y1="70" x2="227" y2="70" stroke="#0284c7" strokeWidth="1.8" />
         <polygon points="227,66 234,70 227,74" fill="#0284c7" />
         {/* Stage 3: Traffic & Pavement */}
-        <rect x="234" y="34" width="84" height="72" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#7c3aed" strokeWidth="1.5" />
+        <rect x="234" y="34" width="84" height="72" rx="8" className="fill-white dark:fill-[#122333]" stroke="#7c3aed" strokeWidth="1.5" />
         <text x="276" y="54" textAnchor="middle" className="fill-violet-700 dark:fill-violet-300 text-[9.5px] font-bold">Sim & Pavement</text>
         <text x="276" y="70" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px]">SUMO · Vissim · HCS</text>
         <text x="276" y="84" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px]">HDM-4 / ME</text>
         <line x1="318" y1="70" x2="334" y2="70" stroke="#7c3aed" strokeWidth="1.8" />
         <polygon points="334,66 341,70 334,74" fill="#7c3aed" />
         {/* Stage 4: Open Automation */}
-        <rect x="341" y="34" width="62" height="72" rx="8" className="fill-white dark:fill-[#111D22]" stroke="#059669" strokeWidth="1.5" />
+        <rect x="341" y="34" width="62" height="72" rx="8" className="fill-white dark:fill-[#122333]" stroke="#059669" strokeWidth="1.5" />
         <text x="372" y="54" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[9.5px] font-bold">QA / Auto</text>
         <text x="372" y="70" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px]">Python</text>
         <text x="372" y="84" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px]">Excel / IFC</text>
@@ -1444,9 +1444,9 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
   if (type === 'hwy_capstone_cycle') {
     return (
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="8 Virtual Labs and 13 Capstone Projects Engineering Cycle">
-        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Top Row: 8 Virtual Labs */}
-        <rect x="24" y="24" width="372" height="70" rx="10" className="fill-white dark:fill-[#111D22]" stroke="#0284c7" strokeWidth="1.5" />
+        <rect x="24" y="24" width="372" height="70" rx="10" className="fill-white dark:fill-[#122333]" stroke="#0284c7" strokeWidth="1.5" />
         <text x="210" y="44" textAnchor="middle" className="fill-sky-800 dark:fill-sky-300 text-[10.5px] font-bold">
           {lang === 'fa' ? '۸ آزمایشگاه مجازی تعاملی (ورودی متغیر + محدودیت علمی)' : '8 Interactive Virtual Highway & Traffic Labs'}
         </text>
@@ -1485,7 +1485,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
   // Default: hwy_functional_crosssection
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Typical Cross Section">
-      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1418]" />
+      <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       {/* ROW boundary */}
       <line x1="25" y1="36" x2="25" y2="178" stroke="#94a3b8" strokeDasharray="4 3" />
       <line x1="395" y1="36" x2="395" y2="178" stroke="#94a3b8" strokeDasharray="4 3" />

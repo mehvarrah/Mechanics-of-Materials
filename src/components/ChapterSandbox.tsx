@@ -783,7 +783,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
   const sim = renderSimulation();
 
   return (
-    <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+    <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">{titleText}</h3>
         <button
@@ -798,7 +798,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
 
       {/* Two-Zone Sandbox Layout: Visual Stage + Parameter Control Deck */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-center">
+        <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-center">
           {sim.svg}
         </div>
         <div className="lg:col-span-5 space-y-4">

@@ -137,7 +137,7 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
   };
 
   return (
-    <section className="bg-white dark:bg-[#111D22] border border-amber-200 dark:border-amber-900/50 rounded-2xl p-5 sm:p-6 space-y-4">
+    <section className="bg-white dark:bg-[#122333] border border-amber-200 dark:border-amber-900/50 rounded-2xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
         <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -159,7 +159,7 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
           return (
             <div
               key={item.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-2.5"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 flex-1 min-w-[200px]">
@@ -178,7 +178,7 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                       st === 'confident'
                         ? 'bg-emerald-600 border-emerald-600 text-white'
-                        : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
+                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
                     }`}
                   >
                     {uiLang === 'fa' ? 'بلدم ✓' : 'I Know This ✓'}
@@ -211,7 +211,7 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
                     <RichMathText text={langMode === 'en' ? item.remedialBodyEn : item.remedialBodyFa} />
                   </p>
                   {item.remedialLatex && (
-                    <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-amber-200 dark:border-amber-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-amber-200 dark:border-amber-900/60 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={item.remedialLatex} displayMode size="sm" />
                     </div>
                   )}
@@ -327,7 +327,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
   };
 
   return (
-    <section className="bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-900/60 rounded-2xl p-5 sm:p-6 space-y-5">
+    <section className="bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-900/60 rounded-2xl p-5 sm:p-6 space-y-5">
       {/* Header + Solve-First vs Walkthrough Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="space-y-1">
@@ -355,7 +355,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
               studyMode === 'solve_first'
                 ? 'bg-teal-700 border-teal-700 text-white'
-                : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
             }`}
           >
             {uiLang === 'fa' ? 'ابتدا خودم حل کنم' : 'Solve Myself First'}
@@ -366,7 +366,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
               studyMode === 'walkthrough'
                 ? 'bg-sky-700 border-sky-700 text-white'
-                : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
             }`}
           >
             {uiLang === 'fa' ? 'نمایش حل تشریحی' : 'Show Full Walkthrough'}
@@ -407,7 +407,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
               className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
                 currentProblem.id === prob.id
                   ? 'bg-slate-900 dark:bg-teal-800 border-slate-900 dark:border-teal-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
               {uiLang === 'fa' ? `مسئله ${idx + 1}` : `Problem ${idx + 1}`}
@@ -417,7 +417,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
       </div>
 
       {/* Current Problem Box */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             <RichMathText text={langMode === 'en' ? currentProblem.titleEn : currentProblem.titleFa} />
@@ -432,14 +432,14 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
           </button>
         </div>
 
-        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3">
           <RichMathText text={langMode === 'en' ? currentProblem.contextEn : currentProblem.contextFa} />
         </p>
 
         {studyMode === 'walkthrough' ? (
           <div className="space-y-3">
             {currentProblem.steps.map((st, idx) => (
-              <div key={st.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3.5 space-y-2">
+              <div key={st.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3.5 space-y-2">
                 <div className="text-xs font-bold text-teal-800 dark:text-teal-300">
                   {uiLang === 'fa' ? `گام ${idx + 1}: ` : `Step ${idx + 1}: `}
                   <RichMathText text={langMode === 'en' ? st.promptEn : st.promptFa} />
@@ -448,7 +448,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   <RichMathText text={langMode === 'en' ? st.solutionEn : st.solutionFa} />
                 </p>
                 {st.solutionLatex && (
-                  <div dir="ltr" className="bg-slate-50 dark:bg-[#0D161A] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={st.solutionLatex} displayMode size="sm" />
                   </div>
                 )}
@@ -471,7 +471,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   onClick={() =>
                     setStepIndexByProb((p) => ({ ...p, [currentProblem.id]: Math.max(0, currentStepIdx - 1) }))
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                 >
                   {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
                   <span>{uiLang === 'fa' ? 'مرحله قبل' : 'Prev Step'}</span>
@@ -494,7 +494,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
             </div>
 
             {/* Active Step Question Card */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-3">
               <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
                 <RichMathText text={langMode === 'en' ? currentStep.promptEn : currentStep.promptFa} />
               </div>
@@ -511,7 +511,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                         setNumericInputs((p) => ({ ...p, [currentStep.id]: e.target.value }))
                       }
                       placeholder={uiLang === 'fa' ? 'پاسخ عددی...' : 'Numeric answer...'}
-                      className="w-44 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] px-3 py-1.5 text-sm font-mono-tabular text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+                      className="w-44 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] px-3 py-1.5 text-sm font-mono-tabular text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
                     />
                     {currentStep.unit && (
                       <span dir="ltr" className="text-xs font-mono-tabular font-bold text-slate-500 dark:text-slate-400">
@@ -543,7 +543,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                           className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer ${
                             selected
                               ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 font-semibold'
-                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300'
+                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <RichMathText text={opt} />
@@ -591,7 +591,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                     currentAux.hint
                       ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
@@ -603,7 +603,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                     currentAux.simpler
                       ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <Lightbulb className="w-3.5 h-3.5" />
@@ -615,7 +615,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                     currentAux.deeper
                       ? 'bg-violet-700 border-violet-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
@@ -627,7 +627,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                     currentAux.remedial
                       ? 'bg-amber-600 border-amber-600 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <Compass className="w-3.5 h-3.5" />
@@ -639,7 +639,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                     currentAux.full
                       ? 'bg-emerald-700 border-emerald-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -679,7 +679,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                     <RichMathText text={langMode === 'en' ? currentStep.solutionEn : currentStep.solutionFa} />
                   </div>
                   {currentStep.solutionLatex && (
-                    <div dir="ltr" className="bg-white dark:bg-[#111D22] border border-emerald-200 dark:border-emerald-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                    <div dir="ltr" className="bg-white dark:bg-[#122333] border border-emerald-200 dark:border-emerald-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                       <TextbookMath expr={currentStep.solutionLatex} displayMode size="sm" />
                     </div>
                   )}
@@ -691,7 +691,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
       </div>
 
       {/* Adaptive End-of-Session Recommendation */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
           <Sparkles className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
           <span>

@@ -245,7 +245,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
   return (
     <section
       id="energy-methods-lab"
-      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
     >
       {/* Header & Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -297,7 +297,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 active
                   ? 'bg-teal-700 text-white border-teal-700'
-                  : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
+                  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
               }`}
             >
               {uiLang === 'fa' ? tab.fa : tab.en}
@@ -313,7 +313,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Controls Column */}
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600" />
@@ -348,7 +348,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                     className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                       bmMode === m.id
                         ? 'bg-sky-600 text-white border-sky-600'
-                        : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     {uiLang === 'fa' ? m.fa : m.en}
@@ -363,7 +363,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     bmDof === 'deflection'
                       ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'خیز عمودی Δ (Pv = 1 kN)' : 'Vertical Deflection Δ (Pv=1)'}
@@ -374,7 +374,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     bmDof === 'rotation'
                       ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'دوران θ (Mv = 1 kN·m)' : 'Slope Rotation θ (Mv=1)'}
@@ -492,7 +492,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                 <>
                   <svg
                     viewBox="0 0 520 265"
-                    className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+                    className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
                   >
                     <defs>
                       <marker id={arrRed} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -555,7 +555,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-3">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3">
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
                         {uiLang === 'fa' ? 'انرژی کرنشی کل U' : 'Strain Energy U'}
                       </div>
@@ -597,7 +597,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   </div>
 
                   {/* Interactive Student Check */}
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2.5 text-xs">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2.5 text-xs">
                     <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <Target className="w-3.5 h-3.5 text-sky-600" />
                       <span>
@@ -617,7 +617,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                           setBmQuizChecked(false);
                         }}
                         placeholder={bmDof === 'deflection' ? 'e.g. 38.67' : 'e.g. 14.00'}
-                        className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-3 py-1.5 font-mono-tabular text-xs"
+                        className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-3 py-1.5 font-mono-tabular text-xs"
                       />
                       <button
                         type="button"
@@ -663,7 +663,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
       {activeTab === 'truss_unit_load_least_work' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-teal-600" />
                 <span>{t('مدل خرپا و پارامترهای سختی محوری EA', 'Truss Mode & Axial Stiffness Parameters')}</span>
@@ -679,7 +679,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     trMode === 'det_truss_4node'
                       ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'خرپای معین ۵ عضوی (Ds=0)' : 'Determinate 5-Bar Truss'}
@@ -693,7 +693,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     trMode === 'indet_3bar_least_work'
                       ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'خرپای نامعین کمترین کار (Ds=1)' : 'Indet 3-Bar Least Work (Ds=1)'}
@@ -708,7 +708,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
                       trTarget === 'vertical_D'
                         ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     {uiLang === 'fa' ? 'هدف: خیز قائم D (Δ_Dy)' : 'Target: Vertical Δ_Dy'}
@@ -719,7 +719,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
                       trTarget === 'horizontal_C'
                         ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     {uiLang === 'fa' ? 'هدف: لغزش غلتک C (Δ_Cx)' : 'Target: Roller Δ_Cx'}
@@ -780,7 +780,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
               </div>
 
               {/* Student Check */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3.5 space-y-2 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3.5 space-y-2 text-xs">
                 <div className="font-bold text-slate-900 dark:text-white">
                   {trMode === 'det_truss_4node'
                     ? t('تمرین: مجموع Σ(n·N·L/EA) برای گره هدف بر حسب mm چند است؟', 'Check: Compute target displacement Σ(n·N·L/EA) in mm:')
@@ -796,7 +796,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                       setTrQuizChecked(false);
                     }}
                     placeholder={trMode === 'det_truss_4node' ? 'e.g. 2.625' : 'e.g. 44.47'}
-                    className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] px-2.5 py-1.5 font-mono-tabular text-xs"
+                    className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] px-2.5 py-1.5 font-mono-tabular text-xs"
                   />
                   <button
                     type="button"
@@ -834,7 +834,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                 <>
                   <svg
                     viewBox="0 0 460 190"
-                    className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+                    className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
                   >
                     <defs>
                       <marker id={`trRed_${uid}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -904,7 +904,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                     <table className="w-full text-[11px] sm:text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 dark:bg-[#0D161A] border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+                        <tr className="bg-slate-50 dark:bg-[#0B1722] border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
                           <th className="py-2 px-2.5 text-start">{uiLang === 'fa' ? 'عضو' : 'Member'}</th>
                           <th className="py-2 px-2 text-end">L (m)</th>
                           <th className="py-2 px-2 text-end">N_real (kN)</th>
@@ -947,7 +947,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                         {trRes.targetDisp_mm.toFixed(3)} mm
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-3">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3">
                       <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         {uiLang === 'fa' ? 'تعادل کار و انرژی (U − We)' : 'Energy Audit (U − We)'}
                       </div>
@@ -980,7 +980,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
       {/* ===================================================================== */}
       {activeTab === 'potential_energy_spring_beam' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5 text-xs">
+          <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5 text-xs">
             <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-violet-600" />
               <span>{t('اصل کمینه انرژی پتانسیل کل (Π = U + Ω)', 'Minimum Total Potential Energy (Π = U + Ω)')}</span>
@@ -1029,21 +1029,21 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
             </button>
 
             <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-2.5">
                 <div className="text-[10.5px] text-slate-500">{uiLang === 'fa' ? 'تغییرمکان تعادل v_eq' : 'Equilibrium v_eq'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-400">{peRes.vEquilibrium_mm.toFixed(2)} mm</div>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-2.5">
                 <div className="text-[10.5px] text-slate-500">{uiLang === 'fa' ? 'نیروی نامتوازن dΠ/dv' : 'Out-of-Balance dΠ/dv'}</div>
                 <div dir="ltr" className={`font-mono-tabular font-bold ${Math.abs(peRes.outOfBalanceAtTrial_kN) < 0.5 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                   {peRes.outOfBalanceAtTrial_kN.toFixed(2)} kN
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-2.5">
                 <div className="text-[10.5px] text-slate-500">{uiLang === 'fa' ? 'پتانسیل آزمایشی Π(v)' : 'Trial Potential Π(v)'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-violet-700 dark:text-violet-300">{peRes.piAtTrial_kJ.toFixed(4)} kJ</div>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-2.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-2.5">
                 <div className="text-[10.5px] text-slate-500">{uiLang === 'fa' ? 'کمینه انرژی Π_min' : 'Minimum Π_min'}</div>
                 <div dir="ltr" className="font-mono-tabular font-bold text-teal-800 dark:text-teal-300">{peRes.piMin_kJ.toFixed(4)} kJ</div>
               </div>
@@ -1051,7 +1051,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
           </div>
 
           <div className="xl:col-span-7">
-            <svg viewBox="0 0 500 245" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+            <svg viewBox="0 0 500 245" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
               {/* Zero line */}
               <line x1="52" y1={peSvgData.mapY(0)} x2="472" y2={peSvgData.mapY(0)} stroke="#94a3b8" strokeDasharray="3 3" />
               <line x1={peSvgData.mapX(0)} y1="22" x2={peSvgData.mapX(0)} y2="220" stroke="#475569" strokeWidth="1.2" />

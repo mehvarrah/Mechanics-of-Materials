@@ -26,9 +26,14 @@ import { ADVANCED_TOPICS_GUIDES } from '../src/data/advanced_topics_data';
 import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
 import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
-import { FAC02_BIBLIOGRAPHY } from '../src/data/fac02_core_curriculum';
+import {
+  FAC02_BIBLIOGRAPHY,
+  FAC02_CURRICULUM_MODULES,
+  FAC02_VIRTUAL_LABS_PLAN,
+} from '../src/data/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../src/data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../src/data/fac04_core_curriculum';
+import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals';
 
 let passed = 0;
@@ -237,6 +242,55 @@ for (const [facName, dict] of [
     for (const bid of lesson.academicExt?.bibliographyIds ?? []) {
       check(`${facName}/${lesson.subtopicId} bibliographyId "${bid}" resolves`, validBibIds.has(bid));
     }
+  }
+}
+
+console.log('=== 7. Verifying Faculty 2 (Structural Analysis — CE-200) Phases 1–13 Complete Integrity ===');
+{
+  const fac02Meta = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac02');
+  check('fac02 exists in UNIVERSITY_FACULTIES', Boolean(fac02Meta));
+  const subtopics = fac02Meta?.subtopics ?? [];
+  check('fac02 has 22 complete subtopics (SA-101 through SA-420)', subtopics.length === 22, `found ${subtopics.length}`);
+  assertUniqueIds('fac02.subtopics', subtopics.map((s) => s.id));
+
+  for (const st of subtopics) {
+    const lesson = FAC02_STRUCTURAL_LESSONS[st.id];
+    check(`fac02 subtopic ${st.id} exists in FAC02_STRUCTURAL_LESSONS`, Boolean(lesson));
+    if (lesson) {
+      check(`fac02 lesson ${st.id} has academicExt + interactiveSandboxType`, Boolean(lesson.academicExt?.interactiveSandboxType));
+      check(
+        `fac02 lesson ${st.id} has prereqs, tieredExamples & interactiveWalkthroughs`,
+        Boolean(
+          (lesson.academicExt?.beforeYouStartPrereqs?.length ?? 0) >= 1 &&
+          (lesson.academicExt?.tieredExamples?.length ?? 0) >= 1 &&
+          (lesson.academicExt?.interactiveWalkthroughs?.length ?? 0) >= 1
+        )
+      );
+    }
+  }
+
+  // Verify exact 1..171 topic coverage with zero gaps or duplicates
+  const coveredTopics = new Set<number>();
+  for (const mod of FAC02_CURRICULUM_MODULES) {
+    check(`fac02 module ${mod.code} has at least 1 active lessonId`, mod.existingLessonIds.length >= 1);
+    for (const lid of mod.existingLessonIds) {
+      check(`fac02 module ${mod.code} lessonId "${lid}" resolves`, Boolean(FAC02_STRUCTURAL_LESSONS[lid]));
+    }
+    for (const t of mod.coveredTopicNumbers) {
+      coveredTopics.add(t);
+    }
+  }
+  const missingTopics: number[] = [];
+  for (let t = 1; t <= 171; t++) {
+    if (!coveredTopics.has(t)) missingTopics.push(t);
+  }
+  check('fac02 curriculum covers all 171 topics (1..171) with zero gaps', missingTopics.length === 0, missingTopics.join(', '));
+
+  // Verify all 22 virtual labs are active and bound to valid lessonIds
+  check('FAC02_VIRTUAL_LABS_PLAN has 22 labs', FAC02_VIRTUAL_LABS_PLAN.length === 22, `found ${FAC02_VIRTUAL_LABS_PLAN.length}`);
+  for (const lab of FAC02_VIRTUAL_LABS_PLAN) {
+    check(`fac02 virtual lab #${lab.labNum} (${lab.id}) status === existing_core`, lab.status === 'existing_core', lab.status);
+    check(`fac02 virtual lab #${lab.labNum} (${lab.id}) lessonId "${lab.lessonId}" resolves`, Boolean(FAC02_STRUCTURAL_LESSONS[lab.lessonId]));
   }
 }
 

@@ -89,7 +89,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
   ];
 
   return (
-    <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+    <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
       {/* Header & Reference Attribution */}
       <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E181D] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-0.5">
@@ -153,7 +153,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                   {/* Real Engineering Photo Card */}
-                  <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] overflow-hidden flex flex-col">
+                  <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] overflow-hidden flex flex-col">
                     <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
                       {!failedImages[visualPack.photo.src] ? (
                         <button
@@ -217,7 +217,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   </figure>
 
                   {/* Bespoke Vector Chapter Schematic / Plot */}
-                  <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+                  <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
                     <div className="space-y-0.5">
                       <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                         <RichMathText
@@ -231,7 +231,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white dark:bg-[#111D22] border border-slate-200/80 dark:border-slate-800 p-2 overflow-hidden">
+                    <div className="rounded-xl bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 p-2 overflow-hidden">
                       <MechanicsChapterDiagram chapterId={chapterMeta.id} langMode={langMode} />
                     </div>
 
@@ -269,13 +269,13 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   {fullLesson.parameters.map((param, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0D171B] p-4 space-y-2"
+                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] p-4 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
                             dir="ltr"
-                            className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold shrink-0"
+                            className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-800/70 text-teal-800 dark:text-teal-300 font-semibold shrink-0"
                           >
                             <TextbookMath expr={param.symbol} displayMode={false} size="sm" />
                           </span>
@@ -349,7 +349,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                 )}
               </div>
 
-              <div className="lg:col-span-4 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="lg:col-span-4 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                   {t('سرفصل‌های کلیدی این فصل', 'Core Learning Objectives')}
                 </div>
@@ -403,7 +403,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#0D171B]">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#0B1722]">
                   <table className="w-full text-xs text-start border-collapse">
                     <thead>
                       <tr className="bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
@@ -480,7 +480,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   {fullLesson.lessons.map((sec, idx) => (
                     <article
                       key={idx}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D171B] p-5 space-y-3"
+                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-5 space-y-3"
                     >
                       <div className="space-y-0.5">
                         <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -515,7 +515,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                       {sec.formula && (
                         <div
                           dir="ltr"
-                          className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                          className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                         >
                           <TextbookMath expr={sec.formula} displayMode size="sm" />
                         </div>
@@ -562,7 +562,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                   </span>
                 </div>
 
-                <div className="rounded-lg bg-white dark:bg-[#111D22] border border-emerald-200/80 dark:border-emerald-900/50 p-3.5 space-y-1.5">
+                <div className="rounded-lg bg-white dark:bg-[#122333] border border-emerald-200/80 dark:border-emerald-900/50 p-3.5 space-y-1.5">
                   <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                     {t('صورت مسئله و داده‌ها', 'Problem Statement & Given Data')}
                   </div>
@@ -636,7 +636,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
               {chapterMeta.solvingSteps.map((st, idx) => (
                 <div
                   key={idx}
-                  className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2"
+                  className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2"
                 >
                   <div className="flex items-start gap-2.5">
                     <span className="w-6 h-6 rounded-md bg-teal-700 text-white font-mono-tabular text-xs font-bold flex items-center justify-center shrink-0">
@@ -743,7 +743,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
 
         {activeTab === 'conventions' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-400">
                 <Compass className="w-4 h-4 shrink-0" />
                 <span>{t('قرارداد علامت، یکاها و محدودیت فرمول‌ها', 'Sign Conventions, Units & Validity Limits')}</span>
@@ -767,7 +767,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
               )}
             </div>
 
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400">
                 <Wrench className="w-4 h-4 shrink-0" />
                 <span>{t('کاربردهای واقعی در مهندسی سازه و مکانیک', 'Real-World Engineering Applications')}</span>
@@ -805,7 +805,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-3xl w-full bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-2xl"
+            className="max-w-3xl w-full bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-2xl"
           >
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">

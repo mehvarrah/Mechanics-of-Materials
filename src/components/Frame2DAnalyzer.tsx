@@ -3907,7 +3907,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
       {/* Snap Step & Mobile Inspector Shortcut */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <div className="flex items-center gap-1 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 px-2 py-1.5 rounded-lg text-[11px] min-h-[36px]">
+        <div className="flex items-center gap-1 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 px-2 py-1.5 rounded-lg text-[11px] min-h-[36px]">
           <span className="text-slate-500 dark:text-slate-400">
             {uiLang === 'fa' ? 'گرید:' : 'Grid:'}
           </span>
@@ -4215,7 +4215,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={brushVal}
                       onChange={(e) => setBrushVal(Number(e.target.value) || 0)}
-                      className="w-16 min-h-[34px] px-2 py-1 text-center rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
+                      className="w-16 min-h-[34px] px-2 py-1 text-center rounded-md bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
                     />
                     <button
                       type="button"
@@ -4241,7 +4241,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           const raw = e.target.value;
                           setWEndBrush(raw === '' ? null : Number(raw) || 0);
                         }}
-                        className="w-16 min-h-[34px] px-2 py-1 rounded-md bg-white dark:bg-[#111D22] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
+                        className="w-16 min-h-[34px] px-2 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
                       />
                     </label>
                   )}
@@ -4331,7 +4331,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               className={`flex items-center gap-3 text-xs rounded-xl px-3 py-2 ${
                 isExpanded
                   ? 'bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-xl'
-                  : 'bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800'
+                  : 'bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800'
               }`}
             >
               <button
@@ -4393,14 +4393,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       {inspectorTab === 'editor' && (
         <div className="space-y-4 text-xs">
           {/* Node Editor */}
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
                 <span>{uiLang === 'fa' ? 'گره' : 'Node'}</span>
                 <select
                   value={selectedNodeId}
                   onChange={(e) => setSelectedNodeId(e.target.value)}
-                  className="px-2 py-1 rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs"
+                  className="px-2 py-1 rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs"
                 >
                   <option value="">{uiLang === 'fa' ? '— انتخاب گره —' : '— Select Node —'}</option>
                   {model.nodes.map((n) => (
@@ -4439,7 +4439,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeNode.x}
                       onChange={(e) => updateNode(activeNode.id, { x: Number(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
@@ -4450,7 +4450,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeNode.y}
                       onChange={(e) => updateNode(activeNode.id, { y: Number(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1 col-span-2">
@@ -4471,7 +4471,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             : {}),
                         });
                       }}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700"
                     >
                       <option value="free">{uiLang === 'fa' ? 'آزاد' : 'Free'}</option>
                       <option value="pin">{uiLang === 'fa' ? 'مفصلی' : 'Pin'}</option>
@@ -4489,7 +4489,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeNode.fx_kN}
                       onChange={(e) => updateNode(activeNode.id, { fx_kN: Number(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
@@ -4500,7 +4500,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeNode.fy_kN}
                       onChange={(e) => updateNode(activeNode.id, { fy_kN: Number(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1 col-span-2">
@@ -4511,7 +4511,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeNode.mz_kNm}
                       onChange={(e) => updateNode(activeNode.id, { mz_kNm: Number(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                 </div>
@@ -4535,7 +4535,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               supportAngleDeg: Number(e.target.value) || 0,
                             })
                           }
-                          className="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-sm font-bold"
+                          className="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular text-sm font-bold"
                         />
                         <button
                           type="button"
@@ -4594,7 +4594,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           dir="ltr"
                           value={activeNode.springKx_kNm ?? 0}
                           onChange={(e) => updateNode(activeNode.id, { springKx_kNm: Math.max(0, Number(e.target.value) || 0) })}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
@@ -4606,7 +4606,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           dir="ltr"
                           value={activeNode.springKy_kNm ?? 0}
                           onChange={(e) => updateNode(activeNode.id, { springKy_kNm: Math.max(0, Number(e.target.value) || 0) })}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
@@ -4618,7 +4618,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           dir="ltr"
                           value={activeNode.springKrz_kNmRad ?? 0}
                           onChange={(e) => updateNode(activeNode.id, { springKrz_kNmRad: Math.max(0, Number(e.target.value) || 0) })}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                     </div>
@@ -4639,7 +4639,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           dir="ltr"
                           value={activeNode.settleX_mm ?? 0}
                           onChange={(e) => updateNode(activeNode.id, { settleX_mm: Number(e.target.value) || 0 })}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
@@ -4650,7 +4650,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           dir="ltr"
                           value={activeNode.settleY_mm ?? 0}
                           onChange={(e) => updateNode(activeNode.id, { settleY_mm: Number(e.target.value) || 0 })}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
@@ -4661,7 +4661,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           dir="ltr"
                           value={activeNode.settleTheta_mrad ?? 0}
                           onChange={(e) => updateNode(activeNode.id, { settleTheta_mrad: Number(e.target.value) || 0 })}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                     </div>
@@ -4672,14 +4672,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           </div>
 
           {/* Member Editor */}
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
                 <span>{uiLang === 'fa' ? 'عضو' : 'Member'}</span>
                 <select
                   value={activeMember?.id || ''}
                   onChange={(e) => setSelectedMemberId(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs sm:text-sm"
+                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular text-xs sm:text-sm"
                 >
                   <option value="">{uiLang === 'fa' ? '— انتخاب عضو —' : '— Select Member —'}</option>
                   {model.members.map((m) => (
@@ -4735,7 +4735,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           });
                         }
                       }}
-                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700"
                     >
                       <option value="custom">{uiLang === 'fa' ? 'سفارشی' : 'Custom'}</option>
                       {SECTION_PROFILES.map((p) => (
@@ -4754,7 +4754,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           kind: e.target.value as 'frame' | 'truss',
                         })
                       }
-                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700"
                     >
                       <option value="frame">{uiLang === 'fa' ? 'قابی (خمشی)' : 'Frame'}</option>
                       <option value="truss">{uiLang === 'fa' ? 'خرپایی (محوری)' : 'Truss'}</option>
@@ -4769,7 +4769,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   const activeMoms = getMemberMomentLoads(activeMember);
                   const totalLoads = activeDists.length + activePts.length + activeMoms.length;
                   return (
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#111D22] p-3 space-y-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#122333] p-3 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                           {uiLang === 'fa'
@@ -4830,7 +4830,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       )}
 
                       {totalLoads === 0 && (
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] rounded-lg px-2.5 py-2">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0B1722] rounded-lg px-2.5 py-2">
                           <span>
                             {uiLang === 'fa'
                               ? 'بدون بار — می‌توانید چند بار متمرکز، گسترده و ممان را هم‌زمان ترکیب کنید.'
@@ -4920,7 +4920,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                             <label className="space-y-0.5">
@@ -4943,7 +4943,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                             <label className="space-y-0.5">
@@ -4965,7 +4965,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-1.5 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                                className="w-full px-1.5 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700"
                               >
                                 <option value="gravity">{uiLang === 'fa' ? 'ثقلی ↓' : 'Grav'}</option>
                                 <option value="global_x">{uiLang === 'fa' ? 'افقی →' : 'Horz'}</option>
@@ -4998,7 +4998,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                             <label className="space-y-0.5 col-span-2">
@@ -5025,7 +5025,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                           </div>
@@ -5073,7 +5073,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                             <label className="space-y-0.5">
@@ -5098,7 +5098,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                             <label className="space-y-0.5">
@@ -5120,7 +5120,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-1.5 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700"
+                                className="w-full px-1.5 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700"
                               >
                                 <option value="gravity">{uiLang === 'fa' ? 'ثقلی ↓' : 'Grav'}</option>
                                 <option value="global_x">{uiLang === 'fa' ? 'افقی →' : 'Horz'}</option>
@@ -5171,7 +5171,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                             <label className="space-y-0.5">
@@ -5196,7 +5196,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                                     }),
                                   }));
                                 }}
-                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                                className="w-full px-2 py-1 text-xs rounded bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                               />
                             </label>
                           </div>
@@ -5215,7 +5215,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeMember.E_GPa}
                       onChange={(e) => updateMember(activeMember.id, { E_GPa: Number(e.target.value) || 200 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
@@ -5226,7 +5226,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeMember.A_cm2}
                       onChange={(e) => updateMember(activeMember.id, { A_cm2: Number(e.target.value) || 10 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
@@ -5237,7 +5237,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeMember.I_cm4}
                       onChange={(e) => updateMember(activeMember.id, { I_cm4: Number(e.target.value) || 100 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
@@ -5248,7 +5248,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeMember.h_mm ?? 240}
                       onChange={(e) => updateMember(activeMember.id, { h_mm: Number(e.target.value) || 240 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
@@ -5259,7 +5259,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       dir="ltr"
                       value={activeMember.fy_MPa ?? 240}
                       onChange={(e) => updateMember(activeMember.id, { fy_MPa: Number(e.target.value) || 240 })}
-                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                 </div>
@@ -5300,7 +5300,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         dir="ltr"
                         value={activeMember.deltaT_C ?? 0}
                         onChange={(e) => updateMember(activeMember.id, { deltaT_C: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                       />
                     </label>
                     <label className="space-y-1">
@@ -5312,7 +5312,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         disabled={activeMember.kind === 'truss'}
                         value={activeMember.tempGrad_C ?? 0}
                         onChange={(e) => updateMember(activeMember.id, { tempGrad_C: Number(e.target.value) || 0 })}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular disabled:opacity-45"
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular disabled:opacity-45"
                       />
                     </label>
                     <label className="space-y-1">
@@ -5324,7 +5324,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         dir="ltr"
                         value={activeMember.alpha_1e6 ?? 12}
                         onChange={(e) => updateMember(activeMember.id, { alpha_1e6: Math.max(0, Number(e.target.value) || 12) })}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+                        className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                       />
                     </label>
                   </div>
@@ -5336,7 +5336,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       )}
 
       {inspectorTab === 'member_diag' && !probeMemberResult && (
-        <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
+        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
           {uiLang === 'fa'
             ? 'ابتدا حداقل یک عضو ترسیم و تکیه‌گاه‌ها را نصب کنید تا نمودارهای داخلی عضو نمایش داده شوند.'
             : 'Draw and constrain at least one member to inspect its section M/V/N plots.'}
@@ -5352,7 +5352,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             <select
               value={probeMemberResult.memberId}
               onChange={(e) => setSelectedMemberId(e.target.value)}
-              className="px-2 py-1 rounded bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-700 font-mono-tabular"
+              className="px-2 py-1 rounded bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 font-mono-tabular"
             >
               {solved.memberResults.map((mr) => (
                 <option key={mr.memberId} value={mr.memberId}>
@@ -5362,7 +5362,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             </select>
           </div>
 
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
             <div className="flex justify-between font-mono-tabular">
               <span>{uiLang === 'fa' ? 'مکان مقطع s' : 'Position s'}</span>
               <span dir="ltr" className="font-bold text-teal-700 dark:text-teal-400">
@@ -5403,7 +5403,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             )}
           </div>
 
-          <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+          <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
             {(() => {
               const x0 = 38;
               const x1 = 318;
@@ -5613,7 +5613,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             </span>
           </div>
           {solved.ok && (
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
               <div className="font-bold text-teal-700 dark:text-teal-400">
                 {uiLang === 'fa' ? 'خلاصه کنترل مهندسی مدل فعلی' : 'Live Engineering Equilibrium Audit'}
               </div>
@@ -5628,14 +5628,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </div>
             </div>
           )}
-          <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-teal-800 dark:text-teal-300">
+          <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-teal-800 dark:text-teal-300">
             <TextbookMath
               expr={`[K^{(e)}] = [T]^T [k^{(e)}]_{\\text{local}} [T] \\;,\\quad \\sigma_{\\max} = \\dfrac{|N|}{A} + \\dfrac{|M|\\,(h/2)}{I} \\le f_y`}
               displayMode
               size="sm"
             />
           </div>
-          <div dir="ltr" className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-slate-800 dark:text-slate-200">
+          <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto text-slate-800 dark:text-slate-200">
             <TextbookMath
               expr={`r_{v1}^{(M_0)} = +\\dfrac{6 M_0 a b}{L^3} \\;,\\quad r_{\\theta 1}^{(M_0)} = \\dfrac{M_0 b(2a - b)}{L^2}`}
               displayMode
@@ -5675,7 +5675,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     >
       {/* Normal Mode Studio Header & Presets Bar */}
       {!isExpanded && (
-        <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-3 sm:px-5 sm:py-4 space-y-2.5 sm:space-y-3">
+        <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-3 sm:px-5 sm:py-4 space-y-2.5 sm:space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
             <div className="min-w-0">
               <div className="text-[11px] sm:text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
@@ -5798,7 +5798,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           className={
             isExpanded
               ? 'w-full h-full'
-              : 'min-w-0 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-2 sm:p-4 flex flex-col gap-2'
+              : 'min-w-0 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-2 sm:p-4 flex flex-col gap-2'
           }
         >
           {/* Normal Mode Top Tool Ribbon, Layer Strip & Contextual Bars */}
@@ -8413,7 +8413,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 const moms = getMemberMomentLoads(activeMember);
                 const hasAnyLoad = dists.length > 0 || pts.length > 0 || moms.length > 0;
                 return (
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-2 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-2 text-[11px]">
                     <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-slate-700 dark:text-slate-200">
                       <span className="font-bold text-teal-700 dark:text-teal-400">
                         {uiLang === 'fa' ? `عضو ${activeMember.label}` : `Member ${activeMember.label}`}
@@ -8570,7 +8570,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {uiLang === 'fa' ? 'حداکثر خیز' : 'Max Disp'}
                     </div>
@@ -8578,7 +8578,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       {solved.maxDisp_mm.toFixed(2)} mm
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {uiLang === 'fa' ? 'بیشینه |M|' : 'Peak |M|'}
                     </div>
@@ -8586,7 +8586,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       {solved.maxAbsM_kNm.toFixed(1)} kN·m
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {uiLang === 'fa' ? 'بیشینه |V|' : 'Peak |V|'}
                     </div>
@@ -8594,7 +8594,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       {solved.maxAbsV_kN.toFixed(1)} kN
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {uiLang === 'fa' ? 'بیشینه |N|' : 'Peak |N|'}
                     </div>
@@ -8602,7 +8602,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       {solved.maxAbsN_kN.toFixed(1)} kN
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {uiLang === 'fa' ? 'نسبت σ / مرجع' : 'Elastic σ / Ref'}
                     </div>
@@ -8628,7 +8628,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       );
                     })()}
                   </div>
-                  <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {uiLang === 'fa' ? 'نامعینی (Ds)' : 'Indet. (Ds)'}
                     </div>
@@ -8686,7 +8686,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         {!isExpanded && (
           <div
             ref={inspectorSectionRef}
-            className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4"
+            className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4"
           >
             {inspectorPanelBody}
           </div>

@@ -187,7 +187,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
   return (
     <section
       id="matrix-stiffness-lab"
-      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -239,7 +239,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 active
                   ? 'bg-teal-700 text-white border-teal-700'
-                  : 'bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
+                  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
               }`}
             >
               {uiLang === 'fa' ? tab.fa : tab.en}
@@ -255,7 +255,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Controls */}
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600" />
@@ -283,7 +283,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     elKind === 'truss_2d'
                       ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'المان خرپا 2D (۴×۴)' : '2D Truss Bar (4×4)'}
@@ -294,7 +294,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     elKind === 'frame_2d'
                       ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'المان قاب 2D (۶×۶)' : '2D Frame Element (6×6)'}
@@ -352,7 +352,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                     type="button"
                     onClick={() => setElAngle(ang)}
                     dir="ltr"
-                    className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-[11px] font-mono-tabular font-semibold hover:border-teal-500 cursor-pointer"
+                    className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-[11px] font-mono-tabular font-semibold hover:border-teal-500 cursor-pointer"
                   >
                     θ={ang}°
                   </button>
@@ -364,7 +364,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
             <div className="xl:col-span-7 space-y-3.5">
               <svg
                 viewBox="0 0 460 220"
-                className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+                className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
               >
                 <defs>
                   <marker id={arrSky} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -449,7 +449,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
           {elRes.valid && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-[11px]">
               {/* [k'] */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-3 space-y-2 overflow-x-auto">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3 space-y-2 overflow-x-auto">
                 <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
                   <span>{uiLang === 'fa' ? '۱) ماتریس سختی محلی [k′]' : '1) Local Matrix [k′]'}</span>
                   <span dir="ltr" className="font-mono-tabular text-slate-500">kN, m</span>
@@ -488,7 +488,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               </div>
 
               {/* [T] */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-3 space-y-2 overflow-x-auto">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3 space-y-2 overflow-x-auto">
                 <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
                   <span>{uiLang === 'fa' ? '۲) ماتریس تبدیل مختصات [T]' : '2) Transformation [T]'}</span>
                   <span dir="ltr" className="font-mono-tabular text-sky-700 dark:text-sky-300">{'{d′} = [T]{d}'}</span>
@@ -527,7 +527,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               </div>
 
               {/* [kGlobal] */}
-              <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/30 dark:bg-[#0D161A] p-3 space-y-2 overflow-x-auto">
+              <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/30 dark:bg-[#0B1722] p-3 space-y-2 overflow-x-auto">
                 <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
                   <span>{uiLang === 'fa' ? '۳) ماتریس کلی [k] = [T]ᵀ[k′][T]' : '3) Global [k] = [T]ᵀ[k′][T]'}</span>
                   <span dir="ltr" className="font-mono-tabular text-emerald-700 dark:text-emerald-300">k = kᵀ</span>
@@ -576,7 +576,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Controls */}
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-3.5">
+            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <Grid className="w-3.5 h-3.5 text-teal-600" />
                 <span>{t('مدل سازه، بارگذاری و سختی فنر تکیه‌گاهی', 'Structural Model, Nodal/UDL Loads & Elastic Spring (+k_s)')}</span>
@@ -593,7 +593,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     asPreset === 'truss_2bar_spring'
                       ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'خرپای ۲ میله + فنر (۶×۶)' : '2-Bar Truss + Spring (6×6)'}
@@ -608,7 +608,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
                     asPreset === 'frame_beam_portal'
                       ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {uiLang === 'fa' ? 'تیر پیوسته ۲ دهانه + UDL (۹×۹)' : '2-Span Beam + UDL (9×9)'}
@@ -633,7 +633,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                       className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
                         highlightMember === opt.id
                           ? 'bg-violet-700 text-white border-violet-700'
-                          : 'bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                       }`}
                     >
                       {uiLang === 'fa' ? opt.fa : opt.en}
@@ -707,7 +707,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               ) : (
                 <>
                   {/* Schematic SVG */}
-                  <svg viewBox="0 0 460 190" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+                  <svg viewBox="0 0 460 190" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                     {asPreset === 'truss_2bar_spring' ? (
                       <>
                         <text x="16" y="18" fontSize="10" fontWeight="700" fill="#0f766e">
@@ -799,7 +799,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
           {/* Interactive Global [K] Matrix + Free/Restrained Partition + Student Check */}
           {asRes.valid && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D161A] p-4 space-y-2.5 overflow-x-auto">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2.5 overflow-x-auto">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-900 dark:text-white">
                     {uiLang === 'fa'
@@ -841,7 +841,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                             const inM1 = inM1R && asRes.members[0]?.dofIndicesGlobal.includes(c);
                             const inM2 = inM2R && asRes.members[1]?.dofIndicesGlobal.includes(c);
                             const isSpring = r === c && (asRes.springContribDiag[r] ?? 0) > 0;
-                            let cellBg = 'bg-white dark:bg-[#111D22] text-slate-500';
+                            let cellBg = 'bg-white dark:bg-[#122333] text-slate-500';
                             if (highlightMember === 'm1' && inM1) {
                               cellBg = 'bg-teal-100 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 font-bold';
                             } else if (highlightMember === 'm2' && inM2) {
@@ -867,7 +867,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
 
               {/* Nodal Displacements, Support Reactions & Recovered Member End Forces */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-white">
                     {uiLang === 'fa' ? 'تغییرمکان گره‌های آزاد {d_f}' : 'Solved Free Displacements {d_f}'}
                   </div>
@@ -888,7 +888,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-white">
                     {uiLang === 'fa' ? 'واکنش‌های تکیه‌گاهی {R}' : 'Support Reactions {R}'}
                   </div>
@@ -909,13 +909,13 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-white">
                     {uiLang === 'fa' ? 'نیروهای داخلی اعضا {q′}' : 'Recovered Member Forces {q′}'}
                   </div>
                   <div className="space-y-1.5 text-[11px]">
                     {asRes.members.map((m) => (
-                      <div key={m.id} className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 p-2 space-y-1">
+                      <div key={m.id} className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2 space-y-1">
                         <div className="font-bold text-teal-800 dark:text-teal-300">
                           {uiLang === 'fa' ? m.labelFa : m.labelEn}
                         </div>
@@ -937,7 +937,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               </div>
 
               {/* Student Self-Check */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2 text-xs">
                 <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Target className="w-3.5 h-3.5 text-sky-600" />
                   <span>
@@ -957,7 +957,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                       setAsQuizChecked(false);
                     }}
                     placeholder="e.g. 1.75"
-                    className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] px-3 py-1.5 font-mono-tabular text-xs"
+                    className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-3 py-1.5 font-mono-tabular text-xs"
                   />
                   <button
                     type="button"
@@ -1002,7 +1002,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Controls */}
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-4 space-y-4">
+            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-4">
               <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-violet-600" />
                 <span>{t('تحلیل بدشرطی سختی شدید (k_stiff / k_soft) و مکانیسم خرپا', 'Stiffness Contrast κ([K]) & Near-Mechanism Diagnostics')}</span>
@@ -1056,7 +1056,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               </div>
 
               {/* LDL^T Pivots */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3.5 space-y-2 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3.5 space-y-2 text-xs">
                 <div className="font-bold text-slate-900 dark:text-white">
                   {uiLang === 'fa' ? 'تجزیه چولسکی LDLᵀ روی سیستم ۲×۲ سری (k₁=100 kN/m):' : 'Cholesky LDLᵀ Factorization on 2×2 Coupled System:'}
                 </div>
@@ -1072,7 +1072,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
 
             {/* Conditioning Curve SVG + Mechanism Warning */}
             <div className="xl:col-span-7 space-y-3.5">
-              <svg viewBox="0 0 460 225" className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800">
+              <svg viewBox="0 0 460 225" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                 <text x="16" y="18" fontSize="10.2" fontWeight="700" fill="#7c3aed">
                   {uiLang === 'fa' ? 'افت ارقام معنی‌دار عددی بر اثر افزایش نسبت سختی log₁₀(k_stiff/k_soft)' : 'Significant Digit Loss (log₁₀ κ) vs. Stiffness Contrast Ratio'}
                 </text>

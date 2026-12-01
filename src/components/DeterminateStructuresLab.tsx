@@ -217,7 +217,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
   return (
     <section
       aria-label={t('آزمایشگاه جامع تحلیل سازه‌های معین', 'Interactive Determinate Structures Lab')}
-      className="bg-white dark:bg-[#111D22] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-white dark:bg-[#122333] border border-sky-200 dark:border-sky-900/60 rounded-2xl p-5 sm:p-6 space-y-5"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -241,7 +241,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
@@ -256,7 +256,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'beam_nvm'
               ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
           }`}
         >
           {uiLang === 'fa' ? 'آزمایشگاه ۳–۵: تیر معین، برش/لنگر و خیز' : 'Labs 3–5: Beams, N-V-M & Elastic Curve'}
@@ -267,7 +267,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'truss_2d'
               ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
           }`}
         >
           {uiLang === 'fa' ? 'آزمایشگاه ۶: خرپای دوبعدی (گره، مقطع، عضو صفر)' : 'Lab 6: 2D Truss (Joints, Ritter & Zero-Force)'}
@@ -278,7 +278,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'frame_arch'
               ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
           }`}
         >
           {uiLang === 'fa' ? 'آزمایشگاه قاب و قوس سه‌مفصلی' : 'Lab: 3-Hinged Frame & Parabolic Arch'}
@@ -291,7 +291,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Controls */}
             <div className="lg:col-span-4 space-y-3">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
                 <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                   {uiLang === 'fa' ? 'مدل سازه‌ای معین' : 'Determinate Beam Model'}
                 </span>
@@ -313,7 +313,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       className={`px-2 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
                         beamKind === k
                           ? 'bg-sky-600 border-sky-600 text-white'
-                          : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                          : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {uiLang === 'fa' ? faLbl : enLbl}
@@ -332,7 +332,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       setBeamM0(0);
                       setQuizChecked(false);
                     }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
                   >
                     {uiLang === 'fa' ? 'متقارن P+w' : 'Symm. P+w'}
                   </button>
@@ -347,7 +347,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       setBeamM0(0);
                       setQuizChecked(false);
                     }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
                   >
                     {uiLang === 'fa' ? 'طره با بار نوک' : 'Tip Cantilever'}
                   </button>
@@ -362,7 +362,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       setBeamM0(0);
                       setQuizChecked(false);
                     }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
                   >
                     {uiLang === 'fa' ? 'گربر ۲ دهانه' : 'Gerber 2-Span'}
                   </button>
@@ -377,14 +377,14 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       setBeamM0(36);
                       setQuizChecked(false);
                     }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
                   >
                     {uiLang === 'fa' ? 'پرش کوپل M₀' : 'Couple Step M₀'}
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2.5 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2.5 text-xs">
                 <div>
                   <div className="flex justify-between">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -533,7 +533,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                 <>
                   <svg
                     viewBox="0 0 560 440"
-                    className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+                    className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
                   >
                     <defs>
                       <marker id={arrRed} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -678,13 +678,13 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
 
                   {/* Summary Metrics */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">R_Ay</div>
                       <div dir="ltr" className="text-sm font-bold font-mono-tabular text-teal-700 dark:text-teal-400">
                         {beamRes.rAy_kN.toFixed(2)} kN
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         {beamKind === 'simple' ? 'R_By' : beamKind === 'cantilever' ? 'M_A' : 'R_By / M_A'}
                       </div>
@@ -696,19 +696,19 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                           : `${beamRes.rBy_kN.toFixed(1)} / ${beamRes.mA_kNm.toFixed(1)}`}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">|V|_max</div>
                       <div dir="ltr" className="text-sm font-bold font-mono-tabular text-emerald-700 dark:text-emerald-400">
                         {beamRes.maxAbsShear_kN.toFixed(2)} kN
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">+M / -M (kN·m)</div>
                       <div dir="ltr" className="text-sm font-bold font-mono-tabular text-amber-700 dark:text-amber-400">
                         {beamRes.maxPosMoment_kNm.toFixed(1)} / {beamRes.minNegMoment_kNm.toFixed(1)}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-2.5">
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">|y|_max</div>
                       <div dir="ltr" className="text-sm font-bold font-mono-tabular text-violet-700 dark:text-violet-400">
                         {beamRes.maxAbsDeflection_mm.toFixed(2)} mm
@@ -743,7 +743,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                 <button
                   type="button"
                   onClick={() => setQuizRevealed((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   {quizRevealed
                     ? uiLang === 'fa' ? 'پنهان جواب' : 'Hide Answer'
@@ -753,7 +753,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-1.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-1.5">
                 <label className="block font-bold text-slate-800 dark:text-slate-200">
                   {uiLang === 'fa' ? 'گام ۱: واکنش قائم R_Ay (kN)' : 'Step 1: Left Reaction R_Ay (kN)'}
                 </label>
@@ -764,7 +764,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   value={quizRaInput}
                   onChange={(e) => setQuizRaInput(e.target.value)}
                   placeholder="e.g. 44.0"
-                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] font-mono-tabular text-slate-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] font-mono-tabular text-slate-900 dark:text-white"
                 />
                 {quizChecked && raEval.filled && (
                   <p className={`text-[11px] font-semibold flex items-start gap-1 ${raEval.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
@@ -780,7 +780,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                 )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-1.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-1.5">
                 <label className="block font-bold text-slate-800 dark:text-slate-200">
                   {uiLang === 'fa' ? 'گام ۲: بیشینه قدرمطلق برش |V|_max (kN)' : 'Step 2: Peak Shear |V|_max (kN)'}
                 </label>
@@ -791,7 +791,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   value={quizVmaxInput}
                   onChange={(e) => setQuizVmaxInput(e.target.value)}
                   placeholder="e.g. 44.0"
-                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] font-mono-tabular text-slate-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] font-mono-tabular text-slate-900 dark:text-white"
                 />
                 {quizChecked && vmaxEval.filled && (
                   <p className={`text-[11px] font-semibold flex items-start gap-1 ${vmaxEval.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
@@ -807,7 +807,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                 )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111D22] p-3 space-y-1.5">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-1.5">
                 <label className="block font-bold text-slate-800 dark:text-slate-200">
                   {uiLang === 'fa' ? 'گام ۳: بیشینه قدرمطلق لنگر |M|_max (kN·m)' : 'Step 3: Peak Bending |M|_max (kN·m)'}
                 </label>
@@ -818,7 +818,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   value={quizMmaxInput}
                   onChange={(e) => setQuizMmaxInput(e.target.value)}
                   placeholder="e.g. 128.0"
-                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D161A] font-mono-tabular text-slate-900 dark:text-white"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] font-mono-tabular text-slate-900 dark:text-white"
                 />
                 {quizChecked && mmaxEval.filled && (
                   <p className={`text-[11px] font-semibold flex items-start gap-1 ${mmaxEval.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
@@ -836,7 +836,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
             </div>
 
             {quizRevealed && (
-              <div dir="ltr" className="text-xs font-mono-tabular rounded-lg bg-white dark:bg-[#111D22] border border-teal-200 dark:border-teal-800 px-3 py-2 text-teal-800 dark:text-teal-300">
+              <div dir="ltr" className="text-xs font-mono-tabular rounded-lg bg-white dark:bg-[#122333] border border-teal-200 dark:border-teal-800 px-3 py-2 text-teal-800 dark:text-teal-300">
                 R_Ay = {beamRes.rAy_kN.toFixed(2)} kN &nbsp;|&nbsp; |V|_max = {beamRes.maxAbsShear_kN.toFixed(2)} kN &nbsp;|&nbsp; |M|_max = {targetMpeak.toFixed(2)} kN·m
               </div>
             )}
@@ -849,7 +849,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Controls */}
           <div className="lg:col-span-4 space-y-3">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
               <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                 {uiLang === 'fa' ? 'انتخاب پیکربندی خرپای معین (m + r = 2j = 12)' : 'Determinate Truss Preset (m + r = 2j = 12)'}
               </span>
@@ -863,7 +863,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
                     trussPreset === 'pratt_3bay'
                       ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {uiLang === 'fa' ? 'خرپای پرت ۳-دهانه' : '3-Bay Pratt Truss'}
@@ -877,7 +877,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
                     trussPreset === 'howe_roof'
                       ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {uiLang === 'fa' ? 'خرپای سقفی (اعضای صفر)' : 'Gable Roof (Zero-Force)'}
@@ -885,7 +885,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2.5 text-xs">
               <div>
                 <div className="flex justify-between">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -972,7 +972,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
             </div>
 
             {/* Quick Member Picker Buttons */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 space-y-2">
               <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                 {uiLang === 'fa' ? 'کلیک روی عضو (در شکل یا دکمه‌های زیر) برای بازرسی:' : 'Click any truss bar to inspect axial force:'}
               </div>
@@ -988,7 +988,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       className={`px-2 py-1.5 rounded-lg text-[11px] font-bold font-mono-tabular border cursor-pointer flex items-center justify-between ${
                         isSel
                           ? 'bg-teal-700 border-teal-700 text-white'
-                          : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                          : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <span>{m.label}</span>
@@ -1004,7 +1004,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           <div className="lg:col-span-8 space-y-3.5">
             <svg
               viewBox="0 0 540 270"
-              className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+              className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
             >
               <text x="16" y="20" fontSize="10.5" fontWeight="700" fill="#0f766e">
                 {uiLang === 'fa'
@@ -1089,7 +1089,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
 
             {/* Selected Truss Member Inspector Card */}
             {activeTrussBar && (
-              <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-slate-50/80 dark:bg-[#0D161A] p-4 space-y-2.5">
+              <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-slate-50/80 dark:bg-[#0B1722] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                     {uiLang === 'fa'
@@ -1124,7 +1124,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   <RichMathText text={uiLang === 'fa' ? activeTrussBar.reasonFa : activeTrussBar.reasonEn} />
                 </p>
-                <div className="text-xs text-teal-800 dark:text-teal-300 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
+                <div className="text-xs text-teal-800 dark:text-teal-300 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
                   <strong>{uiLang === 'fa' ? 'کنترل مقطع ریتر: ' : 'Ritter Section Check: '}</strong>
                   <RichMathText
                     text={uiLang === 'fa' ? trussRes.ritterSectionSummaryFa : trussRes.ritterSectionSummaryEn}
@@ -1141,7 +1141,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Controls */}
           <div className="lg:col-span-4 space-y-3">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
               <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                 {uiLang === 'fa' ? 'سیستم معین سه‌مفصلی (r = 4, c = 1 ⇒ Ds = 0)' : '3-Hinged Determinate System (r = 4, c = 1 ⇒ Ds = 0)'}
               </span>
@@ -1155,7 +1155,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
                     frameArchKind === 'three_hinged_frame'
                       ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {uiLang === 'fa' ? 'قاب سه‌مفصلی' : '3-Hinged Frame'}
@@ -1169,7 +1169,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
                     frameArchKind === 'three_hinged_arch'
                       ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {uiLang === 'fa' ? 'قوس سهموی سه‌مفصلی' : '3-Hinged Arch'}
@@ -1177,7 +1177,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D161A] p-3.5 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2.5 text-xs">
               <div>
                 <div className="flex justify-between">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -1271,7 +1271,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   className={`w-full text-start px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer flex items-center justify-between ${
                     activeFaMember?.id === m.id
                       ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0D161A] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   <span>{uiLang === 'fa' ? m.labelFa : m.labelEn}</span>
@@ -1287,7 +1287,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           <div className="lg:col-span-8 space-y-3.5">
             <svg
               viewBox="0 0 540 250"
-              className="w-full h-auto rounded-xl bg-white dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800"
+              className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800"
             >
               <text x="16" y="20" fontSize="10.5" fontWeight="700" fill="#0f766e">
                 {frameArchKind === 'three_hinged_frame'
@@ -1405,7 +1405,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
             </svg>
 
             {activeFaMember && (
-              <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-slate-50/80 dark:bg-[#0D161A] p-4 space-y-2.5">
+              <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-slate-50/80 dark:bg-[#0B1722] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-900 dark:text-white">
                   <div className="flex items-center gap-2">
                     <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />

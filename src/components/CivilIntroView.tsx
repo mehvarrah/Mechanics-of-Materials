@@ -110,13 +110,13 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Breadcrumb & Quick Actions */}
-      <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-          <button type="button" onClick={onBackHome} className="hover:text-teal-700 cursor-pointer">
+      <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
+          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
             {uiLang === 'fa' ? 'خانه دانشگاه' : 'University Home'}
           </button>
           <span aria-hidden="true">/</span>
-          <span className="text-slate-800 dark:text-slate-200 font-medium">
+          <span className="text-[#173B59] dark:text-slate-200 font-semibold">
             {t('پیش‌فصل ۰ · اصلاً مهندسی عمران چیست؟', 'Pre-Chapter 0 · What Is Civil Engineering?')}
           </span>
         </div>
@@ -124,7 +124,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenFaculty('fac01')}
-          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
           {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
@@ -132,10 +132,10 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       </div>
 
       {/* Hero Narrative for High-School Graduates */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
         <div className="space-y-3 max-w-4xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
-            <GraduationCap className="w-4 h-4" />
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <GraduationCap className="w-4 h-4 text-[#D49A42]" />
             <span>
               {t(
                 'پیش‌فصل ورودی · راهنمای کامل برای دانشجویی که تازه از دبیرستان وارد شده است',
@@ -144,19 +144,19 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight [text-wrap:balance]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#173B59] dark:text-white leading-tight [text-wrap:balance]">
             {langMode === 'en'
               ? 'What Is Civil Engineering — Explained From Zero for High-School Graduates'
               : 'اصلاً «مهندسی عمران» چیست و از فیزیک دبیرستان چطور به ساخت شهر می‌رسیم؟'}
           </h1>
 
           {langMode === 'bi' && (
-            <p className="text-sm font-medium text-teal-700 dark:text-teal-400" dir="ltr">
+            <p className="text-sm font-medium text-[#647783] dark:text-[#94A8B6]" dir="ltr">
               From High-School Physics & Trigonometry to Buildings, Bridges, Soil, Water & Construction
             </p>
           )}
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#1A242D]/85 dark:text-slate-300 leading-relaxed">
             {langMode === 'en'
               ? 'Look around your city: every apartment, highway, bridge, subway tunnel, clean-water tap, and dam exists because Civil Engineers solved a chain of real physical questions. If you only know high-school Newton laws, springs, water pressure, and basic triangles, you already know enough to understand all 11 faculties of this university.'
               : 'یک لحظه از پنجره به شهر نگاه کنید: آپارتمانی که در آن نشسته‌اید، آسفالت و پیچ جاده‌ها، پل‌های روی رودخانه، تونل مترو، آب صافی که از شیر می‌آید و سدهایی که شهر را سیراب می‌کنند، همگی نتیجه کار «مهندسان عمران» است. اگر فقط قوانین نیوتن، فنر، فشار آب و مثلثات دبیرستان را بلد باشید، دقیقاً آماده یادگیری تمام ۱۱ دانشکده این دانشگاه هستید!'}
@@ -193,7 +193,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
           ].map((card, i) => (
             <div
               key={i}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] p-4 space-y-2"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
             >
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 {t(card.titleFa, card.titleEn)}
@@ -207,7 +207,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       </section>
 
       {/* Interactive Intuition Lab: How Weight & Earthquake Travel to the Soil */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-400">
             <SlidersHorizontal className="w-4 h-4" />
@@ -227,7 +227,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
         </div>
 
         {/* Interactive Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
               <span>{t('تعداد طبقات ساختمان', 'Number of Stories')}</span>
@@ -285,7 +285,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                 className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                   soilType === 'rock'
                     ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {uiLang === 'fa' ? 'سنگ و خاک سفت' : 'Firm Rock'}
@@ -296,7 +296,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                 className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                   soilType === 'soft_clay'
                     ? 'bg-amber-600 border-amber-600 text-white'
-                    : 'bg-white dark:bg-[#111D22] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {uiLang === 'fa' ? 'خاک رس نرم' : 'Soft Clay'}
@@ -421,7 +421,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
           </div>
 
           <div className="lg:col-span-5 space-y-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D161A] p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4 space-y-2">
               <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-teal-600" />
                 <span>{t('تحلیل ساده وضعیت انتخابی شما:', 'What Your Settings Mean:')}</span>
@@ -456,7 +456,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       </section>
 
       {/* High-School Physics & Math -> Civil Engineering Bridge */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             {t('از درس‌های دبیرستان دقیقاً چطور وارد عمران می‌شویم؟', 'How High-School Physics & Math Map Directly to Civil Engineering')}
@@ -524,7 +524,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
               key={idx}
               type="button"
               onClick={() => onOpenFaculty(item.facId)}
-              className="text-start rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D171B] hover:border-teal-600 p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer"
+              className="text-start rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-600 p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer"
             >
               <div className="space-y-2">
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -532,7 +532,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                 </div>
                 <div
                   dir="ltr"
-                  className="rounded-lg bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 px-3 py-2 text-center text-teal-800 dark:text-teal-300"
+                  className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 px-3 py-2 text-center text-teal-800 dark:text-teal-300"
                 >
                   <TextbookMath expr={item.eq} displayMode={false} size="xs" />
                 </div>
@@ -550,7 +550,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       </section>
 
       {/* Plain-Language Map of All 11 Faculties */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -574,7 +574,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                 key={fac.id}
                 type="button"
                 onClick={() => onOpenFaculty(fac.id)}
-                className="text-start rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-600 bg-slate-50/70 dark:bg-[#0D171B] p-4 flex items-start justify-between gap-3 transition-colors cursor-pointer"
+                className="text-start rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-600 bg-slate-50/70 dark:bg-[#0B1722] p-4 flex items-start justify-between gap-3 transition-colors cursor-pointer"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="text-[11px] font-mono-tabular font-bold text-teal-700 dark:text-teal-400">

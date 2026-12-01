@@ -162,7 +162,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Filter & Progress Bar */}
-      <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-400">
@@ -241,7 +241,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('جستجو (مثلاً 2.9 یا پیچش)...', 'Search (e.g. 2.9, beam)...')}
-              className="w-full ps-9 pe-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D171B] text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+              className="w-full ps-9 pe-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
             />
           </div>
         </div>
@@ -250,7 +250,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
       {/* Main 2-Column Interactive Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Problems List */}
-        <aside className="lg:col-span-4 bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+        <aside className="lg:col-span-4 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
             <span>{t('فهرست مسائل', 'Problem Directory')}</span>
             <span className="font-mono-tabular text-slate-400">
@@ -317,7 +317,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
         {/* Right: Active Problem Solver Stage */}
         <div className="lg:col-span-8 space-y-5">
           {/* Header & Bilingual Problem Statement */}
-          <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -377,7 +377,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
             </div>
 
             {/* Problem Statement Box */}
-            <div className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
               {langMode !== 'en' && (
                 <div>
                   <RichMathText text={selectedProblem.statementFa} />
@@ -458,7 +458,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
           </section>
 
           {/* Interactive Parameters Workbench */}
-          <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <Sliders className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -485,7 +485,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 return (
                   <div
                     key={p.key}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-3 space-y-2"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -522,7 +522,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
           </section>
 
           {/* Self-Check Input Bar */}
-          <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+          <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <HelpCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -566,7 +566,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                   setCheckState('idle');
                 }}
                 placeholder="0.00"
-                className={`w-40 px-3 py-1.5 rounded-lg border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0D171B] focus:outline-none ${
+                className={`w-40 px-3 py-1.5 rounded-lg border font-mono-tabular text-sm bg-slate-50 dark:bg-[#0B1722] focus:outline-none ${
                   checkState === 'correct'
                     ? 'border-emerald-500 text-emerald-700 dark:text-emerald-300'
                     : checkState === 'wrong'
@@ -606,7 +606,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
 
           {/* Step-by-Step KaTeX Worked Solution */}
           {showSolution && (
-            <section className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+            <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   {t('راه‌حل تشریحی گام‌به‌گام (محاسبه زنده فرمول‌ها)', 'Step-by-Step Worked Solution')}
@@ -627,7 +627,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 {solvedOutput.steps.map((step, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D171B] p-4 space-y-2"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-4 space-y-2"
                   >
                     <div className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
                       <span className="w-5 h-5 rounded-md bg-teal-700 text-white font-mono-tabular text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
@@ -654,7 +654,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
 
                     <div
                       dir="ltr"
-                      className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 flex justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
+                      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 flex justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                     >
                       <TextbookMath expr={step.eq} displayMode size="md" />
                     </div>
