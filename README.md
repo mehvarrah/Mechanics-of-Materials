@@ -8,8 +8,8 @@
 ![Version](https://img.shields.io/badge/version-4.1.0-0ea5e9)
 ![Node](https://img.shields.io/badge/node-%3E%3D20.0.0%20(CI%20v22)-339933)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-3178c6)
-![Checks](https://img.shields.io/badge/npm%20run%20check-4909%20assertions%20passed-16a34a)
-![SSR Views](https://img.shields.io/badge/React%20SSR%20Views-570%20passed-10b981)
+![Checks](https://img.shields.io/badge/npm%20run%20check-4926%20assertions%20passed-16a34a)
+![SSR Views](https://img.shields.io/badge/React%20SSR%20Views-582%20passed-10b981)
 
 *پلتفرم آموزش تعاملی و شبیه‌سازی مهندسی عمران بر پایه هسته بازپیاده‌سازی‌شده **MecMovies 4.1** اثر **Timothy A. Philpot**، گسترش‌یافته به **۱۱ دانشکده تخصصی (`CE-100` تا `CE-990`)**، **۲۷ موتور تحلیلی و آزمایشگاه محاسباتی**، رندر سه‌بعدی **Three.js / WebGL** و حلگر المان محدود قاب و خرپای دوبعدی ($P\text{-}\Delta$).*
 
@@ -32,7 +32,7 @@
 | کد | دانشکده (`FA / EN`) | ابزار / آزمایشگاه اختصاصی (`calculators_catalog.ts`) | محورهای اصلی پوشش‌داده‌شده |
 |---|---|---|---|
 | `CE-100` | **استاتیک و مقاومت مصالح**<br>Statics & Mechanics of Materials | ابزار `01–15` + **آزمایشگاه استاتیک (`17`)** | بردار و گشتاور، تعادل جسم صلب، اصطکاک، کل ۱۶ فصل MecMovies (۱۶۴ ماژول)، تنش–کرنش، دایره مور، پیچش، خمش، برش و کمانش |
-| `CE-200` | **تحلیل سازه**<br>Structural Analysis | **تحلیلگر FEM قاب ۲بعدی (`16`)** + **آزمایشگاه تحلیل سازه (`18`)** | نقشه ۱۵بخشی ۱۷۱ سرفصل (فازهای ۰ تا ۱۱ فعال): معین/نامعین، خرپا و قوس، شیب–افت و هاردی کراس، کار مجازی، سختی مستقیم و چولسکی، خطوط تأثیر، کمانش/$P\text{-}\Delta$/پوش‌اور، دینامیک SDOF/MDOF/نیومارک و همگرایی مش FEM |
+| `CE-200` | **تحلیل سازه**<br>Structural Analysis | **تحلیلگر FEM قاب ۲بعدی (`16`)** + **آزمایشگاه تحلیل سازه (`18`)** | نقشه ۱۵بخشی ۱۷۱ سرفصل (فازهای ۰ تا ۱۲ فعال): معین/نامعین، خرپا و قوس، شیب–افت و هاردی کراس، کار مجازی، سختی مستقیم و چولسکی، خطوط تأثیر، کمانش/$P\text{-}\Delta$/پوش‌اور، دینامیک SDOF/MDOF/نیومارک، همگرایی مش FEM، ممیزی ۲۲ آزمایشگاه و ۱۱ پروژه جامع |
 | `CE-300` | **مکانیک خاک و مهندسی پی**<br>Soil Mechanics & Foundations | **آزمایشگاه ژئوتکنیک (`19`)** + `GeotechCoreHub` | روابط فازی و USCS، جریان و تنش مؤثر، تحکیم یک‌بعدی، فشار جانبی رانکین، دیوار حائل و گودبرداری، ظرفیت باربری پی سطحی و عمیق، پایداری شیروانی و روانگرایی |
 | `CE-400` | **راهسازی و مهندسی حمل‌ونقل**<br>Highway & Transportation | **آزمایشگاه ۱۲مُده راهسازی (`20`)** + `HighwayCoreHub` | قوس افقی/دوربرگرد، قوس قائم و دید توقف، روسازی AASHTO 93، مصالح/مارشال، ترافیک گرین‌شیلدز، مدل ۴مرحله‌ای، ایمنی HSM، زهکشی/کالورت، عملیات خاکی، BRT/راه‌آهن/ITS و اقتصاد حمل‌ونقل |
 | `CE-500` | **مهندسی بتن و بتن‌آرمه**<br>Concrete & RC Design | **آزمایشگاه بتن و بتن‌آرمه (`21`)** | طرح اختلاط ACI 211، طراحی خمش و بلوک ویتنی، برش و خاموت ACI 318، اندرکنش $P\text{-}M$ ستون، طول مهاری، کنترل خیز و بتن پیش‌تنیده |
@@ -47,9 +47,9 @@
 
 ## تحلیل سازه (`CE-200`) و تحلیلگر قاب دوبعدی
 
-### ۱. ارتقای مرحله‌ای دانشکده تحلیل سازه (`fac02`) — فازهای ۰ تا ۱۱
+### ۱. ارتقای مرحله‌ای دانشکده تحلیل سازه (`fac02`) — فازهای ۰ تا ۱۲
 دروس دانشکده ۲ در چارچوب استاندارد **۲۲بلوکی دانشگاهی** (`FAC02_COURSE_ASSESSMENT_SPEC`) همراه با **مرور جبرانی پیش‌نیازها (`P1`–`P4`)**، آزمون تشخیصی، ۳ مثال سطح‌بندی‌شده، SVGهای محاسبه‌شده و آزمایشگاه‌های مجازی پیاده‌سازی شده‌اند:
-- **آزمایشگاه‌های مجازی فعال (شماره ۱ تا ۲۱ از ۲۲):**
+- **تمام ۲۲ آزمایشگاه مجازی فعال (شماره ۱ تا ۲۲ از ۲۲):**
   - `DeterminateStructuresLab`: تعادل و FBD، واکنش تکیه‌گاه، نمودارهای زنده $N\text{-}V\text{-}M$ و خط کشسان تیر، روش گره‌ها و مقاطع خرپا و قوس سه‌مفصلی.
   - `IndeterminateStructuresLab`: روش نیرو ($D_s=1,2$ با نشست و دما)، قاب با حرکت جانبی و شیب–افت، جدول تعاملی هاردی کراس و هم‌خوانی با ابزار `18`.
   - `EnergyMethodsLab`: روش بار واحد در تیر/خرپا/قاب، تقارن ماکسول–بتی، قضیه کاستیلیانو و منحنی کمینه انرژی پتانسیل $\Pi(v)$.
@@ -58,7 +58,7 @@
   - `StabilityNonlinearLab`: کمانش اویلری و مسیر نقص اولیه، کمانش ماتریسی $[K_e - P K_g]$، مقایسه زنده مرتبه اول و $P\text{-}\Delta$ در `solveFrame2D` و بارافزون (Pushover) با تشکیل گام‌به‌گام مفاصل پلاستیک و ردیابی نیوتن–رافسون.
   - `DynamicsSeismicLab`: اسیلاتور SDOF، هم‌پوشانی منحنی‌های تشدید $\zeta$، مودهای ۳طبقه ژاکوبی و میرایی رایلی، انتگرال‌گیری نیومارک–بتا (با کنترل پایداری $\Delta t / T_n$) و طیف پاسخ الاستیک.
   - `FemSoftwareLab`: توابع شکل خطی و هرمیت، همگرایی مش $h$-refinement میله و تیر در مقایسه با حل تحلیلی، کران انرژی $U_{\text{FEM}} \le U_{\text{exact}}$ و چک‌لیست ممیزی نرم‌افزارهای `ETABS / SAP2000 / OpenSees / ABAQUS` (آزمایشگاه ۲۱).
-  - *(آزمایشگاه ۲۲ و ۱۱ پروژه جامع نهایی در نقشه فاز ۱۲ قرار دارند.)*
+  - `CapstoneProjectsLab` + `capstone_audit_engine.ts`: **۱۱ پروژه جامع یکپارچه** (مباحث ۱۶۱–۱۷۱: تیر ساده، خرپا، قاب دو دهانه، تیر پیوسته، قاب $P\text{-}\Delta$، نشست تکیه‌گاه، بار متحرک، مودال و نیومارک)، **آزمایشگاه ۲۲** (ممیزی سه‌جانبه حل دستی / کد ماتریسی `Frame2D` / مرجع نرم‌افزار)، چک‌لیست ۶گانه QA و خروجی دفترچه گزارش محاسباتی Markdown (فاز ۱۲).
 
 ### ۲. تحلیلگر قاب و خرپای دوبعدی (`Frame2DAnalyzer`)
 ماژول `frame2d_engine.ts` + `frame2d_report.ts` یک حلگر کامل ماتریس سختی مستقیم دوبعدی است:
@@ -103,8 +103,8 @@ daneshkade-omran/
 ├── scripts/
 │   ├── verify_calculators.ts       # ۳۹۴ تست ماشین‌حساب‌ها، تنش-کرنش، Frame2D و بنچمارک تیموشنکو P-Δ
 │   ├── verify_all_16_chapters.ts   # ۳۳۱۳ تست یکپارچگی ۱۶ فصل، ۱۶۴ ماژول، ۳۴ مسئله و ۲۲ آزمون
-│   ├── verify_ui_render.tsx        # ۵۷۰ تست رندر SSR نماهای React، ۱۱ دانشکده و آزمایشگاه‌ها
-│   ├── verify_schema_links.ts      # ۶۳۲ تست یکتابودن IDها، KaTeX سخت‌گیرانه و سلامت فایل‌های محلی و تصاویر
+│   ├── verify_ui_render.tsx        # ۵۸۲ تست رندر SSR نماهای React، ۱۱ دانشکده و آزمایشگاه‌ها
+│   ├── verify_schema_links.ts      # ۶۳۷ تست یکتابودن IDها، KaTeX سخت‌گیرانه و سلامت فایل‌های محلی و تصاویر
 │   └── verify_browser_e2e.mjs      # اسکریپت تست E2E مرورگر Chromium واقعی (CDP)
 └── src/
     ├── App.tsx                     # مسیریاب Hash، درگاه دانشگاه، سوییچ زبان/تم، جستجوی سراسری و Suspenseهای تنبل
@@ -113,16 +113,16 @@ daneshkade-omran/
     │   ├── university_lessons_types.ts # قرارداد دروس استاندارد ۱۶ تا ۲۲ بلوکی و انواع دیاگرام‌ها
     │   ├── calculators_catalog.ts  # کاتالوگ ۲۷ ماشین‌حساب و آزمایشگاه مهندسی
     │   ├── fac01_statics_lessons.ts .. fac11_special_lessons.ts # بانک دروس دانشکده‌ها
-    │   ├── fac02_core_curriculum.ts + fac02_phase3..11_lessons.ts # برنامه ۱۷۱ سرفصلی و ۲۲ آزمایشگاه دانشکده ۲
+    │   ├── fac02_core_curriculum.ts + fac02_phase3..12_lessons.ts # برنامه ۱۷۱ سرفصلی و ۲۲ آزمایشگاه دانشکده ۲
     │   ├── mecmovies.json          # دیتاست اصلی ۱۶ فصل و ۱۶۴ ماژول
     │   ├── solved_problems_bank.ts / exams_bank.ts / appendices_data.ts / translations_fa.ts
-    ├── lib/                        # ۲۷ موتور محاسباتی خالص TypeScript (بدون وابستگی به React/DOM)
+    ├── lib/                        # ماژول‌های محاسباتی خالص TypeScript (بدون وابستگی به React/DOM)
     │   ├── frame2d_engine.ts       # حلگر FEM قاب/خرپا، فنر، نشست، حرارت و مرتبه دوم P-Δ با LDL^T
     │   ├── frame2d_report.ts       # مولد گزارش محاسباتی HTML (ضد XSS) و Markdown
     │   ├── mechanics_calculators.ts / beam48_engine.ts / stress_strain_engine.ts
     │   ├── determinate_structures_engine.ts / indeterminate_structures_engine.ts / energy_methods_engine.ts
     │   ├── matrix_stiffness_engine.ts / influence_special_engine.ts / stability_nonlinear_engine.ts
-    │   ├── dynamics_seismic_engine.ts / fem_mesh_engine.ts
+    │   ├── dynamics_seismic_engine.ts / fem_mesh_engine.ts / capstone_audit_engine.ts
     │   ├── statics_calculator.ts / structural_analysis_calculator.ts / geotech_calculator.ts / highway_calculator.ts
     │   ├── concrete_calculator.ts / steel_calculator.ts / seismic_calculator.ts / water_env_calculator.ts
     │   ├── surveying_calculator.ts / construction_calculator.ts / special_structures_calculator.ts
@@ -177,9 +177,9 @@ NODE_ENV=production npm start
 | `npm run typecheck` | بررسی کامل تایپ‌های TypeScript (`tsc --noEmit`) | `0 errors` (`PASSED`) |
 | `npm run test:calculators` | تست رگرسیون ۱۵ ماشین‌حساب، تنش–کرنش، فنر، نشست، حرارت و بنچمارک $P\text{-}\Delta$ تیموشنکو + رد بار فوق‌بحرانی | `394 passed, 0 failed` |
 | `npm run test:content` | تطابق ۱۶ فصل، ۱۶۴ ماژول، ۳۴ مسئله حل‌شده و ۲۲ سوال آزمون | `3313 passed, 0 failed` |
-| `npm run test:ui` | تست رندر SSR نماهای React (شامل ۱۱ دانشکده و آزمایشگاه‌های جدید) و نبود `NaN` در خروجی DOM | `570 passed, 0 failed` |
-| `npm run test:schema` | یکتابودن شناسه‌ها، کامل‌بودن فیلدهای دوزبانه، اعتبارسنجی KaTeX سخت‌گیرانه (`trust: false`) و سلامت تمام فایل‌های محلی و تصاویر | `632 passed, 0 failed` |
-| `npm run check` | اجرای یکپارچه کل زنجیره (`typecheck` + چهار سوئیت بالا) — متصل به **GitHub Actions CI** | `4909 passed, 0 failed` |
+| `npm run test:ui` | تست رندر SSR نماهای React (شامل ۱۱ دانشکده و آزمایشگاه‌های جدید) و نبود `NaN` در خروجی DOM | `582 passed, 0 failed` |
+| `npm run test:schema` | یکتابودن شناسه‌ها، کامل‌بودن فیلدهای دوزبانه، اعتبارسنجی KaTeX سخت‌گیرانه (`trust: false`) و سلامت تمام فایل‌های محلی و تصاویر | `637 passed, 0 failed` |
+| `npm run check` | اجرای یکپارچه کل زنجیره (`typecheck` + چهار سوئیت بالا) — متصل به **GitHub Actions CI** | `4926 passed, 0 failed` |
 | `npm run test:e2e` | تست مرورگر واقعی Chromium (CDP) در ۵ سایز صفحه (`scripts/verify_browser_e2e.mjs`) | *نیازمند اجرای سرور + باینری Chromium* |
 
 برای اجرای کل سوئیت اعتبارسنجی پیش از Pull Request:
@@ -196,7 +196,7 @@ npm run check && npm run build
 2. **موارد نیازمند بررسی انسانی (`NEEDS MANUAL QA`):**
    - اسکن خودکار دسترس‌پذیری **`axe-core`** و ممیزی کامل ترتیب پیمایش با کلید `Tab` / `Focus-Trap` در مودال‌ها.
    - آزمایش تعاملی درگ ماوس/لمس روی دستگیره‌های بار گسترده و کنترل چرخش دوربین `OrbitControls` در نمایشگرهای لمسی واقعی.
-   - تکمیل **فاز ۱۲ (۱۱ پروژه جامع و آزمایشگاه ۲۲)** در دانشکده تحلیل سازه (`fac02`).
+   - اجرای **فاز ۱۳ (ارزیابی نهایی، دسترس‌پذیری و تثبیت کامل)** در دانشکده تحلیل سازه (`fac02`).
 3. **پشته فنی (Tech Stack):**
    `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Three.js` · `KaTeX` · `Motion` · `Lucide React` · `Express 4`
 
