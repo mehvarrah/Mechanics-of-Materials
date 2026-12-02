@@ -28,6 +28,7 @@ import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from '../src/compo
 import { FacultiesPortalView } from '../src/components/FacultiesPortalView';
 import { ConcreteCoreHub } from '../src/components/ConcreteCoreHub';
 import { ConcreteMaterialsLab } from '../src/components/ConcreteMaterialsLab';
+import { ConcreteMixFreshLab } from '../src/components/ConcreteMixFreshLab';
 import { GeotechCoreHub } from '../src/components/GeotechCoreHub';
 import { StructuralCoreHub } from '../src/components/StructuralCoreHub';
 import { StructuralIntroSandbox } from '../src/components/StructuralIntroSandbox';
@@ -631,11 +632,25 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
       false
     );
   }
+  for (const tab of ['mix_design_aci211', 'slump_workability', 'admixture_scm'] as const) {
+    checkRender(
+      `ConcreteMixFreshLab ${tab} (${lm})`,
+      <ConcreteMixFreshLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
 }
 
-for (const lid of ['f5_cement_agg', 'f5_hydration_chem', 'f5_aggregates_water'] as const) {
+for (const lid of [
+  'f5_cement_agg',
+  'f5_hydration_chem',
+  'f5_aggregates_water',
+  'f5_admixtures_scms',
+  'f5_mix_design',
+  'f5_fresh_concrete',
+] as const) {
   checkRender(
-    `UniversityLessonView Phase 3 ${lid} (bi)`,
+    `UniversityLessonView Concrete Track A ${lid} (bi)`,
     <UniversityLessonView
       lesson={FAC05_CONCRETE_LESSONS[lid]}
       langMode="bi"

@@ -81,6 +81,9 @@ export type LessonDiagramType =
   | 'conc_cement_kiln_hydration'
   | 'conc_agg_gradation_ssd'
   | 'conc_water_quality'
+  | 'conc_admixtures_scm'
+  | 'conc_mix_flowchart'
+  | 'conc_fresh_slump_bleed'
   | 'conc_beam_flexure'
   | 'conc_shear_truss'
   | 'conc_column_pm'
@@ -387,7 +390,8 @@ export interface AcademicModuleMetadata {
     | 'steel_advanced_analysis_lab'
     | 'steel_software_workflow_lab'
     | 'steel_capstone_projects_lab'
-    | 'concrete_materials_lab';
+    | 'concrete_materials_lab'
+    | 'concrete_mix_fresh_lab';
   interactiveSandboxDefaultTab?:
     | 'beam_nvm'
     | 'truss_2d'
@@ -456,7 +460,10 @@ export interface AcademicModuleMetadata {
     | 'capstone_report_rubric'
     | 'gradation'
     | 'sg_moisture'
-    | 'bogue_hydration';
+    | 'bogue_hydration'
+    | 'mix_design_aci211'
+    | 'slump_workability'
+    | 'admixture_scm';
   interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
   physicalInterpretationFa?: string;
   physicalInterpretationEn?: string;

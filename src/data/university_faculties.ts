@@ -338,12 +338,14 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     readiness: 'active',
     targetPhase: 6,
     subtopics: [
-      // Track A — Concrete Technology (existing IDs preserved 100% + Phase 3 lessons)
+      // Track A — Concrete Technology (existing IDs preserved 100% + Phase 3 & 4 lessons)
       { id: 'f5_cement_agg', titleFa: 'مبانی بتن، تولید سیمان و تیپ‌های سیمان', titleEn: 'Concrete Fundamentals, Cement & Types', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
       { id: 'f5_hydration_chem', titleFa: 'شیمی سیمان، هیدراتاسیون، گرمازایی و گیرش', titleEn: 'Cement Chemistry, Hydration Heat & Setting', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
       { id: 'f5_aggregates_water', titleFa: 'سنگ‌دانه‌ها، دانه‌بندی ASTM C33، رطوبت SSD و آب اختلاط', titleEn: 'Aggregates, Gradation, SSD Moisture & Water Quality', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
-      { id: 'f5_fresh_hard', titleFa: 'خواص بتن تازه و سخت‌شده', titleEn: 'Fresh & Hardened Concrete Properties', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_mat_table', hasLesson: true, lessonId: 'f5_cement_agg', track: 'concrete_tech' },
-      { id: 'f5_mix_design', titleFa: 'طرح اختلاط بتن (ACI 211)', titleEn: 'Concrete Mix Design (ACI 211)', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_admixtures_scms', titleFa: 'افزودنی‌های شیمیایی (C494/C260) و مکمل‌های سیمانی (SCM)', titleEn: 'Chemical Admixtures & Supplementary Cementitious Materials', status: 'active', targetPhase: 4, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_mix_design', titleFa: 'طرح اختلاط کامل بتن (ACI 211.1)، تصحیح رطوبت و بچ آزمایشی', titleEn: 'Complete Concrete Mix Design (ACI 211.1), Moisture & Trial Batch', status: 'active', targetPhase: 4, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_fresh_concrete', titleFa: 'بتن تازه: کارایی، اسلامپ (C143)، جداشدگی، آب‌انداختگی و پمپ‌پذیری', titleEn: 'Fresh Concrete: Workability, Slump, Segregation, Bleeding & Pumping', status: 'active', targetPhase: 4, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_fresh_hard', titleFa: 'خواص بتن تازه و سخت‌شده', titleEn: 'Fresh & Hardened Concrete Properties', status: 'shared_tool', targetPhase: 4, linkedAssetId: 'f5_mat_table', hasLesson: true, lessonId: 'f5_fresh_concrete', track: 'concrete_tech' },
       { id: 'f5_durability', titleFa: 'دوام و آسیب‌شناسی بتن', titleEn: 'Concrete Durability & Pathology', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_mix_design', track: 'concrete_tech' },
       { id: 'f5_tests', titleFa: 'آزمایشگاه و کنترل کیفیت بتن', titleEn: 'Concrete Lab Tests & Quality Control', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_cement_agg', track: 'concrete_tech' },
       { id: 'f5_advanced_conc', titleFa: 'بتن‌های ویژه و فناوری‌های نوین (SCC، FRC، UHPC)', titleEn: 'Special Concretes & Emerging Tech (SCC, FRC, UHPC)', status: 'active', targetPhase: 7, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_prestressed', track: 'concrete_tech' },

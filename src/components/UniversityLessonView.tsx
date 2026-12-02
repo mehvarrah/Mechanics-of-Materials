@@ -68,6 +68,7 @@ import { SteelAdvancedAnalysisLab } from './SteelAdvancedAnalysisLab';
 import { SteelSoftwareWorkflowLab } from './SteelSoftwareWorkflowLab';
 import { SteelCapstoneProjectsLab } from './SteelCapstoneProjectsLab';
 import { ConcreteMaterialsLab } from './ConcreteMaterialsLab';
+import { ConcreteMixFreshLab } from './ConcreteMixFreshLab';
 import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
@@ -1222,6 +1223,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'bogue_hydration'
               ? ext.interactiveSandboxDefaultTab
               : 'gradation'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_mix_fresh_lab' && (
+        <ConcreteMixFreshLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'slump_workability' ||
+            ext.interactiveSandboxDefaultTab === 'admixture_scm'
+              ? ext.interactiveSandboxDefaultTab
+              : 'mix_design_aci211'
           }
         />
       )}

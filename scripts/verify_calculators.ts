@@ -47,6 +47,9 @@ import {
   analyzeAggregateGradation,
   analyzeAggregateSgMoisture,
   analyzeCementHydrationBogue,
+  designConcreteMixACI211,
+  analyzeFreshSlumpWorkability,
+  analyzeAdmixtureScmDosage,
 } from '../src/lib/concrete_tech_labs';
 import {
   STEEL_GRADE_PRESETS,
@@ -3493,6 +3496,171 @@ console.log('=== A23. Verifying Phase 12 Steel Capstone Projects Engine (ST-19, 
     SO3_pct: 2.2,
   });
   assertTrue('FAC05 Bogue low A/F (<0.64) sets C3A = 0', lowAF.ok && lowAF.aluminaIronRatio < 0.64 && lowAF.C3A_pct === 0);
+}
+
+// ============================================================================
+// FAC05 PHASE 4: Mix Design (Lab 4), Slump/Fresh (Lab 3) & Admixture/SCM
+// ============================================================================
+{
+  // 1) Lab 4: ACI 211.1 Complete Mix Design — Known s, 10% PCE, Dual-Aggregate Moisture Correction
+  const mixC30 = designConcreteMixACI211({
+    fcSpecified_MPa: 30,
+    knownStdDev_MPa: 3.5,
+    exposureClass: 'moderate_wet',
+    airEntrained: false,
+    slump_mm: 87.5,
+    dMax_mm: 19,
+    pceWaterReductionPct: 10,
+    scmType: 'none',
+    scmReplacementPct: 0,
+    sandFM: 2.8,
+    dryRoddedUnitWeightCA: 1600,
+    gCement: 3.15,
+    gCA: 2.68,
+    gFA: 2.65,
+    gravelAbsPct: 1.2,
+    gravelTotalMoistPct: 2.5,
+    sandAbsPct: 1.8,
+    sandTotalMoistPct: 5.2,
+    trialBatchVolume_L: 30,
+  });
+  assertTrue('FAC05 Lab 4 C30 mix solves cleanly', mixC30.ok);
+  assertClose('FAC05 Lab 4 C30 known-s f\'cr = 34.69 MPa', mixC30.fcr_MPa, 34.69, 0.02);
+  assertClose('FAC05 Lab 4 C30 effective water = 184.5 kg/m3', mixC30.effectiveWater_kgm3, 184.5, 0.05);
+  assertClose('FAC05 Lab 4 C30 exact volumeSum = 1.000 m3', mixC30.volumeSum_m3, 1.0, 1e-9);
+  assertClose('FAC05 Lab 4 C30 exact fresh density conservation (SSD === Field)', mixC30.freshDensitySSD_kgm3, mixC30.freshDensityField_kgm3, 1e-6);
+  assertTrue('FAC05 Lab 4 C30 wet stockpiles reduce mixer water', mixC30.adjustedMixerWater_kgm3 < mixC30.effectiveWater_kgm3);
+  assertClose('FAC05 Lab 4 C30 30L trial cement = 0.03 * cement', mixC30.trialCement_kg, mixC30.cement_kgm3 * 0.03, 1e-6);
+
+  // Marine chloride exposure: Durability (0.40) must govern over strength for C30 unknown s
+  const marine = designConcreteMixACI211({
+    fcSpecified_MPa: 30,
+    knownStdDev_MPa: 0,
+    exposureClass: 'marine_chloride',
+    airEntrained: false,
+    slump_mm: 140,
+    dMax_mm: 19,
+    pceWaterReductionPct: 15,
+    scmType: 'ggbfs_slag',
+    scmReplacementPct: 30,
+    sandFM: 2.8,
+    dryRoddedUnitWeightCA: 1600,
+    gCement: 3.15,
+    gCA: 2.68,
+    gFA: 2.65,
+    gravelAbsPct: 1.2,
+    gravelTotalMoistPct: 2.0,
+    sandAbsPct: 1.8,
+    sandTotalMoistPct: 4.5,
+    trialBatchVolume_L: 25,
+  });
+  assertTrue('FAC05 Lab 4 marine C30 solves with durability governing', marine.ok && marine.governingCriterion === 'durability');
+  assertClose('FAC05 Lab 4 marine C30 unknown-s f\'cr = 38.3 MPa', marine.fcr_MPa, 38.3, 1e-6);
+  assertClose('FAC05 Lab 4 marine governing w/cm = 0.40', marine.governingWcm, 0.40, 1e-6);
+  assertClose('FAC05 Lab 4 marine 30% slag mass fraction', marine.scm_kgm3 / marine.totalBinder_kgm3, 0.30, 1e-6);
+  assertClose('FAC05 Lab 4 marine exact volumeSum = 1.000 m3', marine.volumeSum_m3, 1.0, 1e-9);
+
+  // High-strength unknown s (>35 MPa): 1.10*fc + 5.0 = 54.5 MPa for fc=45
+  const hpc45 = designConcreteMixACI211({
+    fcSpecified_MPa: 45,
+    knownStdDev_MPa: 0,
+    exposureClass: 'moderate_wet',
+    airEntrained: false,
+    slump_mm: 150,
+    dMax_mm: 12.5,
+    pceWaterReductionPct: 20,
+    scmType: 'silica_fume',
+    scmReplacementPct: 8,
+    sandFM: 2.9,
+    dryRoddedUnitWeightCA: 1580,
+    gCement: 3.15,
+    gCA: 2.68,
+    gFA: 2.65,
+    gravelAbsPct: 1.0,
+    gravelTotalMoistPct: 1.5,
+    sandAbsPct: 1.6,
+    sandTotalMoistPct: 4.0,
+    trialBatchVolume_L: 20,
+  });
+  assertTrue('FAC05 Lab 4 HPC C45 solves cleanly', hpc45.ok);
+  assertClose('FAC05 Lab 4 HPC C45 unknown-s f\'cr = 54.5 MPa', hpc45.fcr_MPa, 54.5, 1e-6);
+
+  // Invalid f'c rejection
+  const badMix = designConcreteMixACI211({
+    fcSpecified_MPa: 5,
+    exposureClass: 'indoor_mild',
+    airEntrained: false,
+    slump_mm: 100,
+    dMax_mm: 19,
+    pceWaterReductionPct: 0,
+    scmType: 'none',
+    scmReplacementPct: 0,
+    sandFM: 2.8,
+    dryRoddedUnitWeightCA: 1600,
+    gCement: 3.15,
+    gCA: 2.68,
+    gFA: 2.65,
+    gravelAbsPct: 1.2,
+    gravelTotalMoistPct: 2.0,
+    sandAbsPct: 1.8,
+    sandTotalMoistPct: 4.0,
+    trialBatchVolume_L: 30,
+  });
+  assertTrue('FAC05 Lab 4 rejects out-of-range f\'c', !badMix.ok);
+
+  // 2) Lab 3: Fresh Concrete Workability & ASTM C143 Slump
+  const normalSlump = analyzeFreshSlumpWorkability({
+    wcm: 0.46,
+    water_kgm3: 185,
+    pceDosagePct: 0.35,
+    dMax_mm: 19,
+    aggShape: 'subangular',
+    sandRatioPct: 39,
+    airPct: 2.0,
+    ambientTemp_C: 22,
+  });
+  assertTrue('FAC05 Lab 3 normal beam produces True slump in S2/S3 range', normalSlump.ok && normalSlump.slumpProfile === 'true' && normalSlump.estimatedSlump_mm >= 70 && normalSlump.estimatedSlump_mm <= 130);
+  assertTrue('FAC05 Lab 3 includes scientific honesty disclaimer', normalSlump.scientificHonestyNoteFa.includes('به‌تنهایی') && normalSlump.scientificHonestyNoteEn.includes('NEVER'));
+
+  const collapseSlump = analyzeFreshSlumpWorkability({
+    wcm: 0.64,
+    water_kgm3: 225,
+    pceDosagePct: 0.8,
+    dMax_mm: 19,
+    aggShape: 'rounded',
+    sandRatioPct: 31,
+    airPct: 1.5,
+    ambientTemp_C: 36,
+  });
+  assertTrue('FAC05 Lab 3 over-watered hot mix triggers collapse & high segregation/bleeding risk', collapseSlump.ok && collapseSlump.slumpProfile === 'collapse' && collapseSlump.segregationRisk === 'high' && collapseSlump.bleedingRisk === 'high');
+  assertTrue('FAC05 Lab 3 hot weather triggers higher 30-min slump loss', collapseSlump.slumpLoss30min_mm > normalSlump.slumpLoss30min_mm);
+
+  // 3) CT-06: Chemical Admixture & SCM Dosage Explorer
+  const pceSlag = analyzeAdmixtureScmDosage({
+    totalBinder_kgm3: 400,
+    scmType: 'ggbfs_slag',
+    scmReplacementPct: 25,
+    admixtureClass: 'type_f_pce',
+    dosagePctByBinder: 1.0,
+    admixtureSg: 1.08,
+    admixtureSolidsPct: 35,
+  });
+  assertTrue('FAC05 CT-06 PCE + 25% Slag solves cleanly', pceSlag.ok);
+  assertClose('FAC05 CT-06 cement = 300, slag = 100 kg/m3', pceSlag.cement_kgm3, 300, 1e-6);
+  assertClose('FAC05 CT-06 PCE volume = 4/1.08 = 3.7037 L/m3', pceSlag.admixtureVolume_Lm3, 4 / 1.08, 1e-4);
+  assertClose('FAC05 CT-06 water in PCE = 2.60 L/m3', pceSlag.waterInAdmixture_Lm3, 2.60, 1e-4);
+  assertTrue('FAC05 CT-06 warns to deduct >= 2.5 L liquid water', pceSlag.warningsEn.some((w) => w.includes('deducted')));
+
+  const clAccel = analyzeAdmixtureScmDosage({
+    totalBinder_kgm3: 380,
+    scmType: 'none',
+    scmReplacementPct: 0,
+    admixtureClass: 'type_c_accel_cl',
+    dosagePctByBinder: 1.5,
+    admixtureSg: 1.2,
+    admixtureSolidsPct: 32,
+  });
+  assertTrue('FAC05 CT-06 CaCl2 triggers critical RC corrosion ban warning', clAccel.ok && clAccel.warningsEn.some((w) => w.includes('prohibited')));
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

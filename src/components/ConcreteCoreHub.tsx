@@ -1378,7 +1378,32 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       ))}
                     </div>
 
-                    {isLaunchable && lab.linkedCalcId ? (
+                    {lab.status === 'existing_core' && lab.hostLessonId ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(lab.hostLessonId!)}
+                          className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {uiLang === 'fa' ? 'اجرا در آزمایشگاه تعاملی درس' : 'Launch Interactive Lab'}
+                          </span>
+                        </button>
+                        {lab.linkedCalcId && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
+                            }
+                            className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-700/40 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <Calculator className="w-3.5 h-3.5 shrink-0" />
+                            <span>{uiLang === 'fa' ? 'ابزار ۲۱' : 'Tool 21'}</span>
+                          </button>
+                        )}
+                      </div>
+                    ) : isLaunchable && lab.linkedCalcId ? (
                       <button
                         type="button"
                         onClick={() =>
@@ -1388,17 +1413,6 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       >
                         <Calculator className="w-3.5 h-3.5 shrink-0" />
                         <span>{uiLang === 'fa' ? 'اجرا در ابزار ۲۱' : 'Open in Tool 21'}</span>
-                      </button>
-                    ) : lab.status === 'existing_core' && lab.hostLessonId ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenLesson(lab.hostLessonId!)}
-                        className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <FlaskConical className="w-3.5 h-3.5 shrink-0" />
-                        <span>
-                          {uiLang === 'fa' ? 'اجرا در آزمایشگاه تعاملی درس' : 'Launch Interactive Lab'}
-                        </span>
                       </button>
                     ) : (
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">

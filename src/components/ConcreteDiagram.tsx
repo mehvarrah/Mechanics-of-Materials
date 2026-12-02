@@ -311,6 +311,197 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
     );
   }
 
+  if (type === 'conc_admixtures_scm') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="PCE Steric Dispersion and Pozzolanic Secondary C-S-H">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        {/* Left: Flocculated vs PCE Steric Hindrance */}
+        <rect x="14" y="16" width="188" height="170" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <text x="108" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa' ? 'ممانعت فضایی فوق‌روان‌کننده (PCE)' : 'PCE Steric Hindrance Dispersion'}
+        </text>
+        {/* Flocculated cluster */}
+        <circle cx="52" cy="82" r="14" fill="#64748b" />
+        <circle cx="72" cy="96" r="13" fill="#475569" />
+        <circle cx="54" cy="112" r="12" fill="#64748b" />
+        <text x="62" y="140" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[8.5px] font-semibold">
+          {lang === 'fa' ? 'کلوخه‌شدن (آب محبوس)' : 'Flocculated (Trapped H₂O)'}
+        </text>
+        {/* Arrow */}
+        <line x1="94" y1="96" x2="116" y2="96" stroke="#0d9488" strokeWidth="2.2" />
+        <polygon points="116,92 124,96 116,100" fill="#0d9488" />
+        {/* Dispersed with PCE side-chains */}
+        <circle cx="152" cy="76" r="12" fill="#0f766e" />
+        <circle cx="152" cy="76" r="18" fill="none" stroke="#14b8a6" strokeWidth="1.5" strokeDasharray="2 2" />
+        <circle cx="174" cy="114" r="11" fill="#0f766e" />
+        <circle cx="174" cy="114" r="17" fill="none" stroke="#14b8a6" strokeWidth="1.5" strokeDasharray="2 2" />
+        <text x="158" y="148" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[8.5px] font-semibold">
+          {lang === 'fa' ? 'پخش‌شدن + آزادسازی آب' : 'Dispersed + Free Water'}
+        </text>
+        <text x="108" y="172" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px]">
+          {lang === 'fa' ? 'کاهش آب ۱۲ تا ۳۰٪ بدون افت روانی' : '12–30% Water Reduction'}
+        </text>
+
+        {/* Right: Pozzolanic Reaction SCM */}
+        <rect x="218" y="16" width="188" height="170" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <text x="312" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa' ? 'واکنش پوزولانی (SCM)' : 'Pozzolanic Pore Refinement'}
+        </text>
+        <rect x="234" y="50" width="66" height="32" rx="5" fill="#fef3c7" stroke="#d97706" strokeWidth="1.3" />
+        <text x="267" y="64" textAnchor="middle" className="fill-amber-900 text-[8.5px] font-bold">Ca(OH)₂</text>
+        <text x="267" y="76" textAnchor="middle" className="fill-amber-700 text-[7.5px]">
+          {lang === 'fa' ? 'ضعیف و حل‌شونده' : 'Weak Portlandite'}
+        </text>
+        <text x="312" y="70" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[12px] font-bold">+</text>
+        <rect x="324" y="50" width="68" height="32" rx="5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.3" />
+        <text x="358" y="64" textAnchor="middle" className="fill-sky-900 text-[8.5px] font-bold">SiO₂ (SCM)</text>
+        <text x="358" y="76" textAnchor="middle" className="fill-sky-700 text-[7.5px]">
+          {lang === 'fa' ? 'سیلیس آمورف' : 'Amorphous Silica'}
+        </text>
+        {/* Down arrow */}
+        <line x1="312" y1="88" x2="312" y2="110" stroke="#0f766e" strokeWidth="2.2" />
+        <polygon points="308,110 312,118 316,110" fill="#0f766e" />
+        <rect x="234" y="122" width="158" height="36" rx="6" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.6" />
+        <text x="313" y="138" textAnchor="middle" className="fill-teal-900 text-[9.5px] font-bold">Secondary C–S–H Gel</text>
+        <text x="313" y="151" textAnchor="middle" className="fill-teal-800 text-[8px]">
+          {lang === 'fa' ? 'پرکردن منافذ موئینه و تقویت ITZ' : 'Dense Capillaries & Stronger ITZ'}
+        </text>
+        <text x="312" y="175" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px]">
+          {lang === 'fa' ? 'سرباره · خاکستر بادی · میکروسیلیس' : 'Slag · Fly Ash · Silica Fume'}
+        </text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9.5px]">
+          {lang === 'fa'
+            ? 'افزودنی‌های شیمیایی (کارایی و گیرش) + مکمل‌های سیمانی (ریزساختار و دوام)'
+            : 'Chemical Admixtures (Rheology & Set) + SCMs (Microstructure & Durability)'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_mix_flowchart') {
+    return (
+      <svg viewBox="0 0 420 228" className="w-full h-auto" role="img" aria-label="ACI 211 Absolute Volume Mix Design Flowchart">
+        <rect x="0" y="0" width="420" height="228" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        {/* Step boxes top row */}
+        <rect x="16" y="20" width="84" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
+        <text x="58" y="38" textAnchor="middle" className="fill-sky-900 text-[9px] font-bold">1. f&apos;cr &amp; Exp.</text>
+        <text x="58" y="52" textAnchor="middle" className="fill-sky-700 text-[8px]">{lang === 'fa' ? 'مقاومت + دوام' : 'Strength + Exp.'}</text>
+
+        <line x1="100" y1="42" x2="116" y2="42" stroke="#64748b" strokeWidth="1.8" />
+        <polygon points="116,38 122,42 116,46" fill="#64748b" />
+
+        <rect x="122" y="20" width="86" height="44" rx="6" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.5" />
+        <text x="165" y="38" textAnchor="middle" className="fill-teal-900 text-[9px] font-bold">2. Water &amp; Air</text>
+        <text x="165" y="52" textAnchor="middle" className="fill-teal-800 text-[8px]">{lang === 'fa' ? 'اسلامپ و d_max' : 'Slump & d_max'}</text>
+
+        <line x1="208" y1="42" x2="224" y2="42" stroke="#64748b" strokeWidth="1.8" />
+        <polygon points="224,38 230,42 224,46" fill="#64748b" />
+
+        <rect x="230" y="20" width="84" height="44" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+        <text x="272" y="38" textAnchor="middle" className="fill-amber-900 text-[9px] font-bold">3. min(w/cm)</text>
+        <text x="272" y="52" textAnchor="middle" className="fill-amber-800 text-[8px]">{lang === 'fa' ? 'عیار کل سیمان' : 'Binder Mass'}</text>
+
+        <line x1="314" y1="42" x2="330" y2="42" stroke="#64748b" strokeWidth="1.8" />
+        <polygon points="330,38 336,42 330,46" fill="#64748b" />
+
+        <rect x="336" y="20" width="68" height="44" rx="6" fill="#e2e8f0" stroke="#475569" strokeWidth="1.5" />
+        <text x="370" y="38" textAnchor="middle" className="fill-slate-900 text-[9px] font-bold">4. CA &amp; FA</text>
+        <text x="370" y="52" textAnchor="middle" className="fill-slate-700 text-[8px]">ΣV = 1.000 m³</text>
+
+        {/* Down arrow from 4 to 5 */}
+        <line x1="370" y1="64" x2="370" y2="86" stroke="#64748b" strokeWidth="1.8" />
+        <polygon points="366,86 370,92 374,86" fill="#64748b" />
+
+        {/* Bottom row: Moisture Correction -> Trial Batch */}
+        <rect x="218" y="92" width="186" height="48" rx="7" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.5" />
+        <text x="311" y="111" textAnchor="middle" className="fill-rose-900 text-[9.5px] font-bold">
+          {lang === 'fa' ? '۵. تصحیح رطوبت کارگاهی (SSD → Field)' : '5. Field Moisture Adjustment (SSD → Field)'}
+        </text>
+        <text x="311" y="128" textAnchor="middle" className="fill-rose-700 text-[8px]">
+          W_mixer = W_SSD − (M_CA − M_CA,SSD) − (M_FA − M_FA,SSD)
+        </text>
+
+        <line x1="218" y1="116" x2="196" y2="116" stroke="#dc2626" strokeWidth="2" />
+        <polygon points="196,112 188,116 196,120" fill="#dc2626" />
+
+        <rect x="16" y="92" width="172" height="48" rx="7" fill="#0f766e" />
+        <text x="102" y="111" textAnchor="middle" className="fill-white text-[9.5px] font-bold">
+          {lang === 'fa' ? '۶. بچ آزمایشی الزامی (Trial Batch)' : '6. Mandatory Lab Trial Batch'}
+        </text>
+        <text x="102" y="128" textAnchor="middle" className="fill-teal-100 text-[8px]">
+          {lang === 'fa' ? 'اسلامپ · هوا · جرم حجمی · نمونه ۲۸ روزه' : 'Slump · Air · Density · 28-day Cylinders'}
+        </text>
+
+        {/* Absolute volume bar summary */}
+        <rect x="24" y="156" width="372" height="24" rx="4" className="fill-slate-200 dark:fill-slate-800" />
+        <rect x="24" y="156" width="46" height="24" rx="3" fill="#475569" />
+        <rect x="70" y="156" width="66" height="24" fill="#0284c7" />
+        <rect x="136" y="156" width="14" height="24" fill="#cbd5e1" />
+        <rect x="150" y="156" width="148" height="24" fill="#d97706" />
+        <rect x="298" y="156" width="98" height="24" rx="3" fill="#0f766e" />
+        <text x="47" y="172" textAnchor="middle" className="fill-white text-[8px] font-bold">Binder</text>
+        <text x="103" y="172" textAnchor="middle" className="fill-white text-[8px] font-bold">Water</text>
+        <text x="224" y="172" textAnchor="middle" className="fill-white text-[8px] font-bold">Coarse Agg (SSD)</text>
+        <text x="347" y="172" textAnchor="middle" className="fill-white text-[8px] font-bold">Fine Agg (SSD)</text>
+
+        <text x="210" y="206" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9.5px]">
+          {lang === 'fa'
+            ? 'چرخه کامل طرح اختلاط حجم مطلق ACI 211.1 تا اعتبارسنجی بچ آزمایشی'
+            : 'Complete ACI 211.1 Absolute-Volume Cycle from f\'cr to Trial Batch Validation'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_fresh_slump_bleed') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="ASTM C143 Slump Forms and Fresh Concrete Bleeding">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        {/* 1. True Slump */}
+        <polygon points="34,154 50,62 86,62 102,154" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+        <path d="M 32 154 Q 44 96 68 96 Q 92 96 104 154 Z" fill="#0f766e" fillOpacity="0.82" />
+        <line x1="68" y1="62" x2="68" y2="96" stroke="#dc2626" strokeWidth="1.8" />
+        <text x="80" y="82" className="fill-rose-700 dark:fill-rose-400 text-[8px] font-bold">Slump</text>
+        <text x="68" y="172" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[9px] font-bold">
+          {lang === 'fa' ? 'اسلامپ حقیقی (True)' : 'True Slump (Valid)'}
+        </text>
+
+        {/* 2. Shear Slump */}
+        <polygon points="154,154 170,62 206,62 222,154" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+        <polygon points="154,154 170,84 196,88 188,154" fill="#d97706" fillOpacity="0.82" />
+        <polygon points="188,154 198,108 232,126 226,154" fill="#f59e0b" fillOpacity="0.85" />
+        <text x="188" y="172" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[9px] font-bold">
+          {lang === 'fa' ? 'برشی (Shear — نامعتبر)' : 'Shear (Retest)'}
+        </text>
+
+        {/* 3. Collapse Slump & Bleeding */}
+        <polygon points="282,154 298,62 334,62 350,154" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+        <path d="M 262 154 Q 316 118 372 154 Z" fill="#dc2626" fillOpacity="0.72" />
+        <line x1="274" y1="138" x2="358" y2="138" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 2" />
+        <text x="316" y="129" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[8px] font-bold">
+          {lang === 'fa' ? 'آب‌انداختگی / جداشدگی' : 'Bleeding & Segregation'}
+        </text>
+        <text x="316" y="172" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">
+          {lang === 'fa' ? 'فروریخته (Collapse)' : 'Collapse (Segregated)'}
+        </text>
+
+        {/* Base plate */}
+        <line x1="20" y1="154" x2="400" y2="154" stroke="#334155" strokeWidth="2.5" />
+        <text x="210" y="194" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[8.8px] font-semibold">
+          {lang === 'fa'
+            ? 'مخروط آبرامز: ارتفاع 300mm · قطر بالا 100mm · قطر پایین 200mm (۳ لایه × ۲۵ ضربه)'
+            : 'Abrams Cone: H = 300 mm · Top Ø100 mm · Base Ø200 mm (3 Layers × 25 Tamps)'}
+        </text>
+        <text x="210" y="210" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">
+          {lang === 'fa'
+            ? 'هشدار: اسلامپ به‌تنهایی هرگز مقاومت یا دوام بتن را اثبات نمی‌کند'
+            : 'Warning: Slump alone never proves concrete strength or durability'}
+        </text>
+      </svg>
+    );
+  }
+
   // conc_prestress_tendon
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Prestressed Concrete Tendon Drape">
