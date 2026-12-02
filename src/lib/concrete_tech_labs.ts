@@ -1469,3 +1469,932 @@ export function analyzeAdmixtureScmDosage(input: AdmixtureScmInput): AdmixtureSc
   };
 }
 
+// ============================================================================
+// PHASE 5: HARDENED CONCRETE, MICROSTRUCTURE (ITZ) & CONCRETE LABORATORY ENGINES
+// ============================================================================
+
+// --- Engine 7 (Lab 5): ASTM C39 Compression, L/D Correction & Cube vs Cylinder ---
+
+export type SpecimenGeometryId =
+  | 'cyl_150x300'
+  | 'cyl_100x200'
+  | 'cube_150'
+  | 'cube_100'
+  | 'core_custom';
+
+export type AstmC39FractureType =
+  | 'type_1'
+  | 'type_2'
+  | 'type_3'
+  | 'type_4'
+  | 'type_5'
+  | 'type_6';
+
+export interface CompressionSpecimenInput {
+  specimenType: SpecimenGeometryId;
+  /** Diameter (mm) for cylinder/core, or side length (mm) for cube */
+  dimension_mm: number;
+  /** Length / height (mm) for cylinder/core (ignored for cubes, equals dimension_mm) */
+  length_mm: number;
+  /** Peak axial failure load P (kN) */
+  failureLoad_kN: number;
+  /** Observed ASTM C39 fracture pattern */
+  fractureType?: AstmC39FractureType;
+  /** Optional specified cylinder design strength f'c (MPa) for comparison */
+  specifiedFc_MPa?: number;
+}
+
+export interface CompressionSpecimenResult {
+  ok: boolean;
+  errorFa?: string;
+  errorEn?: string;
+  specimenShape: 'cylinder' | 'cube' | 'core';
+  area_mm2: number;
+  aspectRatioLD: number;
+  /** ASTM C39 / C42 L/D correction factor (1.0 for standard L/D >= 1.95 or cubes) */
+  ldCorrectionFactor: number;
+  /** Uncorrected axial stress P/A (MPa) */
+  rawStress_MPa: number;
+  /** Corrected specimen compressive strength (MPa) */
+  correctedStrength_MPa: number;
+  /** Approximate cylinder-to-cube conversion factor used (strength-dependent, NOT universal constant) */
+  approxCylToCubeRatio: number;
+  /** Estimated equivalent 150x300 cylinder strength (MPa) */
+  equivCylinder150_MPa: number;
+  /** Estimated equivalent 150mm cube strength (MPa) */
+  equivCube150_MPa: number;
+  /** Educational ACI 318 splitting tensile estimate f_ct = 0.56 * sqrt(f'c) (MPa) */
+  estSplittingTensile_MPa: number;
+  /** Educational ACI 318 modulus of rupture f_r = 0.62 * sqrt(f'c) (MPa) */
+  estFlexuralMor_MPa: number;
+  /** Educational ACI 318 normal-weight modulus E_c = 4700 * sqrt(f'c) (MPa) */
+  estEcNormalWeight_MPa: number;
+  fractureValid: boolean;
+  fractureNoteFa: string;
+  fractureNoteEn: string;
+  meetsSpecifiedFc?: boolean;
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+/**
+ * ASTM C42 / C39 L/D correction factor lookup & linear interpolation for cylinders/cores.
+ * Standard values: L/D = 1.00 -> 0.87, 1.25 -> 0.93, 1.50 -> 0.96, 1.75 -> 0.98, 2.00 -> 1.00.
+ */
+export function getAstmC42LdFactor(ld: number): number {
+  if (ld >= 1.95) return 1.0;
+  const table: [number, number][] = [
+    [1.0, 0.87],
+    [1.25, 0.93],
+    [1.5, 0.96],
+    [1.75, 0.98],
+    [2.0, 1.0],
+  ];
+  if (ld <= 1.0) {
+    // Extrapolate conservatively downward only for warning display; ASTM C42 prohibits L/D < 1.0
+    return Math.max(0.75, 0.87 - (1.0 - ld) * 0.24);
+  }
+  for (let i = 0; i < table.length - 1; i++) {
+    const [x0, y0] = table[i];
+    const [x1, y1] = table[i + 1];
+    if (ld >= x0 && ld <= x1) {
+      const t = (ld - x0) / (x1 - x0);
+      return Number((y0 + t * (y1 - y0)).toFixed(4));
+    }
+  }
+  return 1.0;
+}
+
+/**
+ * Strength-dependent approximate cylinder/cube ratio (EN 206 / INBR-9 educational trend).
+ * Explicitly NOT a fixed constant: rises from ~0.80 (normal concrete <= 40 MPa) toward ~0.86 (HSC 90 MPa).
+ */
+function approxCylinderToCubeRatioFromCyl(fcCyl: number): number {
+  if (fcCyl <= 40) return 0.8;
+  if (fcCyl >= 90) return 0.86;
+  return Number((0.8 + ((fcCyl - 40) / 50) * 0.06).toFixed(4));
+}
+
+export function analyzeCompressionSpecimenC39(
+  input: CompressionSpecimenInput
+): CompressionSpecimenResult {
+  const { specimenType, failureLoad_kN, fractureType = 'type_1', specifiedFc_MPa } = input;
+  const isCube = specimenType === 'cube_150' || specimenType === 'cube_100';
+  const isCore = specimenType === 'core_custom';
+
+  let dim = input.dimension_mm;
+  let len = input.length_mm;
+  if (specimenType === 'cyl_150x300') {
+    dim = 150;
+    len = 300;
+  } else if (specimenType === 'cyl_100x200') {
+    dim = 100;
+    len = 200;
+  } else if (specimenType === 'cube_150') {
+    dim = 150;
+    len = 150;
+  } else if (specimenType === 'cube_100') {
+    dim = 100;
+    len = 100;
+  }
+
+  if (
+    !Number.isFinite(dim) ||
+    !Number.isFinite(len) ||
+    !Number.isFinite(failureLoad_kN) ||
+    dim < 40 ||
+    dim > 400 ||
+    len < 40 ||
+    len > 800 ||
+    failureLoad_kN <= 0 ||
+    failureLoad_kN > 15000
+  ) {
+    return {
+      ok: false,
+      errorFa: 'ابعاد نمونه (۴۰ تا ۴۰۰ میلی‌متر) یا بار شکست (بیش از صفر تا ۱۵۰۰۰ کیلونیوتن) خارج از بازه معتبر است.',
+      errorEn: 'Specimen dimensions (40–400 mm) or failure load (>0 to 15000 kN) are out of valid range.',
+      specimenShape: isCube ? 'cube' : isCore ? 'core' : 'cylinder',
+      area_mm2: 0,
+      aspectRatioLD: 0,
+      ldCorrectionFactor: 1,
+      rawStress_MPa: 0,
+      correctedStrength_MPa: 0,
+      approxCylToCubeRatio: 0.8,
+      equivCylinder150_MPa: 0,
+      equivCube150_MPa: 0,
+      estSplittingTensile_MPa: 0,
+      estFlexuralMor_MPa: 0,
+      estEcNormalWeight_MPa: 0,
+      fractureValid: false,
+      fractureNoteFa: '',
+      fractureNoteEn: '',
+      warningsFa: [],
+      warningsEn: [],
+    };
+  }
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  const area_mm2 = isCube ? dim * dim : (Math.PI * dim * dim) / 4;
+  const aspectRatioLD = Number((len / dim).toFixed(3));
+  const rawStress_MPa = (failureLoad_kN * 1000) / area_mm2;
+
+  let ldCorrectionFactor = 1.0;
+  if (!isCube) {
+    if (isCore || aspectRatioLD < 1.75) {
+      ldCorrectionFactor = getAstmC42LdFactor(aspectRatioLD);
+    }
+    if (aspectRatioLD < 1.0) {
+      warningsFa.push(
+        `نسبت L/D = ${aspectRatioLD.toFixed(2)} کمتر از ۱.۰ است! مطابق ASTM C42 مغزه با نسبت طول به قطر کمتر از ۱.۰ نباید برای ارزیابی استاندارد پذیرفته شود (اصطکاک فک‌ها مقاومت را به‌شدت بیش‌برآورد می‌کند).`
+      );
+      warningsEn.push(
+        `Aspect ratio L/D = ${aspectRatioLD.toFixed(2)} < 1.0! Per ASTM C42, cores with L/D < 1.0 should not be tested for standard acceptance due to severe platen confinement.`
+      );
+    } else if (aspectRatioLD < 1.75) {
+      warningsFa.push(
+        `به دلیل نسبت L/D = ${aspectRatioLD.toFixed(2)} کمتر از ۱.۷۵، ضریب کاهش اصطکاک فک ASTM C42 برابر ${ldCorrectionFactor.toFixed(3)} اعمال شد.`
+      );
+      warningsEn.push(
+        `Because L/D = ${aspectRatioLD.toFixed(2)} < 1.75, ASTM C42 platen-restraint reduction factor ${ldCorrectionFactor.toFixed(3)} was applied.`
+      );
+    } else if (aspectRatioLD > 2.1) {
+      warningsFa.push(
+        `نسبت L/D = ${aspectRatioLD.toFixed(2)} بیش از ۲.۱ است؛ پیش از آزمایش باید سر نمونه برش یا ساب استاندارد بخورد.`
+      );
+      warningsEn.push(
+        `Aspect ratio L/D = ${aspectRatioLD.toFixed(2)} > 2.1; trim or grind ends to standard 2:1 proportion before testing.`
+      );
+    }
+  }
+
+  const correctedStrength_MPa = rawStress_MPa * ldCorrectionFactor;
+
+  let equivCylinder150_MPa = correctedStrength_MPa;
+  let equivCube150_MPa = correctedStrength_MPa;
+  let approxCylToCubeRatio = 0.8;
+
+  if (isCube) {
+    // Size effect note for 100mm cube (~4% higher than 150mm cube on average)
+    const cube150Base = specimenType === 'cube_100' ? correctedStrength_MPa / 1.04 : correctedStrength_MPa;
+    if (specimenType === 'cube_100') {
+      warningsFa.push(
+        'مکعب ۱۰۰ میلی‌متری به‌دلیل اثر اندازه (Size Effect) معمولاً حدود ۳ تا ۵٪ مقاومت ظاهری بالاتری از مکعب استاندارد ۱۵۰ میلی‌متری نشان می‌دهد (ضریب تقریبی ۱.۰۴ لحاظ شده است).'
+      );
+      warningsEn.push(
+        '100 mm cubes typically read ~3–5% higher than standard 150 mm cubes due to size effect (approx. 1.04 adjustment applied).'
+      );
+    }
+    equivCube150_MPa = cube150Base;
+    // Two-step fixed-point for strength-dependent ratio
+    const estCyl0 = cube150Base * 0.8;
+    approxCylToCubeRatio = approxCylinderToCubeRatioFromCyl(estCyl0);
+    equivCylinder150_MPa = cube150Base * approxCylToCubeRatio;
+  } else {
+    // Small cylinder size note (100x200 vs 150x300)
+    const cyl150Base = specimenType === 'cyl_100x200' ? correctedStrength_MPa / 1.02 : correctedStrength_MPa;
+    if (specimenType === 'cyl_100x200') {
+      warningsFa.push(
+        'استوانه ۱۰۰×۲۰۰ میلی‌متری به‌طور متوسط حدود ۲ تا ۴٪ مقاومت بالاتری نسبت به استوانه ۱۵۰×۳۰۰ دارد و پراکندگی آن نیز اندکی بیشتر است (نیاز به حداقل ۳ نمونه در هر سن).'
+      );
+      warningsEn.push(
+        '100×200 mm cylinders average ~2–4% higher strength with slightly higher scatter than 150×300 mm cylinders (use at least 3 specimens per test age).'
+      );
+    }
+    equivCylinder150_MPa = cyl150Base;
+    approxCylToCubeRatio = approxCylinderToCubeRatioFromCyl(equivCylinder150_MPa);
+    equivCube150_MPa = equivCylinder150_MPa / approxCylToCubeRatio;
+  }
+
+  warningsFa.push(
+    'یادآوری علمی: نسبت تبدیل مکعب به استوانه عدد ثابت جهانی نیست و به رده مقاومتی و سفتی سنگ‌دانه وابسته است؛ همچنین مقاومت نمونه آزمایشگاهی عمل‌آوری‌شده در حوضچه همیشه نشان‌دهنده مقاومت واقعی بتن درجا (تحت تراکم و عمل‌آوری کارگاهی) نیست.'
+  );
+  warningsEn.push(
+    'Scientific reminder: Cube-to-cylinder ratio is NOT a universal constant (depends on strength grade & aggregate stiffness), and standard moist-cured lab cylinders measure potential mix quality—not exact in-place structural concrete strength.'
+  );
+
+  const estSplittingTensile_MPa = 0.56 * Math.sqrt(Math.max(1, equivCylinder150_MPa));
+  const estFlexuralMor_MPa = 0.62 * Math.sqrt(Math.max(1, equivCylinder150_MPa));
+  const estEcNormalWeight_MPa = 4700 * Math.sqrt(Math.max(1, equivCylinder150_MPa));
+
+  const fractureMap: Record<
+    AstmC39FractureType,
+    { valid: boolean; fa: string; en: string }
+  > = {
+    type_1: {
+      valid: true,
+      fa: 'الگوی نوع ۱ (مخروط‌های متقارن در دو انتها): شکست ایده‌آل و هم‌محور؛ نتیجه آزمایش کاملاً معتبر است.',
+      en: 'Type 1 (Well-formed cones at both ends): Ideal concentric compression failure; test result is valid.',
+    },
+    type_2: {
+      valid: true,
+      fa: 'الگوی نوع ۲ (مخروط مشخص در یک انتها + ترک قائم): شکست معتبر در بارگذاری محوری استاندارد.',
+      en: 'Type 2 (Well-formed cone at one end with vertical cracks): Valid axial compression failure.',
+    },
+    type_3: {
+      valid: true,
+      fa: 'الگوی نوع ۳ (ترک‌های ستونی قائم بدون مخروط): در بتن پرمقاومت یا کلاهک‌گذاری نئوپرن رایج است؛ نتیجه معتبر اما کیفیت کلاهک و تختی سر نمونه بررسی شود.',
+      en: 'Type 3 (Columnar vertical cracking, no cones): Common in HSC or unbonded pads; valid, but verify end flatness and capping.',
+    },
+    type_4: {
+      valid: true,
+      fa: 'الگوی نوع ۴ (شکست برشی مورب سرتاسری): معتبر؛ در صورت تکرار در چند نمونه، هم‌راستایی فک کروی جک بازبینی شود.',
+      en: 'Type 4 (Diagonal shear fracture): Valid; if repeated across specimens, check spherical platen alignment.',
+    },
+    type_5: {
+      valid: false,
+      fa: 'الگوی نوع ۵ (خردشدگی جانبی در بالا یا پایین — هشدار!): معمولاً نشانه کلاهک‌گذاری نامناسب، ساب ناهموار یا خروج از مرکزیت بار است و مقاومت واقعی را کاهش می‌دهد.',
+      en: 'Type 5 (Side fractures at top or bottom — Warning!): Typically indicates defective capping, uneven end grinding, or eccentric seating, artificially lowering strength.',
+    },
+    type_6: {
+      valid: false,
+      fa: 'الگوی نوع ۶ (شکست نوک‌تیز در یک انتها — هشدار!): نشانه خروج از مرکزیت شدید یا ضعف موضعی انتهای نمونه؛ آماده‌سازی نمونه باید بازبینی شود.',
+      en: 'Type 6 (Pointed end fracture — Warning!): Indicates severe eccentricity or local end weakness; review specimen preparation.',
+    },
+  };
+
+  const fracInfo = fractureMap[fractureType];
+  if (!fracInfo.valid) {
+    warningsFa.push(fracInfo.fa);
+    warningsEn.push(fracInfo.en);
+  }
+
+  const meetsSpecifiedFc =
+    typeof specifiedFc_MPa === 'number' && specifiedFc_MPa > 0
+      ? equivCylinder150_MPa >= specifiedFc_MPa
+      : undefined;
+
+  return {
+    ok: true,
+    specimenShape: isCube ? 'cube' : isCore ? 'core' : 'cylinder',
+    area_mm2,
+    aspectRatioLD,
+    ldCorrectionFactor,
+    rawStress_MPa,
+    correctedStrength_MPa,
+    approxCylToCubeRatio,
+    equivCylinder150_MPa,
+    equivCube150_MPa,
+    estSplittingTensile_MPa,
+    estFlexuralMor_MPa,
+    estEcNormalWeight_MPa,
+    fractureValid: fracInfo.valid,
+    fractureNoteFa: fracInfo.fa,
+    fractureNoteEn: fracInfo.en,
+    meetsSpecifiedFc,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// --- Engine 8 (Lab 6): Nonlinear Concrete Stress-Strain Curve (Hognestad / Popovics / Confined Mander) ---
+
+export type StressStrainModelId = 'hognestad' | 'popovics' | 'confined_mander';
+export type ItzQualityId = 'poor_high_wcm' | 'standard' | 'dense_silica_fume';
+
+export interface StressStrainInput {
+  /** Specified unconfined cylinder strength f'c (MPa), 15..100 */
+  fc_MPa: number;
+  /** Unit weight of concrete w_c (kg/m³), 1500..2550 */
+  unitWeight_kg_m3: number;
+  /** Constitutive analytical model */
+  model: StressStrainModelId;
+  /** Effective transverse confinement ratio f'_l / f'_c (0.00..0.25), used in confined_mander */
+  confinementRatio?: number;
+  /** Microstructural ITZ density level (educational effect on stiffness & linear-elastic threshold) */
+  itzQuality?: ItzQualityId;
+}
+
+export interface StressStrainPoint {
+  strain: number;
+  stress_MPa: number;
+}
+
+export interface StressStrainResult {
+  ok: boolean;
+  errorFa?: string;
+  errorEn?: string;
+  /** Peak stress of active model (MPa) */
+  peakStress_MPa: number;
+  /** Strain at peak stress (dimensionless) */
+  peakStrain: number;
+  /** Ultimate plotted strain (dimensionless) */
+  ultimateStrain: number;
+  /** ACI 318 density-dependent secant modulus E_c = 0.043 * w_c^1.5 * sqrt(f'c) (MPa) */
+  ecAciDensity_MPa: number;
+  /** ACI 318 normal-weight reference E_c = 4700 * sqrt(f'c) (MPa) */
+  ecNormalWeight_MPa: number;
+  /** Effective secant modulus including educational ITZ factor (MPa) */
+  ecEffective_MPa: number;
+  /** Secant modulus at peak E_sec = peakStress / peakStrain (MPa) */
+  eSecantPeak_MPa: number;
+  /** Popovics curve shape parameter n */
+  popovicsN: number;
+  /** Approximate fracture toughness / energy under curve up to ultimateStrain (kJ/m³) */
+  toughness_kJ_m3: number;
+  /** Ratio of confined peak strength to unconfined f'c (1.0 for unconfined models) */
+  confinementGainRatio: number;
+  /** Ratio of post-peak strain at 50% stress (or ultimate) to peak strain */
+  ductilityRatio: number;
+  brittlenessLabelFa: string;
+  brittlenessLabelEn: string;
+  /** Primary active curve points */
+  curvePoints: StressStrainPoint[];
+  /** Unconfined Popovics reference curve on matching strain grid for direct visual comparison */
+  unconfinedBaselinePoints: StressStrainPoint[];
+  /** 4 educational microcracking stress thresholds (% of peakStress) */
+  microcrackingStages: {
+    stage: number;
+    rangePct: string;
+    titleFa: string;
+    titleEn: string;
+    descFa: string;
+    descEn: string;
+  }[];
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+export function analyzeStressStrainCurve(
+  input: StressStrainInput
+): StressStrainResult {
+  const {
+    fc_MPa,
+    unitWeight_kg_m3,
+    model,
+    confinementRatio = 0.08,
+    itzQuality = 'standard',
+  } = input;
+
+  if (
+    !Number.isFinite(fc_MPa) ||
+    !Number.isFinite(unitWeight_kg_m3) ||
+    fc_MPa < 15 ||
+    fc_MPa > 100 ||
+    unitWeight_kg_m3 < 1500 ||
+    unitWeight_kg_m3 > 2550
+  ) {
+    return {
+      ok: false,
+      errorFa: 'مقاومت فشاری باید بین ۱۵ تا ۱۰۰ مگاپاسکال و وزن مخصوص بتن بین ۱۵۰۰ تا ۲۵۵۰ کیلوگرم بر مترمکعب باشد.',
+      errorEn: 'Compressive strength must be 15–100 MPa and unit weight 1500–2550 kg/m³.',
+      peakStress_MPa: 0,
+      peakStrain: 0,
+      ultimateStrain: 0,
+      ecAciDensity_MPa: 0,
+      ecNormalWeight_MPa: 0,
+      ecEffective_MPa: 0,
+      eSecantPeak_MPa: 0,
+      popovicsN: 0,
+      toughness_kJ_m3: 0,
+      confinementGainRatio: 1,
+      ductilityRatio: 1,
+      brittlenessLabelFa: '',
+      brittlenessLabelEn: '',
+      curvePoints: [],
+      unconfinedBaselinePoints: [],
+      microcrackingStages: [],
+      warningsFa: [],
+      warningsEn: [],
+    };
+  }
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  const ecAciDensity_MPa = 0.043 * Math.pow(unitWeight_kg_m3, 1.5) * Math.sqrt(fc_MPa);
+  const ecNormalWeight_MPa = 4700 * Math.sqrt(fc_MPa);
+
+  const itzFactor =
+    itzQuality === 'poor_high_wcm' ? 0.88 : itzQuality === 'dense_silica_fume' ? 1.07 : 1.0;
+  const ecEffective_MPa = ecAciDensity_MPa * itzFactor;
+
+  const popovicsN = 0.8 + fc_MPa / 17;
+  const popovicsKPost = Math.max(1.0, 0.67 + fc_MPa / 62);
+  // Collins-Mitchell peak strain for unconfined concrete
+  const eps0Unconfined = Math.max(
+    0.0018,
+    Math.min(0.0032, (fc_MPa / ecEffective_MPa) * (popovicsN / (popovicsN - 1)))
+  );
+
+  const evalPopovics = (eps: number): number => {
+    if (eps <= 0) return 0;
+    const x = eps / eps0Unconfined;
+    const k = x <= 1 ? 1.0 : popovicsKPost;
+    const denom = popovicsN - 1 + Math.pow(x, popovicsN * k);
+    return Math.max(0, (fc_MPa * popovicsN * x) / denom);
+  };
+
+  let peakStress_MPa = fc_MPa;
+  let peakStrain = eps0Unconfined;
+  let ultimateStrain = 0.006;
+  let confinementGainRatio = 1.0;
+
+  // Confined Mander (1988) parameters if selected
+  const clampedConfRatio = Math.max(0.02, Math.min(0.25, confinementRatio));
+  const fccMander =
+    fc_MPa *
+    (-1.254 +
+      2.254 * Math.sqrt(1 + 7.94 * clampedConfRatio) -
+      2 * clampedConfRatio);
+  const epsCcMander = eps0Unconfined * (1 + 5 * (fccMander / fc_MPa - 1));
+  const eSecMander = fccMander / epsCcMander;
+  const rMander = Math.max(1.08, ecEffective_MPa / Math.max(500, ecEffective_MPa - eSecMander));
+
+  if (model === 'hognestad') {
+    peakStrain = Math.max(0.0018, Math.min(0.0028, (2 * fc_MPa) / ecEffective_MPa));
+    ultimateStrain = 0.005;
+  } else if (model === 'popovics') {
+    peakStrain = eps0Unconfined;
+    ultimateStrain = 0.006;
+  } else {
+    peakStress_MPa = fccMander;
+    peakStrain = epsCcMander;
+    confinementGainRatio = fccMander / fc_MPa;
+    ultimateStrain = Math.min(0.022, Math.max(0.012, epsCcMander * 2.8));
+  }
+
+  const hogEpsU = Math.max(0.0030, Math.min(0.0038, 0.0038 - Math.max(0, fc_MPa - 30) * 0.000016));
+
+  const evalActiveModel = (eps: number): number => {
+    if (eps <= 0) return 0;
+    if (model === 'hognestad') {
+      if (eps <= peakStrain) {
+        const x = eps / peakStrain;
+        return Math.max(0, fc_MPa * (2 * x - x * x));
+      }
+      if (eps <= hogEpsU) {
+        const t = (eps - peakStrain) / Math.max(0.0003, hogEpsU - peakStrain);
+        return fc_MPa * (1 - 0.15 * t);
+      }
+      const tail = (eps - hogEpsU) / 0.0015;
+      return Math.max(0.1 * fc_MPa, fc_MPa * (0.85 - 0.65 * Math.min(1, tail)));
+    }
+    if (model === 'popovics') {
+      return evalPopovics(eps);
+    }
+    // Confined Mander
+    const x = eps / epsCcMander;
+    const denom = rMander - 1 + Math.pow(x, rMander);
+    return Math.max(0, (fccMander * x * rMander) / denom);
+  };
+
+  const steps = 60;
+  const curvePoints: StressStrainPoint[] = [];
+  const unconfinedBaselinePoints: StressStrainPoint[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const eps = (ultimateStrain * i) / steps;
+    curvePoints.push({
+      strain: Number(eps.toFixed(6)),
+      stress_MPa: Number(evalActiveModel(eps).toFixed(3)),
+    });
+    unconfinedBaselinePoints.push({
+      strain: Number(eps.toFixed(6)),
+      stress_MPa: Number(evalPopovics(eps).toFixed(3)),
+    });
+  }
+
+  // Trapezoidal integration for toughness (MPa * strain * 1000 = kJ/m³)
+  let areaMPa = 0;
+  for (let i = 0; i < curvePoints.length - 1; i++) {
+    const dEps = curvePoints[i + 1].strain - curvePoints[i].strain;
+    const avgS = 0.5 * (curvePoints[i].stress_MPa + curvePoints[i + 1].stress_MPa);
+    areaMPa += avgS * dEps;
+  }
+  const toughness_kJ_m3 = areaMPa * 1000;
+
+  // Estimate post-peak 50% strain for ductility ratio
+  let eps50Post = ultimateStrain;
+  for (let i = 1; i < curvePoints.length; i++) {
+    if (curvePoints[i].strain > peakStrain && curvePoints[i].stress_MPa <= 0.5 * peakStress_MPa) {
+      eps50Post = curvePoints[i].strain;
+      break;
+    }
+  }
+  const ductilityRatio = Number((eps50Post / Math.max(0.0005, peakStrain)).toFixed(2));
+
+  let brittlenessLabelFa = 'رفتار غیرخطی متعادل (بتن معمولی محصورنشده)';
+  let brittlenessLabelEn = 'Balanced Nonlinear Softening (Unconfined Normal-Strength)';
+  if (model === 'confined_mander') {
+    brittlenessLabelFa = `شکل‌پذیری بالا در اثر محصورشدگی خاموت (افزایش مقاومت ${(confinementGainRatio * 100 - 100).toFixed(0)}٪)`;
+    brittlenessLabelEn = `High Ductility via Transverse Confinement (+${(confinementGainRatio * 100 - 100).toFixed(0)}% strength gain)`;
+  } else if (fc_MPa >= 60) {
+    brittlenessLabelFa = 'شاخه صعودی خطی‌تر اما شاخه نزولی بسیار تند و ترد (HSC — نیاز جدی به محصورشدگی)';
+    brittlenessLabelEn = 'Linear Ascending Branch with Steep Brittle Post-Peak Drop (HSC — Confinement Critical)';
+    warningsFa.push(
+      `در بتن پرمقاومت (f'c = ${fc_MPa} MPa) شاخه نزولی بسیار تند و انفجاری است؛ بدون خاموت محصورکننده کافی، شکست ترد رخ می‌دهد.`
+    );
+    warningsEn.push(
+      `High-strength concrete (f'c = ${fc_MPa} MPa) exhibits a steep, brittle post-peak drop; adequate transverse confinement is critical.`
+    );
+  }
+
+  if (unitWeight_kg_m3 < 1900) {
+    warningsFa.push(
+      `وزن مخصوص ${unitWeight_kg_m3} kg/m³ (بتن سبک‌دانه) مدول الاستیسیته Ec را به‌شدت کاهش می‌دهد (${ecAciDensity_MPa.toFixed(0)} در برابر ${ecNormalWeight_MPa.toFixed(0)} MPa برای وزن معمولی).`
+    );
+    warningsEn.push(
+      `Lightweight unit weight (${unitWeight_kg_m3} kg/m³) substantially reduces E_c (${ecAciDensity_MPa.toFixed(0)} vs. ${ecNormalWeight_MPa.toFixed(0)} MPa for normal-weight concrete).`
+    );
+  }
+
+  warningsFa.push(
+    'مدل تحلیلی آموزشی: شاخه نزولی واقعی بتن در آزمایشگاه به سختی قاب جک فشاری، کنترل کرنش و اندازه نمونه وابسته است.'
+  );
+  warningsEn.push(
+    'Educational constitutive model: actual post-peak softening in physical tests depends on testing frame stiffness, strain-rate control, and specimen size.'
+  );
+
+  const microcrackingStages = [
+    {
+      stage: 1,
+      rangePct: '0 – 30% f\'c',
+      titleFa: 'مرحله ۱ · رفتار تقریباً خطی الاستیک',
+      titleEn: 'Stage I · Nearly Linear-Elastic Behavior',
+      descFa: 'ریزترک‌های اولیه در ناحیه انتقال ITZ پایدارند و رشد نمی‌کنند؛ منحنی تقریباً خطی است.',
+      descEn: 'Pre-existing ITZ microcracks remain stable without propagation; response is nearly linear.',
+    },
+    {
+      stage: 2,
+      rangePct: '30 – 50% f\'c',
+      titleFa: 'مرحله ۲ · رشد پایدار ریزترک‌های چسبندگی در ITZ',
+      titleEn: 'Stage II · Stable ITZ Bond Microcracking',
+      descFa: 'ریزترک‌ها در مرز سنگدانه–خمیر (ITZ) آغاز و گسترش می‌یابند اما در خمیر اصلی متوقف می‌شوند (آغاز خمیدگی منحنی).',
+      descEn: 'Bond cracks initiate and extend along the aggregate-paste ITZ without entering bulk mortar (onset of nonlinearity).',
+    },
+    {
+      stage: 3,
+      rangePct: '50 – 75% f\'c',
+      titleFa: 'مرحله ۳ · پل‌زدن ترک‌ها درون خمیر (ماتریس)',
+      titleEn: 'Stage III · Matrix Crack Bridging',
+      descFa: 'ترک‌های ITZ از طریق خمیر سیمان به هم متصل می‌شوند؛ نسبت پواسون ظاهری بالا می‌رود و خزش/خستگی تشدید می‌شود.',
+      descEn: 'ITZ cracks bridge through the mortar matrix; apparent Poisson ratio rises and sustained loads risk long-term failure.',
+    },
+    {
+      stage: 4,
+      rangePct: '75 – 100%+ f\'c',
+      titleFa: 'مرحله ۴ · ناپایداری، اتساع حجمی و نرم‌شوندگی پس‌ازاوج',
+      titleEn: 'Stage IV · Unstable Cracking, Dilation & Post-Peak Softening',
+      descFa: 'ترک‌های پیوسته باعث افزایش حجم ظاهری (Dilation) و رسیدن به اوج تنش و سپس افت باربری می‌شوند.',
+      descEn: 'Continuous crack networks cause volumetric dilation, peak stress attainment, and post-peak softening.',
+    },
+  ];
+
+  return {
+    ok: true,
+    peakStress_MPa,
+    peakStrain,
+    ultimateStrain,
+    ecAciDensity_MPa,
+    ecNormalWeight_MPa,
+    ecEffective_MPa,
+    eSecantPeak_MPa: peakStress_MPa / peakStrain,
+    popovicsN,
+    toughness_kJ_m3,
+    confinementGainRatio,
+    ductilityRatio,
+    brittlenessLabelFa,
+    brittlenessLabelEn,
+    curvePoints,
+    unconfinedBaselinePoints,
+    microcrackingStages,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// --- Engine 9 (CT-10 / CT-11): ACI 209R Conceptual Shrinkage & Creep + Core/NDT Diagnostic ---
+
+export interface ShrinkageCreepNdtInput {
+  /** Concrete cylinder strength f'c (MPa) */
+  fc_MPa: number;
+  /** Sustained service compressive stress ratio sigma_0 / f'c (0.10..0.50) */
+  sustainedStressRatio: number;
+  /** Ambient relative humidity (%) (30..95) */
+  relativeHumidity_pct: number;
+  /** Concrete age at first loading t_0 (days) (3..180) */
+  ageAtLoading_days: number;
+  /** Elapsed time under load / drying t (days) (1..3650) */
+  duration_days: number;
+  /** Member Volume-to-Surface ratio V/S (mm) (25..250) */
+  volumeSurfaceRatio_mm: number;
+  /** Schmidt Rebound Hammer reading R (ASTM C805, 18..55) */
+  reboundNumber_R: number;
+  /** Ultrasonic Pulse Velocity UPV (ASTM C597, km/s, 2.2..5.2) */
+  upv_km_s: number;
+  /** Three drilled core corrected compressive strengths (ASTM C42, MPa) */
+  coreStrengths_MPa: [number, number, number];
+  /** Whether concrete surface is carbonated/aged (> 3 months dry) — warns on Schmidt inflation */
+  surfaceCarbonated?: boolean;
+}
+
+export interface TimeDeformationPoint {
+  day: number;
+  shrinkage_microstrain: number;
+  creepCoeff: number;
+  totalStrain_microstrain: number;
+}
+
+export interface ShrinkageCreepNdtResult {
+  ok: boolean;
+  errorFa?: string;
+  errorEn?: string;
+  // Time-dependent ACI 209R conceptual outputs
+  ec_MPa: number;
+  sustainedStress_MPa: number;
+  elasticStrain_microstrain: number;
+  dryingShrinkage_microstrain: number;
+  ultimateShrinkage_microstrain: number;
+  creepCoefficient: number;
+  ultimateCreepCoefficient: number;
+  creepStrain_microstrain: number;
+  totalStrain_microstrain: number;
+  longTermMultiplier: number;
+  timeSeries: TimeDeformationPoint[];
+  // NDT & Core Diagnostic outputs
+  upvQualityFa: string;
+  upvQualityEn: string;
+  upvRisk: RiskLevelId;
+  reboundUncalibratedTrend_MPa: number;
+  coreMean_MPa: number;
+  coreMin_MPa: number;
+  coreThreshold85_MPa: number;
+  coreThreshold75_MPa: number;
+  corePassesAvg85: boolean;
+  corePassesMin75: boolean;
+  coresAdequateAci318: boolean;
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+export function analyzeShrinkageCreepAndNdt(
+  input: ShrinkageCreepNdtInput
+): ShrinkageCreepNdtResult {
+  const {
+    fc_MPa,
+    sustainedStressRatio,
+    relativeHumidity_pct,
+    ageAtLoading_days,
+    duration_days,
+    volumeSurfaceRatio_mm,
+    reboundNumber_R,
+    upv_km_s,
+    coreStrengths_MPa,
+    surfaceCarbonated = false,
+  } = input;
+
+  if (
+    !Number.isFinite(fc_MPa) ||
+    fc_MPa < 15 ||
+    fc_MPa > 100 ||
+    !Number.isFinite(sustainedStressRatio) ||
+    sustainedStressRatio < 0.05 ||
+    sustainedStressRatio > 0.65 ||
+    !Number.isFinite(relativeHumidity_pct) ||
+    relativeHumidity_pct < 20 ||
+    relativeHumidity_pct > 98 ||
+    !Number.isFinite(ageAtLoading_days) ||
+    ageAtLoading_days < 1 ||
+    ageAtLoading_days > 365 ||
+    !Number.isFinite(duration_days) ||
+    duration_days < 1 ||
+    duration_days > 7300 ||
+    !Number.isFinite(volumeSurfaceRatio_mm) ||
+    volumeSurfaceRatio_mm < 20 ||
+    volumeSurfaceRatio_mm > 500 ||
+    !Number.isFinite(reboundNumber_R) ||
+    reboundNumber_R < 15 ||
+    reboundNumber_R > 60 ||
+    !Number.isFinite(upv_km_s) ||
+    upv_km_s < 1.5 ||
+    upv_km_s > 5.5 ||
+    coreStrengths_MPa.some((c) => !Number.isFinite(c) || c <= 0 || c > 150)
+  ) {
+    return {
+      ok: false,
+      errorFa: 'برخی ورودی‌های جمع‌شدگی/خزش یا آزمایش‌های غیرمخرب/مغزه خارج از بازه مهندسی معتبر است.',
+      errorEn: 'One or more shrinkage/creep or NDT/core diagnostic inputs are out of valid engineering range.',
+      ec_MPa: 0,
+      sustainedStress_MPa: 0,
+      elasticStrain_microstrain: 0,
+      dryingShrinkage_microstrain: 0,
+      ultimateShrinkage_microstrain: 0,
+      creepCoefficient: 0,
+      ultimateCreepCoefficient: 0,
+      creepStrain_microstrain: 0,
+      totalStrain_microstrain: 0,
+      longTermMultiplier: 1,
+      timeSeries: [],
+      upvQualityFa: '',
+      upvQualityEn: '',
+      upvRisk: 'high',
+      reboundUncalibratedTrend_MPa: 0,
+      coreMean_MPa: 0,
+      coreMin_MPa: 0,
+      coreThreshold85_MPa: 0,
+      coreThreshold75_MPa: 0,
+      corePassesAvg85: false,
+      corePassesMin75: false,
+      coresAdequateAci318: false,
+      warningsFa: [],
+      warningsEn: [],
+    };
+  }
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  const ec_MPa = 4700 * Math.sqrt(fc_MPa);
+  const sustainedStress_MPa = sustainedStressRatio * fc_MPa;
+  const elasticStrain_microstrain = (sustainedStress_MPa / ec_MPa) * 1e6;
+
+  // ACI 209R-92 educational drying shrinkage factors
+  const rh = relativeHumidity_pct;
+  const gammaShRh =
+    rh <= 40
+      ? 1.4 - 0.0102 * 40
+      : rh <= 80
+      ? 1.4 - 0.0102 * rh
+      : Math.max(0.12, 3.0 - 0.03 * rh);
+  const gammaShVs = 1.2 * Math.exp(-0.00472 * volumeSurfaceRatio_mm);
+  const ultimateShrinkage_microstrain = 780 * gammaShRh * gammaShVs;
+
+  // ACI 209R-92 educational creep factors
+  const gammaCLa = 1.25 * Math.pow(ageAtLoading_days, -0.118);
+  const gammaCRh = Math.max(0.55, 1.27 - 0.0067 * Math.max(40, rh));
+  const gammaCVs = (2 / 3) * (1 + 1.13 * Math.exp(-0.0213 * volumeSurfaceRatio_mm));
+  const ultimateCreepCoefficient = 2.35 * gammaCLa * gammaCRh * gammaCVs;
+
+  const evalSh = (t: number) => (t / (35 + t)) * ultimateShrinkage_microstrain;
+  const evalPhi = (t: number) =>
+    (Math.pow(t, 0.6) / (10 + Math.pow(t, 0.6))) * ultimateCreepCoefficient;
+
+  const dryingShrinkage_microstrain = evalSh(duration_days);
+  const creepCoefficient = evalPhi(duration_days);
+  const creepStrain_microstrain = creepCoefficient * elasticStrain_microstrain;
+  const totalStrain_microstrain =
+    elasticStrain_microstrain + creepStrain_microstrain + dryingShrinkage_microstrain;
+  const longTermMultiplier = totalStrain_microstrain / Math.max(1, elasticStrain_microstrain);
+
+  const sampleDays = [1, 7, 14, 28, 60, 90, 180, 365, 730, 1825, 3650];
+  const timeSeries: TimeDeformationPoint[] = sampleDays.map((day) => {
+    const sh = evalSh(day);
+    const phi = evalPhi(day);
+    const tot = elasticStrain_microstrain * (1 + phi) + sh;
+    return {
+      day,
+      shrinkage_microstrain: Number(sh.toFixed(1)),
+      creepCoeff: Number(phi.toFixed(3)),
+      totalStrain_microstrain: Number(tot.toFixed(1)),
+    };
+  });
+
+  if (sustainedStressRatio > 0.4) {
+    warningsFa.push(
+      `نسبت تنش پایدار (${(sustainedStressRatio * 100).toFixed(0)}٪ f'c) از حد خطی خزش (~۴۰٪) عبور کرده است؛ خزش غیرخطی تشدید شده و خطر ریزترک‌زایی بلندمدت وجود دارد.`
+    );
+    warningsEn.push(
+      `Sustained stress ratio (${(sustainedStressRatio * 100).toFixed(0)}% f'c) exceeds the linear creep limit (~40%); nonlinear creep and microcracking accelerate.`
+    );
+  }
+
+  if (rh < 45) {
+    warningsFa.push(
+      `رطوبت نسبی پایین (${rh}٪ — اقلیم خشک) جمع‌شدگی خشک‌شدن و خزش را به‌شدت افزایش می‌دهد؛ عمل‌آوری طولانی و کنترل درزهای انقباضی ضروری است.`
+    );
+    warningsEn.push(
+      `Low ambient relative humidity (${rh}%) strongly amplifies drying shrinkage and creep; extended curing and contraction joints are critical.`
+    );
+  }
+
+  // UPV qualitative integrity classification (ASTM C597 educational bands)
+  let upvQualityFa = 'عالی — بتن بسیار متراکم و یکنواخت (> 4.5 km/s)';
+  let upvQualityEn = 'Excellent — Very dense, uniform concrete (> 4.5 km/s)';
+  let upvRisk: RiskLevelId = 'low';
+  if (upv_km_s < 3.0) {
+    upvQualityFa = 'ضعیف — احتمال تخلخل شدید، کرموشدگی یا ترک داخلی (< 3.0 km/s)';
+    upvQualityEn = 'Poor — Likely severe voids, honeycombing, or internal cracking (< 3.0 km/s)';
+    upvRisk = 'high';
+  } else if (upv_km_s < 3.5) {
+    upvQualityFa = 'مشکوک / متوسط — نیازمند بررسی تکمیلی و مغزه‌گیری (3.0–3.5 km/s)';
+    upvQualityEn = 'Doubtful / Medium — Warrants follow-up inspection & coring (3.0–3.5 km/s)';
+    upvRisk = 'moderate';
+  } else if (upv_km_s <= 4.5) {
+    upvQualityFa = 'خوب — بتن سازه‌ای سالم و یکنواخت (3.5–4.5 km/s)';
+    upvQualityEn = 'Good — Sound, uniform structural concrete (3.5–4.5 km/s)';
+    upvRisk = 'low';
+  }
+
+  // Educational uncalibrated Type-N rebound trend (explicitly NOT a code strength test)
+  const reboundUncalibratedTrend_MPa = Math.max(
+    8,
+    0.024 * reboundNumber_R * reboundNumber_R + 0.35 * reboundNumber_R - 8
+  );
+
+  if (surfaceCarbonated) {
+    warningsFa.push(
+      'هشدار کربناته‌شدن سطحی: لایه سطحی کربناته سخت‌تر از مغز بتن است و عدد چکش اشمیت (ASTM C805) را می‌تواند ۲۰ تا ۵۰٪ بیش‌ازواقع نشان دهد!'
+    );
+    warningsEn.push(
+      'Surface carbonation warning: Carbonated surface skin is harder than interior concrete and can inflate ASTM C805 rebound hammer estimates by 20–50%!'
+    );
+  }
+
+  // Core acceptance criteria (ACI 318 conceptual educational rule: mean >= 0.85 f'c and no single core < 0.75 f'c)
+  const coreMean_MPa =
+    (coreStrengths_MPa[0] + coreStrengths_MPa[1] + coreStrengths_MPa[2]) / 3;
+  const coreMin_MPa = Math.min(...coreStrengths_MPa);
+  const coreThreshold85_MPa = 0.85 * fc_MPa;
+  const coreThreshold75_MPa = 0.75 * fc_MPa;
+  const corePassesAvg85 = coreMean_MPa >= coreThreshold85_MPa;
+  const corePassesMin75 = coreMin_MPa >= coreThreshold75_MPa;
+  const coresAdequateAci318 = corePassesAvg85 && corePassesMin75;
+
+  if (!coresAdequateAci318) {
+    warningsFa.push(
+      `مغزه‌ها معیار پذیرش ساختاری ACI 318 (میانگین ≥ ${coreThreshold85_MPa.toFixed(1)} و حداقل تک‌مغزه ≥ ${coreThreshold75_MPa.toFixed(1)} MPa) را برآورده نکردند؛ بازتحلیل سازه‌ای یا بارگذاری آزمایشی لازم است.`
+    );
+    warningsEn.push(
+      `Cores do NOT satisfy ACI 318 structural adequacy (mean ≥ ${coreThreshold85_MPa.toFixed(1)} MPa and every core ≥ ${coreThreshold75_MPa.toFixed(1)} MPa); structural re-evaluation or load testing is required.`
+    );
+  }
+
+  warningsFa.push(
+    'قاعده قطعی آزمایشگاه: روش‌های غیرمخرب (چکش اشمیت و پالس فراصوت) صرفاً برای ارزیابی یکنواختی و تخمین تقریبی پس از کالیبراسیون محلی کاربرد دارند و هرگز جایگزین قطعی آزمایش استوانه یا مغزه‌گیری ASTM C42 نیستند.'
+  );
+  warningsEn.push(
+    'Laboratory rule: NDT methods (Rebound Hammer & UPV) assess uniformity and provide approximate estimates only after project-specific calibration—they NEVER replace ASTM C39 cylinders or ASTM C42 cores for code acceptance.'
+  );
+
+  return {
+    ok: true,
+    ec_MPa,
+    sustainedStress_MPa,
+    elasticStrain_microstrain,
+    dryingShrinkage_microstrain,
+    ultimateShrinkage_microstrain,
+    creepCoefficient,
+    ultimateCreepCoefficient,
+    creepStrain_microstrain,
+    totalStrain_microstrain,
+    longTermMultiplier,
+    timeSeries,
+    upvQualityFa,
+    upvQualityEn,
+    upvRisk,
+    reboundUncalibratedTrend_MPa,
+    coreMean_MPa,
+    coreMin_MPa,
+    coreThreshold85_MPa,
+    coreThreshold75_MPa,
+    corePassesAvg85,
+    corePassesMin75,
+    coresAdequateAci318,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+

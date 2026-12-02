@@ -50,6 +50,10 @@ import {
   designConcreteMixACI211,
   analyzeFreshSlumpWorkability,
   analyzeAdmixtureScmDosage,
+  getAstmC42LdFactor,
+  analyzeCompressionSpecimenC39,
+  analyzeStressStrainCurve,
+  analyzeShrinkageCreepAndNdt,
 } from '../src/lib/concrete_tech_labs';
 import {
   STEEL_GRADE_PRESETS,
@@ -3661,6 +3665,96 @@ console.log('=== A23. Verifying Phase 12 Steel Capstone Projects Engine (ST-19, 
     admixtureSolidsPct: 32,
   });
   assertTrue('FAC05 CT-06 CaCl2 triggers critical RC corrosion ban warning', clAccel.ok && clAccel.warningsEn.some((w) => w.includes('prohibited')));
+}
+
+// A26. Faculty 5 (Concrete Faculty) Phase 5 — Hardened Concrete, Stress-Strain & Concrete Lab/NDT Engines
+{
+  // 1) Lab 5: ASTM C39 Compression, L/D Factor & Cube vs Cylinder
+  assertClose('FAC05 ASTM C42 L/D=2.00 factor = 1.00', getAstmC42LdFactor(2.0), 1.0, 1e-6);
+  assertClose('FAC05 ASTM C42 L/D=1.75 factor = 0.98', getAstmC42LdFactor(1.75), 0.98, 1e-6);
+  assertClose('FAC05 ASTM C42 L/D=1.50 factor = 0.96', getAstmC42LdFactor(1.5), 0.96, 1e-6);
+  assertClose('FAC05 ASTM C42 L/D=1.25 factor = 0.93', getAstmC42LdFactor(1.25), 0.93, 1e-6);
+  assertClose('FAC05 ASTM C42 L/D=1.00 factor = 0.87', getAstmC42LdFactor(1.0), 0.87, 1e-6);
+
+  const cube150 = analyzeCompressionSpecimenC39({
+    specimenType: 'cube_150',
+    dimension_mm: 150,
+    length_mm: 150,
+    failureLoad_kN: 855,
+    fractureType: 'type_1',
+    specifiedFc_MPa: 30,
+  });
+  assertTrue('FAC05 Lab 5 150mm cube solves cleanly', cube150.ok && cube150.fractureValid && cube150.meetsSpecifiedFc === true);
+  assertClose('FAC05 Lab 5 150mm cube stress = 38.00 MPa', cube150.correctedStrength_MPa, 38.0, 1e-4);
+  assertClose('FAC05 Lab 5 150mm cube equiv cylinder = 30.40 MPa', cube150.equivCylinder150_MPa, 30.4, 1e-4);
+  assertClose('FAC05 Lab 5 splitting tensile est = 0.56*sqrt(30.4)', cube150.estSplittingTensile_MPa, 0.56 * Math.sqrt(30.4), 1e-3);
+
+  const shortCore = analyzeCompressionSpecimenC39({
+    specimenType: 'core_custom',
+    dimension_mm: 100,
+    length_mm: 150,
+    failureLoad_kN: 222,
+    fractureType: 'type_5',
+  });
+  assertTrue('FAC05 Lab 5 core L/D=1.5 applies k_LD=0.96 and flags Type 5 fracture', shortCore.ok && !shortCore.fractureValid);
+  assertClose('FAC05 Lab 5 core L/D=1.5 corrected strength = 27.136 MPa', shortCore.correctedStrength_MPa, (222000 / ((Math.PI * 10000) / 4)) * 0.96, 1e-2);
+
+  // 2) Lab 6: Nonlinear Concrete Stress-Strain (Hognestad / Popovics / Confined Mander)
+  const nscPop = analyzeStressStrainCurve({
+    fc_MPa: 30,
+    unitWeight_kg_m3: 2350,
+    model: 'popovics',
+    itzQuality: 'standard',
+  });
+  const hscPop = analyzeStressStrainCurve({
+    fc_MPa: 75,
+    unitWeight_kg_m3: 2420,
+    model: 'popovics',
+    itzQuality: 'dense_silica_fume',
+  });
+  const confMander = analyzeStressStrainCurve({
+    fc_MPa: 30,
+    unitWeight_kg_m3: 2350,
+    model: 'confined_mander',
+    confinementRatio: 0.12,
+    itzQuality: 'standard',
+  });
+  assertTrue('FAC05 Lab 6 Popovics NSC solves with 61 curve points & 4 ITZ stages', nscPop.ok && nscPop.curvePoints.length === 61 && nscPop.microcrackingStages.length === 4);
+  assertClose('FAC05 Lab 6 ACI Ec(30,2350) = 0.043 * 2350^1.5 * sqrt(30)', nscPop.ecAciDensity_MPa, 0.043 * Math.pow(2350, 1.5) * Math.sqrt(30), 1e-2);
+  assertTrue('FAC05 Lab 6 HSC triggers brittleness warning & higher Ec than NSC', hscPop.ok && hscPop.ecEffective_MPa > nscPop.ecEffective_MPa && hscPop.warningsEn.some((w) => w.includes('brittle')));
+  assertTrue('FAC05 Lab 6 Confined Mander boosts peak strength, peak strain & toughness over unconfined', confMander.ok && confMander.peakStress_MPa > 30 * 1.4 && confMander.peakStrain > nscPop.peakStrain * 2 && confMander.toughness_kJ_m3 > nscPop.toughness_kJ_m3 * 2);
+
+  // 3) CT-10 / CT-11: ACI 209R Shrinkage/Creep & NDT/Core Diagnostics
+  const creepPass = analyzeShrinkageCreepAndNdt({
+    fc_MPa: 30,
+    sustainedStressRatio: 0.3,
+    relativeHumidity_pct: 55,
+    ageAtLoading_days: 28,
+    duration_days: 365,
+    volumeSurfaceRatio_mm: 75,
+    reboundNumber_R: 34,
+    upv_km_s: 4.15,
+    coreStrengths_MPa: [27.14, 27.2, 24.39],
+    surfaceCarbonated: false,
+  });
+  assertTrue('FAC05 CT-10/11 shrinkage/creep & passing cores solve cleanly', creepPass.ok && creepPass.coresAdequateAci318 && creepPass.upvRisk === 'low');
+  assertClose('FAC05 CT-10 elastic strain at 9 MPa / 25743 MPa ≈ 349.6 microstrain', creepPass.elasticStrain_microstrain, (9.0 / (4700 * Math.sqrt(30))) * 1e6, 0.5);
+  assertTrue('FAC05 CT-10 1-year total strain > 3x elastic strain', creepPass.longTermMultiplier > 3.0 && creepPass.timeSeries.length === 11);
+
+  const ndtFail = analyzeShrinkageCreepAndNdt({
+    fc_MPa: 28,
+    sustainedStressRatio: 0.45,
+    relativeHumidity_pct: 40,
+    ageAtLoading_days: 7,
+    duration_days: 365,
+    volumeSurfaceRatio_mm: 60,
+    reboundNumber_R: 42,
+    upv_km_s: 2.85,
+    coreStrengths_MPa: [27.0, 26.5, 19.8],
+    surfaceCarbonated: true,
+  });
+  assertTrue('FAC05 CT-11 catches single core < 0.75 f\'c failure despite passing mean', ndtFail.ok && ndtFail.corePassesAvg85 && !ndtFail.corePassesMin75 && !ndtFail.coresAdequateAci318);
+  assertTrue('FAC05 CT-11 flags poor UPV (<3.0) and surface carbonation rebound warning', ndtFail.upvRisk === 'high' && ndtFail.warningsEn.some((w) => w.includes('carbonation')));
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

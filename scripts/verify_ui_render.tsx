@@ -29,6 +29,7 @@ import { FacultiesPortalView } from '../src/components/FacultiesPortalView';
 import { ConcreteCoreHub } from '../src/components/ConcreteCoreHub';
 import { ConcreteMaterialsLab } from '../src/components/ConcreteMaterialsLab';
 import { ConcreteMixFreshLab } from '../src/components/ConcreteMixFreshLab';
+import { ConcreteHardenedLab } from '../src/components/ConcreteHardenedLab';
 import { GeotechCoreHub } from '../src/components/GeotechCoreHub';
 import { StructuralCoreHub } from '../src/components/StructuralCoreHub';
 import { StructuralIntroSandbox } from '../src/components/StructuralIntroSandbox';
@@ -639,6 +640,13 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
       false
     );
   }
+  for (const tab of ['compression_c39', 'stress_strain', 'creep_ndt'] as const) {
+    checkRender(
+      `ConcreteHardenedLab ${tab} (${lm})`,
+      <ConcreteHardenedLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
 }
 
 for (const lid of [
@@ -648,6 +656,9 @@ for (const lid of [
   'f5_admixtures_scms',
   'f5_mix_design',
   'f5_fresh_concrete',
+  'f5_microstructure_itz',
+  'f5_hardened_mech',
+  'f5_concrete_lab_ndt',
 ] as const) {
   checkRender(
     `UniversityLessonView Concrete Track A ${lid} (bi)`,

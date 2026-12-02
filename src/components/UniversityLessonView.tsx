@@ -69,6 +69,7 @@ import { SteelSoftwareWorkflowLab } from './SteelSoftwareWorkflowLab';
 import { SteelCapstoneProjectsLab } from './SteelCapstoneProjectsLab';
 import { ConcreteMaterialsLab } from './ConcreteMaterialsLab';
 import { ConcreteMixFreshLab } from './ConcreteMixFreshLab';
+import { ConcreteHardenedLab } from './ConcreteHardenedLab';
 import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
@@ -1234,6 +1235,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'admixture_scm'
               ? ext.interactiveSandboxDefaultTab
               : 'mix_design_aci211'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_hardened_lab' && (
+        <ConcreteHardenedLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'stress_strain' ||
+            ext.interactiveSandboxDefaultTab === 'creep_ndt'
+              ? ext.interactiveSandboxDefaultTab
+              : 'compression_c39'
           }
         />
       )}

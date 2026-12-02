@@ -386,7 +386,7 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
     'f5_rebar', 'f5_rc_behavior', 'f5_beam_design', 'f5_shear_torsion', 'f5_col_design', 'f5_slab_design',
     'f5_shear_wall', 'f5_footing', 'f5_anchorage', 'f5_serviceability', 'f5_detailing', 'f5_prestressed',
   ];
-  check('fac05 preserves all 18 legacy f5_* subtopics + 4 Phase 3/4 lessons (22 total)', fac05SubtopicIds.size === 22 && legacyF5Ids.every((id) => fac05SubtopicIds.has(id)), `found ${fac05SubtopicIds.size}`);
+  check('fac05 preserves all 18 legacy f5_* subtopics + 7 Phase 3/4/5 lessons (25 total)', fac05SubtopicIds.size === 25 && legacyF5Ids.every((id) => fac05SubtopicIds.has(id)), `found ${fac05SubtopicIds.size}`);
   for (const sub of fac05?.subtopics || []) {
     check(`fac05 subtopic ${sub.id} tagged with valid track`, sub.track === 'concrete_tech' || sub.track === 'rc_design');
   }
@@ -480,25 +480,25 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
   check('FAC05 rubric weights sum to 100', rubricSum === 100, `sum=${rubricSum}`);
   check('FAC05 rubric passing score is 85', FAC05_QUALITY_RUBRIC_SPEC.passingScore === 85);
 
-  // Dual-track sidebar grouping & independent progress calculation (Phase 4: 6 Track A + 9 Track B)
+  // Dual-track sidebar grouping & independent progress calculation (Phase 5: 9 Track A + 9 Track B)
   const currNodes = buildFacultyCurriculum('fac05', FAC05_CONCRETE_LESSONS);
   const techNodes = currNodes.filter((n) => n.groupEn.includes('Track A'));
   const rcNodes = currNodes.filter((n) => n.groupEn.includes('Track B'));
-  check('buildFacultyCurriculum(fac05) splits into Track A (6 active) and Track B (9 active)', techNodes.length === 6 && rcNodes.length === 9, `A=${techNodes.length}, B=${rcNodes.length}`);
+  check('buildFacultyCurriculum(fac05) splits into Track A (9 active) and Track B (9 active)', techNodes.length === 9 && rcNodes.length === 9, `A=${techNodes.length}, B=${rcNodes.length}`);
   check('f5_prestressed stays in Track B (RC Design)', rcNodes.some((n) => n.targetId === 'f5_prestressed'));
 
   const prog = computeConcreteDualTrackProgress(['f5_cement_agg', 'f5_beam_design', 'f5_col_design'], FAC05_CONCRETE_LESSONS);
-  check('Dual-track progress Track A = 1/6 (17%)', prog.concreteTech.completedCount === 1 && prog.concreteTech.percentActiveLessons === 17, `got ${prog.concreteTech.completedCount}/${prog.concreteTech.totalActiveLessons} (${prog.concreteTech.percentActiveLessons}%)`);
+  check('Dual-track progress Track A = 1/9 (11%)', prog.concreteTech.completedCount === 1 && prog.concreteTech.percentActiveLessons === 11, `got ${prog.concreteTech.completedCount}/${prog.concreteTech.totalActiveLessons} (${prog.concreteTech.percentActiveLessons}%)`);
   check('Dual-track progress Track B = 2/9 (22%)', prog.rcDesign.completedCount === 2 && prog.rcDesign.percentActiveLessons === 22);
 
-  // Phase 3 & Phase 4 verification: CT-01..CT-06, CT-08, CT-09 upgraded, Labs 1..4 existing_core, rubric >= 85
-  for (const code of ['CT-01', 'CT-02', 'CT-03', 'CT-04', 'CT-05', 'CT-06', 'CT-08', 'CT-09']) {
+  // Phase 3, 4 & 5 verification: CT-01..CT-11 upgraded, Labs 1..6 existing_core, rubric >= 85
+  for (const code of ['CT-01', 'CT-02', 'CT-03', 'CT-04', 'CT-05', 'CT-06', 'CT-07', 'CT-08', 'CT-09', 'CT-10', 'CT-11']) {
     const m = FAC05_CURRICULUM_MODULES.find((x) => x.code === code);
-    check(`Phase 3/4 module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1));
+    check(`Phase 3/4/5 module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1));
   }
-  for (const labId of ['ct_lab_gradation', 'ct_lab_sg_moisture', 'ct_lab_slump', 'ct_lab_mix_design']) {
+  for (const labId of ['ct_lab_gradation', 'ct_lab_sg_moisture', 'ct_lab_slump', 'ct_lab_mix_design', 'ct_lab_compression', 'ct_lab_stress_strain']) {
     const lab = FAC05_VIRTUAL_LABS_PLAN.find((l) => l.id === labId);
-    check(`Phase 3/4 lab ${labId} is existing_core with valid hostLessonId`, Boolean(lab && lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]));
+    check(`Phase 3/4/5 lab ${labId} is existing_core with valid hostLessonId`, Boolean(lab && lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]));
   }
   const fac05BibIds = new Set(FAC05_BIBLIOGRAPHY.map((b) => b.id));
   for (const lid of ['f5_cement_agg', 'f5_hydration_chem', 'f5_aggregates_water']) {
@@ -517,6 +517,15 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
     check(`Phase 4 lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_mix_fresh_lab'), `score=${score}`);
     for (const bid of les?.academicExt?.bibliographyIds || []) {
       check(`Phase 4 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
+  }
+  for (const lid of ['f5_microstructure_itz', 'f5_hardened_mech', 'f5_concrete_lab_ndt']) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 5 lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_hardened_lab'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 5 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
     }
   }
 }

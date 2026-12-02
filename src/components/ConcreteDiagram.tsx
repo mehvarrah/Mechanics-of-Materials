@@ -502,6 +502,221 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
     );
   }
 
+  if (type === 'conc_microstructure_itz') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Microstructure and ITZ">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa'
+            ? 'ریزساختار بتن: مقایسه ناحیه انتقال ضعیف (ITZ) و ITZ متراکم با دوده سیلیسی'
+            : 'Concrete Microstructure: Porous Normal ITZ vs. Silica-Fume Densified ITZ'}
+        </text>
+
+        {/* Left Panel: Normal Concrete Porous ITZ */}
+        <rect x="16" y="34" width="188" height="148" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        {/* Coarse Aggregate */}
+        <path d="M 16 112 Q 72 82 96 124 Q 104 160 66 182 L 16 182 Z" fill="#64748b" fillOpacity="0.88" stroke="#334155" strokeWidth="1.4" />
+        <text x="54" y="150" textAnchor="middle" className="fill-white text-[9px] font-bold">
+          {lang === 'fa' ? 'سنگ‌دانه' : 'Aggregate'}
+        </text>
+        {/* Porous ITZ Halo (20-50 um) */}
+        <path d="M 16 86 Q 92 58 122 118 Q 128 158 92 182 L 66 182 Q 104 160 96 124 Q 72 82 16 112 Z" fill="#fef3c7" fillOpacity="0.85" stroke="#d97706" strokeWidth="1.2" strokeDasharray="3 2" />
+        {/* CH hexagonal crystals & capillary pores in ITZ */}
+        <polygon points="94,86 101,82 108,86 108,94 101,98 94,94" fill="#f59e0b" fillOpacity="0.8" />
+        <circle cx="112" cy="118" r="5" fill="#0ea5e9" fillOpacity="0.55" />
+        <circle cx="105" cy="144" r="4" fill="#0ea5e9" fillOpacity="0.55" />
+        <path d="M 88 98 L 106 112 L 116 108" fill="none" stroke="#dc2626" strokeWidth="1.5" />
+        {/* Bulk Paste labels */}
+        <text x="156" y="64" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[8.5px] font-semibold">
+          {lang === 'fa' ? 'خمیر اصلی' : 'Bulk Paste'}
+        </text>
+        <text x="156" y="76" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[7.5px]">
+          C–S–H + CH
+        </text>
+        <text x="154" y="138" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[8px] font-bold">
+          ITZ (20–50 µm)
+        </text>
+        <text x="154" y="150" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[7.5px]">
+          {lang === 'fa' ? 'تخلخل بالا + ریزترک' : 'High w/c · Microcracks'}
+        </text>
+        <text x="110" y="198" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[8.5px] font-bold">
+          {lang === 'fa' ? 'بتن معمولی (w/c ≈ 0.55 — حلقه ضعیف)' : 'Normal Concrete (w/c ≈ 0.55 — Weak Link)'}
+        </text>
+
+        {/* Right Panel: Densified ITZ with Silica Fume */}
+        <rect x="216" y="34" width="188" height="148" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <path d="M 216 112 Q 272 82 296 124 Q 304 160 266 182 L 216 182 Z" fill="#475569" fillOpacity="0.92" stroke="#1e293b" strokeWidth="1.4" />
+        <text x="254" y="150" textAnchor="middle" className="fill-white text-[9px] font-bold">
+          {lang === 'fa' ? 'سنگ‌دانه' : 'Aggregate'}
+        </text>
+        {/* Thin Dense ITZ */}
+        <path d="M 216 102 Q 280 72 306 120 Q 312 160 278 182 L 266 182 Q 304 160 296 124 Q 272 82 216 112 Z" fill="#ccfbf1" fillOpacity="0.88" stroke="#0d9488" strokeWidth="1.2" />
+        {/* Secondary C-S-H dots */}
+        <circle cx="284" cy="96" r="2.2" fill="#0f766e" />
+        <circle cx="300" cy="118" r="2.2" fill="#0f766e" />
+        <circle cx="294" cy="146" r="2.2" fill="#0f766e" />
+        <circle cx="330" cy="106" r="2.4" fill="#0d9488" />
+        <circle cx="354" cy="126" r="2.4" fill="#0d9488" />
+        <text x="352" y="64" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[8.5px] font-semibold">
+          {lang === 'fa' ? 'خمیر متراکم C–S–H' : 'Dense C–S–H Matrix'}
+        </text>
+        <text x="352" y="77" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[7.5px]">
+          {lang === 'fa' ? 'پرکننده + پوزولانی' : 'Filler + Pozzolanic'}
+        </text>
+        <text x="352" y="148" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[7.8px] font-bold">
+          {lang === 'fa' ? 'ITZ نازک و کم‌نفوذ' : 'Thin Low-Porosity ITZ'}
+        </text>
+        <text x="310" y="198" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[8.5px] font-bold">
+          {lang === 'fa' ? 'بتن توانمند (w/cm ≤ 0.35 + میکروسیلیس)' : 'HPC (w/cm ≤ 0.35 + Silica Fume)'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_hardened_stress_strain') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Stress-Strain Curves and Cube vs Cylinder">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.2px] font-bold">
+          {lang === 'fa'
+            ? 'منحنی تنش–کرنش بتن: مقایسه معمولی، پرمقاومت ترد و محصورشده'
+            : 'Concrete Stress–Strain Curves: Normal vs. Brittle HSC vs. Confined'}
+        </text>
+
+        {/* Axes */}
+        <line x1="52" y1="172" x2="274" y2="172" stroke="#475569" strokeWidth="1.6" />
+        <line x1="52" y1="172" x2="52" y2="34" stroke="#475569" strokeWidth="1.6" />
+        <text x="46" y="42" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[8.5px] font-bold">σ (MPa)</text>
+        <text x="272" y="186" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[8.5px] font-bold">ε (Strain)</text>
+
+        {/* 1. Normal Strength 30 MPa */}
+        <path d="M 52 172 Q 86 112 114 112 Q 140 112 178 158" fill="none" stroke="#0284c7" strokeWidth="2.4" />
+        <text x="150" y="152" className="fill-sky-700 dark:fill-sky-300 text-[7.8px] font-bold">
+          {lang === 'fa' ? 'معمولی (30 MPa)' : 'NSC (30 MPa)'}
+        </text>
+
+        {/* 2. High Strength 70 MPa (steep linear rise, sharp brittle drop) */}
+        <path d="M 52 172 L 106 54 Q 116 44 126 56 L 146 164" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeDasharray="5 2.5" />
+        <text x="128" y="46" className="fill-rose-700 dark:fill-rose-400 text-[7.8px] font-bold">
+          {lang === 'fa' ? 'پرمقاومت ترد (70 MPa)' : 'Brittle HSC (70 MPa)'}
+        </text>
+
+        {/* 3. Confined Concrete (Mander) */}
+        <path d="M 52 172 Q 94 94 148 84 Q 204 80 264 112" fill="none" stroke="#0d9488" strokeWidth="2.5" />
+        <text x="210" y="84" className="fill-teal-700 dark:fill-teal-300 text-[7.8px] font-bold">
+          {lang === 'fa' ? 'محصورشده با خاموت' : 'Confined (Ductile)'}
+        </text>
+
+        {/* Secant Ec line */}
+        <line x1="52" y1="172" x2="90" y2="112" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
+        <text x="64" y="132" className="fill-slate-600 dark:fill-slate-300 text-[7.5px] font-semibold">Ec</text>
+
+        {/* Right Inset: Platen Friction Cube vs Cylinder */}
+        <rect x="292" y="38" width="114" height="136" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.1" />
+        <text x="349" y="53" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[8px] font-bold">
+          {lang === 'fa' ? 'مکعب در برابر استوانه' : 'Cube vs. Cylinder'}
+        </text>
+        {/* Cube */}
+        <rect x="305" y="76" width="32" height="32" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
+        <polygon points="305,76 337,76 321,92" fill="#f59e0b" fillOpacity="0.45" />
+        <polygon points="305,108 337,108 321,92" fill="#f59e0b" fillOpacity="0.45" />
+        <text x="321" y="122" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[7.5px] font-bold">L/D = 1</text>
+        {/* Cylinder */}
+        <rect x="358" y="62" width="28" height="56" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
+        <polygon points="358,62 386,62 372,78" fill="#f59e0b" fillOpacity="0.4" />
+        <polygon points="358,118 386,118 372,102" fill="#f59e0b" fillOpacity="0.4" />
+        <text x="372" y="130" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[7.5px] font-bold">L/D = 2</text>
+        <text x="349" y="150" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.4px]">
+          {lang === 'fa' ? 'محدودیت فک در مکعب' : 'Platen restraint'}
+        </text>
+        <text x="349" y="162" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.6px] font-bold">
+          f_cyl ≈ 0.80–0.86 f_cube
+        </text>
+
+        <text x="210" y="206" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">
+          {lang === 'fa'
+            ? 'ε₀ ≈ 0.0020–0.0026 (اوج تنش) · Ec ≈ 4700√f\'c (وزن معمولی) · شکل‌پذیری نیازمند محصورشدگی است'
+            : 'ε₀ ≈ 0.0020–0.0026 · Ec ≈ 4700√f\'c (normal-weight) · Transverse confinement unlocks post-peak ductility'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_lab_compression_ndt') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Laboratory Destructive and NDT Hierarchy">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.2px] font-bold">
+          {lang === 'fa'
+            ? 'سلسله‌مراتب آزمایشگاه بتن: مخرب استاندارد، مغزه‌گیری و غیرمخرب (NDT)'
+            : 'Concrete Lab Reliability Hierarchy: Standard Cylinders, Cores & NDT'}
+        </text>
+
+        {/* Box 1: ASTM C39 Compression Press */}
+        <rect x="16" y="34" width="122" height="142" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-500/70" strokeWidth="1.4" />
+        <text x="77" y="50" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[8.5px] font-bold">
+          {lang === 'fa' ? '۱. جک فشاری C39' : '1. ASTM C39 Press'}
+        </text>
+        {/* Top & Bottom platens */}
+        <rect x="52" y="60" width="50" height="8" fill="#334155" />
+        <rect x="52" y="124" width="50" height="8" fill="#334155" />
+        {/* Cylinder with Type 1 cones */}
+        <rect x="61" y="68" width="32" height="56" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
+        <polygon points="61,68 93,68 77,94" fill="#10b981" fillOpacity="0.45" />
+        <polygon points="61,124 93,124 77,98" fill="#10b981" fillOpacity="0.45" />
+        <text x="77" y="146" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.8px] font-semibold">
+          {lang === 'fa' ? 'الگوی نوع ۱ (معتبر)' : 'Type 1 Cone (Valid)'}
+        </text>
+        <text x="77" y="160" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[7.5px]">
+          {lang === 'fa' ? 'مرجع پذیرش بچ' : 'Batch Acceptance Ref'}
+        </text>
+
+        {/* Box 2: Core Drilling ASTM C42 */}
+        <rect x="149" y="34" width="122" height="142" rx="8" className="fill-white dark:fill-slate-900 stroke-sky-500/70" strokeWidth="1.4" />
+        <text x="210" y="50" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[8.5px] font-bold">
+          {lang === 'fa' ? '۲. مغزه‌گیری C42' : '2. ASTM C42 Cores'}
+        </text>
+        <rect x="174" y="66" width="72" height="52" rx="4" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.2" />
+        <rect x="196" y="72" width="28" height="40" fill="#0284c7" fillOpacity="0.35" stroke="#0369a1" strokeWidth="1.4" strokeDasharray="3 2" />
+        <text x="210" y="96" textAnchor="middle" className="fill-sky-900 dark:fill-sky-200 text-[8px] font-bold">L/D</text>
+        <text x="210" y="136" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.8px] font-semibold">
+          {lang === 'fa' ? 'ارزیابی بتن درجا' : 'In-Place Strength'}
+        </text>
+        <text x="210" y="150" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[7.5px]">
+          Mean ≥ 0.85 f&apos;c
+        </text>
+        <text x="210" y="163" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[7.5px]">
+          Min ≥ 0.75 f&apos;c
+        </text>
+
+        {/* Box 3: NDT (Schmidt C805 & UPV C597) */}
+        <rect x="282" y="34" width="122" height="142" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-500/70" strokeWidth="1.4" />
+        <text x="343" y="50" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[8.5px] font-bold">
+          {lang === 'fa' ? '۳. غیرمخرب (NDT)' : '3. NDT (C805 / C597)'}
+        </text>
+        {/* UPV Transducers & wave */}
+        <rect x="300" y="76" width="12" height="24" fill="#d97706" rx="2" />
+        <rect x="374" y="76" width="12" height="24" fill="#d97706" rx="2" />
+        <path d="M 314 88 Q 326 76 338 88 T 362 88 T 372 88" fill="none" stroke="#f59e0b" strokeWidth="2" />
+        <text x="343" y="116" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.8px] font-semibold">
+          UPV (km/s) · Rebound R
+        </text>
+        <text x="343" y="138" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[7.6px] font-bold">
+          {lang === 'fa' ? 'تخمین و یکنواختی' : 'Uniformity & Estimate'}
+        </text>
+        <text x="343" y="154" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[7.4px] font-bold">
+          {lang === 'fa' ? 'جایگزین مغزه نیست!' : 'Not Standalone Code Proof'}
+        </text>
+
+        <text x="210" y="200" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.6px] font-semibold">
+          {lang === 'fa'
+            ? 'ایمنی آزمایشگاه: بستن حفاظ جک فشاری، عینک ایمنی و دستکش در برابر شکست انفجاری الزامی است'
+            : 'Lab Safety: Closed press shield, safety goggles & gloves are mandatory against explosive concrete failure'}
+        </text>
+      </svg>
+    );
+  }
+
   // conc_prestress_tendon
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Prestressed Concrete Tendon Drape">
