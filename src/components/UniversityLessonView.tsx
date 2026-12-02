@@ -33,6 +33,7 @@ import { TextbookMath, RichMathText } from './TextbookMath';
 import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
+import { FAC05_BIBLIOGRAPHY } from '../data/fac05_core_curriculum';
 import { FAC06_BIBLIOGRAPHY } from '../data/fac06_core_curriculum';
 import {
   readCompletedLessonIds,
@@ -60,6 +61,13 @@ import { SteelMaterialsIntroLab } from './SteelMaterialsIntroLab';
 import { SteelSectionsDesignLab } from './SteelSectionsDesignLab';
 import { SteelConnectionsDesignLab } from './SteelConnectionsDesignLab';
 import { SteelMembersDesignLab } from './SteelMembersDesignLab';
+import { SteelSeismicFramesLab } from './SteelSeismicFramesLab';
+import { SteelIndustrialStructuresLab } from './SteelIndustrialStructuresLab';
+import { SteelFabricationDurabilityLab } from './SteelFabricationDurabilityLab';
+import { SteelAdvancedAnalysisLab } from './SteelAdvancedAnalysisLab';
+import { SteelSoftwareWorkflowLab } from './SteelSoftwareWorkflowLab';
+import { SteelCapstoneProjectsLab } from './SteelCapstoneProjectsLab';
+import { ConcreteMaterialsLab } from './ConcreteMaterialsLab';
 import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
@@ -208,6 +216,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
     ...FAC02_BIBLIOGRAPHY,
     ...FAC03_BIBLIOGRAPHY,
     ...FAC04_BIBLIOGRAPHY,
+    ...FAC05_BIBLIOGRAPHY,
     ...FAC06_BIBLIOGRAPHY,
   ];
   const resolvedBibliography = ext?.bibliographyIds
@@ -1130,6 +1139,89 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'base_plate_details'
               ? ext.interactiveSandboxDefaultTab
               : 'bolt_group_shear'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'steel_seismic_frames_lab' && (
+        <SteelSeismicFramesLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'cyclic_hysteresis' ||
+            ext.interactiveSandboxDefaultTab === 'ebf_link_scwb' ||
+            ext.interactiveSandboxDefaultTab === 'stability_bracing_torsion'
+              ? ext.interactiveSandboxDefaultTab
+              : 'mrf_cbf_ebf_compare'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'steel_industrial_structures_lab' && (
+        <SteelIndustrialStructuresLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'shed_snow_wind_purlin' ||
+            ext.interactiveSandboxDefaultTab === 'crane_runway_girder' ||
+            ext.interactiveSandboxDefaultTab === 'special_cfs_bridge'
+              ? ext.interactiveSandboxDefaultTab
+              : 'plate_girder_tfa'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'steel_fabrication_durability_lab' && (
+        <SteelFabricationDurabilityLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'corrosion_decay' ||
+            ext.interactiveSandboxDefaultTab === 'fatigue_sn' ||
+            ext.interactiveSandboxDefaultTab === 'fire_ndt'
+              ? ext.interactiveSandboxDefaultTab
+              : 'erection_stability'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'steel_advanced_analysis_lab' && (
+        <SteelAdvancedAnalysisLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'plastic_pushover' ||
+            ext.interactiveSandboxDefaultTab === 'connection_fem' ||
+            ext.interactiveSandboxDefaultTab === 'analysis_hierarchy'
+              ? ext.interactiveSandboxDefaultTab
+              : 'pdelta_imperfection'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'steel_software_workflow_lab' && (
+        <SteelSoftwareWorkflowLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'global_model_audit' ||
+            ext.interactiveSandboxDefaultTab === 'software_ecosystem' ||
+            ext.interactiveSandboxDefaultTab === 'qa_checklist_report'
+              ? ext.interactiveSandboxDefaultTab
+              : 'hand_vs_software'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'steel_capstone_projects_lab' && (
+        <SteelCapstoneProjectsLab
+          lang={langMode === 'en' ? 'en' : 'fa'}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'integrated_frame_shed' ||
+            ext.interactiveSandboxDefaultTab === 'triple_verification' ||
+            ext.interactiveSandboxDefaultTab === 'capstone_report_rubric'
+              ? ext.interactiveSandboxDefaultTab
+              : 'fourteen_capstones'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_materials_lab' && (
+        <ConcreteMaterialsLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'sg_moisture' ||
+            ext.interactiveSandboxDefaultTab === 'bogue_hydration'
+              ? ext.interactiveSandboxDefaultTab
+              : 'gradation'
           }
         />
       )}

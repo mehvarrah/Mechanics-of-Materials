@@ -28,6 +28,7 @@ import { UniversityLessonView } from './UniversityLessonView';
 import { HighwayCoreHub } from './HighwayCoreHub';
 import { GeotechCoreHub } from './GeotechCoreHub';
 import { StructuralCoreHub } from './StructuralCoreHub';
+import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
 import { FacultySidebarNav } from './FacultySidebarNav';
 import {
@@ -520,6 +521,25 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         )}
 
         {/* ================================================================= */}
+        {/* PHASE 2 DUAL-TRACK EDUCATIONAL CORE HUB — FACULTY 5 (fac05)      */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac05' && (
+          <ConcreteCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCalculatorMode={(calcId, concreteMode) =>
+              onNavigateAsset({
+                kind: 'calculator',
+                calcId,
+                concreteMode,
+              })
+            }
+            onNavigateAsset={onNavigateAsset}
+          />
+        )}
+
+        {/* ================================================================= */}
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 6 (fac06 · Steel Design)   */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac06' && (
@@ -749,6 +769,14 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-tabular text-[11px] font-bold text-[#647783]">
                         {String(idx + 1).padStart(2, '0')}
+                        {sub.track && (
+                          <span className="font-sans font-medium text-emerald-700 dark:text-emerald-400 ms-1.5">
+                            ·{' '}
+                            {sub.track === 'concrete_tech'
+                              ? uiLang === 'fa' ? 'تکنولوژی بتن' : 'Concrete Tech'
+                              : uiLang === 'fa' ? 'بتن‌آرمه' : 'RC Design'}
+                          </span>
+                        )}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-semibold ${

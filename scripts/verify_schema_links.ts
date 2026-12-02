@@ -33,8 +33,34 @@ import {
 } from '../src/data/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../src/data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../src/data/fac04_core_curriculum';
+import { FAC05_CONCRETE_LESSONS } from '../src/data/fac05_concrete_lessons';
+import {
+  FAC05_BIBLIOGRAPHY,
+  FAC05_CORE_ORIENTATION,
+  FAC05_CURRICULUM_MODULES,
+  FAC05_CURRICULUM_PARTS,
+  FAC05_GLOSSARY,
+  FAC05_PRACTICAL_PROJECTS_PLAN,
+  FAC05_PREREQ_REFRESHERS,
+  FAC05_QUALITY_RUBRIC_SPEC,
+  FAC05_SOFTWARE_ECOSYSTEM,
+  FAC05_STANDARDS_FAMILIES,
+  FAC05_TRACK_BRIDGES,
+  FAC05_TRACKS,
+  FAC05_VIRTUAL_LABS_PLAN,
+} from '../src/data/fac05_core_curriculum';
+import { FAC06_STEEL_LESSONS } from '../src/data/fac06_steel_lessons';
+import {
+  FAC06_BIBLIOGRAPHY,
+  FAC06_CURRICULUM_MODULES,
+  FAC06_VIRTUAL_LABS_PLAN,
+} from '../src/data/fac06_core_curriculum';
 import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { MECHANICS_CHAPTER_VISUALS } from '../src/data/mechanics_chapter_visuals';
+import {
+  buildFacultyCurriculum,
+  computeConcreteDualTrackProgress,
+} from '../src/lib/study_progress';
 
 let passed = 0;
 let failed = 0;
@@ -229,11 +255,13 @@ const validBibIds = new Set<string>([
   ...FAC02_BIBLIOGRAPHY.map((b) => b.id),
   ...FAC03_BIBLIOGRAPHY.map((b) => b.id),
   ...FAC04_BIBLIOGRAPHY.map((b) => b.id),
+  ...FAC06_BIBLIOGRAPHY.map((b) => b.id),
 ]);
 for (const [facName, dict] of [
   ['fac02', FAC02_STRUCTURAL_LESSONS],
   ['fac03', FAC03_GEOTECH_LESSONS],
   ['fac04', FAC04_HIGHWAY_LESSONS],
+  ['fac06', FAC06_STEEL_LESSONS],
 ] as const) {
   const seen = new Set<string>();
   for (const lesson of Object.values(dict)) {
@@ -291,6 +319,196 @@ console.log('=== 7. Verifying Faculty 2 (Structural Analysis — CE-200) Phases 
   for (const lab of FAC02_VIRTUAL_LABS_PLAN) {
     check(`fac02 virtual lab #${lab.labNum} (${lab.id}) status === existing_core`, lab.status === 'existing_core', lab.status);
     check(`fac02 virtual lab #${lab.labNum} (${lab.id}) lessonId "${lab.lessonId}" resolves`, Boolean(FAC02_STRUCTURAL_LESSONS[lab.lessonId]));
+  }
+}
+
+console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Phases 1–12 Complete Integrity ===');
+{
+  const fac06Meta = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac06');
+  check('fac06 exists in UNIVERSITY_FACULTIES', Boolean(fac06Meta));
+  const subtopics = fac06Meta?.subtopics ?? [];
+  check('fac06 has 22 complete subtopics (CE-601 through CE-615 + aliases)', subtopics.length === 22, `found ${subtopics.length}`);
+  assertUniqueIds('fac06.subtopics', subtopics.map((s) => s.id));
+
+  for (const st of subtopics) {
+    const resolvedId = st.lessonId ?? st.id;
+    const lesson = FAC06_STEEL_LESSONS[resolvedId];
+    check(`fac06 subtopic ${st.id} -> ${resolvedId} exists in FAC06_STEEL_LESSONS`, Boolean(lesson));
+  }
+
+  for (const [lessonKey, lesson] of Object.entries(FAC06_STEEL_LESSONS)) {
+    lesson.formulas.forEach((f, idx) => checkKatexStrict(`KaTeX fac06/${lessonKey}.formulas[${idx}]`, f.latex));
+    if (lesson.visualFigures && lesson.visualFigures.length > 0) {
+      for (const fig of lesson.visualFigures) {
+        const cleanRef = fig.src.split('?')[0].split('#')[0];
+        const resolved = cleanRef.startsWith('/')
+          ? path.join(publicDir, cleanRef.slice(1))
+          : path.resolve(publicDir, cleanRef);
+        check(`fac06/${lessonKey} visualFigure "${fig.src}" exists in public/`, fs.existsSync(resolved), resolved);
+      }
+    }
+  }
+
+  // Verify all 19 curriculum modules (ST-01..ST-19) are existing_core and cover exact topics 1..228
+  check('FAC06_CURRICULUM_MODULES has 19 modules (ST-01..ST-19)', FAC06_CURRICULUM_MODULES.length === 19, `found ${FAC06_CURRICULUM_MODULES.length}`);
+  const coveredTopics = new Set<number>();
+  for (const mod of FAC06_CURRICULUM_MODULES) {
+    check(`fac06 module ${mod.code} status === existing_core`, mod.status === 'existing_core', mod.status);
+    check(`fac06 module ${mod.code} has at least 1 active lessonId`, mod.existingLessonIds.length >= 1);
+    for (const lid of mod.existingLessonIds) {
+      check(`fac06 module ${mod.code} lessonId "${lid}" resolves`, Boolean(FAC06_STEEL_LESSONS[lid]));
+    }
+    for (const t of mod.coveredTopicNumbers) {
+      coveredTopics.add(t);
+    }
+  }
+  const missingTopics: number[] = [];
+  for (let t = 1; t <= 228; t++) {
+    if (!coveredTopics.has(t)) missingTopics.push(t);
+  }
+  check('fac06 curriculum covers all 228 topics (1..228) with zero gaps', missingTopics.length === 0, missingTopics.join(', '));
+
+  // Verify all 23 virtual labs (#1..#23) are existing_core and bound to valid FAC06 lessonIds
+  check('FAC06_VIRTUAL_LABS_PLAN has 23 labs', FAC06_VIRTUAL_LABS_PLAN.length === 23, `found ${FAC06_VIRTUAL_LABS_PLAN.length}`);
+  for (const lab of FAC06_VIRTUAL_LABS_PLAN) {
+    check(`fac06 virtual lab #${lab.labNum} (${lab.id}) status === existing_core`, lab.status === 'existing_core', lab.status);
+    check(`fac06 virtual lab #${lab.labNum} (${lab.id}) lessonId "${lab.lessonId}" resolves`, Boolean(FAC06_STEEL_LESSONS[lab.lessonId]));
+  }
+}
+
+// 10. Faculty 5 (Concrete Technology & RC Design — Dual-Track Phase 1 Architecture)
+{
+  const fac05 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac05');
+  check('fac05 exists in UNIVERSITY_FACULTIES', Boolean(fac05));
+  const fac05SubtopicIds = new Set((fac05?.subtopics || []).map((s) => s.id));
+  const legacyF5Ids = [
+    'f5_cement_agg', 'f5_fresh_hard', 'f5_mix_design', 'f5_durability', 'f5_tests', 'f5_advanced_conc',
+    'f5_rebar', 'f5_rc_behavior', 'f5_beam_design', 'f5_shear_torsion', 'f5_col_design', 'f5_slab_design',
+    'f5_shear_wall', 'f5_footing', 'f5_anchorage', 'f5_serviceability', 'f5_detailing', 'f5_prestressed',
+  ];
+  check('fac05 preserves all 18 legacy f5_* subtopics + 2 Phase 3 lessons (20 total)', fac05SubtopicIds.size === 20 && legacyF5Ids.every((id) => fac05SubtopicIds.has(id)), `found ${fac05SubtopicIds.size}`);
+  for (const sub of fac05?.subtopics || []) {
+    check(`fac05 subtopic ${sub.id} tagged with valid track`, sub.track === 'concrete_tech' || sub.track === 'rc_design');
+  }
+
+  const ctMods = FAC05_CURRICULUM_MODULES.filter((m) => m.track === 'concrete_tech');
+  const rcMods = FAC05_CURRICULUM_MODULES.filter((m) => m.track === 'rc_design');
+  check('FAC05 Track A (Concrete Technology) has 24 modules', ctMods.length === 24, `found ${ctMods.length}`);
+  check('FAC05 Track B (RC Analysis & Design) has 21 modules', rcMods.length === 21, `found ${rcMods.length}`);
+  check('FAC05_TRACKS counts match roadmap', FAC05_TRACKS.concrete_tech.totalModules === 24 && FAC05_TRACKS.rc_design.totalModules === 21);
+
+  const ctParts = FAC05_CURRICULUM_PARTS.filter((p) => p.track === 'concrete_tech');
+  const rcParts = FAC05_CURRICULUM_PARTS.filter((p) => p.track === 'rc_design');
+  check('FAC05 Concrete Technology has 9 parts', ctParts.length === 9, `found ${ctParts.length}`);
+  check('FAC05 RC Design has 5 stages', rcParts.length === 5, `found ${rcParts.length}`);
+
+  const modCodeSet = new Set(FAC05_CURRICULUM_MODULES.map((m) => m.code));
+  const partIdSet = new Set(FAC05_CURRICULUM_PARTS.map((p) => p.id));
+  const labIdSet = new Set(FAC05_VIRTUAL_LABS_PLAN.map((l) => l.id));
+  check('FAC05 all 45 module codes unique', modCodeSet.size === 45, `found ${modCodeSet.size}`);
+
+  for (const mod of FAC05_CURRICULUM_MODULES) {
+    check(`fac05 ${mod.code} partId resolves`, partIdSet.has(mod.partId), mod.partId);
+    for (const pre of mod.prereqModuleCodes) {
+      check(`fac05 ${mod.code} prereq ${pre} resolves`, modCodeSet.has(pre));
+    }
+    for (const cross of mod.crossTrackLinks) {
+      check(`fac05 ${mod.code} cross-track link ${cross} resolves`, modCodeSet.has(cross));
+      const target = FAC05_CURRICULUM_MODULES.find((m) => m.code === cross);
+      check(`fac05 ${mod.code} cross-track link ${cross} crosses track`, Boolean(target && target.track !== mod.track));
+    }
+    for (const lid of mod.existingLessonIds) {
+      check(`fac05 ${mod.code} existingLessonId ${lid} resolves`, Boolean(FAC05_CONCRETE_LESSONS[lid]));
+    }
+    for (const sid of mod.subtopicIds) {
+      check(`fac05 ${mod.code} subtopicId ${sid} resolves`, fac05SubtopicIds.has(sid));
+    }
+    for (const labId of mod.labIds) {
+      check(`fac05 ${mod.code} labId ${labId} resolves`, labIdSet.has(labId));
+    }
+  }
+
+  const ctLabs = FAC05_VIRTUAL_LABS_PLAN.filter((l) => l.track === 'concrete_tech');
+  const rcLabs = FAC05_VIRTUAL_LABS_PLAN.filter((l) => l.track === 'rc_design');
+  check('FAC05 has 10 Concrete Technology virtual labs', ctLabs.length === 10, `found ${ctLabs.length}`);
+  check('FAC05 has 9 RC Design virtual labs', rcLabs.length === 9, `found ${rcLabs.length}`);
+  check('FAC05_PRACTICAL_PROJECTS_PLAN has 10 staged projects', FAC05_PRACTICAL_PROJECTS_PLAN.length === 10);
+  check('FAC05_SOFTWARE_ECOSYSTEM populated', FAC05_SOFTWARE_ECOSYSTEM.length >= 8);
+  check('FAC05_BIBLIOGRAPHY populated', FAC05_BIBLIOGRAPHY.length >= 12);
+  check('FAC05_STANDARDS_FAMILIES populated', FAC05_STANDARDS_FAMILIES.length >= 5);
+  check('FAC05_GLOSSARY populated across both tracks', FAC05_GLOSSARY.some((g) => g.track === 'concrete_tech') && FAC05_GLOSSARY.some((g) => g.track === 'rc_design'));
+
+  for (const br of FAC05_TRACK_BRIDGES) {
+    check(`fac05 bridge ${br.id} fromTechCode ${br.fromTechCode} valid`, modCodeSet.has(br.fromTechCode));
+    check(`fac05 bridge ${br.id} toRcCode ${br.toRcCode} valid`, modCodeSet.has(br.toRcCode));
+    let katexOk = true;
+    try {
+      katex.renderToString(br.symbolLatex, { throwOnError: true });
+    } catch {
+      katexOk = false;
+    }
+    check(`fac05 bridge ${br.id} KaTeX symbol valid`, katexOk, br.symbolLatex);
+  }
+
+  for (const ref of FAC05_PREREQ_REFRESHERS) {
+    let katexOk = true;
+    try {
+      katex.renderToString(ref.keyFormulaLatex, { throwOnError: true });
+      katex.renderToString(ref.miniExampleLatex, { throwOnError: true });
+    } catch {
+      katexOk = false;
+    }
+    check(`fac05 refresher ${ref.id} KaTeX valid`, katexOk);
+  }
+
+  for (const rq of FAC05_CORE_ORIENTATION.readinessQuestions) {
+    check(
+      `fac05 readiness question ${rq.id} valid answer index`,
+      rq.optionsFa.length === rq.optionsEn.length && rq.correctIndex >= 0 && rq.correctIndex < rq.optionsFa.length
+    );
+  }
+
+  const w = FAC05_QUALITY_RUBRIC_SPEC.weights;
+  const rubricSum =
+    w.scientificAccuracy +
+    w.depthAndCompleteness +
+    w.examplesAndExercises +
+    w.interactivityAndLabs +
+    w.visualsAndDiagrams +
+    w.referencesAndStandards +
+    w.uxAndAccessibility;
+  check('FAC05 rubric weights sum to 100', rubricSum === 100, `sum=${rubricSum}`);
+  check('FAC05 rubric passing score is 85', FAC05_QUALITY_RUBRIC_SPEC.passingScore === 85);
+
+  // Dual-track sidebar grouping & independent progress calculation (Phase 3: 4 Track A + 9 Track B)
+  const currNodes = buildFacultyCurriculum('fac05', FAC05_CONCRETE_LESSONS);
+  const techNodes = currNodes.filter((n) => n.groupEn.includes('Track A'));
+  const rcNodes = currNodes.filter((n) => n.groupEn.includes('Track B'));
+  check('buildFacultyCurriculum(fac05) splits into Track A (4 active) and Track B (9 active)', techNodes.length === 4 && rcNodes.length === 9, `A=${techNodes.length}, B=${rcNodes.length}`);
+  check('f5_prestressed stays in Track B (RC Design)', rcNodes.some((n) => n.targetId === 'f5_prestressed'));
+
+  const prog = computeConcreteDualTrackProgress(['f5_cement_agg', 'f5_beam_design', 'f5_col_design'], FAC05_CONCRETE_LESSONS);
+  check('Dual-track progress Track A = 1/4 (25%)', prog.concreteTech.completedCount === 1 && prog.concreteTech.percentActiveLessons === 25);
+  check('Dual-track progress Track B = 2/9 (22%)', prog.rcDesign.completedCount === 2 && prog.rcDesign.percentActiveLessons === 22);
+
+  // Phase 3 verification: CT-01..CT-05 upgraded, Labs 1 & 2 existing_core, rubric >= 85
+  for (const code of ['CT-01', 'CT-02', 'CT-03', 'CT-04', 'CT-05']) {
+    const m = FAC05_CURRICULUM_MODULES.find((x) => x.code === code);
+    check(`Phase 3 module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1));
+  }
+  for (const labId of ['ct_lab_gradation', 'ct_lab_sg_moisture']) {
+    const lab = FAC05_VIRTUAL_LABS_PLAN.find((l) => l.id === labId);
+    check(`Phase 3 lab ${labId} is existing_core with valid hostLessonId`, Boolean(lab && lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]));
+  }
+  const fac05BibIds = new Set(FAC05_BIBLIOGRAPHY.map((b) => b.id));
+  for (const lid of ['f5_cement_agg', 'f5_hydration_chem', 'f5_aggregates_water']) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 3 lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_materials_lab'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 3 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
   }
 }
 

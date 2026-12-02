@@ -227,6 +227,26 @@ export function buildFacultyCurriculum(
     const lesson = sub.hasLesson ? allLessons[lid] : undefined;
     if (lesson && !seenLessonIds.has(lid)) {
       seenLessonIds.add(lid);
+      let groupFa =
+        facultyId === 'fac01'
+          ? 'الف · دروس استاتیک (۷ درس جامع)'
+          : 'دروس تخصصی ۱۶بخشی';
+      let groupEn =
+        facultyId === 'fac01'
+          ? 'Part A · Statics (7 Comprehensive Lessons)'
+          : 'Core 16-Section Curriculum';
+
+      if (facultyId === 'fac05') {
+        const primarySub = faculty.subtopics.find((s) => s.id === lid) || sub;
+        const isTech = primarySub.track === 'concrete_tech';
+        groupFa = isTech
+          ? 'الف · مسیر تکنولوژی بتن (Concrete Technology)'
+          : 'ب · مسیر تحلیل و طراحی سازه‌های بتن‌آرمه (RC Design)';
+        groupEn = isTech
+          ? 'Track A · Concrete Technology'
+          : 'Track B · Reinforced Concrete Analysis & Design';
+      }
+
       nodes.push({
         key: `lesson:${lid}`,
         kind: 'lesson',
@@ -234,14 +254,8 @@ export function buildFacultyCurriculum(
         code: lesson.code,
         titleFa: lesson.titleFa,
         titleEn: lesson.titleEn,
-        groupFa:
-          facultyId === 'fac01'
-            ? 'الف · دروس استاتیک (۷ درس جامع)'
-            : 'دروس تخصصی ۱۶بخشی',
-        groupEn:
-          facultyId === 'fac01'
-            ? 'Part A · Statics (7 Comprehensive Lessons)'
-            : 'Core 16-Section Curriculum',
+        groupFa,
+        groupEn,
       });
     }
   }
@@ -289,6 +303,95 @@ export function buildFacultyCurriculum(
   }
 
   return nodes;
+}
+
+export interface ConcreteTrackProgressMetric {
+  track: 'concrete_tech' | 'rc_design';
+  lessonIds: string[];
+  completedLessonIds: string[];
+  completedCount: number;
+  totalActiveLessons: number;
+  totalPlannedModules: number;
+  percentActiveLessons: number;
+}
+
+export interface ConcreteDualTrackProgress {
+  concreteTech: ConcreteTrackProgressMetric;
+  rcDesign: ConcreteTrackProgressMetric;
+  overallCompletedCount: number;
+  overallActiveLessons: number;
+  overallPercentActive: number;
+}
+
+/**
+ * Computes strictly independent completion percentages for Track A (Concrete Technology)
+ * and Track B (RC Analysis & Design) while staying 100% compatible with existing `f5_*` storage.
+ */
+export function computeConcreteDualTrackProgress(
+  completedIds: string[],
+  allLessons: Record<string, StandardUniversityLesson>
+): ConcreteDualTrackProgress {
+  const faculty = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac05');
+  const completedSet = new Set(completedIds);
+
+  const techLessonIds: string[] = [];
+  const rcLessonIds: string[] = [];
+  const assigned = new Set<string>();
+
+  if (faculty) {
+    // First pass: direct primary lessons (sub.lessonId absent or equals sub.id)
+    for (const sub of faculty.subtopics) {
+      const lid = sub.lessonId || sub.id;
+      if (!sub.hasLesson || !allLessons[lid]) continue;
+      if (sub.lessonId && sub.lessonId !== sub.id) continue;
+      if (assigned.has(lid)) continue;
+      assigned.add(lid);
+      if (sub.track === 'concrete_tech') techLessonIds.push(lid);
+      else rcLessonIds.push(lid);
+    }
+    // Second pass: any lesson only referenced via alias
+    for (const sub of faculty.subtopics) {
+      const lid = sub.lessonId || sub.id;
+      if (!sub.hasLesson || !allLessons[lid] || assigned.has(lid)) continue;
+      assigned.add(lid);
+      if (sub.track === 'concrete_tech') techLessonIds.push(lid);
+      else rcLessonIds.push(lid);
+    }
+  }
+
+  const buildMetric = (
+    track: 'concrete_tech' | 'rc_design',
+    ids: string[],
+    plannedCount: number
+  ): ConcreteTrackProgressMetric => {
+    const done = ids.filter((id) => completedSet.has(id));
+    const total = ids.length;
+    return {
+      track,
+      lessonIds: ids,
+      completedLessonIds: done,
+      completedCount: done.length,
+      totalActiveLessons: total,
+      totalPlannedModules: plannedCount,
+      percentActiveLessons: total > 0 ? Math.round((done.length / total) * 100) : 0,
+    };
+  };
+
+  const concreteTech = buildMetric('concrete_tech', techLessonIds, 24);
+  const rcDesign = buildMetric('rc_design', rcLessonIds, 21);
+  const overallCompletedCount = concreteTech.completedCount + rcDesign.completedCount;
+  const overallActiveLessons = concreteTech.totalActiveLessons + rcDesign.totalActiveLessons;
+
+  return {
+    concreteTech,
+    rcDesign,
+    overallCompletedCount,
+    overallActiveLessons,
+    overallPercentActive:
+      overallActiveLessons > 0
+        ? Math.round((overallCompletedCount / overallActiveLessons) * 100)
+        : 0,
+  };
 }
 
 export function getFacultyChapterIds(facultyId: string): string[] {

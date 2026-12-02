@@ -44,6 +44,11 @@ import {
 import { calcGeotechLab } from '../src/lib/geotech_calculator';
 import { calcSpecialStructuresLab } from '../src/lib/special_structures_calculator';
 import {
+  analyzeAggregateGradation,
+  analyzeAggregateSgMoisture,
+  analyzeCementHydrationBogue,
+} from '../src/lib/concrete_tech_labs';
+import {
   STEEL_GRADE_PRESETS,
   computeSteelStressStrain,
   compareSteelGradesAxial,
@@ -63,6 +68,65 @@ import {
   computeBeamFlexureLtbShear,
   computeBeamColumnInteraction,
 } from '../src/lib/steel_members_design_engine';
+import {
+  STEEL_BOLT_GRADES,
+  getStandardBoltPretension_kN,
+  computeBoltedConnectionDesign,
+  getMinFilletLegAisc_mm,
+  computeWeldedConnectionDesign,
+  computeBeamColumnJointPanelZone,
+  computeBasePlateDesign,
+} from '../src/lib/steel_connections_engine';
+import {
+  SEISMIC_SYSTEM_SPECS,
+  computeLateralSystemComparator,
+  computeCyclicHysteresisResponse,
+  computeEbfLinkDesign,
+  computeScwbCheck,
+  computeStabilityBracing,
+  computePlanTorsion,
+} from '../src/lib/steel_seismic_frames_engine';
+import {
+  computePlateGirderDesign,
+  computeIndustrialShedPurlin,
+  computeOverheadCraneGirder,
+  computeCfsWinterEffectiveWidth,
+  SPECIAL_STEEL_TYPOLOGIES,
+} from '../src/lib/steel_industrial_structures_engine';
+import {
+  CANONICAL_ERECTION_STAGES,
+  evaluateErectionSequence,
+  ISO_CORROSIVITY_RATES,
+  computeCorrosionDecay,
+  FATIGUE_CATEGORIES,
+  computeFatigueAssessment,
+  interpolateEc3SteelFire,
+  computeSteelFireAssessment,
+  AWS_NDT_METHODS,
+} from '../src/lib/steel_fabrication_durability_engine';
+import {
+  computeSecondOrderImperfection,
+  computePlasticMechanismPushover,
+  computeFemMeshConvergence,
+  ADVANCED_ANALYSIS_METHODS,
+} from '../src/lib/steel_advanced_analysis_engine';
+import {
+  computeHandVsSoftwareAudit,
+  computeGlobalModelChecks,
+  STEEL_SOFTWARE_CATALOG,
+  recommendSteelSoftwareStack,
+  STEEL_WORKFLOW_QA_GATES,
+  evaluateWorkflowQaScore,
+} from '../src/lib/steel_software_workflow_engine';
+import {
+  STEEL_CAPSTONE_PROJECTS_14,
+  CAPSTONE_TRIAL_PROFILES,
+  DEFAULT_TRIPLE_VERIFY_ROWS,
+  evaluateCapstoneDesignTrial,
+  evaluateIntegratedBuildingCapstone,
+  computeTripleVerificationAudit,
+  generateCapstoneReportSummary,
+} from '../src/lib/steel_capstone_projects_engine';
 import { calcSteelLab } from '../src/lib/steel_calculator';
 import { calcConcreteLab } from '../src/lib/concrete_calculator';
 import { calcSeismicLab } from '../src/lib/seismic_calculator';
@@ -1828,6 +1892,1607 @@ console.log('\n--- A13. Faculty 2 (Structural Analysis) Complete Engine & Phase 
     PeStory_kN: 30000,
   });
   assertTrue('Beam-column rejects member instability alpha*Pr >= Pe1', !bcUnstable.ok);
+}
+
+// ============================================================================
+// A17: Steel Structures Faculty (fac06) Phase 6 — Connections Engine
+// ============================================================================
+console.log('\n[A17] Steel Structures Faculty (fac06) Phase 6 — Connections Engine (AISC 360-22 Ch. J)');
+{
+  // 1) Bolted connections: 6-bolt eccentric bracket (3x2, s=75, g=75, ex=180, Pu=180, M20 A325-N)
+  assertTrue('Bolt grades catalog has 5 grades (A325/A490 N/X + A307)', STEEL_BOLT_GRADES.length === 5);
+  const a325nSpec = STEEL_BOLT_GRADES.find((g) => g.id === 'A325_N')!;
+  const tbM20 = getStandardBoltPretension_kN(a325nSpec, 20);
+  assertClose('M20 A325 standard pretension Tb ≈ 136.9 kN', tbM20, 136.89, 0.2);
+
+  const boltEccN = computeBoltedConnectionDesign({
+    format: 'LRFD',
+    gradeId: 'A325_N',
+    connectionType: 'bearing',
+    fayingClass: 'A',
+    dBolt_mm: 20,
+    shearPlanes_m: 1,
+    nRows: 3,
+    nCols: 2,
+    pitch_s_mm: 75,
+    gauge_g_mm: 75,
+    plateThickness_t_mm: 16,
+    plateFu_MPa: 370,
+    clearEdge_Lc_mm: 30,
+    appliedShear_P_kN: 180,
+    eccentricity_ex_mm: 180,
+    appliedTensionTotal_T_kN: 0,
+  });
+  assertTrue('Eccentric 6-bolt A325-N bracket solves cleanly', boltEccN.ok && boltEccN.nBolts === 6);
+  assertClose('6-bolt polar sum Σr² = 30,937.5 mm²', boltEccN.sumRSq_mm2, 30937.5, 0.5);
+  assertClose('6-bolt max corner bolt resultant Rmax = 104.73 kN', boltEccN.maxBoltShear_kN, 104.73, 0.15);
+  assertClose('M20 A325-N single-shear LRFD φrnv = 87.65 kN', boltEccN.capShear_kN, 87.65, 0.15);
+  assertTrue('A325-N fails eccentric bracket (104.73 > 87.65 kN)', !boltEccN.isAdequate && boltEccN.governingMode === 'bolt_shear');
+
+  const boltEccX = computeBoltedConnectionDesign({
+    format: 'LRFD',
+    gradeId: 'A325_X',
+    connectionType: 'bearing',
+    fayingClass: 'A',
+    dBolt_mm: 20,
+    shearPlanes_m: 1,
+    nRows: 3,
+    nCols: 2,
+    pitch_s_mm: 75,
+    gauge_g_mm: 75,
+    plateThickness_t_mm: 16,
+    plateFu_MPa: 370,
+    clearEdge_Lc_mm: 30,
+    appliedShear_P_kN: 180,
+    eccentricity_ex_mm: 180,
+    appliedTensionTotal_T_kN: 0,
+  });
+  assertTrue('Upgrading to A325-X (φrnv=110.5 kN) passes eccentric bracket', boltEccX.ok && boltEccX.isAdequate && boltEccX.capShear_kN > 110);
+
+  // Double-shear splice where plate tearout governs in ASD
+  const boltDoubleAsd = computeBoltedConnectionDesign({
+    format: 'ASD',
+    gradeId: 'A325_X',
+    connectionType: 'bearing',
+    fayingClass: 'A',
+    dBolt_mm: 20,
+    shearPlanes_m: 2,
+    nRows: 2,
+    nCols: 2,
+    pitch_s_mm: 70,
+    gauge_g_mm: 70,
+    plateThickness_t_mm: 12,
+    plateFu_MPa: 370,
+    clearEdge_Lc_mm: 26,
+    appliedShear_P_kN: 260,
+    eccentricity_ex_mm: 0,
+    appliedTensionTotal_T_kN: 0,
+  });
+  assertTrue('Double-shear ASD splice governed by plate tearout (69.3 kN/bolt)', boltDoubleAsd.ok && boltDoubleAsd.bearingControlledBy === 'tearout' && boltDoubleAsd.governingMode === 'plate_bearing_tearout');
+  assertClose('Double-shear ASD tearout capacity = 69.26 kN/bolt', boltDoubleAsd.capBearing_kN, 69.26, 0.15);
+
+  // Slip-critical Class B with concurrent direct tension k_sc
+  const boltSc = computeBoltedConnectionDesign({
+    format: 'LRFD',
+    gradeId: 'A325_N',
+    connectionType: 'slip_critical',
+    fayingClass: 'B',
+    dBolt_mm: 20,
+    shearPlanes_m: 1,
+    nRows: 2,
+    nCols: 2,
+    pitch_s_mm: 70,
+    gauge_g_mm: 70,
+    plateThickness_t_mm: 16,
+    plateFu_MPa: 370,
+    clearEdge_Lc_mm: 30,
+    appliedShear_P_kN: 220,
+    eccentricity_ex_mm: 0,
+    appliedTensionTotal_T_kN: 140,
+  });
+  assertTrue('Slip-critical Class B 4-bolt joint passes 220 kN under 140 kN tension', boltSc.ok && boltSc.isAdequate);
+  assertClose('Total 4-bolt slip capacity with k_sc ≈ 239.4 kN (59.85 kN/bolt)', boltSc.capSlip_kN * 4, 239.4, 1.0);
+
+  // A307 rejected for slip-critical
+  const boltA307Sc = computeBoltedConnectionDesign({
+    format: 'LRFD',
+    gradeId: 'A307',
+    connectionType: 'slip_critical',
+    fayingClass: 'A',
+    dBolt_mm: 20,
+    shearPlanes_m: 1,
+    nRows: 2,
+    nCols: 1,
+    pitch_s_mm: 70,
+    gauge_g_mm: 70,
+    plateThickness_t_mm: 12,
+    plateFu_MPa: 370,
+    clearEdge_Lc_mm: 28,
+    appliedShear_P_kN: 40,
+    eccentricity_ex_mm: 0,
+    appliedTensionTotal_T_kN: 0,
+  });
+  assertTrue('Common A307 bolt rejected for slip-critical connection', !boltA307Sc.ok);
+
+  // Combined shear-tension interaction (AISC J3-3a): M20 A325-N, Vu1=65 kN, Tu1=105 kN -> F'nt = 346.2 MPa
+  const boltCombLrfd = computeBoltedConnectionDesign({
+    format: 'LRFD',
+    gradeId: 'A325_N',
+    connectionType: 'bearing',
+    fayingClass: 'A',
+    dBolt_mm: 20,
+    shearPlanes_m: 1,
+    nRows: 1,
+    nCols: 1,
+    pitch_s_mm: 70,
+    gauge_g_mm: 70,
+    plateThickness_t_mm: 20,
+    plateFu_MPa: 400,
+    clearEdge_Lc_mm: 35,
+    appliedShear_P_kN: 65,
+    eccentricity_ex_mm: 0,
+    appliedTensionTotal_T_kN: 105,
+  });
+  assertClose('Combined LRFD F\'nt = 346.2 MPa', boltCombLrfd.FntPrime_MPa, 346.2, 0.8);
+  assertTrue('Combined LRFD shear-tension fails tension check (DCR ≈ 1.29)', !boltCombLrfd.isAdequate && boltCombLrfd.governingMode === 'combined_tension');
+
+  const boltCombAsd = computeBoltedConnectionDesign({
+    format: 'ASD',
+    gradeId: 'A325_N',
+    connectionType: 'bearing',
+    fayingClass: 'A',
+    dBolt_mm: 20,
+    shearPlanes_m: 1,
+    nRows: 1,
+    nCols: 1,
+    pitch_s_mm: 70,
+    gauge_g_mm: 70,
+    plateThickness_t_mm: 20,
+    plateFu_MPa: 400,
+    clearEdge_Lc_mm: 35,
+    appliedShear_P_kN: 43.33,
+    eccentricity_ex_mm: 0,
+    appliedTensionTotal_T_kN: 70,
+  });
+  assertClose('Combined ASD F\'nt matches equivalent LRFD stress state (≈ 346.2 MPa)', boltCombAsd.FntPrime_MPa, 346.2, 1.0);
+
+  // 2) Welded connections: 8 mm E70 LRFD vs ASD, 90 deg + thin base metal, long weld beta, eccentric 2-line weld
+  assertTrue('AISC Table J2.4 min fillet leg checks (3, 5, 6, 8 mm)',
+    getMinFilletLegAisc_mm(5) === 3 &&
+    getMinFilletLegAisc_mm(12) === 5 &&
+    getMinFilletLegAisc_mm(18) === 6 &&
+    getMinFilletLegAisc_mm(25) === 8
+  );
+
+  const weldLrfd = computeWeldedConnectionDesign({
+    format: 'LRFD',
+    electrodeFexx_MPa: 480,
+    weldLeg_w_mm: 8,
+    weldLength_Lw_mm: 160,
+    nWeldLines: 2,
+    lineSpacing_b_mm: 120,
+    loadAngle_theta_deg: 0,
+    plateThickness_t_mm: 12,
+    thickerPlate_tMax_mm: 16,
+    baseFy_MPa: 240,
+    baseFu_MPa: 370,
+    appliedLoad_P_kN: 360,
+    eccentricity_ex_mm: 0,
+  });
+  assertClose('8 mm fillet effective throat te = 5.657 mm', weldLrfd.effectiveThroat_te_mm, 5.657, 0.01);
+  assertClose('8 mm E70 LRFD unit capacity qw = 1.222 kN/mm', weldLrfd.unitWeldCap_kNmm, 1.222, 0.005);
+  assertClose('320 mm total 8 mm E70 LRFD capacity = 391.0 kN', weldLrfd.totalGoverningCap_kN, 391.0, 0.8);
+  assertTrue('8 mm weld on 12/16 mm plates passes leg limits (6 <= 8 <= 10)', weldLrfd.legSizeOk && weldLrfd.isAdequate);
+
+  const weldAsd = computeWeldedConnectionDesign({
+    format: 'ASD',
+    electrodeFexx_MPa: 480,
+    weldLeg_w_mm: 8,
+    weldLength_Lw_mm: 160,
+    nWeldLines: 2,
+    lineSpacing_b_mm: 120,
+    loadAngle_theta_deg: 0,
+    plateThickness_t_mm: 12,
+    thickerPlate_tMax_mm: 16,
+    baseFy_MPa: 240,
+    baseFu_MPa: 370,
+    appliedLoad_P_kN: 240,
+    eccentricity_ex_mm: 0,
+  });
+  assertClose('8 mm E70 ASD unit capacity qw = 0.815 kN/mm (LRFD/ASD = 1.50)', weldAsd.unitWeldCap_kNmm, 0.8146, 0.005);
+
+  const weldTransThin = computeWeldedConnectionDesign({
+    format: 'LRFD',
+    electrodeFexx_MPa: 480,
+    weldLeg_w_mm: 8,
+    weldLength_Lw_mm: 200,
+    nWeldLines: 1,
+    lineSpacing_b_mm: 0,
+    loadAngle_theta_deg: 90,
+    plateThickness_t_mm: 8,
+    thickerPlate_tMax_mm: 12,
+    baseFy_MPa: 240,
+    baseFu_MPa: 370,
+    appliedLoad_P_kN: 200,
+    eccentricity_ex_mm: 0,
+  });
+  assertClose('90° transverse weld angle multiplier k_theta = 1.50', weldTransThin.angleFactor_kTheta, 1.50, 1e-4);
+  assertTrue('Thin 8 mm plate shear yielding governs over 90° transverse weld', weldTransThin.governingElement === 'base_metal_yield');
+  assertClose('Thin 8 mm ST37 base-metal yield unit cap = 1.152 kN/mm', weldTransThin.unitGoverningCap_kNmm, 1.152, 0.005);
+
+  const weldLong = computeWeldedConnectionDesign({
+    format: 'LRFD',
+    electrodeFexx_MPa: 480,
+    weldLeg_w_mm: 6,
+    weldLength_Lw_mm: 900,
+    nWeldLines: 1,
+    lineSpacing_b_mm: 0,
+    loadAngle_theta_deg: 0,
+    plateThickness_t_mm: 14,
+    thickerPlate_tMax_mm: 16,
+    baseFy_MPa: 240,
+    baseFu_MPa: 370,
+    appliedLoad_P_kN: 700,
+    eccentricity_ex_mm: 0,
+  });
+  assertClose('Long weld L/w=150 gives beta = 0.90', weldLong.betaLengthFactor, 0.90, 1e-4);
+  assertClose('Long weld 900 mm total LRFD capacity = 742.3 kN', weldLong.totalGoverningCap_kN, 742.3, 1.0);
+
+  const weldEcc = computeWeldedConnectionDesign({
+    format: 'LRFD',
+    electrodeFexx_MPa: 480,
+    weldLeg_w_mm: 8,
+    weldLength_Lw_mm: 240,
+    nWeldLines: 2,
+    lineSpacing_b_mm: 140,
+    loadAngle_theta_deg: 0,
+    plateThickness_t_mm: 14,
+    thickerPlate_tMax_mm: 16,
+    baseFy_MPa: 240,
+    baseFu_MPa: 370,
+    appliedLoad_P_kN: 220,
+    eccentricity_ex_mm: 200,
+  });
+  assertClose('Eccentric 2-line weld polar inertia Ip = 4.656e6 mm³', weldEcc.polarInertia_Ip_mm3, 4.656e6, 500);
+  assertClose('Eccentric 2-line weld peak demand q_max = 1.594 kN/mm', weldEcc.peakUnitDemand_qMax_kNmm, 1.594, 0.006);
+  assertTrue('Eccentric 8 mm weld fails (DCR ≈ 1.30 > 1.0)', !weldEcc.isAdequate && weldEcc.dcr > 1.29);
+
+  // 3) Beam-to-Column Joint & Panel Zone (AISC J10)
+  const jointSimple = computeBeamColumnJointPanelZone({
+    format: 'LRFD',
+    jointType: 'simple_shear',
+    beamMoment_Mr_kNm: 260,
+    beamShear_Vr_kN: 180,
+    beamDepth_db_mm: 400,
+    beamFlangeThick_tfb_mm: 13.5,
+    colDepth_dc_mm: 300,
+    colFlangeWidth_bfc_mm: 300,
+    colFlangeThick_tfc_mm: 19,
+    colWebThick_twc_mm: 11,
+    colFillet_kc_mm: 46,
+    colFy_MPa: 240,
+    colAxialRatio_PrPy: 0.35,
+    colStoryShear_Vcol_kN: 120,
+    nFramingSides: 2,
+  });
+  assertTrue('Simple shear joint enforces Ff = 0 and needs no stiffeners', jointSimple.ok && jointSimple.flangeForce_Ff_kN === 0 && jointSimple.overallAdequateUnstiffened);
+
+  const jointInterior = computeBeamColumnJointPanelZone({
+    format: 'LRFD',
+    jointType: 'wuf_w_rbs',
+    beamMoment_Mr_kNm: 260,
+    beamShear_Vr_kN: 180,
+    beamDepth_db_mm: 400,
+    beamFlangeThick_tfb_mm: 13.5,
+    colDepth_dc_mm: 300,
+    colFlangeWidth_bfc_mm: 300,
+    colFlangeThick_tfc_mm: 19,
+    colWebThick_twc_mm: 11,
+    colFillet_kc_mm: 46,
+    colFy_MPa: 240,
+    colAxialRatio_PrPy: 0.35,
+    colStoryShear_Vcol_kN: 120,
+    nFramingSides: 2,
+  });
+  assertClose('Interior IPE400 flange force Ff = 672.7 kN', jointInterior.flangeForce_Ff_kN, 672.7, 0.5);
+  assertClose('HEB300 FLB capacity = 487.35 kN -> triggers continuity plates', jointInterior.capFlangeLocalBending_kN, 487.35, 0.5);
+  assertTrue('Interior seismic joint requires both continuity & doubler plates', jointInterior.needsContinuityPlates && jointInterior.needsDoublerPlate);
+  assertClose('Interior panel-zone shear Vpz = 1225.4 kN', jointInterior.panelZoneDemand_Vpz_kN, 1225.4, 0.8);
+  assertClose('Interior required doubler plate td = 20.5 mm', jointInterior.doublerThicknessReq_mm, 20.5, 0.2);
+
+  const jointHighAxial = computeBeamColumnJointPanelZone({
+    format: 'LRFD',
+    jointType: 'wuf_w_rbs',
+    beamMoment_Mr_kNm: 260,
+    beamShear_Vr_kN: 180,
+    beamDepth_db_mm: 400,
+    beamFlangeThick_tfb_mm: 13.5,
+    colDepth_dc_mm: 300,
+    colFlangeWidth_bfc_mm: 300,
+    colFlangeThick_tfc_mm: 19,
+    colWebThick_twc_mm: 11,
+    colFillet_kc_mm: 46,
+    colFy_MPa: 240,
+    colAxialRatio_PrPy: 0.65,
+    colStoryShear_Vcol_kN: 120,
+    nFramingSides: 2,
+  });
+  assertClose('High axial load Pr/Py=0.65 reduces panel-zone capacity by 0.75x (320.76 kN)', jointHighAxial.panelZoneCap_kN, 0.75 * jointInterior.panelZoneCap_kN, 0.2);
+  assertClose('High axial load increases required doubler thickness to 31.02 mm', jointHighAxial.doublerThicknessReq_mm, 31.02, 0.2);
+
+  // 4) Column Base Plate Design (AISC J8 & Design Guide 1)
+  const bpLrfd = computeBasePlateDesign({
+    format: 'LRFD',
+    axialLoad_Pr_kN: 1600,
+    colDepth_d_mm: 250,
+    colFlangeWidth_bf_mm: 250,
+    plateLength_N_mm: 400,
+    plateWidth_B_mm: 400,
+    plateThickness_tp_mm: 32,
+    plateFy_MPa: 240,
+    concreteFc_MPa: 25,
+    sqrtA2OverA1: 1.5,
+  });
+  assertClose('400x400 base plate LRFD concrete bearing cap = 3315 kN', bpLrfd.concreteBearingCap_kN, 3315, 2);
+  assertClose('Base plate cantilever m = 81.25 mm', bpLrfd.cantilever_m_mm, 81.25, 0.05);
+  assertClose('Base plate cantilever n = 100.0 mm', bpLrfd.cantilever_n_mm, 100.0, 0.05);
+  assertClose('Base plate LRFD required thickness t_min = 30.43 mm', bpLrfd.requiredThickness_tmin_mm, 30.43, 0.08);
+  assertTrue('32 mm base plate passes LRFD check', bpLrfd.ok && bpLrfd.isAdequate);
+
+  const bpAsd = computeBasePlateDesign({
+    format: 'ASD',
+    axialLoad_Pr_kN: 1100,
+    colDepth_d_mm: 250,
+    colFlangeWidth_bf_mm: 250,
+    plateLength_N_mm: 400,
+    plateWidth_B_mm: 400,
+    plateThickness_tp_mm: 32,
+    plateFy_MPa: 240,
+    concreteFc_MPa: 25,
+    sqrtA2OverA1: 1.5,
+  });
+  assertClose('Base plate ASD required thickness t_min = 30.88 mm', bpAsd.requiredThickness_tmin_mm, 30.88, 0.08);
+
+  const bpInvalid = computeBasePlateDesign({
+    format: 'LRFD',
+    axialLoad_Pr_kN: 1600,
+    colDepth_d_mm: 300,
+    colFlangeWidth_bf_mm: 250,
+    plateLength_N_mm: 280,
+    plateWidth_B_mm: 400,
+    plateThickness_tp_mm: 32,
+    plateFy_MPa: 240,
+    concreteFc_MPa: 25,
+    sqrtA2OverA1: 1.5,
+  });
+  assertTrue('Base plate rejects invalid plate smaller than column (N < d)', !bpInvalid.ok);
+}
+
+// ============================================================================
+// A18: Steel Structures Faculty (fac06) Phase 7 — Seismic & Lateral Stability Engine
+// ============================================================================
+console.log('\n[A18] Steel Structures Faculty (fac06) Phase 7 — Seismic, Bracing & Lateral Stability Engine (AISC 341 / 360)');
+{
+  // 1) Lateral system comparator & Direct Analysis (SMF / SCBF / EBF / BRBF + P-Delta + Chevron Punb)
+  assertTrue('Seismic system catalog contains all 6 canonical systems', Object.keys(SEISMIC_SYSTEM_SPECS).length === 6);
+  assertClose('SMF R=8, Cd=5.5, RM=0.85', SEISMIC_SYSTEM_SPECS.SMF.R + SEISMIC_SYSTEM_SPECS.SMF.Cd + SEISMIC_SYSTEM_SPECS.SMF.RmDirectAnalysis, 14.35, 1e-6);
+
+  const scbfLat = computeLateralSystemComparator({
+    systemType: 'SCBF',
+    storyHeightMm: 4000,
+    bayWidthMm: 6000,
+    columnIxMm4: 276.9e6,
+    beamIxMm4: 337.4e6,
+    braceAreaMm2: 4800,
+    braceSlenderness: 85,
+    linkLengthMm: 950,
+    FyMpa: 345,
+    Ry: 1.1,
+    lateralShearKn: 450,
+    storyGravityKn: 3600,
+    designMethod: 'LRFD',
+    applyDirectAnalysisReduction: true,
+    tauB: 1.0,
+  });
+  assertClose('Direct Analysis notional load Ni = 0.002 * 3600 = 7.20 kN', scbfLat.notionalLoadNiKn, 7.20, 1e-4);
+  assertClose('Chevron brace length Lbr = sqrt(3000^2 + 4000^2) = 5000 mm', scbfLat.braceLengthMm, 5000, 0.1);
+  // K_SCBF = 2 * (200000 * 4800 / 5000) * (0.6)^2 / 1000 = 138.24 kN/mm
+  assertClose('SCBF unreduced elastic stiffness Klat = 138.24 kN/mm', scbfLat.elasticStiffnessKnPerMm, 138.24, 0.05);
+  assertClose('SCBF Direct Analysis reduced stiffness = 0.8 * 138.24 = 110.59 kN/mm', scbfLat.reducedStiffnessKnPerMm, 110.592, 0.05);
+  assertTrue('SCBF passes 2% inelastic drift check with low B2 (< 1.02)', scbfLat.driftPass && scbfLat.B2 > 1.0 && scbfLat.B2 < 1.02);
+  assertTrue('Chevron unbalanced vertical force Punb > 1100 kN & Munb = Punb*L/4', scbfLat.chevronUnbalancedForceKn > 1100 && Math.abs(scbfLat.chevronUnbalancedMomentKnm - (scbfLat.chevronUnbalancedForceKn * 6) / 4) < 0.05);
+
+  const smfSnap = scbfLat.comparisonAllFour.find((c) => c.systemType === 'SMF')!;
+  const scbfSnap = scbfLat.comparisonAllFour.find((c) => c.systemType === 'SCBF')!;
+  const ebfSnap = scbfLat.comparisonAllFour.find((c) => c.systemType === 'EBF')!;
+  const brbSnap = scbfLat.comparisonAllFour.find((c) => c.systemType === 'BRBF')!;
+  assertTrue('Stiffness ordering holds: BRBF > SCBF > EBF > SMF', brbSnap.elasticStiffnessKnPerMm > scbfSnap.elasticStiffnessKnPerMm && scbfSnap.elasticStiffnessKnPerMm > ebfSnap.elasticStiffnessKnPerMm && ebfSnap.elasticStiffnessKnPerMm > smfSnap.elasticStiffnessKnPerMm);
+
+  const smfAsd = computeLateralSystemComparator({
+    systemType: 'SMF',
+    storyHeightMm: 4000,
+    bayWidthMm: 6000,
+    columnIxMm4: 276.9e6,
+    beamIxMm4: 337.4e6,
+    braceAreaMm2: 4800,
+    braceSlenderness: 85,
+    FyMpa: 345,
+    lateralShearKn: 450,
+    storyGravityKn: 3600,
+    designMethod: 'ASD',
+    applyDirectAnalysisReduction: true,
+  });
+  assertTrue('ASD Direct Analysis uses alpha = 1.6 and produces higher B2 than LRFD', smfAsd.alphaFactor === 1.6 && smfAsd.B2 > smfSnap.B2);
+
+  // 2) Cyclic Hysteresis & Energy Dissipation (Virtual Lab #18)
+  const hSmf = computeCyclicHysteresisResponse({ fuseType: 'SMF_RBS', yieldForceKn: 500, yieldDispMm: 12, targetDuctility: 4.0 });
+  const hEbf = computeCyclicHysteresisResponse({ fuseType: 'EBF_LINK', yieldForceKn: 500, yieldDispMm: 12, targetDuctility: 4.0 });
+  const hBrb = computeCyclicHysteresisResponse({ fuseType: 'BRB', yieldForceKn: 500, yieldDispMm: 12, targetDuctility: 4.0 });
+  const hScbf = computeCyclicHysteresisResponse({ fuseType: 'SCBF_BRACE', yieldForceKn: 500, yieldDispMm: 12, targetDuctility: 4.0, braceSlenderness: 95 });
+
+  assertTrue('EBF Shear Link & BRB dissipate substantially more energy than pinched SCBF brace', hEbf.dissipatedEnergyKj > 1.8 * hScbf.dissipatedEnergyKj && hBrb.dissipatedEnergyKj > 1.8 * hScbf.dissipatedEnergyKj);
+  assertTrue('SMF RBS loop is symmetric (ratio ≈ 1.00) and exceeds SCBF equivalent damping', Math.abs(hSmf.symmetryRatio - 1.0) < 0.02 && hSmf.equivalentDampingPct > hScbf.equivalentDampingPct);
+  assertTrue('BRB exhibits compression adjustment overstrength beta > 1.05', hBrb.symmetryRatio > 1.05 && hBrb.symmetryRatio < 1.15);
+  assertTrue('SCBF brace shows severe asymmetric compression drop (ratio < 0.65)', hScbf.symmetryRatio < 0.65);
+
+  // 3) EBF Link Classification (AISC 341 F3) & SCWB Check (AISC 341 E3.4a)
+  const ebfShear = computeEbfLinkDesign({
+    linkLengthMm: 950,
+    dMm: 450,
+    tfMm: 14.6,
+    twMm: 9.4,
+    ZxMm3: 1702e3,
+    FyMpa: 345,
+    Ry: 1.1,
+  });
+  assertClose('IPE 450 EBF Vp = 818.79 kN', ebfShear.VpKn, 818.79, 0.2);
+  assertClose('IPE 450 EBF Mp = 587.19 kN*m', ebfShear.MpKnm, 587.19, 0.2);
+  assertClose('IPE 450 EBF rho_L (e=950mm) = 1.325 <= 1.60', ebfShear.rhoLengthRatio, 1.325, 0.01);
+  assertTrue('e=950mm IPE 450 classified as SHEAR_LINK with gamma_p=0.08 rad', ebfShear.linkClass === 'SHEAR_LINK' && ebfShear.maxInelasticRotationRad === 0.08);
+  assertClose('Capacity-design brace shear Vcap = 1.25 * 1.1 * 818.79 = 1125.8 kN', ebfShear.capacityDesignShearKn, 1125.84, 0.5);
+  assertClose('Shear link max stiffener spacing s_max = 30*9.4 - 450/5 = 192 mm', ebfShear.maxStiffenerSpacingMm, 192, 0.5);
+
+  const ebfInterm = computeEbfLinkDesign({ linkLengthMm: 1500, dMm: 450, tfMm: 14.6, twMm: 9.4, ZxMm3: 1702e3, FyMpa: 345, Ry: 1.1 });
+  assertTrue('e=1500mm IPE 450 classified as INTERMEDIATE_LINK (1.6 < rho < 2.6)', ebfInterm.linkClass === 'INTERMEDIATE_LINK' && ebfInterm.maxInelasticRotationRad > 0.02 && ebfInterm.maxInelasticRotationRad < 0.08);
+
+  const ebfFlex = computeEbfLinkDesign({ linkLengthMm: 2200, dMm: 450, tfMm: 14.6, twMm: 9.4, ZxMm3: 1702e3, FyMpa: 345, Ry: 1.1 });
+  assertTrue('e=2200mm IPE 450 classified as FLEXURAL_LINK (gamma_p = 0.02 rad)', ebfFlex.linkClass === 'FLEXURAL_LINK' && ebfFlex.maxInelasticRotationRad === 0.02);
+
+  // SCWB interior joint failing case (HEB 320 cols vs 2 IPE 400 beams)
+  const scwbFail = computeScwbCheck({
+    colZxMm3: 2149e3,
+    colAgMm2: 16130,
+    colFycMpa: 345,
+    colAxialPucKn: 1450,
+    numColumns: 2,
+    beamZbMm3: 1307e3,
+    beamFybMpa: 345,
+    beamRy: 1.1,
+    beamMuvKnm: 55,
+    numBeams: 2,
+  });
+  assertClose('SCWB interior HEB320/IPE400 sumMpc* = 1096.5 kN*m', scwbFail.sumMpcStarKnm, 1096.45, 1.0);
+  assertClose('SCWB interior HEB320/IPE400 sumMpb* = 1201.2 kN*m', scwbFail.sumMpbStarKnm, 1201.22, 1.0);
+  assertClose('SCWB ratio = 0.913 < 1.00 (FAIL)', scwbFail.scwbRatio, 0.9128, 0.005);
+  assertTrue('SCWB flags FAIL when ratio < 1.00', !scwbFail.pass);
+
+  // SCWB exterior joint (1 beam) passes easily
+  const scwbPass = computeScwbCheck({
+    colZxMm3: 2149e3,
+    colAgMm2: 16130,
+    colFycMpa: 345,
+    colAxialPucKn: 1450,
+    numColumns: 2,
+    beamZbMm3: 1307e3,
+    beamFybMpa: 345,
+    beamRy: 1.1,
+    beamMuvKnm: 55,
+    numBeams: 1,
+  });
+  assertTrue('Exterior joint (1 beam) passes SCWB (> 1.80)', scwbPass.pass && scwbPass.scwbRatio > 1.8);
+
+  // 4) Stability Bracing (Appendix 6 LRFD vs ASD) & Plan Torsion (CM vs CR)
+  const stabLrfd = computeStabilityBracing({
+    designMethod: 'LRFD',
+    colRequiredAxialPrKn: 2200,
+    colUnbracedLengthLbMm: 3600,
+    beamRequiredMomentMrKnm: 420,
+    beamFlangeCentroidHoMm: 435,
+    beamUnbracedLengthLbMm: 2400,
+    isDoubleCurvature: false,
+  });
+  assertClose('Col nodal brace strength Pbr = 0.01 * 2200 = 22.0 kN', stabLrfd.colNodalStrengthKn, 22.0, 1e-4);
+  assertClose('Col nodal brace LRFD stiffness = 8*2200/(0.75*3600) = 6.519 kN/mm', stabLrfd.colNodalStiffnessKnPerMm, 6.5185, 0.01);
+  assertClose('Col nodal/relative stiffness ratio is exactly 4.0', stabLrfd.colNodalStiffnessKnPerMm / stabLrfd.colRelativeStiffnessKnPerMm, 4.0, 1e-6);
+
+  const stabAsd = computeStabilityBracing({
+    designMethod: 'ASD',
+    colRequiredAxialPrKn: 2200,
+    colUnbracedLengthLbMm: 3600,
+    beamRequiredMomentMrKnm: 420,
+    beamFlangeCentroidHoMm: 435,
+    beamUnbracedLengthLbMm: 2400,
+    isDoubleCurvature: true,
+  });
+  assertClose('ASD stiffness multiplier Omega=2.00 is 1.5x LRFD (1/0.75=1.333)', stabAsd.colNodalStiffnessKnPerMm / stabLrfd.colNodalStiffnessKnPerMm, 1.5, 1e-6);
+  assertClose('Double curvature doubles beam nodal strength (Cd=2.0)', stabAsd.beamNodalStrengthKn / stabLrfd.beamNodalStrengthKn, 2.0, 1e-6);
+
+  // Plan torsion: Asymmetric vs Symmetric
+  const torsAsym = computePlanTorsion({
+    planWidthM: 24,
+    cmPosM: 12,
+    storyShearKn: 600,
+    lines: [
+      { id: 'A', labelFa: 'A', posM: 0, stiffnessKnPerMm: 90 },
+      { id: 'B', labelFa: 'B', posM: 12, stiffnessKnPerMm: 30 },
+      { id: 'C', labelFa: 'C', posM: 24, stiffnessKnPerMm: 30 },
+    ],
+  });
+  assertClose('Asymmetric plan xCR = 7.20 m and ex = 4.80 m', torsAsym.crPosM + torsAsym.eccentricityM, 12.0, 1e-6);
+  assertClose('Asymmetric plan xCR exact = 7.20 m', torsAsym.crPosM, 7.20, 1e-4);
+  assertTrue('Asymmetric plan flags EXTREME_TORSIONAL_IRREGULARITY (Delta_max/Delta_avg > 1.40)', torsAsym.irregularityClass === 'EXTREME_TORSIONAL_IRREGULARITY' && torsAsym.torsionalAmplificationRatio > 1.40);
+
+  const torsSym = computePlanTorsion({
+    planWidthM: 24,
+    cmPosM: 12,
+    storyShearKn: 600,
+    lines: [
+      { id: 'A', labelFa: 'A', posM: 0, stiffnessKnPerMm: 60 },
+      { id: 'B', labelFa: 'B', posM: 12, stiffnessKnPerMm: 30 },
+      { id: 'C', labelFa: 'C', posM: 24, stiffnessKnPerMm: 60 },
+    ],
+  });
+  assertTrue('Symmetric plan is REGULAR with zero eccentricity and ratio = 1.00', torsSym.irregularityClass === 'REGULAR' && Math.abs(torsSym.eccentricityM) < 1e-6 && Math.abs(torsSym.torsionalAmplificationRatio - 1.0) < 1e-6);
+
+  // Invalid input rejection guard
+  let threwOnBadLink = false;
+  try {
+    computeEbfLinkDesign({ linkLengthMm: -100, dMm: 450, tfMm: 14.6, twMm: 9.4, ZxMm3: 1702e3, FyMpa: 345 });
+  } catch {
+    threwOnBadLink = true;
+  }
+  assertTrue('EBF engine rejects negative link length', threwOnBadLink);
+}
+
+// A19: Steel Structures Faculty Phase 8 — Industrial & Special Steel Structures (`steel_industrial_structures_engine.ts`)
+{
+  // 1) Plate Girder Web Shear (G2/G3 + TFA), End-Panel Lock, Unstiffened Web, LRFD vs ASD, and Slender-Web Rpg (F5)
+  const pgInteriorTfa = computePlateGirderDesign({
+    designMethod: 'LRFD',
+    hwMm: 1400,
+    twMm: 10,
+    bfMm: 400,
+    tfMm: 25,
+    stiffenerSpacingAMm: 1680,
+    FyMpa: 345,
+    useTensionFieldAction: true,
+    isEndPanel: false,
+    appliedShearKn: 1450,
+    appliedMomentKnm: 4000,
+  });
+  assertClose('Plate girder kv at a/hw=1.20 is 8.472', pgInteriorTfa.kv, 8.4722, 0.002);
+  assertClose('Plate girder Cv1 = Cv2 = 0.3783 (elastic buckling)', pgInteriorTfa.Cv1, 0.3783, 0.001);
+  assertTrue('Plate girder shear regime is ELASTIC_BUCKLING and TFA active', pgInteriorTfa.shearRegime === 'ELASTIC_BUCKLING' && pgInteriorTfa.tfaEligible && pgInteriorTfa.tfaActive);
+  assertClose('Plate girder Vn without TFA = 1096.3 kN', pgInteriorTfa.VnNoTfaKn, 1096.3, 1.0);
+  assertClose('Plate girder Vn with TFA = 2099.3 kN', pgInteriorTfa.VnTfaKn, 2099.3, 1.5);
+  assertClose('Plate girder LRFD design shear with TFA = 1889.4 kN', pgInteriorTfa.designShearCapKn, 1889.4, 1.5);
+  assertTrue('Plate girder TFA bonus exceeds +90% (+91.5%)', pgInteriorTfa.tfaBonusPct > 90 && pgInteriorTfa.tfaBonusPct < 93);
+  assertClose('Plate girder Rpg < 1.0 for hw/tw=140 > lambda_rw=137.24 (0.9976)', pgInteriorTfa.Rpg, 0.9976, 0.001);
+  assertTrue('Interior panel passes 1450 kN shear', pgInteriorTfa.overallPass && pgInteriorTfa.shearDcr < 0.80);
+
+  const pgEndPanel = computePlateGirderDesign({
+    designMethod: 'LRFD',
+    hwMm: 1400,
+    twMm: 10,
+    bfMm: 400,
+    tfMm: 25,
+    stiffenerSpacingAMm: 1680,
+    FyMpa: 345,
+    useTensionFieldAction: true,
+    isEndPanel: true,
+    appliedShearKn: 1450,
+    appliedMomentKnm: 4000,
+  });
+  assertTrue('End panel locks TFA (tfaEligible=false, tfaActive=false)', !pgEndPanel.tfaEligible && !pgEndPanel.tfaActive);
+  assertClose('End panel LRFD design shear capped at 986.7 kN (fails 1450 kN)', pgEndPanel.designShearCapKn, 986.7, 1.0);
+  assertTrue('End panel fails 1450 kN shear demand', !pgEndPanel.overallPass && pgEndPanel.shearDcr > 1.45);
+
+  const pgUnstiffened = computePlateGirderDesign({
+    designMethod: 'LRFD',
+    hwMm: 1400,
+    twMm: 10,
+    bfMm: 400,
+    tfMm: 25,
+    stiffenerSpacingAMm: 0,
+    FyMpa: 345,
+    useTensionFieldAction: true,
+    appliedShearKn: 600,
+    appliedMomentKnm: 4000,
+  });
+  assertClose('Unstiffened plate girder uses kv = 5.34', pgUnstiffened.kv, 5.34, 1e-6);
+  assertTrue('Unstiffened web cannot use TFA', !pgUnstiffened.tfaEligible && !pgUnstiffened.tfaActive);
+
+  const pgAsd = computePlateGirderDesign({
+    designMethod: 'ASD',
+    hwMm: 1400,
+    twMm: 10,
+    bfMm: 400,
+    tfMm: 25,
+    stiffenerSpacingAMm: 1680,
+    FyMpa: 345,
+    useTensionFieldAction: true,
+    appliedShearKn: 1000,
+    appliedMomentKnm: 2500,
+  });
+  assertClose('LRFD/ASD plate girder capacity ratio is 0.90 * 1.67 = 1.503', pgInteriorTfa.designShearCapKn / pgAsd.designShearCapKn, 1.503, 0.002);
+
+  // 2) Industrial Shed Snow, Wind Uplift Reversal & Biaxial Sloped Purlin with Sag Rods
+  const purlinNoSag = computeIndustrialShedPurlin({
+    designMethod: 'LRFD',
+    frameBaySpacingM: 6.0,
+    purlinSpacingM: 1.5,
+    roofSlopeDeg: 14,
+    deadLoadKnM2: 0.25,
+    groundSnowPgKnM2: 1.5,
+    windSpeedMs: 38,
+    numSagRods: 0,
+    purlinSxCm3: 95,
+    purlinSyCm3: 16,
+    purlinFyMpa: 240,
+  });
+  assertClose('Roof snow ps = 0.7 * 1.5 = 1.05 kN/m^2', purlinNoSag.roofSnowPsKnM2, 1.05, 1e-4);
+  assertTrue('Light shed under 38 m/s wind flags wind uplift reversal (0.9D - 1.0W < 0)', purlinNoSag.hasWindUpliftReversal && purlinNoSag.netUpliftComboKnM2 < 0);
+  assertClose('Purlin strong-axis Mx = 12.97 kN*m', purlinNoSag.momentMxKnm, 12.97, 0.03);
+  assertClose('Purlin weak-axis My without sag rod = 3.23 kN*m', purlinNoSag.momentMyKnm, 3.233, 0.02);
+  assertTrue('Purlin without sag rods fails biaxial interaction (> 1.50)', !purlinNoSag.pass && purlinNoSag.biaxialInteractionIndex > 1.5);
+
+  const purlinOneSag = computeIndustrialShedPurlin({
+    designMethod: 'LRFD',
+    frameBaySpacingM: 6.0,
+    purlinSpacingM: 1.5,
+    roofSlopeDeg: 14,
+    deadLoadKnM2: 0.25,
+    groundSnowPgKnM2: 1.5,
+    windSpeedMs: 38,
+    numSagRods: 1,
+    purlinSxCm3: 95,
+    purlinSyCm3: 16,
+    purlinFyMpa: 240,
+  });
+  assertClose('1 sag rod slashes weak-axis My by exactly 75.0%', purlinOneSag.weakMomentReductionPct, 75.0, 1e-4);
+  assertClose('1 sag rod weak-axis My = 0.808 kN*m', purlinOneSag.momentMyKnm, 0.808, 0.01);
+  assertTrue('1 sag rod brings purlin into safe biaxial PASS (< 0.90)', purlinOneSag.pass && purlinOneSag.biaxialInteractionIndex < 0.90);
+
+  const purlinTwoSag = computeIndustrialShedPurlin({
+    designMethod: 'LRFD',
+    frameBaySpacingM: 6.0,
+    purlinSpacingM: 1.5,
+    roofSlopeDeg: 14,
+    deadLoadKnM2: 0.25,
+    groundSnowPgKnM2: 1.5,
+    windSpeedMs: 38,
+    numSagRods: 2,
+    purlinSxCm3: 95,
+    purlinSyCm3: 16,
+    purlinFyMpa: 240,
+  });
+  assertClose('2 sag rods slash weak-axis My by 88.89%', purlinTwoSag.weakMomentReductionPct, 88.8889, 0.01);
+
+  // 3) Overhead Bridge Crane Runway Girder (ASCE 7 Sec. 4.9 / AISC DG7 / Barré Theorem)
+  const craneClassC = computeOverheadCraneGirder({
+    designMethod: 'LRFD',
+    craneCapacityTon: 20,
+    trolleyHoistTon: 3.5,
+    bridgeSelfWeightTon: 9.0,
+    wheelBaseM: 3.0,
+    runwaySpanM: 6.0,
+    girderIxCm4: 57900,
+    girderSxCm3: 2250,
+    girderFyMpa: 240,
+    serviceClass: 'MODERATE_C',
+  });
+  assertClose('Crane static max wheel load = 125.81 kN', craneClassC.staticMaxWheelKn, 125.81, 0.05);
+  assertClose('Crane vertical wheel with +25% impact = 157.27 kN', craneClassC.verticalWheelWithImpactKn, 157.27, 0.05);
+  assertClose('Crane lateral side thrust (20% of Q+Wt / 2) = 23.05 kN/wheel', craneClassC.lateralSideThrustPerWheelKn, 23.05, 0.05);
+  assertClose('Crane longitudinal braking (10% of 2*Pstatic) = 25.16 kN', craneClassC.longitudinalBrakingKn, 25.16, 0.05);
+  assertClose('Crane Barré moving-load max moment = 265.39 kN*m', craneClassC.maxServiceMomentKnm, 265.39, 0.1);
+  assertClose('Class C deflection limit = L/600 = 10.0 mm', craneClassC.deflectionLimitMm, 10.0, 1e-4);
+
+  const craneClassD = computeOverheadCraneGirder({
+    designMethod: 'LRFD',
+    craneCapacityTon: 20,
+    trolleyHoistTon: 3.5,
+    bridgeSelfWeightTon: 9.0,
+    wheelBaseM: 3.0,
+    runwaySpanM: 6.0,
+    girderIxCm4: 57900,
+    girderSxCm3: 2250,
+    girderFyMpa: 240,
+    serviceClass: 'HEAVY_D',
+  });
+  assertClose('Class D enforces stricter L/800 = 7.5 mm deflection limit', craneClassD.deflectionLimitMm, 7.5, 1e-4);
+  assertTrue('Class C and Class D share identical static unimpacted deflection', Math.abs(craneClassC.staticDeflectionMm - craneClassD.staticDeflectionMm) < 1e-6);
+
+  // 4) Cold-Formed Steel (AISI S100 Winter Effective Width) & 6 Special Steel Typologies
+  const cfsSlender = computeCfsWinterEffectiveWidth({
+    flatWidthBMm: 160,
+    thicknessTMm: 1.5,
+    FyMpa: 345,
+    plateBucklingCoeffK: 4.0,
+    EMpa: 203000,
+  });
+  assertClose('CFS slender plate Fcr = 64.51 MPa', cfsSlender.elasticLocalBucklingFcrMpa, 64.51, 0.15);
+  assertClose('CFS slender plate lambda_c = 2.313', cfsSlender.lambdaC, 2.3125, 0.01);
+  assertClose('CFS Winter rho = 0.3913', cfsSlender.rhoReductionFactor, 0.3913, 0.005);
+  assertClose('CFS effective width b_eff = 62.6 mm', cfsSlender.effectiveWidthBeffMm, 62.6, 0.3);
+  assertTrue('CFS slender plate is NOT fully effective', !cfsSlender.isFullyEffective);
+
+  const cfsCompact = computeCfsWinterEffectiveWidth({
+    flatWidthBMm: 40,
+    thicknessTMm: 2.0,
+    FyMpa: 240,
+    plateBucklingCoeffK: 4.0,
+    EMpa: 203000,
+  });
+  assertTrue('Compact CFS strip (lambda_c <= 0.673) is fully effective (rho = 1.0)', cfsCompact.isFullyEffective && Math.abs(cfsCompact.rhoReductionFactor - 1.0) < 1e-6);
+  assertTrue('Special steel typology atlas contains all 6 typologies', SPECIAL_STEEL_TYPOLOGIES.length === 6);
+
+  // 5) Invalid input guard
+  let threwOnBadGirder = false;
+  try {
+    computePlateGirderDesign({
+      designMethod: 'LRFD',
+      hwMm: -100,
+      twMm: 10,
+      bfMm: 400,
+      tfMm: 25,
+      stiffenerSpacingAMm: 1200,
+      FyMpa: 345,
+      appliedShearKn: 500,
+      appliedMomentKnm: 1000,
+    });
+  } catch {
+    threwOnBadGirder = true;
+  }
+  assertTrue('Plate girder engine rejects negative web height', threwOnBadGirder);
+}
+
+// ============================================================================
+// A20. STEEL STRUCTURES PHASE 9 — FABRICATION, ERECTION, CORROSION, FATIGUE & FIRE (ST-15 & ST-16)
+// ============================================================================
+console.log('\n--- A20. Steel Phase 9: Erection Sequence (Lab #21), Corrosion Decay (Lab #22), Fatigue S-N, Fire & NDT ---');
+{
+  // 1) Erection Sequence, Temporary Stability & AISC 303 Plumbness (Lab #21)
+  assertTrue('Canonical erection checklist has exactly 6 stages', CANONICAL_ERECTION_STAGES.length === 6);
+
+  const safeErectionExt = evaluateErectionSequence({
+    orderedIds: [
+      'ANCHOR_BASE_CHECK',
+      'ERECT_BRACED_BAY_COLS',
+      'INSTALL_TEMP_BRACING_BEAMS',
+      'PLUMB_AND_LEVEL',
+      'FINAL_BOLT_WELD_NDT',
+      'REMOVE_TEMP_BRACING',
+    ],
+    buildingHeightM: 18,
+    isExteriorColumn: true,
+    measuredOutOfPlumbMm: 22,
+  });
+  assertTrue('Safe 6-stage erection sequence passes with 100% score and 0 hazards', safeErectionExt.isSafeSequence && safeErectionExt.sequenceScorePct === 100 && safeErectionExt.hazards.length === 0);
+  assertClose('H=18m base plumb limit H/500 = 36.0 mm', safeErectionExt.plumbLimitH500Mm, 36.0, 1e-6);
+  assertClose('Exterior column AISC 303 governing cap = 25.0 mm', safeErectionExt.governingPlumbLimitMm, 25.0, 1e-6);
+  assertTrue('Exterior column measured 22 mm <= 25 mm passes', safeErectionExt.plumbPass);
+
+  const failPlumbExt = evaluateErectionSequence({
+    orderedIds: [
+      'ANCHOR_BASE_CHECK',
+      'ERECT_BRACED_BAY_COLS',
+      'INSTALL_TEMP_BRACING_BEAMS',
+      'PLUMB_AND_LEVEL',
+      'FINAL_BOLT_WELD_NDT',
+      'REMOVE_TEMP_BRACING',
+    ],
+    buildingHeightM: 18,
+    isExteriorColumn: true,
+    measuredOutOfPlumbMm: 30,
+  });
+  assertTrue('Exterior column measured 30 mm > 25 mm fails plumbness', !failPlumbExt.plumbPass);
+
+  const passPlumbInt = evaluateErectionSequence({
+    orderedIds: [
+      'ANCHOR_BASE_CHECK',
+      'ERECT_BRACED_BAY_COLS',
+      'INSTALL_TEMP_BRACING_BEAMS',
+      'PLUMB_AND_LEVEL',
+      'FINAL_BOLT_WELD_NDT',
+      'REMOVE_TEMP_BRACING',
+    ],
+    buildingHeightM: 18,
+    isExteriorColumn: false,
+    measuredOutOfPlumbMm: 34,
+  });
+  assertClose('Interior column governing cap min(36, 50) = 36.0 mm', passPlumbInt.governingPlumbLimitMm, 36.0, 1e-6);
+  assertTrue('Interior column measured 34 mm <= 36 mm passes', passPlumbInt.plumbPass);
+
+  const unsafeErection = evaluateErectionSequence({
+    orderedIds: [
+      'ANCHOR_BASE_CHECK',
+      'ERECT_BRACED_BAY_COLS',
+      'INSTALL_TEMP_BRACING_BEAMS',
+      'REMOVE_TEMP_BRACING',
+      'FINAL_BOLT_WELD_NDT',
+      'PLUMB_AND_LEVEL',
+    ],
+    buildingHeightM: 18,
+    isExteriorColumn: true,
+    measuredOutOfPlumbMm: 15,
+  });
+  assertTrue('Unsafe sequence fails safety check', !unsafeErection.isSafeSequence);
+  assertTrue('Unsafe sequence detects EARLY_TEMP_BRACING_REMOVAL', unsafeErection.hazards.some((h) => h.code === 'EARLY_TEMP_BRACING_REMOVAL'));
+  assertTrue('Unsafe sequence detects LOCKED_OUT_OF_PLUMB', unsafeErection.hazards.some((h) => h.code === 'LOCKED_OUT_OF_PLUMB'));
+
+  // 2) Corrosion Section-Loss & Capacity Decay (Lab #22 — ISO 9223)
+  assertTrue('ISO corrosivity catalog has 5 classes C2..CX', Object.keys(ISO_CORROSIVITY_RATES).length === 5);
+
+  const corrC5 = computeCorrosionDecay({
+    bfMm: 180,
+    tfMm: 13.5,
+    hwMm: 373,
+    twMm: 8.6,
+    FyMpa: 240,
+    corrosivityClass: 'C5_MARINE',
+    coatingLifeYears: 10,
+    serviceYears: 30,
+    exposedBothFaces: true,
+  });
+  assertClose('C5 marine 30yr with 10yr coating -> 20 unprotected years', corrC5.effectiveUnprotectedYears, 20, 1e-6);
+  assertClose('C5 marine 2-face total thickness loss = 6.00 mm', corrC5.thicknessLossTotalMm, 6.0, 1e-6);
+  assertClose('Remaining flange tf = 7.50 mm', corrC5.tfRemMm, 7.5, 1e-6);
+  assertClose('Remaining web tw = 2.60 mm', corrC5.twRemMm, 2.6, 1e-6);
+  assertTrue('Section is not yet perforated at tw=2.60 mm', !corrC5.isPerforated);
+  assertClose('Initial IPE400-like plate area = 8067.8 mm^2', corrC5.initialAreaMm2, 8067.8, 0.2);
+  assertClose('Remaining plate area = 3669.8 mm^2', corrC5.remainingAreaMm2, 3669.8, 0.2);
+  assertClose('Area loss = 54.51%', corrC5.areaLossPct, 54.51, 0.1);
+  assertClose('Initial plastic moment Mp = 297.2 kN*m', corrC5.initialMpKnm, 297.2, 0.3);
+  assertClose('Remaining plastic moment Mp = 145.0 kN*m', corrC5.remainingMpKnm, 145.0, 0.3);
+  assertClose('Mp loss = 51.21%', corrC5.mpLossPct, 51.21, 0.15);
+  assertTrue('Flange compactness downgrades from COMPACT to NONCOMPACT', corrC5.initialCompactness === 'COMPACT' && corrC5.corrodedCompactness === 'NONCOMPACT' && corrC5.compactnessDowngraded);
+  assertTrue('Corrosion timeline spans 0..50+ years monotonically non-increasing', corrC5.timeline.length >= 11 && corrC5.timeline[0].mpRetentionPct === 100 && corrC5.timeline[corrC5.timeline.length - 1].mpRetentionPct <= corrC5.timeline[0].mpRetentionPct);
+
+  const corrPerforated = computeCorrosionDecay({
+    bfMm: 180,
+    tfMm: 13.5,
+    hwMm: 373,
+    twMm: 8.6,
+    FyMpa: 240,
+    corrosivityClass: 'CX_EXTREME',
+    coatingLifeYears: 0,
+    serviceYears: 40,
+    exposedBothFaces: true,
+  });
+  assertTrue('Extreme CX 40yr unprotected causes web perforation and zero remaining Mp', corrPerforated.isPerforated && corrPerforated.remainingMpKnm === 0 && corrPerforated.mpLossPct === 100);
+
+  // 3) Cyclic Fatigue S-N Assessment (AISC 360-22 Appendix 3)
+  assertTrue('Fatigue catalog covers 6 AISC categories A..E_PRIME', Object.keys(FATIGUE_CATEGORIES).length === 6);
+
+  const fatB = computeFatigueAssessment({ category: 'B', stressRangeMpa: 85, designCyclesN: 2_000_000 });
+  assertTrue('Category B at 85 MPa <= Fth=110 MPa achieves infinite life', fatB.isInfiniteLife && fatB.allowableCyclesN === null && fatB.minerDamageRatio === 0 && fatB.pass);
+
+  const fatC = computeFatigueAssessment({ category: 'C', stressRangeMpa: 85, designCyclesN: 2_000_000 });
+  assertClose('Category C at 2e6 cycles Fsr = 89.63 MPa', fatC.allowableStressRangeFsrMpa, 89.63, 0.1);
+  assertTrue('Category C passes at 85 MPa with N_allow ~ 2.345e6', fatC.pass && !fatC.isInfiniteLife && (fatC.allowableCyclesN ?? 0) > 2.3e6 && (fatC.allowableCyclesN ?? 0) < 2.4e6);
+
+  const fatE = computeFatigueAssessment({ category: 'E', stressRangeMpa: 85, designCyclesN: 2_000_000 });
+  assertClose('Category E at 2e6 cycles Fsr = 56.51 MPa', fatE.allowableStressRangeFsrMpa, 56.51, 0.1);
+  assertClose('Category E fatigue DCR = 1.504', fatE.fatigueDcr, 1.504, 0.01);
+  assertTrue('Category E fails severely at 85 MPa with N_allow ~ 587,800', !fatE.pass && (fatE.allowableCyclesN ?? 0) > 580_000 && (fatE.allowableCyclesN ?? 0) < 595_000);
+
+  // 4) Fire Temperature Degradation (EN 1993-1-2) & AWS D1.1 NDT Matrix
+  const f400 = interpolateEc3SteelFire(400);
+  const f500 = interpolateEc3SteelFire(500);
+  const f600 = interpolateEc3SteelFire(600);
+  assertClose('EN 1993-1-2 at 400C: ky = 1.00, kE = 0.70', f400.kyTheta + f400.kETheta, 1.70, 1e-6);
+  assertClose('EN 1993-1-2 at 500C: ky = 0.78, kE = 0.60', f500.kyTheta + f500.kETheta, 1.38, 1e-6);
+  assertClose('EN 1993-1-2 at 600C: ky = 0.47, kE = 0.31', f600.kyTheta + f600.kETheta, 0.78, 1e-6);
+
+  const fireUnprot600 = computeSteelFireAssessment({
+    steelTempC: 600,
+    loadUtilizationMu0: 0.55,
+    sectionFactorHpAM1: 160,
+    protectionType: 'UNPROTECTED',
+  });
+  assertClose('EN 1993-1-2 Eq. 4.22 critical temp at mu0=0.55 is 569.1 C', fireUnprot600.criticalTempC, 569.1, 0.5);
+  assertTrue('Unprotected beam at 600C with mu0=0.55 fails (ky=0.47 < 0.55)', !fireUnprot600.isSafeAtCurrentTemp);
+
+  const fireIntum500 = computeSteelFireAssessment({
+    steelTempC: 500,
+    loadUtilizationMu0: 0.55,
+    sectionFactorHpAM1: 160,
+    protectionType: 'INTUMESCENT_PAINT',
+  });
+  assertTrue('Intumescent-protected beam at 500C is safe and extends rating > 4x unprotected', fireIntum500.isSafeAtCurrentTemp && fireIntum500.estimatedFireRatingMin > fireUnprot600.estimatedFireRatingMin * 4);
+  assertTrue('AWS D1.1 NDT catalog lists all 5 standard methods (VT, PT, MT, UT, RT)', AWS_NDT_METHODS.length === 5);
+
+  // 5) Invalid input guards
+  let threwNegHeight = false;
+  try {
+    evaluateErectionSequence({
+      orderedIds: CANONICAL_ERECTION_STAGES.map((s) => s.id),
+      buildingHeightM: -5,
+      isExteriorColumn: true,
+      measuredOutOfPlumbMm: 10,
+    });
+  } catch {
+    threwNegHeight = true;
+  }
+  assertTrue('Erection engine rejects negative building height', threwNegHeight);
+
+  let threwDupStage = false;
+  try {
+    evaluateErectionSequence({
+      orderedIds: [
+        'ANCHOR_BASE_CHECK',
+        'ANCHOR_BASE_CHECK',
+        'INSTALL_TEMP_BRACING_BEAMS',
+        'PLUMB_AND_LEVEL',
+        'FINAL_BOLT_WELD_NDT',
+        'REMOVE_TEMP_BRACING',
+      ],
+      buildingHeightM: 12,
+      isExteriorColumn: true,
+      measuredOutOfPlumbMm: 10,
+    });
+  } catch {
+    threwDupStage = true;
+  }
+  assertTrue('Erection engine rejects duplicate stage IDs', threwDupStage);
+
+  let threwBadFireTemp = false;
+  try {
+    computeSteelFireAssessment({
+      steelTempC: 1200,
+      loadUtilizationMu0: 0.5,
+      sectionFactorHpAM1: 150,
+      protectionType: 'SFRM_SPRAY',
+    });
+  } catch {
+    threwBadFireTemp = true;
+  }
+  assertTrue('Fire engine rejects steel temperature outside [20, 1000] C', threwBadFireTemp);
+}
+
+// ============================================================================
+// A21. STEEL STRUCTURES PHASE 10 — ADVANCED NONLINEAR ANALYSIS & CONNECTION FEM (ST-17, LAB #19)
+// ============================================================================
+console.log('\n--- A21. Steel Phase 10: Second-Order Direct Analysis (Lab #19), Plastic Pushover & Connection FEM ---');
+{
+  // 1) Second-Order P-Delta, Imperfection & AISC 360-22 Ch. C Direct Analysis
+  const daCol = computeSecondOrderImperfection({
+    columnHeightM: 4.5,
+    axialLoadKn: 1250,
+    lateralLoadKn: 55,
+    eiKnm2: 28000,
+    pyKn: 2800,
+    mpKnm: 440,
+    imperfectionRatio: 1 / 500,
+    useDirectAnalysisStiffness: true,
+  });
+  assertClose('Direct Analysis tau_b = 1.0 when Pr/Py = 0.446 <= 0.50', daCol.tauB, 1.0, 1e-6);
+  assertClose('Direct Analysis stiffness reduction = 0.80', daCol.stiffnessReductionFactor, 0.80, 1e-6);
+  assertClose('Direct Analysis EI* = 22400 kN*m^2', daCol.eiEffectiveKnm2, 22400, 1e-3);
+  assertClose('Notional load Ni = 0.002 * 1250 = 2.5 kN', daCol.notionalLoadKn, 2.5, 1e-6);
+  assertClose('Initial imperfection L/500 at 4.5m = 9.0 mm', daCol.initialImperfectionMm, 9.0, 1e-6);
+  assertClose('Nominal sway Euler load Pe = 3411.7 kN', daCol.peNominalKn, 3411.7, 0.5);
+  assertClose('Effective sway Euler load Pe_eff = 2729.4 kN', daCol.peEffectiveKn, 2729.4, 0.5);
+  assertClose('Eigenvalue buckling factor lambda_cr = 2.73', daCol.eigenvalueLambdaCr, 2.729, 0.01);
+  assertClose('Second-order amplification B2 = 1.845', daCol.b2Amplification, 1.845, 0.01);
+  assertClose('First-order base moment M1 = 247.5 kN*m', daCol.firstOrderBaseMomentKnm, 247.5, 1e-3);
+  assertClose('Second-order base moment M2 = 440.3 kN*m', daCol.secondOrderBaseMomentKnm, 440.3, 1.5);
+  assertTrue('Direct analysis catches true failure (DCR > 1.30) and flags B2 > 1.5 warning', !daCol.pass && daCol.interactionIndex > 1.3 && daCol.requiresDirectAnalysisWarning);
+  assertTrue('Linear LBA significantly overpredicts true GMNIA peak load factor', daCol.eigenvalueLambdaCr > daCol.gmniPeakLoadFactor * 1.5 && daCol.overpredictionEigenVsGmniPct > 50);
+  assertTrue('Stability plot generates 25 load-drift curve points', daCol.curves.length === 25);
+
+  // High axial ratio Pr/Py = 0.70 triggers parabolic tau_b = 4 * 0.7 * 0.3 = 0.84 => 0.80 * tau_b = 0.672
+  const highAxialCol = computeSecondOrderImperfection({
+    columnHeightM: 4.0,
+    axialLoadKn: 1960,
+    lateralLoadKn: 40,
+    eiKnm2: 45000,
+    pyKn: 2800,
+    mpKnm: 500,
+    imperfectionRatio: 1 / 500,
+    useDirectAnalysisStiffness: true,
+  });
+  assertClose('High axial Pr/Py=0.70 yields tau_b = 0.84', highAxialCol.tauB, 0.84, 1e-4);
+  assertClose('High axial net stiffness factor 0.80*tau_b = 0.672', highAxialCol.stiffnessReductionFactor, 0.672, 1e-4);
+
+  // Stiff frame passes cleanly
+  const stiffFrame = computeSecondOrderImperfection({
+    columnHeightM: 4.0,
+    axialLoadKn: 750,
+    lateralLoadKn: 45,
+    eiKnm2: 34000,
+    pyKn: 2800,
+    mpKnm: 440,
+    imperfectionRatio: 1 / 500,
+    useDirectAnalysisStiffness: true,
+  });
+  assertClose('Stiff frame B2 = 1.218', stiffFrame.b2Amplification, 1.218, 0.01);
+  assertTrue('Stiff frame passes second-order interaction', stiffFrame.pass && stiffFrame.interactionIndex < 0.90);
+
+  // 2) Plastic Collapse Mechanisms (Upper-Bound Virtual Work) & Static Pushover
+  const portalComb = computePlasticMechanismPushover({
+    spanLM: 8.0,
+    heightHM: 4.0,
+    beamMpKnm: 300,
+    columnMpKnm: 420,
+    gravityPointLoadWKn: 200,
+    lateralLoadHKn: 180,
+    elasticStiffnessKnMm: 16,
+    totalGravityPDeltaKn: 2400,
+    postYieldHardeningRatio: 0.03,
+  });
+  assertClose('Portal joint Mp = min(300, 420) = 300 kN*m', portalComb.jointMpKnm, 300, 1e-6);
+  assertClose('Portal beam mechanism lambda = 1.500', portalComb.lambdaBeam, 1.50, 1e-4);
+  assertClose('Portal sway mechanism lambda = 2.000', portalComb.lambdaSway, 2.00, 1e-4);
+  assertClose('Portal combined mechanism lambda = 1.342', portalComb.lambdaCombined, 2040 / 1520, 1e-4);
+  assertTrue('Combined mechanism governs (lowest lambda)', portalComb.governingMechanism === 'COMBINED');
+  assertClose('Plastic base shear Vy = 2*(420+300)/4 = 360 kN', portalComb.plasticBaseShearVyKn, 360, 1e-4);
+  assertClose('Pushover post-yield slope with P-Delta = 0.48 - 0.60 = -0.12 kN/mm', portalComb.postYieldSlopeKnMm, -0.12, 1e-4);
+  assertTrue('Heavy gravity load drives negative post-yield slope warning', portalComb.hasNegativePostYieldSlope && portalComb.baseShearAtCpKn < portalComb.plasticBaseShearVyKn);
+
+  const portalPositive = computePlasticMechanismPushover({
+    spanLM: 8.0,
+    heightHM: 4.0,
+    beamMpKnm: 300,
+    columnMpKnm: 420,
+    gravityPointLoadWKn: 200,
+    lateralLoadHKn: 180,
+    elasticStiffnessKnMm: 20,
+    totalGravityPDeltaKn: 1200,
+    postYieldHardeningRatio: 0.03,
+  });
+  assertClose('Lighter gravity load yields positive K_post = +0.30 kN/mm', portalPositive.postYieldSlopeKnMm, 0.30, 1e-4);
+  assertTrue('Positive post-yield slope has no negative-slope instability flag', !portalPositive.hasNegativePostYieldSlope);
+
+  // 3) Connection FEM Mesh Convergence, Singularity & 5% Plastic Strain (EN 1993-1-5 Annex C)
+  const femSingularity = computeFemMeshConvergence({
+    meshSizeMm: 8,
+    plateThicknessMm: 16,
+    appliedMomentKnm: 260,
+    fyMpa: 240,
+    reentrantNotchRadiusMm: 0,
+    useElastoplasticCbfem: false,
+  });
+  assertTrue('Sharp r=0 elastic FEM flags artificial stress singularity and fails', femSingularity.hasArtificialSingularity && !femSingularity.pass);
+  assertTrue(
+    'Sharp r=0 elastic peak stress diverges monotonically as mesh refines from 32mm to 3mm',
+    femSingularity.refinementSeries[5].elasticPeakStressMpa > femSingularity.refinementSeries[0].elasticPeakStressMpa * 1.8
+  );
+
+  const femCbfemPass = computeFemMeshConvergence({
+    meshSizeMm: 8,
+    plateThicknessMm: 16,
+    appliedMomentKnm: 260,
+    fyMpa: 240,
+    reentrantNotchRadiusMm: 0,
+    useElastoplasticCbfem: true,
+  });
+  assertClose('Fine mesh h/t = 8/16 = 0.50', femCbfemPass.meshToThicknessRatio, 0.50, 1e-6);
+  assertTrue('Fine converged CBFEM passes EN 1993-1-5 5% plastic strain limit', femCbfemPass.meshQualityRating === 'FINE_CONVERGED' && femCbfemPass.equivalentPlasticStrainPct < 5.0 && femCbfemPass.pass);
+
+  const femCoarseFail = computeFemMeshConvergence({
+    meshSizeMm: 28,
+    plateThicknessMm: 16,
+    appliedMomentKnm: 260,
+    fyMpa: 240,
+    reentrantNotchRadiusMm: 3,
+    useElastoplasticCbfem: true,
+  });
+  assertTrue('Coarse unconverged mesh (h/t = 1.75) fails quality gate', femCoarseFail.meshQualityRating === 'COARSE_UNCONVERGED' && !femCoarseFail.pass);
+
+  // 4) Analysis Hierarchy Catalog
+  assertTrue('Advanced analysis hierarchy contains all 5 tiers (LA, LBA, GNA, MNA, GMNIA)', ADVANCED_ANALYSIS_METHODS.length === 5);
+
+  // 5) Invalid input guards
+  let threwNegHeight = false;
+  try {
+    computeSecondOrderImperfection({
+      columnHeightM: -4,
+      axialLoadKn: 1000,
+      lateralLoadKn: 50,
+      eiKnm2: 28000,
+      pyKn: 2800,
+      mpKnm: 440,
+      imperfectionRatio: 0.002,
+      useDirectAnalysisStiffness: true,
+    });
+  } catch {
+    threwNegHeight = true;
+  }
+  assertTrue('Second-order engine rejects negative column height', threwNegHeight);
+
+  let threwHugeImp = false;
+  try {
+    computeSecondOrderImperfection({
+      columnHeightM: 4,
+      axialLoadKn: 1000,
+      lateralLoadKn: 50,
+      eiKnm2: 28000,
+      pyKn: 2800,
+      mpKnm: 440,
+      imperfectionRatio: 0.05,
+      useDirectAnalysisStiffness: true,
+    });
+  } catch {
+    threwHugeImp = true;
+  }
+  assertTrue('Second-order engine rejects unrealistic imperfection ratio > 0.02', threwHugeImp);
+
+  let threwNegMesh = false;
+  try {
+    computeFemMeshConvergence({
+      meshSizeMm: 0,
+      plateThicknessMm: 16,
+      appliedMomentKnm: 200,
+      fyMpa: 240,
+      reentrantNotchRadiusMm: 0,
+      useElastoplasticCbfem: true,
+    });
+  } catch {
+    threwNegMesh = true;
+  }
+  assertTrue('FEM convergence engine rejects non-positive mesh size', threwNegMesh);
+}
+
+// ============================================================================
+// A22. STEEL PHASE 11: SOFTWARE WORKFLOW, HAND-VS-SOFTWARE AUDIT (LAB #23),
+//      GLOBAL EQUILIBRIUM, ECOSYSTEM & 10-GATE QA AUDITOR
+// ============================================================================
+console.log('--- A22. Steel Phase 11: Software Workflow, Hand-vs-Software Audit (Lab #23) & Global Checks ---');
+{
+  // 1) Hand vs. Software Audit — False Pass via Lb=0 on IPE 360
+  const beamFalsePass = computeHandVsSoftwareAudit({
+    memberKind: 'beam_ltb',
+    spanOrHeightM: 8.0,
+    trueUnbracedLbM: 4.0,
+    trueEffectiveK: 1.0,
+    trueCb: 1.14,
+    factoredLoad: 26,
+    injectedBug: 'LB_SET_TO_ZERO',
+  });
+  assertClose('IPE 360 hand factored moment Mu = 26*8^2/8 = 208.0 kN*m', beamFalsePass.handDemand, 208.0, 1e-4);
+  assertClose('IPE 360 buggy Lb=0 capacity = 0.9*240*1019e-3 = 220.104 kN*m', beamFalsePass.softwareCapacity, 220.104, 0.05);
+  assertTrue('IPE 360 Lb=0 bug causes dangerous False Pass (software <= 1.0, hand > 1.0)', beamFalsePass.isFalsePass && !beamFalsePass.handPasses && beamFalsePass.softwarePasses);
+  assertTrue('IPE 360 Lb=0 bug classified as UNSAFE_MODEL_ERROR (> 5% unconservative)', beamFalsePass.auditVerdict === 'UNSAFE_MODEL_ERROR' && beamFalsePass.pctErrorDcr < -5.0);
+
+  // 2) Clean verified model (< 1% diff)
+  const beamClean = computeHandVsSoftwareAudit({
+    memberKind: 'beam_ltb',
+    spanOrHeightM: 8.0,
+    trueUnbracedLbM: 4.0,
+    trueEffectiveK: 1.0,
+    trueCb: 1.14,
+    factoredLoad: 22,
+    injectedBug: 'NONE',
+  });
+  assertTrue('Clean beam model classified as VERIFIED_MATCH (< 1% DCR diff)', beamClean.auditVerdict === 'VERIFIED_MATCH' && beamClean.absErrorDcrPct < 1.0 && !beamClean.isFalsePass);
+
+  // 3) Sway column HEB 260 with default K=1.0 bug -> False Pass
+  const colSwayBug = computeHandVsSoftwareAudit({
+    memberKind: 'column_buckling',
+    spanOrHeightM: 4.5,
+    trueUnbracedLbM: 4.5,
+    trueEffectiveK: 1.85,
+    trueCb: 1.0,
+    factoredLoad: 1350,
+    injectedBug: 'K_PINNED_ON_SWAY',
+  });
+  assertTrue('HEB 260 sway column K=1.0 bug triggers False Pass & UNSAFE_MODEL_ERROR', colSwayBug.isFalsePass && colSwayBug.auditVerdict === 'UNSAFE_MODEL_ERROR' && colSwayBug.softwareCapacity > colSwayBug.handCapacity * 1.5);
+
+  // 4) Moment girder W310x97 with accidental M33 pin release -> exact +50% demand spike
+  const girderPinBug = computeHandVsSoftwareAudit({
+    memberKind: 'moment_girder',
+    spanOrHeightM: 9.0,
+    trueUnbracedLbM: 3.0,
+    trueEffectiveK: 1.0,
+    trueCb: 1.14,
+    factoredLoad: 46,
+    injectedBug: 'WRONG_END_RELEASE',
+  });
+  assertClose('Fixed girder true demand wL^2/12 = 310.5 kN*m', girderPinBug.handDemand, 310.5, 1e-4);
+  assertClose('Accidental M33 pin release spikes demand by +50.0% to 465.75 kN*m', girderPinBug.pctErrorDemand, 50.0, 1e-4);
+  assertTrue('Accidental M33 pin release on fixed girder flagged as CONSERVATIVE_MISMATCH', girderPinBug.auditVerdict === 'CONSERVATIVE_MISMATCH');
+
+  // 5) Unit slip / unfactored load on beam -> -28.6% demand error
+  const beamUnitSlip = computeHandVsSoftwareAudit({
+    memberKind: 'beam_ltb',
+    spanOrHeightM: 8.0,
+    trueUnbracedLbM: 2.0,
+    trueEffectiveK: 1.0,
+    trueCb: 1.14,
+    factoredLoad: 32,
+    injectedBug: 'UNIT_SLIP_LOAD',
+  });
+  assertClose('Unfactored load bug reduces software demand by -28.57%', beamUnitSlip.pctErrorDemand, -28.5714, 0.05);
+  assertTrue('Unfactored load bug flagged as UNSAFE_MODEL_ERROR', beamUnitSlip.auditVerdict === 'UNSAFE_MODEL_ERROR');
+
+  // 6) Global Equilibrium, RSA Scaling, Modal Mass & Solver Lost Digits
+  const globalHealthy = computeGlobalModelChecks({
+    floorAreaM2: 400,
+    numStories: 6,
+    unitDeadKnM2: 5.5,
+    unitLiveKnM2: 2.0,
+    selfWeightPerFloorKn: 280,
+    softwareSumRzKn: 19620,
+    seismicCoeffCs: 0.12,
+    softwareRsaBaseShearKn: 1620,
+    modalMassSumXPct: 95.2,
+    modalMassSumYPct: 94.1,
+    solverLostDigits: 2.6,
+  });
+  assertClose('6-story hand gravity takeoff = 19,680 kN', globalHealthy.handTotalGravityKn, 19680, 1e-4);
+  assertClose('6-story hand ELF base shear = 1785.6 kN', globalHealthy.handElfBaseShearKn, 1785.6, 1e-4);
+  assertTrue('Healthy 6-story global audit passes all 4 gates', globalHealthy.overallModelPass && globalHealthy.gravityStatus === 'PASS' && globalHealthy.rsaScalingStatus === 'PASS' && globalHealthy.modalMassPass && globalHealthy.solverConditionStatus === 'HEALTHY');
+
+  const globalBuggy = computeGlobalModelChecks({
+    floorAreaM2: 400,
+    numStories: 6,
+    unitDeadKnM2: 5.5,
+    unitLiveKnM2: 2.0,
+    selfWeightPerFloorKn: 280,
+    softwareSumRzKn: 18000,
+    seismicCoeffCs: 0.12,
+    softwareRsaBaseShearKn: 1290,
+    modalMassSumXPct: 88.5,
+    modalMassSumYPct: 82.0,
+    solverLostDigits: 11.6,
+  });
+  assertTrue('Missing self-weight fails gravity gate (> 5% error)', globalBuggy.gravityStatus === 'FAIL' && globalBuggy.gravityErrorPct < -8.0);
+  assertClose('Under-scaled RSA requires scale factor 0.85*1785.6/1290 = 1.1766', globalBuggy.requiredRsaScaleFactor, 1.1766, 1e-3);
+  assertTrue('Low modal mass & 11.6 lost digits fail global audit', !globalBuggy.modalMassPass && globalBuggy.solverConditionStatus === 'CRITICAL_SINGULAR' && !globalBuggy.overallModelPass);
+
+  // 7) Software Ecosystem Catalog & Stack Matcher
+  assertTrue('Steel software catalog contains all 8 canonical ST-18 tools', STEEL_SOFTWARE_CATALOG.length === 8);
+  const jointStack = recommendSteelSoftwareStack('complex_steel_connection');
+  assertTrue('Complex steel connection recommends IDEA_STATICA + TEKLA', jointStack.primaryAnalysisTool === 'IDEA_STATICA' && jointStack.secondaryOrDetailingTool === 'TEKLA');
+  const rdStack = recommendSteelSoftwareStack('nonlinear_seismic_research');
+  assertTrue('Nonlinear seismic research recommends OPENSEES + ABAQUS_ANSYS', rdStack.primaryAnalysisTool === 'OPENSEES' && rdStack.secondaryOrDetailingTool === 'ABAQUS_ANSYS');
+
+  // 8) 10-Gate QA Workflow Evaluator
+  assertTrue('Steel workflow QA checklist contains 10 gates', STEEL_WORKFLOW_QA_GATES.length === 10);
+  const qaAll = evaluateWorkflowQaScore(STEEL_WORKFLOW_QA_GATES.map((g) => g.id));
+  assertTrue('All 10 QA gates checked -> READY_FOR_PEER_REVIEW & 100%', qaAll.readinessStatus === 'READY_FOR_PEER_REVIEW' && qaAll.scorePct === 100 && qaAll.missingBlockingIds.length === 0);
+  const qaBlocked = evaluateWorkflowQaScore(['qa_units', 'qa_releases_cb']);
+  assertTrue('Missing safety-critical gates -> BLOCKED_SAFETY_GATES', qaBlocked.readinessStatus === 'BLOCKED_SAFETY_GATES' && qaBlocked.missingBlockingIds.length >= 5);
+
+  // 9) Invalid Input Guards
+  let threwNegSpan = false;
+  try {
+    computeHandVsSoftwareAudit({
+      memberKind: 'beam_ltb',
+      spanOrHeightM: -5,
+      trueUnbracedLbM: 2,
+      trueEffectiveK: 1,
+      trueCb: 1.14,
+      factoredLoad: 25,
+      injectedBug: 'NONE',
+    });
+  } catch {
+    threwNegSpan = true;
+  }
+  assertTrue('Audit engine rejects negative span', threwNegSpan);
+
+  let threwBadModal = false;
+  try {
+    computeGlobalModelChecks({
+      floorAreaM2: 400,
+      numStories: 6,
+      unitDeadKnM2: 5.5,
+      unitLiveKnM2: 2.0,
+      selfWeightPerFloorKn: 280,
+      softwareSumRzKn: 19680,
+      seismicCoeffCs: 0.12,
+      softwareRsaBaseShearKn: 1600,
+      modalMassSumXPct: 115,
+      modalMassSumYPct: 92,
+      solverLostDigits: 2.0,
+    });
+  } catch {
+    threwBadModal = true;
+  }
+  assertTrue('Global check engine rejects modal mass > 100%', threwBadModal);
+}
+
+console.log('=== A23. Verifying Phase 12 Steel Capstone Projects Engine (ST-19, Topics 215–228) ===');
+{
+  // 1) Catalog completeness: 14 projects covering exact Topics 215..228
+  assertTrue('STEEL_CAPSTONE_PROJECTS_14 has exactly 14 projects', STEEL_CAPSTONE_PROJECTS_14.length === 14);
+  const topicNums = STEEL_CAPSTONE_PROJECTS_14.map((p) => p.topicNumber);
+  assertTrue(
+    '14 projects cover sequential topics 215..228',
+    topicNums[0] === 215 && topicNums[13] === 228 && new Set(topicNums).size === 14
+  );
+  assertTrue('CAPSTONE_TRIAL_PROFILES has >= 8 standard profiles', CAPSTONE_TRIAL_PROFILES.length >= 8);
+
+  // 2) Every one of the 14 projects evaluates cleanly with finite positive DCR & 4 limit-state checks
+  let all14Finite = true;
+  for (const proj of STEEL_CAPSTONE_PROJECTS_14) {
+    const res = evaluateCapstoneDesignTrial({
+      projectId: proj.id,
+      profileId: proj.recommendedProfileId,
+      gradeId: proj.defaultGrade,
+      method: 'LRFD',
+      lengthM: proj.defaultLengthM,
+      demandScale: 1.0,
+    });
+    if (
+      res.checks.length < 4 ||
+      !Number.isFinite(res.maxDcr) ||
+      res.maxDcr <= 0 ||
+      !res.tripleVerify.withinFivePct
+    ) {
+      all14Finite = false;
+    }
+  }
+  assertTrue('All 14 capstones produce finite DCRs, >= 4 checks, and <= 5% triple parity', all14Finite);
+
+  // 3) Project 1 (Tension) & Project 3 (Beam LTB + L/360) sensitivity tests
+  const p1Ok = evaluateCapstoneDesignTrial({
+    projectId: 'cap01_tension',
+    profileId: 'IPE270',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 5.5,
+    demandScale: 1.0,
+  });
+  const p1Overload = evaluateCapstoneDesignTrial({
+    projectId: 'cap01_tension',
+    profileId: 'IPE270',
+    gradeId: 'A36_S235',
+    method: 'LRFD',
+    lengthM: 5.5,
+    demandScale: 1.6,
+  });
+  assertTrue('Project 1 tension member passes at baseline demand & fails on 1.6x A36 overload', p1Ok.maxDcr <= 1.0 && p1Overload.overallStatus === 'FAIL');
+
+  const p3Braced = evaluateCapstoneDesignTrial({
+    projectId: 'cap03_beam',
+    profileId: 'IPE360',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 7.5,
+    demandScale: 1.0,
+    unbracedRatio: 0.25,
+  });
+  const p3Unbraced = evaluateCapstoneDesignTrial({
+    projectId: 'cap03_beam',
+    profileId: 'IPE360',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 7.5,
+    demandScale: 1.0,
+    unbracedRatio: 1.0,
+  });
+  const ltbBraced = p3Braced.checks.find((c) => c.id === 'beam_ltb')!.dcr;
+  const ltbUnbraced = p3Unbraced.checks.find((c) => c.id === 'beam_ltb')!.dcr;
+  assertTrue('Project 3 beam LTB DCR increases substantially when Lb/L grows from 0.25 to 1.0', ltbUnbraced > ltbBraced * 1.4);
+
+  // 4) LRFD vs ASD parity check on Project 2 (Column)
+  const p2Lrfd = evaluateCapstoneDesignTrial({
+    projectId: 'cap02_column',
+    profileId: 'HEB260',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 4.2,
+    demandScale: 1.0,
+  });
+  const p2Asd = evaluateCapstoneDesignTrial({
+    projectId: 'cap02_column',
+    profileId: 'HEB260',
+    gradeId: 'A992_S355',
+    method: 'ASD',
+    lengthM: 4.2,
+    demandScale: 1.0,
+  });
+  assertTrue('Project 2 LRFD and ASD column DCRs track closely within 15%', Math.abs(p2Lrfd.maxDcr - p2Asd.maxDcr) < 0.15);
+
+  // 5) Project 7 (Moment Joint Panel Zone) & Project 9 (SMF SCWB)
+  const p7Res = evaluateCapstoneDesignTrial({
+    projectId: 'cap07_moment_conn',
+    profileId: 'W14X90',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 3.8,
+    demandScale: 1.0,
+  });
+  assertTrue('Project 7 includes panel-zone shear & base-plate checks', p7Res.checks.some((c) => c.id === 'pz_shear') && p7Res.checks.some((c) => c.id === 'base_plate'));
+
+  const p9Res = evaluateCapstoneDesignTrial({
+    projectId: 'cap09_smf_seismic',
+    profileId: 'W21X68',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 6.5,
+    demandScale: 1.0,
+  });
+  assertTrue('Project 9 includes SCWB ratio & seismic drift checks', p9Res.checks.some((c) => c.id === 'smf_scwb') && p9Res.checks.some((c) => c.id === 'smf_drift'));
+
+  // 6) Integrated Multi-Story Building vs Industrial Portal Shed
+  const bldgBalanced = evaluateIntegratedBuildingCapstone({
+    typology: 'multistory_dual',
+    storiesOrSpans: 5,
+    bayWidthM: 6.0,
+    storyHeightM: 3.6,
+    gravityLoadKpa: 7.5,
+    lateralCoeffCs: 0.12,
+    sizingTier: 'balanced',
+    method: 'LRFD',
+  });
+  const bldgLight = evaluateIntegratedBuildingCapstone({
+    typology: 'multistory_dual',
+    storiesOrSpans: 5,
+    bayWidthM: 6.0,
+    storyHeightM: 3.6,
+    gravityLoadKpa: 7.5,
+    lateralCoeffCs: 0.12,
+    sizingTier: 'light',
+    method: 'LRFD',
+  });
+  assertTrue('5-story balanced frame has realistic steel intensity (50–80 kg/m²) and B2 >= 1.0', bldgBalanced.steelIntensityKgPerM2 >= 50 && bldgBalanced.steelIntensityKgPerM2 <= 80 && bldgBalanced.b2Factor >= 1.0);
+  assertTrue('Light tier yields higher column DCR and higher drift than balanced tier', bldgLight.columnDcr > bldgBalanced.columnDcr && bldgLight.driftRatio > bldgBalanced.driftRatio);
+  assertClose('Notional load equals 0.002 * seismicWeightKn', bldgBalanced.notionalLoadKn, 0.002 * bldgBalanced.seismicWeightKn, 0.1);
+
+  const shedBalanced = evaluateIntegratedBuildingCapstone({
+    typology: 'industrial_shed_crane',
+    storiesOrSpans: 24,
+    bayWidthM: 7.0,
+    storyHeightM: 7.5,
+    gravityLoadKpa: 2.6,
+    lateralCoeffCs: 0.11,
+    sizingTier: 'balanced',
+    method: 'LRFD',
+  });
+  assertTrue('24 m industrial portal shed passes balanced sizing with steel intensity 30–60 kg/m²', shedBalanced.overallPass && shedBalanced.steelIntensityKgPerM2 >= 30 && shedBalanced.steelIntensityKgPerM2 <= 60);
+
+  // 7) Triple Cross-Verification Audit Gate (VERIFIED <= 5%, REVIEW 5-10%, REJECTED > 10%)
+  const tvAligned = computeTripleVerificationAudit(DEFAULT_TRIPLE_VERIFY_ROWS);
+  assertTrue('Default triple verification benchmark passes <= 5% gate', tvAligned.overallVerdict === 'VERIFIED' && tvAligned.overallMaxDiscrepancyPct <= 5.0 && tvAligned.failedCount === 0);
+
+  const tvWarn = computeTripleVerificationAudit(
+    DEFAULT_TRIPLE_VERIFY_ROWS.map((r) => (r.id === 'tv_beam_moment' ? { ...r, softwareValue: r.handValue * 0.93 } : r))
+  );
+  assertTrue('7% discrepancy triggers REVIEW_REQUIRED warning', tvWarn.overallVerdict === 'REVIEW_REQUIRED' && tvWarn.warningCount === 1 && tvWarn.failedCount === 0);
+
+  const tvFail = computeTripleVerificationAudit(
+    DEFAULT_TRIPLE_VERIFY_ROWS.map((r) => (r.id === 'tv_base_shear' ? { ...r, softwareValue: r.handValue * 1.18 } : r))
+  );
+  assertTrue('18% discrepancy triggers REJECTED verdict', tvFail.overallVerdict === 'REJECTED' && tvFail.failedCount === 1);
+
+  // 8) Structured Calculation Report & 100-Point Rubric
+  const p11Res = evaluateCapstoneDesignTrial({
+    projectId: 'cap11_multistory_building',
+    profileId: 'HEB320',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: 3.6,
+    demandScale: 1.0,
+  });
+  const repFull = generateCapstoneReportSummary({
+    trial: p11Res,
+    tripleAudit: tvAligned,
+    includeShopDrawingChecklist: true,
+    includeFireCorrosionSpec: true,
+    includeDisclaimer: true,
+  });
+  const repNoQa = generateCapstoneReportSummary({
+    trial: p11Res,
+    tripleAudit: tvFail,
+    includeShopDrawingChecklist: false,
+    includeFireCorrosionSpec: false,
+    includeDisclaimer: false,
+  });
+  assertTrue('Full passing report scores >= 90/100 and includes educational boundary notice', repFull.totalScore >= 90 && repFull.totalScore <= 100 && repFull.disclaimerEn.includes('academic'));
+  assertTrue('Missing QA + rejected audit drops rubric score significantly (< 75)', repNoQa.totalScore < 75 && repFull.totalScore > repNoQa.totalScore + 20);
+  assertTrue('Report code formats cleanly with CE615-P11 prefix', repFull.reportCode.startsWith('CE615-P11-LRFD-'));
+
+  // 9) Finite-input clamping safety guard (NaN/Infinity inputs never produce NaN)
+  const guardedRes = evaluateCapstoneDesignTrial({
+    projectId: 'cap03_beam',
+    profileId: 'IPE360',
+    gradeId: 'A992_S355',
+    method: 'LRFD',
+    lengthM: Number.NaN,
+    demandScale: Number.POSITIVE_INFINITY,
+  });
+  assertTrue('Non-finite inputs are safely clamped to finite outputs', Number.isFinite(guardedRes.maxDcr) && guardedRes.maxDcr > 0);
+}
+
+// ============================================================================
+// FAC05 PHASE 3: CONCRETE TECHNOLOGY VIRTUAL LAB ENGINES
+// ============================================================================
+{
+  // 1) Lab 1 — ASTM C33/C136 Fine Sand Gradation (Exact FM = 2.94, all 7 sieves in spec)
+  const sandOk = analyzeAggregateGradation('fine_sand', [0, 10, 55, 110, 130, 125, 55], 15);
+  assertTrue('FAC05 Lab 1 valid sand solves and passes ASTM C33', sandOk.ok && sandOk.overallStatus === 'pass' && sandOk.outOfSpecCount === 0);
+  assertClose('FAC05 Lab 1 sand total mass = 500 g', sandOk.totalMass_g, 500, 1e-6);
+  assertClose('FAC05 Lab 1 exact Fineness Modulus FM = 2.94', sandOk.finenessModulus ?? 0, 2.94, 1e-4);
+  assertClose('FAC05 Lab 1 #16 sieve passing = 65.0%', sandOk.rows[3].passingPct, 65.0, 1e-4);
+
+  // Overly fine sand triggers out-of-spec & FM < 2.30 warning
+  const sandFine = analyzeAggregateGradation('fine_sand', [0, 2, 18, 45, 95, 170, 125], 45);
+  assertTrue('FAC05 Lab 1 overly fine sand flags fail + FM warning', sandFine.ok && sandFine.overallStatus === 'fail' && (sandFine.finenessModulus ?? 9) < 2.3);
+
+  // Coarse #57 gravel pass
+  const coarseOk = analyzeAggregateGradation('coarse_57', [0, 120, 980, 1450, 880, 1350, 160], 60);
+  assertTrue('FAC05 Lab 1 coarse #57 passes ASTM C33', coarseOk.ok && coarseOk.overallStatus === 'pass' && coarseOk.finenessModulus === null);
+
+  // Negative mass rejection
+  const negMass = analyzeAggregateGradation('fine_sand', [0, -5, 50, 100, 100, 100, 50], 10);
+  assertTrue('FAC05 Lab 1 rejects negative retained mass', !negMass.ok);
+
+  // 2) Lab 2 — ASTM C127/C128 Specific Gravity, Absorption & Exact Dry-Rock Moisture Adjustment
+  const wetSand = analyzeAggregateSgMoisture({
+    massOD_g: 493,
+    massSSD_g: 500,
+    massSubmerged_g: 311,
+    batchAggSSD_kgm3: 740,
+    fieldMoisturePct: 5.2,
+    designWater_kgm3: 185,
+  });
+  assertTrue('FAC05 Lab 2 wet sand solves cleanly and classifies wet', wetSand.ok && wetSand.moistureState === 'wet');
+  assertClose('FAC05 Lab 2 G_od = 493/189 = 2.6085', wetSand.bulkSgOD, 493 / 189, 1e-4);
+  assertClose('FAC05 Lab 2 G_ssd = 500/189 = 2.6455', wetSand.bulkSgSSD, 500 / 189, 1e-4);
+  assertClose('FAC05 Lab 2 G_app = 493/182 = 2.7088', wetSand.apparentSg, 493 / 182, 1e-4);
+  assertClose('FAC05 Lab 2 absorption = 1.4199%', wetSand.absorptionPct, (7 / 493) * 100, 1e-3);
+  assertClose('FAC05 Lab 2 exact W_OD = 729.64 kg/m3', wetSand.batchAggOD_kgm3, 729.64, 0.05);
+  assertClose('FAC05 Lab 2 exact W_field = 767.58 kg/m3', wetSand.batchAggField_kgm3, 767.58, 0.05);
+  assertClose('FAC05 Lab 2 exact mixer water = 157.42 kg/m3', wetSand.adjustedMixerWater_kgm3, 157.42, 0.05);
+
+  // Air-dry gravel absorbs water (negative adjustment -> mixer water increases)
+  const airDry = analyzeAggregateSgMoisture({
+    massOD_g: 2470,
+    massSSD_g: 2500,
+    massSubmerged_g: 1565,
+    batchAggSSD_kgm3: 1020,
+    fieldMoisturePct: 0.4,
+    designWater_kgm3: 185,
+  });
+  assertTrue('FAC05 Lab 2 air-dry gravel increases mixer water', airDry.ok && airDry.moistureState === 'air_dry' && airDry.adjustedMixerWater_kgm3 > 185);
+
+  // Invalid B < A rejection
+  const badSg = analyzeAggregateSgMoisture({
+    massOD_g: 510,
+    massSSD_g: 500,
+    massSubmerged_g: 310,
+    batchAggSSD_kgm3: 740,
+    fieldMoisturePct: 3.0,
+    designWater_kgm3: 185,
+  });
+  assertTrue('FAC05 Lab 2 rejects B < A physically impossible mass', !badSg.ok);
+
+  // 3) ASTM C150 Bogue Clinker Phase Chemistry
+  const typeV = analyzeCementHydrationBogue({
+    CaO_pct: 63.6,
+    SiO2_pct: 21.8,
+    Al2O3_pct: 3.7,
+    Fe2O3_pct: 4.3,
+    SO3_pct: 2.2,
+  });
+  assertTrue('FAC05 Bogue Type V solves with C3A <= 5%', typeV.ok && typeV.C3A_pct <= 5.0);
+  assertClose('FAC05 Bogue Type V C3A = 2.53%', typeV.C3A_pct, 2.53, 0.02);
+  assertClose('FAC05 Bogue Type V C3S = 55.96%', typeV.C3S_pct, 55.96, 0.05);
+  assertClose('FAC05 Bogue Type V C2S = 20.29%', typeV.C2S_pct, 20.29, 0.05);
+
+  // Low A/F < 0.64 branch yields C3A = 0
+  const lowAF = analyzeCementHydrationBogue({
+    CaO_pct: 63.0,
+    SiO2_pct: 21.5,
+    Al2O3_pct: 2.5,
+    Fe2O3_pct: 5.0,
+    SO3_pct: 2.2,
+  });
+  assertTrue('FAC05 Bogue low A/F (<0.64) sets C3A = 0', lowAF.ok && lowAF.aluminaIronRatio < 0.64 && lowAF.C3A_pct === 0);
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

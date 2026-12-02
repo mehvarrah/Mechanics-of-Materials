@@ -70,6 +70,7 @@ export interface FacultySubtopic {
   linkedAssetId?: string;
   hasLesson?: boolean;
   lessonId?: string;
+  track?: 'concrete_tech' | 'rc_design';
 }
 
 export type FacultyReadiness = 'active' | 'partial' | 'roadmap';
@@ -330,31 +331,35 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     titleFa: 'مهندسی بتن و بتن‌آرمه',
     titleEn: 'Concrete Technology & Reinforced Concrete',
     summaryFa:
-      'تکنولوژی و طرح اختلاط بتن، دوام، رفتار مرکب فولاد و بتن، طراحی تیر، ستون، دال، دیوار برشی، پی، برش/پیچش، کنترل ترک و بتن پیش‌تنیده.',
+      'دو مسیر آموزشی مستقل و هم‌پیوند: (الف) تکنولوژی بتن (سیمان، هیدراتاسیون، سنگ‌دانه، طرح اختلاط، بتن تازه/سخت‌شده، آزمایشگاه، اجرا، دوام، بتن‌های ویژه و QC) و (ب) تحلیل و طراحی سازه‌های بتن‌آرمه (تیر، برش/پیچش، ستون P–M، دال، دیوار برشی، پی، لرزه‌ای، پیش‌تنیده و مقاوم‌سازی).',
     summaryEn:
-      'Concrete materials & mix design, durability, RC beam/column/slab/shear-wall/footing design, shear & torsion, anchorage, crack/deflection control, and prestressed concrete.',
+      'Two independent yet linked learning tracks: (A) Concrete Technology (cement, hydration, aggregates, mix design, fresh/hardened properties, lab testing, execution, durability, special concretes & QC) and (B) RC Analysis & Design (beams, shear/torsion, P–M columns, slabs, walls, footings, seismic, prestressed & retrofit).',
     accentColor: 'emerald',
     readiness: 'active',
     targetPhase: 6,
     subtopics: [
-      { id: 'f5_cement_agg', titleFa: 'سیمان و سنگدانه', titleEn: 'Cement & Aggregates', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true },
-      { id: 'f5_fresh_hard', titleFa: 'خواص بتن تازه و سخت‌شده', titleEn: 'Fresh & Hardened Concrete Properties', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_mat_table', hasLesson: true, lessonId: 'f5_cement_agg' },
-      { id: 'f5_mix_design', titleFa: 'طرح اختلاط', titleEn: 'Concrete Mix Design', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true },
-      { id: 'f5_durability', titleFa: 'دوام بتن', titleEn: 'Concrete Durability', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_mix_design' },
-      { id: 'f5_tests', titleFa: 'آزمایش‌های بتن', titleEn: 'Slump & Compression Cylinder Tests', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_cement_agg' },
-      { id: 'f5_rebar', titleFa: 'مشخصات میلگرد', titleEn: 'Reinforcing Steel Properties', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_stress_strain', hasLesson: true, lessonId: 'f5_rc_behavior' },
-      { id: 'f5_rc_behavior', titleFa: 'رفتار بتن‌آرمه', titleEn: 'Composite RC Flexural Behavior', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_rc_studio', hasLesson: true },
-      { id: 'f5_beam_design', titleFa: 'طراحی تیر', titleEn: 'RC Beam Design', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_flex', hasLesson: true },
-      { id: 'f5_col_design', titleFa: 'طراحی ستون بتنی (P-M)', titleEn: 'RC Column & P-M Interaction', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_col', hasLesson: true },
-      { id: 'f5_slab_design', titleFa: 'طراحی دال', titleEn: 'One-Way & Two-Way Slabs', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_flex', hasLesson: true },
-      { id: 'f5_shear_wall', titleFa: 'طراحی دیوار برشی', titleEn: 'RC Shear Walls', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_col', hasLesson: true },
-      { id: 'f5_footing', titleFa: 'طراحی پی', titleEn: 'RC Footings', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_shear', hasLesson: true },
-      { id: 'f5_shear_torsion', titleFa: 'برش و پیچش', titleEn: 'RC Shear & Torsion', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_shear', hasLesson: true },
-      { id: 'f5_anchorage', titleFa: 'طول مهاری و وصله', titleEn: 'Development Length & Splices', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true },
-      { id: 'f5_serviceability', titleFa: 'کنترل ترک و خیز', titleEn: 'Crack Width & Deflection Control', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true, lessonId: 'f5_anchorage' },
-      { id: 'f5_detailing', titleFa: 'جزئیات اجرایی آرماتوربندی', titleEn: 'RC Detailing', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true, lessonId: 'f5_anchorage' },
-      { id: 'f5_prestressed', titleFa: 'بتن پیش‌تنیده', titleEn: 'Prestressed Concrete', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true },
-      { id: 'f5_advanced_conc', titleFa: 'فناوری‌های نوین بتن', titleEn: 'SCC, FRC & Ultra-High Performance Concrete', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_prestressed' },
+      // Track A — Concrete Technology (existing IDs preserved 100% + Phase 3 lessons)
+      { id: 'f5_cement_agg', titleFa: 'مبانی بتن، تولید سیمان و تیپ‌های سیمان', titleEn: 'Concrete Fundamentals, Cement & Types', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_hydration_chem', titleFa: 'شیمی سیمان، هیدراتاسیون، گرمازایی و گیرش', titleEn: 'Cement Chemistry, Hydration Heat & Setting', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_aggregates_water', titleFa: 'سنگ‌دانه‌ها، دانه‌بندی ASTM C33، رطوبت SSD و آب اختلاط', titleEn: 'Aggregates, Gradation, SSD Moisture & Water Quality', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_fresh_hard', titleFa: 'خواص بتن تازه و سخت‌شده', titleEn: 'Fresh & Hardened Concrete Properties', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_mat_table', hasLesson: true, lessonId: 'f5_cement_agg', track: 'concrete_tech' },
+      { id: 'f5_mix_design', titleFa: 'طرح اختلاط بتن (ACI 211)', titleEn: 'Concrete Mix Design (ACI 211)', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
+      { id: 'f5_durability', titleFa: 'دوام و آسیب‌شناسی بتن', titleEn: 'Concrete Durability & Pathology', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_mix_design', track: 'concrete_tech' },
+      { id: 'f5_tests', titleFa: 'آزمایشگاه و کنترل کیفیت بتن', titleEn: 'Concrete Lab Tests & Quality Control', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_cement_agg', track: 'concrete_tech' },
+      { id: 'f5_advanced_conc', titleFa: 'بتن‌های ویژه و فناوری‌های نوین (SCC، FRC، UHPC)', titleEn: 'Special Concretes & Emerging Tech (SCC, FRC, UHPC)', status: 'active', targetPhase: 7, linkedAssetId: 'f5_calc_mix', hasLesson: true, lessonId: 'f5_prestressed', track: 'concrete_tech' },
+      // Track B — Reinforced Concrete Analysis & Design (existing IDs preserved 100%)
+      { id: 'f5_rebar', titleFa: 'مشخصات میلگرد و چسبندگی', titleEn: 'Reinforcing Steel & Bond Mechanics', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_stress_strain', hasLesson: true, lessonId: 'f5_rc_behavior', track: 'rc_design' },
+      { id: 'f5_rc_behavior', titleFa: 'رفتار مرکب بتن‌آرمه و حالات حدی', titleEn: 'Composite RC Flexural Behavior & Limit States', status: 'shared_tool', targetPhase: 6, linkedAssetId: 'f5_rc_studio', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_beam_design', titleFa: 'تحلیل و طراحی خمشی تیر', titleEn: 'RC Beam Flexural Design', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_flex', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_shear_torsion', titleFa: 'طراحی برش و پیچش', titleEn: 'RC Shear & Torsion Design', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_shear', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_col_design', titleFa: 'طراحی ستون بتنی و منحنی P–M', titleEn: 'RC Columns & P–M Interaction', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_col', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_slab_design', titleFa: 'طراحی دال‌های یک‌طرفه، دوطرفه و پانچ', titleEn: 'One-Way, Two-Way Slabs & Punching Shear', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_flex', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_shear_wall', titleFa: 'طراحی دیوار برشی و جزئیات لرزه‌ای', titleEn: 'RC Shear Walls & Seismic Design', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_col', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_footing', titleFa: 'طراحی سازه‌ای پی‌های بتن‌آرمه', titleEn: 'RC Foundations & Footings', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_shear', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_anchorage', titleFa: 'طول مهاری و وصله میلگرد', titleEn: 'Development Length & Splices', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true, track: 'rc_design' },
+      { id: 'f5_serviceability', titleFa: 'کنترل ترک و خیز (بهره‌برداری)', titleEn: 'Crack Width & Deflection Serviceability', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true, lessonId: 'f5_anchorage', track: 'rc_design' },
+      { id: 'f5_detailing', titleFa: 'جزئیات اجرایی آرماتورگذاری', titleEn: 'RC Reinforcement Detailing', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true, lessonId: 'f5_anchorage', track: 'rc_design' },
+      { id: 'f5_prestressed', titleFa: 'بتن پیش‌تنیده و پس‌کشیده', titleEn: 'Prestressed & Post-Tensioned Concrete', status: 'active', targetPhase: 6, linkedAssetId: 'f5_calc_service', hasLesson: true, track: 'rc_design' },
     ],
     canonicalAssets: [
       { id: 'f5_calc_mix', labelFa: 'آزمایشگاه بتن: طرح اختلاط حجم مطلق ACI 211 (ابزار ۲۱)', labelEn: 'Concrete Lab: ACI 211 Absolute-Volume Mix Design (Tool 21)', badge: 'Calc 21', isPrimaryHome: true, target: { kind: 'calculator', calcId: 'concrete_lab', concreteMode: 'mix_design' } },
@@ -397,10 +402,12 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
       { id: 'f6_welded', titleFa: 'اتصالات جوشی', titleEn: 'Welded Connections', status: 'active', targetPhase: 7, linkedAssetId: 'f6_calc_conn', hasLesson: true },
       { id: 'f6_frames', titleFa: 'قابهای فولادی', titleEn: 'Moment & Braced Steel Frames', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_frame2d', hasLesson: true },
       { id: 'f6_bracing', titleFa: 'مهاربندها', titleEn: 'Bracing Systems (CBF / EBF)', status: 'active', targetPhase: 7, linkedAssetId: 'f6_frame2d', hasLesson: true, lessonId: 'f6_frames' },
-      { id: 'f6_stability', titleFa: 'پایداری سازه', titleEn: 'Frame Stability & Second-Order P-Δ', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_frame2d', hasLesson: true, lessonId: 'f6_frames' },
-      { id: 'f6_fatigue', titleFa: 'خستگی و شکست', titleEn: 'Fatigue & Fracture Mechanics', status: 'shared_tool', targetPhase: 7, linkedAssetId: 'f6_adv_fatigue', hasLesson: true, lessonId: 'f6_properties' },
-      { id: 'f6_corrosion', titleFa: 'خوردگی و حفاظت', titleEn: 'Corrosion & Fire Protection', status: 'active', targetPhase: 7, linkedAssetId: 'f6_materials', hasLesson: true, lessonId: 'f6_properties' },
+      { id: 'f6_stability', titleFa: 'پایداری سازه و تحلیل پیشرفته (P-Δ، غیرخطی و FEM)', titleEn: 'Frame Stability, Second-Order P-Δ, Nonlinear Pushover & Connection FEM', status: 'active', targetPhase: 10, linkedAssetId: 'f6_frame2d', hasLesson: true },
+      { id: 'f6_fatigue', titleFa: 'خستگی، شکست و مقاوم‌سازی', titleEn: 'Fatigue, Fracture & Retrofitting', status: 'active', targetPhase: 9, linkedAssetId: 'f6_adv_fatigue', hasLesson: true, lessonId: 'f6_corrosion' },
+      { id: 'f6_corrosion', titleFa: 'ساخت، نصب، بازرسی NDT، خوردگی و حریق', titleEn: 'Fabrication, Erection, NDT, Corrosion & Fire Protection', status: 'active', targetPhase: 9, linkedAssetId: 'f6_materials', hasLesson: true },
       { id: 'f6_detailing', titleFa: 'جزئیات اجرایی سازه‌های فولادی', titleEn: 'Steel Detailing', status: 'active', targetPhase: 7, linkedAssetId: 'f6_calc_conn', hasLesson: true },
+      { id: 'f6_software_workflow', titleFa: 'نرم‌افزارها، BIM و گردش کار ممیزی دستی', titleEn: 'Design Software, BIM & Independent Hand-Verification Workflow', status: 'active', targetPhase: 11, linkedAssetId: 'f6_frame2d', hasLesson: true },
+      { id: 'f6_capstone_projects', titleFa: 'پروژه‌های جامع طراحی سازه‌های فولادی (۱۴ پروژه و دفترچه محاسبات)', titleEn: '14 Capstone Steel Design Projects & Calculation Report', status: 'active', targetPhase: 12, linkedAssetId: 'f6_calc_ltb', hasLesson: true },
     ],
     canonicalAssets: [
       { id: 'f6_calc_tension', labelFa: 'آزمایشگاه فولاد: اعضای کششی و برش بلوکی (ابزار ۲۲)', labelEn: 'Steel Lab: Tension Member & Block Shear (Tool 22)', badge: 'Calc 22', isPrimaryHome: true, target: { kind: 'calculator', calcId: 'steel_lab', steelMode: 'tension_member' } },

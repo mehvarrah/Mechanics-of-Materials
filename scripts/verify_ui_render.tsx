@@ -26,6 +26,8 @@ import { StructuralAnimationStudio } from '../src/components/StructuralAnimation
 import { CantileverVideoReplica } from '../src/components/CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from '../src/components/TopicAnimationPlayer';
 import { FacultiesPortalView } from '../src/components/FacultiesPortalView';
+import { ConcreteCoreHub } from '../src/components/ConcreteCoreHub';
+import { ConcreteMaterialsLab } from '../src/components/ConcreteMaterialsLab';
 import { GeotechCoreHub } from '../src/components/GeotechCoreHub';
 import { StructuralCoreHub } from '../src/components/StructuralCoreHub';
 import { StructuralIntroSandbox } from '../src/components/StructuralIntroSandbox';
@@ -45,6 +47,7 @@ import { FAC01_STATICS_LESSONS } from '../src/data/fac01_statics_lessons';
 import { FAC02_STRUCTURAL_LESSONS } from '../src/data/fac02_structural_lessons';
 import { FAC03_GEOTECH_LESSONS } from '../src/data/fac03_geotech_lessons';
 import { FAC04_HIGHWAY_LESSONS } from '../src/data/fac04_highway_lessons';
+import { FAC05_CONCRETE_LESSONS } from '../src/data/fac05_concrete_lessons';
 import { UNIVERSITY_FACULTIES } from '../src/data/university_faculties';
 import { buildFacultyCurriculum } from '../src/lib/study_progress';
 import { RichMathText, TextbookMath } from '../src/components/TextbookMath';
@@ -599,7 +602,68 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
     />,
     true
   );
+  checkRender(
+    `ConcreteCoreHub (${lm})`,
+    <ConcreteCoreHub
+      langMode={lm}
+      lessonsMap={FAC05_CONCRETE_LESSONS}
+      onOpenLesson={noop}
+      onOpenCalculatorMode={noop}
+      onNavigateAsset={noop}
+    />,
+    true
+  );
+  checkRender(
+    `FacultiesPortalView fac05 overview (${lm})`,
+    <FacultiesPortalView
+      langMode={lm}
+      selectedFacultyId="fac05"
+      onSelectFaculty={noop}
+      onNavigateAsset={noop}
+      onOpenAllChapters={noop}
+    />,
+    true
+  );
+  for (const tab of ['gradation', 'sg_moisture', 'bogue_hydration'] as const) {
+    checkRender(
+      `ConcreteMaterialsLab ${tab} (${lm})`,
+      <ConcreteMaterialsLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
 }
+
+for (const lid of ['f5_cement_agg', 'f5_hydration_chem', 'f5_aggregates_water'] as const) {
+  checkRender(
+    `UniversityLessonView Phase 3 ${lid} (bi)`,
+    <UniversityLessonView
+      lesson={FAC05_CONCRETE_LESSONS[lid]}
+      langMode="bi"
+      onBackToFaculty={noop}
+      facultyTitleFa="مهندسی بتن و بتن‌آرمه"
+      facultyTitleEn="Concrete Technology & Reinforced Concrete"
+    />,
+    true
+  );
+}
+
+const fac05 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac05')!;
+const fac05Nodes = buildFacultyCurriculum('fac05', FAC05_CONCRETE_LESSONS);
+checkRender(
+  'FacultySidebarNav (fac05 dual-track)',
+  <FacultySidebarNav
+    langMode="bi"
+    activeFaculty={fac05}
+    nodes={fac05Nodes}
+    activeNodeKey="lesson:f5_cement_agg"
+    completedLessonIds={['f5_cement_agg', 'f5_beam_design']}
+    completedModuleKeys={[]}
+    onSelectFaculty={noop}
+    onSelectOverview={noop}
+    onSelectNode={noop}
+  />,
+  false
+);
 
 const fac01 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac01')!;
 const fac01Nodes = buildFacultyCurriculum('fac01', { ...FAC01_STATICS_LESSONS, ...FAC04_HIGHWAY_LESSONS });

@@ -49,6 +49,120 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
     );
   }
 
+  if (type === 'conc_cement_kiln_hydration') {
+    return (
+      <svg viewBox="0 0 420 230" className="w-full h-auto" role="img" aria-label="Cement Kiln & Hydration Calorimetry Stages">
+        <rect x="0" y="0" width="420" height="230" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="22" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa' ? 'تولید کلینکر (۱۴۵۰°C) و منحنی ۵مرحله‌ای نرخ گرمای هیدراتاسیون' : 'Clinker Production (1450°C) & 5-Stage Hydration Heat Rate'}
+        </text>
+        {/* Top strip: Kiln process flow */}
+        <rect x="20" y="34" width="76" height="28" rx="5" fill="#e2e8f0" stroke="#64748b" />
+        <text x="58" y="51" textAnchor="middle" className="fill-slate-800 text-[8.5px] font-bold">CaCO₃ + Clay</text>
+        <line x1="96" y1="48" x2="118" y2="48" stroke="#475569" strokeWidth="1.5" />
+        <polygon points="118,45 124,48 118,51" fill="#475569" />
+        <rect x="124" y="34" width="108" height="28" rx="5" fill="#ea580c" fillOpacity="0.16" stroke="#c2410c" />
+        <text x="178" y="47" textAnchor="middle" className="fill-orange-800 dark:fill-orange-300 text-[8.5px] font-bold">Rotary Kiln 1450°C</text>
+        <text x="178" y="57" textAnchor="middle" className="fill-orange-700 dark:fill-orange-400 text-[7.5px]">C₃S · C₂S · C₃A · C₄AF</text>
+        <line x1="232" y1="48" x2="254" y2="48" stroke="#475569" strokeWidth="1.5" />
+        <polygon points="254,45 260,48 254,51" fill="#475569" />
+        <rect x="260" y="34" width="140" height="28" rx="5" fill="#059669" fillOpacity="0.14" stroke="#047857" />
+        <text x="330" y="47" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 text-[8.5px] font-bold">+ 3–5% Gypsum → Mill</text>
+        <text x="330" y="57" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[7.5px]">Prevents C₃A Flash Set</text>
+
+        {/* Bottom chart: Calorimetry heat evolution curve */}
+        <line x1="48" y1="188" x2="394" y2="188" stroke="#64748b" strokeWidth="1.3" />
+        <line x1="48" y1="84" x2="48" y2="188" stroke="#64748b" strokeWidth="1.3" />
+        <text x="20" y="138" textAnchor="middle" transform="rotate(-90 20 138)" className="fill-slate-500 text-[8px]">Heat Rate (dQ/dt)</text>
+        <text x="220" y="216" textAnchor="middle" className="fill-slate-500 text-[8px]">
+          {lang === 'fa' ? 'زمان از اختلاط با آب (مقیاس لگاریتمی: دقیقه ← ساعت ← روز)' : 'Time After Mixing (Log Scale: min → hr → days)'}
+        </text>
+        {/* Stage vertical markers */}
+        <line x1="88" y1="86" x2="88" y2="188" stroke="#cbd5e1" strokeDasharray="3 3" />
+        <line x1="150" y1="86" x2="150" y2="188" stroke="#cbd5e1" strokeDasharray="3 3" />
+        <line x1="252" y1="86" x2="252" y2="188" stroke="#cbd5e1" strokeDasharray="3 3" />
+        <line x1="334" y1="86" x2="334" y2="188" stroke="#cbd5e1" strokeDasharray="3 3" />
+        {/* Curve */}
+        <path
+          d="M 52 102 C 62 112, 72 174, 88 176 L 146 175 C 175 170, 210 100, 248 98 C 276 98, 294 148, 334 166 C 358 176, 378 180, 392 182"
+          fill="none"
+          stroke="#047857"
+          strokeWidth="2.6"
+        />
+        {/* Stage labels */}
+        <text x="68" y="94" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.5px] font-bold">I. Initial</text>
+        <text x="119" y="168" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[7.5px] font-bold">II. Dormant</text>
+        <text x="202" y="94" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[7.5px] font-bold">III. Acceleration</text>
+        <text x="294" y="114" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.5px] font-bold">IV. Decel.</text>
+        <text x="364" y="162" textAnchor="middle" className="fill-slate-500 text-[7.5px]">V. Steady</text>
+        {/* Initial & Final Set annotations */}
+        <circle cx="158" cy="170" r="3.5" fill="#d97706" />
+        <text x="164" y="201" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[7.5px] font-bold">Initial Set (~2–4h)</text>
+        <circle cx="222" cy="116" r="3.5" fill="#dc2626" />
+        <text x="278" y="201" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[7.5px] font-bold">Final Set (~5–8h)</text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_agg_gradation_ssd') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="Four Aggregate Moisture States OD AD SSD Wet">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="24" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa' ? 'چهار حالت رطوبتی سنگ‌دانه و اثر آن بر آب اختلاط (مبنا: SSD)' : 'Four Aggregate Moisture States & Effect on Mix Water'}
+        </text>
+        {[
+          { x: 24, label: '1. Oven-Dry (OD)', sub: 'Absorbs Full w_abs', fill: '#cbd5e1', ring: 'none', badge: '−Water', col: '#b45309' },
+          { x: 120, label: '2. Air-Dry (AD)', sub: 'Absorbs (w_abs−w)', fill: '#93c5fd', ring: 'none', badge: '−Water', col: '#b45309' },
+          { x: 216, label: '3. SSD (Baseline)', sub: 'Zero Water Shift', fill: '#0284c7', ring: 'none', badge: 'ΔW = 0', col: '#047857' },
+          { x: 312, label: '4. Wet / Damp', sub: 'Adds Free Water', fill: '#0284c7', ring: '#0ea5e9', badge: '+Water', col: '#dc2626' },
+        ].map((st, idx) => (
+          <g key={idx}>
+            <rect x={st.x} y="42" width="84" height="142" rx="8" className="fill-white dark:fill-[#122333]" stroke={idx === 2 ? '#059669' : '#cbd5e1'} strokeWidth={idx === 2 ? '2' : '1'} />
+            {/* Aggregate rock with internal pores */}
+            <circle cx={st.x + 42} cy="94" r="24" fill="#94a3b8" stroke={st.ring === 'none' ? '#475569' : st.ring} strokeWidth={st.ring === 'none' ? '1.5' : '4.5'} />
+            <circle cx={st.x + 34} cy="88" r="5" fill={st.fill} />
+            <circle cx={st.x + 49} cy="96" r="6" fill={st.fill} />
+            <circle cx={st.x + 38} cy="103" r="4.5" fill={st.fill} />
+            <text x={st.x + 42} y="140" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[8.5px] font-bold">{st.label}</text>
+            <text x={st.x + 42} y="155" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[7.5px]">{st.sub}</text>
+            <text x={st.x + 42} y="173" textAnchor="middle" fill={st.col} className="text-[8.5px] font-bold">{st.badge}</text>
+          </g>
+        ))}
+        <text x="210" y="208" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-semibold">
+          <SvgSymText text="W_field = W_OD (1 + w_field)   ·   ΔW_w = W_field − W_SSD" />
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_water_quality') {
+    return (
+      <svg viewBox="0 0 420 215" className="w-full h-auto" role="img" aria-label="Mixing Water Impurity Limits">
+        <rect x="0" y="0" width="420" height="215" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="24" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa' ? 'حدود راهنمای املاح آب اختلاط (ASTM C1602 — مقایسه بتن ساده، مسلح و پیش‌تنیده)' : 'ASTM C1602 Mixing Water Limits (Prestressed vs. RC vs. Plain)'}
+        </text>
+        {[
+          { y: 54, label: 'Cl⁻ (Prestressed)', val: '≤ 500 ppm', w: 62, col: '#dc2626' },
+          { y: 88, label: 'Cl⁻ (Reinforced RC)', val: '≤ 1,000 ppm', w: 124, col: '#d97706' },
+          { y: 122, label: 'SO₄²⁻ (Sulfates)', val: '≤ 3,000 ppm', w: 196, col: '#0284c7' },
+          { y: 156, label: 'Alkalis (Na₂O eq)', val: '≤ 600 ppm', w: 74, col: '#059669' },
+        ].map((bar, i) => (
+          <g key={i}>
+            <text x="22" y={bar.y + 13} className="fill-slate-700 dark:fill-slate-200 text-[9px] font-semibold">{bar.label}</text>
+            <rect x="135" y={bar.y} width="210" height="18" rx="4" fill="#e2e8f0" />
+            <rect x="135" y={bar.y} width={bar.w} height="18" rx="4" fill={bar.col} fillOpacity="0.85" />
+            <text x="355" y={bar.y + 13} className="fill-slate-700 dark:fill-slate-200 text-[9px] font-mono font-bold">{bar.val}</text>
+          </g>
+        ))}
+        <text x="210" y="198" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">
+          {lang === 'fa' ? 'آب غیرشرب نیازمند آزمون مقاومت ۷روزه ≥ ۹۰٪ شاهد و کنترل گیرش است' : 'Non-potable water requires 7-day strength ≥ 90% of control & setting-time check'}
+        </text>
+      </svg>
+    );
+  }
+
   if (type === 'conc_beam_flexure') {
     const b = num('b_mm', 300);
     const d = num('d_mm', 520);

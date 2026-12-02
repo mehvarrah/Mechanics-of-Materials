@@ -89,15 +89,45 @@ import {
   Menu,
 } from 'lucide-react';
 
+function isDynamicImportError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Outdated Optimize Dep|error loading dynamically imported module/i.test(
+    msg
+  );
+}
+
 function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>
 ): React.LazyExoticComponent<T> {
   return React.lazy(async () => {
     try {
       return await factory();
-    } catch {
-      await new Promise((r) => setTimeout(r, 250));
-      return await factory();
+    } catch (firstErr) {
+      await new Promise((r) => setTimeout(r, 300));
+      try {
+        return await factory();
+      } catch (secondErr) {
+        if (typeof window !== 'undefined' && isDynamicImportError(secondErr ?? firstErr)) {
+          const reloadKey = 'omran_chunk_reload_ts';
+          let lastReload = 0;
+          try {
+            lastReload = Number(window.sessionStorage.getItem(reloadKey) || '0');
+          } catch {
+            lastReload = 0;
+          }
+          const now = Date.now();
+          if (!lastReload || now - lastReload > 15000) {
+            try {
+              window.sessionStorage.setItem(reloadKey, String(now));
+            } catch {
+              // ignore restricted sessionStorage
+            }
+            window.location.reload();
+            return new Promise<never>(() => {});
+          }
+        }
+        throw secondErr;
+      }
     }
   });
 }

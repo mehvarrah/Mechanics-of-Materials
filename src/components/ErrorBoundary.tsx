@@ -29,7 +29,17 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     console.error('ErrorBoundary caught UI/render exception:', error, info.componentStack);
   }
 
+  private isChunkError(): boolean {
+    return /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Outdated Optimize Dep|error loading dynamically imported module/i.test(
+      this.state.errorMessage
+    );
+  }
+
   private handleReset = () => {
+    if (this.isChunkError() && typeof window !== 'undefined') {
+      window.location.reload();
+      return;
+    }
     this.setState({ hasError: false, errorMessage: '' });
     if (this.props.onReset) {
       this.props.onReset();
@@ -42,26 +52,43 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     }
 
     const isEn = this.props.langMode === 'en';
-    const title = isEn
+    const chunkErr = this.isChunkError();
+    const title = chunkErr
+      ? isEn
+        ? 'Updated module version detected'
+        : 'نسخه جدید ماژول بارگذاری شده است'
+      : isEn
       ? this.props.fallbackTitleEn || 'View encountered a rendering error'
       : this.props.fallbackTitleFa || 'در نمایش این بخش خطای غیرمنتظره رخ داد';
 
     return (
-      <div className="bg-white dark:bg-[#122333] border border-rose-200 dark:border-rose-900/60 rounded-2xl p-6 text-center space-y-4 my-4">
-        <AlertTriangle className="w-8 h-8 text-rose-600 dark:text-rose-400 mx-auto" />
-        <div className="space-y-1">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-lg mx-auto" dir="ltr">
-            {this.state.errorMessage || 'Unexpected rendering error'}
+      <div className="bg-white dark:bg-[#122333] border border-[#D49A42]/40 dark:border-[#D49A42]/30 rounded-2xl p-6 text-center space-y-4 my-4 shadow-sm">
+        <AlertTriangle className="w-8 h-8 text-[#D49A42] mx-auto" />
+        <div className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white">{title}</h2>
+          <p className="text-xs text-[#647783] dark:text-slate-400 max-w-lg mx-auto">
+            {chunkErr
+              ? isEn
+                ? 'Please reload the page to load the latest faculty modules cleanly.'
+                : 'برای دریافت نسخه تازه ماژول دانشکده‌ها، دکمه زیر را بزنید تا صفحه بازخوانی شود.'
+              : this.state.errorMessage || 'Unexpected rendering error'}
           </p>
         </div>
         <button
           type="button"
           onClick={this.handleReset}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white inline-flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>{isEn ? 'Retry View' : 'تلاش مجدد'}</span>
+          <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+          <span>
+            {chunkErr
+              ? isEn
+                ? 'Reload Page'
+                : 'بازخوانی صفحه'
+              : isEn
+              ? 'Retry View'
+              : 'تلاش مجدد'}
+          </span>
         </button>
       </div>
     );
