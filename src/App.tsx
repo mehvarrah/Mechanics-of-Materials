@@ -132,36 +132,71 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
   });
 }
 
-const NativeModulePlayer = lazyWithRetry(() =>
-  import('./components/NativeModulePlayer').then((m) => ({ default: m.NativeModulePlayer }))
-);
-const NativeAssignmentsView = lazyWithRetry(() =>
-  import('./components/NativeAssignmentsView').then((m) => ({ default: m.NativeAssignmentsView }))
-);
-const AppendicesReference = lazyWithRetry(() =>
-  import('./components/AppendicesReference').then((m) => ({ default: m.AppendicesReference }))
-);
-const MechanicsIntroView = lazyWithRetry(() =>
-  import('./components/MechanicsIntroView').then((m) => ({ default: m.MechanicsIntroView }))
-);
-const CivilIntroView = lazyWithRetry(() =>
-  import('./components/CivilIntroView').then((m) => ({ default: m.CivilIntroView }))
-);
-const EngineeringCalculatorsView = lazyWithRetry(() =>
-  import('./components/EngineeringCalculatorsView').then((m) => ({ default: m.EngineeringCalculatorsView }))
-);
-const AdvancedTopicsView = lazyWithRetry(() =>
-  import('./components/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }))
-);
-const StructuralAnimationStudio = lazyWithRetry(() =>
-  import('./components/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
-);
-const TopicAnimationPlayer = lazyWithRetry(() =>
-  import('./components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }))
-);
-const FacultiesPortalView = lazyWithRetry(() =>
-  import('./components/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }))
-);
+const importNativeModulePlayer = () =>
+  import('./components/NativeModulePlayer').then((m) => ({ default: m.NativeModulePlayer }));
+const importNativeAssignmentsView = () =>
+  import('./components/NativeAssignmentsView').then((m) => ({ default: m.NativeAssignmentsView }));
+const importAppendicesReference = () =>
+  import('./components/AppendicesReference').then((m) => ({ default: m.AppendicesReference }));
+const importMechanicsIntroView = () =>
+  import('./components/MechanicsIntroView').then((m) => ({ default: m.MechanicsIntroView }));
+const importCivilIntroView = () =>
+  import('./components/CivilIntroView').then((m) => ({ default: m.CivilIntroView }));
+const importEngineeringCalculatorsView = () =>
+  import('./components/EngineeringCalculatorsView').then((m) => ({ default: m.EngineeringCalculatorsView }));
+const importAdvancedTopicsView = () =>
+  import('./components/AdvancedTopicsView').then((m) => ({ default: m.AdvancedTopicsView }));
+const importStructuralAnimationStudio = () =>
+  import('./components/StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }));
+const importTopicAnimationPlayer = () =>
+  import('./components/TopicAnimationPlayer').then((m) => ({ default: m.TopicAnimationPlayer }));
+const importFacultiesPortalView = () =>
+  import('./components/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }));
+
+const NativeModulePlayer = lazyWithRetry(importNativeModulePlayer);
+const NativeAssignmentsView = lazyWithRetry(importNativeAssignmentsView);
+const AppendicesReference = lazyWithRetry(importAppendicesReference);
+const MechanicsIntroView = lazyWithRetry(importMechanicsIntroView);
+const CivilIntroView = lazyWithRetry(importCivilIntroView);
+const EngineeringCalculatorsView = lazyWithRetry(importEngineeringCalculatorsView);
+const AdvancedTopicsView = lazyWithRetry(importAdvancedTopicsView);
+const StructuralAnimationStudio = lazyWithRetry(importStructuralAnimationStudio);
+const TopicAnimationPlayer = lazyWithRetry(importTopicAnimationPlayer);
+const FacultiesPortalView = lazyWithRetry(importFacultiesPortalView);
+
+// Warm the lazy view chunks in the background (idle time) so navigating to any
+// view is instant instead of waiting for the chunk download on first click.
+// Ordered by how likely each view is to be opened from the home screen.
+const PREFETCH_IMPORTS: (() => Promise<unknown>)[] = [
+  importFacultiesPortalView,
+  importEngineeringCalculatorsView,
+  importNativeModulePlayer,
+  importNativeAssignmentsView,
+  importCivilIntroView,
+  importMechanicsIntroView,
+  importAppendicesReference,
+  importAdvancedTopicsView,
+  importStructuralAnimationStudio,
+  importTopicAnimationPlayer,
+];
+
+function prefetchLazyViews() {
+  if (typeof window === 'undefined') return;
+  const schedule = (cb: () => void) => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+    if (typeof ric === 'function') ric(cb, { timeout: 3000 });
+    else window.setTimeout(cb, 1200);
+  };
+  schedule(() => {
+    PREFETCH_IMPORTS.forEach((imp, i) => {
+      window.setTimeout(() => {
+        imp().catch(() => {
+          // Prefetch failures are non-fatal; lazyWithRetry handles real navigation errors.
+        });
+      }, i * 400);
+    });
+  });
+}
 
 export interface Movie {
   file: string;
@@ -307,6 +342,11 @@ export default function App() {
     const syncLessons = () => setCompletedLessonIds(readCompletedLessonIds());
     window.addEventListener(STUDY_PROGRESS_EVENT, syncLessons);
     return () => window.removeEventListener(STUDY_PROGRESS_EVENT, syncLessons);
+  }, []);
+
+  // Prefetch lazy view chunks during idle time after the first paint.
+  useEffect(() => {
+    prefetchLazyViews();
   }, []);
 
   // Bilingual text helper
@@ -1238,6 +1278,8 @@ export default function App() {
             </button>
             <button
               type="button"
+              onMouseEnter={() => importFacultiesPortalView().catch(() => {})}
+              onTouchStart={() => importFacultiesPortalView().catch(() => {})}
               onClick={() => {
                 setIsResourcesOpen(false);
                 openFaculties(null);
@@ -1252,6 +1294,8 @@ export default function App() {
             </button>
             <button
               type="button"
+              onMouseEnter={() => importEngineeringCalculatorsView().catch(() => {})}
+              onTouchStart={() => importEngineeringCalculatorsView().catch(() => {})}
               onClick={() => {
                 setIsResourcesOpen(false);
                 openCalculators();
@@ -1266,6 +1310,8 @@ export default function App() {
             </button>
             <button
               type="button"
+              onMouseEnter={() => importStructuralAnimationStudio().catch(() => {})}
+              onTouchStart={() => importStructuralAnimationStudio().catch(() => {})}
               onClick={() => {
                 setIsResourcesOpen(false);
                 openAnimations('tension_comp');
@@ -1309,6 +1355,7 @@ export default function App() {
                     </div>
                     <button
                       type="button"
+                      onMouseEnter={() => importCivilIntroView().catch(() => {})}
                       onClick={() => {
                         setIsResourcesOpen(false);
                         openCivilIntro();
@@ -1323,6 +1370,7 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      onMouseEnter={() => importAppendicesReference().catch(() => {})}
                       onClick={() => {
                         setIsResourcesOpen(false);
                         openAppendices();
