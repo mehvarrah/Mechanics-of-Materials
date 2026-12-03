@@ -30,6 +30,11 @@ import { ConcreteCoreHub } from '../src/components/ConcreteCoreHub';
 import { ConcreteMaterialsLab } from '../src/components/ConcreteMaterialsLab';
 import { ConcreteMixFreshLab } from '../src/components/ConcreteMixFreshLab';
 import { ConcreteHardenedLab } from '../src/components/ConcreteHardenedLab';
+import { ConcreteExecutionQcLab } from '../src/components/ConcreteExecutionQcLab';
+import { ConcreteDurabilitySpecialLab } from '../src/components/ConcreteDurabilitySpecialLab';
+import { ConcreteRcMembersLab } from '../src/components/ConcreteRcMembersLab';
+import { ConcreteRcAdvancedLab } from '../src/components/ConcreteRcAdvancedLab';
+import { ConcretePhase10Studio } from '../src/components/ConcretePhase10Studio';
 import { GeotechCoreHub } from '../src/components/GeotechCoreHub';
 import { StructuralCoreHub } from '../src/components/StructuralCoreHub';
 import { StructuralIntroSandbox } from '../src/components/StructuralIntroSandbox';
@@ -647,6 +652,59 @@ for (const lm of ['bi', 'fa', 'en'] as const) {
       false
     );
   }
+  for (const tab of ['weather_evap', 'curing_maturity', 'qc_aci214'] as const) {
+    checkRender(
+      `ConcreteExecutionQcLab ${tab} (${lm})`,
+      <ConcreteExecutionQcLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+  for (const tab of ['durability_service_life', 'scc_flow_lab9', 'special_carbon_mass'] as const) {
+    checkRender(
+      `ConcreteDurabilitySpecialLab ${tab} (${lm})`,
+      <ConcreteDurabilitySpecialLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+  for (const tab of [
+    'rc_flexure_lab11',
+    'rc_shear_torsion_lab12',
+    'rc_column_pm_lab13',
+    'rc_slab_punching_lab14',
+    'rc_anchorage_lab15',
+    'rc_serviceability_lab16',
+    'rc_footing_lab17',
+  ] as const) {
+    checkRender(
+      `ConcreteRcMembersLab ${tab} (${lm})`,
+      <ConcreteRcMembersLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+  for (const tab of [
+    'rc_smf_joint_lab18',
+    'rc_wall_boundary_lab18',
+    'rc_corbel_precast_lab18',
+    'rc_prestress_bridge_lab19',
+  ] as const) {
+    checkRender(
+      `ConcreteRcAdvancedLab ${tab} (${lm})`,
+      <ConcreteRcAdvancedLab langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
+  for (const tab of [
+    'rc_nonlinear_pushover',
+    'rc_retrofit_frp_jacketing',
+    'rc_software_audit',
+    'rc_capstone_projects',
+  ] as const) {
+    checkRender(
+      `ConcretePhase10Studio ${tab} (${lm})`,
+      <ConcretePhase10Studio langMode={lm} defaultTab={tab} />,
+      false
+    );
+  }
 }
 
 for (const lid of [
@@ -659,6 +717,13 @@ for (const lid of [
   'f5_microstructure_itz',
   'f5_hardened_mech',
   'f5_concrete_lab_ndt',
+  'f5_production_weather',
+  'f5_consolidation_curing',
+  'f5_qc_statistics',
+  'f5_durability_corrosion',
+  'f5_cracking_pathology',
+  'f5_scc_hpc_frc',
+  'f5_special_sustainable_conc',
 ] as const) {
   checkRender(
     `UniversityLessonView Concrete Track A ${lid} (bi)`,
@@ -671,6 +736,83 @@ for (const lid of [
     />,
     true
   );
+}
+for (const lid of ['f5_production_weather', 'f5_consolidation_curing', 'f5_qc_statistics'] as const) {
+  for (const lm of ['fa', 'en'] as const) {
+    checkRender(
+      `UniversityLessonView Concrete Phase 6 ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={FAC05_CONCRETE_LESSONS[lid]}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="مهندسی بتن و بتن‌آرمه"
+        facultyTitleEn="Concrete Technology & Reinforced Concrete"
+      />,
+      true
+    );
+  }
+}
+for (const lid of [
+  'f5_rc_behavior',
+  'f5_beam_design',
+  'f5_shear_torsion',
+  'f5_serviceability',
+  'f5_anchorage',
+  'f5_col_design',
+  'f5_slab_design',
+  'f5_footing',
+] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `UniversityLessonView Concrete Phase 8 Track B ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={FAC05_CONCRETE_LESSONS[lid]}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="مهندسی بتن و بتن‌آرمه"
+        facultyTitleEn="Concrete Technology & Reinforced Concrete"
+      />,
+      true
+    );
+  }
+}
+for (const lid of [
+  'f5_shear_wall',
+  'f5_seismic_smf',
+  'f5_precast_tall',
+  'f5_prestressed',
+] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `UniversityLessonView Concrete Phase 9 Track B ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={FAC05_CONCRETE_LESSONS[lid]}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="مهندسی بتن و بتن‌آرمه"
+        facultyTitleEn="Concrete Technology & Reinforced Concrete"
+      />,
+      true
+    );
+  }
+}
+for (const lid of [
+  'f5_nonlinear_fem_software',
+  'f5_assessment_retrofit_capstone',
+] as const) {
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `UniversityLessonView Concrete Phase 10 Track B ${lid} (${lm})`,
+      <UniversityLessonView
+        lesson={FAC05_CONCRETE_LESSONS[lid]}
+        langMode={lm}
+        onBackToFaculty={noop}
+        facultyTitleFa="مهندسی بتن و بتن‌آرمه"
+        facultyTitleEn="Concrete Technology & Reinforced Concrete"
+      />,
+      true
+    );
+  }
 }
 
 const fac05 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac05')!;

@@ -54,7 +54,36 @@ import {
   analyzeCompressionSpecimenC39,
   analyzeStressStrainCurve,
   analyzeShrinkageCreepAndNdt,
+  analyzeHotColdWeatherPlacement,
+  analyzeCuringAndMaturityLab7,
+  analyzeConcreteQcAci214Lab10,
+  analyzeDurabilityServiceLifeLab8,
+  analyzeSccMixLab9,
+  analyzeSpecialConcreteSustainability,
 } from '../src/lib/concrete_tech_labs';
+import {
+  computeAciBeta1,
+  computeAciPhi,
+  analyzeRcBeamFlexureLab11,
+  analyzeRcShearTorsionLab12,
+  analyzeRcColumnPmLab13,
+  analyzeRcSlabPunchingLab14,
+  analyzeRcAnchorageDetailingLab15,
+  analyzeRcServiceabilityLab16,
+  analyzeRcFootingLab17,
+} from '../src/lib/concrete_rc_labs';
+import {
+  analyzeRcSeismicSmfJointLab18,
+  analyzeRcShearWallTallLab18,
+  analyzeRcCorbelPrecastLab18,
+  analyzeRcPrestressBridgeLab19,
+} from '../src/lib/concrete_rc_advanced_labs';
+import {
+  analyzeRcNonlinearPushoverLab,
+  analyzeRcRetrofitAssessmentLab,
+  analyzeRcSoftwareAuditLab,
+  analyzeRcCapstoneProjects910,
+} from '../src/lib/concrete_rc_phase10_engine';
 import {
   STEEL_GRADE_PRESETS,
   computeSteelStressStrain,
@@ -3755,6 +3784,944 @@ console.log('=== A23. Verifying Phase 12 Steel Capstone Projects Engine (ST-19, 
   });
   assertTrue('FAC05 CT-11 catches single core < 0.75 f\'c failure despite passing mean', ndtFail.ok && ndtFail.corePassesAvg85 && !ndtFail.corePassesMin75 && !ndtFail.coresAdequateAci318);
   assertTrue('FAC05 CT-11 flags poor UPV (<3.0) and surface carbonation rebound warning', ndtFail.upvRisk === 'high' && ndtFail.warningsEn.some((w) => w.includes('carbonation')));
+}
+
+// A27. Faculty 5 (Concrete Faculty) Phase 6 — Hot/Cold Weather (CT-12), Curing/Maturity Lab 7 (CT-13) & Statistical QC Lab 10 (CT-14)
+{
+  // 1) CT-12: Hot/Cold Weather Placement (Uno 1998 Evaporation, ACI 305R/306R, ASTM C94)
+  const hotArid = analyzeHotColdWeatherPlacement({
+    concreteTemp_C: 35,
+    airTemp_C: 40,
+    relativeHumidity_pct: 20,
+    windSpeed_kmh: 25,
+    transitTime_min: 105,
+    memberMinDim_mm: 300,
+    mixCement_kg_m3: 380,
+    mixAgg_kg_m3: 1800,
+    mixWater_kg_m3: 175,
+  });
+  // Uno (1998): E = 5 * [(35+18)^2.5 - 0.2*(40+18)^2.5] * (25+4) * 1e-6 = 5*(20446.67 - 5119.51)*29e-6 ≈ 2.222 kg/m^2/h
+  assertTrue('FAC05 CT-12 hot arid pour triggers high plastic shrinkage risk, >32°C & >90min transit flags', hotArid.ok && hotArid.evaporationRisk === 'high_plastic_shrinkage' && hotArid.weatherRegime === 'hot_weather' && hotArid.exceedsHotLimit32C && hotArid.exceedsTransit90Min);
+  assertClose('FAC05 CT-12 Uno (1998) evaporation rate ≈ 2.222 kg/m2/h', hotArid.evaporationRate_kg_m2_h, 5 * (Math.pow(53, 2.5) - 0.2 * Math.pow(58, 2.5)) * 29e-6, 1e-3);
+  assertTrue('FAC05 CT-12 shaved ice mass for 5°C drop lies in realistic 25–32 kg/m3 band', hotArid.iceMassFor5CDrop_kg_m3 >= 25 && hotArid.iceMassFor5CDrop_kg_m3 <= 32);
+
+  const coldThin = analyzeHotColdWeatherPlacement({
+    concreteTemp_C: 9,
+    airTemp_C: -4,
+    relativeHumidity_pct: 65,
+    windSpeed_kmh: 12,
+    transitTime_min: 45,
+    memberMinDim_mm: 250,
+  });
+  assertTrue('FAC05 CT-12 cold weather thin member (<300mm) requires >=13°C and flags non-compliance', coldThin.ok && coldThin.weatherRegime === 'cold_weather' && coldThin.aci306MinConcreteTemp_C === 13 && !coldThin.meetsColdMinTemp && !coldThin.exceedsTransit90Min);
+
+  // 2) Lab 7 (CT-13): Curing Regimes & Nurse-Saul Maturity (ASTM C1074 / ACI 308R)
+  const cold7d = analyzeCuringAndMaturityLab7({
+    fc28Ref_MPa: 32,
+    curingTemp_C: 10,
+    curingRegime: 'continuous_moist',
+    ageDays: 7,
+    datumTemp_C: -10,
+    cementType: 'type_I',
+  });
+  // M = (10 - (-10)) * 7 * 24 = 3360 °C·hr; t_e20 = 3360 / (30*24) = 4.6667 days
+  assertTrue('FAC05 Lab 7 7d @ 10°C solves cleanly with 7 comparison curve ages', cold7d.ok && cold7d.comparisonCurves.length === 7 && !cold7d.freezeRiskFlag && !cold7d.defRiskFlag);
+  assertClose('FAC05 Lab 7 Nurse-Saul maturity M = 3360 °C·hr', cold7d.maturityIndex_C_hr, 3360, 1e-4);
+  assertClose('FAC05 Lab 7 equivalent age at 20°C = 4.667 days', cold7d.equivalentAge20C_days, 14 / 3, 1e-3);
+
+  const moist28 = analyzeCuringAndMaturityLab7({ fc28Ref_MPa: 32, curingTemp_C: 20, curingRegime: 'continuous_moist', ageDays: 28, cementType: 'type_I' });
+  const dry28 = analyzeCuringAndMaturityLab7({ fc28Ref_MPa: 32, curingTemp_C: 20, curingRegime: 'air_dry', ageDays: 28, cementType: 'type_I' });
+  assertClose('FAC05 Lab 7 28d @ 20°C continuous moist equals 100% reference f\'c28', moist28.strengthPctOf28d, 100, 1e-3);
+  assertTrue('FAC05 Lab 7 uncured air_dry 28d strength falls below 65% of moist-cured reference', dry28.ok && dry28.strengthPctOf28d < 65 && dry28.estimatedStrength_MPa < moist28.estimatedStrength_MPa * 0.65);
+
+  const steamHot = analyzeCuringAndMaturityLab7({ fc28Ref_MPa: 40, curingTemp_C: 75, curingRegime: 'steam_precast', ageDays: 1, cementType: 'type_III' });
+  assertTrue('FAC05 Lab 7 steam curing at 75°C triggers DEF risk flag & crossover penalty flag', steamHot.ok && steamHot.defRiskFlag && steamHot.crossoverPenaltyFlag);
+
+  const subZero = analyzeCuringAndMaturityLab7({ fc28Ref_MPa: 30, curingTemp_C: -2, curingRegime: 'continuous_moist', ageDays: 2, cementType: 'type_I' });
+  assertTrue('FAC05 Lab 7 sub-zero curing (-2°C) triggers freezeRiskFlag', subZero.ok && subZero.freezeRiskFlag);
+
+  // 3) Lab 10 (CT-14): Statistical Concrete QC (ACI 214R) & Acceptance (ACI 318)
+  const qcPass = analyzeConcreteQcAci214Lab10({
+    fcSpecified_MPa: 30,
+    testResults_MPa: [33, 35, 31, 34, 32, 33],
+  });
+  // mean = 33.0, s = sqrt(10/5) = sqrt(2) ≈ 1.4142 MPa, excellent (<2.8), passes both ACI 318 criteria
+  assertTrue('FAC05 Lab 10 worked example passes both ACI 318 criteria with Excellent ACI 214 rating', qcPass.ok && qcPass.passesAci318Avg3 && qcPass.passesAci318Individual && qcPass.passesAci318Overall && qcPass.aci214Rating === 'excellent');
+  assertClose('FAC05 Lab 10 worked example mean = 33.0 MPa', qcPass.mean_MPa, 33.0, 1e-6);
+  assertClose('FAC05 Lab 10 worked example sample stdDev s = sqrt(2) ≈ 1.4142', qcPass.stdDev_MPa, Math.SQRT2, 1e-4);
+  assertClose('FAC05 Lab 10 f\'c=30 individual floor = 26.5 MPa', qcPass.lowIndividualThreshold_MPa, 26.5, 1e-6);
+
+  const qcFailInd = analyzeConcreteQcAci214Lab10({
+    fcSpecified_MPa: 30,
+    testResults_MPa: [34, 35, 25.8, 36, 35],
+  });
+  assertTrue('FAC05 Lab 10 catches single-test failure (<26.5 MPa) even when avg3 >= 30', qcFailInd.ok && qcFailInd.passesAci318Avg3 && !qcFailInd.passesAci318Individual && !qcFailInd.passesAci318Overall && qcFailInd.failedIndividualCount === 1);
+
+  const qcFailAvg3 = analyzeConcreteQcAci214Lab10({
+    fcSpecified_MPa: 30,
+    testResults_MPa: [31, 29, 29, 28.5, 32],
+  });
+  assertTrue('FAC05 Lab 10 catches running 3-test average failure (<30 MPa) despite all individual tests >= 26.5', qcFailAvg3.ok && !qcFailAvg3.passesAci318Avg3 && qcFailAvg3.passesAci318Individual && !qcFailAvg3.passesAci318Overall);
+
+  const qcHighFc = analyzeConcreteQcAci214Lab10({
+    fcSpecified_MPa: 50,
+    testResults_MPa: [55, 57, 54, 44.5, 56, 55],
+  });
+  // For f'c > 35 MPa: individual floor = 0.90 * 50 = 45.0 MPa (so 44.5 fails)
+  assertClose('FAC05 Lab 10 high-strength f\'c=50 individual floor = 0.90 * 50 = 45.0 MPa', qcHighFc.lowIndividualThreshold_MPa, 45.0, 1e-6);
+  assertTrue('FAC05 Lab 10 high-strength 44.5 MPa fails 0.90 f\'c floor', qcHighFc.ok && !qcHighFc.passesAci318Individual && qcHighFc.failedIndividualCount === 1);
+}
+
+// A28. Faculty 5 (Concrete Faculty) Phase 7 — Durability Lab 8 (CT-15/16), SCC Lab 9 (CT-17..19) & Special/Sustainable/Mass Concrete (CT-20..24)
+{
+  // 1) Lab 8 (ct_lab_durability): Fick's 2nd Law Chloride Diffusion, Carbonation k*sqrt(t) & c^2 Cover Scaling
+  const marineOpcWeak = analyzeDurabilityServiceLifeLab8({
+    wcm: 0.48,
+    binderType: 'opc',
+    cover_mm: 45,
+    exposureClass: 'marine_splash',
+    targetDesignLife_yr: 50,
+  });
+  const marineSfStrong = analyzeDurabilityServiceLifeLab8({
+    wcm: 0.36,
+    binderType: 'silica_fume_8',
+    cover_mm: 70,
+    exposureClass: 'marine_splash',
+    targetDesignLife_yr: 50,
+  });
+  assertTrue('FAC05 Lab 8 marine splash OPC (w/cm=0.48, c=45mm) fails 50-yr life & governed by chloride', marineOpcWeak.ok && !marineOpcWeak.meetsTargetLife && marineOpcWeak.governingMechanism === 'chloride' && marineOpcWeak.profilePoints.length === 11);
+  assertTrue('FAC05 Lab 8 marine silica-fume (w/cm=0.36, c=70mm) cuts D_app >5x and passes 50-yr life', marineSfStrong.ok && marineSfStrong.meetsTargetLife && marineOpcWeak.apparentDiffusivity_1e12_m2s / marineSfStrong.apparentDiffusivity_1e12_m2s > 5.0);
+
+  // Exact Fickian c^2 quadratic cover scaling check (30mm -> 60mm multiplies chlorideInitiationTime_yr by 4.0x)
+  const cov30 = analyzeDurabilityServiceLifeLab8({ wcm: 0.45, binderType: 'opc', cover_mm: 30, exposureClass: 'marine_splash' });
+  const cov60 = analyzeDurabilityServiceLifeLab8({ wcm: 0.45, binderType: 'opc', cover_mm: 60, exposureClass: 'marine_splash' });
+  assertClose('FAC05 Lab 8 doubling cover (30 -> 60 mm) multiplies Fickian chloride initiation time by exact 4.0x', cov60.chlorideInitiationTime_yr / cov30.chlorideInitiationTime_yr, 4.0, 1e-4);
+
+  // Carbonation law x_c = k_c * sqrt(t) in urban exposure
+  const urbanCarb = analyzeDurabilityServiceLifeLab8({ wcm: 0.55, binderType: 'opc', cover_mm: 30, exposureClass: 'urban_carbonation', targetDesignLife_yr: 50 });
+  assertClose('FAC05 Lab 8 urban carbonation depth = k_c * sqrt(50)', urbanCarb.carbonationDepthAtTarget_mm, urbanCarb.carbonationCoeff_mm_sqrtYr * Math.sqrt(50), 1e-6);
+  assertTrue('FAC05 Lab 8 urban carbonation governed by carbonation', urbanCarb.governingMechanism === 'carbonation');
+
+  // 2) Lab 9 (ct_lab_scc): EFNARC / ASTM C1611 / C1621 & Full Hydrostatic Formwork Pressure
+  const sccGood = analyzeSccMixLab9({
+    slumpFlow_mm: 710,
+    t50_sec: 2.6,
+    jRingDelta_mm: 18,
+    lBoxRatio: 0.86,
+    vsi: 0,
+    pourHeight_m: 4.0,
+    concreteDensity_kg_m3: 2380,
+  });
+  assertTrue('FAC05 Lab 9 balanced SF2 mix passes all SCC criteria (SF2/VS2/PA2/no_blocking/VSI=0)', sccGood.ok && sccGood.overallSccPass && sccGood.flowClass === 'SF2' && sccGood.viscosityClass === 'VS2_moderate' && sccGood.jRingClass === 'no_blocking' && sccGood.lBoxClass === 'PA2_pass' && sccGood.stabilityStatus === 'highly_stable');
+  assertClose('FAC05 Lab 9 hydrostatic formwork pressure at 4.0m = 2380*9.81*4/1000 = 93.391 kPa', sccGood.hydrostaticFormPressure_kPa, (2380 * 9.81 * 4.0) / 1000, 1e-3);
+
+  const sccBlocking = analyzeSccMixLab9({ slumpFlow_mm: 720, t50_sec: 3.1, jRingDelta_mm: 62, lBoxRatio: 0.64, vsi: 0 });
+  assertTrue('FAC05 Lab 9 catches rebar blocking (J-Ring=62mm, L-Box=0.64)', sccBlocking.ok && !sccBlocking.overallSccPass && sccBlocking.jRingClass === 'noticeable_blocking' && sccBlocking.lBoxClass === 'blocking_fail');
+
+  const sccSegregating = analyzeSccMixLab9({ slumpFlow_mm: 820, t50_sec: 1.2, jRingDelta_mm: 20, lBoxRatio: 0.88, vsi: 3 });
+  assertTrue('FAC05 Lab 9 catches severe segregation (VSI=3)', sccSegregating.ok && !sccSegregating.overallSccPass && sccSegregating.stabilityStatus === 'severe_segregation');
+
+  // 3) CT-20..CT-24: Mass Concrete Thermal Gradient, Embodied CO2 / LC3, RCA & Lightweight/Heavyweight
+  const massOpcHot = analyzeSpecialConcreteSustainability({
+    totalBinder_kg_m3: 420,
+    scmSystem: 'opc_100',
+    rcaReplacementPct: 0,
+    placementTemp_C: 30,
+    leastDimension_m: 2.5,
+    density_kg_m3: 2400,
+  });
+  const massLc3Cool = analyzeSpecialConcreteSustainability({
+    totalBinder_kg_m3: 400,
+    scmSystem: 'lc3_45',
+    rcaReplacementPct: 40,
+    placementTemp_C: 20,
+    leastDimension_m: 2.2,
+    density_kg_m3: 2380,
+  });
+  assertTrue('FAC05 CT-21 mass OPC hot pour (420 kg, 2.5m, 30°C) flags both DEF (>70°C) and ΔT (>20°C)', massOpcHot.ok && massOpcHot.exceedsDef70C && massOpcHot.exceedsMassDelta20C && massOpcHot.densityClass === 'normalweight');
+  assertTrue('FAC05 CT-23 LC3 cuts embodied CO2 by >30% vs OPC baseline and eliminates DEF (>70°C)', massLc3Cool.ok && massLc3Cool.co2SavingsPct > 30 && !massLc3Cool.exceedsDef70C);
+  assertClose('FAC05 CT-23 40% RCA adds 0.40 * 4.5 = 1.8% extra water absorption', massLc3Cool.rcaExtraAbsorptionPct, 1.8, 1e-6);
+
+  const lwc = analyzeSpecialConcreteSustainability({ totalBinder_kg_m3: 360, scmSystem: 'flyash_25', rcaReplacementPct: 0, placementTemp_C: 22, leastDimension_m: 0.4, density_kg_m3: 1840 });
+  const hwc = analyzeSpecialConcreteSustainability({ totalBinder_kg_m3: 380, scmSystem: 'slag_40', rcaReplacementPct: 0, placementTemp_C: 22, leastDimension_m: 0.8, density_kg_m3: 3400 });
+  assertTrue('FAC05 CT-20 lightweight 1840 kg/m3 classifies lightweight_structural with ACI lambda in 0.80..0.90', lwc.ok && lwc.densityClass === 'lightweight_structural' && lwc.aciLambdaFactor >= 0.80 && lwc.aciLambdaFactor <= 0.90);
+  assertTrue('FAC05 CT-20 heavyweight 3400 kg/m3 classifies heavyweight_shielding with lambda = 1.0', hwc.ok && hwc.densityClass === 'heavyweight_shielding' && hwc.aciLambdaFactor === 1.0);
+}
+
+// A29. Faculty 5 (Concrete Faculty) Phase 8 — Track B RC Member Labs 11–17 (RC-01..RC-09, RC-11, RC-13)
+{
+  // Helpers: ACI 318-19 beta1 & phi(eps_t)
+  assertClose('FAC05 Phase 8 beta1(28 MPa) = 0.85', computeAciBeta1(28), 0.85, 1e-6);
+  assertClose('FAC05 Phase 8 beta1(42 MPa) = 0.75', computeAciBeta1(42), 0.75, 1e-6);
+  assertClose('FAC05 Phase 8 beta1(70 MPa) clamped to 0.65', computeAciBeta1(70), 0.65, 1e-6);
+  assertClose('FAC05 Phase 8 phi tension-controlled (eps_t=0.006, fy=400) = 0.90', computeAciPhi(0.006, 400, 'tied').phi, 0.90, 1e-6);
+  assertClose('FAC05 Phase 8 phi compression-controlled tied (eps_t=0.001, fy=400) = 0.65', computeAciPhi(0.001, 400, 'tied').phi, 0.65, 1e-6);
+  assertClose('FAC05 Phase 8 phi compression-controlled spiral = 0.75', computeAciPhi(0.001, 400, 'spiral').phi, 0.75, 1e-6);
+  assertClose('FAC05 Phase 8 phi transition midpoint (eps_t=0.0035, fy=400) = 0.775', computeAciPhi(0.0035, 400, 'tied').phi, 0.775, 1e-6);
+
+  // 1) Lab 11 (rc_lab_flexure): Rectangular, T-Beam (flange vs. web), and Doubly Reinforced
+  const rectBeam = analyzeRcBeamFlexureLab11({
+    sectionType: 'rectangular',
+    bw_mm: 350,
+    bf_mm: 350,
+    hf_mm: 120,
+    h_mm: 550,
+    d_mm: 490,
+    dPrime_mm: 60,
+    As_mm2: 1800,
+    AsPrime_mm2: 0,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    Mu_kNm: 250,
+  });
+  // Exact rectangular tension-controlled: a = (1800*400)/(0.85*28*350) = 86.4346 mm; Mn = 1800*400*(490 - a/2)/1e6 = 321.683 kNm
+  const exactA = (1800 * 400) / (0.85 * 28 * 350);
+  const exactMn = (1800 * 400 * (490 - exactA / 2)) / 1e6;
+  assertClose('FAC05 Lab 11 rect beam exact Whitney a_mm', rectBeam.a_mm, exactA, 0.1);
+  assertClose('FAC05 Lab 11 rect beam exact Mn_kNm', rectBeam.Mn_kNm, exactMn, 0.2);
+  assertTrue('FAC05 Lab 11 rect beam is tension-controlled (phi=0.90) & passes strength/rhoMin', rectBeam.strainZone === 'tension_controlled' && Math.abs(rectBeam.phi - 0.90) < 1e-6 && rectBeam.passesStrength && rectBeam.passesRhoMin && rectBeam.Mcr_kNm > 0 && rectBeam.Icr_mm4 < rectBeam.Ig_mm4);
+
+  const tFlange = analyzeRcBeamFlexureLab11({
+    sectionType: 't_beam',
+    bw_mm: 300,
+    bf_mm: 1400,
+    hf_mm: 130,
+    h_mm: 600,
+    d_mm: 530,
+    dPrime_mm: 60,
+    As_mm2: 2400,
+    AsPrime_mm2: 0,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    Mu_kNm: 400,
+  });
+  const tWeb = analyzeRcBeamFlexureLab11({
+    sectionType: 't_beam',
+    bw_mm: 300,
+    bf_mm: 900,
+    hf_mm: 90,
+    h_mm: 650,
+    d_mm: 580,
+    dPrime_mm: 60,
+    As_mm2: 6500,
+    AsPrime_mm2: 0,
+    fc_MPa: 25,
+    fy_MPa: 420,
+    Mu_kNm: 1000,
+  });
+  assertTrue('FAC05 Lab 11 wide-flange T-beam neutral axis stays inside flange', !tFlange.tBeamNeutralAxisInWeb && tFlange.a_mm <= 130);
+  assertTrue('FAC05 Lab 11 heavily reinforced T-beam is true T-beam (a > hf in web)', tWeb.tBeamNeutralAxisInWeb && tWeb.a_mm > 90);
+
+  const doublyLowAs = analyzeRcBeamFlexureLab11({
+    sectionType: 'doubly_reinforced',
+    bw_mm: 350,
+    bf_mm: 350,
+    hf_mm: 120,
+    h_mm: 550,
+    d_mm: 490,
+    dPrime_mm: 90,
+    As_mm2: 2000,
+    AsPrime_mm2: 1200,
+    fc_MPa: 35,
+    fy_MPa: 420,
+    Mu_kNm: 300,
+  });
+  assertTrue('FAC05 Lab 11 doubly reinforced shallow NA catches non-yielding compression steel (f\'s < fy)', !doublyLowAs.compressionSteelYields && doublyLowAs.fsPrime_MPa < 420);
+
+  // 2) Lab 12 (rc_lab_shear_torsion): Shear + Equilibrium vs Compatibility Torsion + Web Crushing
+  const pureShear = analyzeRcShearTorsionLab12({
+    bw_mm: 350,
+    h_mm: 550,
+    d_mm: 490,
+    clearCoverToStirrupCenter_mm: 45,
+    fc_MPa: 28,
+    fyt_MPa: 400,
+    fyl_MPa: 400,
+    Vu_kN: 220,
+    Tu_kNm: 0,
+    torsionType: 'equilibrium',
+    stirrupBarDia_mm: 10,
+    stirrupLegs: 2,
+  });
+  const exactVc = (0.17 * Math.sqrt(28) * 350 * 490) / 1000;
+  assertClose('FAC05 Lab 12 pure shear Vc = 0.17*sqrt(fc)*bw*d', pureShear.Vc_kN, exactVc, 0.1);
+  assertTrue('FAC05 Lab 12 pure shear requires no torsion steel & passes web crushing', !pureShear.torsionRequired && pureShear.Al_design_mm2 === 0 && pureShear.passesCrossSectionCrushing && pureShear.s_design_mm >= 50 && pureShear.s_design_mm <= pureShear.s_max_mm);
+
+  const eqTorsion = analyzeRcShearTorsionLab12({
+    bw_mm: 400,
+    h_mm: 600,
+    d_mm: 535,
+    clearCoverToStirrupCenter_mm: 45,
+    fc_MPa: 30,
+    fyt_MPa: 400,
+    fyl_MPa: 400,
+    Vu_kN: 240,
+    Tu_kNm: 55,
+    torsionType: 'equilibrium',
+    stirrupBarDia_mm: 10,
+    stirrupLegs: 2,
+  });
+  const compatTorsion = analyzeRcShearTorsionLab12({
+    bw_mm: 400,
+    h_mm: 600,
+    d_mm: 535,
+    clearCoverToStirrupCenter_mm: 45,
+    fc_MPa: 30,
+    fyt_MPa: 400,
+    fyl_MPa: 400,
+    Vu_kN: 240,
+    Tu_kNm: 55,
+    torsionType: 'compatibility',
+    stirrupBarDia_mm: 10,
+    stirrupLegs: 2,
+  });
+  assertTrue('FAC05 Lab 12 equilibrium torsion keeps full Tu & designs Al > 0', eqTorsion.torsionRequired && !eqTorsion.compatibilityReduced && Math.abs(eqTorsion.designTu_kNm - 55) < 1e-6 && eqTorsion.Al_design_mm2 > 400);
+  assertTrue('FAC05 Lab 12 compatibility torsion caps designTu at phiTcr when Tu > phiTcr', compatTorsion.compatibilityReduced && Math.abs(compatTorsion.designTu_kNm - compatTorsion.phiTcr_kNm) < 1e-6 && compatTorsion.designTu_kNm < eqTorsion.designTu_kNm);
+
+  const crushedSection = analyzeRcShearTorsionLab12({
+    bw_mm: 300,
+    h_mm: 500,
+    d_mm: 440,
+    clearCoverToStirrupCenter_mm: 45,
+    fc_MPa: 25,
+    fyt_MPa: 400,
+    fyl_MPa: 400,
+    Vu_kN: 550,
+    Tu_kNm: 90,
+    torsionType: 'equilibrium',
+    stirrupBarDia_mm: 10,
+    stirrupLegs: 2,
+  });
+  assertTrue('FAC05 Lab 12 catches combined shear-torsion web crushing failure', !crushedSection.passesCrossSectionCrushing && crushedSection.combinedStressLHS_MPa > crushedSection.combinedStressRHS_MPa);
+
+  // 3) Lab 13 (rc_lab_column_pm): Full 2D P-M Envelope, Slenderness & Bresler Biaxial
+  const colShortTied = analyzeRcColumnPmLab13({
+    b_mm: 450,
+    h_mm: 500,
+    dPrime_mm: 60,
+    Ast_mm2: 3927,
+    fc_MPa: 30,
+    fy_MPa: 400,
+    transverseType: 'tied',
+    Pu_kN: 1600,
+    Mux_kNm: 180,
+    Muy_kNm: 80,
+    lu_m: 3.0,
+    kFactor: 0.9,
+  });
+  const colSpiral = analyzeRcColumnPmLab13({
+    b_mm: 450,
+    h_mm: 500,
+    dPrime_mm: 60,
+    Ast_mm2: 3927,
+    fc_MPa: 30,
+    fy_MPa: 400,
+    transverseType: 'spiral',
+    Pu_kN: 1600,
+    Mux_kNm: 180,
+    Muy_kNm: 80,
+    lu_m: 3.0,
+    kFactor: 0.9,
+  });
+  assertTrue('FAC05 Lab 13 P-M envelope has >= 28 points, passes rhoG & passes Bresler biaxial check', colShortTied.envelope.length >= 28 && colShortTied.passesRhoG && colShortTied.passesPmEnvelope && colShortTied.breslerRatio < 1.0 && !colShortTied.isSlender);
+  assertClose('FAC05 Lab 13 tied axial cap = 0.80 * 0.65 * P0', colShortTied.phiPmax_kN, 0.80 * 0.65 * colShortTied.P0_kN, 0.5);
+  assertClose('FAC05 Lab 13 spiral axial cap = 0.85 * 0.75 * P0', colSpiral.phiPmax_kN, 0.85 * 0.75 * colSpiral.P0_kN, 0.5);
+  assertClose('FAC05 Lab 13 balanced cb = (600/(600+fy))*d', colShortTied.cb_mm, (600 / 1000) * 440, 1e-4);
+
+  const colSlenderFail = analyzeRcColumnPmLab13({
+    b_mm: 350,
+    h_mm: 350,
+    dPrime_mm: 55,
+    Ast_mm2: 2450,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    transverseType: 'tied',
+    Pu_kN: 1300,
+    Mux_kNm: 140,
+    Muy_kNm: 90,
+    lu_m: 5.5,
+    kFactor: 1.0,
+  });
+  assertTrue('FAC05 Lab 13 slender column triggers klu/r > 22, deltaNs > 1 & fails overloaded biaxial Bresler', colSlenderFail.isSlender && colSlenderFail.klu_over_r > 22 && colSlenderFail.deltaNs > 1.0 && !colSlenderFail.passesPmEnvelope);
+
+  // 4) Lab 14 (rc_lab_slab_punching): DDM, 1-way vs 2-way, Interior/Edge/Corner Punching & Size Effect
+  const slabInt = analyzeRcSlabPunchingLab14({
+    L1_m: 6.5,
+    L2_m: 6.0,
+    h_mm: 240,
+    d_mm: 200,
+    qu_kPa: 14,
+    c1_mm: 500,
+    c2_mm: 500,
+    columnPosition: 'interior',
+    Vu_kN: 520,
+    Mub_kNm: 90,
+    fc_MPa: 30,
+    fy_MPa: 400,
+  });
+  const slabEdge = analyzeRcSlabPunchingLab14({
+    L1_m: 6.5,
+    L2_m: 6.0,
+    h_mm: 240,
+    d_mm: 200,
+    qu_kPa: 14,
+    c1_mm: 500,
+    c2_mm: 500,
+    columnPosition: 'edge',
+    Vu_kN: 360,
+    Mub_kNm: 110,
+    fc_MPa: 30,
+    fy_MPa: 400,
+  });
+  const slabCornerDeep = analyzeRcSlabPunchingLab14({
+    L1_m: 8.0,
+    L2_m: 3.5,
+    h_mm: 400,
+    d_mm: 350,
+    qu_kPa: 14,
+    c1_mm: 450,
+    c2_mm: 450,
+    columnPosition: 'corner',
+    Vu_kN: 420,
+    Mub_kNm: 80,
+    fc_MPa: 30,
+    fy_MPa: 400,
+  });
+  assertTrue('FAC05 Lab 14 interior 6.5x6.0m flat plate is two-way with alpha_s=40, b0=2800mm & vuMoment > 0', slabInt.slabBehavior === 'two_way' && slabInt.alphaS === 40 && slabInt.b0_mm === 2800 && slabInt.vuMoment_MPa > 0 && Math.abs(slabInt.lambdaS - 1.0) < 1e-6);
+  assertClose('FAC05 Lab 14 DDM M0 = qu*L2*ln^2/8', slabInt.M0_kNm, (14 * 6.0 * Math.pow(6.5 - 0.5, 2)) / 8, 1e-3);
+  assertTrue('FAC05 Lab 14 edge column uses 3-sided b0 & alpha_s=30', slabEdge.alphaS === 30 && slabEdge.b0_mm === 2 * (500 + 100) + (500 + 200));
+  assertTrue('FAC05 Lab 14 corner 8x3.5m is one-way (L1/L2>=2), uses alpha_s=20 & ACI 318-19 size effect lambdaS < 1 for d=350mm', slabCornerDeep.slabBehavior === 'one_way' && slabCornerDeep.alphaS === 20 && slabCornerDeep.lambdaS < 0.92);
+
+  // 5) Lab 15 (rc_lab_anchorage): l_d, Top-Bar 1.3x, Hook l_dh, Lap B, Coupler >=36mm & RC-13 Detailing
+  const ancBot = analyzeRcAnchorageDetailingLab15({
+    db_mm: 20,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    isTopBar: false,
+    isEpoxyCoated: false,
+    confinementRatio: 2.0,
+    beamWidth_mm: 400,
+    numBarsInLayer: 4,
+    clearCover_mm: 40,
+    stirrupDia_mm: 10,
+    maxAggSize_mm: 19,
+    exposure: 'interior_dry',
+  });
+  const ancTopBig = analyzeRcAnchorageDetailingLab15({
+    db_mm: 36,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    isTopBar: true,
+    isEpoxyCoated: false,
+    confinementRatio: 2.0,
+    beamWidth_mm: 350,
+    numBarsInLayer: 5,
+    clearCover_mm: 35,
+    stirrupDia_mm: 10,
+    maxAggSize_mm: 25,
+    exposure: 'exterior_weather',
+  });
+  assertClose('FAC05 Lab 15 Class B lap splice = 1.3 * ld_tension', ancBot.lapClassB_mm, 1.3 * ancBot.ld_tension_mm, 1e-4);
+  assertClose('FAC05 Lab 15 90-deg hook extension = 12 * db', ancBot.hook90Extension_mm, 240, 1e-6);
+  assertTrue('FAC05 Lab 15 bottom #20 in 400mm beam passes spacing & interior cover with no coupler mandate', !ancBot.couplerMandatory && ancBot.passesBarSpacing && ancBot.passesCover && ancBot.ldh_hook_mm < ancBot.ld_tension_mm);
+  assertTrue('FAC05 Lab 15 #36 top bar triggers psiT=1.3, couplerMandatory, spacing fail & exterior cover fail', ancTopBig.psiT === 1.3 && ancTopBig.couplerMandatory && !ancTopBig.passesBarSpacing && !ancTopBig.passesCover);
+
+  // 6) Lab 16 (rc_lab_serviceability): Branson vs Bischoff I_e, Compression Steel Creep Reduction & Crack Control
+  const servNoComp = analyzeRcServiceabilityLab16({
+    b_mm: 350,
+    h_mm: 500,
+    d_mm: 440,
+    As_mm2: 1570,
+    AsPrime_mm2: 0,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    spanL_m: 6.5,
+    supportCondition: 'simply_supported',
+    MD_kNm: 65,
+    ML_kNm: 55,
+    sustainedLiveFraction: 0.25,
+    durationMonths: 60,
+    clearCover_mm: 40,
+    actualBarSpacing_mm: 120,
+  });
+  const servWithComp = analyzeRcServiceabilityLab16({
+    b_mm: 350,
+    h_mm: 500,
+    d_mm: 440,
+    As_mm2: 1570,
+    AsPrime_mm2: 942,
+    fc_MPa: 28,
+    fy_MPa: 400,
+    spanL_m: 6.5,
+    supportCondition: 'simply_supported',
+    MD_kNm: 65,
+    ML_kNm: 55,
+    sustainedLiveFraction: 0.25,
+    durationMonths: 60,
+    clearCover_mm: 40,
+    actualBarSpacing_mm: 120,
+  });
+  assertTrue('FAC05 Lab 16 cracked beam Bischoff Ie <= Branson Ie (ACI 318-19 conservatism)', servNoComp.Ie_Bischoff_mm4 <= servNoComp.Ie_Branson_mm4 && servNoComp.Ie_Bischoff_mm4 > servNoComp.Icr_mm4);
+  assertClose('FAC05 Lab 16 5-yr xi=2.0 with rho\'=0 gives lambdaDelta=2.0', servNoComp.lambdaDelta, 2.0, 1e-6);
+  assertTrue('FAC05 Lab 16 adding compression steel A\'s strictly lowers lambdaDelta & long-term deflection', servWithComp.lambdaDelta < servNoComp.lambdaDelta && servWithComp.deltaLongTerm_mm < servNoComp.deltaLongTerm_mm);
+  assertClose('FAC05 Lab 16 deltaIncremental = deltaLongTerm + deltaL', servNoComp.deltaIncremental_mm, servNoComp.deltaLongTerm_mm + servNoComp.deltaL_mm, 1e-6);
+  assertTrue('FAC05 Lab 16 crack-control sMax is in realistic 250-320 mm band & 120mm spacing passes', servNoComp.sMaxCrack_mm >= 250 && servNoComp.sMaxCrack_mm <= 320 && servNoComp.passesCrackControl);
+
+  // 7) Lab 17 (rc_lab_footing): Service Bearing, Kern, 1-Way/Punching Shear, Flexure, Dowels & 75mm Cover
+  const ftgGood = analyzeRcFootingLab17({
+    B_m: 2.8,
+    L_m: 2.8,
+    h_mm: 650,
+    clearCover_mm: 75,
+    c1_mm: 500,
+    c2_mm: 500,
+    PD_kN: 900,
+    PL_kN: 500,
+    Ms_kNm: 140,
+    qAll_kPa: 250,
+    fc_MPa: 28,
+    fcCol_MPa: 35,
+    fy_MPa: 400,
+  });
+  assertTrue('FAC05 Lab 17 well-proportioned 2.8x2.8x0.65m footing passes bearing, kern, 1-way, punching, col-bearing & 75mm cover', ftgGood.inMiddleThird && ftgGood.passesBearing && ftgGood.passesOneWayShear && ftgGood.passesPunching && ftgGood.passesColumnBearing && ftgGood.passesSoilCover);
+  assertClose('FAC05 Lab 17 minimum dowel area = 0.005 * c1 * c2 = 1250 mm2', ftgGood.As_dowel_min_mm2, 0.005 * 500 * 500, 1e-6);
+  assertTrue('FAC05 Lab 17 flexural design steel >= 0.0018*B*h minimum', ftgGood.As_long_design_mm2 >= 0.0018 * 2800 * 650 - 1e-4);
+
+  const ftgThinEcc = analyzeRcFootingLab17({
+    B_m: 2.2,
+    L_m: 2.2,
+    h_mm: 320,
+    clearCover_mm: 50,
+    c1_mm: 400,
+    c2_mm: 400,
+    PD_kN: 1000,
+    PL_kN: 600,
+    Ms_kNm: 750,
+    qAll_kPa: 200,
+    fc_MPa: 25,
+    fcCol_MPa: 30,
+    fy_MPa: 400,
+  });
+  assertTrue('FAC05 Lab 17 thin eccentric footing catches kern exit, bearing fail, punching fail & <75mm cover fail', !ftgThinEcc.inMiddleThird && !ftgThinEcc.passesBearing && !ftgThinEcc.passesPunching && !ftgThinEcc.passesSoilCover);
+}
+
+// ============================================================================
+// SECTION A30: Concrete Faculty (fac05) Phase 9 — Track B Advanced Seismic,
+// Wall/Tall RC, Corbel STM/Precast & Prestress/Bridge Labs (Labs 18–19)
+// ============================================================================
+{
+  // 1) Lab 18A: SMF Capacity Design (Mpr, Ve), SCWB (>=1.2), Confinement & Beam-Column Joint Shear
+  const smfInteriorGood = analyzeRcSeismicSmfJointLab18({
+    bw_mm: 400,
+    hb_mm: 550,
+    db_eff_mm: 490,
+    ln_m: 6.0,
+    AsTop_mm2: 1963, // 4#25
+    AsBot_mm2: 1472, // 3#25 (>= 0.5 AsTop)
+    beamLongBarDia_mm: 25,
+    wuGravity_kNm: 32,
+    bc_mm: 600,
+    hc_mm: 600,
+    luCol_m: 3.2,
+    PuCol_kN: 1800,
+    MncTop_kNm: 520,
+    MncBot_kNm: 520,
+    colLongBarDia_mm: 25,
+    fc_MPa: 35,
+    fy_MPa: 400,
+    fyt_MPa: 400,
+    jointClass: 'interior_4faces',
+    hoopVolRatio_rhoS: 0.016,
+  });
+  assertTrue('FAC05 Lab 18A Mpr (1.25fy) strictly exceeds Mnb for both top and bottom steel', smfInteriorGood.MprNeg_kNm > 1.15 * smfInteriorGood.MnbNeg_kNm && smfInteriorGood.MprPos_kNm > 1.15 * smfInteriorGood.MnbPos_kNm);
+  assertClose('FAC05 Lab 18A capacity shear Ve = (Mpr- + Mpr+)/ln + w*ln/2', smfInteriorGood.Ve_total_kN, (smfInteriorGood.MprNeg_kNm + smfInteriorGood.MprPos_kNm) / 6.0 + (32 * 6.0) / 2, 1e-6);
+  assertTrue('FAC05 Lab 18A strong 600x600 interior joint passes SCWB (>=1.2), joint shear (gamma=1.7) & 20*db anchorage', smfInteriorGood.passesScwb && smfInteriorGood.scwbRatio >= 1.2 && smfInteriorGood.jointGamma === 1.7 && smfInteriorGood.passesJointShear && smfInteriorGood.passesJointAnchorage && smfInteriorGood.minColDepth20db_mm === 500);
+  assertTrue('FAC05 Lab 18A Mander confinement raises confined strength fcc/fc > 1.0 and ultimate strain > 0.004', smfInteriorGood.manderFccRatio > 1.1 && smfInteriorGood.manderEpsCu > 0.006);
+
+  const smfWeakFail = analyzeRcSeismicSmfJointLab18({
+    bw_mm: 400,
+    hb_mm: 550,
+    db_eff_mm: 490,
+    ln_m: 6.0,
+    AsTop_mm2: 2454,
+    AsBot_mm2: 1472,
+    beamLongBarDia_mm: 25,
+    wuGravity_kNm: 32,
+    bc_mm: 420,
+    hc_mm: 420,
+    luCol_m: 3.2,
+    PuCol_kN: 1200,
+    MncTop_kNm: 240,
+    MncBot_kNm: 240,
+    colLongBarDia_mm: 22,
+    fc_MPa: 25,
+    fy_MPa: 400,
+    fyt_MPa: 400,
+    jointClass: 'interior_4faces',
+  });
+  assertTrue('FAC05 Lab 18A weak 420mm column catches SCWB violation (<1.2), joint shear fail & 20*db anchorage fail', !smfWeakFail.passesScwb && smfWeakFail.scwbRatio < 1.2 && !smfWeakFail.passesJointShear && !smfWeakFail.passesJointAnchorage);
+
+  const smfExt = analyzeRcSeismicSmfJointLab18({
+    bw_mm: 400, hb_mm: 550, db_eff_mm: 490, ln_m: 6.0,
+    AsTop_mm2: 1963, AsBot_mm2: 1472, beamLongBarDia_mm: 22, wuGravity_kNm: 30,
+    bc_mm: 550, hc_mm: 550, luCol_m: 3.2, PuCol_kN: 1000, MncTop_kNm: 420, MncBot_kNm: 420,
+    colLongBarDia_mm: 22, fc_MPa: 35, fy_MPa: 400, fyt_MPa: 400, jointClass: 'exterior_3faces',
+  });
+  const smfCorner = analyzeRcSeismicSmfJointLab18({
+    bw_mm: 400, hb_mm: 550, db_eff_mm: 490, ln_m: 6.0,
+    AsTop_mm2: 1963, AsBot_mm2: 1472, beamLongBarDia_mm: 22, wuGravity_kNm: 30,
+    bc_mm: 550, hc_mm: 550, luCol_m: 3.2, PuCol_kN: 1000, MncTop_kNm: 420, MncBot_kNm: 420,
+    colLongBarDia_mm: 22, fc_MPa: 35, fy_MPa: 400, fyt_MPa: 400, jointClass: 'corner_2faces',
+  });
+  assertTrue('FAC05 Lab 18A joint gamma scales properly: interior 1.7 > exterior 1.25 > corner 1.0', smfExt.jointGamma === 1.25 && smfCorner.jointGamma === 1.0 && smfExt.T2_bot_kN === 0);
+
+  // 2) Lab 18B: Special Structural Wall (alpha_c, SBE disp/stress, Coupling Beam X-bars & Tall RC Shortening)
+  const wallSquat = analyzeRcShearWallTallLab18({
+    lw_mm: 4000, tw_mm: 300, hw_m: 4.8, fc_MPa: 35, fy_MPa: 400,
+    rhoT: 0.004, rhoL: 0.004, Pu_kN: 2000, Vu_kN: 2400, Mu_kNm: 6000,
+    c_neutral_mm: 320, roofDriftRatio: 0.006,
+    cbClearSpan_mm: 1500, cbDepth_mm: 850, cbWidth_mm: 300, cbVu_kN: 820,
+    colServiceStress_MPa: 12, wallServiceStress_MPa: 5, creepCoeffPhi: 1.8,
+  });
+  const wallInter = analyzeRcShearWallTallLab18({
+    lw_mm: 4000, tw_mm: 300, hw_m: 7.0, fc_MPa: 35, fy_MPa: 400,
+    rhoT: 0.004, rhoL: 0.003, Pu_kN: 2500, Vu_kN: 2200, Mu_kNm: 10000,
+    c_neutral_mm: 500, roofDriftRatio: 0.007,
+    cbClearSpan_mm: 2400, cbDepth_mm: 800, cbWidth_mm: 300, cbVu_kN: 300,
+    colServiceStress_MPa: 12, wallServiceStress_MPa: 6, creepCoeffPhi: 1.6,
+  });
+  const wallSlender = analyzeRcShearWallTallLab18({
+    lw_mm: 5000, tw_mm: 350, hw_m: 36.0, fc_MPa: 40, fy_MPa: 400,
+    rhoT: 0.0045, rhoL: 0.0035, Pu_kN: 8500, Vu_kN: 3200, Mu_kNm: 42000,
+    c_neutral_mm: 1250, roofDriftRatio: 0.012,
+    cbClearSpan_mm: 1400, cbDepth_mm: 900, cbWidth_mm: 350, cbVu_kN: 1100,
+    colServiceStress_MPa: 15, wallServiceStress_MPa: 6, creepCoeffPhi: 2.0,
+  });
+  assertTrue('FAC05 Lab 18B squat wall (hw/lw<=1.5) gets alpha_c=0.25', wallSquat.wallClass === 'squat' && Math.abs(wallSquat.alphaC - 0.25) < 1e-6);
+  assertClose('FAC05 Lab 18B intermediate wall (hw/lw=1.75) interpolates alpha_c=0.21', wallInter.alphaC, 0.21, 1e-4);
+  assertTrue('FAC05 Lab 18B slender wall (hw/lw>=2.0) gets alpha_c=0.17 and respects Vn<=VnMax cap', wallSlender.wallClass === 'slender' && Math.abs(wallSlender.alphaC - 0.17) < 1e-6 && wallSlender.Vn_kN <= wallSlender.VnMax_kN + 1e-6);
+  assertTrue('FAC05 Lab 18B high-drift slender wall triggers both displacement & stress SBE checks and diagonal coupling X-bars', wallSlender.sbeRequiredByDisp && wallSlender.sbeRequiredByStress && wallSlender.cbDiagonalMandatory && wallSlender.cbAvd_req_mm2 > 0);
+  assertTrue('FAC05 Lab 18B tall building differential axial shortening is positive & scales with height and creep', wallSlender.diffShortening_mm > 20 && wallSlender.colTotalShortening_mm > wallSlender.wallTotalShortening_mm);
+
+  // 3) Lab 18C: Corbel / D-Region STM & Precast Stripping/Handling Lift Check
+  const corbelOpt = analyzeRcCorbelPrecastLab18({
+    b_mm: 400, h_mm: 520, d_mm: 460, av_mm: 200,
+    Vu_kN: 420, Nuc_kN: 30, fc_MPa: 35, fy_MPa: 400, muFriction: 1.4,
+    precastSpan_m: 12.0, precastWeight_kNm: 14.0, precastSb_1e6mm3: 32,
+    fci_stripping_MPa: 25, liftingDaf: 1.4, pickMode: 'optimal_0207L',
+  });
+  const corbelEndPick = analyzeRcCorbelPrecastLab18({
+    b_mm: 400, h_mm: 520, d_mm: 460, av_mm: 520,
+    Vu_kN: 420, Nuc_kN: 100, fc_MPa: 35, fy_MPa: 400, muFriction: 1.4,
+    precastSpan_m: 12.0, precastWeight_kNm: 14.0, precastSb_1e6mm3: 32,
+    fci_stripping_MPa: 25, liftingDaf: 1.4, pickMode: 'end_pick',
+  });
+  assertTrue('FAC05 Lab 18C valid corbel (av/d<1) enforces Nuc>=0.2*Vu floor & STM angle >= 25 deg', corbelOpt.isValidCorbel && Math.abs(corbelOpt.NucDesign_kN - 84) < 1e-6 && corbelOpt.passesStmAngle25 && corbelOpt.passesCorbelShearCap);
+  assertClose('FAC05 Lab 18C closed horizontal stirrups Ah = 0.5*(Asc - An)', corbelOpt.AhStirrups_mm2, 0.5 * (corbelOpt.AscDesign_mm2 - corbelOpt.An_mm2), 1e-6);
+  assertTrue('FAC05 Lab 18C optimal 0.207L pick passes uncracked while end-pick cracks precast panel (~83% moment reduction)', corbelOpt.passesPrecastLiftUncracked && !corbelEndPick.passesPrecastLiftUncracked && corbelOpt.Mlift_kNm / corbelEndPick.Mlift_kNm < 0.18 && !corbelEndPick.isValidCorbel);
+
+  // 4) Lab 19: Prestressed / Post-Tensioned Concrete & Bridge Girder Check
+  const psRectPre = analyzeRcPrestressBridgeLab19({
+    method: 'pretensioned',
+    spanL_m: 18.0,
+    Ac_mm2: 320_000, // 400 x 800 rectangle
+    Ig_1e9mm4: (400 * Math.pow(800, 3)) / 12 / 1e9,
+    yt_mm: 400,
+    yb_mm: 400,
+    bTopFlange_mm: 400,
+    Pi_kN: 1950,
+    Aps_mm2: 1400,
+    fpu_MPa: 1860,
+    epMid_mm: 240,
+    epEnd_mm: 60,
+    fci_MPa: 35,
+    fc_MPa: 45,
+    MD_self_kNm: 320,
+    M_SDL_kNm: 420,
+  });
+  assertClose('FAC05 Lab 19 rectangular 400x800 kern kt = kb = h/6 = 133.33 mm', psRectPre.kt_mm, 800 / 6, 1e-2);
+  assertClose('FAC05 Lab 19 pretensioned beam has zero friction loss', psRectPre.lossFriction_MPa, 0, 1e-6);
+  assertTrue('FAC05 Lab 19 pretensioned 18m girder passes transfer, service Class U & ultimate flexural checks', psRectPre.passesTransfer && psRectPre.passesServiceComp && psRectPre.passesServiceClassU && psRectPre.passesUltimate && psRectPre.Pe_kN < 1950);
+  assertClose('FAC05 Lab 19 parabolic load balancing w_bal = 8*Pe*drape/L^2', psRectPre.wBalanced_kNm, (8 * psRectPre.Pe_kN * (psRectPre.drapeSag_mm / 1000)) / (18 * 18), 1e-5);
+
+  const psPostBox = analyzeRcPrestressBridgeLab19({
+    method: 'post_tensioned',
+    spanL_m: 52.0,
+    Ac_mm2: 1_850_000,
+    Ig_1e9mm4: 820,
+    yt_mm: 950,
+    yb_mm: 1050,
+    bTopFlange_mm: 3600,
+    Pi_kN: 14500,
+    Aps_mm2: 10500,
+    fpu_MPa: 1860,
+    epMid_mm: 780,
+    epEnd_mm: 0,
+    fci_MPa: 40,
+    fc_MPa: 55,
+    MD_self_kNm: 14500,
+    M_SDL_kNm: 12000,
+  });
+  assertTrue('FAC05 Lab 19 post-tensioned 52m box girder includes positive friction loss and selects Box Girder bridge system', psPostBox.lossFriction_MPa > 10 && psPostBox.bridgeSystemEn.includes('Box Girder') && psPostBox.fps_MPa > 1400 && psPostBox.fps_MPa < 1860);
+
+  const psCrackedShort = analyzeRcPrestressBridgeLab19({
+    method: 'pretensioned',
+    spanL_m: 12.0,
+    Ac_mm2: 240_000,
+    Ig_1e9mm4: 7.2,
+    yt_mm: 300,
+    yb_mm: 300,
+    bTopFlange_mm: 400,
+    Pi_kN: 600,
+    Aps_mm2: 450,
+    fpu_MPa: 1860,
+    epMid_mm: 180,
+    epEnd_mm: 180,
+    fci_MPa: 30,
+    fc_MPa: 40,
+    MD_self_kNm: 150,
+    M_SDL_kNm: 450,
+  });
+  const psLongSpan = analyzeRcPrestressBridgeLab19({
+    method: 'post_tensioned',
+    spanL_m: 95.0,
+    Ac_mm2: 2_600_000,
+    Ig_1e9mm4: 1800,
+    yt_mm: 1200,
+    yb_mm: 1300,
+    bTopFlange_mm: 4500,
+    Pi_kN: 24000,
+    Aps_mm2: 17500,
+    fpu_MPa: 1860,
+    epMid_mm: 950,
+    epEnd_mm: 0,
+    fci_MPa: 45,
+    fc_MPa: 60,
+    MD_self_kNm: 38000,
+    M_SDL_kNm: 22000,
+  });
+  assertTrue('FAC05 Lab 19 under-prestressed beam detects Class C Cracked & <15m bridge system; 95m selects Balanced-Cantilever', psCrackedShort.serviceClass === 'Class_C_Cracked' && !psCrackedShort.passesUltimate && psCrackedShort.bridgeSystemEn.includes('Slab or T-Beam') && psLongSpan.bridgeSystemEn.includes('Balanced-Cantilever'));
+}
+
+// A31: Concrete Faculty (fac05) Track B Phase 10 Engines — Pushover, Retrofit (Project 9), Software Audit & Capstone Project 10
+{
+  // 1) Nonlinear Pushover & ASCE 41 Coefficient Method Target Displacement
+  const poConfined = analyzeRcNonlinearPushoverLab({
+    totalHeight_m: 19.2,
+    numStories: 6,
+    seismicWeight_kN: 18000,
+    effectivePeriod_s: 0.95,
+    Sa_g: 0.55,
+    designBaseShearCoeff_Cs: 0.12,
+    overstrengthOmega0: 2.5,
+    postYieldStiffnessRatio: 0.04,
+    axialLoadRatio: 0.2,
+    transverseConfined: true,
+  });
+  const expectedVy = 0.85 * 2.5 * 0.12 * 18000;
+  const expectedDeltaT =
+    poConfined.C0 * poConfined.C1 * poConfined.C2 * 0.55 * ((0.95 * 0.95) / (4 * Math.PI * Math.PI)) * 9810;
+  assertClose('FAC05 Phase 10 Pushover Vy = 0.85 * Omega0 * Cs * W', poConfined.Vy_kN, expectedVy, 1e-4);
+  assertClose('FAC05 Phase 10 Pushover target displacement matches ASCE 41 Coefficient Method', poConfined.deltaTarget_mm, expectedDeltaT, 1e-4);
+  assertTrue(
+    'FAC05 Phase 10 confined 6-story SMF reaches IO or LS performance with ordered hinge capacities',
+    (poConfined.performanceLevel === 'IO' || poConfined.performanceLevel === 'LS') &&
+      poConfined.deltaY_mm < poConfined.deltaIO_mm &&
+      poConfined.deltaIO_mm < poConfined.deltaLS_mm &&
+      poConfined.deltaLS_mm < poConfined.deltaCP_mm &&
+      poConfined.curvePoints.length === 6
+  );
+
+  const poUnconfinedCritical = analyzeRcNonlinearPushoverLab({
+    totalHeight_m: 16.0,
+    numStories: 5,
+    seismicWeight_kN: 16000,
+    effectivePeriod_s: 1.25,
+    Sa_g: 0.95,
+    designBaseShearCoeff_Cs: 0.07,
+    overstrengthOmega0: 1.6,
+    postYieldStiffnessRatio: 0.02,
+    axialLoadRatio: 0.48,
+    transverseConfined: false,
+  });
+  assertTrue(
+    'FAC05 Phase 10 unconfined high-axial frame fails into CP or Collapse_Risk and flags P-Delta > 0.10',
+    (poUnconfinedCritical.performanceLevel === 'CP' || poUnconfinedCritical.performanceLevel === 'Collapse_Risk') &&
+      poUnconfinedCritical.pDeltaAmplified &&
+      poUnconfinedCritical.pDeltaTheta > 0.1 &&
+      poUnconfinedCritical.thetaP_CP_rad < poConfined.thetaP_CP_rad
+  );
+
+  // 2) Existing RC Assessment, Core L/D, Corrosion & CFRP vs. RC Jacketing (Project 9)
+  const retLd1 = analyzeRcRetrofitAssessmentLab({
+    b_mm: 400,
+    h_mm: 400,
+    cornerRadius_rc_mm: 25,
+    coreMeanFc_MPa: 20,
+    coreLD_ratio: 1.0,
+    knowledgeLevel: 'usual_090',
+    fy_MPa: 300,
+    AstOriginal_mm2: 2400,
+    corrosionAreaLoss_pct: 12,
+    PuDemand_kN: 1600,
+    VuDemand_kN: 260,
+    existingTieSpacing_mm: 250,
+    frpPlies_n: 3,
+    frpPlyThickness_tf_mm: 0.33,
+    frpModulus_Ef_MPa: 230_000,
+    frpUltStrain_efu: 0.015,
+    jacketThickness_tj_mm: 100,
+    jacketFc_MPa: 35,
+    jacketAddedSteel_mm2: 2400,
+  });
+  const retLd2 = analyzeRcRetrofitAssessmentLab({
+    b_mm: 400,
+    h_mm: 400,
+    cornerRadius_rc_mm: 25,
+    coreMeanFc_MPa: 20,
+    coreLD_ratio: 2.0,
+    knowledgeLevel: 'comprehensive_100',
+    fy_MPa: 300,
+    AstOriginal_mm2: 2400,
+    corrosionAreaLoss_pct: 12,
+    PuDemand_kN: 1600,
+    VuDemand_kN: 260,
+    existingTieSpacing_mm: 250,
+    frpPlies_n: 3,
+    frpPlyThickness_tf_mm: 0.33,
+    frpModulus_Ef_MPa: 230_000,
+    frpUltStrain_efu: 0.015,
+    jacketThickness_tj_mm: 100,
+    jacketFc_MPa: 35,
+    jacketAddedSteel_mm2: 2400,
+  });
+  assertClose('FAC05 Phase 10 Retrofit ASTM C42 L/D=1.0 factor = 0.87', retLd1.ldCorrectionFactor, 0.87, 1e-6);
+  assertClose('FAC05 Phase 10 Retrofit ASTM C42 L/D=2.0 factor = 1.00', retLd2.ldCorrectionFactor, 1.0, 1e-6);
+  assertClose('FAC05 Phase 10 Retrofit in-place f\'c = fcore * L/D * 1.06', retLd1.fcInPlace_MPa, 20 * 0.87 * 1.06, 1e-5);
+  assertClose('FAC05 Phase 10 Retrofit 100mm RC jacket on 400x400 gives exact stiffnessGainRatio = (600/400)^4 = 5.0625', retLd1.stiffnessGainRatio, 5.0625, 1e-5);
+  assertTrue(
+    'FAC05 Phase 10 Retrofit 3-ply CFRP strictly raises confined f\'cc, axial & shear capacity; RC jacket boosts axial & shear',
+    retLd1.fcc_MPa > retLd1.fcInPlace_MPa &&
+      retLd1.phiPnFrp_kN > retLd1.phiPnOriginal_kN &&
+      retLd1.Vf_frp_kN > 0 &&
+      retLd1.phiVnFrp_kN > retLd1.phiVnOriginal_kN &&
+      retLd1.phiPnJacket_kN > retLd1.phiPnOriginal_kN &&
+      retLd1.phiVnJacket_kN > retLd1.phiVnOriginal_kN &&
+      retLd2.knowledgeFactorKappa === 1.0 &&
+      retLd1.knowledgeFactorKappa === 0.9
+  );
+
+  // 3) Independent Hand-vs-Software Equilibrium & Stiffness Audit (ETABS/SAFE/OpenSees/ABAQUS)
+  const auditPass = analyzeRcSoftwareAuditLab({
+    numStories: 6,
+    typicalStoryHeight_m: 3.2,
+    floorArea_m2: 320,
+    gravityLoad_kPa: 9.5,
+    modelGravityReaction_kN: 18400, // hand = 6*320*9.5 = 18240 -> 0.88% err
+    beamI_modifier: 0.35,
+    colI_modifier: 0.7,
+    modelPeriodT_s: 0.82, // Ta = 0.0466*(19.2^0.9) = 0.665 s -> within 0.65..1.65 Ta
+    Cs_code: 0.12,
+    modelDynamicBaseShear_kN: 2050, // Vstatic = 2188.8 -> ratio 0.936 in [0.85, 1.25]
+    elasticMaxStoryDrift_mm: 9.5, // deltaM = 5.5*9.5/1.0 = 52.25 mm -> 0.0163 <= 0.020
+    Cd_factor: 5.5,
+    importanceIe: 1.0,
+  });
+  assertTrue(
+    'FAC05 Phase 10 Software Audit compliant 6-story model passes all 5/5 checks',
+    auditPass.passedChecksCount === 5 &&
+      auditPass.totalChecksCount === 5 &&
+      auditPass.passesGravityAudit &&
+      auditPass.passesStiffnessModifiers &&
+      auditPass.passesPeriodSanity &&
+      auditPass.passesBaseShearScale &&
+      auditPass.passesDriftAudit
+  );
+
+  const auditFailAll = analyzeRcSoftwareAuditLab({
+    numStories: 6,
+    typicalStoryHeight_m: 3.2,
+    floorArea_m2: 320,
+    gravityLoad_kPa: 9.5,
+    modelGravityReaction_kN: 14500, // >20% gravity mismatch
+    beamI_modifier: 1.0, // uncracked mistake
+    colI_modifier: 1.0,
+    modelPeriodT_s: 0.25, // unrealistically stiff
+    Cs_code: 0.12,
+    modelDynamicBaseShear_kN: 1200, // unscaled dynamic shear < 0.85 Vstatic
+    elasticMaxStoryDrift_mm: 16.0, // inelastic drift 88 mm / 3200 = 2.75% > 2.0%
+    Cd_factor: 5.5,
+    importanceIe: 1.0,
+  });
+  assertTrue(
+    'FAC05 Phase 10 Software Audit flags all 5/5 modeling mistakes on uncracked unscaled buggy model',
+    auditFailAll.passedChecksCount === 0 &&
+      !auditFailAll.passesGravityAudit &&
+      !auditFailAll.passesStiffnessModifiers &&
+      !auditFailAll.passesPeriodSanity &&
+      !auditFailAll.passesBaseShearScale &&
+      !auditFailAll.passesDriftAudit &&
+      auditFailAll.warningsEn.length === 5
+  );
+
+  // 4) Integrated Capstone Project 10: Track A Exposure & Mix -> Track B Slab, Beam, Column/SCWB & Footing
+  const capPass = analyzeRcCapstoneProjects910({
+    exposure: 'exterior_urban',
+    fc_MPa: 30,
+    fy_MPa: 400,
+    numStories: 5,
+    spanLx_m: 5.0,
+    spanLy_m: 6.0,
+    slabThickness_mm: 200,
+    qDead_kPa: 6.0,
+    qLive_kPa: 2.5,
+    beamWidth_mm: 350,
+    beamDepth_mm: 550,
+    colSize_mm: 550,
+    footingSize_m: 3.2,
+    footingThick_mm: 680,
+    qAllSoil_kPa: 220,
+  });
+  assertTrue(
+    'FAC05 Phase 10 Capstone Project 10 well-proportioned 5-story urban building passes all 5 unified Track A->B stages',
+    capPass.allStagesPass &&
+      capPass.passesExposureFc &&
+      capPass.passesSlabThick &&
+      capPass.passesBeamFlexure &&
+      capPass.passesColumnAndScwb &&
+      capPass.passesFootingBearing &&
+      capPass.passesFootingPunching &&
+      capPass.minCoverSuper_mm === 40 &&
+      capPass.minCoverSoil_mm === 75
+  );
+
+  const capMarineFail = analyzeRcCapstoneProjects910({
+    exposure: 'marine_chloride',
+    fc_MPa: 28,
+    fy_MPa: 400,
+    numStories: 6,
+    spanLx_m: 5.5,
+    spanLy_m: 6.5,
+    slabThickness_mm: 160,
+    qDead_kPa: 6.5,
+    qLive_kPa: 3.0,
+    beamWidth_mm: 300,
+    beamDepth_mm: 500,
+    colSize_mm: 450,
+    footingSize_m: 2.2,
+    footingThick_mm: 400,
+    qAllSoil_kPa: 180,
+  });
+  assertTrue(
+    'FAC05 Phase 10 Capstone Project 10 marine chloride exposure enforces w/cm<=0.40 & cover=50mm and catches durability, slab & footing failures',
+    !capMarineFail.allStagesPass &&
+      !capMarineFail.passesExposureFc &&
+      !capMarineFail.passesSlabThick &&
+      !capMarineFail.passesFootingBearing &&
+      !capMarineFail.passesFootingPunching &&
+      capMarineFail.governingWcm <= 0.4 + 1e-6 &&
+      capMarineFail.minCoverSuper_mm === 50
+  );
 }
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

@@ -70,6 +70,11 @@ import { SteelCapstoneProjectsLab } from './SteelCapstoneProjectsLab';
 import { ConcreteMaterialsLab } from './ConcreteMaterialsLab';
 import { ConcreteMixFreshLab } from './ConcreteMixFreshLab';
 import { ConcreteHardenedLab } from './ConcreteHardenedLab';
+import { ConcreteExecutionQcLab } from './ConcreteExecutionQcLab';
+import { ConcreteDurabilitySpecialLab } from './ConcreteDurabilitySpecialLab';
+import { ConcreteRcMembersLab } from './ConcreteRcMembersLab';
+import { ConcreteRcAdvancedLab } from './ConcreteRcAdvancedLab';
+import { ConcretePhase10Studio } from './ConcretePhase10Studio';
 import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
 import { GeotechDiagram } from './GeotechDiagram';
 import { HighwayDiagram } from './HighwayDiagram';
@@ -1246,6 +1251,67 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'creep_ndt'
               ? ext.interactiveSandboxDefaultTab
               : 'compression_c39'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_execution_qc_lab' && (
+        <ConcreteExecutionQcLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'weather_evap' ||
+            ext.interactiveSandboxDefaultTab === 'qc_aci214'
+              ? ext.interactiveSandboxDefaultTab
+              : 'curing_maturity'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_durability_special_lab' && (
+        <ConcreteDurabilitySpecialLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'scc_flow_lab9' ||
+            ext.interactiveSandboxDefaultTab === 'special_carbon_mass'
+              ? ext.interactiveSandboxDefaultTab
+              : 'durability_service_life'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_rc_members_lab' && (
+        <ConcreteRcMembersLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'rc_shear_torsion_lab12' ||
+            ext.interactiveSandboxDefaultTab === 'rc_column_pm_lab13' ||
+            ext.interactiveSandboxDefaultTab === 'rc_slab_punching_lab14' ||
+            ext.interactiveSandboxDefaultTab === 'rc_anchorage_lab15' ||
+            ext.interactiveSandboxDefaultTab === 'rc_serviceability_lab16' ||
+            ext.interactiveSandboxDefaultTab === 'rc_footing_lab17'
+              ? ext.interactiveSandboxDefaultTab
+              : 'rc_flexure_lab11'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_rc_advanced_lab' && (
+        <ConcreteRcAdvancedLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'rc_wall_boundary_lab18' ||
+            ext.interactiveSandboxDefaultTab === 'rc_corbel_precast_lab18' ||
+            ext.interactiveSandboxDefaultTab === 'rc_prestress_bridge_lab19'
+              ? ext.interactiveSandboxDefaultTab
+              : 'rc_smf_joint_lab18'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'concrete_phase10_studio' && (
+        <ConcretePhase10Studio
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'rc_retrofit_frp_jacketing' ||
+            ext.interactiveSandboxDefaultTab === 'rc_software_audit' ||
+            ext.interactiveSandboxDefaultTab === 'rc_capstone_projects'
+              ? ext.interactiveSandboxDefaultTab
+              : 'rc_nonlinear_pushover'
           }
         />
       )}

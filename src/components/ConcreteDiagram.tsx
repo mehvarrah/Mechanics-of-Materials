@@ -717,6 +717,919 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
     );
   }
 
+  if (type === 'conc_batching_weather') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Batching, Transit & Hot/Cold Weather Envelope">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'زنجیره بچینگ تا تخلیه (ASTM C94) و مرزهای دمایی هوای سرد (ACI 306) و گرم (ACI 305)'
+            : 'Batching-to-Placement Chain (ASTM C94) & Hot/Cold Weather Envelopes (ACI 305/306)'}
+        </text>
+
+        {/* Top workflow strip */}
+        <rect x="16" y="32" width="84" height="36" rx="6" className="fill-white dark:fill-slate-900 stroke-emerald-600" strokeWidth="1.3" />
+        <text x="58" y="48" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[8px] font-bold">
+          {lang === 'fa' ? '۱. بچینگ وزنی' : '1. Weight Batch'}
+        </text>
+        <text x="58" y="61" textAnchor="middle" className="fill-slate-500 text-[7px]">±1% Cem · ±2% Agg</text>
+
+        <line x1="100" y1="50" x2="118" y2="50" stroke="#64748b" strokeWidth="1.4" />
+        <polygon points="118,47 123,50 118,53" fill="#64748b" />
+
+        <rect x="124" y="32" width="96" height="36" rx="6" className="fill-white dark:fill-slate-900 stroke-sky-600" strokeWidth="1.3" />
+        <text x="172" y="48" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[8px] font-bold">
+          {lang === 'fa' ? '۲. حمل تراک‌میکسر' : '2. Ready-Mix Transit'}
+        </text>
+        <text x="172" y="61" textAnchor="middle" className="fill-slate-500 text-[7px]">≤ 90 min / 300 rev</text>
+
+        <line x1="220" y1="50" x2="238" y2="50" stroke="#64748b" strokeWidth="1.4" />
+        <polygon points="238,47 243,50 238,53" fill="#64748b" />
+
+        <rect x="244" y="32" width="160" height="36" rx="6" className="fill-white dark:fill-slate-900 stroke-amber-600" strokeWidth="1.3" />
+        <text x="324" y="48" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[8px] font-bold">
+          {lang === 'fa' ? '۳. کنترل تحویل و تخلیه' : '3. Delivery Check & Pour'}
+        </text>
+        <text x="324" y="61" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[7px] font-semibold">
+          {lang === 'fa' ? 'ممنوعیت افزودن آب آزاد در کارگاه' : 'No Unauthorized Site Water!'}
+        </text>
+
+        {/* Bottom Temperature & Evaporation Envelope */}
+        <rect x="16" y="80" width="388" height="106" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <text x="210" y="96" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[8.5px] font-bold">
+          {lang === 'fa' ? 'نوار دمای بتن تازه و آستانه‌های حفاظتی (°C)' : 'Fresh Concrete Temperature Spectrum & Protection Zones (°C)'}
+        </text>
+
+        {/* Cold Zone */}
+        <rect x="30" y="108" width="96" height="36" rx="4" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.2" />
+        <text x="78" y="123" textAnchor="middle" fill="#1d4ed8" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'هوای سرد (ACI 306)' : 'Cold (ACI 306)'}
+        </text>
+        <text x="78" y="136" textAnchor="middle" fill="#1e40af" className="text-[7.2px]">
+          {lang === 'fa' ? 'حداقل ۱۰–۱۳°C · حفاظ ≥3.5MPa' : 'Min 10–13°C · Protect ≥3.5MPa'}
+        </text>
+
+        {/* Ideal Zone */}
+        <rect x="132" y="108" width="146" height="36" rx="4" fill="#d1fae5" stroke="#059669" strokeWidth="1.2" />
+        <text x="205" y="123" textAnchor="middle" fill="#065f46" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'بازه بهینه اجرا (۱۰ تا ۳۰°C)' : 'Optimal Placement (10–30°C)'}
+        </text>
+        <text x="205" y="136" textAnchor="middle" fill="#047857" className="text-[7.2px]">
+          {lang === 'fa' ? 'تبخیر E < 0.50 kg/m²/h' : 'Evap E < 0.50 kg/m²/h'}
+        </text>
+
+        {/* Hot Zone */}
+        <rect x="284" y="108" width="106" height="36" rx="4" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.2" />
+        <text x="337" y="123" textAnchor="middle" fill="#b91c1c" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'هوای گرم (> 32°C)' : 'Hot (> 32°C)'}
+        </text>
+        <text x="337" y="136" textAnchor="middle" fill="#991b1b" className="text-[7.2px]">
+          {lang === 'fa' ? 'E ≥ 1.0 → ترک پلاستیک!' : 'E ≥ 1.0 → Plastic Cracks!'}
+        </text>
+
+        <text x="210" y="168" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.8px] font-mono">
+          E = 5 · [(Tc + 18)^2.5 − r·(Ta + 18)^2.5] · (V + 4) × 10⁻⁶  (kg/m²/h)
+        </text>
+
+        <text x="210" y="204" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.4px] font-semibold">
+          {lang === 'fa'
+            ? 'در هوای گرم یخ پولکی و سایه‌بان سنگ‌دانه، و در هوای سرد پتوی عایق و گرمایش آب مانع افت مقاومت می‌شوند'
+            : 'Use shaved ice & shaded aggregates in hot weather; insulated blankets & heated water in cold weather'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_vibration_curing') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Layered Vibration and Curing Strength Curves">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'الگوی ویبره‌زنی لایه‌ای (ACI 309) و مقایسه رشد مقاومت در رژیم‌های عمل‌آوری (ACI 308)'
+            : 'Layered Internal Vibration (ACI 309) & Curing Regime Strength Curves (ACI 308)'}
+        </text>
+
+        {/* Left panel: Layered Vibration */}
+        <rect x="16" y="32" width="174" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <text x="103" y="47" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[8.4px] font-bold">
+          {lang === 'fa' ? '۱. ویبره قائم لایه‌ای (نفوذ ۱۰–۱۵ cm)' : '1. Vertical Layered Vibration'}
+        </text>
+        {/* Formwork & two lifts */}
+        <rect x="34" y="62" width="138" height="46" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        <rect x="34" y="108" width="138" height="46" fill="#cbd5e1" stroke="#475569" strokeWidth="1.3" />
+        <line x1="34" y1="108" x2="172" y2="108" stroke="#0f766e" strokeWidth="1.5" strokeDasharray="4 2" />
+        {/* Vibrator poker penetrating 10-15 cm into lower lift */}
+        <rect x="70" y="54" width="8" height="68" rx="3" fill="#0f766e" />
+        <ellipse cx="74" cy="108" rx="22" ry="16" fill="none" stroke="#14b8a6" strokeWidth="1.2" strokeDasharray="3 2" />
+        <rect x="124" y="54" width="8" height="68" rx="3" fill="#0284c7" />
+        <ellipse cx="128" cy="108" rx="22" ry="16" fill="none" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3 2" />
+        <text x="103" y="170" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.6px]">
+          {lang === 'fa' ? 'فاصله نقاط ≤ 1.5 R · خروج آهسته ۵–۱۵ ثانیه' : 'Spacing ≤ 1.5 R · Withdraw slowly (5–15 s)'}
+        </text>
+
+        {/* Right panel: Curing Curves */}
+        <rect x="200" y="32" width="204" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <text x="302" y="47" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[8.4px] font-bold">
+          {lang === 'fa' ? '۲. اثر عمل‌آوری بر درصد مقاومت ۲۸روزه' : '2. Curing Duration vs. Relative Strength'}
+        </text>
+        <line x1="226" y1="162" x2="392" y2="162" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="226" y1="58" x2="226" y2="162" stroke="#64748b" strokeWidth="1.2" />
+        {/* Continuous moist */}
+        <path d="M 226 162 Q 254 96 312 76 T 388 64" fill="none" stroke="#059669" strokeWidth="2.4" />
+        <text x="386" y="60" textAnchor="end" fill="#059669" className="text-[7px] font-bold">
+          {lang === 'fa' ? 'مرطوب مداوم (۱۰۰٪+)' : 'Moist Continuous'}
+        </text>
+        {/* 7-day moist */}
+        <path d="M 226 162 Q 252 100 282 90 L 388 86" fill="none" stroke="#0284c7" strokeWidth="1.9" />
+        <text x="386" y="83" textAnchor="end" fill="#0284c7" className="text-[7px] font-bold">
+          {lang === 'fa' ? '۷ روز مرطوب (~۹۰٪)' : '7-Day Moist'}
+        </text>
+        {/* 3-day moist */}
+        <path d="M 226 162 Q 248 112 268 108 L 388 104" fill="none" stroke="#d97706" strokeWidth="1.8" strokeDasharray="4 2" />
+        <text x="386" y="101" textAnchor="end" fill="#d97706" className="text-[7px] font-bold">
+          {lang === 'fa' ? '۳ روز مرطوب (~۸۰٪)' : '3-Day Moist'}
+        </text>
+        {/* Air dry */}
+        <path d="M 226 162 Q 246 130 272 128 L 388 126" fill="none" stroke="#dc2626" strokeWidth="2" />
+        <text x="386" y="123" textAnchor="end" fill="#dc2626" className="text-[7px] font-bold">
+          {lang === 'fa' ? 'هوای خشک (~۵۵٪!)' : 'Uncured Air (~55%!)'}
+        </text>
+        <text x="308" y="176" textAnchor="middle" className="fill-slate-500 text-[7.3px]">
+          {lang === 'fa' ? 'سن بتن: ۱ ← ۳ ← ۷ ← ۲۸ ← ۹۰ روز' : 'Concrete Age: 1 → 3 → 7 → 28 → 90 days'}
+        </text>
+
+        <text x="210" y="204" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.4px] font-semibold">
+          {lang === 'fa'
+            ? 'بلوغ بتن: M = Σ(T − T₀)·Δt — در عمل‌آوری بخار دمای مغز باید ≤ ۶۵–۷۰°C بماند تا ریسک DEF فعال نشود'
+            : 'Maturity M = Σ(T − T₀)·Δt — Cap steam-curing peak temperature ≤ 65–70°C to avoid DEF'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_qc_control_chart') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="ACI 214 Statistical QC and ACI 318 Acceptance Chart">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'نمودار کنترل کیفیت آماری (ACI 214) و دو شرط پذیرش مقاومت ۲۸روزه (ACI 318)'
+            : 'Statistical Concrete QC Chart (ACI 214) & Dual Acceptance Criteria (ACI 318)'}
+        </text>
+
+        {/* Chart Area */}
+        <rect x="20" y="32" width="380" height="148" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <line x1="48" y1="158" x2="384" y2="158" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="48" y1="44" x2="48" y2="158" stroke="#64748b" strokeWidth="1.2" />
+
+        {/* Horizontal Reference Lines */}
+        {/* Target f'cr */}
+        <line x1="48" y1="68" x2="384" y2="68" stroke="#059669" strokeWidth="1.3" strokeDasharray="5 3" />
+        <text x="54" y="64" fill="#059669" className="text-[7.5px] font-bold">f'cr (Target Mean)</text>
+
+        {/* Specified f'c */}
+        <line x1="48" y1="102" x2="384" y2="102" stroke="#0284c7" strokeWidth="1.6" />
+        <text x="54" y="98" fill="#0284c7" className="text-[7.5px] font-bold">f'c (Avg-3 Floor)</text>
+
+        {/* Individual lower limit f'c - 3.5 */}
+        <line x1="48" y1="132" x2="384" y2="132" stroke="#dc2626" strokeWidth="1.4" strokeDasharray="3 3" />
+        <text x="54" y="143" fill="#dc2626" className="text-[7.4px] font-bold">f'c − 3.5 MPa (or 0.90 f'c)</text>
+
+        {/* Sample Individual Points */}
+        <polyline
+          fill="none"
+          stroke="#94a3b8"
+          strokeWidth="1.2"
+          points="72,82 104,70 136,88 168,62 200,96 232,124 264,74 296,66 328,78 360,64"
+        />
+        {[
+          [72, 82],
+          [104, 70],
+          [136, 88],
+          [168, 62],
+          [200, 96],
+          [232, 124],
+          [264, 74],
+          [296, 66],
+          [328, 78],
+          [360, 64],
+        ].map(([cx, cy], idx) => (
+          <circle
+            key={idx}
+            cx={cx}
+            cy={cy}
+            r="3.2"
+            fill={cy > 118 ? '#f59e0b' : '#0f766e'}
+          />
+        ))}
+
+        {/* Moving Average 3-Test Curve */}
+        <polyline
+          fill="none"
+          stroke="#0f766e"
+          strokeWidth="2.4"
+          points="136,80 168,73 200,82 232,94 264,98 296,88 328,73 360,69"
+        />
+        <text x="380" y="56" textAnchor="end" fill="#0f766e" className="text-[7.6px] font-bold">
+          {lang === 'fa' ? '— میانگین متحرک ۳تایی' : '— 3-Test Moving Avg'}
+        </text>
+        <text x="216" y="172" textAnchor="middle" className="fill-slate-500 text-[7.5px]">
+          {lang === 'fa' ? 'شماره آزمون متوالی ۲۸روزه (میانگین ۲ استوانه ۱۵۰×۳۰۰ از هر بچ)' : 'Consecutive 28-Day Test Number (Avg of Companion Cylinders)'}
+        </text>
+
+        <text x="210" y="202" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.4px] font-semibold">
+          {lang === 'fa'
+            ? 'شرط پذیرش ACI 318: (۱) میانگین هر ۳ آزمون متوالی ≥ f\'c  و  (۲) هیچ تک‌آزمونی زیر f\'c − 3.5 MPa (یا 0.90 f\'c) نباشد'
+            : 'ACI 318 Acceptance: (1) Every 3-test average ≥ f\'c  AND  (2) No single test below f\'c − 3.5 MPa (or 0.90 f\'c)'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_durability_tuutti') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Tuutti Corrosion Service Life & Chloride/Carbonation Ingress">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa'
+            ? 'مدل دومرحله‌ای عمر مفید توتی (Tuutti) و نفوذ کلرید / کربناسیون به میلگرد'
+            : 'Tuutti Two-Stage Service-Life Model & Chloride / Carbonation Ingress'}
+        </text>
+        {/* Left panel: Tuutti two-stage curve */}
+        <rect x="16" y="30" width="194" height="152" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <line x1="36" y1="162" x2="198" y2="162" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="36" y1="44" x2="36" y2="162" stroke="#64748b" strokeWidth="1.2" />
+        <rect x="36" y="44" width="100" height="118" fill="#dcfce7" opacity="0.35" />
+        <rect x="136" y="44" width="62" height="118" fill="#fee2e2" opacity="0.45" />
+        <line x1="136" y1="44" x2="136" y2="162" stroke="#dc2626" strokeWidth="1.3" strokeDasharray="4 3" />
+        {/* Initiation flat then propagation ramp */}
+        <polyline fill="none" stroke="#0f766e" strokeWidth="2.4" points="36,156 136,156" />
+        <path d="M 136 156 Q 165 135 194 58" fill="none" stroke="#dc2626" strokeWidth="2.6" />
+        <line x1="36" y1="84" x2="198" y2="84" stroke="#b45309" strokeWidth="1.1" strokeDasharray="3 3" />
+        <text x="86" y="60" textAnchor="middle" fill="#047857" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'مرحله ۱: آغاز (t_i)' : 'Stage 1: Initiation (t_i)'}
+        </text>
+        <text x="167" y="60" textAnchor="middle" fill="#b91c1c" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'گسترش (t_p)' : 'Prop. (t_p)'}
+        </text>
+        <text x="42" y="80" fill="#b45309" className="text-[7px] font-bold">
+          {lang === 'fa' ? 'آستانه ترک و پوسته‌شدن' : 'Spalling Limit State'}
+        </text>
+        <text x="136" y="175" textAnchor="middle" fill="#dc2626" className="text-[7.2px] font-bold">
+          {lang === 'fa' ? 'رفع رویینگی' : 'Depassivation'}
+        </text>
+
+        {/* Right panel: Cover cross-section with Cl- & CO2 front */}
+        <rect x="220" y="30" width="184" height="152" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
+        <rect x="234" y="54" width="156" height="104" rx="4" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        {/* Carbonated / Chloride front */}
+        <rect x="234" y="54" width="156" height="38" rx="2" fill="#f59e0b" opacity="0.28" />
+        <line x1="234" y1="92" x2="390" y2="92" stroke="#d97706" strokeWidth="1.6" strokeDasharray="4 2" />
+        <text x="312" y="70" textAnchor="middle" fill="#92400e" className="text-[7.6px] font-bold">
+          {lang === 'fa' ? 'جبهه نفوذ کلرید Cl⁻ و کربناسیون CO₂' : 'Cl⁻ Diffusion & CO₂ Carbonation Front'}
+        </text>
+        {/* Rebars & rust expansion */}
+        <circle cx="275" cy="116" r="11" fill="#ef4444" opacity="0.28" />
+        <circle cx="275" cy="116" r="7.5" fill="#475569" stroke="#b91c1c" strokeWidth="1.5" />
+        <circle cx="348" cy="116" r="7.5" fill="#475569" stroke="#0f766e" strokeWidth="1.5" />
+        <path d="M 275 106 L 263 54 M 275 106 L 290 54" stroke="#dc2626" strokeWidth="1.3" strokeDasharray="2 2" />
+        {/* Cover dimension arrow */}
+        <line x1="372" y1="54" x2="372" y2="108" stroke="#0284c7" strokeWidth="1.5" />
+        <text x="366" y="85" textAnchor="end" fill="#0284c7" className="text-[7.5px] font-bold">c</text>
+        <text x="312" y="146" textAnchor="middle" className="fill-slate-700 text-[7.3px] font-semibold">
+          {lang === 'fa' ? 'انبساط زنگ ۲–۶ برابر ← ترک و پوسته‌شدن' : 'Rust expands 2–6× → Cover Spalling'}
+        </text>
+
+        <text x="210" y="204" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.4px] font-semibold">
+          {lang === 'fa'
+            ? 'قانون دوم فیک: زمان آغاز خوردگی با مجذور پوشش (c²) افزایش و با نفوذپذیری (D_app) کاهش می‌یابد'
+            : 'Fick’s 2nd Law: Initiation time scales with cover squared (c²) and inversely with diffusivity (D_app)'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_crack_pathology_atlas') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Concrete Crack Pathology Atlas">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa'
+            ? 'اطلس تشخیص آسیب‌شناسی ترک‌های بتن (پیش از سخت‌شدن در برابر سخت‌شده و سازه‌ای)'
+            : 'Forensic Concrete Crack Atlas (Pre-Hardening vs. Hardened & Structural)'}
+        </text>
+
+        {/* Box 1: Plastic Shrinkage (0.5-6h) */}
+        <rect x="14" y="29" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.3" />
+        <text x="76" y="42" textAnchor="middle" fill="#b45309" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'جمع‌شدگی پلاستیک (۰.۵–۶h)' : 'Plastic Shrinkage (0.5–6h)'}
+        </text>
+        <path d="M 32 54 L 46 68 M 52 52 L 68 72 M 78 55 L 95 75 M 102 56 L 116 70" stroke="#d97706" strokeWidth="1.8" strokeLinecap="round" />
+        <text x="76" y="94" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'موازی کم‌عمق در دال بادخور' : 'Shallow parallel diagonal in slabs'}
+        </text>
+
+        {/* Box 2: Plastic Settlement (1-4h) */}
+        <rect x="148" y="29" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-orange-400" strokeWidth="1.3" />
+        <text x="210" y="42" textAnchor="middle" fill="#c2410c" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'نشست پلاستیک (۱–۴h)' : 'Plastic Settlement (1–4h)'}
+        </text>
+        <circle cx="184" cy="72" r="5" fill="#475569" />
+        <circle cx="236" cy="72" r="5" fill="#475569" />
+        <line x1="184" y1="50" x2="184" y2="66" stroke="#ea580c" strokeWidth="2" />
+        <line x1="236" y1="50" x2="236" y2="66" stroke="#ea580c" strokeWidth="2" />
+        <text x="210" y="94" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'دقیقاً روی امتداد میلگرد بالایی' : 'Directly along top rebar lines'}
+        </text>
+
+        {/* Box 3: Map / ASR / Freeze-Thaw */}
+        <rect x="282" y="29" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-purple-400" strokeWidth="1.3" />
+        <text x="344" y="42" textAnchor="middle" fill="#7e22ce" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'نقشه‌ای / ASR (ماه‌ها–سال‌ها)' : 'Map Cracking / ASR (Yrs)'}
+        </text>
+        <path d="M 304 54 L 324 64 L 316 80 M 324 64 L 348 58 L 364 72 L 382 62 M 348 58 L 344 82" fill="none" stroke="#9333ea" strokeWidth="1.6" />
+        <text x="344" y="94" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'شبکه چندضلعی + ژل سفید ASR' : 'Polygonal mesh + white ASR gel'}
+        </text>
+
+        {/* Box 4: Thermal / Drying Restraint */}
+        <rect x="14" y="112" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-sky-400" strokeWidth="1.3" />
+        <text x="76" y="125" textAnchor="middle" fill="#0369a1" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'حرارتی و خشک‌شدن مقید' : 'Restrained Thermal/Drying'}
+        </text>
+        <rect x="28" y="135" width="96" height="28" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
+        <line x1="56" y1="135" x2="56" y2="163" stroke="#0284c7" strokeWidth="1.8" />
+        <line x1="94" y1="135" x2="94" y2="163" stroke="#0284c7" strokeWidth="1.8" />
+        <text x="76" y="177" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'سرتاسری قائم در دیوار مقید به پی' : 'Full-height vertical in walls'}
+        </text>
+
+        {/* Box 5: Structural Flexure vs Shear */}
+        <rect x="148" y="112" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-rose-500" strokeWidth="1.3" />
+        <text x="210" y="125" textAnchor="middle" fill="#be123c" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'سازه‌ای: خمش و برش ۴۵°' : 'Structural: Flexure & 45° Shear'}
+        </text>
+        <rect x="160" y="136" width="100" height="26" fill="#e2e8f0" stroke="#475569" strokeWidth="1" />
+        <line x1="168" y1="162" x2="182" y2="142" stroke="#dc2626" strokeWidth="1.8" />
+        <line x1="252" y1="162" x2="238" y2="142" stroke="#dc2626" strokeWidth="1.8" />
+        <line x1="202" y1="162" x2="202" y2="146" stroke="#2563eb" strokeWidth="1.6" />
+        <line x1="218" y1="162" x2="218" y2="146" stroke="#2563eb" strokeWidth="1.6" />
+        <text x="210" y="177" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'برش مایل نزدیک تکیه‌گاه (خطر ترد!)' : '45° shear near support (brittle!)'}
+        </text>
+
+        {/* Box 6: Corrosion Delamination */}
+        <rect x="282" y="112" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-red-500" strokeWidth="1.3" />
+        <text x="344" y="125" textAnchor="middle" fill="#b91c1c" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'خوردگی میلگرد و پوسته‌شدن' : 'Rebar Corrosion Spalling'}
+        </text>
+        <line x1="300" y1="152" x2="388" y2="152" stroke="#991b1b" strokeWidth="2.4" />
+        <path d="M 304 146 L 384 146" stroke="#b91c1c" strokeWidth="1.5" strokeDasharray="3 2" />
+        <text x="344" y="177" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'لکه زنگ‌زدگی موازی میلگردها' : 'Rust staining along bar lines'}
+        </text>
+
+        <text x="210" y="206" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.3px] font-semibold">
+          {lang === 'fa'
+            ? 'اصل طلایی آسیب‌شناسی (ACI 224.1R): هرگز پیش از تشخیص علت و فعال/غیرفعال‌بودن ترک، اقدام به تزریق یا ترمیم نکنید'
+            : 'Forensic Golden Rule (ACI 224.1R): Never inject or patch a crack before diagnosing root cause & active vs. dormant status'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_scc_hpc_frc') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="SCC Tests, UHPC Dense Packing & FRC Toughness">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa'
+            ? 'بتن‌های ویژه: سه‌گانه SCC (جریان/J-Ring/L-Box)، تراکم UHPC و چقرمگی الیافی FRC'
+            : 'Special Concretes: SCC Flow/J-Ring/L-Box, UHPC Packing & FRC Post-Crack Toughness'}
+        </text>
+
+        {/* Panel 1: SCC Slump Flow & J-Ring */}
+        <rect x="14" y="30" width="128" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-400" strokeWidth="1.2" />
+        <text x="78" y="45" textAnchor="middle" fill="#047857" className="text-[8.2px] font-bold">
+          {lang === 'fa' ? '۱) بتن خودتراکم SCC' : '1) SCC Flow & J-Ring'}
+        </text>
+        <circle cx="78" cy="96" r="36" fill="#10b981" opacity="0.22" stroke="#059669" strokeWidth="1.6" />
+        <circle cx="78" cy="96" r="22" fill="none" stroke="#334155" strokeWidth="1.5" strokeDasharray="3 4" />
+        <line x1="42" y1="96" x2="114" y2="96" stroke="#047857" strokeWidth="1.2" />
+        <text x="78" y="93" textAnchor="middle" fill="#065f46" className="text-[7.2px] font-bold">SF: 660–750 mm</text>
+        <text x="78" y="148" textAnchor="middle" className="fill-slate-600 text-[7.1px]">
+          {lang === 'fa' ? 'Δ J-Ring ≤ 25 mm | H₂/H₁ ≥ 0.80' : 'Δ J-Ring ≤ 25 mm | L-Box ≥ 0.80'}
+        </text>
+        <text x="78" y="162" textAnchor="middle" fill="#b45309" className="text-[7px] font-semibold">
+          {lang === 'fa' ? 'VSI ≤ 1 و فشار کامل قالب' : 'VSI ≤ 1 & Full Fluid Head'}
+        </text>
+
+        {/* Panel 2: HPC / UHPC Dense Packing */}
+        <rect x="148" y="30" width="124" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-indigo-400" strokeWidth="1.2" />
+        <text x="210" y="45" textAnchor="middle" fill="#4338ca" className="text-[8.2px] font-bold">
+          {lang === 'fa' ? '۲) تراکم ذرات UHPC' : '2) UHPC Dense Packing'}
+        </text>
+        <rect x="166" y="58" width="88" height="72" rx="6" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="1.2" />
+        <circle cx="188" cy="82" r="11" fill="#6366f1" opacity="0.65" />
+        <circle cx="215" cy="80" r="12" fill="#6366f1" opacity="0.65" />
+        <circle cx="236" cy="96" r="10" fill="#6366f1" opacity="0.65" />
+        <circle cx="194" cy="108" r="11" fill="#6366f1" opacity="0.65" />
+        <circle cx="217" cy="109" r="9" fill="#6366f1" opacity="0.65" />
+        {/* Silica fume nano/micro-fillers + steel micro-fibers */}
+        <circle cx="202" cy="94" r="3" fill="#0f766e" />
+        <circle cx="226" cy="86" r="3" fill="#0f766e" />
+        <circle cx="177" cy="98" r="3" fill="#0f766e" />
+        <line x1="176" y1="68" x2="196" y2="74" stroke="#1e293b" strokeWidth="1.6" />
+        <line x1="224" y1="116" x2="244" y2="108" stroke="#1e293b" strokeWidth="1.6" />
+        <text x="210" y="148" textAnchor="middle" className="fill-slate-600 text-[7.1px]">
+          {lang === 'fa' ? 'w/cm ≈ 0.20 + دوده سیلیسی' : 'w/cm ≈ 0.20 + Silica Fume'}
+        </text>
+        <text x="210" y="162" textAnchor="middle" fill="#4338ca" className="text-[7px] font-semibold">
+          {lang === 'fa' ? 'f\'c > 120 MPa + الیاف فولادی' : 'f\'c > 120 MPa + Steel Fibers'}
+        </text>
+
+        {/* Panel 3: FRC Load-Deflection Toughness */}
+        <rect x="278" y="30" width="128" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-rose-400" strokeWidth="1.2" />
+        <text x="342" y="45" textAnchor="middle" fill="#be123c" className="text-[8.2px] font-bold">
+          {lang === 'fa' ? '۳) چقرمگی پس‌ازترک FRC' : '3) FRC Crack Bridging'}
+        </text>
+        <line x1="292" y1="138" x2="396" y2="138" stroke="#64748b" strokeWidth="1.1" />
+        <line x1="292" y1="58" x2="292" y2="138" stroke="#64748b" strokeWidth="1.1" />
+        {/* Plain concrete brittle drop */}
+        <polyline fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="3 2" points="292,138 312,72 315,138" />
+        {/* FRC residual load */}
+        <path d="M 292 138 L 313 68 Q 332 90 356 96 T 392 114" fill="none" stroke="#e11d48" strokeWidth="2.3" />
+        <text x="358" y="84" textAnchor="middle" fill="#be123c" className="text-[7.1px] font-bold">
+          {lang === 'fa' ? 'جذب انرژی پس‌ازترک' : 'Post-Crack Toughness'}
+        </text>
+        <text x="342" y="152" textAnchor="middle" className="fill-slate-600 text-[7px]">
+          {lang === 'fa' ? 'میکرو: ترک پلاستیک | ماکرو: چقرمگی' : 'Micro: plastic | Macro: C1609'}
+        </text>
+
+        <text x="210" y="205" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.2px] font-semibold">
+          {lang === 'fa'
+            ? 'SCC بدون ویبره متراکم می‌شود | HPC/UHPC با حذف تخلخل مویین | FRC با پل‌زدن الیاف روی ترک تردی را مهار می‌کند'
+            : 'SCC consolidates without vibration | HPC/UHPC eliminates capillary pores | FRC bridges cracks for ductile energy absorption'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_special_mass_carbon') {
+    return (
+      <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Mass Concrete Thermal Gradient & Embodied CO2 Comparison">
+        <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10.5px] font-bold">
+          {lang === 'fa'
+            ? 'بتن حجیم (کنترل ΔT ≤ 20°C)، لوله ترمی زیرآب و کاهش ردپای کربن (OPC در برابر SCM / LC3)'
+            : 'Mass Concrete Thermal Control (ΔT ≤ 20°C), Tremie Pour & Embodied CO₂ Reduction (LC3)'}
+        </text>
+
+        {/* Left: Mass concrete thermal dome */}
+        <rect x="14" y="30" width="194" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
+        <text x="111" y="45" textAnchor="middle" fill="#b45309" className="text-[8.3px] font-bold">
+          {lang === 'fa' ? 'پروفیل دمای بتن حجیم (ACI 207.1R)' : 'Mass Concrete Core vs Surface (ACI 207.1R)'}
+        </text>
+        <rect x="36" y="58" width="150" height="84" rx="4" fill="#fef3c7" stroke="#b45309" strokeWidth="1.2" />
+        <ellipse cx="111" cy="100" rx="46" ry="26" fill="#ef4444" opacity="0.32" />
+        <text x="111" y="97" textAnchor="middle" fill="#991b1b" className="text-[7.8px] font-bold">Core T_max ≤ 70°C</text>
+        <text x="111" y="109" textAnchor="middle" fill="#991b1b" className="text-[7px]">(DEF Safety Cap)</text>
+        <text x="111" y="68" textAnchor="middle" fill="#0369a1" className="text-[7.2px] font-bold">
+          {lang === 'fa' ? 'سطح عایق‌بندی‌شده: ΔT ≤ 20°C' : 'Insulated Surface: ΔT ≤ 20°C'}
+        </text>
+        <text x="111" y="158" textAnchor="middle" className="fill-slate-600 text-[7.2px]">
+          {lang === 'fa' ? 'پوزولان/سرباره + یخ پولکی + لوله خنک‌کننده' : 'Slag/Pozzolan + Ice Cooling + Thermal Blanket'}
+        </text>
+
+        {/* Right: Embodied CO2 bar comparison */}
+        <rect x="216" y="30" width="190" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-400" strokeWidth="1.2" />
+        <text x="311" y="45" textAnchor="middle" fill="#047857" className="text-[8.3px] font-bold">
+          {lang === 'fa' ? 'کربن نهفته (kg CO₂e/m³ — عیار ۳۸۰)' : 'Embodied CO₂ (kg CO₂e/m³ @ 380 kg/m³)'}
+        </text>
+        {/* OPC Bar */}
+        <text x="226" y="72" className="fill-slate-700 text-[7.5px] font-bold">100% OPC</text>
+        <rect x="282" y="62" width="108" height="14" rx="3" fill="#ef4444" opacity="0.82" />
+        <text x="386" y="72" textAnchor="end" fill="#fff" className="text-[7px] font-bold">~347</text>
+        {/* 25% Fly Ash */}
+        <text x="226" y="98" className="fill-slate-700 text-[7.5px] font-bold">25% FA</text>
+        <rect x="282" y="88" width="85" height="14" rx="3" fill="#f59e0b" opacity="0.85" />
+        <text x="363" y="98" textAnchor="end" fill="#fff" className="text-[7px] font-bold">~275</text>
+        {/* 40% Slag */}
+        <text x="226" y="124" className="fill-slate-700 text-[7.5px] font-bold">40% Slag</text>
+        <rect x="282" y="114" width="72" height="14" rx="3" fill="#10b981" opacity="0.85" />
+        <text x="350" y="124" textAnchor="end" fill="#fff" className="text-[7px] font-bold">~233</text>
+        {/* LC3 */}
+        <text x="226" y="150" className="fill-slate-700 text-[7.5px] font-bold">LC3 (~45%)</text>
+        <rect x="282" y="140" width="66" height="14" rx="3" fill="#0d9488" opacity="0.92" />
+        <text x="344" y="150" textAnchor="end" fill="#fff" className="text-[7px] font-bold">~222</text>
+
+        <text x="311" y="172" textAnchor="middle" fill="#047857" className="text-[7.2px] font-semibold">
+          {lang === 'fa' ? 'کاهش ۳۰ تا ۴۰٪ CO₂ + بهبود دوام کلریدی' : '30–40% CO₂ Reduction + Better Cl⁻ Resistance'}
+        </text>
+
+        <text x="210" y="205" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.2px] font-semibold">
+          {lang === 'fa'
+            ? 'بتن سبک (λ < 1) · بتن سنگین باریت · شاتکریت · RCC · زیرآب (ترمی) · RCA · چاپ سه‌بعدی (3DCP)'
+            : 'Lightweight (λ < 1) · Heavyweight Barite · Shotcrete · RCC · Tremie · RCA · 3D-Printed Concrete (3DCP)'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_rc_cracking_phi') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="RC 3-Stage Behavior and ACI 318 Strength Reduction Factor phi">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'سه مرحله رفتار بتن‌آرمه (Mcr → سرویس → نهایی) و نمودار ضریب کاهش مقاومت φ(εt)'
+            : 'RC 3-Stage Flexural Response (I: Uncracked · II: Cracked · III: Ultimate) & ACI 318 φ(εt)'}
+        </text>
+        {/* Left Panel: Moment-Curvature 3 stages */}
+        <rect x="14" y="30" width="190" height="155" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-400" strokeWidth="1.2" />
+        <text x="109" y="45" textAnchor="middle" fill="#047857" className="text-[8.2px] font-bold">
+          {lang === 'fa' ? 'نمودار لنگر–انحنا (M–κ)' : 'Moment–Curvature (M–κ)'}
+        </text>
+        <line x1="34" y1="166" x2="192" y2="166" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="34" y1="56" x2="34" y2="166" stroke="#64748b" strokeWidth="1.2" />
+        <path d="M 34 166 L 56 128 L 116 78 C 145 72, 170 70, 188 73" fill="none" stroke="#0d9488" strokeWidth="2.4" />
+        <circle cx="56" cy="128" r="3.2" fill="#d97706" />
+        <text x="66" y="135" fill="#b45309" className="text-[7.3px] font-bold">M_cr (I→II)</text>
+        <circle cx="116" cy="78" r="3.2" fill="#2563eb" />
+        <text x="116" y="68" textAnchor="middle" fill="#1d4ed8" className="text-[7.3px] font-bold">M_y (Yield)</text>
+        <circle cx="188" cy="73" r="3.2" fill="#dc2626" />
+        <text x="172" y="90" textAnchor="middle" fill="#dc2626" className="text-[7.3px] font-bold">M_n (εcu=0.003)</text>
+        <text x="112" y="180" textAnchor="middle" className="fill-slate-500 text-[7px]">Curvature κ = εcu / c</text>
+
+        {/* Right Panel: ACI 318-19 phi(eps_t) curve */}
+        <rect x="214" y="30" width="192" height="155" rx="8" className="fill-white dark:fill-slate-900 stroke-sky-400" strokeWidth="1.2" />
+        <text x="310" y="45" textAnchor="middle" fill="#0369a1" className="text-[8.2px] font-bold">
+          {lang === 'fa' ? 'منحنی φ برحسب εt (ACI 318-19)' : 'ACI 318-19 Strength Factor φ(εt)'}
+        </text>
+        <line x1="234" y1="166" x2="394" y2="166" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="234" y1="58" x2="234" y2="166" stroke="#64748b" strokeWidth="1.2" />
+        {/* Tied curve: 0.65 -> 0.90 */}
+        <path d="M 234 134 L 278 134 L 336 74 L 392 74" fill="none" stroke="#0284c7" strokeWidth="2.4" />
+        {/* Spiral dashed curve: 0.75 -> 0.90 */}
+        <path d="M 234 110 L 278 110 L 336 74" fill="none" stroke="#7c3aed" strokeWidth="1.6" strokeDasharray="4 2" />
+        <line x1="278" y1="62" x2="278" y2="166" stroke="#cbd5e1" strokeDasharray="3 2" />
+        <line x1="336" y1="62" x2="336" y2="166" stroke="#cbd5e1" strokeDasharray="3 2" />
+        <text x="254" y="128" textAnchor="middle" fill="#0284c7" className="text-[7.2px] font-bold">0.65 (Tied)</text>
+        <text x="254" y="104" textAnchor="middle" fill="#7c3aed" className="text-[6.8px] font-bold">0.75 (Spiral)</text>
+        <text x="364" y="69" textAnchor="middle" fill="#047857" className="text-[7.4px] font-bold">φ = 0.90</text>
+        <text x="278" y="177" textAnchor="middle" className="fill-slate-600 text-[7px]">εty</text>
+        <text x="336" y="177" textAnchor="middle" className="fill-slate-600 text-[7px]">εty+0.003</text>
+        <text x="368" y="102" textAnchor="middle" fill="#047857" className="text-[7px]">Tension-Ctrl</text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.5px] font-semibold">
+          {lang === 'fa'
+            ? 'طراحی شکل‌پذیر: Ru ≤ φRn  |  تیرها باید در ناحیه کشش‌کنترل (εt ≥ εty + 0.003) قرار گیرند'
+            : 'LRFD Ductile Design: Ru ≤ φRn  |  Beams require tension-controlled strain (εt ≥ εty + 0.003)'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_serviceability_deflection') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="Serviceability Branson vs Bischoff Ie and Long-Term Creep Deflection">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'بهره‌برداری: افت سختی پس از Mcr (برانسون در برابر بیشاف ACI 318-19) و رشد خیز بلندمدت (λΔ)'
+            : 'Serviceability: Post-Cracking Stiffness (Branson vs. Bischoff Ie) & Long-Term Creep Deflection (λΔ)'}
+        </text>
+        {/* Left: Load-Deflection Curve */}
+        <rect x="14" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-teal-400" strokeWidth="1.2" />
+        <text x="110" y="45" textAnchor="middle" fill="#0f766e" className="text-[8.1px] font-bold">
+          {lang === 'fa' ? 'تغییر سختی مؤثر Ie (M > ⅔Mcr)' : 'Effective Stiffness Drop (Ig → Ie → Icr)'}
+        </text>
+        <line x1="34" y1="168" x2="194" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="34" y1="56" x2="34" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        {/* Uncracked Ig slope */}
+        <line x1="34" y1="168" x2="90" y2="62" stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
+        {/* Cracked Icr slope */}
+        <line x1="34" y1="168" x2="188" y2="86" stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1.2" />
+        {/* Branson curve (stiffer) */}
+        <path d="M 34 168 L 58 122 C 88 106, 132 90, 174 74" fill="none" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="4 2" />
+        {/* Bischoff ACI 318-19 curve */}
+        <path d="M 34 168 L 52 134 C 95 114, 145 96, 186 78" fill="none" stroke="#0d9488" strokeWidth="2.4" />
+        <text x="92" y="64" className="fill-slate-500 text-[7px]">Ig</text>
+        <text x="176" y="69" fill="#0284c7" className="text-[7px] font-bold">Branson</text>
+        <text x="152" y="106" fill="#0f766e" className="text-[7.2px] font-bold">Bischoff (318-19)</text>
+        <text x="112" y="181" textAnchor="middle" className="fill-slate-500 text-[7px]">Deflection Δ (mm)</text>
+
+        {/* Right: Time-Dependent Multiplier lambda_Delta */}
+        <rect x="214" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
+        <text x="310" y="45" textAnchor="middle" fill="#b45309" className="text-[8.1px] font-bold">
+          {lang === 'fa' ? 'اثر آرماتور فشاری ρ\' بر خیز ۵ساله' : 'Compression Steel ρ\' Restraining Creep'}
+        </text>
+        <line x1="236" y1="168" x2="394" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="236" y1="56" x2="236" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        {/* rho' = 0 curve */}
+        <path d="M 236 144 C 266 106, 308 82, 390 72" fill="none" stroke="#dc2626" strokeWidth="2.2" />
+        {/* rho' = 0.01 curve */}
+        <path d="M 236 144 C 266 122, 312 106, 390 100" fill="none" stroke="#059669" strokeWidth="2.2" />
+        <text x="348" y="68" textAnchor="middle" fill="#dc2626" className="text-[7.2px] font-bold">ρ&apos; = 0 (λΔ = 2.0)</text>
+        <text x="342" y="114" textAnchor="middle" fill="#047857" className="text-[7.2px] font-bold">ρ&apos; = 1% (λΔ = 1.33)</text>
+        <text x="314" y="181" textAnchor="middle" className="fill-slate-500 text-[7px]">Time (3 mo → 12 mo → 60+ mo)</text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.3px] font-semibold">
+          {lang === 'fa'
+            ? 'کنترل خیز: ΔL ≤ L/360 · Δinc ≤ L/240 یا L/480  |  کنترل ترک: smax = 380(280/fs) − 2.5cc'
+            : 'Deflection Limits: ΔL ≤ L/360 · Δinc ≤ L/240 (or L/480)  |  Crack Control: smax = 380(280/fs) − 2.5cc'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_seismic_smf_wall') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="Seismic Capacity Design SMF Joint and Special Structural Wall Boundary Element">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'طراحی لرزه‌ای بر اساس ظرفیت: قاب خمشی ویژه (SCWB و چشمه اتصال) و دیوار برشی ویژه (SBE و تیر پیوند)'
+            : 'Seismic Capacity Design: SMF Beam-Column Joint (SCWB) & Special Structural Wall (SBE + Coupling Beam)'}
+        </text>
+
+        {/* Left Panel: SMF Beam-Column Joint */}
+        <rect x="14" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-teal-400" strokeWidth="1.2" />
+        <text x="110" y="45" textAnchor="middle" fill="#0f766e" className="text-[8.1px] font-bold">
+          {lang === 'fa' ? 'قاب خمشی ویژه (ΣMnc ≥ 1.2 ΣMnb)' : 'SMF Joint (ΣMnc ≥ 1.2 ΣMnb)'}
+        </text>
+        {/* Column */}
+        <rect x="92" y="54" width="36" height="118" fill="#cbd5e1" stroke="#475569" strokeWidth="1.3" />
+        {/* Beams */}
+        <rect x="26" y="96" width="66" height="32" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        <rect x="128" y="96" width="66" height="32" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        {/* Joint core & diagonal compression strut */}
+        <rect x="92" y="96" width="36" height="32" fill="#fef3c7" stroke="#d97706" strokeWidth="1.3" />
+        <line x1="94" y1="98" x2="126" y2="126" stroke="#dc2626" strokeWidth="2.4" strokeDasharray="3 2" />
+        {/* Beam plastic hinge zones 2h */}
+        <rect x="58" y="97" width="32" height="30" fill="#14b8a6" fillOpacity="0.28" stroke="#0d9488" strokeWidth="1.1" />
+        <rect x="130" y="97" width="32" height="30" fill="#14b8a6" fillOpacity="0.28" stroke="#0d9488" strokeWidth="1.1" />
+        {/* Confinement hoops in column l_o */}
+        {[64, 72, 80, 88, 136, 144, 152, 160].map((y) => (
+          <line key={y} x1="95" y1={y} x2="125" y2={y} stroke="#0284c7" strokeWidth="1.3" />
+        ))}
+        <text x="74" y="91" textAnchor="middle" fill="#0f766e" className="text-[7px] font-bold">2h (Hinge)</text>
+        <text x="148" y="91" textAnchor="middle" fill="#0f766e" className="text-[7px] font-bold">2h (Hinge)</text>
+        <text x="150" y="72" textAnchor="start" fill="#0369a1" className="text-[7px] font-bold">l_o Hoops</text>
+        <text x="110" y="180" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.1px]">
+          Vuj = T1 + T2 − Vcol ≤ φγ√f&apos;c·Aj
+        </text>
+
+        {/* Right Panel: Coupled Special Structural Wall + SBE */}
+        <rect x="214" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-sky-400" strokeWidth="1.2" />
+        <text x="310" y="45" textAnchor="middle" fill="#0369a1" className="text-[8.1px] font-bold">
+          {lang === 'fa' ? 'دیوار برشی ویژه (SBE) و تیر پیوند قطری' : 'Special Wall SBE & Diagonal Coupling Beam'}
+        </text>
+        {/* Left & Right Wall Piers */}
+        <rect x="230" y="56" width="56" height="114" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        <rect x="334" y="56" width="56" height="114" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        {/* SBE Boundary Zones at base */}
+        <rect x="230" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
+        <rect x="271" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
+        <rect x="334" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
+        <rect x="375" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
+        {/* Coupling Beams with X-bars */}
+        <rect x="286" y="72" width="48" height="24" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.2" />
+        <line x1="288" y1="74" x2="332" y2="94" stroke="#dc2626" strokeWidth="2" />
+        <line x1="288" y1="94" x2="332" y2="74" stroke="#dc2626" strokeWidth="2" />
+        <rect x="286" y="120" width="48" height="24" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.2" />
+        <line x1="288" y1="122" x2="332" y2="142" stroke="#dc2626" strokeWidth="2" />
+        <line x1="288" y1="142" x2="332" y2="122" stroke="#dc2626" strokeWidth="2" />
+        <text x="310" y="67" textAnchor="middle" fill="#dc2626" className="text-[7px] font-bold">X-Bars (Avd)</text>
+        <text x="258" y="108" textAnchor="middle" fill="#b45309" className="text-[7px] font-bold">SBE (l_be)</text>
+        <text x="310" y="180" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.1px]">
+          c ≥ lw/[600(1.5δu/hw)] → SBE
+        </text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.3px] font-semibold">
+          {lang === 'fa'
+            ? 'سلسله‌مراتب شکست شکل‌پذیر: مفصل پلاستیک در تیرها و تیرهای پیوند ← حفاظت از ستون‌ها، چشمه اتصال و برش دیوار'
+            : 'Ductile Yield Hierarchy: Fuse in beams & coupling beams → Protect columns, joints, and brittle wall shear'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_corbel_precast_stm') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="Corbel Strut-and-Tie Model and Precast Optimal Lifting">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'ناحیه D کنسول کوتاه (مدل دستک–مهار STM و برش اصطکاکی) + بلندکردن بهینه قطعات پیش‌ساخته (0.207L)'
+            : 'D-Region Corbel (Strut-and-Tie STM & Shear-Friction) + Precast Optimal Stripping Lift (0.207L)'}
+        </text>
+
+        {/* Left Panel: Corbel STM */}
+        <rect x="14" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
+        <text x="110" y="45" textAnchor="middle" fill="#b45309" className="text-[8.1px] font-bold">
+          {lang === 'fa' ? 'کنسول کوتاه (av/d ≤ 1.0)' : 'Corbel STM (av/d ≤ 1.0)'}
+        </text>
+        {/* Column & Corbel outline */}
+        <rect x="34" y="54" width="48" height="118" fill="#cbd5e1" stroke="#475569" strokeWidth="1.3" />
+        <polygon points="82,76 174,76 174,116 82,152" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+        {/* Bearing plate & loads */}
+        <rect x="132" y="70" width="28" height="6" fill="#334155" />
+        <line x1="146" y1="52" x2="146" y2="69" stroke="#dc2626" strokeWidth="2.2" />
+        <polygon points="143,66 146,71 149,66" fill="#dc2626" />
+        <text x="152" y="61" fill="#dc2626" className="text-[7.5px] font-bold">Vu</text>
+        <line x1="160" y1="73" x2="186" y2="73" stroke="#d97706" strokeWidth="1.8" />
+        <polygon points="183,70 189,73 183,76" fill="#d97706" />
+        <text x="172" y="69" fill="#b45309" className="text-[7px] font-bold">Nuc</text>
+        {/* Tie Asc (blue solid) & Strut (red dashed) & Ah stirrups */}
+        <line x1="56" y1="86" x2="150" y2="86" stroke="#2563eb" strokeWidth="2.6" />
+        <line x1="146" y1="86" x2="74" y2="142" stroke="#dc2626" strokeWidth="2.8" strokeDasharray="4 2" />
+        <line x1="78" y1="102" x2="132" y2="102" stroke="#0d9488" strokeWidth="1.3" />
+        <line x1="78" y1="114" x2="122" y2="114" stroke="#0d9488" strokeWidth="1.3" />
+        <text x="114" y="83" textAnchor="middle" fill="#1d4ed8" className="text-[7.2px] font-bold">Tie Asc</text>
+        <text x="128" y="132" fill="#dc2626" className="text-[7.2px] font-bold">Strut (θ≥25°)</text>
+        <text x="110" y="180" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.1px]">
+          Ah ≥ 0.5(Asc − An) in top ⅔d
+        </text>
+
+        {/* Right Panel: Precast Lifting 0.207L */}
+        <rect x="214" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-400" strokeWidth="1.2" />
+        <text x="310" y="45" textAnchor="middle" fill="#047857" className="text-[8.1px] font-bold">
+          {lang === 'fa' ? 'بلندکردن پیش‌ساخته (0.207L vs انتها)' : 'Precast Stripping (0.207L vs End)'}
+        </text>
+        {/* Precast Beam */}
+        <rect x="230" y="92" width="160" height="22" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1.3" />
+        {/* Pick Hooks at 0.207L */}
+        <line x1="263" y1="62" x2="263" y2="92" stroke="#059669" strokeWidth="2" />
+        <line x1="357" y1="62" x2="357" y2="92" stroke="#059669" strokeWidth="2" />
+        <circle cx="263" cy="92" r="3" fill="#059669" />
+        <circle cx="357" cy="92" r="3" fill="#059669" />
+        <text x="246" y="84" textAnchor="middle" fill="#047857" className="text-[7px] font-bold">0.207L</text>
+        <text x="374" y="84" textAnchor="middle" fill="#047857" className="text-[7px] font-bold">0.207L</text>
+        {/* Bending moment comparison */}
+        <path d="M 230 142 Q 310 174 390 142" fill="none" stroke="#dc2626" strokeWidth="1.6" strokeDasharray="3 2" />
+        <path d="M 230 142 Q 248 134 263 130 Q 310 152 357 130 Q 372 134 390 142" fill="none" stroke="#059669" strokeWidth="2.3" />
+        <text x="310" y="168" textAnchor="middle" fill="#dc2626" className="text-[7px] font-bold">End Pick: 0.125 wL²</text>
+        <text x="310" y="128" textAnchor="middle" fill="#047857" className="text-[7.2px] font-bold">0.207L: 0.0214 wL² (−83%!)</text>
+        <text x="310" y="180" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.1px]">
+          f_t = M_lift / S_b ≤ 0.62√f&apos;ci
+        </text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.3px] font-semibold">
+          {lang === 'fa'
+            ? 'در نواحی D فرض برنولی برقرار نیست | در قطعات پیش‌ساخته، جابه‌جایی و اتصالات تر/خشک اغلب حاکم بر طراحی‌اند'
+            : 'Bernoulli plane sections fail in D-regions | Stripping stresses & wet/dry joints govern precast design'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_nonlinear_pushover') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="Nonlinear Pushover Capacity Curve IO LS CP and Fiber Section">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'منحنی ظرفیت پوش‌آور (IO / LS / CP و تغییرمکان هدف δt) + مدل مقطع الیافی (Fiber FEM)'
+            : 'Nonlinear Pushover Capacity Curve (IO / LS / CP & Target δt) + Fiber Section Discretization'}
+        </text>
+
+        {/* Left Panel: Pushover Backbone Curve */}
+        <rect x="14" y="30" width="218" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-teal-400" strokeWidth="1.2" />
+        <line x1="36" y1="168" x2="220" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="36" y1="46" x2="36" y2="168" stroke="#64748b" strokeWidth="1.2" />
+        {/* Backbone O -> Yield -> IO -> LS -> CP -> Drop */}
+        <polyline
+          fill="none"
+          stroke="#0d9488"
+          strokeWidth="2.6"
+          points="36,168 74,78 106,72 152,65 186,61 194,132 214,132"
+        />
+        {/* Target displacement vertical line */}
+        <line x1="138" y1="50" x2="138" y2="168" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="4 2" />
+        <circle cx="74" cy="78" r="3" fill="#0f766e" />
+        <circle cx="106" cy="72" r="3.4" fill="#10b981" />
+        <circle cx="152" cy="65" r="3.4" fill="#d97706" />
+        <circle cx="186" cy="61" r="3.4" fill="#dc2626" />
+        <circle cx="138" cy="67" r="4" fill="#2563eb" />
+        <text x="64" y="72" fill="#0f766e" className="text-[7px] font-bold">B (Vy)</text>
+        <text x="106" y="62" textAnchor="middle" fill="#047857" className="text-[7.2px] font-bold">IO</text>
+        <text x="152" y="55" textAnchor="middle" fill="#b45309" className="text-[7.2px] font-bold">LS</text>
+        <text x="186" y="52" textAnchor="middle" fill="#dc2626" className="text-[7.2px] font-bold">CP</text>
+        <text x="138" y="162" textAnchor="middle" fill="#1d4ed8" className="text-[7.2px] font-bold">δt</text>
+        <text x="128" y="180" textAnchor="middle" className="fill-slate-500 text-[7px]">
+          {lang === 'fa' ? 'تغییرمکان بام Δroof (mm)' : 'Roof Displacement Δroof (mm)'}
+        </text>
+        <text x="27" y="108" textAnchor="middle" transform="rotate(-90 27 108)" className="fill-slate-500 text-[7px]">
+          Vb (kN)
+        </text>
+
+        {/* Right Panel: Confined Fiber Section + Software Audit */}
+        <rect x="240" y="30" width="166" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-sky-400" strokeWidth="1.2" />
+        <text x="323" y="45" textAnchor="middle" fill="#0369a1" className="text-[8px] font-bold">
+          {lang === 'fa' ? 'مقطع الیافی (Mander + فولاد)' : 'Fiber Section (Confined + Steel)'}
+        </text>
+        {/* Outer unconfined cover mesh */}
+        <rect x="276" y="56" width="94" height="86" rx="3" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.3" />
+        {/* Inner confined core fiber grid */}
+        <rect x="290" y="70" width="66" height="58" rx="2" fill="#ccfbf1" stroke="#0d9488" strokeWidth="1.6" />
+        <line x1="312" y1="70" x2="312" y2="128" stroke="#14b8a6" strokeWidth="0.7" />
+        <line x1="334" y1="70" x2="334" y2="128" stroke="#14b8a6" strokeWidth="0.7" />
+        <line x1="290" y1="89" x2="356" y2="89" stroke="#14b8a6" strokeWidth="0.7" />
+        <line x1="290" y1="109" x2="356" y2="109" stroke="#14b8a6" strokeWidth="0.7" />
+        {/* Rebar fibers */}
+        {[[294, 74], [323, 74], [352, 74], [294, 124], [323, 124], [352, 124]].map(([cx, cy], i) => (
+          <circle key={i} cx={cx} cy={cy} r="3.4" fill="#1e293b" />
+        ))}
+        <text x="323" y="156" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7px] font-semibold">
+          {lang === 'fa' ? 'کاور نامحصور | هسته Mander | الیاف فولاد' : 'Cover Concrete | Mander Core | Steel Fibers'}
+        </text>
+        <text x="323" y="172" textAnchor="middle" fill="#0369a1" className="text-[7px] font-bold">
+          ETABS · OpenSees · ABAQUS CDP
+        </text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.2px] font-semibold">
+          {lang === 'fa'
+            ? 'ASCE 41 / نشریه ۳۶۰: کنترل δt = C₀·C₁·C₂·Sa·(Te²/4π²)·g در برابر ظرفیت چرخش مفاصل پلاستیک و راستی‌آزمایی دستی'
+            : 'ASCE 41 / Pub. 360: Verify target δt against plastic hinge IO/LS/CP capacities & independent hand equilibrium'}
+        </text>
+      </svg>
+    );
+  }
+
+  if (type === 'conc_frp_retrofit_capstone') {
+    return (
+      <svg viewBox="0 0 420 225" className="w-full h-auto" role="img" aria-label="CFRP Confinement vs RC Jacketing Retrofit and Track A to B Capstone">
+        <rect x="0" y="0" width="420" height="225" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
+        <text x="210" y="19" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          {lang === 'fa'
+            ? 'مقاوم‌سازی لرزه‌ای ستون (دورپیچی CFRP در برابر ژاکت بتن‌آرمه) و زنجیره پروژه جامع (A → B)'
+            : 'RC Column Seismic Retrofit (ACI 440.2R CFRP Wrap vs. RC Jacketing) & Track A → B Capstone'}
+        </text>
+
+        {/* Left Panel: CFRP Confined Column */}
+        <rect x="14" y="30" width="128" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-sky-400" strokeWidth="1.2" />
+        <text x="78" y="45" textAnchor="middle" fill="#0369a1" className="text-[8px] font-bold">
+          {lang === 'fa' ? '۱. دورپیچی CFRP' : '1. CFRP Wrap (440.2R)'}
+        </text>
+        <rect x="44" y="60" width="68" height="68" rx="12" fill="#e2e8f0" stroke="#0284c7" strokeWidth="4.2" />
+        <path d="M 54 68 Q 78 82 102 68 M 54 120 Q 78 106 102 120 M 52 70 Q 66 94 52 118 M 104 70 Q 90 94 104 118" fill="none" stroke="#0284c7" strokeWidth="1.1" strokeDasharray="3 2" />
+        <text x="78" y="97" textAnchor="middle" fill="#0369a1" className="text-[7.2px] font-bold">f&apos;cc &gt; f&apos;c</text>
+        <text x="78" y="144" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7px]">
+          rc ≥ 20 mm · f_l = 2Ef·n·tf·εfe/D
+        </text>
+        <text x="78" y="160" textAnchor="middle" fill="#047857" className="text-[7px] font-semibold">
+          {lang === 'fa' ? 'سریع · کم‌حجم · +شکل‌پذیری' : 'Fast · Minimal Footprint'}
+        </text>
+
+        {/* Middle Panel: RC Jacketing */}
+        <rect x="148" y="30" width="124" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-400" strokeWidth="1.2" />
+        <text x="210" y="45" textAnchor="middle" fill="#047857" className="text-[8px] font-bold">
+          {lang === 'fa' ? '۲. ژاکت بتن‌آرمه (SCC)' : '2. RC Concrete Jacket'}
+        </text>
+        <rect x="166" y="56" width="88" height="76" rx="4" fill="#d1fae5" stroke="#059669" strokeWidth="1.6" />
+        <rect x="184" y="72" width="52" height="44" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" strokeDasharray="3 2" />
+        {[[174, 64], [210, 64], [246, 64], [174, 124], [210, 124], [246, 124]].map(([cx, cy], i) => (
+          <circle key={i} cx={cx} cy={cy} r="3" fill="#065f46" />
+        ))}
+        <text x="210" y="97" textAnchor="middle" className="fill-slate-700 text-[6.8px] font-bold">Old Core</text>
+        <text x="210" y="144" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7px]">
+          {lang === 'fa' ? 'ضخامت ≥ ۸۰–۱۰۰mm + کاشت میلگرد' : 'tj ≥ 80–100mm + Dowels'}
+        </text>
+        <text x="210" y="160" textAnchor="middle" fill="#047857" className="text-[7px] font-semibold">
+          {lang === 'fa' ? '+مقاومت محوری و سختی خمشی' : '+Axial, Shear & Flexural EI'}
+        </text>
+
+        {/* Right Panel: Integrated Capstone Chain */}
+        <rect x="278" y="30" width="128" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
+        <text x="342" y="45" textAnchor="middle" fill="#b45309" className="text-[8px] font-bold">
+          {lang === 'fa' ? '۳. پروژه جامع (A → B)' : '3. Capstone Flow (A → B)'}
+        </text>
+        <rect x="292" y="56" width="100" height="24" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="1" />
+        <text x="342" y="71" textAnchor="middle" fill="#92400e" className="text-[7px] font-bold">
+          {lang === 'fa' ? 'Track A: دوام، w/cm، f\'c' : 'Track A: Mix, w/cm, f\'c'}
+        </text>
+        <line x1="342" y1="80" x2="342" y2="94" stroke="#64748b" strokeWidth="1.4" />
+        <rect x="292" y="94" width="100" height="26" rx="4" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1" />
+        <text x="342" y="110" textAnchor="middle" fill="#075985" className="text-[7px] font-bold">
+          {lang === 'fa' ? 'دال + تیر + ستون SCWB' : 'Slab + Beam + Col SCWB'}
+        </text>
+        <line x1="342" y1="120" x2="342" y2="134" stroke="#64748b" strokeWidth="1.4" />
+        <rect x="292" y="134" width="100" height="26" rx="4" fill="#dcfce7" stroke="#059669" strokeWidth="1" />
+        <text x="342" y="150" textAnchor="middle" fill="#065f46" className="text-[7px] font-bold">
+          {lang === 'fa' ? 'پی (پانچ + کاور ۷۵mm)' : 'Footing (Punch + 75mm)'}
+        </text>
+
+        <text x="210" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8.2px] font-semibold">
+          {lang === 'fa'
+            ? 'پروژه ۹: پیوند مغزه‌گیری و آسیب‌شناسی خوردگی با مقاوم‌سازی FRP/ژاکت  |  پروژه ۱۰: طراحی یکپارچه از طرح اختلاط تا پی'
+            : 'Project 9: Core & Corrosion Pathology → FRP/Jacket Retrofit  |  Project 10: Unified Mix-to-Footing Capstone'}
+        </text>
+      </svg>
+    );
+  }
+
   // conc_prestress_tendon
   return (
     <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Prestressed Concrete Tendon Drape">

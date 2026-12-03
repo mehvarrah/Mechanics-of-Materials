@@ -386,7 +386,7 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
     'f5_rebar', 'f5_rc_behavior', 'f5_beam_design', 'f5_shear_torsion', 'f5_col_design', 'f5_slab_design',
     'f5_shear_wall', 'f5_footing', 'f5_anchorage', 'f5_serviceability', 'f5_detailing', 'f5_prestressed',
   ];
-  check('fac05 preserves all 18 legacy f5_* subtopics + 7 Phase 3/4/5 lessons (25 total)', fac05SubtopicIds.size === 25 && legacyF5Ids.every((id) => fac05SubtopicIds.has(id)), `found ${fac05SubtopicIds.size}`);
+  check('fac05 preserves all 18 legacy f5_* subtopics + 14 Track A + 4 Track B lessons (36 total)', fac05SubtopicIds.size === 36 && legacyF5Ids.every((id) => fac05SubtopicIds.has(id)), `found ${fac05SubtopicIds.size}`);
   for (const sub of fac05?.subtopics || []) {
     check(`fac05 subtopic ${sub.id} tagged with valid track`, sub.track === 'concrete_tech' || sub.track === 'rc_design');
   }
@@ -480,25 +480,28 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
   check('FAC05 rubric weights sum to 100', rubricSum === 100, `sum=${rubricSum}`);
   check('FAC05 rubric passing score is 85', FAC05_QUALITY_RUBRIC_SPEC.passingScore === 85);
 
-  // Dual-track sidebar grouping & independent progress calculation (Phase 5: 9 Track A + 9 Track B)
+  // Dual-track sidebar grouping & independent progress calculation (Phase 10: 16 Track A + 14 Track B = 30 active lessons)
   const currNodes = buildFacultyCurriculum('fac05', FAC05_CONCRETE_LESSONS);
   const techNodes = currNodes.filter((n) => n.groupEn.includes('Track A'));
   const rcNodes = currNodes.filter((n) => n.groupEn.includes('Track B'));
-  check('buildFacultyCurriculum(fac05) splits into Track A (9 active) and Track B (9 active)', techNodes.length === 9 && rcNodes.length === 9, `A=${techNodes.length}, B=${rcNodes.length}`);
+  check('buildFacultyCurriculum(fac05) splits into Track A (16 active) and Track B (14 active)', techNodes.length === 16 && rcNodes.length === 14, `A=${techNodes.length}, B=${rcNodes.length}`);
+  check('f5_serviceability is standalone in Track B (RC Design)', rcNodes.some((n) => n.targetId === 'f5_serviceability'));
   check('f5_prestressed stays in Track B (RC Design)', rcNodes.some((n) => n.targetId === 'f5_prestressed'));
+  check('f5_seismic_smf & f5_precast_tall are standalone in Track B (RC Design)', rcNodes.some((n) => n.targetId === 'f5_seismic_smf') && rcNodes.some((n) => n.targetId === 'f5_precast_tall'));
+  check('f5_nonlinear_fem_software & f5_assessment_retrofit_capstone are standalone in Track B (RC Design)', rcNodes.some((n) => n.targetId === 'f5_nonlinear_fem_software') && rcNodes.some((n) => n.targetId === 'f5_assessment_retrofit_capstone'));
 
   const prog = computeConcreteDualTrackProgress(['f5_cement_agg', 'f5_beam_design', 'f5_col_design'], FAC05_CONCRETE_LESSONS);
-  check('Dual-track progress Track A = 1/9 (11%)', prog.concreteTech.completedCount === 1 && prog.concreteTech.percentActiveLessons === 11, `got ${prog.concreteTech.completedCount}/${prog.concreteTech.totalActiveLessons} (${prog.concreteTech.percentActiveLessons}%)`);
-  check('Dual-track progress Track B = 2/9 (22%)', prog.rcDesign.completedCount === 2 && prog.rcDesign.percentActiveLessons === 22);
+  check('Dual-track progress Track A = 1/16 (6%)', prog.concreteTech.completedCount === 1 && prog.concreteTech.percentActiveLessons === 6, `got ${prog.concreteTech.completedCount}/${prog.concreteTech.totalActiveLessons} (${prog.concreteTech.percentActiveLessons}%)`);
+  check('Dual-track progress Track B = 2/14 (14%)', prog.rcDesign.completedCount === 2 && prog.rcDesign.percentActiveLessons === 14, `got ${prog.rcDesign.completedCount}/${prog.rcDesign.totalActiveLessons} (${prog.rcDesign.percentActiveLessons}%)`);
 
-  // Phase 3, 4 & 5 verification: CT-01..CT-11 upgraded, Labs 1..6 existing_core, rubric >= 85
-  for (const code of ['CT-01', 'CT-02', 'CT-03', 'CT-04', 'CT-05', 'CT-06', 'CT-07', 'CT-08', 'CT-09', 'CT-10', 'CT-11']) {
+  // Phases 3–7 verification: ALL 24 Track A modules (CT-01..CT-24) upgraded, ALL 10 Track A labs existing_core, rubric >= 85
+  for (let i = 1; i <= 24; i++) {
+    const code = `CT-${String(i).padStart(2, '0')}`;
     const m = FAC05_CURRICULUM_MODULES.find((x) => x.code === code);
-    check(`Phase 3/4/5 module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1));
+    check(`Track A module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1));
   }
-  for (const labId of ['ct_lab_gradation', 'ct_lab_sg_moisture', 'ct_lab_slump', 'ct_lab_mix_design', 'ct_lab_compression', 'ct_lab_stress_strain']) {
-    const lab = FAC05_VIRTUAL_LABS_PLAN.find((l) => l.id === labId);
-    check(`Phase 3/4/5 lab ${labId} is existing_core with valid hostLessonId`, Boolean(lab && lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]));
+  for (const lab of ctLabs) {
+    check(`Track A lab #${lab.labNum} (${lab.id}) is existing_core with valid hostLessonId`, Boolean(lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]), `status=${lab.status}, host=${lab.hostLessonId}`);
   }
   const fac05BibIds = new Set(FAC05_BIBLIOGRAPHY.map((b) => b.id));
   for (const lid of ['f5_cement_agg', 'f5_hydration_chem', 'f5_aggregates_water']) {
@@ -526,6 +529,95 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
     check(`Phase 5 lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_hardened_lab'), `score=${score}`);
     for (const bid of les?.academicExt?.bibliographyIds || []) {
       check(`Phase 5 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
+  }
+  for (const lid of ['f5_production_weather', 'f5_consolidation_curing', 'f5_qc_statistics']) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 6 lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_execution_qc_lab'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 6 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
+  }
+  for (const lid of ['f5_durability_corrosion', 'f5_cracking_pathology', 'f5_scc_hpc_frc', 'f5_special_sustainable_conc']) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 7 lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_durability_special_lab'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 7 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
+  }
+
+  // Phase 8 verification: 11 Track B modules (RC-01..RC-09, RC-11, RC-13) upgraded, Labs 11–17 existing_core (17/19 total), 8 standalone RC lessons rubric >= 85
+  const phase8RcCodes = ['RC-01', 'RC-02', 'RC-03', 'RC-04', 'RC-05', 'RC-06', 'RC-07', 'RC-08', 'RC-09', 'RC-11', 'RC-13'];
+  for (const code of phase8RcCodes) {
+    const m = FAC05_CURRICULUM_MODULES.find((x) => x.code === code);
+    check(`Phase 8 Track B module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1), `status=${m?.status}`);
+  }
+  const phase8RcLabs = rcLabs.filter((l) => l.labNum >= 11 && l.labNum <= 17);
+  check('Phase 8 covers exactly 7 RC labs (Labs 11–17)', phase8RcLabs.length === 7, `found ${phase8RcLabs.length}`);
+  for (const lab of phase8RcLabs) {
+    check(`Phase 8 RC lab #${lab.labNum} (${lab.id}) is existing_core with valid hostLessonId`, Boolean(lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]), `status=${lab.status}, host=${lab.hostLessonId}`);
+  }
+  const activeFac05Labs = FAC05_VIRTUAL_LABS_PLAN.filter((l) => l.status === 'existing_core');
+  check('FAC05 active existing_core virtual labs = 19/19 (all 10 Track A + all 9 Track B labs active)', activeFac05Labs.length === 19, `found ${activeFac05Labs.length}`);
+
+  for (const lid of [
+    'f5_rc_behavior',
+    'f5_beam_design',
+    'f5_shear_torsion',
+    'f5_serviceability',
+    'f5_anchorage',
+    'f5_col_design',
+    'f5_slab_design',
+    'f5_footing',
+  ]) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 8 Track B lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_rc_members_lab'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 8 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
+  }
+
+  // Phase 9 verification: 8 Track B modules (RC-10, RC-12, RC-14..RC-19) upgraded, Labs 18–19 existing_core, 4 standalone Phase 9 lessons rubric >= 85
+  const phase9RcCodes = ['RC-10', 'RC-12', 'RC-14', 'RC-15', 'RC-16', 'RC-17', 'RC-18', 'RC-19'];
+  for (const code of phase9RcCodes) {
+    const m = FAC05_CURRICULUM_MODULES.find((x) => x.code === code);
+    check(`Phase 9 Track B module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1), `status=${m?.status}`);
+  }
+  const phase9RcLabs = rcLabs.filter((l) => l.labNum === 18 || l.labNum === 19);
+  check('Phase 9 covers Labs 18–19 (final 2 RC labs)', phase9RcLabs.length === 2, `found ${phase9RcLabs.length}`);
+  for (const lab of phase9RcLabs) {
+    check(`Phase 9 RC lab #${lab.labNum} (${lab.id}) is existing_core with valid hostLessonId`, Boolean(lab.status === 'existing_core' && lab.hostLessonId && FAC05_CONCRETE_LESSONS[lab.hostLessonId]), `status=${lab.status}, host=${lab.hostLessonId}`);
+  }
+  for (const lid of ['f5_shear_wall', 'f5_seismic_smf', 'f5_precast_tall', 'f5_prestressed']) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 9 Track B lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_rc_advanced_lab'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 9 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
+    }
+  }
+
+  // Phase 10 verification: final 2 Track B modules (RC-20, RC-21) upgraded -> ALL 45/45 modules upgraded, Phase 10 Studio & 2 standalone lessons rubric >= 85
+  for (const code of ['RC-20', 'RC-21']) {
+    const m = FAC05_CURRICULUM_MODULES.find((x) => x.code === code);
+    check(`Phase 10 Track B module ${code} status is upgraded with real lesson`, Boolean(m && m.status === 'upgraded' && m.existingLessonIds.length >= 1), `status=${m?.status}`);
+  }
+  const upgradedModulesCount = FAC05_CURRICULUM_MODULES.filter((m) => m.status === 'upgraded' && m.existingLessonIds.length >= 1).length;
+  check('ALL 45/45 Concrete Faculty roadmap modules (24 Track A + 21 Track B) are upgraded', upgradedModulesCount === 45, `found ${upgradedModulesCount}`);
+  for (const lid of ['f5_nonlinear_fem_software', 'f5_assessment_retrofit_capstone']) {
+    const les = FAC05_CONCRETE_LESSONS[lid];
+    const r = les?.academicExt?.qualityRubric;
+    const score = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(`Phase 10 Track B lesson ${lid} meets 24-element standard (rubric >= 85)`, score >= 85 && Boolean(les?.academicExt?.interactiveSandboxType === 'concrete_phase10_studio'), `score=${score}`);
+    for (const bid of les?.academicExt?.bibliographyIds || []) {
+      check(`Phase 10 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
     }
   }
 }

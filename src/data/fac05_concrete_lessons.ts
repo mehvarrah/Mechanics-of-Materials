@@ -1,4 +1,7 @@
 import type { StandardUniversityLesson } from './university_lessons_types';
+import { FAC05_RC_PHASE8_LESSONS } from './fac05_rc_phase8_lessons';
+import { FAC05_RC_PHASE9_LESSONS } from './fac05_rc_phase9_lessons';
+import { FAC05_RC_PHASE10_LESSONS } from './fac05_rc_phase10_lessons';
 
 export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = {
   f5_cement_agg: {
@@ -2435,708 +2438,15 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
   },
 
 
-  f5_rc_behavior: {
-    subtopicId: 'f5_rc_behavior',
-    facultyId: 'fac05',
-    code: 'CE-503',
-    titleFa: 'مشخصات میلگرد و رفتار مرکب بتن‌آرمه در مراحل قبل و بعد از ترک‌خوردگی',
-    titleEn: 'Reinforcing Steel Properties & Composite RC Flexural Behavior',
-    prerequisitesFa: ['منحنی تنش–کرنش فولاد (فصل ۳ دروس پایه)', 'خمش تیرهای مرکب (مقطع تبدیل‌یافته)'],
-    prerequisitesEn: ['Steel stress-strain curve (Ch. 3)', 'Composite transformed-section bending'],
-    learningObjectivesFa: [
-      'شناخت مشخصات مکانیکی میلگردهای آجدار ($A\\text{III}/\\text{S400}$, $\\text{S500}$)، شکل‌پذیری و مدول یانگ $E_s = 200\\;\\text{GPa}$.',
-      'تحلیل سه مرحله رفتار تیر بتن‌آرمه زیر بارگذاری افزایشی: الاستیک ترک‌نخورده، ترک‌خورده سرویس و حد نهایی.',
-      'محاسبه لنگر ترک‌خوردگی ($M_{cr}$) و تنش‌های بهره‌برداری در مقطع تبدیل‌یافته ترک‌خورده.',
-    ],
-    learningObjectivesEn: [
-      'Compare reinforcing bar grades ($f_y=400/500\\;\\text{MPa}$), ductility, and $E_s = 200\\;\\text{GPa}$.',
-      'Trace the three flexural stages: uncracked elastic, cracked service-load, and ultimate limit state.',
-      'Compute cracking moment $M_{cr}$ and cracked elastic transformed-section stresses.',
-    ],
-    introductionFa:
-      'مقاومت کششی بتن حدود ۱۰ درصد مقاومت فشاری آن است؛ لذا در اعضای خمشی و کششی، پیوستگی مکانیکی آج میلگرد با خمیر سیمان بار کششی را پس از ترک‌خوردگی بتن به دوش فولاد شکل‌پذیر می‌گذارد و هشدار تغییرشکل پیش از شکست می‌دهد.',
-    introductionEn:
-      'Because concrete is weak in tension, deformed reinforcing bars bond chemically and mechanically to carry post-cracking tension and ensure ductile failure warning.',
-    conceptualExplanationFa: [
-      'پیش از آنکه تنش کششی دورترین تار بتن از مدول گسیختگی $f_r$ عبور کند (مرحله اول)، کل مقطع بتنی بعلاوه میلگرد تبدیل‌یافته با نسبت مدول $n = E_s / E_c$ در تحمل لنگر مشارکت دارند.',
-      'به محض عبور لنگر از لنگر ترک‌خوردگی ($M > M_{cr}$)، بتن ناحیه کششی ترک خورده و کنار گذاشته می‌شود (مرحله دوم: تنش بهره‌برداری خطی) و تمام کشش را میلگرد تحمل می‌کند. در مرحله سوم (نهایی)، بتن ناحیه فشاری رفتار غیرخطی یافته و کرنش منتهای الیه فشاری به $\\varepsilon_{cu} = 0.003$ می‌رسد.',
-    ],
-    conceptualExplanationEn: [
-      'Before bottom-fiber tension reaches $f_r$ (Stage I), the full concrete section plus transformed steel ($n = E_s/E_c$) acts elastically.',
-      'Beyond $M_{cr}$ (Stage II), cracked tension concrete is neglected in transformed elastic analysis; finally (Stage III), nonlinear compression concrete governs ultimate strength at $\\varepsilon_{cu} = 0.003$.',
-    ],
-    definitions: [
-      { termFa: 'نسبت مدول ($n$)', termEn: 'Modular Ratio ($n$)', defFa: 'نسبت مدول الاستیسیته فولاد به بتن ($n = E_s / E_c$) برای هم‌جنس‌سازی مقطع مرکب.', defEn: 'Ratio $E_s/E_c$ transforming steel area into equivalent concrete area.' },
-      { termFa: 'لنگر ترک‌خوردگی ($M_{cr}$)', termEn: 'Cracking Moment ($M_{cr}$)', defFa: 'لنگری که در آن تنش کششی تار پایین بتن دقیقاً به $f_r$ می‌رسد و نخستین ترک خمشی شکل می‌گیرد.', defEn: 'Moment causing bottom-fiber tensile stress to equal $f_r$.' },
-    ],
-    formulas: [
-      { nameFa: 'لنگر ترک‌خوردگی مقطع غیرمسلح / ناخالص', nameEn: 'Cracking Moment Formula', latex: 'M_{cr} = \\frac{f_r\\,I_g}{y_t},\\qquad n = \\frac{E_s}{E_c}', symbolsFa: '$I_g$: ممان اینرسی مقطع ناخالص بتنی، $y_t$: فاصله محور خنثی تا تار کششی.', symbolsEn: '$I_g$: gross concrete inertia, $y_t$: distance from centroid to extreme tension fiber.' },
-      { nameFa: 'تعیین عمق محور خنثی در مقطع مستطیلی ترک‌خورده سرویس ($kd$)', nameEn: 'Cracked Elastic Neutral Axis Depth', latex: '\\frac{1}{2} b\\,(kd)^2 = n A_s\\,(d - kd)', symbolsFa: '$kd$: عمق محور خنثی از تار فشاری بالا در مرحله بهره‌برداری خطی.', symbolsEn: '$kd$: cracked elastic neutral axis depth from extreme compression face.' },
-    ],
-    units: [
-      { quantityFa: 'مدول فولاد $E_s$', quantityEn: 'Steel Modulus $E_s$', siUnit: 'MPa', noteFa: 'برای همه رده‌های میلگرد برابر ۲۰۰٬۰۰۰ MPa (200 GPa) ثابت است', noteEn: 'Constant $200{,}000\\;\\text{MPa}$ regardless of $f_y$' },
-      { quantityFa: 'لنگر ترک‌خوردگی $M_{cr}$', quantityEn: 'Cracking Moment', siUnit: 'kN·m', noteFa: 'معمولاً کوچک‌تر از لنگر بهره‌برداری در تیرهای باربر است', noteEn: 'Controls transition into cracked Branson $I_e$' },
-    ],
-    workedExample: {
-      titleFa: 'محاسبه لنگر ترک‌خوردگی و عمق محور خنثی ترک‌خورده برای تیر مستطیلی',
-      titleEn: 'Cracking Moment & Cracked Transformed Neutral Axis of an RC Beam',
-      givenFa: 'تیر مستطیلی به ابعاد $b=300\\;\\text{mm}, h=600\\;\\text{mm}, d=530\\;\\text{mm}$ با $f\'_c=28\\;\\text{MPa}$ و $A_s = 1570\\;\\text{mm}^2$ ($E_s=200{,}000\\;\\text{MPa}$). مقادیر $M_{cr}$ و $kd$ را بیابید.',
-      givenEn: 'Beam $b=300\\;\\text{mm}, h=600\\;\\text{mm}, d=530\\;\\text{mm}$, $f\'_c=28\\;\\text{MPa}$, $A_s=1570\\;\\text{mm}^2$. Find $M_{cr}$ and cracked $kd$.',
-      steps: [
-        { fa: 'محاسبه $f_r$، $I_g$ و لنگر ترک‌خوردگی:', en: 'Compute $f_r$, $I_g$, and $M_{cr}$:', latex: 'f_r = 0.62\\sqrt{28}=3.28\\;\\text{MPa},\\; I_g=\\frac{300(600)^3}{12}=5.4\\times 10^9\\;\\text{mm}^4 \\implies M_{cr} = \\frac{3.28(5.4\\times 10^9)}{300}\\times 10^{-6}=59.0\\;\\text{kN}\\cdot\\text{m}' },
-        { fa: 'حل معادله درجه دو مقطع تبدیل‌یافته ($n = 200000 / 24870 \\approx 8.04$):', en: 'Solve quadratic for cracked neutral axis ($n \\approx 8$):', latex: '150(kd)^2 + 12560(kd) - 6.657\\times 10^6 = 0 \\implies kd = 173.4\\;\\text{mm}' },
-      ],
-      answerFa: 'نخستین ترک در لنگر $59.0\\;\\text{kN}\\cdot\\text{m}$ پدیدار می‌شود و در مرحله سرویس ترک‌خورده، عمق ناحیه فشاری بتن $173.4\\;\\text{mm}$ است.',
-      answerEn: 'First flexural cracking occurs at $M_{cr} = 59.0\\;\\text{kN}\\cdot\\text{m}$, and cracked service neutral axis lies at $173.4\\;\\text{mm}$.',
-    },
-    diagramType: 'conc_beam_flexure',
-    diagramCaptionFa: 'مقطع بتن‌آرمه، پروفیل کرنش خطی بر اساس فرض برنولی و تعادل نیروی کششی و فشاری.',
-    diagramCaptionEn: 'RC beam section, linear strain compatibility, and internal compression-tension couple.',
-    commonMistakesFa: ['فراموش کردن تبدیل $n = E_s / E_c$ هنگام محاسبه ممان اینرسی ترک‌خورده $I_{cr}$.'],
-    commonMistakesEn: ['Forgetting modular ratio $n$ when transforming tension bars into concrete area.'],
-    practicalNotesFa: ['برای مشاهده رفتار سه‌بعدی ترک‌خوردگی خمش و جریان تنش در تیر طره‌ای مرکب می‌توانید صحنه سه‌بعدی مشترک (`f5_rc_studio`) را باز کنید.'],
-    practicalNotesEn: ['Explore the shared 3D cantilever cracking studio (`f5_rc_studio`) alongside Chapter 3 steel stress-strain curves (`f5_stress_strain`).'],
-    exercises: [
-      {
-        id: 'f5_ex_rc1',
-        questionFa: 'اگر مدول بتن $E_c = 25{,}000\\;\\text{MPa}$ و فولاد $E_s = 200{,}000\\;\\text{MPa}$ باشد، مساحت تبدیل‌یافته برای $1500\\;\\text{mm}^2$ میلگرد چقدر است؟',
-        questionEn: 'For $E_c=25\\;\\text{GPa}$ and $E_s=200\\;\\text{GPa}$, compute transformed concrete area of $A_s=1500\\;\\text{mm}^2$.',
-        solutionFa: 'با $n = 200/25 = 8$، مساحت معادل بتنی برابر $n A_s = 8 \\times 1500 = 12{,}000\\;\\text{mm}^2$ است.',
-        solutionEn: 'With $n=8$, transformed concrete area is $n A_s = 8 \\times 1500 = 12{,}000\\;\\text{mm}^2$.',
-        solutionLatex: 'A_{\\text{tr}} = n A_s = \\left(\\frac{200000}{25000}\\right)(1500) = 12{,}000\\;\\text{mm}^2',
-      },
-    ],
-    summaryFa: 'پیوستگی بتن و میلگرد گذار کنترل‌شده از مرحله الاستیک ترک‌نخورده ($M < M_{cr}$) به مقطع ترک‌خورده و نهایتاً تسلیم شکل‌پذیر فولاد را ممکن می‌سازد.',
-    summaryEn: 'Composite bond allows controlled transition from $M_{cr}$ cracking to ductile steel yielding.',
-    references: ['Wight, J.K. Reinforced Concrete: Mechanics and Design (7th Ed.); Foundation Ch. 3.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_beam_flexure',
-  },
+  // Track B Phase 8 Upgraded RC Lessons (RC-01..RC-09, RC-11, RC-13 + Labs 11–17)
+  ...FAC05_RC_PHASE8_LESSONS,
 
-  f5_beam_design: {
-    subtopicId: 'f5_beam_design',
-    facultyId: 'fac05',
-    code: 'CE-504',
-    titleFa: 'تحلیل و طراحی خمشی تیرهای بتن‌آرمه (بلوک مستطیلی ویتنی ACI 318)',
-    titleEn: 'RC Beam Flexural Analysis & Design (Whitney Stress Block)',
-    prerequisitesFa: ['رفتار مرکب بتن‌آرمه', 'تعادل نیرو و لنگر در مقطع'],
-    prerequisitesEn: ['Composite RC behavior', 'Section force and moment equilibrium'],
-    learningObjectivesFa: [
-      'استفاده از بلوک تنش مستطیلی معادل ویتنی ($0.85f\'_c$ روی ارتفاع $a = \\beta_1 c$) در حالت نهایی.',
-      'کنترل حداقل آرماتور خمشی ($\\rho_{\\min}$) و کرنش کششی فولاد ($\\varepsilon_t \\ge 0.005$) برای تضمین رفتار کشش‌کنترل.',
-      'محاسبه ضریب کاهش مقاومت $\\phi$ بین $0.65$ تا $0.90$ بر اساس سازگاری کرنش و ظرفیت نهایی $\\phi M_n$.',
-    ],
-    learningObjectivesEn: [
-      'Apply Whitney equivalent rectangular stress block ($0.85 f\'_c$ over $a = \\beta_1 c$).',
-      'Check $\\rho_{\\min}$ and net tensile strain $\\varepsilon_t \\ge 0.005$ for ductile tension-controlled beams.',
-      'Evaluate ACI 318 strength reduction factor $\\phi$ and design moment capacity $\\phi M_n$.',
-    ],
-    introductionFa:
-      'طراحی خمشی تیرهای بتن‌آرمه در روش حالت حدی نهایی (LRFD) تضمین می‌کند که ظرفیت طراحی مقطع ($\\phi M_n$) از لنگر ضریب‌دار بارها ($M_u$) بیشتر باشد و پیش از خرد شدن ناگهانی بتن فشاری، میلگرد کششی به‌قدر کافی تسلیم شود و با باز شدن ترک‌ها هشدار بدهد.',
-    introductionEn:
-      'Ultimate strength flexural design ensures $\\phi M_n \\ge M_u$ while enforcing ductile tension-controlled steel yielding prior to concrete crushing.',
-    conceptualExplanationFa: [
-      'ویتنی نمودار غیرخطی تنش فشاری بتن در لحظه نهایی ($\\varepsilon_{cu} = 0.003$) را با یک بلوک مستطیلی هم‌ارز با شدت ثابت $0.85 f\'_c$ و عمق $a = \\beta_1 c$ جایگزین کرد که همان نیروی برآیند $C_c$ و همان خط اثر را تولید می‌کند.',
-      'برای جلوگیری از گسیختگی ترد، آیین‌نامه ACI 318 دو شرط می‌گذارد: اول $\\rho \\ge \\rho_{\\min}$ تا تیر بلافاصله پس از ترک‌خوردگی ($M_{cr}$) گسیخته نشود؛ دوم کرنش خالص کششی فولاد $\\varepsilon_t \\ge 0.004$ (و ترجیحاً $\\varepsilon_t \\ge \\varepsilon_y + 0.003 \\approx 0.005$ با $\\phi = 0.90$).',
-    ],
-    conceptualExplanationEn: [
-      'Whitney replaces the curved concrete compression stress block at $\\varepsilon_{cu}=0.003$ with an equivalent rectangle of intensity $0.85f\'_c$ and depth $a = \\beta_1 c$.',
-      'Ductility requires both minimum steel ($\\rho \\ge \\rho_{\\min}$) to exceed $M_{cr}$ and sufficient tensile strain ($\\varepsilon_t \\ge \\varepsilon_y + 0.003$) so $\\phi = 0.90$.',
-    ],
-    definitions: [
-      { termFa: 'ضریب ارتفاع بلوک ویتنی ($\\beta_1$)', termEn: 'Stress Block Factor ($\\beta_1$)', defFa: 'نسبت ارتفاع بلوک مستطیلی به عمق تار خنثی ($0.85$ تا $f\'_c=28\\;\\text{MPa}$ و کاهشی تا $0.65$).', defEn: 'Ratio $a/c$, equal to $0.85$ up to $28\\;\\text{MPa}$ and tapering down to $0.65$.' },
-      { termFa: 'مقطع کشش‌کنترل (Tension-Controlled)', termEn: 'Tension-Controlled Section', defFa: 'مقطعی که در آن کرنش کششی بیرونی‌ترین ردیف میلگرد در لحظه خردشدگی بتن حداقل $\\varepsilon_y + 0.003$ است ($\\phi=0.90$).', defEn: 'Cross section reaching $\\varepsilon_t \\ge \\varepsilon_y + 0.003$ at nominal strength ($\\phi = 0.90$).' },
-    ],
-    formulas: [
-      { nameFa: 'تعادل داخلی و ظرفیت خمشی اسمی تیر یک‌طرفه', nameEn: 'Internal Equilibrium & Nominal Flexural Strength', latex: 'a = \\frac{A_s f_y}{0.85\\,f\'_c\\,b},\\qquad M_n = A_s f_y\\left(d - \\frac{a}{2}\\right)', symbolsFa: '$A_s$: سطح مقطع میلگرد کششی ($\\text{mm}^2$) با شرط تسلیم ($\\varepsilon_t \\ge \\varepsilon_y$)، $d$: عمق مؤثر.', symbolsEn: '$A_s$: tension steel area (assuming yield $\\varepsilon_t \\ge \\varepsilon_y$), $d$: effective depth.' },
-      { nameFa: 'حداقل آرماتور خمشی و کرنش کششی میلگرد', nameEn: 'Minimum Steel Ratio & Net Tensile Strain', latex: '\\rho_{\\min} = \\max\\left(\\frac{0.25\\sqrt{f\'_c}}{f_y},\\;\\frac{1.4}{f_y}\\right),\\qquad \\varepsilon_t = 0.003\\left(\\frac{d - c}{c}\\right)', symbolsFa: 'برای میلگرد $400\\;\\text{MPa}$ و بتن $30\\;\\text{MPa}$ مقدار $\\rho_{\\min} = 0.0035$ کنترل‌کننده است.', symbolsEn: 'Controls ductile post-cracking reserve and $\\phi$ factor.' },
-    ],
-    units: [
-      { quantityFa: 'لنگر طراحی $\\phi M_n$', quantityEn: 'Design Moment $\\phi M_n$', siUnit: 'kN·m', noteFa: 'در صورت محاسبه به $\\text{N}\\cdot\\text{mm}$ به $10^6$ تقسیم شود', noteEn: 'Multiply $A_s f_y (d-a/2)$ by $10^{-6}$ for kN·m' },
-      { quantityFa: 'کرنش میلگرد $\\varepsilon_t$', quantityEn: 'Tensile Strain $\\varepsilon_t$', siUnit: 'mm/mm', noteFa: 'برای $\\phi=0.90$ باید از $\\varepsilon_y + 0.003$ بزرگ‌تر باشد', noteEn: 'Must reach $\\varepsilon_y + 0.003$ for $\\phi=0.90$' },
-    ],
-    workedExample: {
-      titleFa: 'تحلیل ظرفیت خمشی طراحی تیر مستطیلی با ۵ میلگرد ۲۰',
-      titleEn: 'Flexural Design Capacity of a Singly Reinforced Beam',
-      givenFa: 'تیر با $b=300\\;\\text{mm}$، $d=520\\;\\text{mm}$، $f\'_c=30\\;\\text{MPa}$، $f_y=400\\;\\text{MPa}$ و $A_s = 1570\\;\\text{mm}^2$ تحت لنگر $M_u = 210\\;\\text{kN}\\cdot\\text{m}$ است. ظرفیت $\\phi M_n$ را تعیین کنید.',
-      givenEn: 'Given $b=300\\;\\text{mm}$, $d=520\\;\\text{mm}$, $f\'_c=30\\;\\text{MPa}$, $f_y=400\\;\\text{MPa}$, $A_s=1570\\;\\text{mm}^2$, evaluate $\\phi M_n$ against $M_u=210\\;\\text{kN}\\cdot\\text{m}$.',
-      steps: [
-        { fa: 'محاسبه $a$، $\\beta_1$ و عمق تار خنثی $c$:', en: 'Compute $a$, $\\beta_1$, and $c$:', latex: '\\beta_1 = 0.85 - \\frac{0.05(2)}{7} = 0.836,\\quad a = \\frac{1570\\times 400}{0.85(30)(300)} = 82.1\\;\\text{mm},\\quad c = \\frac{82.1}{0.836} = 98.2\\;\\text{mm}' },
-        { fa: 'کنترل کرنش کششی و ظرفیت طراحی $\\phi M_n$:', en: 'Check $\\varepsilon_t$ and compute $\\phi M_n$:', latex: '\\varepsilon_t = 0.003\\left(\\frac{520-98.2}{98.2}\\right)=0.0129 > 0.005 \\implies \\phi=0.90,\\quad \\phi M_n = 0.90(1570)(400)(520-41.05)\\times 10^{-6} = 270.7\\;\\text{kN}\\cdot\\text{m}' },
-      ],
-      answerFa: 'ظرفیت طراحی $\\phi M_n = 270.7\\;\\text{kN}\\cdot\\text{m} > M_u = 210\\;\\text{kN}\\cdot\\text{m}$ با نسبت مصرف $0.78$ و رفتار کاملاً شکل‌پذیر است.',
-      answerEn: 'Design capacity $\\phi M_n = 270.7\\;\\text{kN}\\cdot\\text{m} > M_u = 210\\;\\text{kN}\\cdot\\text{m}$ with ductile tension-controlled behavior.',
-    },
-    diagramType: 'conc_beam_flexure',
-    diagramCaptionFa: 'پروفیل کرنش و بلوک فشاری ویتنی در مقطع تیر بتن‌آرمه کشش‌کنترل.',
-    diagramCaptionEn: 'Strain profile and Whitney compression block in a tension-controlled beam.',
-    commonMistakesFa: ['ثابت فرض کردن $\\phi=0.90$ بدون کنترل مقدار واقعی کرنش $\\varepsilon_t$ در تیرهای پرآرماتور یا عرض کم.', 'اشتباه در تبدیل $\\text{N}\\cdot\\text{mm}$ به $\\text{kN}\\cdot\\text{m}$ (فراموش کردن ضریب $10^{-6}$).'],
-    commonMistakesEn: ['Assuming $\\phi=0.90$ without checking $\\varepsilon_t$ in heavily reinforced beams.', 'Forgetting the $10^{-6}$ factor converting $\\text{N}\\cdot\\text{mm}$ to $\\text{kN}\\cdot\\text{m}$.'],
-    practicalNotesFa: ['این مثال به‌طور مستقیم در مد خمش تیر ماشین‌حساب ۲۱ (`concrete_lab`) برای تغییرات $b, d, A_s$ قابل تحلیل است.'],
-    practicalNotesEn: ['Open Tool #21 (`concrete_lab` — RC Beam Flexure) to test geometry, steel ratio, and $\\varepsilon_t$ sensitivity.'],
-    exercises: [
-      {
-        id: 'f5_ex_beam1',
-        questionFa: 'برای بتنی با $f\'_c = 42\\;\\text{MPa}$ مقدار ضریب بلوک تنش $\\beta_1$ مطابق ACI 318 چقدر است؟',
-        questionEn: 'Find ACI 318 Whitney block factor $\\beta_1$ for $f\'_c = 42\\;\\text{MPa}$.',
-        solutionFa: 'به ازای هر $7\\;\\text{MPa}$ بیش از $28$ مقدار $0.05$ کم می‌شود: $\\beta_1 = 0.85 - 0.05(42-28)/7 = 0.75$.',
-        solutionEn: '$\\beta_1 = 0.85 - 0.05(42-28)/7 = 0.75$.',
-        solutionLatex: '\\beta_1 = 0.85 - \\frac{0.05(42 - 28)}{7} = 0.75',
-      },
-    ],
-    summaryFa: 'توازن بلوک ویتنی ($C_c = T_s$) به همراه کنترل $\\rho_{\\min}$ و $\\varepsilon_t$ طراحی ایمن و شکل‌پذیر تیرهای بتنی را رقم می‌زند.',
-    summaryEn: 'Whitney equilibrium coupled with $\\rho_{\\min}$ and $\\varepsilon_t$ ensures safe ductile RC beam design.',
-    references: ['ACI 318-19 Chapter 9 & 22; مبحث نهم مقررات ملی ساختمان ایران.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_beam_flexure',
-  },
+  // Track B Phase 9 Upgraded & New Advanced RC Lessons (RC-10, RC-12, RC-14..RC-19 + Labs 18–19)
+  // Provides upgraded f5_shear_wall, f5_prestressed and new f5_seismic_smf, f5_precast_tall
+  ...FAC05_RC_PHASE9_LESSONS,
 
-  f5_col_design: {
-    subtopicId: 'f5_col_design',
-    facultyId: 'fac05',
-    code: 'CE-505',
-    titleFa: 'طراحی ستون‌های بتن‌آرمه و منحنی اندرکنش محوری–خمشی (P–M)',
-    titleEn: 'RC Columns & Axial-Flexural Interaction Diagram (P–M)',
-    prerequisitesFa: ['بلوک تنش ویتنی در خمش', 'کمانش ستون‌ها (مباحث پیشرفته)'],
-    prerequisitesEn: ['Whitney flexural stress block', 'Column buckling (Advanced Topics)'],
-    learningObjectivesFa: [
-      'درک برهم‌کنش بار محوری فشاری و لنگر خمشی حول محور پلاستیک ستون و رسم نقاط شاخص منحنی $P\\text{-}M$.',
-      'محاسبه ظرفیت خالص فشاری $P_0$، سقف بار محوری ستون خاموت‌دار ($0.80\\phi P_0$) و نقطه بالانس ($P_b, M_b$).',
-      'تمیز دادن رفتار فشارکنترل ($\\phi=0.65$) از ناحیه کشش‌کنترل ($\\phi=0.90$) و اثر لاغری (بزرگنمایی لنگر $P\\text{-}\\Delta$).',
-    ],
-    learningObjectivesEn: [
-      'Construct key points on the $P\\text{-}M$ interaction envelope by varying neutral axis depth $c$.',
-      'Compute squash load $P_0$, tied-column axial cap ($0.80\\phi P_0$), and balanced point ($P_b, M_b$).',
-      'Distinguish compression-controlled ($\\phi=0.65$) vs. tension-controlled behavior and slenderness effects.',
-    ],
-    introductionFa:
-      'ستون‌های ساختمانی به ندرت بار محوری خالص دارند؛ همواره خروج از مرکزیت ذاتی یا لنگرهای ناشی از قاب و زلزله، نیرویی مرکب ($P_u, M_u$) پدید می‌آورند. منحنی اندرکنش $P\\text{-}M$ تمام زوج‌مقادیر مجاز نیرو و لنگری را که یک مقطع ستون تاب می‌آورد تعریف می‌کند.',
-    introductionEn:
-      'Building columns carry combined axial compression and bending; the $P\\text{-}M$ interaction envelope maps all admissible $(P_n, M_n)$ pairs across strain states.',
-    conceptualExplanationFa: [
-      'هر نقطه روی منحنی اندرکنش $P\\text{-}M$ متناظر با یک مقدار مفروض عمق تار خنثی $c$ است در حالی که کرنش دورترین الیاف فشاری برابر $\\varepsilon_{cu} = 0.003$ ثابت نگه داشته می‌شود. با کوچکتر شدن $c$ از بی‌نهایت به سمت صفر، ستون از فشار خالص ($P_0$) عبور کرده، به نقطه بالانس ($c_b$) می‌رسد و نهایتاً وارد ناحیه خمش خالص ($M_0$) می‌شود.',
-      'در ستون‌های دارای خاموت بسته، حتی اگر لنگر طراحی صفر باشد، آیین‌نامه برای جبران خروج از مرکزیت تصادفی، حداکثر بار طراحی را به $0.80\\phi P_0$ محدود می‌کند (و برای ستون مارپیچ به $0.85\\phi P_0$).',
-    ],
-    conceptualExplanationEn: [
-      'Varying neutral axis depth $c$ at $\\varepsilon_{cu}=0.003$ sweeps the $P\\text{-}M$ curve from pure squash $P_0$ through balanced failure $c_b$ down to pure bending $M_0$.',
-      'To guard against accidental eccentricity, ACI caps maximum design axial strength at $0.80\\phi P_0$ for tied columns ($0.85\\phi P_0$ for spiral columns).',
-    ],
-    definitions: [
-      { termFa: 'نقطه شکست بالانس ($P_b, M_b$)', termEn: 'Balanced Failure Point', defFa: 'حالتی که در آن بتن فشاری به $\\varepsilon_{cu}=0.003$ می‌رسد همزمان با رسیدن فولاد کششی به $\\varepsilon_y = f_y/E_s$.', defEn: 'Simultaneous concrete crushing ($0.003$) and tension steel yield ($\\varepsilon_y$).' },
-      { termFa: 'محدوده درصد آرماتور طولی ستون', termEn: 'Column Longitudinal Steel Ratio', defFa: 'در طراحی متعارف بین $1\\%$ (کنترل خزش/جمع‌شدگی) تا $8\\%$ (یا ۴٪ در محل وصله لرزه‌ای) قرار دارد.', defEn: 'Constrained between $1\\%$ minimum and $8\\%$ statutory maximum (often $\\le 4\\%$ in practice).' },
-    ],
-    formulas: [
-      { nameFa: 'ظرفیت فشاری خالص و عمق تار خنثی بالانس', nameEn: 'Pure Squash Load & Balanced Depth', latex: 'P_0 = 0.85\\,f\'_c(A_g - A_{st}) + f_y\\,A_{st},\\qquad c_b = \\left(\\frac{600}{600 + f_y}\\right) d', symbolsFa: '$A_g = bh$: سطح کل مقطع، $A_{st}$: کل مساحت آرماتورهای طولی ($\\text{mm}^2$).', symbolsEn: '$A_g$: gross area, $A_{st}$: total longitudinal steel area.' },
-      { nameFa: 'تعادل نیرو و لنگر مقطع متقارن', nameEn: 'Section Axial & Moment Equilibrium', latex: 'P_n = C_c + C_s - T_s,\\qquad M_n = C_c\\left(\\frac{h}{2}-\\frac{a}{2}\\right) + C_s\\left(\\frac{h}{2}-d\'\\right) + T_s\\left(d-\\frac{h}{2}\\right)', symbolsFa: '$C_c$: نیروی بلوک بتن، $C_s$: فولاد فشاری (با کسر بتن جابه‌جاشده)، $T_s$: فولاد سمت کشش.', symbolsEn: '$C_c$: concrete block force, $C_s$: compression steel net force, $T_s$: tension-face steel force.' },
-    ],
-    units: [
-      { quantityFa: 'نیروی محوری $P_n$', quantityEn: 'Axial Load $P_n$', siUnit: 'kN', noteFa: 'مثبت به معنای فشار محوری در ستون', noteEn: 'Positive denotes axial compression' },
-      { quantityFa: 'خروج از مرکزیت $e$', quantityEn: 'Eccentricity $e$', siUnit: 'mm', noteFa: 'برابر $M_n / P_n$', noteEn: 'Ratio $e = M_n / P_n$' },
-    ],
-    workedExample: {
-      titleFa: 'محاسبه ظرفیت $P_0$، سقف مجاز ستون خاموت‌دار و یک نقطه از منحنی $P\\text{-}M$',
-      titleEn: 'Pure Squash Load, Tied Column Cap & One $P\\text{-}M$ Curve Point',
-      givenFa: 'ستون مربعی $400\\times 400\\;\\text{mm}$ با $d\'=60\\;\\text{mm}$ ($d=340\\;\\text{mm}$)، $f\'_c=35\\;\\text{MPa}$، $f_y=400\\;\\text{MPa}$ و ۸ میلگرد ۲۲ ($A_{st} \\approx 3041\\;\\text{mm}^2$). ظرفیت $P_0$، سقف $0.80\\phi P_0$ و نقطه بالانس $c_b$ را بیابید.',
-      givenEn: 'A $400\\times 400\\;\\text{mm}$ column ($d\'=60\\;\\text{mm}, d=340\\;\\text{mm}$, $f\'_c=35\\;\\text{MPa}, f_y=400\\;\\text{MPa}$, $A_{st}=3041\\;\\text{mm}^2$). Find $P_0$, $0.80\\phi P_0$, and $c_b$.',
-      steps: [
-        { fa: 'محاسبه $P_0$ و سقف مجاز آیین‌نامه با $\\phi=0.65$:', en: 'Compute $P_0$ and tied column axial limit ($\\phi=0.65$):', latex: 'P_0 = \\left[0.85(35)(160000 - 3041) + 400(3041)\\right]\\times 10^{-3} = 5886\\;\\text{kN},\\quad 0.80\\phi P_0 = 0.80(0.65)(5886) = 3061\\;\\text{kN}' },
-        { fa: 'عمق تار خنثی بالانس:', en: 'Balanced neutral axis depth:', latex: 'c_b = \\frac{600}{600 + 400}(340) = 204.0\\;\\text{mm}' },
-      ],
-      answerFa: 'ظرفیت خالص $5886\\;\\text{kN}$، سقف طراحی خاموت‌دار $3061\\;\\text{kN}$ و عمق بالانس $c_b = 204\\;\\text{mm}$ است.',
-      answerEn: 'Squash capacity is $5886\\;\\text{kN}$, tied design cap is $3061\\;\\text{kN}$, and $c_b = 204\\;\\text{mm}$.',
-    },
-    diagramType: 'conc_column_pm',
-    diagramCaptionFa: 'پوش اندرکنش اسمی و طراحی $P\\text{-}M$ با خط برش $0.80\\phi P_0$ و نقطه بالانس.',
-    diagramCaptionEn: 'Nominal and factored $P\\text{-}M$ interaction envelope showing $0.80\\phi P_0$ cap and balanced point.',
-    commonMistakesFa: ['فراموش کردن اعمال ضریب کاهش $\\phi$ متغیر بین $0.65$ تا $0.90$ در گذر از ناحیه فشارکنترل به کشش‌کنترل.', 'نادیده گرفتن بزرگ‌نمایی مرتبه دوم $P\\text{-}\\Delta$ در ستون‌های لاغر قاب مهارنشده.'],
-    commonMistakesEn: ['Using constant $\\phi=0.65$ below the balanced point instead of transitioning toward $\\phi=0.90$.', 'Ignoring second-order $P\\text{-}\\Delta$ moment magnification in slender columns.'],
-    practicalNotesFa: ['در ابزار ۲۱ (`concrete_lab` — مد ستون $P\\text{-}M$) می‌توانید مقدار $c$ را تغییر دهید و تمام نقاط منحنی اندرکنش و $\\phi$ دقیق را مشاهده کنید.'],
-    practicalNotesEn: ['Vary trial depth $c$ inside Tool #21 (`concrete_lab` — Column $P\\text{-}M$) to trace points along the entire envelope.'],
-    exercises: [
-      {
-        id: 'f5_ex_col1',
-        questionFa: 'در ستون به ابعاد $400\\times 500\\;\\text{mm}$ حداقل مساحت آرماتور طولی مجاز ($1\\%$) و حداکثر آرماتور مجاز ($8\\%$) چقدر است؟',
-        questionEn: 'Find minimum ($1\\%$) and statutory maximum ($8\\%$) steel area for a $400\\times 500\\;\\text{mm}$ column.',
-        solutionFa: 'مساحت کل $A_g = 200{,}000\\;\\text{mm}^2$ است؛ پس $A_{st,\\min} = 2000\\;\\text{mm}^2$ و $A_{st,\\max} = 16{,}000\\;\\text{mm}^2$.',
-        solutionEn: '$A_g = 200{,}000\\;\\text{mm}^2$, giving $A_{st,\\min} = 2000\\;\\text{mm}^2$ and $A_{st,\\max} = 16{,}000\\;\\text{mm}^2$.',
-        solutionLatex: 'A_{st,\\min} = 0.01(200{,}000) = 2000\\;\\text{mm}^2,\\qquad A_{st,\\max} = 0.08(200{,}000) = 16{,}000\\;\\text{mm}^2',
-      },
-    ],
-    summaryFa: 'تحلیل سازگاری کرنش ($\\varepsilon_{cu}=0.003$) و سقف $0.80\\phi P_0$ ستون‌ها را در برابر ترکیب بار محوری و خمشی ایمن می‌سازد.',
-    summaryEn: 'Strain compatibility across $c$ and the $0.80\\phi P_0$ axial cap govern safe column strength design.',
-    references: ['ACI 318-19 Chapter 10 & 22: Columns and Axial-Flexural Interaction.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_column_pm',
-  },
-
-  f5_slab_design: {
-    subtopicId: 'f5_slab_design',
-    facultyId: 'fac05',
-    code: 'CE-506',
-    titleFa: 'طراحی دال‌های یک‌طرفه و دوطرفه بتنی',
-    titleEn: 'One-Way & Two-Way Reinforced Concrete Slabs',
-    prerequisitesFa: ['خمش تیرهای مستطیلی ($b = 1000\\;\\text{mm}$)', 'نوارهای باربر دال'],
-    prerequisitesEn: ['Rectangular beam flexure (unit strip $b=1000\\;\\text{mm}$)', 'Tributary load paths'],
-    learningObjectivesFa: [
-      'تشخیص دال یک‌طرفه ($l_y / l_x \\ge 2$) از دال دوطرفه ($l_y / l_x < 2$) بر اساس هندسه تکیه‌گاهی.',
-      'طراحی نوار واحد ۱ متری دال یک‌طرفه برای خمش اصلی و آرماتور حرارت و جمع‌شدگی عمود بر آن.',
-      'آشنایی با مفاهیم نوار ستونی و نوار میانی در دال‌های دوطرفه و روش طراحی مستقیم (DDM).',
-    ],
-    learningObjectivesEn: [
-      'Classify one-way ($l_y/l_x \\ge 2$) vs. two-way ($l_y/l_x < 2$) slab action.',
-      'Design $1\\;\\text{m}$ unit strips for main flexure plus orthogonal shrinkage/temperature steel.',
-      'Divide two-way panels into column strips and middle strips for Direct Design Method (DDM).',
-    ],
-    introductionFa:
-      'دال‌ها اعضای صفحه‌ای با ضخامت کم نسبت به دهانه هستند که بارهای ثقلی را در یک یا دو جهت متعامد به تیرها یا مستقیماً به ستون‌ها (دال تخت) انتقال می‌دهند. کنترل حداقل ضخامت دال در اکثر پروژه‌ها از همان ابتدا مشکل خیز بلندمدت را پیشگیری می‌کند.',
-    introductionEn:
-      'Slabs carry floor gravity loads either along the short span (one-way) or orthogonally in two directions (two-way) into beams or columns.',
-    conceptualExplanationFa: [
-      'وقتی نسبت دهانه بلند به کوتاه ($l_y / l_x$) برابر یا بیشتر از ۲ باشد، انحنای دهانه کوتاه چنان غالب است که بیش از ۹۰ درصد بار در امتداد کوتاه منتقل می‌شود و طراحی همچون یک تیر کم‌عمق به عرض $b = 1000\\;\\text{mm}$ انجام می‌گیرد.',
-      'در جهت فرعی دال یک‌طرفه باید آرماتور حرارت و افت جمع‌شدگی (با حداقل نسبت $0.0018$ برای میلگرد رده ۴۰۰) تعبیه شود تا ترک‌های ناشی از جمع‌شدگی خشک‌شدن کنترل گردد. در دال‌های دوطرفه، لنگر کل استاتیکی $M_0 = w_u l_2 l_n^2 / 8$ بین لنگرهای منفی/مثبت و نوار ستونی/میانی توزیع می‌شود.',
-    ],
-    conceptualExplanationEn: [
-      'When aspect ratio $l_y/l_x \\ge 2$, bending curvature along the short span dominates, allowing a $1000\\;\\text{mm}$ strip beam design plus orthogonal shrinkage/temperature steel ($0.0018 A_g$ for Grade 420).',
-      'In two-way systems, total static panel moment $M_0 = w_u l_2 l_n^2 / 8$ is apportioned between negative/positive regions and column/middle strips.',
-    ],
-    definitions: [
-      { termFa: 'نوار ستونی (Column Strip)', termEn: 'Column Strip', defFa: 'نوار عرضی هم‌راستای ردیف ستون‌ها به عرض نصف دهانه کوتاه (یک‌چهارم در هر طرف محور).', defEn: 'Design strip centered on column lines with total width equal to half the shorter span.' },
-      { termFa: 'آرماتور حرارت و افت', termEn: 'Shrinkage & Temperature Steel', defFa: 'آرماتور الزامی با حداقل $\\rho_{s,t} = 0.0018$ (برای $f_y \\approx 420\\;\\text{MPa}$) برای مهار ترک‌های جمع‌شدگی.', defEn: 'Secondary reinforcement ($\\ge 0.0018 b h$ for $f_y=420\\;\\text{MPa}$) restraining shrinkage cracking.' },
-    ],
-    formulas: [
-      { nameFa: 'لنگر کل استاتیکی در یک دهانه دال دوطرفه (ACI 318 DDM)', nameEn: 'Total Factored Static Moment $M_0$', latex: 'M_0 = \\frac{q_u\\,l_2\\,l_n^2}{8}', symbolsFa: '$q_u$: بار سطحی ضریب‌دار ($\\text{kN/m}^2$)، $l_2$: عرض بارگیر عرضی (m)، $l_n$: دهانه آزاد بین برهای تکیه‌گاه (m).', symbolsEn: '$q_u$: factored floor load ($\\text{kN/m}^2$), $l_2$: transverse strip width, $l_n$: clear span.' },
-      { nameFa: 'ضخامت حداقل پیشنهادی بدون نیاز به محاسبه خیز (دال یک‌طرفه دوسر ساده)', nameEn: 'Minimum Thickness Bypassing Deflection Check', latex: 'h_{\\min} = \\frac{l}{20}\\;(\\text{Simply Supported}),\\qquad h_{\\min} = \\frac{l}{28}\\;(\\text{Both Ends Continuous})', symbolsFa: '$l$: طول دهانه یک‌طرفه (بر حسب میلی‌متر) برای میلگرد با $f_y \\approx 420\\;\\text{MPa}$.', symbolsEn: '$l$: one-way span length for $f_y \\approx 420\\;\\text{MPa}$ steel.' },
-    ],
-    units: [
-      { quantityFa: 'آرماتور واحد عرض دال', quantityEn: 'Unit-Width Slab Steel', siUnit: 'mm²/m', noteFa: 'مساحت میلگرد در هر متر عرض دال ($b = 1000\\;\\text{mm}$)', noteEn: 'Steel area per 1000 mm design strip' },
-      { quantityFa: 'فاصله حداکثر میلگرد دال', quantityEn: 'Max Bar Spacing', siUnit: 'mm', noteFa: 'برای میلگرد اصلی خمشی حداکثر $\\min(3h, 450\\;\\text{mm})$', noteEn: 'Main flexural bars spaced $\\le \\min(3h, 450\\;\\text{mm})$' },
-    ],
-    workedExample: {
-      titleFa: 'طراحی خمش یک‌طرفه و آرماتور افت برای نوار ۱ متری دال بتنی',
-      titleEn: 'One-Way Slab Flexural & Shrinkage Reinforcement per Meter Width',
-      givenFa: 'دال یک‌طرفه به ضخامت $h=180\\;\\text{mm}$ ($d=150\\;\\text{mm}$) با $f\'_c=28\\;\\text{MPa}$، $f_y=400\\;\\text{MPa}$ تحت لنگر ضریب‌دار $M_u = 32\\;\\text{kN}\\cdot\\text{m/m}$ است. آرماتور اصلی و حداقل آرماتور افت را بیابید.',
-      givenEn: 'A $h=180\\;\\text{mm}$ one-way slab ($d=150\\;\\text{mm}, f\'_c=28\\;\\text{MPa}, f_y=400\\;\\text{MPa}$) carries $M_u=32\\;\\text{kN}\\cdot\\text{m/m}$. Find main and shrinkage steel.',
-      steps: [
-        { fa: 'آرماتور خمشی لازم در $b = 1000\\;\\text{mm}$ با تخمین بازوی $z \\approx 0.92d$ و کنترل دقیق:', en: 'Size main flexural steel in a $1000\\;\\text{mm}$ strip:', latex: 'A_{s,\\text{req}} \\approx \\frac{32\\times 10^6}{0.90(400)(0.94\\times 150)} = 630\\;\\text{mm}^2/\\text{m}\\;\\to\\; a=\\frac{630(400)}{0.85(28)(1000)}=10.6\\;\\text{mm} \\implies \\phi M_n = 32.8\\;\\text{kN}\\cdot\\text{m/m}' },
-        { fa: 'آرماتور حرارت و افت ($\\rho_{\\min} = 0.0018$ بر ضخامت کل $h$):', en: 'Shrinkage & temperature reinforcement on gross thickness $h$:', latex: 'A_{s,\\text{shrink}} = 0.0018(1000)(180) = 324\\;\\text{mm}^2/\\text{m}\\;(\\text{e.g. }\\varnothing 10\\;@\\;240\\;\\text{mm})' },
-      ],
-      answerFa: 'در جهت دهانه کوتاه $A_s = 630\\;\\text{mm}^2/\\text{m}$ (مثلاً $\\varnothing 12$ هر $175\\;\\text{mm}$) و در جهت عمود آن $324\\;\\text{mm}^2/\\text{m}$ لازم است.',
-      answerEn: 'Main direction requires $630\\;\\text{mm}^2/\\text{m}$ ($\\varnothing 12$ @ $175\\;\\text{mm}$) and perpendicular direction requires $324\\;\\text{mm}^2/\\text{m}$.',
-    },
-    diagramType: 'conc_slab_two_way',
-    diagramCaptionFa: 'مقایسه توزیع بار چهارطرفه ذوزنقه‌ای/مثلثی در دال دوطرفه و انتقال یک‌طرفه در دال کشیده.',
-    diagramCaptionEn: 'Two-way vs. one-way tributary load dispersion across slab panels.',
-    commonMistakesFa: ['محاسبه آرماتور افت بر مبنای $d$ به جای ضخامت کل $h$؛ در حالی که آیین‌نامه $0.0018 b h$ را ملاک قرار می‌دهد.', 'فراموش کردن کنترل برش پانچ دوطرفه اطراف ستون در دال‌های تخت بدون تیر.'],
-    commonMistakesEn: ['Basing shrinkage steel on $d$ instead of gross thickness $h$.', 'Neglecting two-way punching shear around column capitals in flat plates.'],
-    practicalNotesFa: ['برای تحلیل دقیق خمش نوار ۱ متری دال کافی است در مد خمش تیر ابزار ۲۱ مقدار عرض را $b=1000\\;\\text{mm}$ قرار دهید.'],
-    practicalNotesEn: ['Set $b=1000\\;\\text{mm}$ in Tool #21 (`rc_beam_flexure`) to verify any unit-strip slab design directly.'],
-    exercises: [
-      {
-        id: 'f5_ex_slab1',
-        questionFa: 'دالی با ابعاد تکیه‌گاهی $4.5\\;\\text{m} \\times 9.9\\;\\text{m}$ یک‌طرفه است یا دوطرفه؟ چرا؟',
-        questionEn: 'Is a $4.5\\;\\text{m} \\times 9.9\\;\\text{m}$ beam-supported slab one-way or two-way?',
-        solutionFa: 'چون نسبت $l_y / l_x = 9.9 / 4.5 = 2.20 \\ge 2.0$ است، دال به‌صورت یک‌طرفه در جهت دهانه $4.5\\;\\text{m}$ عمل می‌کند.',
-        solutionEn: 'Because $l_y/l_x = 9.9/4.5 = 2.20 \\ge 2.0$, it behaves as a one-way slab spanning $4.5\\;\\text{m}$.',
-        solutionLatex: '\\frac{l_y}{l_x} = \\frac{9.9}{4.5} = 2.20 \\ge 2.0 \\implies \\text{One-Way Slab}',
-      },
-    ],
-    summaryFa: 'تمیز یک‌طرفه از دوطرفه، تأمین ضخامت کنترل‌کننده خیز و آرماتور افت $0.0018bh$ ارکان طراحی اقتصادی دال‌ها هستند.',
-    summaryEn: 'Span aspect classification, minimum thickness, and shrinkage steel govern economical slab design.',
-    references: ['ACI 318-19 Chapter 7 & 8: One-Way and Two-Way Slabs.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_beam_flexure',
-  },
-
-  f5_shear_wall: {
-    subtopicId: 'f5_shear_wall',
-    facultyId: 'fac05',
-    code: 'CE-507',
-    titleFa: 'طراحی دیوارهای برشی بتن‌آرمه و المان‌های مرزی (Boundary Elements)',
-    titleEn: 'Reinforced Concrete Shear Walls & Confined Boundary Elements',
-    prerequisitesFa: ['تحلیل ستون P–M', 'طراحی برشی تیرها'],
-    prerequisitesEn: ['Column P–M interaction', 'RC beam shear'],
-    learningObjectivesFa: [
-      'شناخت نقش دیوارهای برشی در سختی جانبی ساختمان‌های بلند و کاهش تغییرمکان نسبی طبقات (Drift).',
-      'محاسبه ظرفیت برشی درون‌صفحه‌ای دیوار برشی بر حسب $A_{cv}$ و ضریب نسبت ابعاد $\\alpha_c$.',
-      'تعیین نیاز به المان‌های مرزی ویژه (Special Boundary Elements) بر مبنای عمق تار خنثی و جابه‌جایی طرح.',
-    ],
-    learningObjectivesEn: [
-      'Appreciate how structural walls supply lateral stiffness and drift control.',
-      'Calculate in-plane nominal shear strength using $A_{cv}$ and aspect factor $\\alpha_c$.',
-      'Check Special Boundary Element confinement requirements using neutral axis depth $c$.',
-    ],
-    introductionFa:
-      'دیوارهای برشی ستون فقرات سیستم‌های باربر جانبی در ساختمان‌های بتنی میان‌مرتبه تا بلندمرتبه هستند. طراحی درست آن‌ها ضمن تأمین مقاومت برشی بالا، باید از طریق المان‌های مرزی محصورشده در دو لبه دیوار، مفصل پلاستیک خمشی شکل‌پذیر در پای دیوار بسازد.',
-    introductionEn:
-      'Structural shear walls dominate lateral stiffness in medium- and high-rise concrete buildings, relying on confined boundary elements at wall toes for flexural ductility.',
-    conceptualExplanationFa: [
-      'در دیوارهای کوتاه ($h_w / l_w \\le 1.5$) رفتار برشی غالب است و سهم مقاومت بتن بالاتر در نظر گرفته می‌شود ($\\alpha_c = 0.25$)، در حالی که دیوارهای لاغر ($h_w / l_w \\ge 2.0$) عمدتاً با لنگر واژگونی و تشکیل مفصل خمشی در تراز پایه طراحی می‌شوند ($\\alpha_c = 0.17$).',
-      'هنگامی که تغییرمکان بام در زلزله موجب فشار شدید در لبه پای دیوار شود، اگر عمق تار خنثی $c$ از آستانه جابه‌جایی بحرانی عبور کند، دو انتهای دیوار باید مشابه ستون ویژه با خاموت‌های تنگ محصورکننده مسلح شوند تا از خردشدگی انفجاری پوشش و کمانش آرماتور عمودی جلوگیری گردد.',
-    ],
-    conceptualExplanationEn: [
-      'Squat walls ($h_w/l_w \\le 1.5$) use $\\alpha_c = 0.25$ recognizing arch shear resistance, whereas slender flexural walls ($h_w/l_w \\ge 2.0$) use $\\alpha_c = 0.17$ and form ductile plastic hinges at the base.',
-      'When compression zone depth $c$ exceeds the ACI displacement-based threshold, Special Boundary Elements with dense closed hoops are required to prevent toe crushing and bar buckling.',
-    ],
-    definitions: [
-      { termFa: 'المان مرزی (Boundary Element)', termEn: 'Wall Boundary Element', defFa: 'ناحیه مسلح و محصورشده در دو لبه انتهایی دیوار برشی برای تحمل زوج‌نیروی فشاری–کششی خمش و واژگونی.', defEn: 'Confined chord regions along wall edges carrying flexural compression/tension couples.' },
-      { termFa: 'حداقل نسبت آرماتور جان دیوار', termEn: 'Minimum Web Steel Ratio', defFa: 'حداقل نسبت آرماتور افقی و قائم در دو شبکه دیوار برشی ($\\rho_t, \\rho_l \\ge 0.0025$).', defEn: 'Double-curtain horizontal and vertical web steel minimum $\\rho \\ge 0.0025$.' },
-    ],
-    formulas: [
-      { nameFa: 'مقاومت برشی اسمی دیوار برشی ویژه (ACI 318)', nameEn: 'ACI In-Plane Wall Shear Strength', latex: 'V_n = A_{cv}\\left(\\alpha_c\\sqrt{f\'_c} + \\rho_t\\,f_y\\right) \\le 0.83 A_{cv}\\sqrt{f\'_c}', symbolsFa: '$A_{cv} = t_w l_w$: سطح مقطع برشی کل دیوار، $\\alpha_c = 0.25$ برای $h_w/l_w \\le 1.5$ و $0.17$ برای $h_w/l_w \\ge 2.0$، $\\rho_t$: نسبت آرماتور افقی.', symbolsEn: '$A_{cv}$: gross web area, $\\alpha_c$: aspect coefficient ($0.17$–$0.25$), $\\rho_t$: transverse web reinforcement ratio.' },
-      { nameFa: 'آستانه نیاز به المان مرزی ویژه (معیار تغییرمکان ACI)', nameEn: 'Special Boundary Element Trigger', latex: 'c \\ge \\frac{l_w}{600\\,(1.5\\,\\delta_u / h_w)}', symbolsFa: '$c$: عمق تار خنثی تحت ترکیب بار محوری و لنگر، $\\delta_u/h_w \\ge 0.005$: نسبت دریفت طرح در بام.', symbolsEn: '$c$: compression depth at nominal moment, $\\delta_u/h_w \\ge 0.005$: design roof drift ratio.' },
-    ],
-    units: [
-      { quantityFa: 'ظرفیت برشی دیوار $V_n$', quantityEn: 'Wall Shear $V_n$', siUnit: 'kN', noteFa: 'در صورت کوپل بودن دیوارها سقف کل $0.66 A_{cv}\\sqrt{f\'_c}$ کنترل می‌شود', noteEn: 'Coupled/pier group limits also apply' },
-      { quantityFa: 'نسبت تغییرمکان $\\delta_u / h_w$', quantityEn: 'Roof Drift Ratio', siUnit: 'rad', noteFa: 'حداقل مقدار مجاز برای قرار دادن در فرمول مرزی برابر $0.005$ است', noteEn: 'Floored at $0.005$ in ACI trigger' },
-    ],
-    workedExample: {
-      titleFa: 'محاسبه ظرفیت برشی طراحی و کنترل المان مرزی یک دیوار برشی لاغر',
-      titleEn: 'Design Shear Capacity & Boundary Element Check for a Slender RC Wall',
-      givenFa: 'دیوار برشی با طول $l_w = 5.0\\;\\text{m}$، ضخامت $t_w = 300\\;\\text{mm}$ و ارتفاع کل $h_w = 24\\;\\text{m}$ ($f\'_c=35\\;\\text{MPa}$، $f_y=400\\;\\text{MPa}$، آرماتور افقی دو ردیفه $\\rho_t=0.004$) است. با $\\delta_u/h_w = 0.008$ و $c=850\\;\\text{mm}$، ظرفیت برشی $\\phi V_n$ و نیاز به المان مرزی را بررسی کنید.',
-      givenEn: 'Wall $l_w=5.0\\;\\text{m}$, $t_w=300\\;\\text{mm}$, $h_w=24\\;\\text{m}$ ($f\'_c=35\\;\\text{MPa}, f_y=400\\;\\text{MPa}, \\rho_t=0.004$). With $\\delta_u/h_w=0.008$ and $c=850\\;\\text{mm}$, find $\\phi V_n$ and boundary check.',
-      steps: [
-        { fa: 'مساحت $A_{cv}$ و ضریب $\\alpha_c$ ($h_w/l_w = 4.8 \\ge 2 \\implies \\alpha_c=0.17$):', en: 'Web area and aspect coefficient:', latex: 'A_{cv} = 300\\times 5000 = 1.50\\times 10^6\\;\\text{mm}^2,\\qquad V_n = 1.50\\times 10^6(0.17\\sqrt{35} + 0.004\\times 400)\\times 10^{-3} = 3909\\;\\text{kN}' },
-        { fa: 'ظرفیت طراحی ($\\phi=0.75$) و کنترل آستانه المان مرزی:', en: 'Factored shear and boundary element threshold:', latex: '\\phi V_n = 0.75(3909) = 2932\\;\\text{kN},\\qquad c_{\\text{lim}} = \\frac{5000}{600(1.5\\times 0.008)} = 694\\;\\text{mm} < c=850\\;\\text{mm}' },
-      ],
-      answerFa: 'ظرفیت برشی طراحی دیوار $2932\\;\\text{kN}$ است و چون $c=850 > 694\\;\\text{mm}$ است، تعبیه المان مرزی ویژه در دو انتهای دیوار الزامی است.',
-      answerEn: 'Design shear strength is $2932\\;\\text{kN}$; since $c=850 > 694\\;\\text{mm}$, Special Boundary Elements are required.',
-    },
-    diagramType: 'conc_column_pm',
-    diagramCaptionFa: 'تحلیل زوج نیروی محوری و لنگر واژگونی دیوار برشی با منحنی اندرکنش $P\\text{-}M$ و ناحیه فشاری $c$.',
-    diagramCaptionEn: 'Shear wall axial-overturning moment behavior analyzed via $P\\text{-}M$ interaction.',
-    commonMistakesFa: ['طراحی دیوار برشی فقط برای برش بدون بررسی واژگونی و محصورشدگی المان‌های مرزی.', 'کمتر گرفتن فاصله عمودی شبکه‌های دیوار از سقف $450\\;\\text{mm}$ یا عدم استفاده از دو شبکه مجزا برای دیوار ضخیم.'],
-    commonMistakesEn: ['Designing walls for shear while omitting flexural boundary confinement checks.', 'Failing to apply $\\phi=0.60$ when shear-controlled capacity governs below flexural plastic strength.'],
-    practicalNotesFa: ['برای بررسی بخش محوری–خمشی یک دیوار مستطیلی تحت بارگذاری ترکیبی می‌توانید از مد ستون $P\\text{-}M$ در ابزار ۲۱ بهره ببرید.'],
-    practicalNotesEn: ['Use Tool #21 (`rc_column_pm`) as a preliminary $P\\text{-}M$ conceptual reference for rectangular wall compression depth checks.'],
-    exercises: [
-      {
-        id: 'f5_ex_sw1',
-        questionFa: 'سقف نهایی مقاومت برشی مجاز ($0.83 A_{cv}\\sqrt{f\'_c}$) برای دیواری با $t_w=250\\;\\text{mm}$، $l_w=4000\\;\\text{mm}$ و $f\'_c=30\\;\\text{MPa}$ چقدر است؟',
-        questionEn: 'Compute maximum nominal shear cap $0.83 A_{cv}\\sqrt{f\'_c}$ for $t_w=250\\;\\text{mm}$, $l_w=4000\\;\\text{mm}$, $f\'_c=30\\;\\text{MPa}$.',
-        solutionFa: 'مساحت $A_{cv} = 10^6\\;\\text{mm}^2$ بوده و سقف برشی برابر $0.83\\times 10^6\\sqrt{30}\\times 10^{-3} = 4546\\;\\text{kN}$ است.',
-        solutionEn: '$A_{cv}=10^6\\;\\text{mm}^2$, giving max $V_n = 0.83\\times 10^6\\sqrt{30}\\times 10^{-3} = 4546\\;\\text{kN}$.',
-        solutionLatex: 'V_{n,\\max} = 0.83(250\\times 4000)\\sqrt{30}\\times 10^{-3} = 4546\\;\\text{kN}',
-      },
-    ],
-    summaryFa: 'دیوارهای برشی باید پیش از شکست برشی، تسلیم خمشی شکل‌پذیر پیدا کنند و با المان‌های مرزی محصورشده از خردشدگی بتن محافظت شوند.',
-    summaryEn: 'Code wall design forces ductile flexural yielding ahead of shear failure via confined boundaries.',
-    references: ['ACI 318-19 Chapter 11 & 18.10: Special Structural Walls.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_column_pm',
-  },
-
-  f5_footing: {
-    subtopicId: 'f5_footing',
-    facultyId: 'fac05',
-    code: 'CE-508',
-    titleFa: 'طراحی سازه‌ای پی‌های بتن‌آرمه (برش یک‌طرفه، پانچ دوطرفه و خمش)',
-    titleEn: 'RC Footing Structural Design (One-Way Shear, Punching & Flexure)',
-    prerequisitesFa: ['ظرفیت باربری خاک (فصل ۳ مکانیک خاک)', 'خمش و برش تیر بتنی'],
-    prerequisitesEn: ['Soil bearing capacity (Faculty 3)', 'RC beam shear and flexure'],
-    learningObjectivesFa: [
-      'تفکیک مراحل ژئوتکنیکی (اندازه‌گیری ابعاد پلان $B\\times L$ با بار بهره‌برداری) از مراحل سازه‌ای (ضخامت $d$ و آرماتور با بار ضریب‌دار).',
-      'محاسبه ضخامت پی بر اساس دو معیار حاکم: برش تیر یک‌طرفه در فاصله $d$ و برش منگنه (پانچ) در محیط $d/2$ پیرامون ستون.',
-      'تعیین آرماتور خمشی در بر ستون و کنترل انتقال بار اتکایی از ستون به پی.',
-    ],
-    learningObjectivesEn: [
-      'Separate geotechnical sizing (unfactored service loads vs. $q_{\\text{all}}$) from RC structural design (factored net $q_u$).',
-      'Check critical sections for one-way beam shear at $d$ and two-way punching shear at $d/2$ perimeter.',
-      'Design flexural reinforcement at the column face and bearing transfer dowels.',
-    ],
-    introductionFa:
-      'پی سطحی پل انتقالی میان ستون با تنش فشاری چند ده مگاپاسکال و خاک با مقاومت مجاز چند صد کیلوپاسکال است. ضخامت پی تقریباً همیشه بدون استفاده از خاموت توسط «برش پانچ دوطرفه» تعیین می‌شود تا ستون همچون منگنه در صفحه پی فرو نرود.',
-    introductionEn:
-      'Isolated RC footings bridge concentrated column loads into weak soil; slab thickness is normally governed by unreinforced two-way punching shear around the column perimeter.',
-    conceptualExplanationFa: [
-      'مساحت پلان پی ($B\\times L$) همیشه با بارهای بدون ضریب بهره‌برداری ($P_s / q_{\\text{all}}$) به دست می‌آید. اما برای محاسبه ضخامت و میلگردهای پی، فشار خالص خاک ضریب‌دار ($q_u = P_u / (BL)$) به‌کار می‌رود و وزن خود پی که مستقیماً روی خاک می‌نشیند خمش ایجاد نمی‌کند.',
-      'برش یک‌طرفه مانند تیر پهن در فاصله $d$ از بر ستون کنترل می‌شود ($\\phi V_c = 0.75 \\times 0.17\\sqrt{f\'_c} B d$). برش پانچ دوطرفه در یک محیط بسته در فاصله $d/2$ از لبه‌های ستون با طول محیط بحرانی $b_0 = 2(c_1+d) + 2(c_2+d)$ بررسی می‌گردد که ظرفیت آن برای ستون مربعی برابر $0.33\\sqrt{f\'_c}\\,b_0 d$ است.',
-    ],
-    conceptualExplanationEn: [
-      'Service loads size footprint $B\\times L$ against allowable soil pressure $q_{\\text{all}}$, whereas structural thickness and steel use factored net upward pressure $q_u = P_u/(BL)$.',
-      'Punching shear checks factored load outside the critical perimeter $b_0 = 2(c_1+c_2+2d)$ at distance $d/2$ from column faces against $\\phi v_c = 0.75(0.33\\sqrt{f\'_c})$ for square columns.',
-    ],
-    definitions: [
-      { termFa: 'برش منگنه / پانچ دوطرفه (Punching Shear)', termEn: 'Two-Way Punching Shear', defFa: 'شکست برشی هرمی‌شکل در پی یا دال تخت در فاصله $d/2$ پیرامون بار متمرکز ستون.', defEn: 'Conical diagonal failure surface along perimeter $b_0$ at $d/2$ from column face.' },
-      { termFa: 'فشار خالص خاک ضریب‌دار ($q_u$)', termEn: 'Factored Net Bearing Pressure ($q_u$)', defFa: 'تنش رو به بالای خاک زیر پی ناشی از بارهای ضریب‌دار روبنا ($P_u / (B L)$) برای طراحی سازه‌ای پی.', defEn: 'Factored upward soil reaction causing shear and bending in the footing pad.' },
-    ],
-    formulas: [
-      { nameFa: 'ظرفیت برش پانچ پی برای ستون مربعی ($\\beta \\le 2$)', nameEn: 'Two-Way Punching Shear Capacity', latex: 'b_0 = 2(c_1 + d) + 2(c_2 + d),\\qquad \\phi V_{c,\\text{punch}} = 0.75\\left(0.33\\sqrt{f\'_c}\\,b_0\\,d\\right)', symbolsFa: '$c_1, c_2$: ابعاد مقطع ستون، $d$: عمق مؤثر پی (میانگین دو لایه آرماتور)، $b_0$: محیط بحرانی.', symbolsEn: '$c_1, c_2$: column dimensions, $d$: effective footing depth, $b_0$: critical perimeter at $d/2$.' },
-      { nameFa: 'تقاضای برش یک‌طرفه در فاصله $d$ از بر ستون', nameEn: 'One-Way Beam Shear Demand', latex: 'V_{u1} = q_u\\,B\\left(\\frac{L - c_2}{2} - d\\right)', symbolsFa: 'با ظرفیت $\\phi V_{c1} = 0.75(0.17\\sqrt{f\'_c}\\,B\\,d)$ مقایسه می‌شود.', symbolsEn: 'Checked against $\\phi V_{c1} = 0.75(0.17\\sqrt{f\'_c}\\,B\\,d)$ without stirrups.' },
-    ],
-    units: [
-      { quantityFa: 'محیط بحرانی پانچ $b_0$', quantityEn: 'Punching Perimeter $b_0$', siUnit: 'mm', noteFa: 'در ستون‌های کناری (۳ وجه) یا گوشه‌ای (۲ وجه) کاهش می‌یابد', noteEn: '3-sided for edge columns, 2-sided for corner columns' },
-      { quantityFa: 'فشار خالص $q_u$', quantityEn: 'Net Factored Pressure', siUnit: 'kPa', noteFa: 'در صورت وجود لنگر ستون، توزیع ذوزنقه‌ای اعمال می‌شود', noteEn: 'Trapezoidal pressure applies under column bending' },
-    ],
-    workedExample: {
-      titleFa: 'کنترل برش پانچ و لنگر خمشی در بر ستون یک پی منفرد مربعی',
-      titleEn: 'Punching Shear & Critical Flexural Moment Check for an Isolated Footing',
-      givenFa: 'پی مربعی $2.6\\;\\text{m}\\times 2.6\\;\\text{m}$ با عمق مؤثر $d=480\\;\\text{mm}$ و $f\'_c=28\\;\\text{MPa}$ بار ضریب‌دار ستون مربعی $400\\times 400\\;\\text{mm}$ برابر $P_u = 1800\\;\\text{kN}$ را منتقل می‌کند. برش پانچ و لنگر در بر ستون را حساب کنید.',
-      givenEn: 'A $2.6\\times 2.6\\;\\text{m}$ square footing ($d=480\\;\\text{mm}, f\'_c=28\\;\\text{MPa}$) carries $P_u=1800\\;\\text{kN}$ from a $400\\times 400\\;\\text{mm}$ column. Check punching shear and face moment.',
-      steps: [
-        { fa: 'فشار خالص، محیط $b_0$ و برش پانچ وارد بر پی:', en: 'Net factored pressure, perimeter $b_0$, and punching demand:', latex: 'q_u = \\frac{1800}{2.6^2} = 266.3\\;\\text{kPa},\\quad b_0 = 4(400+480)=3520\\;\\text{mm},\\quad V_{u,p} = 1800 - 266.3(0.88)^2 = 1594\\;\\text{kN}' },
-        { fa: 'ظرفیت برش پانچ بتنی و لنگر طره‌ای در بر ستون:', en: 'Punching capacity and cantilevered bending moment at column face:', latex: '\\phi V_{c,p} = 0.75(0.33\\sqrt{28})(3520)(480)\\times 10^{-3} = 2213\\;\\text{kN} > 1594,\\qquad M_u = 266.3(2.6)\\frac{1.10^2}{2} = 419\\;\\text{kN}\\cdot\\text{m}' },
-      ],
-      answerFa: 'ظرفیت برش پانچ ($2213\\;\\text{kN}$) با اطمینان کامل کفایت می‌کند و آرماتور تحتانی پی برای لنگر $419\\;\\text{kN}\\cdot\\text{m}$ در عرض $2.6\\;\\text{m}$ طراحی می‌شود.',
-      answerEn: 'Punching shear passes ($2213 > 1594\\;\\text{kN}$); bottom steel across $2.6\\;\\text{m}$ resists $M_u = 419\\;\\text{kN}\\cdot\\text{m}$.',
-    },
-    diagramType: 'conc_footing_shear',
-    diagramCaptionFa: 'مقاطع بحرانی برش یک‌طرفه ($d$ از بر ستون) و برش پانچ ($d/2$) در پی منفرد.',
-    diagramCaptionEn: 'One-way ($d$) and two-way punching ($d/2$) shear failure surfaces under a column.',
-    commonMistakesFa: ['استفاده از بار ضریب‌دار ($P_u$) برای تعیین ابعاد پلان $B\\times L$ با مقایسه علیه ظرفیت مجاز خاک ($q_{\\text{all}}$)! برای ابعاد پلان باید از بار سرویس ($P_s$) استفاده کرد.'],
-    commonMistakesEn: ['Sizing footing footprint $B\\times L$ by dividing factored $P_u$ by allowable soil stress $q_{\\text{all}}$ instead of unfactored $P_s$.'],
-    practicalNotesFa: ['برای بررسی ابعاد اولیه پی روی خاک از ابزار ۱۹ (`geotech_lab` — باربری) و سپس برای آرماتور و برش از ابزار ۲۱ (`concrete_lab`) استفاده کنید.'],
-    practicalNotesEn: ['Size footprint soil bearing in Tool #19 (`geotech_lab`) and verify RC beam/strip flexure & shear in Tool #21 (`concrete_lab`).'],
-    exercises: [
-      {
-        id: 'f5_ex_foot1',
-        questionFa: 'برای پی نواری با عرض $B=2.0\\;\\text{m}$، برش ستون $400\\;\\text{mm}$ و $q_u = 220\\;\\text{kPa}$، طول بازوی طره $L_{\\text{cant}}$ و لنگر $M_u$ در بر دیوار چقدر است؟',
-        questionEn: 'Find cantilever arm and face moment for a $B=2.0\\;\\text{m}$ strip footing supporting a $400\\;\\text{mm}$ wall at $q_u=220\\;\\text{kPa}$.',
-        solutionFa: 'بازوی طره از بر دیوار برابر $(2.0 - 0.4)/2 = 0.80\\;\\text{m}$ بوده و $M_u = 220(0.80^2)/2 = 70.4\\;\\text{kN}\\cdot\\text{m/m}$ است.',
-        solutionEn: 'Cantilever overhang is $0.80\\;\\text{m}$, giving $M_u = 220(0.80^2)/2 = 70.4\\;\\text{kN}\\cdot\\text{m/m}$.',
-        solutionLatex: 'M_u = \\frac{q_u\\,a^2}{2} = \\frac{220\\times 0.80^2}{2} = 70.4\\;\\text{kN}\\cdot\\text{m/m}',
-      },
-    ],
-    summaryFa: 'طراحی پی با دو مرحله تفکیک‌شده انجام می‌شود: تعیین ابعاد پلان با بار بهره‌برداری و تعیین ضخامت/آرماتور تحت پانچ $d/2$ و خمش طره‌ای.',
-    summaryEn: 'Footing design combines service-load bearing sizing with factored punching shear and cantilever flexure.',
-    references: ['ACI 318-19 Chapter 13: Foundations; Das, B.M. Principles of Foundation Engineering.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_beam_shear',
-  },
-
-  f5_shear_torsion: {
-    subtopicId: 'f5_shear_torsion',
-    facultyId: 'fac05',
-    code: 'CE-509',
-    titleFa: 'طراحی برش و پیچش در اعضای بتن‌آرمه (مدل خرپای فضایی)',
-    titleEn: 'RC Shear & Torsion Design (Diagonal Tension & Space Truss)',
-    prerequisitesFa: ['تنش برشی عرضی و پیچشی (فصول ۶ و ۹ دروس پایه)', 'خمش تیرهای بتنی'],
-    prerequisitesEn: ['Transverse shear & torsion (Ch. 6 & 9)', 'RC beam flexure'],
-    learningObjectivesFa: [
-      'درک شکست ترد کشش قطری ناشی از نیروی برشی و سهم تکیه‌گاهی سنگدانه، اثر ریشه‌دوان (Dowel) و بتن فشرده ($V_c$).',
-      'طراحی فاصله خاموت‌های بسته/باز ($s$) بر اساس $V_s = V_u/\\phi - V_c$ و کنترل سقف خردشدگی بتن ($V_{s,\\max}$).',
-      'آشنایی با مدل لوله جدارنازک فضایی برای پیچش تعادلی و سازگاری و جمع خاموت‌های برشی با شاخه بیرونی خاموت پیچشی.',
-    ],
-    learningObjectivesEn: [
-      'Understand diagonal tension failure and concrete shear resistance $V_c$.',
-      'Size stirrup spacing $s$ from $V_s = V_u/\\phi - V_c$ while honoring $V_{s,\\max}$ and maximum spacing limits.',
-      'Combine transverse shear stirrups with closed-stirrup torsion space-truss legs ($A_t/s$) plus longitudinal torsion steel.',
-    ],
-    introductionFa:
-      'برخلاف شکست شکل‌پذیر خمشی، گسیختگی برشی و پیچشی در بتن‌آرمه بدون هشدار قبلی با باز شدن ناگهانی ترک مایل ۴۵ درجه رخ می‌دهد. خاموت‌های عرضی این ترک را دوخته و ظرفیت برشی–پیچشی عضو را با مدل خرپای ریتر–مورچ تضمین می‌کنند.',
-    introductionEn:
-      'Shear and torsion produce sudden brittle diagonal tension failures unless bridged by closed transverse stirrups acting in an internal concrete-strut and steel-tie truss.',
-    conceptualExplanationFa: [
-      'در تیر بدون آرماتور برشی، تنش‌های اصلی کششی نزدیک تکیه‌گاه در زاویه حدود ۴۵ درجه به مقاومت کششی بتن می‌رسند و ترک قطری ناگهانی می‌سازند. آیین‌نامه فرض می‌کند بتن تا حد $V_c = 0.17\\sqrt{f\'_c} b_w d$ مشارکت دارد و مابقی برش ($V_s$) باید توسط شاخه‌های عمودی خاموت جذب شود.',
-      'حتی با گذاشتن خاموت خیلی فشرده، بتن دستک فشاری مایل بین ترک‌ها ظرفیت محدودی دارد؛ بنابراین ACI حد بالایی $V_{s,\\max} = 0.66\\sqrt{f\'_c} b_w d$ را تحمیل می‌کند که عبور از آن تنها با بزرگ‌تر کردن عرض $b_w$ یا ارتفاع $d$ حل می‌شود.',
-      'در تیرهای کناری حامل طره یا بالکن که تحت لنگر پیچشی $T_u$ قرار می‌گیرند، تنها خاموت بسته قلاب‌دار $135^\\circ$ قادر به مقاومت پیچشی است و مساحت یک شاخه خاموت پیچشی ($A_t/s$) به نصف $A_v/s$ برشی اضافه می‌شود به همراه آرماتور طولی اضافی توزیع‌شده در محیط مقطع.',
-    ],
-    conceptualExplanationEn: [
-      'Diagonal tension cracks near supports at ~45° are carried jointly by concrete ($V_c$) and stirrups ($V_s = A_v f_{yt} d / s$).',
-      'To avoid web concrete crushing before stirrups yield, ACI caps steel shear contribution at $V_{s,\\max} = 0.66\\sqrt{f\'_c} b_w d$.',
-      'Equilibrium torsion requires closed 135°-hooked stirrups ($A_t/s$) added onto half of shear ($A_v/2s$) along outer legs plus perimeter longitudinal torsion bars.',
-    ],
-    definitions: [
-      { termFa: 'پیچش تعادلی در برابر پیچش سازگاری', termEn: 'Equilibrium vs. Compatibility Torsion', defFa: 'پیچش تعادلی برای ایستایی سازه (مثل تیر حامل بالکن یک‌طرفه) حذف‌نشدنی است، اما پیچش سازگاری پس از ترک‌خوردگی کاهش‌یافتنی است.', defEn: 'Equilibrium torsion is essential for static stability; compatibility torsion redistributes upon cracking.' },
-      { termFa: 'مساحت کل خاموت بسته ($A_v + 2A_t$)', termEn: 'Combined Shear + Torsion Stirrups', defFa: 'جمع سطح مقطع دو شاخه خاموت برشی و دو شاخه بسته پیچشی در گام $s$.', defEn: 'Total closed transverse steel area across two legs resisting combined $V_u$ and $T_u$.' },
-    ],
-    formulas: [
-      { nameFa: 'طراحی خاموت برشی (ACI 318)', nameEn: 'ACI 318 Shear Stirrup Equations', latex: 'V_c = 0.17\\sqrt{f\'_c}\\,b_w\\,d,\\qquad V_s = \\frac{V_u}{\\phi} - V_c \\le 0.66\\sqrt{f\'_c}\\,b_w\\,d,\\qquad \\frac{A_v}{s} = \\frac{V_s}{f_{yt}\\,d}', symbolsFa: '$\\phi = 0.75$ برای برش و پیچش؛ $b_w$: عرض جان تیر، $A_v$: مجموع مساحت شاخه‌های عمودی یک خاموت.', symbolsEn: '$\\phi=0.75$ for shear/torsion; $A_v$: total area of vertical stirrup legs within spacing $s$.' },
-      { nameFa: 'شرط برش و پیچش ترکیبی توپر (جدارنازک فضایی)', nameEn: 'Combined Shear + Torsion Section Limit', latex: '\\sqrt{\\left(\\frac{V_u}{b_w d}\\right)^2 + \\left(\\frac{T_u\\,p_h}{1.7\\,A_{oh}^2}\\right)^2} \\le \\phi\\left(\\frac{V_c}{b_w d} + 0.66\\sqrt{f\'_c}\\right)', symbolsFa: '$p_h$: محیط محور مرکزی بسته خاموت، $A_{oh}$: مساحت محصورشده توسط محور خاموت بسته.', symbolsEn: '$p_h$: perimeter of centerline of closed stirrup, $A_{oh}$: area enclosed inside centerline.' },
-    ],
-    units: [
-      { quantityFa: 'نیروی برشی $V_c, V_s$', quantityEn: 'Shear Forces', siUnit: 'kN', noteFa: 'در فرمول $\\sqrt{f\'_c}\\,b_w d$ نتیجه به نیوتن بوده و بر ۱۰۰۰ تقسیم می‌شود', noteEn: 'Divide N by 1000 for kN' },
-      { quantityFa: 'فاصله خاموت $s$', quantityEn: 'Stirrup Spacing $s$', siUnit: 'mm', noteFa: 'سقف هندسی $d/2$ (یا $d/4$ وقتی $V_s > 0.33\\sqrt{f\'_c} b_w d$)', noteEn: 'Max $\\min(d/2, 600)$, halved when $V_s > 0.33\\sqrt{f\'_c} b_w d$' },
-    ],
-    workedExample: {
-      titleFa: 'طراحی فاصله خاموت دو‌شاخه ۱۰ میلی‌متری برای تیر تحت برش بالا',
-      titleEn: 'Design of Two-Leg 10 mm Stirrup Spacing for an RC Beam',
-      givenFa: 'تیری با $b_w=300\\;\\text{mm}$، $d=520\\;\\text{mm}$، $f\'_c=30\\;\\text{MPa}$ و خاموت دو‌شاخه $\\varnothing 10$ ($A_v = 157\\;\\text{mm}^2, f_{yt}=400\\;\\text{MPa}$) تحت برش ضریب‌دار $V_u = 240\\;\\text{kN}$ است. $V_c$، $V_s$ و فاصله طراحی $s$ را بیابید.',
-      givenEn: 'Beam $b_w=300\\;\\text{mm}$, $d=520\\;\\text{mm}$, $f\'_c=30\\;\\text{MPa}$, 2-leg $\\varnothing 10$ stirrups ($A_v=157\\;\\text{mm}^2, f_{yt}=400\\;\\text{MPa}$) under $V_u=240\\;\\text{kN}$. Find $V_c$, $V_s$, and $s$.',
-      steps: [
-        { fa: 'برش بتن و برش موردنیاز فولاد:', en: 'Concrete contribution and required stirrup shear:', latex: 'V_c = 0.17\\sqrt{30}(300)(520)\\times 10^{-3} = 145.3\\;\\text{kN},\\qquad V_s = \\frac{240}{0.75} - 145.3 = 174.7\\;\\text{kN}' },
-        { fa: 'کنترل سقف مقطع و محاسبه فاصله خاموت:', en: 'Check $V_{s,\\max}$ and compute stirrup spacing:', latex: 'V_{s,\\max} = 564\\;\\text{kN} > 174.7,\\qquad s_{\\text{req}} = \\frac{157(400)(520)}{174.7\\times 10^3} = 187\\;\\text{mm} \\le d/2 = 260\\;\\text{mm}' },
-      ],
-      answerFa: 'چون $V_s = 174.7 < 0.33\\sqrt{30}b_w d = 282\\;\\text{kN}$ و $s_{\\text{req}}=187\\;\\text{mm}$ کوچک‌تر از $d/2=260\\;\\text{mm}$ و $s_{\\min}=598\\;\\text{mm}$ است، خاموت $\\varnothing 10\\;@\\;180\\;\\text{mm}$ انتخاب می‌شود.',
-      answerEn: 'Spacing is governed by strength ($187\\;\\text{mm} \\le d/2 = 260\\;\\text{mm}$); use $\\varnothing 10\\;@\\;180\\;\\text{mm}$.',
-    },
-    diagramType: 'conc_shear_truss',
-    diagramCaptionFa: 'شکل‌گیری ترک برشی ۴۵ درجه در جان تیر و دوخته‌شدن آن با خاموت‌های به فاصله $s$.',
-    diagramCaptionEn: '45° diagonal tension crack bridged by vertical transverse stirrups spaced at $s$.',
-    commonMistakesFa: ['فراموش کردن نصف کردن حداکثر فاصله خاموت ($d/4 \\le 300\\;\\text{mm}$) وقتی برش $V_s$ از $0.33\\sqrt{f\'_c} b_w d$ بزرگ‌تر است.', 'استفاده از خاموت باز به جای خاموت بسته با قلاب ۱۳۵ درجه در تیرهای دارای پیچش.'],
-    commonMistakesEn: ['Forgetting to halve max stirrup spacing to $d/4$ when $V_s > 0.33\\sqrt{f\'_c} b_w d$.', 'Using open U-stirrups in members carrying significant torsion.'],
-    practicalNotesFa: ['برای بررسی کامل $V_c, V_s, V_{s,\\max}$ و فاصله حاکم در شرایط مختلف از مد سوم ابزار ۲۱ (`rc_beam_shear`) استفاده کنید.'],
-    practicalNotesEn: ['Open Tool #21 (`concrete_lab` — RC Beam Shear) to test spacing caps and high-shear cross-section sufficiency.'],
-    exercises: [
-      {
-        id: 'f5_ex_shr1',
-        questionFa: 'اگر در تیر بالا برش ضریب‌دار به $V_u = 360\\;\\text{kN}$ برسد، آیا باید حداکثر فاصله هندسی $s_{\\max}$ را نصف کرد؟',
-        questionEn: 'If $V_u$ increases to $360\\;\\text{kN}$ in the beam above ($V_c=145.3\\;\\text{kN}$), must max spacing be halved?',
-        solutionFa: 'مقدار $V_s = 360/0.75 - 145.3 = 334.7\\;\\text{kN}$ از $0.33\\sqrt{30}(300)(520)/1000 = 282\\;\\text{kN}$ بیشتر است؛ پس بله، $s_{\\max} = \\min(d/4, 300) = 130\\;\\text{mm}$ اعمال می‌شود.',
-        solutionEn: '$V_s = 334.7\\;\\text{kN} > 282\\;\\text{kN}$, so yes, max spacing drops to $d/4 = 130\\;\\text{mm}$.',
-        solutionLatex: 'V_s = \\frac{360}{0.75} - 145.3 = 334.7\\;\\text{kN} > 282\\;\\text{kN} \\implies s_{\\max} = \\frac{d}{4} = 130\\;\\text{mm}',
-      },
-    ],
-    summaryFa: 'محاسبه دقیق $V_s$، رعایت سقف $0.66\\sqrt{f\'_c}b_w d$، نصف کردن $s_{\\max}$ در برش بالا و بستن قلاب خاموت در پیچش مانع شکست ناگهانی تیر می‌شود.',
-    summaryEn: 'Enforcing $V_{s,\\max}$, reduced spacing thresholds, and closed torsional stirrups eliminates brittle shear collapse.',
-    references: ['ACI 318-19 Chapter 22.5 (Shear) & 22.7 (Torsion).'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_beam_shear',
-  },
-
-  f5_anchorage: {
-    subtopicId: 'f5_anchorage',
-    facultyId: 'fac05',
-    code: 'CE-510',
-    titleFa: 'طول مهاری، وصله میلگرد، کنترل ترک/خیز و جزئیات اجرایی بتن‌آرمه',
-    titleEn: 'Development Length, Lap Splices, Cracking/Deflection Control & RC Detailing',
-    prerequisitesFa: ['طراحی خمشی تیرها و دال‌ها', 'قوانین پیوستگی فولاد و بتن'],
-    prerequisitesEn: ['RC flexure design', 'Steel-concrete bond mechanics'],
-    learningObjectivesFa: [
-      'محاسبه طول مهاری کششی مستقیم ($l_d$) بر اساس عوامل پوشش بتنی، میلگرد فوقانی ($\\psi_t$) و اپوکسی ($\\psi_e$).',
-      'تفکیک وصله پوششی رده A ($1.0 l_d$) و رده B ($1.3 l_d$) و آشنایی با وصله‌های مکانیکی کوپلر.',
-      'کنترل بهره‌برداری شامل خیز آنی ($I_e$ برنسون)، ضریب خزش و جمع‌شدگی بلندمدت ($\\lambda_\\Delta$) و فاصله حداکثر میلگردهای کششی برای کنترل عرض ترک.',
-    ],
-    learningObjectivesEn: [
-      'Compute tension development length $l_d$ with top-bar ($\\psi_t$), epoxy ($\\psi_e$), and confinement modifiers.',
-      'Specify Class B tension lap splices ($1.3\\,l_d$) and mechanical couplers.',
-      'Evaluate long-term deflection amplification $\\lambda_\\Delta = \\xi/(1+50\\rho\')$ and bar-spacing crack control.',
-    ],
-    introductionFa:
-      'حتی پرآرماتورترین تیرها اگر میلگردها در تکیه‌گاه‌ها یا نقاط قطع به اندازه کافی درون بتن مهار نشده باشند، پیش از رسیدن به تنش تسلیم از بتن بیرون کشیده می‌شوند (Bond Pullout). از سوی دیگر در وضعیت بهره‌برداری، خزش و افت بتن طی چند سال خیز آنی تیرها و دال‌ها را تا دو تا سه برابر افزایش می‌دهد.',
-    introductionEn:
-      'Adequate bond development $l_d$ prevents premature bar pullout prior to yielding, while serviceability checks govern crack spacing and multi-year creep deflections.',
-    conceptualExplanationFa: [
-      'برای آنکه میلگرد به تنش تسلیم کامل $f_y$ برسد باید نیروی $A_b f_y$ در سطح جانبی $\\pi d_b l_d$ با بتن تبادل شود؛ بنابراین $l_d$ مستقیماً متناسب با $f_y d_b / \\sqrt{f\'_c}$ است. اگر زیر میلگرد بیش از $300\\;\\text{mm}$ بتن تازه ریخته شود (میلگرد فوقانی)، آب جمع‌شده زیر آرماتور پیوستگی را تضعیف کرده و ضریب $\\psi_t = 1.3$ را تحمیل می‌کند.',
-      'در کنترل خیز، بخش عمده تیرها تحت بار بهره‌برداری بخشی از دهانه را ترک‌خورده دارند که ممان اینرسی مؤثر برنسون ($I_e$) بین $I_{cr}$ و $I_g$ در آن حاکم است. پس از آن ضریب بلندمدت $\\lambda_\\Delta = \\xi / (1 + 50\\rho\')$ اثر خزش بتن فشاری را محاسبه می‌کند (وجود آرماتور فشاری $\\rho\'$ خیز بلندمدت را مهار می‌کند).',
-    ],
-    conceptualExplanationEn: [
-      'Developing yield force $A_b f_y$ over perimeter $\\pi d_b l_d$ scales $l_d$ directly with $f_y d_b / \\sqrt{f\'_c}$. Top bars cast over $>300\\;\\text{mm}$ of fresh concrete suffer bleed-water voids requiring $\\psi_t = 1.3$.',
-      'Long-term sustained loads double or triple immediate elastic deflections via $\\lambda_\\Delta = \\xi/(1+50\\rho\')$, where compression steel $\\rho\'$ effectively restrains creep curvature.',
-    ],
-    definitions: [
-      { termFa: 'طول مهاری کششی ($l_d$)', termEn: 'Tension Development Length ($l_d$)', defFa: 'حداقل طول مدفون‌شدن مستقیم میلگرد در بتن برای امکان رسیدن آن به تنش تسلیم بدون لغزش.', defEn: 'Minimum embedded bar length required to develop yield stress $f_y$ without bond pullout.' },
-      { termFa: 'ضریب خیز بلندمدت ($\\lambda_\\Delta$)', termEn: 'Long-Term Deflection Multiplier ($\\lambda_\\Delta$)', defFa: 'نسبت خیز اضافی ناشی از خزش و جمع‌شدگی در طول ۵ سال به خیز آنی الاستیک.', defEn: 'Ratio of creep and shrinkage deflection over 5+ years to immediate elastic deflection.' },
-    ],
-    formulas: [
-      { nameFa: 'طول مهاری کششی مستقیم (ACI 318)', nameEn: 'ACI 318 Tension Development Length', latex: 'l_d = \\frac{f_y\\,\\psi_t\\,\\psi_e\\,\\psi_s}{1.1\\,\\lambda\\,\\sqrt{f\'_c}\\left(\\frac{c_b + K_{tr}}{d_b}\\right)} d_b \\ge 300\\;\\text{mm}', symbolsFa: '$\\psi_t=1.3$ برای میلگرد فوقانی، $\\psi_s=0.8$ برای $d_b\\le 19\\;\\text{mm}$، عامل محصورشدگی حداکثر $2.5$.', symbolsEn: '$\\psi_t=1.3$ top bar, $\\psi_s=0.8$ for $d_b\\le 19\\;\\text{mm}$, confinement term capped at $2.5$.' },
-      { nameFa: 'ضریب افزایش خیز بلندمدت و فاصله حداکثر برای کنترل ترک', nameEn: 'Long-Term Deflection Multiplier & Max Bar Spacing', latex: '\\lambda_\\Delta = \\frac{\\xi}{1 + 50\\,\\rho\'},\\qquad s_{\\max} = 380\\left(\\frac{280}{f_s}\\right) - 2.5\\,c_c \\le 300\\left(\\frac{280}{f_s}\\right)', symbolsFa: '$\\xi=2.0$ برای ۵ سال و بیشتر، $\\rho\' = A\'_s/(bd)$، $c_c$: پوشش خالص بتن روی میلگرد کششی.', symbolsEn: '$\\xi=2.0$ for $\\ge 5\\;\\text{yr}$, $\\rho\'$: compression steel ratio, $c_c$: clear cover.' },
-    ],
-    units: [
-      { quantityFa: 'طول مهاری و وصله', quantityEn: 'Development & Lap Length', siUnit: 'mm', noteFa: 'حداقل مطلق ۳۰۰ میلی‌متر در تمام وصله‌ها و مهاری‌ها', noteEn: 'Absolute minimum $300\\;\\text{mm}$' },
-      { quantityFa: 'خیز بلندمدت کل', quantityEn: 'Total Deflection', siUnit: 'mm', noteFa: 'معمولاً با حدود $L/240$ یا $L/480$ مقایسه می‌شود', noteEn: 'Checked against $L/240$ or $L/480$ limits' },
-    ],
-    workedExample: {
-      titleFa: 'محاسبه طول مهاری، وصله رده B و خیز بلندمدت یک تیر بتنی',
-      titleEn: 'Development Length, Class B Lap Splice & Long-Term Deflection',
-      givenFa: 'تیر با $f\'_c=30\\;\\text{MPa}$، $f_y=400\\;\\text{MPa}$، میلگرد تحتانی $\\varnothing 20$ ($\\psi_t=1.0, \\psi_e=1.0, \\psi_s=1.0$) و عامل محصورشدگی $2.0$ است. همچنین خیز آنی زیر بار ماندگار برابر $\\Delta_i = 9.5\\;\\text{mm}$ و $\\rho\'=0.005$ ($\\xi=2.0$) است.',
-      givenEn: 'Bottom $\\varnothing 20$ bar ($f\'_c=30\\;\\text{MPa}, f_y=400\\;\\text{MPa}, \\psi_t=\\psi_e=\\psi_s=1.0$, confinement $=2.0$). Also immediate deflection $\\Delta_i=9.5\\;\\text{mm}$ with $\\rho\'=0.005, \\xi=2.0$.',
-      steps: [
-        { fa: 'طول مهاری و طول وصله پوششی رده B:', en: 'Compute $l_d$ and Class B lap splice:', latex: 'l_d = \\frac{400(1)(1)(1)}{1.1\\sqrt{30}(2.0)}(20) = 664\\;\\text{mm},\\qquad l_{\\text{lap},B} = 1.3(664) = 863\\;\\text{mm}' },
-        { fa: 'ضریب بلندمدت و خیز کل ۵ساله:', en: 'Long-term multiplier and total deflection:', latex: '\\lambda_\\Delta = \\frac{2.0}{1 + 50(0.005)} = 1.60 \\implies \\Delta_{\\text{tot}} = 9.5(1 + 1.60) = 24.7\\;\\text{mm}' },
-      ],
-      answerFa: 'حداقل طول مهاری $665\\;\\text{mm}$، وصله پوششی $865\\;\\text{mm}$ و خیز کل بلندمدت حدود $24.7\\;\\text{mm}$ به دست می‌آید.',
-      answerEn: 'Use $l_d = 665\\;\\text{mm}$, Class B lap $865\\;\\text{mm}$, and expect $\\Delta_{\\text{tot}} = 24.7\\;\\text{mm}$.',
-    },
-    diagramType: 'conc_anchorage_lap',
-    diagramCaptionFa: 'انتقال تنش پیوستگی در ناحیه هم‌پوشانی وصله میلگرد کششی رده B ($1.3\\,l_d$).',
-    diagramCaptionEn: 'Bond force transfer across a Class B tension lap splice ($1.3\\,l_d$).',
-    commonMistakesFa: ['وصله کردن تمام میلگردهای با قطر بزرگ ($\\varnothing 36$ به بالا) با وصله پوششی به جای کوپلر مکانیکی یا جوش فورجینگ.', 'نادیده گرفتن آرماتور مهاری ۹۰ درجه استاندارد وقتی عرض ستون کمتر از $l_d$ مستقیم است.'],
-    commonMistakesEn: ['Lap-splicing very large bars (#14/#18) where ACI forbids lap splices and mandates mechanical/welded couplers.', 'Omitting 90° standard hooks when joint width is shorter than straight $l_d$.'],
-    practicalNotesFa: ['برای بررسی هم‌زمان طول مهاری $l_d$، وصله رده B و خیز بلندمدت از مد پنجم ابزار ۲۱ (`rc_anchorage_service`) استفاده کنید.'],
-    practicalNotesEn: ['Open Tool #21 (`concrete_lab` — Anchorage, Deflection & Prestress) to explore sensitivity to $\\psi_t$, $d_b$, and $\\rho\'$.'],
-    exercises: [
-      {
-        id: 'f5_ex_anch1',
-        questionFa: 'اگر در مثال بالا میلگرد $\\varnothing 20$ در بالای تیر نصب شده باشد ($\\psi_t = 1.3$)، طول مهاری $l_d$ به چند میلی‌متر افزایش می‌یابد؟',
-        questionEn: 'If the $\\varnothing 20$ bar is a top bar ($\\psi_t=1.3$) in the example above, what is $l_d$?',
-        solutionFa: 'با ضرب مقدار قبلی $664\\;\\text{mm}$ در $1.3$ داریم: $l_d = 1.3 \\times 664 = 863\\;\\text{mm}$.',
-        solutionEn: 'Multiplying $664\\;\\text{mm}$ by $\\psi_t = 1.3$ gives $l_d = 863\\;\\text{mm}$.',
-        solutionLatex: 'l_{d,\\text{top}} = 1.3 \\times 664 = 863\\;\\text{mm}',
-      },
-    ],
-    summaryFa: 'تأمین $l_d$ و وصله صحیح، رعایت پوشش و جزئیات خاموت، و کنترل خیز $\\lambda_\\Delta$ دوام و ایمنی سازه بتنی را کامل می‌کنند.',
-    summaryEn: 'Verified $l_d$, disciplined splice detailing, and creep-adjusted deflection checks complete safe RC execution.',
-    references: ['ACI 318-19 Chapter 24 (Serviceability) & Chapter 25 (Reinforcement Details & Development).'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_anchorage_service',
-  },
-
-  f5_prestressed: {
-    subtopicId: 'f5_prestressed',
-    facultyId: 'fac05',
-    code: 'CE-511',
-    titleFa: 'مبانی بتن پیش‌تنیده و فناوری‌های نوین بتن (SCC، FRC و UHPC)',
-    titleEn: 'Prestressed Concrete Mechanics & Advanced Concrete (SCC, FRC, UHPC)',
-    prerequisitesFa: ['تنش‌های محوری و خمشی مرکب ($P/A \\pm My/I$)', 'رفتار خزش و جمع‌شدگی بتن'],
-    prerequisitesEn: ['Combined axial + bending stresses ($P/A \\pm My/I$)', 'Concrete creep & shrinkage'],
-    learningObjectivesFa: [
-      'تحلیل برهم‌نهی تنش‌های الیاف بالا و پایین تیر پیش‌تنیده تحت نیروی کابل خارج از مرکز ($P_i, e_p$) و لنگر ثقلی.',
-      'تفکیک پیش‌کشیده (Pretensioned) از پس‌کشیده (Post-Tensioned) و برآورد افت‌های آنی و زمان‌مند پیش‌تنیدگی.',
-      'آشنایی با بتن خودتراکم ($SCC$)، بتن الیافی ($FRC$) و بتن با عملکرد فوق‌العاده بالا ($UHPC$).',
-    ],
-    learningObjectivesEn: [
-      'Apply stress superposition ($-P/A \\pm P e y / I \\pm M y / I$) at transfer and service load stages.',
-      'Distinguish pretensioning vs. post-tensioning and summarize instantaneous vs. time-dependent prestress losses.',
-      'Compare Self-Consolidating Concrete (SCC), Fiber-Reinforced Concrete (FRC), and UHPC ($>120\\;\\text{MPa}$).',
-    ],
-    introductionFa:
-      'بتن پیش‌تنیده با اعمال یک پیش‌فشار مهندسی‌شده از طریق کابل‌های فولادی پرمقاومت ($f_{pu} \\approx 1860\\;\\text{MPa}$) به ناحیه‌ای که در آینده تحت کشش بارهای ثقلی قرار می‌گیرد، ترک‌خوردگی زیر بار سرویس را به صفر رسانده و اجرای دهانه‌های پل و سقف‌های بلند را ممکن می‌سازد.',
-    introductionEn:
-      'Prestressed concrete precompresses future flexural tension zones using high-strength tendons ($f_{pu} \\approx 1860\\;\\text{MPa}$), enabling crack-free long-span girders and slender decks.',
-    conceptualExplanationFa: [
-      'در دو مرحله بحرانی باید تنش‌های تار بالا و پایین تیر بررسی شوند: نخست «لحظه انتقال» ($P_i$ فقط با وزن خود تیر $M_D$، که معمولاً بالای تیر را به کشش و پایین را به فشار شدید می‌اندازد) و دوم «بهره­برداری نهایی» پس از افت‌های پیش‌تنیدگی ($P_e$ به همراه $M_D + M_L$).',
-      'فناوری‌های نوین مانند بتن خودتراکم ($SCC$) با فوق‌روان‌کننده‌های پلی‌کربوکسیلات بدون ویبراتور در مقاطع پرآرماتور جاری می‌شود و بتن $UHPC$ با حذف سنگدانه درشت و افزودن میکروالیاف فولادی به مقاومت فشاری بالای $120\\text{-}150\\;\\text{MPa}$ دست می‌یابد.',
-    ],
-    conceptualExplanationEn: [
-      'Engineers verify concrete stresses both at initial transfer ($P_i + M_{\\text{self}}$) and final service after losses ($P_e + M_D + M_L$), keeping both within allowable compression and tension limits.',
-      'Advanced concretes—SCC (polycarboxylate superplasticizer flow), FRC (post-crack bridging), and UHPC ($>120\\;\\text{MPa}$)—expand slenderness and seismic durability.',
-    ],
-    definitions: [
-      { termFa: 'سیستم پس‌کشیده (Post-Tensioning)', termEn: 'Post-Tensioning', defFa: 'عبور کابل از غلاف‌های داخل بتن و کشش جک پس از رسیدن بتن به مقاومت انتقال در کارگاه.', defEn: 'Tensioning tendons inside embedded ducts after cast concrete cures to transfer strength.' },
-      { termFa: 'بتن خودتراکم ($SCC$)', termEn: 'Self-Consolidating Concrete ($SCC$)', defFa: 'بتن با روانی بالا و بدون جداشدگی که تنها با وزن خود قالب‌های متراکم را پر می‌کند.', defEn: 'Highly flowable non-segregating concrete consolidating solely under self-weight.' },
-    ],
-    formulas: [
-      { nameFa: 'برهم‌نهی تنش الیاف تیر پیش‌تنیده ($+$ کشش / $-$ فشار)', nameEn: 'Prestressed Concrete Fiber Stress Superposition', latex: '\\sigma_{\\text{top}} = -\\frac{P}{A_c} + \\frac{P\\,e_p\\,y_t}{I_g} - \\frac{M\\,y_t}{I_g},\\qquad \\sigma_{\\text{bot}} = -\\frac{P}{A_c} - \\frac{P\\,e_p\\,y_b}{I_g} + \\frac{M\\,y_b}{I_g}', symbolsFa: '$P$: نیروی کابل، $e_p$: خروج از مرکزیت کابل پایین‌تر از تار خنثی (مثبت)، $M$: لنگر ثقلی مثبت.', symbolsEn: '$P$: tendon force, $e_p$: downward eccentricity below centroid, $M$: positive sagging moment.' },
-    ],
-    units: [
-      { quantityFa: 'تنش پیش‌تنیدگی کابل $f_{pu}$', quantityEn: 'Prestressing Strand $f_{pu}$', siUnit: 'MPa', noteFa: 'استرند ۷مفتولی استاندارد معمولاً ۱۸۶۰ MPa است', noteEn: 'Standard 7-wire low-relaxation strand is 1860 MPa' },
-      { quantityFa: 'افت‌های کل پیش‌تنیدگی', quantityEn: 'Total Prestress Loss', siUnit: '%', noteFa: 'معمولاً ۱۵ تا ۲۲ درصد نیروی اولیه $P_i$', noteEn: 'Typically 15%–22% of initial $P_i$' },
-    ],
-    workedExample: {
-      titleFa: 'محاسبه تنش‌های بالا و پایین تیر پیش‌تنیده هنگام رهاسازی کابل ($M_D=0$ تکیه‌گاه/معادل)',
-      titleEn: 'Transfer Fiber Stresses in a Rectangular Prestressed Beam',
-      givenFa: 'تیر مستطیلی $300\\times 600\\;\\text{mm}$ ($A_c = 180{,}000\\;\\text{mm}^2$، $I_g = 5.4\\times 10^9\\;\\text{mm}^4$، $y_t=y_b=300\\;\\text{mm}$) با نیروی انتقال $P_i = 900\\;\\text{kN}$ و خروج از مرکزیت $e_p = 140\\;\\text{mm}$ تحت بررسی اولیه (بدون لنگر ثقلی در بر تکیه‌گاه) است. $\\sigma_{\\text{top}}$ و $\\sigma_{\\text{bot}}$ را بیابید.',
-      givenEn: 'Rectangular beam $300\\times 600\\;\\text{mm}$ ($A_c=180{,}000\\;\\text{mm}^2, I_g=5.4\\times 10^9\\;\\text{mm}^4, y=300\\;\\text{mm}$) with $P_i=900\\;\\text{kN}$ at $e_p=140\\;\\text{mm}$ (with $M=0$). Find top and bottom stresses.',
-      steps: [
-        { fa: 'محاسبه مؤلفه‌های محوری و خمشی پیش‌تنیدگی:', en: 'Evaluate axial compression and eccentric bending components:', latex: '\\frac{P_i}{A_c} = \\frac{900{,}000}{180{,}000} = 5.00\\;\\text{MPa},\\qquad \\frac{P_i\\,e_p\\,y}{I_g} = \\frac{900{,}000(140)(300)}{5.4\\times 10^9} = 7.00\\;\\text{MPa}' },
-        { fa: 'جمع جبری الیاف بالا و پایین:', en: 'Superpose top and bottom concrete stresses:', latex: '\\sigma_{\\text{top}} = -5.00 + 7.00 = +2.00\\;\\text{MPa}\\;(\\text{Tension}),\\qquad \\sigma_{\\text{bot}} = -5.00 - 7.00 = -12.00\\;\\text{MPa}\\;(\\text{Compression})' },
-      ],
-      answerFa: 'تار بالا دچار کشش $+2.00\\;\\text{MPa}$ (نیازمند کنترل حد مجاز $0.25\\sqrt{f\'_{ci}}$ یا قرار دادن دو میلگرد کششی بالا) و تار پایین تحت فشار $-12.00\\;\\text{MPa}$ است.',
-      answerEn: 'Top fiber experiences $+2.00\\;\\text{MPa}$ tension while bottom fiber sees $-12.00\\;\\text{MPa}$ precompression.',
-    },
-    diagramType: 'conc_prestress_tendon',
-    diagramCaptionFa: 'پروفیل کابل سهموی پیش‌تنیدگی با خروج از مرکزیت بیشینه $e_p$ در وسط دهانه.',
-    diagramCaptionEn: 'Parabolic draped prestressing tendon maximizing midspan eccentricity $e_p$.',
-    commonMistakesFa: ['رها کردن کابل مستقیم با خروج از مرکزیت زیاد تا روی تکیه‌گاه که به ترک‌خوردگی بالای انتهای تیر منجر می‌شود.'],
-    commonMistakesEn: ['Extending large straight tendon eccentricity to beam ends where $M_D=0$, causing top-edge transfer cracks.'],
-    practicalNotesFa: ['برای بررسی عددی تنش تار بالا و پایین پیش‌تنیدگی، از مد پنجم ابزار ۲۱ (`rc_anchorage_service`) استفاده کنید.'],
-    practicalNotesEn: ['Check eccentric prestress transfer stresses dynamically in Mode 5 of Tool #21 (`concrete_lab`).'],
-    exercises: [
-      {
-        id: 'f5_ex_pre1',
-        questionFa: 'حد هسته مرکزی (Kern Point) برای مقطع مستطیلی به ارتفاع $h = 600\\;\\text{mm}$ بدون کشش در تار بالا چقدر است ($e_p \\le h/6$)؟',
-        questionEn: 'Find the kern limit $e_p \\le h/6$ for zero top tension in a $600\\;\\text{mm}$ deep rectangular beam.',
-        solutionFa: 'برای صفر شدن $-P/A + P e_p (h/2)/(bh^3/12) = 0$ باید $e_p \\le h/6 = 600/6 = 100\\;\\text{mm}$ باشد.',
-        solutionEn: 'Setting $\\sigma_{\\text{top}}=0$ yields $e_p \\le h/6 = 600/6 = 100\\;\\text{mm}$.',
-        solutionLatex: 'e_{\\text{kern}} = \\frac{h}{6} = \\frac{600}{6} = 100\\;\\text{mm}',
-      },
-    ],
-    summaryFa: 'پیش‌تنیدگی با برهم‌نهی دقیق تنش‌ها و بهره‌گیری از پروفیل سهموی، به همراه بتن‌های پیشرفته $SCC$ و $UHPC$ مرز دهانه‌های بتنی را گسترش می‌دهد.',
-    summaryEn: 'Draped prestressing tendons and next-generation SCC/FRC/UHPC matrices push RC span limits and durability.',
-    references: ['Naaman, A.E. Prestressed Concrete Analysis and Design (3rd Ed.) & ACI 318 Chapter 24.'],
-    recommendedCalcId: 'concrete_lab',
-    recommendedConcreteMode: 'rc_anchorage_service',
-  },
+  // Track B Phase 10 Final Advanced RC Lessons (RC-20 & RC-21 + Capstone Projects 9–10 + 4-Tab Phase 10 Studio)
+  ...FAC05_RC_PHASE10_LESSONS,
 
   // ============================================================================
   // PHASE 5 — TRACK A (CONCRETE TECHNOLOGY): MICROSTRUCTURE (ITZ), HARDENED MECHANICS & CONCRETE LAB / NDT
@@ -4058,4 +3368,1749 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
       qualityRubric: { depth25: 24, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
     },
   },
+
+  f5_production_weather: {
+    subtopicId: 'f5_production_weather',
+    facultyId: 'fac05',
+    code: 'CT-512',
+    titleFa: 'تولید، بچینگ، حمل و بتن‌ریزی در هوای گرم و سرد (ACI 304 / 305 / 306)',
+    titleEn: 'Concrete Production, Batching, Transport & Hot/Cold Weather Placement',
+    prerequisitesFa: [
+      'طرح اختلاط مهندسی و تصحیح رطوبت سنگ‌دانه‌ها (CT-508)',
+      'بتن تازه: کارایی، اسلامپ، جداشدگی و پمپ‌پذیری (CT-509)',
+    ],
+    prerequisitesEn: [
+      'ACI 211.1 mix design and aggregate moisture correction (CT-508)',
+      'Fresh concrete workability, slump, segregation & pumpability (CT-509)',
+    ],
+    learningObjectivesFa: [
+      'دقت توزین بچینگ (ASTM C94)، ترتیب ورود مصالح به میکسر و اقلام کنترلی برگه باسکول تحویل را اعمال کند.',
+      'محدودیت زمان حمل (۹۰ دقیقه / ۳۰۰ دور) و علت ممنوعیت اکید افزودن آب آزاد در کارگاه را تبیین کند.',
+      'نرخ تبخیر سطحی بتن تازه را با معادله Uno (نوموگراف ACI 305R) محاسبه و خطر ترک‌خوردگی پلاستیک را مهار کند.',
+      'موازنه حرارتی دمای بتن تازه و مقدار یخ پولکی لازم برای خنک‌سازی در هوای گرم را محاسبه کند.',
+      'حداقل دمای بتن‌ریزی در هوای سرد (ACI 306R) و شرط حفاظت در برابر یخ‌زدگی تا مقاومت $3.5\\;\\text{MPa}$ را اجرا کند.',
+    ],
+    learningObjectivesEn: [
+      'Enforce ASTM C94 weighing tolerances, charging sequence, and ready-mix batch ticket verification.',
+      'Apply 90-minute / 300-revolution transit limits and explain why unauthorized site water ruins w/cm.',
+      'Compute fresh concrete evaporation rates using the Uno (1998) SI formulation of the ACI 305R nomograph.',
+      'Perform thermal balance calculations for shaved ice cooling in hot-weather concreting.',
+      'Specify ACI 306R cold-weather placement temperatures and freeze protection until $3.5\\;\\text{MPa}$ strength.',
+    ],
+    introductionFa:
+      'بهترین طرح اختلاط دنیا روی کاغذ، اگر در کارخانه بچینگ درست توزین نشود، در ترافیک شهری زیر آفتاب ۴۰ درجه بیش از دو ساعت بماند، راننده برای راحت‌تر ریختن به آن آب اضافه کند یا در سرمای زیر صفر یخ بزند، به بتنی ضعیف و ترک‌خورده تبدیل می‌شود! در این درس، مسیر واقعی بتن از سیلو و باسکول کارخانه تا تخلیه داخل قالب را با تکیه بر استانداردهای ASTM C94، ACI 304R، ACI 305R (هوای گرم) و ACI 306R (هوای سرد) می‌آموزیم.',
+    introductionEn:
+      'Even the finest mix design on paper fails if poorly weighed at the batch plant, delayed in summer traffic for two hours, diluted with unauthorized site water, or frozen overnight. This module covers the real-world production and placement chain—from weighing tolerances and batch tickets (ASTM C94) to hot-weather evaporation control (ACI 305R) and cold-weather freeze protection (ACI 306R).',
+    conceptualExplanationFa: [
+      '۱) بچینگ وزنی و ترتیب اختلاط (ASTM C94 / ACI 304R): در تولید استاندارد، مصالح نه با پیمانه حجمی بلکه با ترازوهای کالیبره وزنی توزین می‌شوند (تلورانس رایج: $\\pm 1\\%$ برای سیمان و آب، $\\pm 2\\%$ برای سنگ‌دانه‌ها و $\\pm 3\\%$ برای افزودنی‌ها). بارگیری ریبونی (Ribbon Loading) — ورود هم‌زمان بخش عمده آب، سنگ‌دانه و سیمان و افزودن فوق‌روان‌کننده پس از خیس‌شدن اولیه — مانع گلوله‌شدن سیمان (Cement Balling) و چسبیدن ملات به پره‌های میکسر می‌شود.',
+      '۲) کنترل تحویل و محدودیت زمان حمل: طبق ASTM C94، تخلیه بتن باید حداکثر ظرف **۹۰ دقیقه** پس از تماس آب و سیمان (یا پیش از **۳۰۰ دور** چرخش دیگ) انجام شود؛ این بازه در هوای گرم باید حتی کوتاه‌تر شود. روی برگه باسکول (Batch Ticket) باید زمان دقیق بارگیری، رده مقاومت، عیار سیمان، نسبت $w/cm$، دوز افزودنی و مقدار آب باقیمانده مجاز (Hold-back Water) کنترل گردد. اضافه کردن آب خارج از طرح در کارگاه به‌طور مستقیم $w/cm$ را بالا برده و مقاومت و دوام را تخریب می‌کند.',
+      '۳) بتن‌ریزی در هوای گرم (ACI 305R): دمای بالای هوا و بتن ($> 32^\\circ\\text{C}$)، رطوبت نسبی پایین و باد تند سه اثر مخرب دارند: (الف) افزایش نیاز آبی و افت سریع اسلامپ؛ (ب) تبخیر سریع‌تر از سرعت آب‌انداختگی و بروز **ترک‌های جمع‌شدگی پلاستیک** هنگامی که نرخ تبخیر از $1.0\\;\\text{kg/m}^2\\text{/h}$ (یا $0.5\\text{–}0.75$ در بتن‌های کم‌آب‌انداز با دوده سیلیسی) فراتر رود؛ (ج) افت مقاومت ۲۸روزه به‌دلیل تشکیل ساختار C–S–H درشت‌تخلخل‌تر. راهکارها: سایه‌بان و آبپاشی سنگ‌دانه‌ها (مؤثرترین عامل جرمی!)، استفاده از آب سرد یا **یخ پولکی** به‌جای بخشی از آب اختلاط، افزودنی دیرگیرکننده و بتن‌ریزی شبانه.',
+      '۴) بتن‌ریزی در هوای سرد (ACI 306R): هنگامی که دمای میانگین روزانه زیر $5^\\circ\\text{C}$ می‌رود، سرعت هیدراتاسیون به‌شدت کند می‌شود و اگر آب مویین داخل بتن تازه پیش از رسیدن مقاومت به حداقل **$3.5\\;\\text{MPa}$ (500 psi)** یخ بزند، انبساط ۹٪ یخ ساختار خمیر تازه را از هم می‌پاشد و تا ۵۰٪ مقاومت نهایی برای همیشه از بین می‌رود! دمای بتن تازه هنگام ریختن باید بسته به ضخامت عضو دست‌کم $13^\\circ\\text{C}$ (اعضای نازک $<300\\;\\text{mm}$) تا $5^\\circ\\text{C}$ (اعضای حجیم $>1800\\;\\text{mm}$) باشد. هرگز نباید روی زمین یخ‌زده یا قالب پوشیده از برف بتن ریخت.',
+      '۵) قالب‌بندی، ارتفاع سقوط و پیشگیری از درز سرد: قالب‌ها باید صلب، آب‌بند (برای جلوگیری از فرار شیره سیمان و کرموشدگی) و روغن‌کاری‌شده (بدون تماس با میلگردها) باشند. ریختن بتن از ارتفاع زیاد بدون شوت یا لوله سقوط (Tremie / Elephant Trunk) باعث برخورد به میلگردها و جداشدگی می‌شود؛ همچنین تأخیر طولانی بین دو لایه بتن‌ریزی باعث تشکیل **درز سرد (Cold Joint)** و ایجاد صفحه ضعف برشی و نشت آب می‌گردد.',
+    ],
+    conceptualExplanationEn: [
+      '1) Weight Batching & Charging Sequence (ASTM C94): Standard concrete is batched by calibrated mass (±1% cement/water, ±2% aggregates, ±3% admixtures). Ribbon loading prevents cement balling and ensures uniform dispersion.',
+      '2) Transit Limits & Batch Tickets: Discharge is normally capped at 90 minutes or 300 drum revolutions after water-cement contact (shorter in hot weather). Batch tickets must verify batch time, w/cm, and hold-back water; unauthorized site water addition is strictly prohibited.',
+      '3) Hot-Weather Concreting (ACI 305R): Elevated concrete temperatures (> 32°C), dry air, and wind accelerate slump loss and trigger plastic shrinkage cracking once evaporation exceeds $1.0\\;\\text{kg/m}^2\\text{/h}$ (or $0.5\\text{–}0.75$ for low-bleed SCM mixes). Cooling aggregates, substituting shaved ice for water, retarding admixtures, fogging, and night pours mitigate risks.',
+      '4) Cold-Weather Concreting (ACI 306R): Below $5^\\circ\\text{C}$, hydration slows sharply. If fresh concrete freezes before reaching $3.5\\;\\text{MPa}$ (500 psi), ice expansion permanently destroys up to 50% of potential strength. Minimum placement temperatures range from $13^\\circ\\text{C}$ (thin members) to $5^\\circ\\text{C}$ (mass concrete), paired with insulated blankets and frost-free substrates.',
+      '5) Formwork & Cold-Joint Prevention: Tight, properly oiled forms prevent grout leakage (honeycombing); controlled free-fall using chutes/trunks avoids segregation, and timely placement prevents cold joints.',
+    ],
+    definitions: [
+      {
+        termFa: 'نرخ تبخیر سطحی ($E$)',
+        termEn: 'Surface Evaporation Rate ($E$)',
+        defFa: 'مقدار آب تبخیرشده از واحد سطح بتن تازه در یک ساعت ($\\text{kg/m}^2\\text{/h}$)؛ شاخص اصلی ریسک ترک‌خوردگی جمع‌شدگی پلاستیک در ACI 305R.',
+        defEn: 'Mass of moisture evaporating per unit fresh concrete area per hour ($\\text{kg/m}^2\\text{/h}$), governing plastic shrinkage cracking.',
+      },
+      {
+        termFa: 'درز سرد (Cold Joint)',
+        termEn: 'Cold Joint',
+        defFa: 'ناپیوستگی ناخواسته بین دو لایه بتن زمانی که لایه زیرین پیش از ریختن لایه بالایی به گیرش اولیه رسیده و با ویبره در هم ادغام نشوند.',
+        defEn: 'Unplanned discontinuity formed when a lower lift stiffens before the next lift is placed and consolidated.',
+      },
+      {
+        termFa: 'برگه باسکول (Batch Ticket)',
+        termEn: 'Ready-Mix Batch Ticket',
+        defFa: 'سند رسمی ردیابی هر تراک‌میکسر شامل زمان اختلاط، اوزان واقعی مصالح، نسبت $w/cm$، افزودنی‌ها و حجم تحویلی مطابق ASTM C94.',
+        defEn: 'Official traceability record for each truck showing batch time, actual batched masses, w/cm, admixtures, and volume.',
+      },
+      {
+        termFa: 'آستانه حفاظت یخ‌زدگی ($3.5\\;\\text{MPa}$)',
+        termEn: 'Early Freeze Protection Threshold ($3.5\\;\\text{MPa}$)',
+        defFa: 'حداقل مقاومت فشاری اولیه (500 psi در ACI 306R) که بتن باید پیش از مواجهه با اولین چرخه یخ‌زدگی کسب کند تا دچار تخریب دائمی نشود.',
+        defEn: 'Minimum early compressive strength (500 psi per ACI 306R) needed before concrete can resist a single freeze cycle without permanent damage.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'نرخ تبخیر سطحی بتن تازه — معادله Uno (1998) برای نوموگراف ACI 305R',
+        nameEn: 'Fresh Concrete Evaporation Rate — Uno (1998) SI Equation (ACI 305R)',
+        latex: 'E = 5\\Bigl[(T_c + 18)^{2.5} - r\\,(T_a + 18)^{2.5}\\Bigr](V + 4)\\times 10^{-6}\\;\\;\\left(\\dfrac{\\text{kg}}{\\text{m}^2\\cdot\\text{h}}\\right)',
+        symbolsFa: '$T_c$: دمای بتن تازه ($^\\circ\\text{C}$)؛ $T_a$: دمای هوا ($^\\circ\\text{C}$)؛ $r = \\text{RH}/100$: رطوبت نسبی اعشاری؛ $V$: سرعت باد ($\\text{km/h}$).',
+        symbolsEn: '$T_c$: fresh concrete temp ($^\\circ\\text{C}$); $T_a$: air temp ($^\\circ\\text{C}$); $r = \\text{RH}/100$; $V$: wind speed ($\\text{km/h}$).',
+      },
+      {
+        nameFa: 'موازنه حرارتی دمای بتن تازه با یخ پولکی (ACI 305R)',
+        nameEn: 'Fresh Concrete Temperature Thermal Balance with Shaved Ice (ACI 305R)',
+        latex: 'T_c = \\dfrac{0.22(T_a M_a + T_{cm} M_{cm}) + T_w M_w + T_a M_{wa} - 79.6\\,M_{\\text{ice}}}{0.22(M_a + M_{cm}) + M_w + M_{wa} + M_{\\text{ice}}}',
+        symbolsFa: '$M_a, M_{cm}, M_w, M_{wa}, M_{\\text{ice}}$: جرم سنگ‌دانه، مواد سیمانی، آب اختلاط، رطوبت سطحی سنگ‌دانه و یخ پولکی ($\\text{kg/m}^3$)؛ $79.6\\;\\text{kcal/kg}$: گرمای نهان ذوب یخ.',
+        symbolsEn: '$M_a, M_{cm}, M_w, M_{wa}, M_{\\text{ice}}$: ingredient masses ($\\text{kg/m}^3$); $0.22$: specific heat ratio of solids to water; $79.6$: latent heat of fusion of ice.',
+      },
+    ],
+    units: [
+      { quantityFa: 'نرخ تبخیر سطحی $E$', quantityEn: 'Evaporation Rate', siUnit: 'kg/(m²·h)', noteFa: 'آستانه هشدار رایج $1.0\\;\\text{kg/m}^2\\text{/h}$ (و $0.5\\text{–}0.75$ برای بتن با دوده سیلیسی).', noteEn: 'Critical threshold $1.0\\;\\text{kg/m}^2\\text{/h}$ ($0.5\\text{–}0.75$ for low-bleed SCM mixes).' },
+      { quantityFa: 'سرعت باد $V$', quantityEn: 'Wind Speed', siUnit: 'km/h', noteFa: 'در معادله Uno سرعت باد بر حسب کیلومتر بر ساعت ($1\\;\\text{m/s} = 3.6\\;\\text{km/h}$) وارد می‌شود.', noteEn: 'Uno SI formula expects wind velocity in km/h ($1\\;\\text{m/s} = 3.6\\;\\text{km/h}$).' },
+      { quantityFa: 'دمای بتن و محیط $T_c, T_a$', quantityEn: 'Temperatures', siUnit: '°C', noteFa: 'سقف رایج هوای گرم $32^\\circ\\text{C}$؛ شروع ضوابط هوای سرد $5^\\circ\\text{C}$.', noteEn: 'Common hot limit $32^\\circ\\text{C}$; cold-weather regime $\\le 5^\\circ\\text{C}$.' },
+    ],
+    workedExample: {
+      titleFa: 'محاسبه نرخ تبخیر سطحی در تابستان خشک و بادخیز و مقایسه با آستانه ACI 305R',
+      titleEn: 'Computing Hot-Weather Evaporation Rate (Uno / ACI 305R)',
+      givenFa: 'دال سقفی در یک روز تابستانی با دمای بتن $T_c = 32^\\circ\\text{C}$، دمای هوا $T_a = 38^\\circ\\text{C}$، رطوبت نسبی $\\text{RH} = 20\\%$ ($r = 0.20$) و سرعت باد $V = 20\\;\\text{km/h}$ بتن‌ریزی می‌شود. نرخ تبخیر $E$ و وضعیت خطر ترک پلاستیک را محاسبه کنید.',
+      givenEn: 'A slab is placed at $T_c = 32^\\circ\\text{C}$, $T_a = 38^\\circ\\text{C}$, $\\text{RH} = 20\\%$ ($r=0.20$), and wind $V = 20\\;\\text{km/h}$. Compute evaporation rate $E$.',
+      steps: [
+        {
+          fa: 'گام ۱ — محاسبه توان‌های دمایی $(T_c+18)^{2.5}$ و $(T_a+18)^{2.5}$:',
+          en: 'Step 1 — Evaluate temperature terms $(T_c+18)^{2.5}$ and $(T_a+18)^{2.5}$:',
+          latex: '(32 + 18)^{2.5} = 50^{2.5} = 17{,}677.7, \\qquad (38 + 18)^{2.5} = 56^{2.5} = 23{,}462.6',
+        },
+        {
+          fa: 'گام ۲ — جایگذاری در معادله Uno (1998) برای $r = 0.20$ و $V = 20\\;\\text{km/h}$:',
+          en: 'Step 2 — Substitute into Uno SI equation with $r = 0.20$ and $V = 20\\;\\text{km/h}$:',
+          latex: 'E = 5\\bigl[17{,}677.7 - 0.20(23{,}462.6)\\bigr](20 + 4)\\times 10^{-6} = 5(12{,}985.2)(24)\\times 10^{-6} = 1.56\\;\\text{kg/m}^2\\text{/h}',
+        },
+      ],
+      answerFa: 'نرخ تبخیر $E = 1.56\\;\\text{kg/m}^2\\text{/h}$ بیش از ۱.۵ برابر حد بحرانی $1.0\\;\\text{kg/m}^2\\text{/h}$ است! بدون بادشکن، مه‌پاشی، خنک‌سازی بتن و عمل‌آوری فوری، ترک‌های جمع‌شدگی پلاستیک تقریباً قطعی خواهند بود.',
+      answerEn: 'Evaporation rate $E = 1.56\\;\\text{kg/m}^2\\text{/h}$ exceeds $1.0\\;\\text{kg/m}^2\\text{/h}$ by 56%—windbreaks, fogging, mix cooling, and immediate curing are mandatory.',
+    },
+    diagramType: 'conc_batching_weather',
+    diagramCaptionFa: 'زنجیره بچینگ وزنی تا تخلیه (ASTM C94) همراه با بازه‌های دمایی هوای سرد (ACI 306) و گرم (ACI 305).',
+    diagramCaptionEn: 'Weight-batching to delivery chain (ASTM C94) with cold (ACI 306) and hot (ACI 305) weather temperature envelopes.',
+    commonMistakesFa: [
+      'افزودن آب آزاد در کارگاه برای جبران افت اسلامپ هوای گرم؛ این کار نسبت $w/cm$ را بالا برده و ترک جمع‌شدگی و افت مقاومت ایجاد می‌کند (به‌جای آن از فوق‌روان‌کننده مهندسی یا کاهش دمای مخلوط استفاده کنید).',
+      'پاشیدن آب مستقیم با شلنگ روی سطح بتن تازه هنگام ماله زدن (Finishing)؛ این کار لایه رویی را ضعیف و پوسته‌پوسته (Scaling/Dusting) می‌کند.',
+      'بتن‌ریزی در هوای سرد فقط با اعتماد به افزودنی «ضدیخ» بدون عایق‌کاری حرارتی؛ هیچ افزودنی جادویی جای حفظ دمای مثبت تا مقاومت $3.5\\;\\text{MPa}$ را نمی‌گیرد.',
+    ],
+    commonMistakesEn: [
+      'Retempering hot ready-mix with unauthorized site water instead of mix cooling or approved superplasticizer redosing.',
+      'Sprinkling bleed/hose water into the slab surface during troweling, causing weak scaling and surface dusting.',
+      'Relying on "antifreeze" claims without thermal insulation to maintain positive curing temperature until $3.5\\;\\text{MPa}$.',
+    ],
+    practicalNotesFa: [
+      'در تب اول آزمایشگاه پایین، دمای بتن را از ۳۴ به ۲۴ درجه کاهش دهید و سرعت باد را با بادشکن از ۲۶ به ۶ km/h بیاورید تا ببینید نرخ تبخیر چگونه به زیر آستانه خطر سقوط می‌کند.',
+      'چون سنگ‌دانه‌ها حدود ۷۰ تا ۷۵٪ جرم بتن را می‌سازند، سایه‌بان و خنک‌سازی سنگ‌دانه بیشترین اثر اقتصادی را در کاهش دمای بتن تابستانی دارد.',
+    ],
+    practicalNotesEn: [
+      'In Tab 1 below, lower concrete temperature from 34°C to 24°C and wind from 26 to 6 km/h to watch evaporation plummet below the plastic-cracking limit.',
+      'Because aggregates make up 70–75% of concrete mass, shading and sprinkling stockpiles delivers the greatest thermal cooling leverage.',
+    ],
+    exercises: [
+      {
+        id: 'f5_ex_pw1',
+        questionFa: 'چرا در هوای سرد، اعضای نازک مانند دال ۲۰۰ میلی‌متری نیازمند دمای بتن تازه بالاتری ($\\ge 13^\\circ\\text{C}$) نسبت به فونداسیون حجیم ۱۵۰۰ میلی‌متری ($\\ge 7^\\circ\\text{C}$) هستند؟',
+        questionEn: 'Why do thin 200 mm slabs require a higher minimum placement temperature ($\\ge 13^\\circ\\text{C}$) in cold weather than a 1500 mm mass mat ($\\ge 7^\\circ\\text{C}$)?',
+        solutionFa: 'اعضای نازک نسبت سطح به حجم بسیار بزرگی دارند و گرمای هیدراتاسیون خود را سریع به هوای سرد از دست می‌دهند، اما اعضای حجیم گرمای درونی را حفظ می‌کنند و دمای اولیه بالا حتی باعث اختلاف حرارتی مغز–سطح می‌شود.',
+        solutionEn: 'Thin sections have high surface-to-volume ratios and lose hydration heat rapidly, whereas thick mass sections self-insulate and risk thermal gradients if placed too warm.',
+      },
+    ],
+    summaryFa:
+      'کیفیت بتن در کارگاه به اندازه طرح اختلاط حیاتی است: بچینگ وزنی دقیق، رعایت سقف ۹۰ دقیقه حمل، ممنوعیت افزودن آب آزاد، کنترل نرخ تبخیر $E$ و دمای بتن در هوای گرم (ACI 305R) و حفظ دمای مثبت تا مقاومت $3.5\\;\\text{MPa}$ در هوای سرد (ACI 306R) ستون‌های اجرای حرفه‌ای بتن هستند.',
+    summaryEn:
+      'Field execution protects design intent: calibrated weight batching, 90-minute transit discipline, zero unauthorized water, hot-weather evaporation/temperature control (ACI 305R), and cold-weather freeze protection until $3.5\\;\\text{MPa}$ (ACI 306R).',
+    references: [
+      'ACI 304R — Guide for Measuring, Mixing, Transporting, and Placing Concrete.',
+      'ACI 305R — Guide to Hot Weather Concreting & ACI 306R — Guide to Cold Weather Concreting.',
+      'ASTM C94 — Standard Specification for Ready-Mixed Concrete.',
+      'مقررات ملی ساختمان ایران — مبحث نهم و آیین‌نامه بتن ایران (آبا).',
+    ],
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'معادله Uno (1998) و موازنه حرارتی ACI 305R ابزارهای محاسباتی آموزشی هستند؛ در پروژه‌های اجرایی باید ضوابط نسخه جاری مشخصات فنی کارگاه و مبحث نهم ملاک قرار گیرد.',
+      standardDisclaimerEn:
+        'Uno (1998) evaporation and ACI 305R thermal equations are educational tools; project specifications and current code editions govern field operations.',
+      interactiveSandboxType: 'concrete_execution_qc_lab',
+      interactiveSandboxDefaultTab: 'weather_evap',
+      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      physicalInterpretationFa:
+        'در هوای گرم، آبِ سطح دال دقیقاً مانند یک ظرف آب در معرض باد گرم تبخیر می‌شود؛ تا وقتی آب‌انداختگی (Bleeding) سطح را مرطوب نگه دارد ترکی رخ نمی‌دهد، اما به‌محض اینکه نرخ تبخیر $E$ از نرخ آب‌انداختگی جلو بزند، منیسک‌های مویین مکش کششی ایجاد کرده و بتن خمیریِ بی‌مقاومت را پاره می‌کنند.',
+      physicalInterpretationEn:
+        'As soon as surface evaporation $E$ outpaces upward bleeding, capillary menisci build negative pore pressure that pulls apart weak plastic concrete, opening plastic shrinkage cracks.',
+      tieredExamples: [
+        {
+          level: 'basic',
+          levelFa: 'مقدماتی',
+          levelEn: 'Basic',
+          standardBasisFa: 'ASTM C94 — دقت توزین بچینگ',
+          standardBasisEn: 'ASTM C94 — Batching Tolerances',
+          titleFa: 'کنترل تلورانس توزین برگه باسکول برای یک مترمکعب بتن',
+          titleEn: 'Auditing Ready-Mix Batch Ticket Weighing Tolerances',
+          givenFa: 'در طرح اختلاط، جرم هدف سیمان $380\\;\\text{kg/m}^3$ و جرم هدف شن $1020\\;\\text{kg/m}^3$ است. برگه باسکول $374\\;\\text{kg}$ سیمان و $1038\\;\\text{kg}$ شن ثبت کرده است. آیا هر دو در محدوده مجاز ASTM C94 ($\\pm 1\\%$ سیمان، $\\pm 2\\%$ سنگ‌دانه) هستند؟',
+          givenEn: 'Target cement is $380\\;\\text{kg/m}^3$ and gravel is $1020\\;\\text{kg/m}^3$. Ticket reads $374\\;\\text{kg}$ cement and $1038\\;\\text{kg}$ gravel. Check ASTM C94 (±1% cement, ±2% aggregate).',
+          assumptionsFa: ['بچ کامل $\\ge 1\\;\\text{m}^3$ با توزین مجزای سیمان.'],
+          assumptionsEn: ['Full batch $\\ge 1\\;\\text{m}^3$ with individual cement scale.'],
+          steps: [
+            { fa: 'خطای درصدی سیمان:', en: 'Cement weighing error:', latex: '\\dfrac{374 - 380}{380} \\times 100 = -1.58\\% \\quad (\\text{تخطی از } \\pm 1\\%!)' },
+            { fa: 'خطای درصدی شن:', en: 'Gravel weighing error:', latex: '\\dfrac{1038 - 1020}{1020} \\times 100 = +1.76\\% \\quad (\\text{مجاز داخل } \\pm 2\\%)' },
+          ],
+          answerFa: 'توزین شن مجاز است ($+1.76\\%$) اما سیمان با $-1.58\\%$ خارج از تلورانس $\\pm 1\\%$ است و باسکول سیمان کارخانه باید پیش از ادامه ارسال کالیبره شود.',
+          answerEn: 'Gravel passes (+1.76%), but cement fails (−1.58% vs ±1%); cement scale calibration is required.',
+        },
+        {
+          level: 'intermediate',
+          levelFa: 'متوسط',
+          levelEn: 'Intermediate',
+          standardBasisFa: 'ACI 306R — هوای سرد',
+          standardBasisEn: 'ACI 306R — Cold Weather Placement',
+          titleFa: 'تعیین دمای تحویل و زمان حفاظت دال ۲۵۰ میلی‌متری در زمستان',
+          titleEn: 'Cold-Weather Placement Temperature for a 250 mm Slab',
+          givenFa: 'یک دال بتنی به ضخامت $250\\;\\text{mm}$ در دمای محیط $-2^\\circ\\text{C}$ اجرا می‌شود. حداقل دمای بتن تازه طبق جدول ACI 306R چقدر است و تا چه مقاومتی باید از یخ‌زدگی محافظت شود؟',
+          givenEn: 'A $250\\;\\text{mm}$ slab is cast at $-2^\\circ\\text{C}$ ambient. Specify ACI 306R minimum fresh temperature and freeze-protection threshold.',
+          assumptionsFa: ['عضو غیرحجیم با حداقل بُعد $< 300\\;\\text{mm}$.'],
+          assumptionsEn: ['Thin member with smallest dimension $< 300\\;\\text{mm}$.'],
+          steps: [
+            { fa: 'مطابق ACI 306R برای بُعد کمتر از $300\\;\\text{mm}$، حداقل دمای بتن حین ریختن $13^\\circ\\text{C}$ است.', en: 'Per ACI 306R for sections $< 300\\;\\text{mm}$, minimum placement temperature is $13^\\circ\\text{C}$.', latex: 'h = 250\\;\\text{mm} < 300\\;\\text{mm} \\implies T_{c,\\min} = 13^\\circ\\text{C}' },
+            { fa: 'حفاظت حرارتی (پتوی عایق / چادر) باید تا کسب حداقل $3.5\\;\\text{MPa}$ ادامه یابد.', en: 'Thermal protection continues until strength reaches at least $3.5\\;\\text{MPa}$ (500 psi).', latex: 'f_{c,\\text{early}} \\ge 3.5\\;\\text{MPa}\\;\\;(\\text{حداقل ایمنی در برابر یخ‌زدگی اول})' },
+          ],
+          answerFa: 'حداقل دمای تحویل $13^\\circ\\text{C}$ و پوشش عایق تا رسیدن مقاومت درجا به دست‌کم $3.5\\;\\text{MPa}$ الزامی است.',
+          answerEn: 'Minimum placement temperature is $13^\\circ\\text{C}$ with insulated protection until at least $3.5\\;\\text{MPa}$ is achieved.',
+        },
+        {
+          level: 'advanced',
+          levelFa: 'پیشرفته',
+          levelEn: 'Advanced',
+          standardBasisFa: 'ACI 305R — موازنه حرارتی یخ پولکی',
+          standardBasisEn: 'ACI 305R — Shaved Ice Cooling Balance',
+          titleFa: 'محاسبه جرم یخ پولکی لازم برای کاهش ۵ درجه‌ای دمای بتن تابستانی',
+          titleEn: 'Sizing Shaved Ice Replacement for a 5°C Concrete Cooling Drop',
+          givenFa: 'یک مترمکعب بتن دارای $M_{cm}=360\\;\\text{kg}$، $M_a=1820\\;\\text{kg}$ و آب کل $M_w=175\\;\\text{kg}$ با دمای اولیه $T_c = 34^\\circ\\text{C}$ است. چه مقدار از آب اختلاط را با یخ پولکی $0^\\circ\\text{C}$ جایگزین کنیم تا دما حدود $5^\\circ\\text{C}$ کاهش یابد؟',
+          givenEn: 'A $1\\;\\text{m}^3$ mix has $M_{cm}=360\\;\\text{kg}$, $M_a=1820\\;\\text{kg}$, $M_w=175\\;\\text{kg}$ at $34^\\circ\\text{C}$. Estimate shaved ice needed for a $5^\\circ\\text{C}$ drop.',
+          assumptionsFa: ['جایگزینی یک‌به‌یک جرم یخ با آب (بدون تغییر $w/cm$)؛ ذوب کامل یخ پیش از تخلیه.'],
+          assumptionsEn: ['1:1 ice-for-water mass substitution preserving $w/cm$; full melting before discharge.'],
+          steps: [
+            { fa: 'ظرفیت گرمایی کل یک مترمکعب بتن تازه ($\\text{kcal}/^\\circ\\text{C}$):', en: 'Total mix heat capacity ($\\text{kcal}/^\\circ\\text{C}$):', latex: 'C_{\\text{mix}} = 0.22(1820 + 360) + 175 = 479.6 + 175 = 654.6\\;\\text{kcal}/^\\circ\\text{C}' },
+            { fa: 'گرمای جذب‌شده توسط هر کیلوگرم یخ (نهان ذوب + محسوس تا $34^\\circ\\text{C}$) و جرم یخ لازم:', en: 'Cooling per kg ice (latent + sensible) and required ice mass:', latex: 'M_{\\text{ice}} \\approx \\dfrac{5 \\times 654.6}{79.6 + 34} = \\dfrac{3273}{113.6} = 28.8\\;\\text{kg/m}^3' },
+          ],
+          answerFa: 'جایگزینی حدود $29\\;\\text{kg/m}^3$ از آب اختلاط با یخ پولکی (تقریباً ۱۷٪ آب کل)، دمای بتن تازه را حدود $5^\\circ\\text{C}$ (از ۳۴ به ۲۹ درجه) کاهش می‌دهد (تأیید دقیق با تب اول آزمایشگاه).',
+          answerEn: 'Replacing ~$29\\;\\text{kg/m}^3$ of mixing water with shaved ice lowers fresh concrete temperature by ~$5^\\circ\\text{C}$ (verified in Tab 1).',
+        },
+      ],
+      caseStudies: [
+        {
+          id: 'f5_cs_hot_transit',
+          titleFa: 'مطالعه موردی آموزشی: ترک‌های شبکه‌ای دال پارکینگ در اثر تأخیر ترافیکی و آب‌افزایی غیرمجاز',
+          titleEn: 'Educational Case Study: Parking Slab Cracking from Traffic Delay & Site Retempering',
+          contextFa: 'پروژه فرضی دال پارکینگ در تیرماه ($T_a = 40^\\circ\\text{C}$، باد ۲۴ km/h، رطوبت ۱۸٪).',
+          contextEn: 'Hypothetical summer parking deck pour ($T_a = 40^\\circ\\text{C}$, wind 24 km/h, RH 18%).',
+          isHypothetical: true,
+          standardBasis: 'ASTM C94 / ACI 305R',
+          problemFa: 'تراک‌میکسر ۱۰۵ دقیقه در ترافیک ماند؛ هنگام تخلیه اسلامپ از ۱۵۰ به ۵۰ میلی‌متر افت کرد و پیمانکار ۴۰ لیتر آب به دیگ اضافه کرد. ظرف ۲ ساعت ترک‌های موازی عمیق روی دال ظاهر شد و مقاومت ۲۸روزه ۲۲٪ افت داشت.',
+          problemEn: 'A truck was delayed 105 min; slump dropped from 150 to 50 mm and 40 L of site water was added. Deep plastic cracks appeared within 2 hours and 28-day strength fell 22%.',
+          solutionSummaryFa: 'تخلف دوگانه رخ داد: عبور از ۹۰ دقیقه حمل ASTM C94 + افزودن آب آزاد که $w/cm$ را از ۰.۴۵ به ۰.۵۲ رساند، همراه با نرخ تبخیر بالای $1.6\\;\\text{kg/m}^2\\text{/h}$. در بتن‌ریزی بعدی با زمان‌بندی شبانه، یخ پولکی و فوق‌روان‌کننده تأییدشده مشکل کاملاً برطرف شد.',
+          solutionSummaryEn: 'Dual violation: exceeding 90-min transit plus water retempering raised w/cm from 0.45 to 0.52 amid >1.6 kg/m²/h evaporation. Night scheduling, ice cooling, and approved SP resolved the issue.',
+          lessonsLearnedFa: [
+            'هرگز برای احیای اسلامپ ازدست‌رفته آب خارج از طرح به میکسر اضافه نکنید.',
+            'در روزهای گرم و بادخیز، کنترل نرخ تبخیر پیش از شروع بتن‌ریزی الزامی است.',
+          ],
+          lessonsLearnedEn: [
+            'Never add unauthorized site water to restore lost slump.',
+            'Evaluate ACI 305R evaporation rates before starting exposed summer pours.',
+          ],
+        },
+      ],
+      tieredExercises: [
+        {
+          id: 'f5_q_pw1',
+          category: 'quiz',
+          categoryFa: 'آزمون کوتاه',
+          categoryEn: 'Quick Quiz',
+          questionFa: 'در بتن‌ریزی هوای گرم، کدام اقدام بیشترین کاهش دما را بدون تغییر نسبت $w/cm$ ایجاد می‌کند؟',
+          questionEn: 'In hot-weather concreting, which action gives strong cooling without altering $w/cm$?',
+          optionsFa: [
+            'افزودن ۵۰ لیتر آب سرد اضافه به تراک‌میکسر در کارگاه.',
+            'سایه‌بان‌گذاری/خنک‌سازی سنگ‌دانه‌ها و جایگزینی بخشی از آب طرح با یخ پولکی (هم‌جرم).',
+            'افزایش عیار سیمان تیپ ۳ برای گیرش سریع‌تر.',
+            'تأخیر انداختن در شروع عمل‌آوری تا خشک شدن کامل سطح.',
+          ],
+          optionsEn: [
+            'Adding 50 L of extra cold water on site.',
+            'Shading/cooling aggregates and substituting shaved ice 1:1 by mass for design mixing water.',
+            'Increasing Type III cement content.',
+            'Delaying curing until the surface dries completely.',
+          ],
+          correctIndex: 1,
+          solutionFa: 'سنگ‌دانه‌ها بیشترین سهم جرمی مخلوط را دارند و جایگزینی هم‌جرم یخ پولکی با بخشی از آب طرح (با حفظ کل آب طرح) از گرمای نهان ذوب برای کاهش دما بدون بالا بردن $w/cm$ بهره می‌برد.',
+          solutionEn: 'Cooling aggregates and 1:1 mass replacement of design water with shaved ice leverages latent heat while keeping $w/cm$ constant.',
+        },
+      ],
+      qualityRubric: { depth25: 24, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
+
+  f5_consolidation_curing: {
+    subtopicId: 'f5_consolidation_curing',
+    facultyId: 'fac05',
+    code: 'CT-513',
+    titleFa: 'تراکم و ویبره، پرداخت سطح، عمل‌آوری و بلوغ بتن (ACI 308 / 309 / ASTM C1074)',
+    titleEn: 'Consolidation, Vibration, Finishing, Curing & Concrete Maturity',
+    prerequisitesFa: [
+      'شیمی هیدراتاسیون و گرمازایی سیمان (CT-503)',
+      'تولید، حمل و بتن‌ریزی در هوای گرم و سرد (CT-512)',
+    ],
+    prerequisitesEn: [
+      'Cement hydration chemistry & exothermic heat (CT-503)',
+      'Production, transport & hot/cold weather placement (CT-512)',
+    ],
+    learningObjectivesFa: [
+      'اصول فیزیکی ویبراتور داخلی (شعاع اثر $R$، الگوی نفوذ لایه‌ای، خطای کم‌ویبره و بیش‌ویبره) را مطابق ACI 309R اجرا کند.',
+      'تفاوت درز اجرایی، درز انبساط و درز کنترلی و زمان طلایی پرداخت سطح (پس از قطع آب‌انداختگی) را تشخیص دهد.',
+      'روش‌های عمل‌آوری مرطوب، غشایی و بخار و اثر حیاتی مدت عمل‌آوری بر مقاومت و نفوذپذیری را تحلیل کند.',
+      'شاخص بلوغ Nurse–Saul ($M = \\sum(T-T_0)\\Delta t$) و سن معادل در $20^\\circ\\text{C}$ را محاسبه و محدودیت کالیبراسیون ASTM C1074 را بیان کند.',
+      'الزامات ایمنی بازکردن قالب (ACI 347) و سقف دمای عمل‌آوری بخار ($\\le 65\\text{–}70^\\circ\\text{C}$) برای پیشگیری از DEF را اعمال کند.',
+    ],
+    learningObjectivesEn: [
+      'Apply ACI 309R internal vibration rules (radius of action, layered penetration, under/over-vibration defects).',
+      'Distinguish construction, control, and isolation joints and time slab finishing after bleed water disappears.',
+      'Compare moist, membrane, and steam curing regimes and quantify strength loss from premature drying.',
+      'Compute Nurse–Saul maturity index ($M = \\sum(T-T_0)\\Delta t$) and equivalent age per ASTM C1074.',
+      'Apply formwork stripping checks (ACI 347) and cap steam curing below $70^\\circ\\text{C}$ to prevent DEF.',
+    ],
+    introductionFa:
+      'حتی اگر بتن با نسبت $w/cm$ عالی وارد قالب شود، هنوز ۵ تا ۲۰٪ هوای محبوس (Entrapped Air) در آن حبس است؛ تنها ۱٪ هوای محبوسِ خارج‌نشده حدود ۵٪ از مقاومت فشاری می‌کاهد! پس از تراکم صحیح با ویبراتور، حیاتی‌ترین مرحله تاریخچه بتن آغاز می‌شود: **عمل‌آوری (Curing)**. بتن با خشک‌شدن سفت نمی‌شود—بلکه با واکنش شیمیایی آب و سیمان سخت می‌شود؛ اگر رطوبت بتن در روزهای اول فرار کند، هیدراتاسیون متوقف شده و تا ۴۰٪ از مقاومت و دوام برای همیشه از دست می‌رود.',
+    introductionEn:
+      'Freshly deposited concrete still traps 5–20% entrapped air voids—each 1% of unexpelled air cuts compressive strength by ~5%. Immediately after consolidation, the most decisive phase begins: curing. Concrete does not harden by drying; premature moisture loss stalls chemical hydration and can permanently forfeit 40% of its strength and durability.',
+    conceptualExplanationFa: [
+      '۱) فیزیک ویبره‌زنی و تراکم (ACI 309R): ویبراتور داخلی با ارتعاش سریع (معمولاً ۸۰۰۰ تا ۱۲۰۰۰ دور بر دقیقه) اصطکاک داخلی میان سنگ‌دانه‌ها را لحظه‌ای از بین می‌برد تا بتن مانند مایعی چگال زیر وزن خود بنشیند و حباب‌های هوای محبوس بالا بیایند. ویبراتور باید **عمودی** وارد شود، حدود **۱۰ تا ۱۵ سانتی‌متر در لایه زیرین** نفوذ کند (برای جلوگیری از درز سرد)، به مدت ۵ تا ۱۵ ثانیه در هر نقطه بماند و به‌آهستگی خارج شود. فاصله نقاط فروبردن نباید بیش از $1.5 R$ (شعاع اثر) باشد. **کم‌ویبره** باعث کرموشدگی (Honeycombing) و **بیش‌ویبره** باعث جداشدگی شن به کف و جمع‌شدن شیره سیمان روی سطح می‌شود. هرگز از ویبراتور برای جابه‌جا کردن افقی بتن داخل قالب استفاده نکنید!',
+      '۲) پرداخت سطح (Finishing) و درزها: ماله زدن سطح دال در حالی که آب انداختگی (Bleed Water) هنوز روی سطح ایستاده است، یکی از مخرب‌ترین خطاهای کارگاهی است؛ زیرا آب را در لایه چند میلی‌متری سطح قفل کرده، $w/cm$ سطحی را بالا می‌برد و باعث پوسته‌شدن، گردوغبار (Dusting) و ترک ریز می‌شود. درزهای اجرایی (Construction Joints) باید در محل برش کم (نزدیک یک‌سوم میانی دهانه تیر/دال)، عمود بر عضو و با سطح زبر و تمیز اجرا شوند.',
+      '۳) اثر عمل‌آوری مرطوب در برابر هوای خشک (ACI 308R): هیدراتاسیون سیمان زمانی ادامه می‌یابد که رطوبت نسبی داخلی منافذ بالای ۸۰٪ باقی بماند. آزمایش‌های کلاسیک نشان می‌دهد بتنی که از روز اول در هوای خشک رها شود، ممکن است تنها **۵۰ تا ۶۰٪** مقاومت ۲۸روزه بتن مرطوب‌عمل‌آوری‌شده را کسب کند! عمل‌آوری مرطوب حداقل ۷ روزه برای سیمان تیپ ۱ (و ۱۰ تا ۱۴ روزه برای بتن‌های پوزولانی/سرباره‌ای) با آبپاشی مداوم، گونی خیس، غرقاب (Ponding) یا ترکیب عمل‌آوری غشایی (ASTM C309) ضروری است.',
+      '۴) مفهوم بلوغ بتن (Maturity — ASTM C1074): سرعت کسب مقاومت هم به **زمان** و هم به **دما** وابسته است. قانون Nurse–Saul یک شاخص ترکیبی زمان–دما تعریف می‌کند: $M(t) = \\sum (T - T_0)\\Delta t$ که $T_0$ دمای مبنا (معمولاً $-10^\\circ\\text{C}$ برای سیمان تیپ ۱) است. دو بتن از یک طرح اختلاط یکسان با شاخص بلوغ برابر، مقاومت تقریباً یکسانی دارند—به شرط آنکه رطوبت کافی در دسترس بوده و کالیبراسیون اختصاصی همان طرح در آزمایشگاه انجام شده باشد.',
+      '۵) اثر متقاطع دما (Crossover Effect) و خطر DEF در عمل‌آوری بخار: در کارخانه‌های قطعات پیش‌ساخته، عمل‌آوری بخار ($50\\text{–}65^\\circ\\text{C}$) باعث می‌شود بتن ظرف ۱۸ ساعت به مقاومت انتقال پیش‌تنیدگی برسد؛ اما دمای بیش‌ازحد بالا دو پیامد دارد: (الف) ساختار C–S–H درشت‌تر شده و مقاومت نهایی ۲۸ تا ۹۰ روزه کمی پایین‌تر از بتن ۲۰ درجه می‌شود (اثر متقاطع)؛ (ب) اگر دمای داخلی بتن از **$70^\\circ\\text{C}$** فراتر رود، اترینگایت اولیه ناپایدار شده و ماه‌ها یا سال‌ها بعد در حضور رطوبت دوباره تشکیل می‌شود (**DEF — Delayed Ettringite Formation**) و بتن را منبسط و متلاشی می‌کند!',
+    ],
+    conceptualExplanationEn: [
+      '1) Internal Vibration Physics (ACI 309R): High-frequency vibration temporarily liquefies fresh concrete, expelling entrapped air. Insert vertically, penetrate 100–150 mm into the previous lift, space insertions ≤ 1.5 R, hold 5–15 s, and withdraw slowly. Never drag concrete horizontally with a vibrator.',
+      '2) Finishing & Construction Joints: Never trowel bleed water back into the surface (causes dusting and scaling). Locate construction joints near low-shear zones (middle third of spans) with clean roughened faces.',
+      '3) Moisture & Curing Duration (ACI 308R): Hydration stalls once internal pore RH falls below ~80%. Uncured air-dry concrete can lose ~40–45% of its 28-day strength potential. Maintain moist/membrane curing ≥ 7 days for OPC and ≥ 10–14 days for SCM mixes.',
+      '4) Concrete Maturity Concept (ASTM C1074): Nurse–Saul maturity $M(t) = \\sum(T - T_0)\\Delta t$ combines temperature and time into a single index estimating in-place strength—valid only with adequate moisture and mix-specific lab calibration.',
+      '5) Temperature Crossover & DEF Cap: Steam curing accelerates 1-day precast strength, but temperatures above 40–50°C coarsen long-term pores (crossover penalty) and exceeding $70^\\circ\\text{C}$ triggers destructive Delayed Ettringite Formation (DEF) in moist service.',
+    ],
+    definitions: [
+      {
+        termFa: 'کرموشدگی (Honeycombing)',
+        termEn: 'Honeycombing',
+        defFa: 'به‌جا ماندن حفره‌های درشت بین سنگ‌دانه‌ها بدون ملات سیمانی در اثر تراکم ناکافی، تراکم بیش‌ازحد میلگرد یا فرار شیره سیمان از درز قالب.',
+        defEn: 'Coarse void pockets lacking mortar due to inadequate vibration, rebar congestion, or leaking formwork.',
+      },
+      {
+        termFa: 'شاخص بلوغ Nurse–Saul ($M$)',
+        termEn: 'Nurse–Saul Maturity Index ($M$)',
+        defFa: 'حاصل‌جمع زمان در اختلاف دمای بتن از دمای مبنا ($T_0 \\approx -10^\\circ\\text{C}$) بر حسب $^\\circ\\text{C}\\cdot\\text{hr}$ مطابق ASTM C1074.',
+        defEn: 'Time–temperature factor $\\sum(T - T_0)\\Delta t$ in $^\\circ\\text{C}\\cdot\\text{hr}$ per ASTM C1074.',
+      },
+      {
+        termFa: 'تشکیل اترینگایت تأخیری (DEF)',
+        termEn: 'Delayed Ettringite Formation (DEF)',
+        defFa: 'واکنش انبساطی مخرب در بتن‌های در معرض رطوبت که در سن اولیه (معمولاً در عمل‌آوری بخار یا بتن حجیم) دمای بالای $70^\\circ\\text{C}$ را تجربه کرده‌اند.',
+        defEn: 'Expansive internal sulfate reaction occurring months/years later in moist concrete exposed to early curing temperatures above $70^\\circ\\text{C}$.',
+      },
+      {
+        termFa: 'بازکردن قالب و شمع‌بندی (Stripping & Reshoring)',
+        termEn: 'Formwork Stripping & Reshoring',
+        defFa: 'برداشتن قالب‌های جانبی (پس از گیرش و مقاومت سطحی کافی) در برابر قالب‌های زیرین باربر (تیر و دال) که تنها پس از احراز درصد مقاومت تعیین‌شده توسط مهندس سازه مجاز است.',
+        defEn: 'Separating non-load-bearing side forms from load-supporting soffits/shores, which require verified structural strength before removal.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'شاخص بلوغ زمان–دمای Nurse–Saul (ASTM C1074)',
+        nameEn: 'Nurse–Saul Time–Temperature Maturity Index (ASTM C1074)',
+        latex: 'M(t) = \\sum_{i} \\max(0,\\; T_i - T_0)\\,\\Delta t_i \\;\\;\\left(^\\circ\\text{C}\\cdot\\text{hr}\\right)',
+        symbolsFa: '$T_i$: دمای میانگین بتن در بازه زمانی $\\Delta t_i$ ($^\\circ\\text{C}$)؛ $T_0$: دمای مبنا (معمولاً $-10^\\circ\\text{C}$ برای سیمان تیپ ۱)؛ $\\Delta t_i$: طول بازه زمانی (ساعت).',
+        symbolsEn: '$T_i$: average concrete temperature during interval $\\Delta t_i$; $T_0$: datum temperature (typically $-10^\\circ\\text{C}$ for Type I OPC); $\\Delta t_i$: time increment (hr).',
+      },
+      {
+        nameFa: 'سن معادل در دمای مرجع ۲۰ درجه سلسیوس',
+        nameEn: 'Equivalent Age at Standard 20°C Reference',
+        latex: 't_{e,20} = \\dfrac{M(t)}{(20 - T_0)\\times 24}\\;\\;(\\text{days})',
+        symbolsFa: '$t_{e,20}$: سن معادل بتن در حوضچه استاندارد $20^\\circ\\text{C}$ بر حسب روز؛ برای $T_0=-10^\\circ\\text{C}$ مخرج برابر $720\\;^\\circ\\text{C}\\cdot\\text{hr/day}$ است.',
+        symbolsEn: '$t_{e,20}$: equivalent age in days at $20^\\circ\\text{C}$; for $T_0=-10^\\circ\\text{C}$, each standard day equals $720\\;^\\circ\\text{C}\\cdot\\text{hr}$.',
+      },
+      {
+        nameFa: 'مدل هذلولوی مفهومی رابطه مقاومت و بلوغ (ASTM C1074)',
+        nameEn: 'Hyperbolic Strength–Maturity Function (ASTM C1074)',
+        latex: 'S(M) = S_u \\dfrac{k\\,(M - M_0)}{1 + k\\,(M - M_0)}',
+        symbolsFa: '$S_u$: مقاومت حدی؛ $k$: ثابت نرخ هیدراتاسیون (وابسته به تیپ سیمان و طرح اختلاط)؛ $M_0$: بلوغ آستانه شروع کسب مقاومت.',
+        symbolsEn: '$S_u$: limiting strength; $k$: rate constant calibrated per mix; $M_0$: offset maturity at initial strength gain.',
+      },
+    ],
+    units: [
+      { quantityFa: 'شاخص بلوغ $M$', quantityEn: 'Maturity Index', siUnit: '°C·hr', noteFa: '۲۸ روز در دمای ۲۰°C (با $T_0=-10^\\circ\\text{C}$) برابر $20{,}160\\;^\\circ\\text{C}\\cdot\\text{hr}$ است.', noteEn: '28 days at 20°C ($T_0=-10^\\circ\\text{C}$) equals $20{,}160\\;^\\circ\\text{C}\\cdot\\text{hr}$.' },
+      { quantityFa: 'فاصله نقاط ویبره', quantityEn: 'Vibrator Insertion Spacing', siUnit: 'mm (≤ 1.5 R)', noteFa: 'شعاع اثر $R$ برای شیلنگ ۵۰ میلی‌متری معمولاً ۲۰۰ تا ۳۵۰ میلی‌متر است.', noteEn: 'Radius of action $R$ for a 50 mm poker is typically 200–350 mm.' },
+      { quantityFa: 'سقف ایمنی DEF در بخار', quantityEn: 'DEF Temperature Cap', siUnit: '≤ 65–70 °C', noteFa: 'دمای داخلی مغز بتن (نه فقط دمای بخار اتاقک) باید کنترل شود.', noteEn: 'Cap internal core concrete temperature, not just kiln air temperature.' },
+    ],
+    workedExample: {
+      titleFa: 'محاسبه شاخص بلوغ Nurse–Saul و سن معادل یک دال در دمای سرد ۱۰°C',
+      titleEn: 'Computing Nurse–Saul Maturity & Equivalent Age at Cold 10°C Curing',
+      givenFa: 'یک دال بتنی با سیمان تیپ ۱ ($T_0 = -10^\\circ\\text{C}$) به مدت ۷ روز تحت عمل‌آوری مرطوب در دمای متوسط $T = 10^\\circ\\text{C}$ نگهداری شده است. شاخص بلوغ $M$ و سن معادل آن در دمای استاندارد $20^\\circ\\text{C}$ را بیابید.',
+      givenEn: 'A Type I slab ($T_0=-10^\\circ\\text{C}$) cures moist for 7 days at $T=10^\\circ\\text{C}$. Compute maturity $M$ and equivalent age at $20^\\circ\\text{C}$.',
+      steps: [
+        {
+          fa: 'گام ۱ — تبدیل مدت زمان به ساعت و محاسبه شاخص بلوغ Nurse–Saul:',
+          en: 'Step 1 — Convert duration to hours and compute Nurse–Saul maturity:',
+          latex: '\\Delta t = 7 \\times 24 = 168\\;\\text{hr} \\implies M = \\bigl(10 - (-10)\\bigr) \\times 168 = 20 \\times 168 = 3360\\;^\\circ\\text{C}\\cdot\\text{hr}',
+        },
+        {
+          fa: 'گام ۲ — محاسبه سن معادل در دمای استاندارد $20^\\circ\\text{C}$:',
+          en: 'Step 2 — Convert to equivalent age at $20^\\circ\\text{C}$:',
+          latex: 't_{e,20} = \\dfrac{3360}{(20 - (-10)) \\times 24} = \\dfrac{3360}{720} = 4.67\\;\\text{days}',
+        },
+      ],
+      answerFa: 'بتن ۷روزه در دمای $10^\\circ\\text{C}$ از نظر بلوغ حرارتی تنها معادل **۴.۶۷ روز** عمل‌آوری در دمای استاندارد $20^\\circ\\text{C}$ است! بنابراین نباید بر اساس تقویم ۷روزه عادی قالب زیرین را پیش از کنترل مقاومت باز کرد (تأیید دقیق با آزمایشگاه ۷ در تب دوم).',
+      answerEn: 'Seven days at $10^\\circ\\text{C}$ equals only **4.67 equivalent days** at $20^\\circ\\text{C}$—calendar days alone are unsafe for stripping decisions in cold weather.',
+    },
+    diagramType: 'conc_vibration_curing',
+    diagramCaptionFa: 'الگوی صحیح ویبره‌زنی لایه‌ای (ACI 309) در کنار مقایسه منحنی رشد مقاومت در رژیم‌های مختلف عمل‌آوری (ACI 308).',
+    diagramCaptionEn: 'Layered vertical internal vibration (ACI 309) alongside relative strength curves across curing regimes (ACI 308).',
+    commonMistakesFa: [
+      'جابه‌جا کردن بتن داخل قالب با شیلنگ ویبراتور؛ این کار سنگ‌دانه‌های درشت را عقب گذاشته و ملات رقیق را جلو می‌برد (جداشدگی شدید).',
+      'بازکردن قالب زیر تیر و دال صرفاً بر اساس «گذشتن ۷ یا ۱۴ روز تقویمی» در فصل پاییز و زمستان بدون درنظر گرفتن افت دما و بلوغ.',
+      'توقف عمل‌آوری پس از ۲۴ ساعت در اقلیم خشک ایران و تصور اینکه بتن چون سفت شده دیگر به آب نیاز ندارد.',
+    ],
+    commonMistakesEn: [
+      'Using an internal vibrator to push concrete laterally across formwork, causing severe segregation.',
+      'Stripping load-bearing soffit formwork solely by calendar days in cool weather without checking maturity or field cylinders.',
+      'Stopping curing after 24 hours in dry climates because the surface feels hard.',
+    ],
+    practicalNotesFa: [
+      'در آزمایشگاه ۷ پایین (تب دوم)، یک بار رژیم را روی «مرطوب مداوم» و بار دیگر روی «بدون عمل‌آوری (هوای خشک)» در سن ۲۸ روز بگذارید تا افت شدید مقاومت (~۴۰٪+) را روی منحنی ببینید.',
+      'دمای عمل‌آوری بخار را به ۷۵°C برسانید تا هشدار تشکیل اترینگایت تأخیری (DEF) و اثر متقاطع دمایی را مشاهده کنید.',
+    ],
+    practicalNotesEn: [
+      'In Lab #7 below (Tab 2), switch between Continuous Moist and Uncured Air-Dry at 28 days to observe the dramatic ~40%+ strength penalty.',
+      'Raise steam-curing temperature to 75°C to trigger the DEF safety alert and high-temperature crossover effect.',
+    ],
+    exercises: [
+      {
+        id: 'f5_ex_cc1',
+        questionFa: 'چرا در عمل‌آوری بخار تیرهای پیش‌ساخته، باید پیش از شروع گرمایش یک دوره انتظار (Preset / Delay Period) حدود ۲ تا ۵ ساعته رعایت شود و دمای مغز بتن از $70^\\circ\\text{C}$ بالاتر نرود؟',
+        questionEn: 'Why do precast steam-curing cycles enforce a 2–5 hour preset delay before heating and cap core concrete temperature below $70^\\circ\\text{C}$?',
+        solutionFa: 'دوره انتظار اجازه می‌دهد بتن به گیرش اولیه برسد تا انبساط حرارتی حباب‌های هوا و آب باعث ریزترک‌زایی نشود؛ سقف $70^\\circ\\text{C}$ نیز از ناپایداری اترینگایت اولیه و بروز DEF مخرب در سال‌های بعد جلوگیری می‌کند.',
+        solutionEn: 'The preset delay lets concrete reach initial set so thermal expansion does not crack fresh paste; the $70^\\circ\\text{C}$ cap prevents late expansive DEF.',
+      },
+    ],
+    summaryFa:
+      'تراکم اصولی با ویبراتور قائم لایه‌ای، پرداخت سطح پس از قطع آب‌انداختگی، عمل‌آوری مرطوب مداوم و پایش بلوغ زمان–دما (Nurse–Saul) ضامن تبدیل مخلوط طراحی‌شده به عضو بتنی متراکم، مقاوم و بادوام هستند.',
+    summaryEn:
+      'Proper vertical layered vibration, finishing after bleed water vanishes, continuous moist curing, and calibrated maturity monitoring convert good fresh mixes into durable structures.',
+    references: [
+      'ACI 308R — Guide to External Curing of Concrete & ACI 309R — Guide for Consolidation of Concrete.',
+      'ASTM C1074 — Standard Practice for Estimating Concrete Strength by the Maturity Method.',
+      'ACI 347R — Guide to Formwork for Concrete & Neville, Properties of Concrete (5th Ed.).',
+    ],
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'منحنی رشد مقاومت و شاخص بلوغ در آزمایشگاه ۷ آموزشی است؛ برای تصمیم بازکردن قالب یا برش کابل‌های پیش‌تنیدگی، کالیبراسیون اختصاصی طرح اختلاط مطابق ASTM C1074 و آزمون نمونه شاهد کارگاهی الزامی است.',
+      standardDisclaimerEn:
+        'Lab #7 maturity curves are educational; physical formwork stripping or prestress release requires mix-specific ASTM C1074 calibration and companion field cylinders.',
+      interactiveSandboxType: 'concrete_execution_qc_lab',
+      interactiveSandboxDefaultTab: 'curing_maturity',
+      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      physicalInterpretationFa:
+        'آب داخل منافذ مویین بتن ماده اولیه واکنش شیمیایی ساخت ژل C–S–H است؛ وقتی سطح بتن بدون عمل‌آوری خشک می‌شود، منافذ سطحی باز و به هم پیوسته باقی می‌مانند و هم مقاومت را پایین می‌آورند و هم مسیر نفوذ کلرید و CO₂ را به‌سوی میلگردها باز می‌کنند.',
+      physicalInterpretationEn:
+        'Pore water fuels C–S–H formation; premature drying leaves open connected capillary pores in the critical cover zone, slashing strength and opening pathways for chlorides and CO₂.',
+      tieredExamples: [
+        {
+          level: 'basic',
+          levelFa: 'مقدماتی',
+          levelEn: 'Basic',
+          standardBasisFa: 'ACI 309R — الگوی ویبره‌زنی',
+          standardBasisEn: 'ACI 309R — Vibration Grid',
+          titleFa: 'تعیین حداکثر فاصله نقاط ویبره‌زنی برای شیلنگ با شعاع اثر ۲۵۰ میلی‌متر',
+          titleEn: 'Determining Maximum Vibrator Insertion Spacing ($R = 250\\;\\text{mm}$)',
+          givenFa: 'یک ویبراتور داخلی با قطر سر ۵۰ میلی‌متر دارای شعاع اثر عملی $R = 250\\;\\text{mm}$ است. حداکثر فاصله مجاز بین نقاط فروبردن متوالی برای هم‌پوشانی کامل چقدر است؟',
+          givenEn: 'An internal 50 mm vibrator has a field radius of action $R = 250\\;\\text{mm}$. Find max insertion spacing.',
+          assumptionsFa: ['هم‌پوشانی حوزه‌های تراکم با قاعده $s_{\\max} \\le 1.5 R$.'],
+          assumptionsEn: ['Overlap compaction zones using $s_{\\max} \\le 1.5 R$.'],
+          steps: [
+            { fa: 'محاسبه حداکثر فاصله نقاط ویبره:', en: 'Compute maximum spacing:', latex: 's_{\\max} = 1.5 \\times 250 = 375\\;\\text{mm} \\approx 35\\text{–}37\\;\\text{cm}' },
+          ],
+          answerFa: 'نقاط فروبردن شیلنگ نباید بیش از $375\\;\\text{mm}$ از یکدیگر فاصله داشته باشند تا هیچ ناحیه ویبره‌نخورده و کرموشده باقی نماند.',
+          answerEn: 'Space insertions no farther than $375\\;\\text{mm}$ apart to guarantee overlapped consolidation.',
+        },
+        {
+          level: 'intermediate',
+          levelFa: 'متوسط',
+          levelEn: 'Intermediate',
+          standardBasisFa: 'ASTM C1074 — بلوغ Nurse–Saul',
+          standardBasisEn: 'ASTM C1074 — Nurse–Saul Maturity',
+          titleFa: 'محاسبه شاخص بلوغ دو مرحله‌ای (روز اول گرم، ۶ روز بعدی خنک)',
+          titleEn: 'Two-Stage Nurse–Saul Maturity Calculation',
+          givenFa: 'بتنی ($T_0 = -10^\\circ\\text{C}$) در ۲۴ ساعت اول دمای میانگین $30^\\circ\\text{C}$ و در ۶ روز بعدی دمای میانگین $15^\\circ\\text{C}$ داشته است. شاخص بلوغ کل در پایان روز هفتم و سن معادل در $20^\\circ\\text{C}$ را محاسبه کنید.',
+          givenEn: 'Concrete ($T_0=-10^\\circ\\text{C}$) cures at $30^\\circ\\text{C}$ for Day 1 and $15^\\circ\\text{C}$ for Days 2–7. Find total $M$ and $t_{e,20}$.',
+          assumptionsFa: ['رطوبت کافی برای تداوم هیدراتاسیون فراهم است.'],
+          assumptionsEn: ['Adequate moisture is maintained throughout curing.'],
+          steps: [
+            { fa: 'مجموع بلوغ دو بازه زمانی:', en: 'Sum maturity over both intervals:', latex: 'M = (30 - (-10))(24) + (15 - (-10))(6 \\times 24) = 960 + 3600 = 4560\\;^\\circ\\text{C}\\cdot\\text{hr}' },
+            { fa: 'سن معادل در $20^\\circ\\text{C}$:', en: 'Equivalent age at $20^\\circ\\text{C}$:', latex: 't_{e,20} = \\dfrac{4560}{720} = 6.33\\;\\text{days}' },
+          ],
+          answerFa: 'شاخص بلوغ برابر $4560\\;^\\circ\\text{C}\\cdot\\text{hr}$ معادل $6.33$ روز در شرایط استاندارد $20^\\circ\\text{C}$ است.',
+          answerEn: 'Total maturity is $4560\\;^\\circ\\text{C}\\cdot\\text{hr}$ ($t_{e,20} = 6.33\\;\\text{days}$).',
+        },
+        {
+          level: 'advanced',
+          levelFa: 'پیشرفته',
+          levelEn: 'Advanced',
+          standardBasisFa: 'ACI 308R / PCI — عمل‌آوری بخار و ایمنی DEF',
+          standardBasisEn: 'ACI 308R / PCI — Steam Curing & DEF Cap',
+          titleFa: 'ارزیابی چرخه ۱۸ساعته عمل‌آوری بخار در دمای ۶۰°C در برابر ۷۵°C',
+          titleEn: 'Evaluating 18-Hour Steam Curing at 60°C vs. 75°C',
+          givenFa: 'یک قطعه پیش‌ساخته ($f\'_{c,28}=40\\;\\text{MPa}, T_0=-10^\\circ\\text{C}$) به مدت ۱۸ ساعت تحت عمل‌آوری بخار قرار می‌گیرد. شاخص بلوغ ۱۸ساعته را در $60^\\circ\\text{C}$ محاسبه کرده و علت ممنوعیت بالا بردن دما به $75^\\circ\\text{C}$ را بیان کنید.',
+          givenEn: 'A precast element ($f\'_{c,28}=40\\;\\text{MPa}, T_0=-10^\\circ\\text{C}$) receives 18 h of steam curing. Compute 18 h maturity at $60^\\circ\\text{C}$ and explain why $75^\\circ\\text{C}$ is prohibited.',
+          assumptionsFa: ['رعایت دوره انتظار اولیه و نرخ افزایش/کاهش کنترل‌شده دما ($\\le 20^\\circ\\text{C/hr}$).'],
+          assumptionsEn: ['Proper preset delay and controlled ramp rates ($\\le 20^\\circ\\text{C/hr}$).'],
+          steps: [
+            { fa: 'بلوغ کسب‌شده پس از ۱۸ ساعت بخار در $60^\\circ\\text{C}$ و سن معادل آن:', en: '18-hour steam maturity at $60^\\circ\\text{C}$ and equivalent age:', latex: 'M_{18} = (60 - (-10)) \\times 18 = 1260\\;^\\circ\\text{C}\\cdot\\text{hr} \\implies t_{e,20} = \\dfrac{1260}{720} = 1.75\\;\\text{days}' },
+            { fa: 'بررسی آستانه ایمنی DEF ($\\le 65\\text{–}70^\\circ\\text{C}$):', en: 'DEF safety check ($\\le 65\\text{–}70^\\circ\\text{C}$):', latex: '60^\\circ\\text{C} < 70^\\circ\\text{C}\\;(\\text{ایمن}) \\quad \\text{اما} \\quad 75^\\circ\\text{C} > 70^\\circ\\text{C}\\;(\\text{ریسک جدی DEF و افت نهایی})' },
+          ],
+          answerFa: 'دمای $60^\\circ\\text{C}$ ظرف ۱۸ ساعت بلوغی معادل ۱.۷۵ روز تولید می‌کند بدون آنکه آستانه بحرانی $70^\\circ\\text{C}$ DEF را بشکند.',
+          answerEn: '$60^\\circ\\text{C}$ achieves 1.75 equivalent days in 18 hours while staying safely below the $70^\\circ\\text{C}$ DEF threshold.',
+        },
+      ],
+      caseStudies: [
+        {
+          id: 'f5_cs_no_curing',
+          titleFa: 'مطالعه موردی آموزشی: پوسته‌شدن و افت شدید مقاومت سقف صنعتی به‌علت توقف عمل‌آوری در روز اول',
+          titleEn: 'Educational Case Study: Industrial Slab Dusting & Strength Loss from 1-Day Curing Stop',
+          contextFa: 'پروژه فرضی کف‌سازی سوله صنعتی ($f\'_c = 30\\;\\text{MPa}$) در اقلیم نیمه‌خشک.',
+          contextEn: 'Hypothetical industrial warehouse floor ($f\'_c = 30\\;\\text{MPa}$) in a semi-arid climate.',
+          isHypothetical: true,
+          standardBasis: 'ACI 308R / ACI 302.1R',
+          problemFa: 'پیمانکار برای تسریع تردد کارگران، تنها یک‌بار در شب اول آب پاشید و پس از آن سطح را رها کرد. پس از ۲ ماه سطح کف زیر چرخ لیفتراک پودر شد و مغزه‌گیری مقاومت ۲۱ مگاپاسکال نشان داد.',
+          problemEn: 'To speed foot traffic, the slab was watered only once on Day 1. Within 2 months forklift traffic caused severe dusting and cores measured only 21 MPa.',
+          solutionSummaryFa: 'خشک‌شدن لایه رویی و کل ضخامت در ۲۴ ساعت اول هیدراتاسیون را متوقف کرد؛ در حالی که نمونه‌های استوانه‌ای حوضچه همان بتن ۳۴ مگاپاسکال شده بودند! درس اجرایی: مقاومت حوضچه فقط پتانسیل بتن است؛ بدون ۷ روز عمل‌آوری مرطوب یا کیورینگ غشایی معتبر، سطح و مغز عضو به آن مقاومت نمی‌رسد.',
+          solutionSummaryEn: 'Premature drying halted hydration—even though lab-cured cylinders from the same trucks hit 34 MPa! Field slabs require full 7-day moist/membrane curing to realize mix potential.',
+          lessonsLearnedFa: [
+            'تفاوت مقاومت نمونه حوضچه‌ای و بتن درجا اغلب ریشه در کمبود عمل‌آوری کارگاهی دارد.',
+            'مقاومت سایشی لایه سطحی دال به مراتب بیشتر از مغز آن به عمل‌آوری اولیه حساس است.',
+          ],
+          lessonsLearnedEn: [
+            'Gaps between lab cylinder strength and in-place cores often trace back to deficient site curing.',
+            'Surface abrasion resistance is even more sensitive to early drying than bulk compressive strength.',
+          ],
+        },
+      ],
+      tieredExercises: [
+        {
+          id: 'f5_q_cc1',
+          category: 'quiz',
+          categoryFa: 'آزمون کوتاه',
+          categoryEn: 'Quick Quiz',
+          questionFa: 'کدام رفتار هنگام ویبره‌زنی با ویبراتور داخلی مطابق ACI 309R «صحیح» است؟',
+          questionEn: 'Which internal vibration practice complies with ACI 309R?',
+          optionsFa: [
+            'فروبردن مایل ویبراتور و هل دادن افقی بتن تا گوشه‌های قالب.',
+            'فروبردن عمودی ویبراتور با نفوذ ۱۰ تا ۱۵ سانتی‌متر در لایه زیرین و خروج آهسته پس از خروج حباب‌ها.',
+            'نگه‌داشتن ویبراتور در یک نقطه به مدت ۲ دقیقه برای حداکثر تراکم.',
+            'چسباندن سر ویبراتور به میلگردها به مدت طولانی برای انتقال لرزش به کل ستون.',
+          ],
+          optionsEn: [
+            'Inserting obliquely and dragging concrete horizontally into form corners.',
+            'Inserting vertically, penetrating 100–150 mm into the lower lift, and withdrawing slowly once air stops escaping.',
+            'Holding the vibrator in one spot for 2 minutes.',
+            'Pressing the vibrator head continuously against rebar.',
+          ],
+          correctIndex: 1,
+          solutionFa: 'فروبردن عمودی، نفوذ در لایه زیرین برای حذف درز سرد و خروج آهسته (۵ تا ۱۵ ثانیه) از کرموشدگی و جداشدگی هم‌زمان پیشگیری می‌کند.',
+          solutionEn: 'Vertical insertion with 100–150 mm penetration into the lower lift and slow withdrawal prevents both honeycombing and segregation.',
+        },
+      ],
+      qualityRubric: { depth25: 25, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
+
+  f5_qc_statistics: {
+    subtopicId: 'f5_qc_statistics',
+    facultyId: 'fac05',
+    code: 'CT-514',
+    titleFa: 'کنترل کیفیت، تحلیل آماری (ACI 214)، معیار پذیرش (ACI 318) و ایمنی آزمایشگاه',
+    titleEn: 'Concrete QC, Statistical Analysis (ACI 214), Acceptance (ACI 318) & Lab Safety',
+    prerequisitesFa: [
+      'طرح اختلاط مهندسی و مقاومت هدف $f\'_{cr}$ (CT-508)',
+      'آزمایشگاه بتن: آزمایش فشار C39 و مغزه‌گیری C42 (CT-511)',
+    ],
+    prerequisitesEn: [
+      'Concrete mix design and target mean strength $f\'_{cr}$ (CT-508)',
+      'Concrete laboratory C39 compression & C42 coring (CT-511)',
+    ],
+    learningObjectivesFa: [
+      'میانگین ($\\bar{x}$)، انحراف معیار نمونه ($s$) و ضریب تغییرات ($V$) یک سری نتایج مقاومت ۲۸روزه را محاسبه کند.',
+      'کیفیت کنترل تولید کارخانه بچینگ را بر اساس جدول استاندارد ACI 214R رده‌بندی کند.',
+      'مقاومت میانگین هدف ($f\'_{cr}$) را با اعمال ضریب تعدیل تعداد نمونه ($n < 30$) محاسبه کند.',
+      'دو شرط هم‌زمان پذیرش مقاومت بتن در ACI 318 (میانگین متحرک ۳تایی و حداقل تک‌آزمون) را روی نمودار کنترل ارزیابی کند.',
+      'فرایند مدیریت عدم انطباق، ردیابی بچ‌ها، کالیبراسیون تجهیزات و قواعد ایمنی (PPE) آزمایشگاه بتن را اجرا کند.',
+    ],
+    learningObjectivesEn: [
+      'Compute sample mean ($\\bar{x}$), standard deviation ($s$), and coefficient of variation ($V$) for 28-day strength records.',
+      'Classify batch-plant uniformity using ACI 214R general-construction control standards.',
+      'Calculate required average strength $f\'_{cr}$ including small-sample ($n < 30$) modification factors.',
+      'Audit both ACI 318 strength acceptance criteria (running 3-test averages and individual lows) on control charts.',
+      'Manage non-conformance workflows, batch traceability, equipment calibration, and concrete lab PPE safety.',
+    ],
+    introductionFa:
+      'بتن یک ماده طبیعی–صنعتی است که هرچقدر هم دقیق ساخته شود، نتایج مقاومت فشاری بچ‌های متوالی آن کاملاً یک عدد ثابت نیست بلکه حول یک میانگین پراکنده می‌شود (توزیع نرمال). بنابراین کنترل کیفیت بتن بدون «آمار مهندسی» ممکن نیست! در این درس می‌آموزیم چگونه با ابزارهای **ACI 214R** یکنواختی کارخانه بچینگ را بسنجیم، با **نمودار میانگین متحرک سه‌تایی** افت کیفیت را پیش از وقوع فاجعه شکار کنیم، دو شرط پذیرش **ACI 318** را بررسی کنیم و ایمنی آزمایشگاه بتن را استانداردسازی نماییم.',
+    introductionEn:
+      'Concrete strength varies naturally from batch to batch around a statistical mean. Without engineering statistics, quality control is blind. This lesson teaches ACI 214R variability metrics ($\\bar{x}, s, V$), running 3-test moving-average control charts, ACI 318 dual acceptance criteria, non-conformance escalation, batch traceability, and laboratory safety.',
+    conceptualExplanationFa: [
+      '۱) تعریف «یک نتیجه آزمون مقاومت» (Strength Test): در ACI 318 و مبحث نهم، یک نتیجه آزمون مقاومت برابر تک‌استوانه نیست، بلکه **میانگین دست‌کم دو استوانه ۱۵۰×۳۰۰ میلی‌متری** (یا سه استوانه ۱۰۰×۲۰۰ میلی‌متری) است که از یک نمونه واحد گرفته شده و در سن ۲۸ روز (یا سن تعیین‌شده) آزمایش شده‌اند.',
+      '۲) شاخص‌های پراکندگی ACI 214R ($\\bar{x}, s, V$): انحراف معیار نمونه $s$ نشان می‌دهد کارخانه بچینگ چقدر یکنواخت عمل می‌کند. برای بتن‌های معمولی ($f\'_c \\le 35\\;\\text{MPa}$)، طبق ACI 214R در کارگاه عمومی: $s < 2.8\\;\\text{MPa}$ «عالی»، $2.8\\text{–}3.4$ «بسیار خوب»، $3.4\\text{–}4.1$ «خوب»، $4.1\\text{–}4.8$ «متوسط» و $s > 4.8\\;\\text{MPa}$ «ضعیف» است. برای بتن‌های پرمقاومت ($f\'_c > 35\\;\\text{MPa}$) به‌جای $s$ از ضریب تغییرات $V = (s/\\bar{x})\\times 100$ استفاده می‌شود ($V < 7\\%$ عالی).',
+      '۳) دو شرط هم‌زمان پذیرش مقاومت در ACI 318: مقاومت یک رده بتن تنها زمانی «پذیرفته» است که **هر دو** شرط زیر هم‌زمان برقرار باشند: (الف) میانگین **هر ۳ نتیجه آزمون متوالی** مساوی یا بیشتر از $f\'_c$ باشد؛ (ب) **هیچ تک‌آزمونی** کمتر از $f\'_c - 3.5\\;\\text{MPa}$ (برای $f\'_c \\le 35\\;\\text{MPa}$) یا کمتر از $0.90\\,f\'_c$ (برای $f\'_c > 35\\;\\text{MPa}$) نباشد. شکست شرط اول هشدار کاهش میانگین تولید و نیاز به اصلاح فوری طرح اختلاط است؛ شکست شرط دوم خطر موضعی سازه‌ای است و ارزیابی مهندسی و در صورت نیاز مغزه‌گیری ASTM C42 را فعال می‌کند.',
+      '۴) چرا کنترل کیفیت بهتر، بتن را ارزان‌تر می‌کند؟ هرچه انحراف معیار $s$ کارخانه کمتر باشد، مقاومت هدف موردنیاز $f\'_{cr}$ به $f\'_c$ نزدیک‌تر می‌شود و کارخانه مجبور نیست سیمان اضافی برای جبران پراکندگی بسوزاند! این یعنی هم صرفه‌جویی اقتصادی و هم کاهش ردپای کربن.',
+      '۵) ردیابی بچ، کالیبراسیون و ایمنی آزمایشگاه (QA/QC & PPE): هر ست نمونه باید به شماره برگه باسکول، پلاک تراک، تاریخ/ساعت و محور/طبقه بتن‌ریزی متصل باشد. جک فشاری، ترازوها و دماسنج‌ها باید گواهی کالیبراسیون دوره‌ای معتبر داشته باشند. در آزمایشگاه، تماس پوست با خمیر سیمان قلیایی ($\\text{pH} \\approx 13$) موجب سوختگی شیمیایی می‌شود؛ استفاده از دستکش نیتریل/پلاستیکی، عینک ایمنی، ماسک گردوغبار سیلیس هنگام الک/برش و **بستن کامل حفاظ ایمنی جک فشاری** الزامی است.',
+    ],
+    conceptualExplanationEn: [
+      '1) Definition of a Strength Test: Per ACI 318, one strength test is the average of at least two 150×300 mm cylinders (or three 100×200 mm cylinders) cast from the same sample and tested at 28 days.',
+      '2) ACI 214R Control Metrics: Sample standard deviation $s$ rates batching uniformity for $f\'_c \\le 35\\;\\text{MPa}$ (< 2.8 MPa Excellent, > 4.8 MPa Poor), while coefficient of variation $V$ rates high-strength mixes ($f\'_c > 35\\;\\text{MPa}$, < 7% Excellent).',
+      '3) Dual ACI 318 Acceptance Criteria: Concrete is acceptable only when BOTH hold: (a) every running average of 3 consecutive tests $\\ge f\'_c$, AND (b) no single test falls below $f\'_c - 3.5\\;\\text{MPa}$ (for $f\'_c \\le 35\\;\\text{MPa}$) or $0.90\\,f\'_c$ (for $f\'_c > 35\\;\\text{MPa}$).',
+      '4) Economic Payoff of Tight QC: Lower standard deviation $s$ directly reduces required overdesign ($f\'_{cr} - f\'_c$), saving cement cost and embodied CO₂.',
+      '5) Traceability, Calibration & Lab Safety (PPE): Link every test set to batch ticket and pour location, maintain calibrated presses/scales, and enforce PPE against caustic alkaline cement paste (pH ~13), silica dust, and explosive press fractures.',
+    ],
+    definitions: [
+      {
+        termFa: 'انحراف معیار نمونه ($s$)',
+        termEn: 'Sample Standard Deviation ($s$)',
+        defFa: 'معیار عددی پراکندگی نتایج آزمون مقاومت فشاری حول میانگین ($\\text{MPa}$)؛ شاخص اصلی کیفیت کنترل بچینگ در ACI 214R.',
+        defEn: 'Measure of batch-to-batch strength scatter around the mean (MPa), primary ACI 214R plant control metric.',
+      },
+      {
+        termFa: 'میانگین متحرک سه‌تایی (Running 3-Test Average)',
+        termEn: 'Running 3-Test Moving Average',
+        defFa: 'میانگین هر سه نتیجه آزمون متوالی روی نمودار کنترل که روند افت یا رشد کیفیت بتن را پیش از شکست تک‌آزمون آشکار می‌کند.',
+        defEn: 'Sequential 3-test average plotted on a QC chart to detect downward strength drift early.',
+      },
+      {
+        termFa: 'مقاومت میانگین هدف ($f\'_{cr}$)',
+        termEn: 'Required Average Compressive Strength ($f\'_{cr}$)',
+        defFa: 'میانگین مقاومتی که طرح اختلاط باید هدف‌گذاری کند تا با توجه به انحراف معیار $s$ کارخانه، احتمال ردشدن آزمون‌های ACI 318 زیر حد مجاز بماند.',
+        defEn: 'Target production mean strength required above $f\'_c$ to accommodate plant variability $s$.',
+      },
+      {
+        termFa: 'گزارش عدم انطباق (NCR)',
+        termEn: 'Non-Conformance Report (NCR)',
+        defFa: 'فرم رسمی ثبت تخطی از معیار پذیرش شامل شناسایی ناحیه بتن‌ریزی، ریشه‌یابی، ارزیابی سازه‌ای/مغزه‌گیری و اقدام اصلاحی.',
+        defEn: 'Formal quality record documenting a specification failure, affected pour zone, root cause, and corrective disposition.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'میانگین، انحراف معیار نمونه و ضریب تغییرات (ACI 214R)',
+        nameEn: 'Sample Mean, Standard Deviation & Coefficient of Variation',
+        latex: '\\bar{x} = \\dfrac{1}{n}\\sum_{i=1}^n x_i, \\qquad s = \\sqrt{\\dfrac{\\sum_{i=1}^n (x_i - \\bar{x})^2}{n - 1}}, \\qquad V = \\dfrac{s}{\\bar{x}} \\times 100\\%',
+        symbolsFa: '$x_i$: نتیجه آزمون $i$-ام (میانگین استوانه‌های همزاد) به $\\text{MPa}$؛ $n$: تعداد آزمون‌ها ($n \\ge 30$ برای برآورد پایدار بدون ضریب تعدیل).',
+        symbolsEn: '$x_i$: $i$-th strength test result (MPa); $n$: number of consecutive tests.',
+      },
+      {
+        nameFa: 'مقاومت هدف موردنیاز $f\'_{cr}$ (ACI 318 — واحد SI)',
+        nameEn: 'Required Average Strength $f\'_{cr}$ (ACI 318 SI)',
+        latex: 'f\'_{cr} = \\begin{cases} \\max(f\'_c + 1.34\\,s_m,\\; f\'_c + 2.33\\,s_m - 3.5) & f\'_c \\le 35\\;\\text{MPa} \\\\ \\max(f\'_c + 1.34\\,s_m,\\; 0.90\\,f\'_c + 2.33\\,s_m) & f\'_c > 35\\;\\text{MPa} \\end{cases}',
+        symbolsFa: '$s_m = F_n \\cdot s$: انحراف معیار تعدیل‌شده برای تعداد نمونه کوچک ($F_{15}=1.16, F_{20}=1.08, F_{25}=1.03, F_{\\ge 30}=1.00$).',
+        symbolsEn: '$s_m = F_n \\cdot s$: modified standard deviation accounting for sample size $n < 30$.',
+      },
+      {
+        nameFa: 'دو شرط پذیرش هم‌زمان مقاومت بتن (ACI 318)',
+        nameEn: 'Dual ACI 318 Strength Acceptance Criteria',
+        latex: '\\dfrac{x_{i-2} + x_{i-1} + x_i}{3} \\ge f\'_c \\quad \\land \\quad x_i \\ge \\begin{cases} f\'_c - 3.5\\;\\text{MPa} & (f\'_c \\le 35) \\\\ 0.90\\,f\'_c & (f\'_c > 35) \\end{cases}',
+        symbolsFa: 'هر دو نامساوی باید برای تمام آزمون‌های متوالی برقرار باشند؛ در غیر این صورت اقدام اصلاحی یا بررسی سازه‌ای الزامی است.',
+        symbolsEn: 'Both inequalities must hold across all consecutive tests; failure triggers mix adjustment or structural investigation.',
+      },
+    ],
+    units: [
+      { quantityFa: 'انحراف معیار $s$', quantityEn: 'Standard Deviation', siUnit: 'MPa', noteFa: 'در کارگاه عمومی برای $f\'_c \\le 35\\;\\text{MPa}$: $<2.8$ عالی، $>4.8$ ضعیف.', noteEn: 'General construction ($f\'_c \\le 35$): $<2.8$ Excellent, $>4.8$ Poor.' },
+      { quantityFa: 'ضریب تغییرات $V$', quantityEn: 'Coefficient of Variation', siUnit: '%', noteFa: 'در بتن پرمقاومت ($>35\\;\\text{MPa}$): $<7\\%$ عالی، $>14\\%$ ضعیف.', noteEn: 'High-strength ($>35\\;\\text{MPa}$): $<7\\%$ Excellent, $>14\\%$ Poor.' },
+      { quantityFa: 'آستانه تک‌آزمون پایین', quantityEn: 'Single-Test Floor', siUnit: 'MPa', noteFa: 'برای $f\'_c=30$: $26.5\\;\\text{MPa}$؛ برای $f\'_c=50$: $45.0\\;\\text{MPa}$.', noteEn: 'For $f\'_c=30$: $26.5\\;\\text{MPa}$; for $f\'_c=50$: $45.0\\;\\text{MPa}$.' },
+    ],
+    workedExample: {
+      titleFa: 'تحلیل آماری ACI 214 و کنترل پذیرش ACI 318 برای یک سری ۶تایی بتن $f\'_c = 30\\;\\text{MPa}$',
+      titleEn: 'ACI 214 Statistical QC & ACI 318 Acceptance Audit ($f\'_c = 30\\;\\text{MPa}$)',
+      givenFa: 'شش نتیجه متوالی مقاومت فشاری ۲۸روزه برای بتن با $f\'_c = 30\\;\\text{MPa}$ برابر $33.0, 35.0, 31.0, 34.0, 32.0, 33.0\\;\\text{MPa}$ ثبت شده است. میانگین $\\bar{x}$، انحراف معیار $s$، ضریب تغییرات $V$، رده ACI 214 و وضعیت پذیرش ACI 318 را بررسی کنید.',
+      givenEn: 'Six consecutive 28-day tests for $f\'_c=30\\;\\text{MPa}$ are $33.0, 35.0, 31.0, 34.0, 32.0, 33.0\\;\\text{MPa}$. Compute $\\bar{x}, s, V$, ACI 214 rating, and ACI 318 pass/fail.',
+      steps: [
+        {
+          fa: 'گام ۱ — محاسبه میانگین نمونه $\\bar{x}$:',
+          en: 'Step 1 — Compute sample mean $\\bar{x}$:',
+          latex: '\\bar{x} = \\dfrac{33+35+31+34+32+33}{6} = \\dfrac{198}{6} = 33.00\\;\\text{MPa}',
+        },
+        {
+          fa: 'گام ۲ — انحراف معیار نمونه $s$ و ضریب تغییرات $V$:',
+          en: 'Step 2 — Sample standard deviation $s$ and CoV $V$:',
+          latex: 's = \\sqrt{\\dfrac{0^2 + 2^2 + (-2)^2 + 1^2 + (-1)^2 + 0^2}{6 - 1}} = \\sqrt{\\dfrac{10}{5}} = 1.414\\;\\text{MPa}, \\qquad V = \\dfrac{1.414}{33.00}\\times 100 = 4.29\\%',
+        },
+        {
+          fa: 'گام ۳ — کنترل دو شرط پذیرش ACI 318 (حداقل تک‌آزمون $30 - 3.5 = 26.5\\;\\text{MPa}$ و میانگین‌های ۳تایی):',
+          en: 'Step 3 — Audit both ACI 318 criteria (single floor $26.5\\;\\text{MPa}$ & running 3-test averages):',
+          latex: '\\min(x_i) = 31.0 \\ge 26.5\\;\\text{MPa}\\;(\\checkmark), \\qquad \\bar{x}_3 = \\{33.00,\\; 33.33,\\; 32.33,\\; 33.00\\} \\ge 30.0\\;\\text{MPa}\\;(\\checkmark)',
+        },
+      ],
+      answerFa: 'میانگین $33.00\\;\\text{MPa}$، انحراف معیار $s = 1.41\\;\\text{MPa}$ (رده «عالی» ACI 214، با تذکر کوچک‌بودن تعداد نمونه $n=6 < 15$) و هر دو شرط پذیرش ACI 318 با حاشیه امن کامل پاس شده‌اند (تأیید دقیق با آزمایشگاه ۱۰ در تب سوم).',
+      answerEn: 'Mean $33.00\\;\\text{MPa}$, $s = 1.41\\;\\text{MPa}$ (ACI 214 Excellent, noting small $n=6$), passing both ACI 318 acceptance criteria cleanly.',
+    },
+    diagramType: 'conc_qc_control_chart',
+    diagramCaptionFa: 'نمودار کنترل مقاومت ۲۸روزه، خط میانگین متحرک سه‌تایی و آستانه‌های پذیرش ACI 318.',
+    diagramCaptionEn: '28-day strength control chart displaying running 3-test average and ACI 318 acceptance limits.',
+    commonMistakesFa: [
+      'تقسیم مجموع مربعات انحرافات بر $n$ به‌جای $n-1$ هنگام محاسبه انحراف معیار نمونه $s$ (خطای سیستماتیک کوچک‌نمایی پراکندگی).',
+      'تصور اینکه اگر میانگین کل کل پروژه بالاتر از $f\'_c$ باشد، افت موضعی یک تک‌آزمون زیر $f\'_c - 3.5\\;\\text{MPa}$ اهمیتی ندارد (رد شدن شرط دوم ACI 318).',
+      'بی‌توجهی به سوختگی شیمیایی ناشی از تماس طولانی پوست با خمیر سیمان تازه قلیایی یا شکستن نمونه بدون بستن درِ حفاظ جک.',
+    ],
+    commonMistakesEn: [
+      'Dividing sum of squared deviations by $n$ instead of $n-1$ for sample standard deviation $s$.',
+      'Assuming a high overall project mean excuses an isolated single test below $f\'_c - 3.5\\;\\text{MPa}$ (violates ACI 318 Criterion 2).',
+      'Neglecting chemical burn hazards from caustic wet cement (pH ~13) or testing cylinders with an open press safety guard.',
+    ],
+    practicalNotesFa: [
+      'در آزمایشگاه ۱۰ پایین (تب سوم)، هر سه سناریوی ازپیش‌آماده (بچینگ عالی، مرزی و عدم انطباق) را کلیک کنید یا اعداد کارگاه خودتان را وارد نمایید تا نمودار کنترل و وضعیت پذیرش ACI 318 فوراً محاسبه شود.',
+      'توجه کنید چگونه کاهش انحراف معیار $s$ از ۵ به ۲.۵ مگاپاسکال، مقاومت هدف $f\'_{cr}$ موردنیاز را حدود ۴ تا ۶ مگاپاسکال پایین می‌آورد.',
+    ],
+    practicalNotesEn: [
+      'In Lab #10 below (Tab 3), toggle the Excellent, Borderline, and Non-Conforming presets—or paste your own 28-day test results—to inspect live ACI 214/318 control charts.',
+      'Observe how reducing plant standard deviation $s$ from 5.0 to 2.5 MPa cuts required overdesign $f\'_{cr}$ by ~4–6 MPa.',
+    ],
+    exercises: [
+      {
+        id: 'f5_ex_qc1',
+        questionFa: 'برای بتن پرمقاومت با $f\'_c = 50\\;\\text{MPa}$، حداقل مجاز یک نتیجه آزمون منفرد مطابق شرط دوم ACI 318 چقدر است؟',
+        questionEn: 'For high-strength concrete ($f\'_c = 50\\;\\text{MPa}$), what is the ACI 318 minimum acceptable single strength test?',
+        solutionFa: 'چون $f\'_c > 35\\;\\text{MPa}$ است، از ضابطه $0.90\\,f\'_c$ استفاده می‌کنیم (نه $f\'_c - 3.5$): $0.90 \\times 50 = 45.0\\;\\text{MPa}$.',
+        solutionEn: 'Since $f\'_c > 35\\;\\text{MPa}$, the single-test floor is $0.90\\,f\'_c = 0.90(50) = 45.0\\;\\text{MPa}$.',
+        solutionLatex: 'x_{\\min} = 0.90\\,f\'_c = 0.90 \\times 50 = 45.0\\;\\text{MPa}',
+      },
+    ],
+    summaryFa:
+      'کنترل کیفیت آماری بتن (ACI 214R) با رصد میانگین، انحراف معیار $s$ و میانگین متحرک ۳تایی، هم انطباق با دو شرط پذیرش ACI 318 را تضمین می‌کند و هم با کاهش پراکندگی بچینگ باعث صرفه‌جویی در مصرف سیمان و افزایش قابلیت اطمینان سازه می‌شود.',
+    summaryEn:
+      'Statistical QC (ACI 214R) tracks mean, standard deviation $s$, and running 3-test averages to satisfy ACI 318 acceptance while lowering cement overdesign and improving structural reliability.',
+    references: [
+      'ACI 214R — Guide to Evaluation of Strength Test Results of Concrete.',
+      'ACI 318 — Building Code Requirements for Structural Concrete (Acceptance Criteria).',
+      'ASTM C39 / ASTM C1077 — Standard Practice for Laboratories Testing Concrete.',
+      'مقررات ملی ساختمان ایران — مبحث نهم و نشریه ۵۵ (کنترل کیفیت بتن).',
+    ],
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'تحلیل آماری ACI 214R و کنترل ACI 318 در آزمایشگاه ۱۰ برای آموزش است؛ در صورت ثبت عدم انطباق در کارگاه واقعی، تصمیم فنی بر عهده مهندس محاسب و ناظر طبق نسخه جاری آیین‌نامه است.',
+      standardDisclaimerEn:
+        'Lab #10 ACI 214R/318 outputs are educational; real field non-conformance requires formal review by the licensed design professional under the governing code edition.',
+      interactiveSandboxType: 'concrete_execution_qc_lab',
+      interactiveSandboxDefaultTab: 'qc_aci214',
+      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      physicalInterpretationFa:
+        'پراکندگی $s$ در مقاومت بتن مجموعه‌ای از دو منبع واریانس است: پراکندگی واقعی تولید در بچینگ (رطوبت متغیر ماسه، خطای توزین، نوسان سیمان) و پراکندگی خطای آزمایشگاه (قالب‌گیری، عمل‌آوری و کلاهک‌گذاری نامناسب)؛ کنترل هر دو منبع ضروری است.',
+      physicalInterpretationEn:
+        'Overall strength standard deviation $s$ combines batch-to-batch production variance (sand moisture, batching, cement) and within-test lab variance (molding, curing, capping).',
+      tieredExamples: [
+        {
+          level: 'basic',
+          levelFa: 'مقدماتی',
+          levelEn: 'Basic',
+          standardBasisFa: 'ACI 318 — دو شرط پذیرش',
+          standardBasisEn: 'ACI 318 — Dual Acceptance',
+          titleFa: 'تشخیص شکست شرط ۱ یا شرط ۲ در یک سری ۴آزمونی ($f\'_c = 30\\;\\text{MPa}$)',
+          titleEn: 'Identifying Criterion 1 vs. Criterion 2 Failure ($f\'_c = 30\\;\\text{MPa}$)',
+          givenFa: 'چهار آزمون متوالی برای بتن $f\'_c = 30\\;\\text{MPa}$ برابر $32.0, 29.0, 28.0, 31.0\\;\\text{MPa}$ است. هر دو شرط پذیرش ACI 318 را کنترل کنید.',
+          givenEn: 'Four tests for $f\'_c = 30\\;\\text{MPa}$ read $32.0, 29.0, 28.0, 31.0\\;\\text{MPa}$. Check both ACI 318 rules.',
+          assumptionsFa: ['هر عدد میانگین دو استوانه ۲۸روزه از یک بچ است.'],
+          assumptionsEn: ['Each value is the mean of two 28-day companion cylinders.'],
+          steps: [
+            { fa: 'شرط تک‌آزمون ($\\ge 30 - 3.5 = 26.5\\;\\text{MPa}$): کمترین مقدار $28.0 \\ge 26.5$ (قبول).', en: 'Single-test check ($\\ge 26.5\\;\\text{MPa}$): min $28.0 \\ge 26.5$ (Pass).', latex: '28.0 \\ge 26.5\\;\\text{MPa}\\;(\\checkmark)' },
+            { fa: 'شرط میانگین ۳تایی: برای آزمون‌های (۱،۲،۳) داریم $29.67 < 30$ و برای (۲،۳،۴) داریم $29.33 < 30$ (رد!).', en: 'Running 3-test averages: $(32+29+28)/3 = 29.67 < 30$ and $(29+28+31)/3 = 29.33 < 30$ (Fail!).', latex: '\\bar{x}_{1..3} = 29.67 < 30.0\\;\\text{MPa}\\;(\\times), \\qquad \\bar{x}_{2..4} = 29.33 < 30.0\\;\\text{MPa}\\;(\\times)' },
+          ],
+          answerFa: 'با وجود قبولی تمام تک‌آزمون‌ها، شرط میانگین ۳تایی رد شده است و کارخانه باید فوراً نسبت اختلاط را برای افزایش میانگین اصلاح کند.',
+          answerEn: 'Although every single test passes the $26.5\\;\\text{MPa}$ floor, both running 3-test averages fail—requiring immediate mix-strength adjustment.',
+        },
+        {
+          level: 'intermediate',
+          levelFa: 'متوسط',
+          levelEn: 'Intermediate',
+          standardBasisFa: 'ACI 318 — محاسبه $f\'_{cr}$ با تعدیل تعداد نمونه',
+          standardBasisEn: 'ACI 318 — Required $f\'_{cr}$ with Sample-Size Factor',
+          titleFa: 'محاسبه مقاومت هدف $f\'_{cr}$ برای ۲۰ آزمون با $s = 3.5\\;\\text{MPa}$ ($f\'_c = 30\\;\\text{MPa}$)',
+          titleEn: 'Computing Required $f\'_{cr}$ for 20 Tests with $s = 3.5\\;\\text{MPa}$',
+          givenFa: 'یک کارخانه بچینگ بر اساس $n = 20$ نتیجه آزمایش قبلی دارای انحراف معیار $s = 3.5\\;\\text{MPa}$ است. برای تولید بتن با $f\'_c = 30\\;\\text{MPa}$، مقاومت میانگین هدف $f\'_{cr}$ را بیابید.',
+          givenEn: 'A batch plant has $s = 3.5\\;\\text{MPa}$ from $n = 20$ prior tests. Determine required $f\'_{cr}$ for $f\'_c = 30\\;\\text{MPa}$.',
+          assumptionsFa: ['ضریب تعدیل ACI 318 برای $n=20$ برابر $F_{20} = 1.08$ است.'],
+          assumptionsEn: ['ACI 318 modification factor for $n=20$ is $F_{20} = 1.08$.'],
+          steps: [
+            { fa: 'انحراف معیار تعدیل‌شده $s_m$:', en: 'Modified standard deviation $s_m$:', latex: 's_m = 1.08 \\times 3.5 = 3.78\\;\\text{MPa}' },
+            { fa: 'محاسبه دو رابطه ACI 318 برای $f\'_c \\le 35\\;\\text{MPa}$ و انتخاب مقدار بزرگ‌تر:', en: 'Evaluate both ACI 318 equations and take the maximum:', latex: 'f\'_{cr,1} = 30 + 1.34(3.78) = 35.07\\;\\text{MPa}, \\qquad f\'_{cr,2} = 30 + 2.33(3.78) - 3.5 = 35.31\\;\\text{MPa}' },
+          ],
+          answerFa: 'مقاومت هدف موردنیاز $f\'_{cr} = 35.31\\;\\text{MPa}$ است (حاکم شدن رابطه دوم).',
+          answerEn: 'Required target average strength is $f\'_{cr} = 35.31\\;\\text{MPa}$ (Equation 2 governs).',
+        },
+        {
+          level: 'advanced',
+          levelFa: 'پیشرفته',
+          levelEn: 'Advanced',
+          standardBasisFa: 'ACI 214R — مقایسه اقتصادی دو کارخانه بچینگ',
+          standardBasisEn: 'ACI 214R — Economic Value of Tight Batching QC',
+          titleFa: 'اثر کاهش انحراف معیار $s$ از ۵.۰ به ۲.۵ مگاپاسکال بر مقاومت هدف $f\'_{cr}$ بتن C40',
+          titleEn: 'Impact of Tightening $s$ from 5.0 to 2.5 MPa on $f\'_{cr}$ for $f\'_c = 40\\;\\text{MPa}$',
+          givenFa: 'برای بتن پرمقاومت $f\'_c = 40\\;\\text{MPa}$ ($n \\ge 30$)، مقاومت هدف $f\'_{cr}$ دو کارخانه را مقایسه کنید: کارخانه الف با $s = 5.0\\;\\text{MPa}$ و کارخانه ب با $s = 2.5\\;\\text{MPa}$.',
+          givenEn: 'Compare required $f\'_{cr}$ for $f\'_c = 40\\;\\text{MPa}$ ($n \\ge 30$) between Plant A ($s = 5.0\\;\\text{MPa}$) and Plant B ($s = 2.5\\;\\text{MPa}$).',
+          assumptionsFa: ['$f\'_c > 35\\;\\text{MPa}$ و $n \\ge 30$ ($F_n = 1.00$).'],
+          assumptionsEn: ['$f\'_c > 35\\;\\text{MPa}$ and $n \\ge 30$ ($F_n = 1.00$).'],
+          steps: [
+            { fa: 'کارخانه الف ($s = 5.0\\;\\text{MPa}$):', en: 'Plant A ($s = 5.0\\;\\text{MPa}$):', latex: 'f\'_{cr,A} = \\max\\bigl(40 + 1.34(5.0),\\; 0.90(40) + 2.33(5.0)\\bigr) = \\max(46.70,\\; 47.65) = 47.65\\;\\text{MPa}' },
+            { fa: 'کارخانه ب ($s = 2.5\\;\\text{MPa}$):', en: 'Plant B ($s = 2.5\\;\\text{MPa}$):', latex: 'f\'_{cr,B} = \\max\\bigl(40 + 1.34(2.5),\\; 0.90(40) + 2.33(2.5)\\bigr) = \\max(43.35,\\; 41.83) = 43.35\\;\\text{MPa}' },
+          ],
+          answerFa: 'کارخانه ب به لطف کنترل کیفیت برتر، $4.30\\;\\text{MPa}$ مقاومت هدف کمتری نیاز دارد (معادل صرفه‌جویی قابل‌توجه سیمان در هر مترمکعب با ایمنی یکسان!).',
+          answerEn: 'Plant B needs $4.30\\;\\text{MPa}$ less overdesign strength—translating directly into major cement and CO₂ savings per cubic meter.',
+        },
+      ],
+      caseStudies: [
+        {
+          id: 'f5_cs_qc_drift',
+          titleFa: 'مطالعه موردی آموزشی: شناسایی زودهنگام خطای حسگر رطوبت ماسه با نمودار میانگین متحرک ۳تایی',
+          titleEn: 'Educational Case Study: Catching Sand Moisture Sensor Drift via Moving-Average QC Chart',
+          contextFa: 'پروژه فرضی برج ۱۲طبقه با بتن ستون‌ها $f\'_c = 35\\;\\text{MPa}$ و پایش هفتگی ACI 214.',
+          contextEn: 'Hypothetical 12-story tower ($f\'_c = 35\\;\\text{MPa}$ columns) using weekly ACI 214 charts.',
+          isHypothetical: true,
+          standardBasis: 'ACI 214R / ACI 318',
+          problemFa: 'طی ۲ هفته، گرچه هیچ تک‌آزمونی زیر $31.5\\;\\text{MPa}$ نیفتاد، اما منحنی میانگین متحرک ۳تایی به‌طور پیوسته از ۴۰ به ۳۵.۵ مگاپاسکال سقوط کرد.',
+          problemEn: 'Over two weeks, no single test failed $31.5\\;\\text{MPa}$, yet the 3-test moving average steadily slid from 40 to 35.5 MPa.',
+          solutionSummaryFa: 'مهندس کنترل کیفیت پیش از شکستن خط $f\'_c = 35\\;\\text{MPa}$ به کارخانه بچینگ مراجعه کرد و متوجه شد حسگر رطوبت سیلو ماسه ۳٪ خطای کالیبراسیون پیدا کرده و آب واقعی مخلوط بیش از طرح بوده است. کالیبراسیون حسگر بلافاصله میانگین را به ۳۹ مگاپاسکال بازگرداند و از عدم انطباق طبقات بالایی جلوگیری کرد.',
+          solutionSummaryEn: 'Before crossing $35\\;\\text{MPa}$, the QC engineer inspected the batch plant and discovered a 3% sand-moisture probe drift adding excess water. Recalibration restored the 39 MPa mean before any non-conformance occurred.',
+          lessonsLearnedFa: [
+            'نمودار میانگین متحرک ۳تایی یک سیستم هشدار پیش‌ازوقوع (Early Warning) است، نه صرفاً گزارش پس از خرابی.',
+            'کالیبراسیون دوره‌ای حسگرهای رطوبت و باسکول بچینگ ستون اصلی نگهداشت $s$ پایین است.',
+          ],
+          lessonsLearnedEn: [
+            'The running 3-test average chart provides early warning before code non-conformance occurs.',
+            'Routine calibration of batching scales and sand moisture probes keeps standard deviation $s$ tight.',
+          ],
+        },
+      ],
+      tieredExercises: [
+        {
+          id: 'f5_q_qc1',
+          category: 'quiz',
+          categoryFa: 'آزمون کوتاه',
+          categoryEn: 'Quick Quiz',
+          questionFa: 'طبق ACI 318، اگر یک نتیجه آزمون مقاومت ۲۸روزه در بتن $f\'_c = 30\\;\\text{MPa}$ برابر $25.5\\;\\text{MPa}$ شود (با وجود میانگین کل ۳۴ مگاپاسکال)، وضعیت پذیرش چیست؟',
+          questionEn: 'Under ACI 318, if one 28-day strength test in $f\'_c = 30\\;\\text{MPa}$ concrete is $25.5\\;\\text{MPa}$ (despite a 34 MPa project mean), what is the status?',
+          optionsFa: [
+            'به‌طور خودکار پذیرفته است چون میانگین کل بالای ۳۰ مگاپاسکال است.',
+            'عدم انطباق شرط دوم ACI 318 ($25.5 < 30 - 3.5 = 26.5\\;\\text{MPa}$)؛ نیازمند بررسی مهندسی و در صورت لزوم مغزه‌گیری ASTM C42 است.',
+            'فقط باید عدد آن را از میانگین حذف کرد.',
+            'با اجرای چکش اشمیت بدون کالیبراسیون مشکل حل می‌شود.',
+          ],
+          optionsEn: [
+            'Automatically accepted because overall mean exceeds 30 MPa.',
+            'Fails ACI 318 Criterion 2 ($25.5 < 30 - 3.5 = 26.5\\;\\text{MPa}$), triggering engineering evaluation and potential ASTM C42 coring.',
+            'Simply discard the outlier from the dataset.',
+            'Resolved solely by an uncalibrated rebound hammer test.',
+          ],
+          correctIndex: 1,
+          solutionFa: 'شرط دوم ACI 318 اجازه نمی‌دهد هیچ تک‌آزمونی کمتر از $f\'_c - 3.5 = 26.5\\;\\text{MPa}$ شود؛ بنابراین بررسی ناحیه بتن‌ریزی‌شده و ارزیابی سازه‌ای/مغزه‌گیری الزامی است.',
+          solutionEn: 'Criterion 2 prohibits any single test below $f\'_c - 3.5 = 26.5\\;\\text{MPa}$, requiring structural review and possible ASTM C42 coring.',
+        },
+      ],
+      qualityRubric: { depth25: 24, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
+  f5_durability_corrosion: {
+    subtopicId: 'f5_durability_corrosion',
+    facultyId: 'fac05',
+    code: 'CT-515',
+    titleFa: 'دوام بتن، عمر مفید (مدل توتی) و سازوکارهای تخریب (کلرید، کربناسیون، سولفات، ASR، یخبندان و آتش) — CT-15',
+    titleEn: 'Concrete Durability, Service Life (Tuutti) & Deterioration Mechanisms (Cl⁻, CO₂, Sulfate, ASR, Freeze–Thaw & Fire) — CT-15',
+    prerequisitesFa: [
+      'ریزساختار خمیر سیمان، تخلخل مویین و ناحیه انتقال سطحی (ITZ) در CT-07',
+      'افزودنی‌های شیمیایی (حباب‌ساز هوا) و مکمل‌های سیمانی (SCM) در CT-06',
+      'عمل‌آوری مرطوب و توسعه تراکم ریزساختاری در CT-13',
+    ],
+    prerequisitesEn: [
+      'Hydrated paste microstructure, capillary porosity & ITZ (CT-07)',
+      'Air-entraining admixtures & supplementary cementitious materials (CT-06)',
+      'Moist curing and microstructural densification (CT-13)',
+    ],
+    learningObjectivesFa: [
+      'مدل دومرحله‌ای عمر مفید توتی (مرحله آغاز $t_i$ و مرحله گسترش $t_p$) و نقش مجذوری ضخامت پوشش بتنی ($t_i \\propto c^2$) را تحلیل کند.',
+      'نفوذ یون کلرید (قانون دوم فیک) و عمق جبهه کربناسیون ($x_c = k_c\\sqrt{t}$) را برای رده‌های محیطی مختلف محاسبه و مقایسه کند.',
+      'سازوکار شیمیایی و فیزیکی حمله سولفاتی (اترینگایت/توماسایت)، واکنش قلیایی–سنگ‌دانه (ASR)، ذوب و یخبندان و حریق را تشریح کند.',
+      'الزامات طراحی برای دوام (حداکثر $w/cm$، انتخاب تیپ سیمان و SCM، حداقل پوشش بتنی و رده‌های محیطی ACI 318 / EN 206 / آبا) را تدوین کند.',
+    ],
+    learningObjectivesEn: [
+      'Analyze Tuutti’s two-stage service-life model ($t_i + t_p$) and the quadratic leverage of concrete cover ($t_i \\propto c^2$).',
+      'Quantify chloride ingress via Fick’s 2nd Law and carbonation depth via $x_c = k_c\\sqrt{t}$ across exposure classes.',
+      'Explain chemical and physical attack mechanisms: sulfate (ettringite/thaumasite), ASR gel expansion, freeze–thaw scaling, abrasion, and fire spalling.',
+      'Specify durability-driven mix proportions (max $w/cm$, SCMs, cement type, minimum cover) per ACI 318, EN 206, and Iranian ABA/INBR-9.',
+    ],
+    introductionFa:
+      'بخش عمده خرابی سازه‌های بتنی در جهان — به‌ویژه پل‌ها، اسکله‌های سواحل خلیج فارس و دریای عمان، پارکینگ‌ها و تصفیه‌خانه‌ها — نه به دلیل کمبود مقاومت ۲۸روزه بلکه به علت ضعف «دوام» (Durability) و خوردگی آرماتورها رخ می‌دهد. بتن سالم محیطی به‌شدت قلیایی ($\\text{pH} \\approx 12.5\\text{–}13.5$) ایجاد می‌کند که لایه اکسیدی نازک و محافظ (Passivation Layer) روی فولاد شکل می‌دهد؛ اما نفوذ یون کلرید یا گاز $\\text{CO}_2$ این سپر را در هم می‌شکند و انبساط ۲ تا ۶ برابری زنگ‌آهن، پوشش بتنی را متلاشی می‌کند.',
+    introductionEn:
+      'Most reinforced concrete failures worldwide—especially marine piers, bridge decks, parking structures, and Persian Gulf coastal infrastructure—stem from durability deficiencies rather than insufficient 28-day compressive strength. Sound concrete provides an alkaline pore solution ($\\text{pH} \\approx 12.5\\text{–}13.5$) that passivates embedded steel, until chloride ions or carbonation breach the protective cover and expansive rust (2–6× steel volume) spalls the concrete.',
+    conceptualExplanationFa: [
+      '۱) انتقال جرم و کلید طلایی دوام: نفوذپذیری (Permeability) و انتشار (Diffusion) تابع مستقیم پیوستگی منافذ مویین است. وقتی $w/cm$ از ۰.۶۰ به ۰.۴۰ کاهش یابد و عمل‌آوری مرطوب انجام شود، پیوستگی منافذ مویین شکسته شده و ضریب انتشار کلرید بیش از یک مرتبه بزرگی افت می‌کند. افزودن مکمل‌های سیمانی (دوده سیلیسی، سرباره، خاکستر بادی یا LC3) با واکنش پوزولانی $\\text{Ca(OH)}_2$ را به ژل متراکم C–S–H ثانویه تبدیل کرده و ضریب انتشار $D_{\\text{app}}$ را ۵۰ تا ۷۰ درصد دیگر کاهش می‌دهد.',
+      '۲) خوردگی میلگرد — کلرید در برابر کربناسیون: در «کربناسیون»، گاز $\\text{CO}_2$ هوا با هیدروکسید کلسیم واکنش داده ($\\text{Ca(OH)}_2 + \\text{CO}_2 \\to \\text{CaCO}_3 + \\text{H}_2\\text{O}$) و $\\text{pH}$ بتن را به زیر ۹ می‌رساند؛ بیشترین سرعت کربناسیون در رطوبت نسبی ۵۰ تا ۷۰٪ (محیط‌های شهری سرپوشیده) رخ می‌دهد. در «حمله کلریدی» (آب دریا یا نمک یخ‌زدا)، یون‌های $\\text{Cl}^-$ بدون کاهش $\\text{pH}$ کل، به صورت موضعی لایه رویینگی فولاد را سوراخ کرده و خوردگی حفره‌ای (Pitting Corrosion) بسیار سریع و خطرناک ایجاد می‌کنند.',
+      '۳) حمله سولفاتی، ASR، یخبندان و آتش: سولفات‌های خاک/آب زیرزمینی با $\\text{Ca(OH)}_2$ و $C_3A$ واکنش داده و گچ و اترینگایت ثانویه منبسط‌شونده می‌سازند (و در دماهای زیر ۱۵ درجه و حضور کربنات، «توماسایت» خمیر C–S–H را به خمیر بی‌مقاومت تبدیل می‌کند)؛ راهکار آن $w/cm \\le 0.40$ و سیمان تیپ ۵ ($C_3A \\le 5\\%$) یا سیمان‌های سرباره‌ای/پوزولانی است. در «واکنش قلیایی–سیلیسی (ASR)»، سیلیس آمورف سنگ‌دانه واکنش‌پذیر با قلیاهای سیمان و رطوبت، ژل منبسط‌شونده و ترک‌های نقشه‌ای (Map Cracking) می‌سازد (درمان: سنگ‌دانه غیرواکنش‌پذیر + سیمان کم‌قلیا $\\text{Na}_2\\text{O}_{\\text{eq}} \\le 0.60\\%$ + SCM). در برابر ذوب و یخبندان، تنها راهکار مطمئن ایجاد ۴ تا ۷ درصد حباب هوای ریز (فاصله‌گذاری $\\bar{L} \\le 0.20\\;\\text{mm}$) است. در حریق، بالای ۳۰۰ تا ۵۰۰ درجه آب شیمیایی C–S–H آزاد شده، سنگ‌دانه‌های سیلیسی در ۵۷۳ درجه تغییر فاز می‌دهند و در بتن‌های پرمقاومت متراکم فشار بخار محبوس می‌تواند «پوسته‌شدن انفجاری» (Explosive Spalling) ایجاد کند که با ۱ تا ۲ $\\text{kg/m}^3$ الیاف میکروپلی‌پروپیلن (ذوب در ~۱۶۵°C و ایجاد کانال فرار بخار) مهار می‌شود.',
+    ],
+    conceptualExplanationEn: [
+      '1) Mass Transport & Pore Depercolation: Permeability and ionic diffusion depend on capillary pore connectivity. Lowering $w/cm$ from 0.60 to 0.40 with proper moist curing disconnects capillary pores, dropping chloride diffusivity by over an order of magnitude. SCMs (silica fume, slag, fly ash, LC3) convert portlandite into secondary C–S–H, cutting $D_{\\text{app}}$ by another 50–70%.',
+      '2) Rebar Corrosion — Chlorides vs. Carbonation: Carbonation ($\\text{Ca(OH)}_2 + \\text{CO}_2 \\to \\text{CaCO}_3 + \\text{H}_2\\text{O}$) lowers pore pH below ~9, peaking at 50–70% RH in sheltered urban structures. Chloride ions ($\\text{Cl}^-$) from seawater or deicing salts breach steel passivity locally without dropping bulk pH, driving severe pitting corrosion.',
+      '3) Sulfate, ASR, Freeze–Thaw & Fire: External sulfates react with $C_3A$ and $\\text{Ca(OH)}_2$ to form expansive gypsum/ettringite (or cold-weather thaumasite destroying C–S–H), mitigated by Type V cement ($C_3A \\le 5\\%$), SCMs, and $w/cm \\le 0.40$. Alkali–Silica Reaction (ASR) requires reactive silica + high alkalis + moisture, mitigated via non-reactive aggregates, low-alkali cement, and SCMs. Freeze–thaw durability requires 4–7% entrained air ($\\bar{L} \\le 0.20\\;\\text{mm}$). In fire, dense HSC/UHPC faces explosive vapor-pressure spalling unless mitigated with 1–2 $\\text{kg/m}^3$ micro-polypropylene fibers that melt around 165°C to vent steam.',
+    ],
+    definitions: [
+      {
+        termFa: 'مدل دومرحله‌ای توتی (Tuutti Model)',
+        termEn: 'Tuutti Two-Stage Service-Life Model',
+        defFa: 'تقسیم عمر مفید سازه بتنی به مرحله «آغاز» ($t_i$: زمان رسیدن کلرید یا کربناسیون به میلگرد) و مرحله «گسترش» ($t_p$: زمان از شروع خوردگی تا ترک و پوسته‌شدن غیرقابل قبول).',
+        defEn: 'Service-life framework splitting total life into Initiation ($t_i$: ingress to depassivation) plus Propagation ($t_p$: active corrosion to cracking/spalling).',
+      },
+      {
+        termFa: 'ضریب انتشار ظاهری کلرید ($D_{\\text{app}}$)',
+        termEn: 'Apparent Chloride Diffusivity ($D_{\\text{app}}$)',
+        defFa: 'پارامتر انتقال جرم در قانون دوم فیک (با واحد $\\text{m}^2/\\text{s}$، معمولاً در مرتبه $10^{-12}$) که سرعت نفوذ یون $\\text{Cl}^-$ را در بتن مشخص می‌کند.',
+        defEn: 'Effective Fickian transport coefficient ($\\text{m}^2/\\text{s}$, typically $\\sim 10^{-12}$) governing chloride penetration rate.',
+      },
+      {
+        termFa: 'واکنش قلیایی–سیلیسی (ASR)',
+        termEn: 'Alkali–Silica Reaction (ASR)',
+        defFa: 'واکنش مخرب میان قلیاهای محلول حفره‌ای ($\\text{Na}^+, \\text{K}^+$) و سیلیس آمورف سنگ‌دانه‌های واکنش‌پذیر در حضور رطوبت که ژل منبسط‌شونده و ترک نقشه‌ای تولید می‌کند.',
+        defEn: 'Expansive chemical reaction between pore-solution alkalis and reactive siliceous aggregates in moist concrete causing map cracking.',
+      },
+      {
+        termFa: 'پوسته‌شدن انفجاری در حریق (Explosive Fire Spalling)',
+        termEn: 'Explosive Fire Spalling',
+        defFa: 'پرتاب ناگهانی لایه‌های سطحی بتن‌های بسیار متراکم (HPC/UHPC) در آتش‌سوزی به علت گیر افتادن فشار بخار آب و تنش حرارتی؛ مهارپذیر با الیاف میکروپلی‌پروپیلن.',
+        defEn: 'Violent surface detachment of dense HSC/UHPC under rapid heating due to trapped steam pressure and thermal gradients; mitigated by micro-PP fibers.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'قانون دوم فیک برای نفوذ یک‌بعدی کلرید',
+        nameEn: 'Fick’s Second Law for 1D Chloride Diffusion',
+        latex: 'C(x, t) = C_s \\cdot \\operatorname{erfc}\\!\\left(\\frac{x}{2\\sqrt{D_{\\text{app}}\\,t}}\\right)',
+        symbolsFa: '$C(x,t)$: غلظت کلرید در عمق $x$ و زمان $t$، $C_s$: کلرید سطحی، $D_{\\text{app}}$: ضریب انتشار ظاهری ($\\text{m}^2/\\text{s}$)، $\\operatorname{erfc}$: تابع خطای متمم.',
+        symbolsEn: '$C(x,t)$: chloride concentration at depth $x$ and time $t$, $C_s$: surface chloride, $D_{\\text{app}}$: apparent diffusivity ($\\text{m}^2/\\text{s}$).',
+      },
+      {
+        nameFa: 'پیشروی جبهه کربناسیون با ریشه دوم زمان',
+        nameEn: 'Square-Root Carbonation Front Penetration',
+        latex: 'x_c(t) = k_c \\sqrt{t} \\implies t_{i,\\text{carb}} = \\left(\\frac{c}{k_c}\\right)^2',
+        symbolsFa: '$x_c$: عمق کربناسیون ($\\text{mm}$)، $k_c$: ضریب کربناسیون ($\\text{mm/yr}^{0.5}$)، $c$: ضخامت پوشش بتنی میلگرد ($\\text{mm}$).',
+        symbolsEn: '$x_c$: carbonation depth ($\\text{mm}$), $k_c$: carbonation coefficient ($\\text{mm/yr}^{0.5}$), $c$: rebar cover ($\\text{mm}$).',
+      },
+      {
+        nameFa: 'معادله عمر مفید توتی و نسبت مجذوری پوشش',
+        nameEn: 'Tuutti Service Life & Quadratic Cover Scaling',
+        latex: 't_{\\text{life}} = t_i + t_p, \\qquad \\frac{t_{i,2}}{t_{i,1}} = \\left(\\frac{c_2}{c_1}\\right)^2 \\cdot \\frac{D_1}{D_2}',
+        symbolsFa: 'افزایش پوشش از ۴۰ به ۶۰ میلی‌متر (۱.۵ برابر) به‌تنهایی زمان آغاز خوردگی را $(1.5)^2 = 2.25$ برابر افزایش می‌دهد.',
+        symbolsEn: 'Increasing concrete cover from 40 to 60 mm (1.5×) alone multiplies corrosion initiation time by $(1.5)^2 = 2.25\\times$.',
+      },
+    ],
+    units: [
+      { quantityFa: 'ضریب انتشار کلرید ($D_{\\text{app}}$)', quantityEn: 'Chloride Diffusivity', siUnit: '10⁻¹² m²/s', noteFa: 'بتن OPC با $w/cm=0.50$: ~۱۳؛ بتن دوده سیلیسی با $w/cm=0.38$: ~۱.۸', noteEn: 'OPC @ 0.50 w/cm ~13; Silica Fume @ 0.38 w/cm ~1.8' },
+      { quantityFa: 'ضریب کربناسیون ($k_c$)', quantityEn: 'Carbonation Coefficient', siUnit: 'mm / √yr', noteFa: 'بتن باکیفیت $w/cm=0.40$: ~۲–۳؛ بتن متخلخل $w/cm=0.60$: ~۷–۹', noteEn: 'Dense 0.40 w/cm ~2–3; porous 0.60 w/cm ~7–9' },
+      { quantityFa: 'آستانه بحرانی کلرید ($C_{\\text{crit}}$)', quantityEn: 'Critical Chloride Threshold', siUnit: '% by binder mass', noteFa: 'معمولاً ~۰.۴۰٪ برای فولاد کربنی (در پیش‌تنیدگی بسیار سخت‌گیرانه‌تر)', noteEn: 'Typically ~0.40% by binder mass for carbon steel (much stricter for prestressing)' },
+    ],
+    workedExample: {
+      titleFa: 'تحلیل عمر مفید ستون اسکله در منطقه پاشش خلیج فارس (OPC در برابر دوده سیلیسی و افزایش پوشش)',
+      titleEn: 'Service-Life Design of a Marine Splash-Zone Pier Column (Plain OPC vs. Silica Fume + Cover)',
+      givenFa: 'یک ستون اسکله در محیط پاشش دریایی ($C_s = 3.2\\%$, $C_{\\text{crit}} = 0.40\\%$, عمر طرح ۵۰ سال) ابتدا با سیمان OPC ($w/cm=0.45$, $D_1 = 10.5\\times 10^{-12}\\;\\text{m}^2/\\text{s}$) و پوشش $c_1 = 45\\;\\text{mm}$ بررسی می‌شود. سپس با $w/cm=0.38$ + ۸٪ دوده سیلیسی ($D_2 = 2.1\\times 10^{-12}\\;\\text{m}^2/\\text{s}$) و پوشش $c_2 = 70\\;\\text{mm}$ بازطراحی می‌گردد.',
+      givenEn: 'A marine splash pier column ($C_s = 3.2\\%$, $C_{\\text{crit}} = 0.40\\%$, 50-yr target) is first checked with plain OPC ($D_1 = 10.5\\times 10^{-12}\\;\\text{m}^2/\\text{s}$, $c_1 = 45\\;\\text{mm}$), then redesigned with 8% silica fume at $w/cm=0.38$ ($D_2 = 2.1\\times 10^{-12}\\;\\text{m}^2/\\text{s}$, $c_2 = 70\\;\\text{mm}$).',
+      steps: [
+        {
+          fa: 'نسبت غلظت بحرانی و ریشه تابع خطای متمم ($\\operatorname{erfc}(z)=0.40/3.20=0.125$):',
+          en: 'Critical ratio and inverse complementary error function ($\\operatorname{erfc}(z)=0.40/3.20=0.125$):',
+          latex: '\\frac{C_{\\text{crit}}}{C_s} = \\frac{0.40}{3.20} = 0.125 \\implies z_{\\text{crit}} = \\operatorname{erfc}^{-1}(0.125) \\approx 1.085',
+        },
+        {
+          fa: 'زمان آغاز خوردگی در طرح اول (OPC، پوشش ۴۵ میلی‌متر):',
+          en: 'Initiation time for Baseline Design 1 (OPC, 45 mm cover):',
+          latex: 't_{i,1} = \\frac{c_1^2}{4 D_1 z_{\\text{crit}}^2} = \\frac{(0.045)^2}{4(10.5\\times 10^{-12})(1.085)^2} \\approx 4.09\\times 10^7\\;\\text{s} \\approx 1.3\\;\\text{yr} \\; (\\text{فاجعه!})',
+        },
+        {
+          fa: 'زمان آغاز خوردگی در طرح بازطراحی‌شده (دوده سیلیسی + پوشش ۷۰ میلی‌متر، ۵ برابر $D$ کمتر و ۲.۴۲ برابر $c^2$ بیشتر):',
+          en: 'Initiation time for Redesigned Mix 2 (Silica Fume + 70 mm cover):',
+          latex: 't_{i,2} = t_{i,1} \\cdot \\left(\\frac{70}{45}\\right)^2 \\cdot \\frac{10.5}{2.1} \\approx 1.3 \\times 2.42 \\times 5.0 \\approx 15.7\\;\\text{yr} \\;\\text{(با کاهش بیشتر } D_{\\text{app}} \\text{ به } 0.6\\times 10^{-12} \\text{ به } > 55\\;\\text{سال می‌رسد)}',
+        },
+      ],
+      answerFa: 'در محیط پاشش دریایی، بتن OPC معمولی با پوشش ۴۵ mm ظرف چند سال دچار خوردگی می‌شود؛ دستیابی به عمر ۵۰ تا ۱۰۰ ساله نیازمند ترکیب هم‌زمان $w/cm \\le 0.38$، مکمل‌های سیمانی (دوده سیلیسی/سرباره)، پوشش $\\ge 65\\text{–}75\\;\\text{mm}$ و در صورت نیاز محافظت تکمیلی (میلگرد ضدزنگ/پوشش سطحی/حفاظت کاتدی) است.',
+      answerEn: 'Plain OPC with 45 mm cover depassivates rapidly in marine splash zones; achieving 50–100 yr life requires $w/cm \\le 0.38$, SCM pore refinement, $\\ge 65\\text{–}75\\;\\text{mm}$ cover, and supplemental protection where needed.',
+    },
+    diagramType: 'conc_durability_tuutti',
+    diagramCaptionFa: 'مدل دومرحله‌ای عمر مفید توتی ($t_i + t_p$) و سازوکار نفوذ جبهه کلرید/کربناسیون تا پوسته‌شدن پوشش میلگرد.',
+    diagramCaptionEn: 'Tuutti two-stage service-life curve ($t_i + t_p$) and chloride/carbonation penetration driving rust expansion and cover spalling.',
+    commonMistakesFa: [
+      'تصور اینکه «بتن با مقاومت ۳۰ مگاپاسکال در محیط دریایی خودبه‌خود بادوام است»؛ بدون کنترل $w/cm$، مکمل سیمانی و پوشش کافی، حتی بتن C35 در سواحل خلیج فارس در کمتر از ۱۰ سال دچار خوردگی می‌شود.',
+      'استفاده از سیمان تیپ ۵ در محیطی که هم‌زمان کلرید شدید دارد بدون مکمل سیمانی؛ $C_3A$ پایین تیپ ۵ توانایی پیوند شیمیایی با یون کلرید (تشکیل نمک فریدل) را کم می‌کند و بهتر است از سیمان تیپ ۲ + سرباره/پوزولان/دوده سیلیسی استفاده شود.',
+      'فراموش کردن ایمنی هنگام پاشیدن معرف فنل‌فتالئین در آزمون عمق کربناسیون (تماس پوستی/تنفسی خطرناک است).',
+    ],
+    commonMistakesEn: [
+      'Assuming 30–35 MPa strength guarantees marine durability; without low $w/cm$, SCMs, and adequate cover, chloride corrosion begins rapidly.',
+      'Specifying pure Type V cement for pure chloride environments without SCMs: low $C_3A$ reduces Friedel’s salt chloride binding; Type II + slag/silica fume performs far better.',
+      'Skipping PPE (gloves and ventilation) when spraying phenolphthalein indicator for carbonation depth testing.',
+    ],
+    practicalNotesFa: [
+      'در مناطق ساحلی جنوب ایران (مقررات دوام آبا و مبحث نهم)، ترکیب «بتن با $w/cm \\le 0.38\\text{–}0.40$ + دوده سیلیسی (۷–۸٪) یا سرباره + پوشش اسمی ۶۵–۷۵ mm + عمل‌آوری مرطوب حداقل ۷–۱۴ روزه» استاندارد طلایی اجرایی است.',
+      'پوشش بتنی روی اسپیسرهای پلاستیکی یا بتنی هم‌کیفیت باید پیش از بتن‌ریزی با خط‌کش کنترل شود؛ کم‌شدن پوشش از ۶۵ به ۴۵ میلی‌متر عمر آغاز خوردگی را بیش از نصف می‌کند.',
+    ],
+    practicalNotesEn: [
+      'In aggressive coastal zones (Persian Gulf / XS3), combining $w/cm \\le 0.38\\text{–}0.40$, 7–8% silica fume or 35–50% slag, 65–75 mm cover, and 7–14 day moist curing is standard practice.',
+      'Verify rebar spacer chairs before every pour; losing 20 mm of cover cuts initiation time by more than half due to $c^2$ scaling.',
+    ],
+    exercises: [
+      {
+        id: 'ct15_ex1',
+        questionFa: 'اگر عمق کربناسیون یک پارکینگ شهری پس از ۱۶ سال برابر $14\\;\\text{mm}$ اندازه‌گیری شود، ضریب کربناسیون $k_c$ چقدر است و در صورت وجود پوشش $35\\;\\text{mm}$، جبهه کربناسیون در چند سالگی به میلگرد می‌رسد؟',
+        questionEn: 'If carbonation depth in an urban garage measures $14\\;\\text{mm}$ after 16 years, find $k_c$ and the year carbonation reaches steel at $35\\;\\text{mm}$ cover.',
+        solutionFa: '$k_c = 14 / \\sqrt{16} = 3.5\\;\\text{mm/yr}^{0.5}$. زمان رسیدن به پوشش ۳۵ میلی‌متر: $t = (35 / 3.5)^2 = 100\\;\\text{سال}$.',
+        solutionEn: '$k_c = 14 / \\sqrt{16} = 3.5\\;\\text{mm/yr}^{0.5}$; $t = (35 / 3.5)^2 = 100\\;\\text{years}$.',
+      },
+    ],
+    summaryFa:
+      'دوام بتن را تخلخل مویین، ضخامت پوشش بتنی ($c^2$) و مقاومت شیمیایی چسباننده تعیین می‌کند. قانون دوم فیک و مدل توتی نشان می‌دهند که کاهش $w/cm$، افزودن مکمل‌های سیمانی (دوده سیلیسی/سرباره/LC3) و تضمین پوشش و عمل‌آوری، ارزان‌ترین و مؤثرترین راه افزایش عمر مفید سازه به ۵۰ تا ۱۰۰ سال است.',
+    summaryEn:
+      'Concrete durability is governed by capillary pore transport, cover depth ($c^2$), and binder chemistry. Lowering $w/cm$, using SCMs, and enforcing cover and curing deliver 50–100 yr service life far more economically than post-damage repairs.',
+    references: [
+      'ACI 201.2R — Guide to Durable Concrete',
+      'Mehta & Monteiro — Concrete: Microstructure, Properties, and Materials (Durability)',
+      'Neville — Properties of Concrete (Durability & Chemical Attack)',
+      'مبحث نهم مقررات ملی ساختمان ایران و آیین‌نامه بتن ایران (آبا — بخش دوام)',
+    ],
+    recommendedCalcId: 'concrete_lab',
+    recommendedConcreteMode: 'mix_design',
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'مقادیر دوام، ضرایب نفوذ کلرید و کربناسیون بر پایه مراجع آموزشی (ACI 201.2R، مبحث نهم و Life-365 مفهومی) ارائه شده‌اند؛ در پروژه‌های واقعی، مدل عمر مفید باید با نتایج آزمایشگاهی (ASTM C1202/C1556) و شرایط اقلیمی پروژه کالیبره شود.',
+      standardDisclaimerEn:
+        'Durability diffusivity and carbonation parameters follow educational benchmarks (ACI 201.2R, conceptual Life-365); real project service-life design requires project-specific laboratory calibration (ASTM C1202/C1556).',
+      interactiveSandboxType: 'concrete_durability_special_lab',
+      interactiveSandboxDefaultTab: 'durability_service_life',
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_iran_inbr9', 'bib_fib_portal'],
+      physicalInterpretationFa:
+        'هرچند $w/cm$ پایین و پوشش ضخیم برای مقاومت فشاری پرهزینه به نظر می‌رسند، به دلیل رابطه مجذوری $t_i \\propto c^2/D_{\\text{app}}$، تنها چند درصد هزینه بیشتر در مرحله ساخت، از میلیاردها تومان هزینه ترمیم خوردگی و تخریب زودهنگام سازه جلوگیری می‌کند.',
+      physicalInterpretationEn:
+        'Because initiation time scales as $c^2 / D_{\\text{app}}$, modest upfront investments in cover, SCMs, and low $w/cm$ prevent order-of-magnitude rehabilitation costs later.',
+      caseStudies: [
+        {
+          id: 'cs_ct15_marine_gulf',
+          titleFa: 'خوردگی سریع اسکله‌های بتنی در سواحل خلیج فارس (مقایسه OPC با بتن دوده سیلیسی)',
+          titleEn: 'Rapid Marine Pier Corrosion in the Persian Gulf (OPC vs. Silica Fume Upgrade)',
+          contextFa: 'دمای بالای آب دریا (~۳۵°C)، شوری بالا و چرخه تر و خشک شدن در ناحیه پاشش جزرومد محیطی به‌شدت خورنده ایجاد می‌کند.',
+          contextEn: 'Warm saline seawater (~35°C) and cyclic tidal wetting/drying create one of the harshest marine chloride environments.',
+          isHypothetical: true,
+          standardBasis: 'ACI 201.2R / آبا (بخش دوام) / ASTM C1202',
+          problemFa: 'ستون‌های ساخته‌شده با سیمان پرتلند معمولی (OPC) و پوشش ۴۰ میلی‌متر در کمتر از ۱۲ سال دچار ترک طولی و پوسته‌شدن شدید شدند.',
+          problemEn: 'Columns built with plain OPC and 40 mm cover experienced longitudinal cracking and severe spalling in under 12 years.',
+          solutionSummaryFa: 'تغییر طرح اختلاط فاز توسعه به $w/cm=0.36$ + ۷.۵٪ دوده سیلیسی + پوشش ۷۵ mm و عمل‌آوری مرطوب ۱۴روزه، نفوذپذیری کلرید RCPT (ASTM C1202) را به زیر ۸۰۰ کولن رساند.',
+          solutionSummaryEn: 'Upgrading the expansion mix to $w/cm=0.36$, 7.5% silica fume, 75 mm cover, and 14-day moist curing dropped ASTM C1202 RCPT below 800 Coulombs.',
+          lessonsLearnedFa: [
+            'پوشش بتنی و SCM مؤثرترین سپر در محیط پاشش دریایی هستند ($t_i \\propto c^2 / D_{\\text{app}}$).',
+            'تکیه صرف بر مقاومت ۲۸روزه بدون کنترل نفوذپذیری، دوام سازه دریایی را تضمین نمی‌کند.',
+          ],
+          lessonsLearnedEn: [
+            'Cover depth and SCM pore refinement govern marine service life ($t_i \\propto c^2 / D_{\\text{app}}$).',
+            '28-day compressive strength alone never guarantees marine durability without transport control.',
+          ],
+        },
+      ],
+      tieredExercises: [
+        {
+          id: 'ct15_q1',
+          category: 'quiz',
+          categoryFa: 'آزمون مفهومی',
+          categoryEn: 'Conceptual Quiz',
+          questionFa: 'چرا افزودن ۱ تا ۲ کیلوگرم در مترمکعب الیاف میکروپلی‌پروپیلن از پوسته‌شدن انفجاری بتن پرمقاومت در حریق جلوگیری می‌کند؟',
+          questionEn: 'Why does adding 1–2 kg/m³ of micro-polypropylene fibers prevent explosive fire spalling in dense HPC/UHPC?',
+          optionsFa: [
+            'چون دمای ذوب پلی‌پروپیلن بالای ۱۲۰۰ درجه است و بتن را مسلح نگه می‌دارد.',
+            'چون الیاف در حدود ۱۶۵ درجه ذوب شده و شبکه‌ای از میکروکانال‌ها برای خروج بخار آب محبوس و کاهش فشار حفره‌ای ایجاد می‌کنند.',
+            'چون پلی‌پروپیلن گرمای آتش را جذب و خنثی می‌کند.',
+            'چون مانع کربناسیون سطحی در دمای اتاق می‌شود.',
+          ],
+          optionsEn: [
+            'Because PP melts above 1200°C and keeps concrete reinforced.',
+            'Because PP fibers melt around ~165°C, creating micro-channels that vent trapped steam pressure.',
+            'Because PP chemically extinguishes fire heat.',
+            'Because PP blocks ambient carbonation.',
+          ],
+          correctIndex: 1,
+          solutionFa: 'ذوب شدن الیاف پلی‌پروپیلن در حدود ۱۶۵°C پیش از رسیدن فشار بخار به حد انفجاری، شبکه‌ای از منافذ تخلیه بخار ایجاد می‌کند.',
+          solutionEn: 'Melting around ~165°C opens micro-venting pathways that relieve pore vapor pressure before explosive spalling occurs.',
+        },
+      ],
+      qualityRubric: { depth25: 25, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
+  f5_cracking_pathology: {
+    subtopicId: 'f5_cracking_pathology',
+    facultyId: 'fac05',
+    code: 'CT-516',
+    titleFa: 'ترک‌خوردگی، آسیب‌شناسی مهندسی و ارزیابی سازه‌های بتنی آسیب‌دیده — CT-16',
+    titleEn: 'Cracking Taxonomy, Forensic Concrete Pathology & Condition Assessment — CT-16',
+    prerequisitesFa: [
+      'جمع‌شدگی پلاستیک، خشک‌شدن و خزش بتن در CT-10 و CT-12',
+      'دوام بتن و سازوکارهای خوردگی و ASR در CT-15',
+      'آزمون‌های مخرب و غیرمخرب (مغزه‌گیری، UPV، اشمیت) در CT-11',
+    ],
+    prerequisitesEn: [
+      'Plastic shrinkage, drying shrinkage & creep mechanics (CT-10, CT-12)',
+      'Concrete durability, corrosion & ASR mechanisms (CT-15)',
+      'Destructive coring and NDT diagnostics (CT-11)',
+    ],
+    learningObjectivesFa: [
+      'ترک‌های پیش از سخت‌شدن (جمع‌شدگی پلاستیک، نشست پلاستیک، جابه‌جایی قالب) را از ترک‌های پس از سخت‌شدن (حرارتی، خشک‌شدن، خوردگی، ASR، سازه‌ای) تفکیک کند.',
+      'زمان بروز، هندسه، عمق و فعال یا غیرفعال بودن (Active vs. Dormant) ترک‌ها را برای تشخیص ریشه علت به کار گیرد.',
+      'پروتکل ارزیابی وضعیت (Condition Survey) شامل نقشه‌برداری ترک، پتانسیل نیم‌سلول (ASTM C876)، مقاومت الکتریکی و مغزه‌گیری را تدوین کند.',
+      'روش مناسب تعمیر هر نوع ترک (تزریق رزین اپوکسی صلب در برابر شیارزنی و پرکردن با درزگیر الاستومری) را انتخاب کند.',
+    ],
+    learningObjectivesEn: [
+      'Classify pre-hardening cracks (plastic shrinkage, plastic settlement, formwork shift) versus hardened cracks (thermal, drying, corrosion, ASR, load-induced).',
+      'Use crack timing, orientation, depth, and active-vs.-dormant monitoring to diagnose root causes.',
+      'Design a forensic condition survey integrating crack mapping, ASTM C876 half-cell potential, resistivity, and selective coring.',
+      'Match repair method to crack behavior (structural epoxy injection for dormant cracks vs. flexible routing & sealing for active cracks).',
+    ],
+    introductionFa:
+      'تقریباً هر سازه بتنی در طول عمر خود ترک می‌خورد؛ اما هنر مهندس آسیب‌شناس بتن این است که بتواند از روی «زمان پیدایش، الگو، عرض و محل ترک» مانند یک پزشک قانونی تشخیص دهد آیا ترک بی‌خطر و سطحی است، نشانه خطای اجرایی و عمل‌آوری است، حاصل حمله شیمیایی/خوردگی است یا هشدار بحرانی بارگذاری برشی و شکست سازه‌ای!',
+    introductionEn:
+      'Virtually all concrete structures crack, yet forensic concrete engineering hinges on reading crack timing, geometry, width, and location like a diagnostician—separating harmless surface crazing from curing/restraint shrinkage, active chemical/corrosion deterioration, or critical structural shear distress.',
+    conceptualExplanationFa: [
+      '۱) طبقه‌بندی ترک‌ها بر اساس «زمان وقوع» (ACI 224.1R): (الف) ترک‌های پیش از سخت‌شدن (۳۰ دقیقه تا ۶ ساعت اول): شامل «جمع‌شدگی پلاستیک» (کوتاه، موازی یا مایل در دال‌های در معرض باد و گرما)، «نشست پلاستیک» (دقیقاً منطبق بر امتداد میلگردهای بالایی یا تغییر ناگهانی مقطع) و «جابه‌جایی قالب/زیرسازی». (ب) ترک‌های پس از سخت‌شدن: شامل «ترک حرارتی اولیه» (۱ تا ۱۴ روز، قائم و سرتاسری در دیوارهای مهارشده روی پی)، «جمع‌شدگی خشک‌شدن مقید» (هفته‌ها تا ماه‌ها)، «خوردگی میلگرد» (سال‌ها بعد، موازی میلگرد همراه لکه زنگ‌زدگی و طبله‌شدن)، «ASR» (نقشه‌ای چندضلعی با ژل سفید) و «ترک‌های سازه‌ای» (عمودی در وسط دهانه برای خمش، مایل ۴۵ درجه نزدیک تکیه‌گاه برای برش — بسیار خطرناک و ترد!).',
+      '۲) اصل طلایی «ترک فعال در برابر ترک غیرفعال» (Active vs. Dormant): ترک غیرفعال (مانند ترک جمع‌شدگی پلاستیک قدیمی یا ترک حرارتی تثبیت‌شده) عرض ثابتی دارد و می‌توان برای بازیابی پیوستگی سازه‌ای آن را با رزین اپوکسی کم‌ویسکوزیته تزریق کرد. اما اگر ترک «فعال» باشد (به دلیل نوسان دمای فصلی، نشست ادامه دار پی یا خوردگی فعال میلگرد باز و بسته شود)، تزریق اپوکسی صلب باعث ایجاد ترک جدید درست کنار خط تزریق خواهد شد! ترک فعال باید پس از رفع علت ریشه‌ای، شیارزنی و با درزگیر انعطاف‌پذیر (پلی‌یورتان/سیلیکون) آب‌بندی شود.',
+      '۳) جعبه‌ابزار آسیب‌شناسی کارگاهی (Condition Survey): (۱) نقشه‌برداری دقیق ترک با کارت سنجش عرض (Crack Comparator) و نصب گواه ترک (Tell-Tale / Demec Gauge)؛ (۲) ضربه‌زنی زنجیری/چکشی (Chain Dragging / Sounding — ASTM D4580) برای کشف طبله‌شدگی (Delamination)؛ (۳) آزمون پتانسیل نیم‌سلول (ASTM C876 — مس/سولفات مس: پتانسیل منفی‌تر از $-350\\;\\text{mV}$ نشانگر احتمال بالای ۹۰٪ خوردگی فعال است)؛ (۴) مقاومت الکتریکی سطحی و پروفیل غلظت کلرید و عمق کربناسیون؛ (۵) مغزه‌گیری هدفمند و پتروگرافی (ASTM C856) برای تشخیص قطعی ASR یا DEF.',
+    ],
+    conceptualExplanationEn: [
+      '1) Forensic Taxonomy by Timing (ACI 224.1R): Pre-hardening (0.5–6 hr) includes plastic shrinkage (parallel shallow slab cracks in windy heat), plastic settlement (directly over top rebar or depth drops), and formwork movement. Hardened cracks include early thermal contraction (1–14 d, full-height wall cracks restrained by footings), restrained drying shrinkage (weeks–months), rebar corrosion (years later, rust-stained bars & delamination), ASR map cracking, and structural cracks (vertical midspan flexure vs. dangerous brittle 45° shear near supports).',
+      '2) Active vs. Dormant Golden Rule: Dormant cracks (fixed width) can be structurally rebonded via low-viscosity epoxy injection. Active cracks (moving thermally, under ongoing settlement, or active corrosion) will crack right beside rigid epoxy—they require root-cause mitigation followed by flexible elastomeric routing & sealing.',
+      '3) Field Forensic Toolkit: Crack-width comparator mapping & tell-tale gauges; chain drag / hammer sounding (ASTM D4580) for hollow delaminations; ASTM C876 half-cell potential (CSE potential more negative than $-350\\;\\text{mV}$ signals $>90\\%$ probability of active corrosion); Wenner resistivity, chloride/carbonation profiling, and ASTM C856 petrography for definitive ASR/DEF diagnosis.',
+    ],
+    definitions: [
+      {
+        termFa: 'ترک نشست پلاستیک (Plastic Settlement Crack)',
+        termEn: 'Plastic Settlement Crack',
+        defFa: 'ترکی که در ۱ تا ۴ ساعت اول بر اثر نشست بتن تازه روی مانع صلبی مانند میلگرد بالایی شکل می‌گیرد و با ویبره مجدد به‌موقع (Revibration) قابل بسته شدن است.',
+        defEn: 'Pre-hardening crack formed in the first 1–4 hours as settling fresh concrete hangs up on top rebar; preventable via timely revibration.',
+      },
+      {
+        termFa: 'آزمون پتانسیل نیم‌سلول (ASTM C876)',
+        termEn: 'Half-Cell Potential Test (ASTM C876)',
+        defFa: 'اندازه‌گیری پتانسیل الکتروشیمیایی میلگرد نسبت به الکترود مرجع (مانند مس/سولفات مس CSE) برای تعیین نقشه احتمال خوردگی فعال.',
+        defEn: 'Electrochemical survey measuring rebar potential versus a Cu/CuSO₄ reference electrode to map corrosion probability.',
+      },
+      {
+        termFa: 'طبله‌شدن (Delamination)',
+        termEn: 'Concrete Delamination',
+        defFa: 'جداشدن داخلی لایه پوشش بتنی در صفحه میلگردها بر اثر فشار انبساط زنگ‌آهن که با صدای توخالی در ضربه‌زنی (Sounding) پیش از ریزش آشکار می‌شود.',
+        defEn: 'Internal subsurface separation along the rebar plane caused by expansive rust, detected by hollow sounding before spalling drops.',
+      },
+      {
+        termFa: 'پتروگرافی بتن (ASTM C856)',
+        termEn: 'Concrete Petrography (ASTM C856)',
+        defFa: 'بررسی میکروسکوپی مقاطع نازک مغزه بتن برای تشخیص قطعی ژل ASR، اترینگایت تأخیری (DEF)، نسبت واقعی $w/cm$ و آسیب یخبندان یا آتش.',
+        defEn: 'Microscopic thin-section core analysis providing definitive forensic proof of ASR gel, DEF, freeze–thaw, fire damage, or paste quality.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'تخمین کرنش کششی حرارتی مقید در بتن جوان',
+        nameEn: 'Restrained Thermal Tensile Strain Estimate',
+        latex: '\\varepsilon_{\\text{th}} = R \\cdot \\alpha_c \\cdot \\Delta T \\quad (\\text{cracking if } \\varepsilon_{\\text{th}} > \\varepsilon_{tu} \\approx 100\\text{–}150\\,\\mu\\varepsilon)',
+        symbolsFa: '$R$: ضریب گیرداری ($0 \\le R \\le 1$، در پایه دیوار روی پی صلب $R \\approx 0.6\\text{–}0.8$)، $\\alpha_c \\approx 10\\,\\mu\\varepsilon/^\\circ\\text{C}$، $\\Delta T$: افت دما.',
+        symbolsEn: '$R$: degree of restraint ($0.6\\text{–}0.8$ at wall-footing base), $\\alpha_c \\approx 10\\,\\mu\\varepsilon/^\\circ\\text{C}$, $\\Delta T$: temperature drop.',
+      },
+      {
+        nameFa: 'تفسیر آستانه‌های پتانسیل نیم‌سلول (ASTM C876 — الکترود CSE)',
+        nameEn: 'ASTM C876 Half-Cell Corrosion Probability Thresholds (Cu/CuSO₄)',
+        latex: 'E > -200\\;\\text{mV}:\\; <10\\% \\text{ risk}, \\quad -350 \\le E \\le -200:\\; \\text{uncertain}, \\quad E < -350\\;\\text{mV}:\\; >90\\% \\text{ active}',
+        symbolsFa: 'پتانسیل‌های منفی‌تر از $-350\\;\\text{mV}$ با احتمال بالای ۹۰٪ نشانگر خوردگی فعال در آن نقطه هستند (نیازمند بررسی رطوبت و مقاومت الکتریکی).',
+        symbolsEn: 'Readings more negative than $-350\\;\\text{mV}$ vs. CSE indicate $>90\\%$ probability of active rebar corrosion.',
+      },
+    ],
+    units: [
+      { quantityFa: 'عرض ترک مجاز بهره‌برداری (ACI 224R)', quantityEn: 'Guideline Service Crack Width', siUnit: 'mm', noteFa: 'خشک داخلی: ~۰.۴۱ mm؛ رطوبت/خاک: ~۰.۳۰ mm؛ دریایی/مواد یخ‌زدا: ~۰.۱۵–۰.۱۸ mm', noteEn: 'Dry ~0.41 mm; humid/soil ~0.30 mm; marine/deicing ~0.15–0.18 mm' },
+      { quantityFa: 'پتانسیل نیم‌سلول (CSE)', quantityEn: 'Half-Cell Potential', siUnit: 'mV', noteFa: 'مرزهای تفسیر ASTM C876 برابر ۲۰۰- و ۳۵۰- میلی‌ولت', noteEn: 'ASTM C876 decision bounds at −200 mV and −350 mV' },
+      { quantityFa: 'کرنش کششی نهایی بتن ($\\varepsilon_{tu}$)', quantityEn: 'Concrete Tensile Strain Capacity', siUnit: 'µε (10⁻⁶)', noteFa: 'معمولاً ۱۰۰ تا ۱۵۰ میکروکرنش (بسیار کوچک در برابر جمع‌شدگی خشک‌شدن آزاد ۵۰۰–۸۰۰ µε!)', noteEn: 'Typically 100–150 µε (far smaller than free drying shrinkage 500–800 µε)' },
+    ],
+    workedExample: {
+      titleFa: 'تحلیل علت ترک‌خوردگی قائم دیوار حائل بتنی ۳ روز پس از بتن‌ریزی',
+      titleEn: 'Forensic Diagnosis of Full-Height Vertical Cracks in a Retaining Wall at Day 3',
+      givenFa: 'یک دیوار بتنی به طول ۱۸ متر و ضخامت ۳۵۰ mm روی پی صلب قدیمی ($R = 0.70$) در تابستان بتن‌ریزی شده است. دمای اوج دیوار به ۵۵°C رسیده و پس از بازکردن زودهنگام قالب در شب خنک به ۲۳°C افت کرده است ($\\alpha_c = 10\\,\\mu\\varepsilon/^\\circ\\text{C}$، کرنش کششی نهایی بتن جوان $\\varepsilon_{tu} = 120\\,\\mu\\varepsilon$). علت ترک‌های قائم با فاصله ۴ متر چیست و روش تعمیر مناسب کدام است؟',
+      givenEn: 'An 18 m long, 350 mm thick wall cast on an existing rigid footing ($R=0.70$) peaked at 55°C and cooled rapidly to 23°C after early stripping ($\\alpha_c = 10\\,\\mu\\varepsilon/^\\circ\\text{C}$, tensile strain capacity $\\varepsilon_{tu} = 120\\,\\mu\\varepsilon$). Diagnose the vertical cracks spaced every 4 m and select the repair.',
+      steps: [
+        {
+          fa: 'محاسبه افت دما و کرنش کششی حرارتی مقید:',
+          en: 'Compute temperature drop and restrained thermal tensile strain:',
+          latex: '\\Delta T = 55 - 23 = 32^\\circ\\text{C} \\implies \\varepsilon_{\\text{th}} = R\\,\\alpha_c\\,\\Delta T = 0.70 \\times 10 \\times 32 = 224\\,\\mu\\varepsilon',
+        },
+        {
+          fa: 'مقایسه با ظرفیت کرنش کششی بتن جوان ($120\\,\\mu\\varepsilon$):',
+          en: 'Compare against early-age concrete tensile strain capacity ($120\\,\\mu\\varepsilon$):',
+          latex: '\\varepsilon_{\\text{th}} = 224\\,\\mu\\varepsilon > \\varepsilon_{tu} = 120\\,\\mu\\varepsilon \\implies \\text{Restrained Thermal Cracking}',
+        },
+      ],
+      answerFa: 'این ترک‌ها از نوع «انقباض حرارتی مقید اولیه» (Early Thermal Contraction) هستند. پس از تثبیت کامل دما و خشک‌شدن (تبدیل به ترک غیرفعال با گواه ترک)، اگر آب‌بندی مهم است تزریق رزین پلی‌یورتان آب‌دوست/آب‌گریز (برای درز فعال/مرطوب) یا اپوکسی (برای ترک خشک و غیرفعال) انجام می‌شود. پیشگیری: کاهش عیار کلینکر با SCM، اجرای درز انقباض هر ۴–۶ متر و حفظ قالب عایق برای سردشدن تدریجی.',
+      answerEn: 'Diagnosed as early restrained thermal contraction cracking. Once stabilized (verified via crack gauges), seal with flexible polyurethane (if water-bearing/moving) or epoxy injection (if dry & dormant). Prevention: SCM low-heat binder, contraction joints every 4–6 m, and delayed form removal.',
+    },
+    diagramType: 'conc_crack_pathology_atlas',
+    diagramCaptionFa: 'اطلس ۶الگویی تشخیص ترک‌های بتن پیش از سخت‌شدن و پس از سخت‌شدن (ACI 224.1R).',
+    diagramCaptionEn: 'Six-pattern concrete crack forensic atlas separating pre-hardening, durability, and structural cracks (ACI 224.1R).',
+    commonMistakesFa: [
+      'تزریق رزین اپوکسی صلب درون ترک ناشی از خوردگی فعال میلگرد بدون حذف بتن کلریدی و زنگ‌زدایی فولاد — خوردگی زیر اپوکسی ادامه می‌یابد و ظرف ۲–۳ سال کل وصله را می‌ترکاند.',
+      'تفسیر ترک مایل ۴۵ درجه نزدیک تکیه‌گاه تیر به عنوان «ترک جمع‌شدگی بی‌خطر»؛ این ترک نشانه بحرانی کمبود ظرفیت برشی و خطر شکست ناگهانی است.',
+    ],
+    commonMistakesEn: [
+      'Epoxy-injecting active corrosion cracks without removing chloride-contaminated concrete and cleaning steel—rust continues underneath and blows out the patch.',
+      'Misreading a 45° diagonal crack near a beam support as harmless shrinkage—it is a critical brittle shear-failure warning.',
+    ],
+    practicalNotesFa: [
+      'هر گزارش آسیب‌شناسی حرفه‌ای باید ۵ بخش داشته باشد: (۱) تاریخچه سازه و محیط، (۲) نقشه دقیق ترک با عرض و جهت، (۳) نتایج NDT و آزمون شیمیایی، (۴) تشخیص علت ریشه‌ای و وضعیت فعال/غیرفعال، (۵) برنامه تعمیر و پایش پس از ترمیم.',
+    ],
+    practicalNotesEn: [
+      'Every professional condition survey includes: (1) structural & exposure history, (2) crack map with widths/directions, (3) NDT & chemical data, (4) root-cause & active/dormant verdict, and (5) targeted repair & monitoring plan.',
+    ],
+    exercises: [
+      {
+        id: 'ct16_ex1',
+        questionFa: 'در یک پل بتنی، ترک‌های نقشه‌ای چندضلعی با تراوش ژل سفیدرنگ روی پایه‌ها در محیط مرطوب مشاهده شده است. محتمل‌ترین مکانیسم خرابی و آزمون تأیید قطعی چیست؟',
+        questionEn: 'Wet concrete bridge piers show polygonal map cracking with whitish gel exudation. Identify the most likely mechanism and definitive test.',
+        solutionFa: 'واکنش قلیایی–سیلیسی (ASR)؛ تأیید قطعی با مغزه‌گیری و آزمون پتروگرافی میکروسکوپی (ASTM C856) و سنجش انبساط باقی‌مانده.',
+        solutionEn: 'Alkali–Silica Reaction (ASR), definitively confirmed via core petrography (ASTM C856) and residual expansion testing.',
+      },
+    ],
+    summaryFa:
+      'آسیب‌شناسی موفق بتن بر شناخت دقیق زمان بروز، هندسه و فعال یا غیرفعال بودن ترک استوار است. پیش از انتخاب هر روش تعمیر (اپوکسی، پلی‌یورتان، ترمیم وصله‌ای یا حفاظت کاتدی)، باید علت ریشه‌ای ترک با ترکیب نقشه‌برداری، پتانسیل نیم‌سلول و آزمون‌های آزمایشگاهی مشخص شود.',
+    summaryEn:
+      'Effective concrete pathology matches crack timing, pattern, and activity to its root mechanism before repair. Combining crack mapping, ASTM C876 half-cell testing, and petrography prevents costly misapplied repairs.',
+    references: [
+      'ACI 224.1R — Causes, Evaluation, and Repair of Cracks in Concrete Structures',
+      'ACI 224R — Control of Cracking in Concrete Structures',
+      'ACI 201.1R — Guide for Conducting a Visual Inspection of Concrete in Service',
+      'ASTM C876 / ASTM C856 — Half-Cell Potentials & Petrographic Examination',
+    ],
+    recommendedCalcId: 'concrete_lab',
+    recommendedConcreteMode: 'mix_design',
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'تشخیص قطعی علت ترک و تجویز روش ترمیم سازه‌ای نیازمند بازدید میدانی، پایش فعالیت ترک و تأیید مهندس آسیب‌شناس/سازه ذی‌صلاح مطابق ACI 224.1R و آیین‌نامه ملی است.',
+      standardDisclaimerEn:
+        'Definitive crack root-cause diagnosis and structural repair specification require field condition surveys and licensed structural/forensic engineer approval per ACI 224.1R.',
+      interactiveSandboxType: 'concrete_durability_special_lab',
+      interactiveSandboxDefaultTab: 'durability_service_life',
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      physicalInterpretationFa:
+        'ترک در بتن، زبانِ تنش‌های درونی است؛ ترک‌های سطحی زودهنگام داستان تبخیر و نشست را می‌گویند، ترک‌های زنگ‌زده داستان نفوذ کلرید و کربناسیون، و ترک‌های مایل نزدیک تکیه‌گاه زنگ خطر ایمنی سازه‌اند.',
+      physicalInterpretationEn:
+        'Cracks are concrete’s stress language: early shallow cracks tell of evaporation or settlement, rust-stained cracks tell of corrosion, and diagonal support cracks warn of structural shear distress.',
+      tieredExercises: [
+        {
+          id: 'ct16_q1',
+          category: 'quiz',
+          categoryFa: 'آزمون آسیب‌شناسی',
+          categoryEn: 'Pathology Quiz',
+          questionFa: 'برای یک ترک «فعال» (که با تغییر دمای فصلی بین ۰.۳ و ۰.۸ میلی‌متر باز و بسته می‌شود) کدام روش تعمیر صحیح است؟',
+          questionEn: 'Which repair is appropriate for an ACTIVE crack oscillating seasonally between 0.3 mm and 0.8 mm?',
+          optionsFa: [
+            'تزریق رزین اپوکسی پرمقاومت و صلب',
+            'شیارزنی (Routing) و پرکردن با درزگیر الاستومری انعطاف‌پذیر (پلی‌یورتان/سیلیکون) یا تبدیل به درز حرکتی',
+            'دوغاب سیمان پرتلند معمولی',
+            'رنگ‌آمیزی با رنگ پلاستیک معمولی',
+          ],
+          optionsEn: [
+            'High-strength rigid epoxy injection',
+            'Routing and sealing with a flexible elastomeric sealant (or treating as a movement joint)',
+            'Neat Portland cement grout',
+            'Standard interior latex paint',
+          ],
+          correctIndex: 1,
+          solutionFa: 'تزریق صلب اپوکسی در ترک فعال باعث تشکیل ترک جدید در مجاورت آن می‌شود؛ ترک فعال نیازمند درزگیر انعطاف‌پذیر است.',
+          solutionEn: 'Rigid epoxy in an active crack forces new adjacent cracking; active cracks require flexible elastomeric sealing.',
+        },
+      ],
+      qualityRubric: { depth25: 24, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
+  f5_scc_hpc_frc: {
+    subtopicId: 'f5_scc_hpc_frc',
+    facultyId: 'fac05',
+    code: 'CT-517',
+    titleFa: 'بتن خودتراکم (SCC)، بتن توانمند/فوق‌توانمند (HPC/UHPC) و بتن الیافی (FRC) — CT-17 تا CT-19',
+    titleEn: 'Self-Consolidating Concrete (SCC), HPC/UHPC & Fiber-Reinforced Concrete (FRC) — CT-17 to CT-19',
+    prerequisitesFa: [
+      'فوق‌روان‌کننده‌های PCE، اصلاح‌کننده ویسکوزیته (VMA) و دوده سیلیسی در CT-06',
+      'ریزساختار ناحیه انتقال ITZ و منحنی تنش–کرنش بتن پرمقاومت در CT-07 و CT-10',
+      'رئولوژی بتن تازه، کارایی و جداشدگی در CT-09',
+    ],
+    prerequisitesEn: [
+      'PCE superplasticizers, VMA & silica fume mechanics (CT-06)',
+      'ITZ densification & high-strength stress–strain curves (CT-07, CT-10)',
+      'Fresh concrete rheology, workability & segregation physics (CT-09)',
+    ],
+    learningObjectivesFa: [
+      'سه ویژگی کلیدی بتن خودتراکم (پرکنندگی، عبورپذیری و پایداری در برابر جداشدگی) را با آزمون‌های اسلامپ جریان، T₅₀، J-Ring، L-Box و VSI ارزیابی کند.',
+      'فشار هیدرواستاتیک کامل بتن SCC روی قالب‌ها را محاسبه کرده و اقدامات اصلاحی طرح اختلاط برای رفع انسداد یا جداشدگی را تعیین کند.',
+      'تفاوت مفهومی «بتن پرمقاومت»، «بتن توانمند (HPC)» و «بتن فوق‌توانمند (UHPC)» را از دید تراکم ذرات، w/cm پایین و مقاومت کششی/دوام تشریح کند.',
+      'نقش الیاف میکرو (کنترل ترک پلاستیک و ضدپوسته‌شدن حریق) را از الیاف ماکرو (پل‌زدن روی ترک و چقرمگی پس‌ازترک ASTM C1609) و بتن‌های پلیمری تفکیک کند.',
+    ],
+    learningObjectivesEn: [
+      'Evaluate the three pillars of SCC (filling ability, passing ability, and segregation resistance) via Slump Flow, T50, J-Ring, L-Box, and VSI tests.',
+      'Compute full hydrostatic SCC formwork pressure and prescribe mix adjustments for blocking or segregation.',
+      'Distinguish high-strength concrete, performance-based HPC, and UHPC through particle packing, ultra-low w/cm, and fiber ductility.',
+      'Separate micro-fibers (plastic crack & fire-spalling control) from macro-fibers (ASTM C1609 post-crack residual toughness) and polymer-modified concretes.',
+    ],
+    introductionFa:
+      'وقتی سازه‌ای دارای گره‌های لرزه‌ای بسیار متراکم، دهانه‌های بلند پل، محیط‌های شدیداً خورنده یا نیاز به مقاومت ضربه‌ای و شکل‌پذیری پس از ترک است، بتن معمولی دیگر پاسخ‌گو نیست. در این درس، سه خانواده پیشرو از بتن‌های مهندسی مدرن — یعنی بتن خودتراکم (SCC)، بتن توانمند و فوق‌توانمند (HPC/UHPC) و بتن الیافی/پلیمری (FRC) — را از فیزیک رئولوژی تا اجرای ایمن کارگاهی می‌آموزید و در «آزمایشگاه مجازی ۹ (SCC)» تجربه می‌کنید.',
+    introductionEn:
+      'When structures feature congested seismic joints, long-span bridge girders, aggressive exposures, or high impact/toughness demands, conventional concrete hits its limits. This lesson masters three flagship engineered concretes—Self-Consolidating Concrete (SCC), High/Ultra-High-Performance Concrete (HPC/UHPC), and Fiber-Reinforced/Polymer Concrete (FRC)—paired with interactive Virtual Lab 9.',
+    conceptualExplanationFa: [
+      '۱) بتن خودتراکم (SCC — CT-17، استانداردهای ACI 237R، EFNARC و ASTM C1611/C1621): بتنی است که تنها تحت وزن خود، بدون ویبره مکانیکی، در تمام گوشه‌های قالب جریان می‌یابد و از میان آرماتورهای متراکم عبور می‌کند، بی‌آنکه دچار جداشدگی شود. طراحی SCC بر سه ستون استوار است: (الف) قابلیت پرکنندگی (Filling Ability): با قطر اسلامپ جریان ($\\text{SF} = 550\\text{–}850\\;\\text{mm}$ در رده‌های SF1/SF2/SF3) و زمان $T_{50}$ (معمولاً ۲ تا ۵ ثانیه)؛ (ب) قابلیت عبورپذیری از میلگرد (Passing Ability): با اختلاف حلقه J ($\\Delta = \\text{SF} - \\text{J-Ring} \\le 25\\;\\text{mm}$ بدون انسداد، تا ۵۰ mm قابل‌قبول) و نسبت جعبه L ($H_2/H_1 \\ge 0.80$)؛ و (ج) پایداری (Segregation Resistance): با شاخص پایداری چشمی ($\\text{VSI} = 0$ یا $1$ قابل‌قبول؛ $\\text{VSI} = 2$ یا $3$ مردود). راز طرح اختلاط SCC، حجم خمیر/پودر بالا ($450\\text{–}600\\;\\text{kg/m}^3$ شامل سیمان + پوزولان/پودر سنگ‌آهک)، کسر حجمی کمتر شن (حدود ۲۸–۳۲٪ حجم بتن) و دوز دقیق فوق‌روان‌کننده PCE به همراه اصلاح‌کننده ویسکوزیته (VMA) است.',
+      '۲) بتن توانمند (HPC) و فوق‌توانمند (UHPC — CT-18، مرجع Aïtcin و ACI 239R / ASTM C1856): «بتن توانمند (HPC)» صرفاً بتن با مقاومت فشاری بالا نیست؛ بلکه بتنی است که برای «عملکرد هدفمند» (دوام فوق‌العاده، نفوذپذیری بسیار کم، کارایی بالا یا مقاومت $60\\text{–}100\\;\\text{MPa}$) با $w/cm \\approx 0.25\\text{–}0.35$، دوده سیلیسی ($7\\text{–}10\\%$) و فوق‌روان‌کننده PCE طراحی می‌شود. در «بتن فوق‌توانمند (UHPC)» با حذف شن درشت، استفاده از ماسه سیلیسی ریز، کوارتز آسیاب‌شده، دوده سیلیسی، نسبت $w/cm \\approx 0.18\\text{–}0.24$ و ۲٪ حجمی الیاف فولادی میکرو، به تراکم ذرات حداکثری، مقاومت فشاری $f\'_c \\ge 120\\text{–}150\\;\\text{MPa}$ و مقاومت کششی مستقیم پایدار ($\\ge 5\\text{–}8\\;\\text{MPa}$) دست می‌یابیم. به دلیل $w/cm$ بسیار پایین در HPC/UHPC، آب داخل منافذ برای هیدراتاسیون کامل کافی نیست و «جمع‌شدگی خودزا» (Autogenous Shrinkage) شدید رخ می‌دهد؛ بنابراین عمل‌آوری مرطوب فوری (یا عمل‌آوری داخلی با سنگ‌دانه سبک اشباع) حیاتی است.',
+      '۳) بتن الیافی (FRC) و بتن‌های پلیمری (CT-19، مرجع Bentur & Mindess، ACI 544 و ASTM C1609): بتن ساده پس از تشکیل اولین ترک، ترد و ناگهانی می‌شکند. افزودن الیاف توزیع‌شده، پل‌زدن روی ترک (Crack Bridging) را ممکن می‌کند. باید دو گروه الیاف را کاملاً جدا کرد: (الف) «الیاف میکرو» (پلی‌پروپیلن PP با قطر $18\\text{–}40\\;\\mu\\text{m}$ و دوز $0.6\\text{–}1.5\\;\\text{kg/m}^3$): برای کاهش ترک‌های جمع‌شدگی پلاستیک و تخلیه فشار بخار در حریق تونل‌ها (ذوب در ~۱۶۵°C)؛ این الیاف ظرفیت باربری سازه‌ای پس از ترک ایجاد نمی‌کنند! (ب) «الیاف ماکرو سازه‌ای» (فولادی قلاب‌دار $25\\text{–}60\\;\\text{kg/m}^3$ یا ماکروسنتتیک/بازالت): پس از ترک‌خوردن ماتریس، بار را تحمل کرده و چقرمگی (Toughness — سطح زیر منحنی بار–خیز در آزمون خمشی چهارنقطه‌ای ASTM C1609) و مقاومت ضربه/خستگی را به‌شدت بالا می‌برند. همچنین «بتن اصلاح‌شده با پلیمر (PMC/LMC)» (افزودن لاتکس SBR/اکریلیک) چسبندگی و نفوذناپذیری روکش پل‌ها و ملات‌های ترمیمی را بهبود می‌دهد و «بتن پلیمری (PC)» (بدون سیمان پرتلند، با رزین اپوکسی/پلی‌استر) برای تعمیرات فوق‌سریع و مقاومت شیمیایی شدید به کار می‌رود.',
+    ],
+    conceptualExplanationEn: [
+      '1) Self-Consolidating Concrete (SCC — CT-17; ACI 237R, EFNARC, ASTM C1611/C1621): Flows and consolidates under self-weight without vibration while resisting segregation. Governed by three pillars: (a) Filling Ability—Slump Flow diameter (SF1: 550–650, SF2: 660–750, SF3: 760–850 mm) and $T_{50}$ viscosity time (2–5 s); (b) Passing Ability—J-Ring delta ($\\Delta = \\text{SF} - \\text{J-Ring} \\le 25\\;\\text{mm}$ no blocking, $\\le 50\\;\\text{mm}$ minimal) and L-Box ratio ($H_2/H_1 \\ge 0.80$); (c) Segregation Resistance—Visual Stability Index ($\\text{VSI} = 0\\text{–}1$ pass; $2\\text{–}3$ fail). Mixes use high powder content ($450\\text{–}600\\;\\text{kg/m}^3$), reduced coarse-aggregate volume (~28–32%), PCE superplasticizer, and optional VMA.',
+      '2) HPC & UHPC (CT-18; Aïtcin, ACI 239R, ASTM C1856): HPC optimizes durability and constructability alongside strength ($60\\text{–}100\\;\\text{MPa}$, $w/cm \\approx 0.25\\text{–}0.35$, 7–10% silica fume). UHPC eliminates coarse aggregate, optimizes dense particle packing (fine quartz sand, silica fume, quartz flour, $w/cm \\approx 0.18\\text{–}0.24$, ~2% vol. micro steel fibers) to achieve $f\'_c \\ge 120\\text{–}150\\;\\text{MPa}$ and sustained tensile ductility. Because ultra-low $w/cm$ induces self-desiccation and severe autogenous shrinkage, immediate moist or internal curing is mandatory.',
+      '3) Fiber-Reinforced Concrete (FRC) & Polymer Concrete (CT-19; Bentur & Mindess, ACI 544, ASTM C1609): Micro-fibers (PP, $0.6\\text{–}1.5\\;\\text{kg/m}^3$) control plastic shrinkage cracking and fire spalling but add no structural post-crack strength. Macro-fibers (hooked-end steel $25\\text{–}60\\;\\text{kg/m}^3$ or macro-synthetic/basalt) bridge cracks and deliver residual flexural toughness ($f_{600}, f_{150}$ in ASTM C1609). Polymer-modified concrete (LMC/PMC) enhances bond and impermeability in bridge overlays, while cementless polymer concrete (PC) provides rapid-curing chemical resistance.',
+    ],
+    definitions: [
+      {
+        termFa: 'اسلامپ جریان و شاخص VSI (ASTM C1611)',
+        termEn: 'Slump Flow & Visual Stability Index (ASTM C1611)',
+        defFa: 'میانگین دو قطر عمود بر همِ گستره بتن SCC پس از برداشتن مخروط آبرامز (به میلی‌متر) همراه با ارزیابی چشمی پایداری از ۰ (کاملاً پایدار) تا ۳ (جداشدگی شدید).',
+        defEn: 'Mean orthogonal spread diameter (mm) of SCC after lifting the Abrams cone, paired with VSI stability rating from 0 (highly stable) to 3 (severe segregation).',
+      },
+      {
+        termFa: 'آزمون حلقه J (ASTM C1621) و جعبه L',
+        termEn: 'J-Ring (ASTM C1621) & L-Box Passing Ability Tests',
+        defFa: 'آزمون‌های سنجش توانایی عبور SCC از میان میلگردهای متراکم بدون گیرکردن سنگ‌دانه‌های درشت (Blocking).',
+        defEn: 'Tests quantifying SCC ability to pass through closely spaced reinforcement without coarse-aggregate bridging/blocking.',
+      },
+      {
+        termFa: 'جمع‌شدگی خودزا (Autogenous Shrinkage)',
+        termEn: 'Autogenous Shrinkage (Self-Desiccation)',
+        defFa: 'کاهش حجم داخلی ناشی از مصرف آب منافذ در واکنش هیدراتاسیون بتن‌های با $w/cm < 0.40$ (به‌ویژه HPC و UHPC) حتی بدون تبخیر سطحی.',
+        defEn: 'Internal volumetric contraction from pore-water self-desiccation in low-$w/cm$ ($<0.40$) HPC/UHPC mixtures even when sealed against drying.',
+      },
+      {
+        termFa: 'چقرمگی پس از ترک (ASTM C1609)',
+        termEn: 'Post-Crack Residual Toughness (ASTM C1609)',
+        defFa: 'توانایی جذب انرژی و تحمل تنش خمشی باقی‌مانده ($f_{600}^D, f_{150}^D$) در تیرچه بتن الیافی پس از ترک‌خوردن ماتریس بتنی.',
+        defEn: 'Energy absorption and residual flexural strengths ($f_{600}^D, f_{150}^D$) carried by macro-fibers after first matrix cracking.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'فشار جانبی هیدرواستاتیک کامل SCC روی قالب (ACI 347 / ACI 237R)',
+        nameEn: 'Full Hydrostatic Lateral Formwork Pressure for Fluid SCC',
+        latex: 'p_{\\max} = \\frac{\\rho_c \\, g \\, H}{1000} \\quad (\\text{kPa})',
+        symbolsFa: '$\\rho_c$: چگالی بتن تازه ($\\approx 2380\\;\\text{kg/m}^3$)، $g = 9.81\\;\\text{m/s}^2$، $H$: ارتفاع بتن‌ریزی (m). در SCC بدون تیکسوتروپی سریع، قالب باید برای فشار کامل سیال طراحی شود.',
+        symbolsEn: '$\\rho_c$: fresh density ($\\approx 2380\\;\\text{kg/m}^3$), $g = 9.81\\;\\text{m/s}^2$, $H$: pour height (m). Form ties must resist full liquid head unless thixotropic reduction is verified.',
+      },
+      {
+        nameFa: 'معیار عبورپذیری J-Ring و L-Box در بتن خودتراکم',
+        nameEn: 'SCC Passing Ability Acceptance Criteria (J-Ring & L-Box)',
+        latex: '\\Delta_{\\text{J-Ring}} = \\text{SF} - D_{\\text{J-Ring}} \\le 25\\text{–}50\\;\\text{mm}, \\qquad \\text{PA} = \\frac{H_2}{H_1} \\ge 0.80',
+        symbolsFa: 'اختلاف بیش از ۵۰ mm یا $H_2/H_1 < 0.75$ نشانگر خطر قطعی انسداد سنگ‌دانه‌ها پشت شبکه میلگرد است.',
+        symbolsEn: 'A delta $>50\\;\\text{mm}$ or $H_2/H_1 < 0.75$ signals high blocking risk behind congested rebar cages.',
+      },
+      {
+        nameFa: 'نسبت منظری الیاف (Aspect Ratio) و ضریب تقویت حجمی در FRC',
+        nameEn: 'Fiber Aspect Ratio & Reinforcing Index',
+        latex: '\\text{AR} = \\frac{L_f}{d_f} \\quad (45 \\le \\text{AR} \\le 80 \\text{ typical steel}), \\qquad \\text{RI} = V_f \\cdot \\frac{L_f}{d_f}',
+        symbolsFa: '$L_f$: طول الیاف، $d_f$: قطر معادل، $V_f$: کسر حجمی الیاف. افزایش بیش‌ازحد $\\text{AR}$ و $V_f$ باعث گلوله‌شدن (Fiber Balling) در میکسر می‌شود.',
+        symbolsEn: '$L_f$: fiber length, $d_f$: equivalent diameter, $V_f$: fiber volume fraction. Excessive $\\text{AR}$ or $V_f$ triggers mixer balling.',
+      },
+    ],
+    units: [
+      { quantityFa: 'اسلامپ جریان SCC ($\\text{SF}$)', quantityEn: 'SCC Slump Flow', siUnit: 'mm', noteFa: 'SF1: 550–650؛ SF2: 660–750؛ SF3: 760–850 mm', noteEn: 'SF1: 550–650; SF2: 660–750; SF3: 760–850 mm' },
+      { quantityFa: 'فشار جانبی قالب ($p_{\\max}$)', quantityEn: 'Lateral Form Pressure', siUnit: 'kPa', noteFa: 'در ارتفاع ۴ متر SCC حدود ۹۳.۴ kPa (~۹.۵ تن بر مترمربع!)', noteEn: 'At 4.0 m SCC height ≈ 93.4 kPa' },
+      { quantityFa: 'دوز الیاف فولادی ماکرو', quantityEn: 'Macro Steel Fiber Dosage', siUnit: 'kg/m³ (% vol)', noteFa: '۰.۵٪ حجمی ≈ ۳۹ kg/m³؛ ۱.۰٪ ≈ ۷۸.۵ kg/m³ (در UHPC تا ۲٪)', noteEn: '0.5% vol ≈ 39 kg/m³; 1.0% ≈ 78.5 kg/m³ (up to 2% in UHPC)' },
+    ],
+    workedExample: {
+      titleFa: 'ارزیابی کارگاهی بتن SCC برای ستون پرآرماتور به ارتفاع ۴ متر و محاسبه فشار قالب',
+      titleEn: 'Field Evaluation of an SCC Mix for a 4.0 m Congested Column & Hydrostatic Form Pressure',
+      givenFa: 'یک بچ آزمایشی SCC برای ستون لرزه‌ای ۴.۰ متری ($\\rho_c = 2380\\;\\text{kg/m}^3$) آزمایش شده است: $\\text{SF} = 710\\;\\text{mm}$، $T_{50} = 2.6\\;\\text{s}$، قطر J-Ring برابر $692\\;\\text{mm}$، نسبت L-Box برابر $H_2/H_1 = 0.86$ و شاخص $\\text{VSI} = 0$. (الف) آیا مخلوط تمام معیارهای SCC را پاس می‌کند؟ (ب) حداکثر فشار هیدرواستاتیک طراحی قالب و بولت‌ها چقدر است؟',
+      givenEn: 'A trial SCC batch for a 4.0 m seismic column ($\\rho_c = 2380\\;\\text{kg/m}^3$) yields $\\text{SF} = 710\\;\\text{mm}$, $T_{50} = 2.6\\;\\text{s}$, J-Ring spread $= 692\\;\\text{mm}$, L-Box $H_2/H_1 = 0.86$, and $\\text{VSI} = 0$. (a) Classify and verify SCC acceptance. (b) Compute full hydrostatic formwork pressure.',
+      steps: [
+        {
+          fa: 'طبقه‌بندی پرکنندگی و ویسکوزیته (EFNARC / ASTM C1611):',
+          en: 'Classify filling ability and viscosity:',
+          latex: '\\text{SF} = 710\\;\\text{mm} \\in [660, 750] \\implies \\text{SF2}, \\qquad T_{50} = 2.6\\;\\text{s} \\in (2, 5] \\implies \\text{VS2 (moderate)}',
+        },
+        {
+          fa: 'کنترل عبورپذیری و پایداری (ASTM C1621 & L-Box & VSI):',
+          en: 'Verify passing ability and visual stability:',
+          latex: '\\Delta_{\\text{J-Ring}} = 710 - 692 = 18\\;\\text{mm} \\le 25\\;\\text{mm} \\;(\\text{No Blocking}), \\quad \\frac{H_2}{H_1} = 0.86 \\ge 0.80 \\;(\\text{PA2}), \\quad \\text{VSI} = 0 \\;(\\text{Highly Stable})',
+        },
+        {
+          fa: 'محاسبه فشار هیدرواستاتیک کامل روی پای قالب ستون ۴ متری:',
+          en: 'Compute full hydrostatic pressure at base of 4.0 m column formwork:',
+          latex: 'p_{\\max} = \\frac{2380 \\times 9.81 \\times 4.0}{1000} = 93.39\\;\\text{kPa}',
+        },
+      ],
+      answerFa: 'مخلوط با رده SF2/VS2/PA2 و VSI=0 کاملاً مورد تأیید (PASS) برای ستون سازه‌ای است. بولت‌ها، پشت‌بندها و آب‌بندی درزهای قالب باید برای فشار کامل هیدرواستاتیک $93.4\\;\\text{kPa}$ کنترل شوند و نباید از ویبراتور داخلی روی SCC پایدار استفاده کرد (زیرا موجب جداشدگی شن می‌شود).',
+      answerEn: 'The mix passes all SCC criteria (SF2, VS2, PA2, no blocking, VSI=0). Formwork ties and watertight joints must be designed for $93.4\\;\\text{kPa}$ full liquid head, and internal vibration must NOT be applied to properly proportioned SCC.',
+    },
+    diagramType: 'conc_scc_hpc_frc',
+    diagramCaptionFa: 'مقایسه سه‌گانه بتن‌های مهندسی پیشرفته: آزمایش‌های SCC (جریان، J-Ring و L-Box)، تراکم ذرات HPC/UHPC و منحنی چقرمگی پس از ترک در FRC.',
+    diagramCaptionEn: 'Tri-panel schematic of engineered concretes: SCC fresh tests (Flow, J-Ring, L-Box), HPC/UHPC packing, and FRC post-crack toughness.',
+    commonMistakesFa: [
+      'ویبره‌زدن بتن خودتراکم (SCC) در کارگاه از روی عادت! ویبره‌زدن SCC باعث ته‌نشینی سریع شن و جداشدگی شدید می‌شود.',
+      'نادیده گرفتن فشار هیدرواستاتیک کامل SCC و استفاده از قالب‌های ضعیف بتن معمولی؛ که به بازشدن قالب (Blowout) در پای دیوار و ستون می‌انجامد.',
+      'جایگزین کردن آرماتور اصلی سازه‌ای با الیاف میکرو پلی‌پروپیلن ($0.9\\;\\text{kg/m}^3$) — الیاف میکرو تنها ترک پلاستیک را مهار می‌کنند و هیچ ظرفیت خمشی/برشی پس از ترک ندارند.',
+      'تاخیر در شروع عمل‌آوری مرطوب بتن‌های HPC/UHPC که باعث ترک‌خوردگی سریع جمع‌شدگی خودزا و پلاستیک به دلیل نبود آب‌انداختگی می‌شود.',
+    ],
+    commonMistakesEn: [
+      'Internally vibrating SCC out of habit—vibration triggers rapid coarse-aggregate segregation.',
+      'Under-designing formwork ties for SCC liquid head, risking catastrophic formwork blowout at column/wall bases.',
+      'Confusing micro PP fibers ($0.9\\;\\text{kg/m}^3$) with structural reinforcement—micro-fibers do not provide post-crack load capacity.',
+      'Delaying curing on zero-bleed HPC/UHPC, causing severe plastic and autogenous shrinkage cracking.',
+    ],
+    practicalNotesFa: [
+      'حساسیت SCC به رطوبت ماسه بسیار بالاست: تنها ۱٪ تغییر در رطوبت ماسه ($\\approx 8\\text{–}10\\;\\text{kg/m}^3$ آب) می‌تواند یک مخلوط SF2 عالی را به مخلوط جداشده VSI=3 تبدیل کند؛ سنسور رطوبت آنلاین بچینگ ضروری است.',
+      'در بتن الیافی، الیاف را به‌تدریج روی نوار نقاله یا درون میکسر در حال چرخش اضافه کنید و از ریختن یکجای گونی الیاف برای جلوگیری از گلوله‌شدن (Balling) پرهیز نمایید.',
+    ],
+    practicalNotesEn: [
+      'SCC is acutely sensitive to sand moisture: a 1% moisture swing (~8–10 kg/m³ water) can turn a stable SF2 mix into a VSI=3 segregating batch.',
+      'Dose steel/macro fibers gradually into a revolving mixer rather than dumping bulk bundles to prevent fiber balling.',
+    ],
+    exercises: [
+      {
+        id: 'ct17_ex1',
+        questionFa: 'یک مخلوط SCC دارای $\\text{SF} = 720\\;\\text{mm}$ و $\\text{VSI} = 0$ است اما اختلاف J-Ring آن $62\\;\\text{mm}$ و $H_2/H_1 = 0.64$ به دست آمده است. عیب مخلوط چیست و چگونه اصلاح می‌شود؟',
+        questionEn: 'An SCC batch measures $\\text{SF} = 720\\;\\text{mm}$ and $\\text{VSI} = 0$, but J-Ring $\\Delta = 62\\;\\text{mm}$ and L-Box $H_2/H_1 = 0.64$. Diagnose the defect and prescribe the fix.',
+        solutionFa: 'مخلوط دچار «انسداد بین میلگردها (Blocking)» است. راهکار: کاهش حداکثر اندازه اسمی شن (مثلاً از ۱۹ به ۱۲.۵ mm) و کاهش کسر حجمی سنگ‌دانه درشت به حدود ۲۸–۳۲٪ همراه با افزایش جزئی حجم ملات.',
+        solutionEn: 'Rebar blocking failure. Fix: reduce maximum aggregate size (e.g., 19 to 12.5 mm) and lower coarse-aggregate volume fraction to ~28–32% while modestly increasing mortar volume.',
+      },
+      {
+        id: 'ct18_ex2',
+        questionFa: 'چرا در بتن فوق‌توانمند (UHPC) معمولاً از سنگ‌دانه درشت (شن) استفاده نمی‌شود؟',
+        questionEn: 'Why is coarse aggregate typically omitted from Ultra-High-Performance Concrete (UHPC)?',
+        solutionFa: 'حذف شن درشت باعث حذف ناحیه ضعیف ITZ ضخیم، کاهش اختلاف سختی بین ماتریس و سنگ‌دانه و دستیابی به تراکم ذرات بسیار همگن و یکپارچه با مقاومت فشاری بالای ۱۲۰–۱۵۰ MPa می‌شود.',
+        solutionEn: 'Eliminating coarse aggregate removes weak thick ITZ zones and stiffness mismatches, achieving ultra-dense homogeneous packing capable of 120–150+ MPa.',
+      },
+    ],
+    summaryFa:
+      'بتن‌های SCC، HPC/UHPC و FRC هر یک پاسخی هدفمند به یک چالش مهندسی خاص هستند: SCC تراکم بی‌نقص در مقاطع پرآرماتور را ممکن می‌کند، HPC/UHPC دوام و مقاومت فوق‌العاده را با تراکم ذرات بهینه می‌آفریند، و FRC با الیاف ماکرو تردی ذاتی بتن را به چقرمگی پس از ترک تبدیل می‌سازد.',
+    summaryEn:
+      'SCC, HPC/UHPC, and FRC each target distinct engineering frontiers: SCC achieves vibration-free filling in congested steel, HPC/UHPC delivers extreme durability and strength through particle packing, and macro-FRC transforms brittle fracture into ductile post-crack toughness.',
+    references: [
+      'Aïtcin, P.-C. — High Performance Concrete (E & FN Spon)',
+      'Bentur, A., & Mindess, S. — Fibre Reinforced Cementitious Composites (Taylor & Francis)',
+      'ACI 237R — Self-Consolidating Concrete & EFNARC Guidelines',
+      'ACI 239R / ASTM C1856 — Ultra-High-Performance Concrete (UHPC)',
+      'ACI 544 / ASTM C1609 — Fiber-Reinforced Concrete Flexural Performance',
+    ],
+    recommendedCalcId: 'concrete_lab',
+    recommendedConcreteMode: 'mix_design',
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'رده‌بندی‌های SCC (EFNARC / ASTM C1611 / C1621)، طراحی UHPC (ACI 239R) و چقرمگی FRC (ASTM C1609) نیازمند تأیید با بچ آزمایشی کارگاهی و کنترل کامل فشار هیدرواستاتیک قالب‌بندی هستند.',
+      standardDisclaimerEn:
+        'SCC bands (EFNARC / ASTM C1611 / C1621), UHPC mixes (ACI 239R), and FRC toughness (ASTM C1609) require jobsite trial-batch verification and full hydrostatic formwork checks.',
+      interactiveSandboxType: 'concrete_durability_special_lab',
+      interactiveSandboxDefaultTab: 'scc_flow_lab9',
+      bibliographyIds: ['bib_aitcin_hpc', 'bib_bentur_frc', 'bib_mehta_monteiro', 'bib_aci_portal', 'bib_astm_c09'],
+      physicalInterpretationFa:
+        'در SCC، تعادل میان تنش تسلیم پایین (برای جریان آزاد) و ویسکوزیته پلاستیک کافی (برای معلق نگه‌داشتن سنگ‌دانه‌ها) کلید موفقیت است؛ در HPC/UHPC حذف فضاهای خالی ریزساختار و در FRC دوختن ترک‌ها با پل‌های الیافی فیزیک حاکم را می‌سازند.',
+      physicalInterpretationEn:
+        'SCC balances near-zero yield stress (free flow) against adequate plastic viscosity (aggregate suspension); HPC/UHPC eliminates capillary flaws; FRC stitches open cracks via fiber pullout.',
+      tieredExercises: [
+        {
+          id: 'ct17_q1',
+          category: 'quiz',
+          categoryFa: 'آزمون SCC (آزمایشگاه ۹)',
+          categoryEn: 'SCC Lab 9 Quiz',
+          questionFa: 'اگر در آزمایش اسلامپ جریان SCC، یک «هاله ملات و آب» به عرض ۱۵ mm پیرامون دایره بتن و توده شن در مرکز دیده شود (VSI = 3)، کدام اقدام اصلاحی صحیح است؟',
+          questionEn: 'If an SCC slump-flow patty displays a 15 mm mortar/water halo and central aggregate pile (VSI = 3), which corrective action is right?',
+          optionsFa: [
+            'افزودن ۱۰ لیتر آب به میکسر برای یکنواخت شدن',
+            'کاهش دوز فوق‌روان‌کننده PCE و افزودن اصلاح‌کننده ویسکوزیته (VMA) یا افزایش پودر (پودر سنگ‌آهک/SCM)',
+            'افزایش اندازه شن به ۳۸ میلی‌متر',
+            'استفاده از ویبراتور میله‌ای سنگین هنگام بتن‌ریزی',
+          ],
+          optionsEn: [
+            'Add 10 L/m³ of extra mixing water',
+            'Reduce PCE superplasticizer dosage and add VMA or increase fine powder (limestone filler/SCM)',
+            'Increase coarse aggregate size to 38 mm',
+            'Apply heavy internal vibration during placement',
+          ],
+          correctIndex: 1,
+          solutionFa: 'VSI=3 نشانه جداشدگی شدید ناشی از بیش‌دوز PCE یا کمبود ویسکوزیته/پودر است؛ کاهش PCE و افزودن VMA یا ریزدانه پایداری را بازمی‌گرداند.',
+          solutionEn: 'VSI=3 indicates severe segregation from excess PCE or insufficient viscosity/powder; trimming PCE and adding VMA/fines restores stability.',
+        },
+        {
+          id: 'ct19_q2',
+          category: 'quiz',
+          categoryFa: 'آزمون FRC و UHPC',
+          categoryEn: 'FRC & UHPC Quiz',
+          questionFa: 'کدام عبارت درباره مقایسه الیاف میکرو پلی‌پروپیلن (PP) و الیاف ماکرو فولادی قلاب‌دار صحیح است؟',
+          questionEn: 'Which statement accurately compares micro polypropylene (PP) fibers and macro hooked-end steel fibers?',
+          optionsFa: [
+            'الیاف میکرو PP ظرفیت خمشی پس از ترک بالاتری از الیاف فولادی ایجاد می‌کنند.',
+            'الیاف میکرو PP برای کنترل ترک جمع‌شدگی پلاستیک و کاهش پوسته‌شدن حریق مؤثرند، اما چقرمگی سازه‌ای پس از ترک را الیاف ماکرو ایجاد می‌کنند.',
+            'هر دو نوع الیاف می‌توانند ۱۰۰٪ میلگردهای طولی تیر بتنی را حذف کنند.',
+            'الیاف فولادی در دمای ۱۶۵°C ذوب شده و بخار حریق را تخلیه می‌کنند.',
+          ],
+          optionsEn: [
+            'Micro PP fibers provide higher structural post-crack flexural capacity than steel fibers.',
+            'Micro PP fibers control plastic shrinkage and explosive fire spalling, whereas macro fibers deliver structural post-crack toughness.',
+            'Both fiber types completely replace longitudinal flexural rebar in beams.',
+            'Steel fibers melt at 165°C to vent fire steam pressure.',
+          ],
+          correctIndex: 1,
+          solutionFa: 'الیاف میکرو PP با سطح ویژه بالا ترک‌های پلاستیک را می‌گیرند و در حریق (~۱۶۵°C) ذوب می‌شوند؛ اما باربری پس از ترک در آزمون ASTM C1609 حاصل الیاف ماکرو است.',
+          solutionEn: 'Micro PP fibers curb plastic cracking and melt at ~165°C to vent steam, while macro fibers supply ASTM C1609 post-crack residual strength.',
+        },
+      ],
+      qualityRubric: { depth25: 25, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
+  f5_special_sustainable_conc: {
+    subtopicId: 'f5_special_sustainable_conc',
+    facultyId: 'fac05',
+    code: 'CT-518',
+    titleFa: 'بتن‌های ویژه، بتن حجیم، پیش‌ساخته/پیش‌تنیده، بتن کم‌کربن/بازیافتی و چاپ سه‌بعدی — CT-20 تا CT-24',
+    titleEn: 'Special, Mass, Precast/Prestressed, Sustainable Low-Carbon/RCA & 3D-Printed Concretes — CT-20 to CT-24',
+    prerequisitesFa: [
+      'شیمی هیدراتاسیون، گرمازایی سیمان و مکمل‌های سیمانی (SCM) در CT-03 و CT-06',
+      'عمل‌آوری بخار، بلوغ بتن و آستانه اترینگایت تأخیری (DEF) در CT-13',
+      'دوام، کلرید و رئولوژی SCC در CT-15 و CT-17',
+    ],
+    prerequisitesEn: [
+      'Hydration heat chemistry & SCM reactions (CT-03, CT-06)',
+      'Steam curing, maturity & DEF temperature limits (CT-13)',
+      'Durability, chloride caps & SCC rheology (CT-15, CT-17)',
+    ],
+    learningObjectivesFa: [
+      'الزامات و ضریب تعدیل سازه‌ای ($\\lambda$) بتن سبک سازه‌ای (ACI 213R) و مخاطرات جداشدگی/فشار قالب در بتن سنگین سپر تشعشع (ASTM C637) را تحلیل کند.',
+      'اصول فناوری و اجرای شاتکریت (تر/خشک و Rebound)، بتن غلتکی (RCC)، بتن‌ریزی زیرآب با لوله ترمی و کنترل حرارتی بتن حجیم (ACI 207.1R: $T_{\\max} \\le 70^\\circ\\text{C}$ و $\\Delta T \\le 20^\\circ\\text{C}$) را طراحی کند.',
+      'الزامات فناوری تولید در کارخانه‌های پیش‌ساخته و پیش‌تنیده (مقاومت زودرس بالا، کلرید نزدیک صفر و مهار دمای بخار برای پیشگیری از DEF) را تبیین کند.',
+      'راهبردهای واقعی کربن‌زدایی بتن (جایگزینی کلینکر، سیمان LC3، ژئوپلیمرها، مدیریت جذب آب سنگ‌دانه بازیافتی RCA) و پنجره رئولوژیک چاپ سه‌بعدی بتن (3DCP) و بتن خودترمیم را ارزیابی کند.',
+    ],
+    learningObjectivesEn: [
+      'Analyze structural lightweight concrete density and ACI $\\lambda$ factors (ACI 213R) alongside heavyweight radiation-shielding concrete placement risks (ASTM C637).',
+      'Specify shotcrete (wet/dry rebound), RCC, tremie underwater placement, and mass-concrete thermal control ($T_{\\max} \\le 70^\\circ\\text{C}$, $\\Delta T \\le 20^\\circ\\text{C}$ per ACI 207.1R).',
+      'Explain precast/prestressed plant concrete requirements: high early strength, near-zero chloride limits, low creep/shrinkage, and steam-curing DEF temperature caps.',
+      'Quantify concrete decarbonization (SCM/LC3 blends, geopolymers), RCA adhered-mortar absorption penalties, and 3DCP pumpability–buildability rheology & self-healing mechanisms.',
+    ],
+    introductionFa:
+      'آخرین درس مسیر «تکنولوژی بتن» (CT-20 تا CT-24) شما را به مرزهای تخصصی و آینده مهندسی بتن می‌برد: از بتن‌های سبک لیکا و سنگین نیروگاه‌های هسته‌ای تا شاتکریت تونل، سدهای RCC، پی‌های عظیم بتن حجیم، کارخانه‌های قطعات پیش‌تنیده، و در نهایت تحول بزرگ قرن بیست‌ویکم یعنی «بتن کم‌کربن (LC3)، سنگ‌دانه بازیافتی (RCA) و چاپ سه‌بعدی بتن (3DCP)». با تکمیل این درس، تمام ۲۴ ماژول مسیر الف (تکنولوژی بتن) را با تسلط کامل به پایان می‌رسانید!',
+    introductionEn:
+      'This capstone Track A lesson (CT-20 to CT-24) spans specialized and frontier concrete technologies: structural lightweight and radiation-shielding heavyweight concretes, shotcrete/RCC/tremie/mass concrete, precast/prestressed production physics, and 21st-century decarbonization (LC3, geopolymers, RCA) plus 3D concrete printing (3DCP) and self-healing systems—completing all 24 Track A Concrete Technology modules.',
+    conceptualExplanationFa: [
+      '۱) بتن سبک و بتن سنگین (CT-20): «بتن سبک سازه‌ای» ($\\rho \\approx 1440\\text{–}1920\\;\\text{kg/m}^3$ با سنگ‌دانه منبسط‌شده لیکا/شیل/اسلیت، $f\'_c \\ge 17\\;\\text{MPa}$ طبق ACI 213R و ASTM C330) بار مرده و نیروی زلزله را کاهش می‌دهد، اما به دلیل مقاومت کششی پایین‌تر سنگ‌دانه متخلخل، در طراحی برش و مهاری ACI 318 / مبحث نهم ضریب تعدیل $\\lambda$ (بین ۰.۷۵ تا ۰.۸۵ برای سبک‌دانه کامل و ماسه‌سبک) اعمال می‌شود و سنگ‌دانه سبک حتماً باید پیش‌اشباع (Pre-wetted) مصرف شود تا افت اسلامپ شدید رخ ندهد. در سوی مقابل، «بتن سنگین» ($\\rho \\approx 2900\\text{–}4500\\;\\text{kg/m}^3$ با باریت، مگنتیت، هماتیت یا ساچمه فولادی — ASTM C637) برای سپر پرتوی بیمارستان‌ها و نیروگاه‌ها به کار می‌رود و نیازمند اسلامپ پایین، کنترل شدید جداشدگی و قالب‌های فوق‌قوی است.',
+      '۲) شاتکریت، RCC، زیرآب و بتن حجیم (CT-21): در «شاتکریت» (ACI 506R) روش تر (Wet-mix) کیفیت یکنواخت‌تر و گردوغبار/پس‌زدن (Rebound) کمتری ($5\\text{–}15\\%$) نسبت به روش خشک ($15\\text{–}35\\%$) دارد؛ زاویه نازل باید عمود بر سطح ($90^\\circ$) باشد. «بتن غلتکی (RCC)» مخلوطی بسیار خشک (اسلامپ صفر) است که با غلتک ویبراتوری متراکم شده و با سرعت بالا در سدها و روسازی‌های سنگین اجرا می‌شود. در «بتن‌ریزی زیرآب» باید از لوله ترمی (Tremie) با سرِ همیشه مدفون در بتن تازه (حداقل ۱ تا ۱.۵ متر) همراه با افزودنی ضدشست‌وشو (Anti-Washout) استفاده کرد تا بتن هرگز در آب آزاد سقوط نکند. در «بتن حجیم» (Mass Concrete — ابعاد کوچک‌تر $\\ge 0.9\\text{–}1.2\\;\\text{m}$ مانند پی رادیه عمیق یا سد، ACI 207.1R)، گرمای هیدراسیون در هسته به دام افتاده و دو خطر می‌آفریند: (الف) عبور دمای هسته از $70^\\circ\\text{C}$ که خطر اترینگایت تأخیری (DEF) ایجاد می‌کند؛ و (ب) اختلاف دمای هسته تا سطح ($\\Delta T > 20^\\circ\\text{C}$) که سطح سردشده را تحت کشش شدید و ترک‌خوردگی حرارتی قرار می‌دهد. راهکار: جایگزینی ۴۰–۶۵٪ سیمان با سرباره/خاکستر بادی، پیش‌خنک‌سازی با یخ پولکی یا نیتروژن مایع، عایق حرارتی روی سطح و در پروژه‌های عظیم، لوله‌های آب سرد (Post-Cooling Pipes).',
+      '۳) بتن پیش‌ساخته و پیش‌تنیده از دید فناوری تولید (CT-22): در کارخانه‌های قطعات پیش‌ساخته و تیرهای پل پیش‌تنیده (PCI MNL-116)، بازکردن قالب یا بریدن کابل‌ها ظرف ۱۸–۲۴ ساعت نیازمند مقاومت انتقال بالا (معمولاً $f\'_{ci} \\ge 28\\text{–}35\\;\\text{MPa}$)، مدول $E_c$ بالا و خزش/جمع‌شدگی بسیار کم (برای کاهش افت پیش‌تنیدگی) است. دو خط قرمز مطلق در این بخش وجود دارد: (۱) «کلرید نزدیک به صفر» (حداکثر ۰.۰۶٪ جرم سیمان در ACI 318 — زیرا تاندون‌های پیش‌تنیده تحت تنش کششی شدید مستعد خوردگی تنشی و گسیختگی ناگهانی‌اند!)؛ و (۲) «کنترل دقیق چرخه عمل‌آوری بخار» شامل زمان تأخیر پیش از گرمایش (Preset Period حداقل ۳–۴ ساعت)، نرخ گرمایش آرام ($\\le 20^\\circ\\text{C/hr}$) و سقف مطلق دمای بتن ($\\le 65\\text{–}70^\\circ\\text{C}$) برای جلوگیری از DEF.',
+      '۴) بتن پایدار، کم‌کربن (LC3)، ژئوپلیمرها، بازیافتی (RCA) و فناوری‌های نوین 3DCP (CT-23 و CT-24): صنعت سیمان حدود ۷–۸٪ انتشار جهانی $\\text{CO}_2$ را تشکیل می‌دهد (۶۰٪ ناشی از تکلیس سنگ‌آهک $\\text{CaCO}_3 \\to \\text{CaO} + \\text{CO}_2$ و ۴۰٪ از سوخت کوره). مؤثرترین راهبرد واقعی کربن‌زدایی، کاهش ضریب کلینکر با SCMها و به‌ویژه «سیمان رس تکلیس‌شده و سنگ‌آهک (LC3)» (۵۰٪ کلینکر + ۳۰٪ رس کلسینه + ۱۵٪ سنگ‌آهک + ۵٪ گچ) است که انتشار کربن را ۳۰–۴۰٪ کاهش داده و دوام کلریدی عالی می‌دهد. «بتن‌های فعال‌شده قلیایی / ژئوپلیمرها» بدون کلینکر پرتلند مقاومت شیمیایی بالایی دارند اما نیازمند مدیریت ایمنی فعال‌سازهای قلیایی قوی و استانداردسازی کارگاهی‌اند. در «سنگ‌دانه بتنی بازیافتی (RCA)»، ملات قدیمی چسبیده به دانه باعث افزایش جذب آب (+۳ تا +۶٪)، افت جزئی مدول الاستیسیته و افزایش جمع‌شدگی خشک‌شدن می‌شود؛ بنابراین پیش‌اشباع SSD و محدودکردن جایگزینی (معمولاً ۲۰–۳۰٪ در بتن سازه‌ای) ضروری است. در «چاپ سه‌بعدی بتن (3DCP — RILEM TC 276)»، هنر اصلی حل تضاد رئولوژیک بین «قابلیت پمپاژ و اکستروژن روان از نازل» و «ساخت‌پذیری فوری (Buildability — تیکسوتروپی سریع برای تحمل وزن لایه‌های بالایی بدون قالب)» است، ضمن آنکه پیوند بین‌لایه‌ای (جلوگیری از درز سرد) و ادغام آرماتور کششی همچنان چالش‌های کلیدی مهندسی‌اند. در کنار آن، «بتن خودترمیم» (میکروکپسول‌های باکتریایی تولیدکننده کلسیت یا بلورسازهای کریستالی) و «نانوسیلیس» افق‌های نوین افزایش عمر مفید سازه‌اند.',
+    ],
+    conceptualExplanationEn: [
+      '1) Lightweight & Heavyweight Concrete (CT-20): Structural lightweight concrete ($1440\\text{–}1920\\;\\text{kg/m}^3$, ACI 213R / ASTM C330) reduces dead load and seismic inertia, requiring ACI 318 $\\lambda$ reduction factors ($0.75\\text{–}0.85$) for shear/development and pre-wetted porous aggregates. Heavyweight shielding concrete ($2900\\text{–}4500\\;\\text{kg/m}^3$ with barite/magnetite/hematite, ASTM C637) blocks ionizing radiation but demands low slump and reinforced formwork.',
+      '2) Shotcrete, RCC, Underwater Tremie & Mass Concrete (CT-21): Wet-mix shotcrete (ACI 506R) minimizes dust and rebound (5–15%) compared with dry-mix (15–35%). Zero-slump RCC achieves rapid dam/pavement compaction via vibratory rollers. Underwater concrete requires a continuously embedded tremie pipe ($\\ge 1\\text{–}1.5\\;\\text{m}$) with anti-washout admixtures. Mass concrete (ACI 207.1R, least dimension $\\ge 0.9\\text{–}1.2\\;\\text{m}$) must cap core temperature ($\\le 70^\\circ\\text{C}$ against DEF) and core-to-surface gradient ($\\Delta T \\le 20^\\circ\\text{C}$) using high SCM replacement, chilled water/shaved ice, surface insulation, or cooling pipes.',
+      '3) Precast & Prestressed Production Concrete (CT-22): Requires rapid transfer strength ($f\'_{ci}$ in 18–24 h), low creep/shrinkage, strict near-zero chloride limits ($\\le 0.06\\%$ by cement mass in ACI 318 to prevent stress-corrosion failure of tendons), and disciplined steam-curing profiles (3–4 h preset delay, $\\le 20^\\circ\\text{C/h}$ ramp, peak concrete temp $\\le 65\\text{–}70^\\circ\\text{C}$ to prevent DEF).',
+      '4) Sustainable Low-Carbon Concrete, RCA & 3DCP (CT-23, CT-24): Clinker calcination and kiln fuel drive ~7–8% of global CO₂. Practical decarbonization relies on clinker reduction via GGBFS, fly ash, and LC3 (50% clinker / 30% calcined clay / 15% limestone / 5% gypsum — cutting CO₂ by 30–40%) alongside alkali-activated geopolymers. Recycled Concrete Aggregate (RCA) carries porous adhered mortar (+3–6% absorption), requiring SSD pre-wetting and shrinkage checks. 3D-Printed Concrete (3DCP, RILEM TC 276) balances pumpability/extrudability against immediate thixotropic buildability while managing cold-joint interlayer bond and structural steel integration; bio-calcite self-healing and nano-silica target next-generation durability.',
+    ],
+    definitions: [
+      {
+        termFa: 'بتن حجیم و معیار دوگانه حرارتی (ACI 207.1R)',
+        termEn: 'Mass Concrete & Dual Thermal Limits (ACI 207.1R)',
+        defFa: 'هر حجم بتنی که گرمای هیدراسیون آن مستلزم تدابیر کنترل دما باشد؛ مرزهای مرجع کلاسیک: دمای اوج هسته $\\le 70^\\circ\\text{C}$ (پیشگیری از DEF) و اختلاف دمای هسته تا سطح $\\Delta T \\le 20^\\circ\\text{C}$ (پیشگیری از ترک حرارتی).',
+        defEn: 'Concrete volume requiring hydration-heat management; classic benchmarks cap core peak at $\\le 70^\\circ\\text{C}$ (DEF) and core-to-surface $\\Delta T \\le 20^\\circ\\text{C}$ (thermal cracking).',
+      },
+      {
+        termFa: 'سیمان کم‌کربن LC3 (Limestone Calcined Clay Cement)',
+        termEn: 'LC3 (Limestone Calcined Clay Cement)',
+        defFa: 'سیمان آمیخته سه‌جزئی (حدود ۵۰٪ کلینکر، ۳۰٪ رس کلسینه‌شده، ۱۵٪ پودر سنگ‌آهک، ۵٪ گچ) که ضمن کاهش ۳۰–۴۰٪ کربن نهفته، ساختار منافذ را علیه کلرید به‌شدت متراکم می‌کند.',
+        defEn: 'Ternary blended cement (~50% clinker, 30% calcined clay, 15% limestone, 5% gypsum) cutting embodied CO₂ by 30–40% with superior chloride resistance.',
+      },
+      {
+        termFa: 'سنگ‌دانه بتنی بازیافتی (RCA — Recycled Concrete Aggregate)',
+        termEn: 'Recycled Concrete Aggregate (RCA)',
+        defFa: 'سنگ‌دانه حاصل از خردایش بتن‌های تخریبی که به دلیل «ملات چسبیده قدیمی» جذب آب بالاتر و چگالی کمتری نسبت به سنگ‌دانه طبیعی دارد.',
+        defEn: 'Crushed demolished concrete aggregate carrying porous adhered mortar, resulting in higher absorption and lower specific gravity than virgin stone.',
+      },
+      {
+        termFa: 'ساخت‌پذیری در چاپ سه‌بعدی بتن (3DCP Buildability)',
+        termEn: '3DCP Buildability (Thixotropic Structural Build-Up)',
+        defFa: 'توانایی لایه اکسترودشده بتن چاپ سه‌بعدی در حفظ هندسه و تحمل وزن لایه‌های بعدی بدون کمانش پلاستیک یا ریزش، بدون نیاز به قالب.',
+        defEn: 'Ability of extruded 3D-printed concrete filaments to retain shape and support successive layers without formwork collapse.',
+      },
+    ],
+    formulas: [
+      {
+        nameFa: 'کربن نهفته تقریبی مخلوط بتن (Embodied CO₂e)',
+        nameEn: 'Approximate Embodied Carbon of Concrete Mix',
+        latex: '\\text{CO}_{2,\\text{mix}} = m_{\\text{binder}} \\cdot \\text{EF}_{\\text{binder}} + \\text{CO}_{2,\\text{agg+transport}} \\quad (\\text{kg CO}_2\\text{e/m}^3)',
+        symbolsFa: '$\\text{EF}_{\\text{OPC}} \\approx 0.84\\;\\text{kg CO}_2/\\text{kg}$، در حالی که برای سرباره ۴۰٪ حدود $0.54$ و برای LC3 حدود $0.51\\;\\text{kg CO}_2/\\text{kg}$ است.',
+        symbolsEn: '$\\text{EF}_{\\text{OPC}} \\approx 0.84\\;\\text{kg CO}_2/\\text{kg}$, dropping to $\\approx 0.54$ (40% slag) and $\\approx 0.51$ (LC3).',
+      },
+      {
+        nameFa: 'برآورد آموزشی افزایش دمای نیمه‌آدیاباتیک هسته بتن حجیم',
+        nameEn: 'Educational Semi-Adiabatic Mass Concrete Core Temperature Estimate',
+        latex: 'T_{\\text{peak}} = T_{\\text{place}} + \\Delta T_{\\text{ad}} \\cdot f_{\\text{SCM}} \\cdot f_{\\text{ret}}(D_{\\min}) \\le 70^\\circ\\text{C}, \\qquad \\Delta T_{\\text{core-surf}} \\le 20^\\circ\\text{C}',
+        symbolsFa: 'افزایش دمای آدیاباتیک OPC حدود $12\\text{–}14^\\circ\\text{C}$ به ازای هر $100\\;\\text{kg/m}^3$ سیمان است؛ جایگزینی با سرباره یا پوزولان ($f_{\\text{SCM}} \\approx 0.72\\text{–}0.80$) و خنک‌کردن بتن اولیه ($T_{\\text{place}}$) دمای اوج را مهار می‌کند.',
+        symbolsEn: 'OPC adiabatic rise is roughly $12\\text{–}14^\\circ\\text{C}$ per $100\\;\\text{kg/m}^3$ binder; SCM replacement ($f_{\\text{SCM}}$) and pre-cooling $T_{\\text{place}}$ keep peak temp safe.',
+      },
+      {
+        nameFa: 'ضریب تعدیل بتن سبک سازه‌ای در ACI 318 / مبحث نهم ($\\lambda$)',
+        nameEn: 'ACI 318 Structural Lightweight Concrete Factor ($\\lambda$)',
+        latex: '\\lambda = 0.75 \\text{ (all-lightweight)}, \\quad \\lambda = 0.85 \\text{ (sand-lightweight)}, \\quad \\lambda = 1.00 \\text{ (normalweight)}',
+        symbolsFa: 'ضریب $\\lambda$ مستقیماً در ظرفیت برشی بتن ($V_c$) و طول مهاری میلگرد ($\\ell_d$) در طراحی سازه اثر می‌گذارد (پل میان مسیر الف و مسیر ب).',
+        symbolsEn: '$\\lambda$ directly modifies concrete shear capacity ($V_c$) and rebar development length ($\\ell_d$) in Track B structural design.',
+      },
+    ],
+    units: [
+      { quantityFa: 'شدت کربن نهفته بتن', quantityEn: 'Embodied Carbon Intensity', siUnit: 'kg CO₂e/m³', noteFa: 'بتن OPC 400 kg: ~۳۶۴ kg CO₂/m³؛ با LC3 یا سرباره ۴۰٪: ~۲۳۰–۲۴۵ kg CO₂/m³', noteEn: '400 kg OPC ≈ 364 kg CO₂/m³; LC3/40% slag ≈ 230–245 kg CO₂/m³' },
+      { quantityFa: 'سقف دمای هسته و گرادیان بتن حجیم', quantityEn: 'Mass Concrete Thermal Limits', siUnit: '°C', noteFa: 'سقف DEF: ۷۰°C؛ گرادیان هسته تا سطح: ۲۰°C (ACI 207.1R)', noteEn: 'DEF cap: 70°C; core-to-surface ΔT cap: 20°C' },
+      { quantityFa: 'چگالی بتن سبک / معمولی / سنگین', quantityEn: 'Concrete Unit Weight Spectrum', siUnit: 'kg/m³', noteFa: 'سبک سازه‌ای ≤ ۱۹۲۰؛ معمولی ~۲۳۵۰–۲۴۰۰؛ سنگین سپر پرتوی ≥ ۲۹۰۰', noteEn: 'Lightweight ≤ 1920; normal ~2350–2400; heavyweight ≥ 2900' },
+    ],
+    workedExample: {
+      titleFa: 'تحلیل حرارتی و ردپای کربن پی رادیه حجیم ۲.۲ متری: سیمان OPC خالص در برابر سرباره ۴۰٪ و LC3',
+      titleEn: 'Thermal & Carbon Audit of a 2.2 m Mass Concrete Mat Foundation: 100% OPC vs. 40% Slag & LC3',
+      givenFa: 'یک پی رادیه حجیم به ضخامت $D_{\\min} = 2.2\\;\\text{m}$ با عیار کل مواد سیمانی $400\\;\\text{kg/m}^3$ در دمای بتن‌ریزی تابستانی $28^\\circ\\text{C}$ اجرا می‌شود. گزینه الف (۱۰۰٪ OPC) را با گزینه ب (۴۰٪ سرباره GGBFS و کاهش دمای بتن‌ریزی با یخ پولکی به $20^\\circ\\text{C}$) و گزینه ج (سیمان LC3 در دمای $20^\\circ\\text{C}$) از نظر دمای هسته، گرادیان $\\Delta T$ و انتشار $\\text{CO}_2$ مقایسه کنید.',
+      givenEn: 'A 2.2 m thick mass mat foundation uses $400\\;\\text{kg/m}^3$ total binder. Compare Option A (100% OPC placed at $28^\\circ\\text{C}$) against Option B (40% GGBFS slag pre-cooled to $20^\\circ\\text{C}$) and Option C (LC3 pre-cooled to $20^\\circ\\text{C}$) for core temperature, thermal gradient, and embodied CO₂.',
+      steps: [
+        {
+          fa: 'گزینه الف (۱۰۰٪ OPC در $28^\\circ\\text{C}$): ضریب حفظ حرارت در $2.2\\;\\text{m}$ حدود $0.92$ است:',
+          en: 'Option A (100% OPC at $28^\\circ\\text{C}$, retention factor $\\approx 0.92$):',
+          latex: '\\Delta T_{\\text{rise}} \\approx 4.0 \\times 12.5 \\times 1.0 \\times 0.92 = 46.0^\\circ\\text{C} \\implies T_{\\text{peak}} = 28 + 46 = 74.0^\\circ\\text{C} > 70^\\circ\\text{C}\\;(\\text{DEF FAIL!})',
+        },
+        {
+          fa: 'کربن نهفته گزینه الف و گرادیان هسته تا سطح ($\\approx 64\\%$ خیز دما):',
+          en: 'Option A embodied CO₂ and core-to-surface differential (~64% of rise):',
+          latex: '\\Delta T_{\\text{core-surf}} \\approx 29.5^\\circ\\text{C} > 20^\\circ\\text{C}\\;(\\text{CRACK RISK}), \\qquad \\text{CO}_2 = 400(0.84) + 28 = 364\\;\\text{kg/m}^3',
+        },
+        {
+          fa: 'گزینه ب (۴۰٪ سرباره GGBFS + پیش‌خنک‌سازی به $20^\\circ\\text{C}$):',
+          en: 'Option B (40% GGBFS slag + ice pre-cooling to $20^\\circ\\text{C}$):',
+          latex: '\\Delta T_{\\text{rise}} \\approx 46.0 \\times 0.72 = 33.1^\\circ\\text{C} \\implies T_{\\text{peak}} = 53.1^\\circ\\text{C} \\le 70^\\circ\\text{C}\\;(\\text{SAFE}), \\quad \\text{CO}_2 = 400(0.54) + 28 = 244\\;\\text{kg/m}^3\\;(-33\\%)',
+        },
+        {
+          fa: 'گزینه ج (سیمان LC3 در $20^\\circ\\text{C}$): دمای هسته حدود $55.9^\\circ\\text{C}$ (ایمن از DEF) و کاهش کربن تا ۳۶٪:',
+          en: 'Option C (LC3 at $20^\\circ\\text{C}$): core temp $\\approx 55.9^\\circ\\text{C}$ (DEF-safe) and 36% CO₂ savings:',
+          latex: '\\text{CO}_{2,\\text{LC3}} = 400(0.51) + 28 = 232\\;\\text{kg CO}_2\\text{e/m}^3 \\quad (\\text{Savings} = 36.3\\%)',
+        },
+      ],
+      answerFa: 'گزینه الف (OPC خالص) هم مرز $70^\\circ\\text{C}$ (خطر DEF) و هم مرز $\\Delta T = 20^\\circ\\text{C}$ را نقض می‌کند. جایگزینی با ۴۰٪ سرباره یا سیمان LC3 همراه با پیش‌خنک‌سازی بتن به $20^\\circ\\text{C}$ و پتوهای عایق سطحی، هم دمای اوج را حدود $20^\\circ\\text{C}$ کاهش داده و از DEF محافظت می‌کند و هم ۳۳ تا ۳۶٪ از انتشار $\\text{CO}_2$ می‌کاهد!',
+      answerEn: 'Plain OPC breaches both the $70^\\circ\\text{C}$ DEF limit and $20^\\circ\\text{C}$ thermal differential. Switching to 40% slag or LC3 with $20^\\circ\\text{C}$ pre-cooling and insulated curing blankets eliminates DEF risk while cutting embodied CO₂ by 33–36%.',
+    },
+    diagramType: 'conc_special_mass_carbon',
+    diagramCaptionFa: 'پروفیل دمای هسته تا سطح در بتن حجیم (ACI 207.1R)، مقایسه کربن نهفته OPC در برابر سرباره و LC3 و طیف چگالی بتن‌های ویژه.',
+    diagramCaptionEn: 'Mass concrete thermal profile (ACI 207.1R), embodied CO₂ comparison (OPC vs. Slag/LC3), and concrete density spectrum.',
+    commonMistakesFa: [
+      'بازکردن سریع قالب یا پاشیدن آب سرد روی سطح بتن حجیم داغ برای «خنک کردن» آن! این کار شوک حرارتی شدیدی ایجاد کرده، $\\Delta T$ را ناگهان بالا می‌برد و سطح را بلافاصله ترک‌خورده می‌کند.',
+      'مصرف خشک سنگ‌دانه بازیافتی (RCA) یا سبک‌دانه لیکا بدون تصحیح جذب آب (Pre-wetting) که باعث مکش آب اختلاط، افت شدید اسلامپ و ترک‌خوردگی می‌شود.',
+      'اجازه دادن به دمای عمل‌آوری بخار بالای $70^\\circ\\text{C}$ در کارخانه قطعات پیش‌تنیده برای سرعت‌بخشی به خط تولید — که سال‌ها بعد سازه را به انبساط ویرانگر DEF مبتلا می‌کند.',
+    ],
+    commonMistakesEn: [
+      'Spraying cold water onto a hot mass-concrete surface to cool it—thermal shock spikes $\\Delta T$ and instantly cracks the skin.',
+      'Batching dry porous lightweight aggregate or RCA without pre-wetting/SSD correction, causing rapid slump loss.',
+      'Pushing precast steam-curing temperatures above $70^\\circ\\text{C}$ for faster turnaround, seeding delayed ettringite formation (DEF).',
+    ],
+    practicalNotesFa: [
+      'در بتن‌ریزی حجیم، نصب حسگرهای دمایی (Thermocouple) در مرکز، سطح و ۵۰ mm زیر سطح و پایش پیوسته تا زمان افت دمای هسته به نزدیک دمای محیط الزامی است.',
+      'در شاتکریت، پس‌زدن (Rebound) که روی کف می‌ریزد عمدتاً سنگ‌دانه درشت کم‌ملات است و هرگز نباید دوباره جمع‌آوری و به دستگاه پاشش برگردانده شود.',
+    ],
+    practicalNotesEn: [
+      'Instrument mass-concrete pours with core and near-surface thermocouples, keeping insulation in place until the core cools safely.',
+      'Never sweep up and reuse shotcrete rebound—it is depleted of paste and severely weakens the lining.',
+    ],
+    exercises: [
+      {
+        id: 'ct22_ex1',
+        questionFa: 'چرا در کارخانه تیرهای پل پیش‌تنیده، کلرید محلول در آب به ۰.۰۶٪ جرم سیمان (بسیار سخت‌گیرانه‌تر از بتن‌آرمه معمولی) محدود می‌شود؟',
+        questionEn: 'Why is water-soluble chloride capped at 0.06% by cement mass in prestressed concrete—far stricter than ordinary RC?',
+        solutionFa: 'تاندون‌های پیش‌تنیده از مفتول‌های فولادی با قطر کم و تحت تنش کششی دائمی بسیار بالا ($\\sim 1000\\text{–}1300\\;\\text{MPa}$) ساخته شده‌اند؛ خوردگی حفره‌ای ناشی از کلرید می‌تواند موجب «خوردگی تنشی (SCC)» و پارگی ناگهانی و فاجعه‌بار کابل بدون هشدار قبلی شود.',
+        solutionEn: 'Prestressing strands consist of thin high-strength wires under huge sustained tensile stress; localized chloride pitting can trigger sudden brittle stress-corrosion cracking and catastrophic tendon rupture.',
+      },
+      {
+        id: 'ct24_ex2',
+        questionFa: 'در بتن چاپ سه‌بعدی (3DCP)، چه اتفاقی می‌افتد اگر فاصله زمانی میان چاپ دو لایه متوالی بیش از حد طولانی شود؟',
+        questionEn: 'In 3D-printed concrete (3DCP), what happens if the time gap between successive printed layers is too long?',
+        solutionFa: 'سطح لایه زیرین خشک و سخت شده و یک «درز سرد بین‌لایه‌ای (Cold Joint)» ضعیف شکل می‌گیرد که مقاومت برشی و کششی عمود بر لایه‌ها را به‌شدت کاهش داده و مسیر نفوذ آب و کلرید می‌شود.',
+        solutionEn: 'The substrate dries and stiffens, creating a weak interlayer cold joint that severely reduces tensile/shear bond and forms a preferential ingress path.',
+      },
+    ],
+    summaryFa:
+      'بتن‌های ویژه، حجیم، پیش‌ساخته، کم‌کربن (LC3/SCM) و چاپ سه‌بعدی نشان می‌دهند که تکنولوژی بتن علمی پویا و زنده است. با تسلط بر تمام ۲۴ ماژول مسیر الف (CT-01 تا CT-24) و ۱۰ آزمایشگاه مجازی آن، اکنون پایه علمی بی‌نقصی برای ورود به «مسیر ب: تحلیل و طراحی سازه‌های بتن‌آرمه (RC-01 تا RC-21)» در اختیار دارید.',
+    summaryEn:
+      'Special, mass, precast, low-carbon (LC3/SCM), recycled, and 3D-printed concretes demonstrate concrete technology as a living frontier. Having completed all 24 Track A modules (CT-01..CT-24) and all 10 virtual labs, you possess a rock-solid materials foundation for Track B (RC Analysis & Design).',
+    references: [
+      'Mehta, P. K., & Monteiro, P. J. M. — Concrete: Microstructure, Properties, and Materials (McGraw-Hill)',
+      'ACI 207.1R — Guide to Mass Concrete & ACI 213R — Guide for Structural Lightweight-Aggregate Concrete',
+      'ACI 506R (Shotcrete) / PCI MNL-116 (Precast & Prestressed Plant QC)',
+      'UNEP / Scrivener et al. — Eco-Efficient Cements (LC3) & fib Sustainability Bulletins',
+      'RILEM TC 276-DFC — Digital Fabrication with Cement-Based Materials (3DCP)',
+    ],
+    recommendedCalcId: 'concrete_lab',
+    recommendedConcreteMode: 'mix_design',
+    academicExt: {
+      lastReviewedDate: '2026-12-03',
+      standardDisclaimerFa:
+        'تحلیل‌های حرارتی بتن حجیم (ACI 207.1R)، ضرایب کربن نهفته (LC3/SCM) و RCA به‌صورت آموزشی ارائه شده‌اند؛ در اجرا، پایش دمایی ترموکوپل، کالیبراسیون EPD محلی و الزامات آیین‌نامه‌ای پروژه ملاک عمل است.',
+      standardDisclaimerEn:
+        'Mass-concrete thermal estimates (ACI 207.1R), embodied CO₂ factors (LC3/SCM), and RCA adjustments are educational; field execution requires thermocouple monitoring, local EPD data, and project code compliance.',
+      interactiveSandboxType: 'concrete_durability_special_lab',
+      interactiveSandboxDefaultTab: 'special_carbon_mass',
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_fib_portal', 'bib_iran_inbr9'],
+      physicalInterpretationFa:
+        'چه در مهار گرمای سدهای عظیم، چه در کاهش کلینکر با LC3 و چه در تیکسوتروپی چاپ سه‌بعدی، هر فناوری نوین بتن به کنترل دقیق سه متغیر برمی‌گردد: شیمی چسباننده، ساختار منافذ و تاریخچه دما/رطوبت.',
+      physicalInterpretationEn:
+        'Whether managing dam hydration heat, cutting clinker via LC3, or tuning 3DCP thixotropy, every frontier concrete technology reduces to controlling binder chemistry, pore structure, and thermal/moisture history.',
+      tieredExercises: [
+        {
+          id: 'ct21_q1',
+          category: 'quiz',
+          categoryFa: 'آزمون بتن حجیم (CT-21)',
+          categoryEn: 'Mass Concrete Quiz',
+          questionFa: 'در یک پی حجیم ۲.۵ متری، دمای هسته به ۶۴°C و دمای سطح به ۳۹°C رسیده است ($\\Delta T = 25^\\circ\\text{C}$). کدام اقدام کارگاهی صحیح است؟',
+          questionEn: 'In a 2.5 m mass footing, core temp is 64°C and surface temp is 39°C ($\\Delta T = 25^\\circ\\text{C}$). Which field action is correct?',
+          optionsFa: [
+            'پاشیدن آب سرد روی سطح بتن تا سریع‌تر خنک شود.',
+            'پوشاندن سطح با پتوهای عایق حرارتی برای گرم‌تر نگه داشتن سطح و کاهش اختلاف $\\Delta T$ به زیر ۲۰°C.',
+            'باز کردن فوری تمام قالب‌های جانبی در شب سرد.',
+            'افزودن کلرید کلسیم به سطح بتن.',
+          ],
+          optionsEn: [
+            'Spray cold water onto the surface to cool it down faster.',
+            'Cover the surface with thermal insulating blankets to raise surface temperature and bring $\\Delta T$ below 20°C.',
+            'Strip all side forms immediately during a cold night.',
+            'Apply calcium chloride onto the concrete surface.',
+          ],
+          correctIndex: 1,
+          solutionFa: 'برای کاهش گرادیان $\\Delta T$ بین هسته داغ و سطح سرد، باید سطح را عایق‌بندی حرارتی کرد تا سطح و هسته به‌آرامی و هم‌زمان خنک شوند.',
+          solutionEn: 'Insulating the surface narrows the core-to-surface differential $\\Delta T$ so the element cools uniformly without thermal skin cracking.',
+        },
+        {
+          id: 'ct23_q2',
+          category: 'quiz',
+          categoryFa: 'آزمون بتن پایدار و RCA (CT-23)',
+          categoryEn: 'Sustainable & RCA Quiz',
+          questionFa: 'مهم‌ترین دلیل فنی برای پیش‌اشباع (SSD) کردن سنگ‌دانه بتنی بازیافتی (RCA) پیش از اختلاط چیست؟',
+          questionEn: 'What is the primary technical reason to pre-wet Recycled Concrete Aggregate (RCA) toward SSD prior to batching?',
+          optionsFa: [
+            'کاهش وزن مخصوص فولاد آرماتور',
+            'جلوگیری از مکش شدید آب اختلاط توسط «ملات قدیمی متخلخل چسبیده» به سنگ‌دانه و پیشگیری از افت ناگهانی اسلامپ',
+            'افزایش مقدار کلرید محلول مخلوط',
+            'حذف کامل نیاز به سیمان در مخلوط',
+          ],
+          optionsEn: [
+            'Reducing steel reinforcement density',
+            'Preventing porous adhered old mortar from absorbing mixing water and causing rapid slump loss',
+            'Increasing soluble chloride concentration',
+            'Eliminating the need for any cementitious binder',
+          ],
+          correctIndex: 1,
+          solutionFa: 'ملات قدیمی چسبیده به RCA جذب آب بالایی (+۳ تا +۶٪) دارد؛ پیش‌اشباع به حالت SSD کارایی و نسبت $w/cm$ مؤثر را پایدار نگه می‌دارد.',
+          solutionEn: 'Adhered old mortar absorbs 3–6% extra water; pre-wetting toward SSD stabilizes workability and effective $w/cm$.',
+        },
+      ],
+      qualityRubric: { depth25: 24, fromZero20: 19, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
+    },
+  },
 };
+
+

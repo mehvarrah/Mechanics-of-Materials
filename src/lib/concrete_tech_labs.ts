@@ -2397,4 +2397,1212 @@ export function analyzeShrinkageCreepAndNdt(
   };
 }
 
+// ============================================================================
+// PHASE 6 — EXECUTION, HOT/COLD WEATHER, CURING MATURITY (LAB 7) & QC (LAB 10)
+// ============================================================================
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export interface WeatherPlacementInput {
+  concreteTemp_C: number; // 5..45 °C
+  airTemp_C: number; // -15..50 °C
+  relativeHumidity_pct: number; // 5..100 %
+  windSpeed_kmh: number; // 0..60 km/h
+  transitTime_min: number; // 10..180 min
+  memberMinDim_mm: number; // 100..2000 mm (for ACI 306R minimum temp table)
+  mixCement_kg_m3?: number; // optional thermal balance inputs
+  mixAgg_kg_m3?: number;
+  mixWater_kg_m3?: number;
+}
+
+export interface WeatherPlacementResult {
+  ok: boolean;
+  evaporationRate_kg_m2_h: number;
+  evaporationRisk: 'low' | 'caution' | 'high_plastic_shrinkage';
+  weatherRegime: 'cold_weather' | 'normal' | 'hot_weather';
+  aci306MinConcreteTemp_C: number;
+  meetsColdMinTemp: boolean;
+  exceedsHotLimit32C: boolean;
+  exceedsTransit90Min: boolean;
+  iceMassFor5CDrop_kg_m3: number;
+  recommendationsFa: string[];
+  recommendationsEn: string[];
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+/**
+ * CT-12 Engine: Hot & Cold Weather Concreting (ACI 305R / ACI 306R / ASTM C94)
+ * Uses Uno (1998) SI analytical approximation of the ACI 305R Menzel evaporation nomograph:
+ *   E = 5 * [(T_c + 18)^2.5 - r*(T_a + 18)^2.5] * (V + 4) * 1e-6   [kg / (m^2 · h)]
+ */
+export function analyzeHotColdWeatherPlacement(
+  input: WeatherPlacementInput
+): WeatherPlacementResult {
+  const Tc = clamp(Number.isFinite(input.concreteTemp_C) ? input.concreteTemp_C : 26, 2, 48);
+  const Ta = clamp(Number.isFinite(input.airTemp_C) ? input.airTemp_C : 34, -20, 52);
+  const rhPct = clamp(Number.isFinite(input.relativeHumidity_pct) ? input.relativeHumidity_pct : 30, 5, 100);
+  const windKmh = clamp(Number.isFinite(input.windSpeed_kmh) ? input.windSpeed_kmh : 18, 0, 70);
+  const transitMin = clamp(Number.isFinite(input.transitTime_min) ? input.transitTime_min : 60, 5, 240);
+  const minDim = clamp(Number.isFinite(input.memberMinDim_mm) ? input.memberMinDim_mm : 350, 80, 2500);
+
+  const r = rhPct / 100;
+  // Uno (1998) SI equation for ACI 305R evaporation rate (kg/m^2/h)
+  const termC = Math.pow(Math.max(0, Tc + 18), 2.5);
+  const termA = Math.pow(Math.max(0, Ta + 18), 2.5);
+  const rawEvap = 5 * (termC - r * termA) * (windKmh + 4) * 1e-6;
+  const evaporationRate_kg_m2_h = Math.max(0, rawEvap);
+
+  const evaporationRisk: WeatherPlacementResult['evaporationRisk'] =
+    evaporationRate_kg_m2_h >= 1.0
+      ? 'high_plastic_shrinkage'
+      : evaporationRate_kg_m2_h >= 0.5
+        ? 'caution'
+        : 'low';
+
+  const weatherRegime: WeatherPlacementResult['weatherRegime'] =
+    Ta <= 5
+      ? 'cold_weather'
+      : Ta >= 32 || Tc >= 32 || evaporationRate_kg_m2_h >= 1.0
+        ? 'hot_weather'
+        : 'normal';
+
+  // ACI 306R minimum placement concrete temperature by smallest member dimension
+  const aci306MinConcreteTemp_C =
+    minDim < 300 ? 13 : minDim < 900 ? 10 : minDim <= 1800 ? 7 : 5;
+  const meetsColdMinTemp = Ta > 5 ? true : Tc >= aci306MinConcreteTemp_C;
+  const exceedsHotLimit32C = Tc > 32;
+  const exceedsTransit90Min = transitMin > 90;
+
+  // ACI 305R thermal energy balance: ice needed to drop mix temperature by 5°C
+  // Denominator heat capacity of 1 m^3 concrete ~ 0.22*(M_a + M_c) + M_w (kcal/°C)
+  const mC = clamp(input.mixCement_kg_m3 ?? 360, 220, 600);
+  const mA = clamp(input.mixAgg_kg_m3 ?? 1820, 1200, 2100);
+  const mW = clamp(input.mixWater_kg_m3 ?? 175, 110, 240);
+  const heatCap_kcal_C = 0.22 * (mA + mC) + mW;
+  // Each 1 kg of shaved ice replacing 1 kg of water absorbs latent heat (~79.6 kcal/kg) + sensible heat (~Tc kcal/kg)
+  const coolingPerKgIce_kcal = 79.6 + Math.max(10, Tc);
+  const iceMassFor5CDrop_kg_m3 = (5 * heatCap_kcal_C) / coolingPerKgIce_kcal;
+
+  const recommendationsFa: string[] = [];
+  const recommendationsEn: string[] = [];
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (evaporationRisk === 'high_plastic_shrinkage') {
+    warningsFa.push(
+      `نرخ تبخیر سطحی (${evaporationRate_kg_m2_h.toFixed(2)} kg/m²/h) از آستانه بحرانی ۱.۰ عبور کرده است؛ ریسک بسیار بالای ترک‌خوردگی جمع‌شدگی پلاستیک!`
+    );
+    warningsEn.push(
+      `Surface evaporation rate (${evaporationRate_kg_m2_h.toFixed(2)} kg/m²/h) exceeds the 1.0 kg/m²/h critical threshold—high plastic shrinkage cracking risk!`
+    );
+    recommendationsFa.push(
+      'نصب بادشکن، مه‌پاشی هوای بالای سطح (Fogging)، استفاده از ترکیب تبخیرشکن (Evaporation Retarder) و شروع فوری عمل‌آوری مرطوب پس از پرداخت.'
+    );
+    recommendationsEn.push(
+      'Deploy windbreaks, fog-spray the air above the slab, apply an evaporation retarder, and initiate immediate moist curing after finishing.'
+    );
+  } else if (evaporationRisk === 'caution') {
+    warningsFa.push(
+      `نرخ تبخیر (${evaporationRate_kg_m2_h.toFixed(2)} kg/m²/h) در محدوده احتیاط (۰.۵ تا ۱.۰) است؛ برای بتن‌های کم‌آب‌انداختگی (دوده سیلیسی یا w/cm پایین) ریسک ترک پلاستیک فعال است.`
+    );
+    warningsEn.push(
+      `Evaporation rate (${evaporationRate_kg_m2_h.toFixed(2)} kg/m²/h) is in the caution band (0.5–1.0); low-bleed mixes (silica fume / low w/cm) may already crack.`
+    );
+  } else {
+    recommendationsFa.push('نرخ تبخیر سطحی در محدوده کم (< 0.50 kg/m²/h) است؛ با این حال شروع به‌موقع عمل‌آوری الزامی است.');
+    recommendationsEn.push('Surface evaporation is low (< 0.50 kg/m²/h); timely curing remains mandatory.');
+  }
+
+  if (exceedsHotLimit32C) {
+    warningsFa.push(
+      `دمای بتن تازه (${Tc.toFixed(1)}°C) بالاتر از حد رایج ۳۲°C است؛ خطر گیرش کاذب/سریع، افت شدید اسلامپ و افت مقاومت ۲۸روزه وجود دارد.`
+    );
+    warningsEn.push(
+      `Fresh concrete temperature (${Tc.toFixed(1)}°C) exceeds the common 32°C cap, risking rapid slump loss, flash/early stiffening, and lower 28-day strength.`
+    );
+    recommendationsFa.push(
+      `خنک‌سازی سنگ‌دانه‌ها در سایه، جایگزینی بخشی از آب اختلاط با یخ پولکی (حدود ${iceMassFor5CDrop_kg_m3.toFixed(1)} kg/m³ به ازای هر ۵°C کاهش دما) و بتن‌ریزی شبانه.`
+    );
+    recommendationsEn.push(
+      `Shade/sprinkle aggregates, replace part of mixing water with shaved ice (~${iceMassFor5CDrop_kg_m3.toFixed(1)} kg/m³ per 5°C cooling), and schedule night pours.`
+    );
+  }
+
+  if (weatherRegime === 'cold_weather') {
+    if (!meetsColdMinTemp) {
+      warningsFa.push(
+        `هشدار هوای سرد (ACI 306R): برای عضو با حداقل بُعد ${minDim} mm، دمای بتن تازه باید دست‌کم ${aci306MinConcreteTemp_C}°C باشد (دمای فعلی ${Tc.toFixed(1)}°C کمتر است).`
+      );
+      warningsEn.push(
+        `Cold-weather alert (ACI 306R): For ${minDim} mm minimum dimension, fresh concrete temperature must be at least ${aci306MinConcreteTemp_C}°C (currently ${Tc.toFixed(1)}°C).`
+      );
+    }
+    recommendationsFa.push(
+      'محافظت از بتن تازه در برابر یخ‌زدگی تا کسب حداقل مقاومت اولیه ۳.۵ MPa (500 psi)؛ پوشاندن با پتوی عایق، گرمایش آب اختلاط و پرهیز از ریختن روی خاک یا قالب یخ‌زده.'
+    );
+    recommendationsEn.push(
+      'Protect fresh concrete from freezing until it reaches at least 3.5 MPa (500 psi) compressive strength using insulated blankets, heated mixing water, and frost-free forms.'
+    );
+  }
+
+  if (exceedsTransit90Min) {
+    warningsFa.push(
+      `مدت حمل و انتظار (${transitMin} دقیقه) از مرز استاندارد ۹۰ دقیقه (ASTM C94) عبور کرده است؛ احتمال درز سرد و افت کارایی شدید (هرگز آب آزاد اضافه نکنید!).`
+    );
+    warningsEn.push(
+      `Elapsed transit time (${transitMin} min) exceeds the ASTM C94 90-minute benchmark; severe slump loss and cold-joint risk (never retemper with unauthorized water!).`
+    );
+  }
+
+  return {
+    ok: true,
+    evaporationRate_kg_m2_h,
+    evaporationRisk,
+    weatherRegime,
+    aci306MinConcreteTemp_C,
+    meetsColdMinTemp,
+    exceedsHotLimit32C,
+    exceedsTransit90Min,
+    iceMassFor5CDrop_kg_m3,
+    recommendationsFa,
+    recommendationsEn,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// ============================================================================
+// LAB 7 (ct_lab_curing) — CURING REGIMES, TEMPERATURE & NURSE-SAUL MATURITY
+// ============================================================================
+
+export type CuringRegimeId =
+  | 'continuous_moist'
+  | 'moist_7d'
+  | 'moist_3d'
+  | 'air_dry'
+  | 'steam_precast';
+
+export type MaturityCementType = 'type_I' | 'type_III' | 'scm_pozzolan';
+
+export interface CuringMaturityInput {
+  fc28Ref_MPa: number; // 15..80 MPa (standard 20°C moist-cured 28d strength)
+  curingTemp_C: number; // -5..85 °C
+  curingRegime: CuringRegimeId;
+  ageDays: number; // 0.5..90 days
+  datumTemp_C?: number; // Nurse-Saul datum T0 (default -10 °C per ASTM C1074)
+  cementType?: MaturityCementType;
+}
+
+export interface CuringAgePoint {
+  ageDays: number;
+  continuousMoistPct: number;
+  moist7dPct: number;
+  moist3dPct: number;
+  airDryPct: number;
+  activeRegimePct: number;
+}
+
+export interface CuringMaturityResult {
+  ok: boolean;
+  datumTemp_C: number;
+  maturityIndex_C_hr: number;
+  equivalentAge20C_days: number;
+  estimatedStrength_MPa: number;
+  strengthPctOf28d: number;
+  earlyFreezeSafe35MPa: boolean;
+  soffitStripping70PctReady: boolean;
+  freezeRiskFlag: boolean;
+  defRiskFlag: boolean;
+  crossoverPenaltyFlag: boolean;
+  comparisonCurves: CuringAgePoint[];
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+function evalConceptualMaturityPct(
+  ageDays: number,
+  curingTemp_C: number,
+  datumTemp_C: number,
+  regime: CuringRegimeId,
+  cementType: MaturityCementType
+): { maturity_C_hr: number; pctOf28dRef: number } {
+  // Reference 28d Nurse-Saul maturity at 20°C
+  const mRef28 = (20 - datumTemp_C) * 24 * 28; // 20,160 °C·hr for T0 = -10°C
+  // Rate constant k_m (per °C·hr) calibrated so S(M)/S(M_28) matches classic Portland cement age curves
+  const kRate =
+    cementType === 'type_III' ? 0.00055 : cementType === 'scm_pozzolan' ? 0.00018 : 0.00028;
+
+  const effTemp = regime === 'steam_precast' ? Math.max(curingTemp_C, 55) : curingTemp_C;
+  // For steam_precast: first 18h (0.75 d) at elevated steam temp, remaining days at 20°C ambient
+  let maturity_C_hr: number;
+  if (regime === 'steam_precast') {
+    const steamHrs = Math.min(ageDays * 24, 18);
+    const postHrs = Math.max(0, ageDays * 24 - 18);
+    maturity_C_hr =
+      Math.max(0, effTemp - datumTemp_C) * steamHrs +
+      Math.max(0, 20 - datumTemp_C) * postHrs;
+  } else {
+    maturity_C_hr = Math.max(0, curingTemp_C - datumTemp_C) * ageDays * 24;
+  }
+
+  // Hyperbolic ASTM C1074 shape normalized to 100% at M = mRef28
+  const rawHyper = (m: number) => (kRate * m) / (1 + kRate * m);
+  const normAt28 = rawHyper(mRef28);
+  const basePct = (rawHyper(maturity_C_hr) / normAt28) * 100;
+
+  // Moisture-cessation factor (classic Gonnerman / Kosmatka curing duration trends)
+  let moistureFactor = 1.0;
+  if (regime === 'moist_7d' && ageDays > 7) {
+    // Hydration slows significantly after 7d drying; retains ~89-92% of 28d ref
+    const moistAt7 = (rawHyper(Math.max(0, curingTemp_C - datumTemp_C) * 7 * 24) / normAt28) * 100;
+    const extra = Math.max(0, basePct - moistAt7) * 0.42;
+    return { maturity_C_hr, pctOf28dRef: moistAt7 + extra };
+  }
+  if (regime === 'moist_3d' && ageDays > 3) {
+    const moistAt3 = (rawHyper(Math.max(0, curingTemp_C - datumTemp_C) * 3 * 24) / normAt28) * 100;
+    const extra = Math.max(0, basePct - moistAt3) * 0.28;
+    return { maturity_C_hr, pctOf28dRef: moistAt3 + extra };
+  }
+  if (regime === 'air_dry') {
+    // Uncured air-dry concrete stalls severely (~52-60% of 28d continuous moist strength)
+    const dryCap = 58;
+    moistureFactor = 0.56;
+    return { maturity_C_hr, pctOf28dRef: Math.min(dryCap, basePct * moistureFactor) };
+  }
+
+  // High-temperature crossover penalty (> 40°C early curing coarsens C-S-H pore structure long-term)
+  let crossoverFactor = 1.0;
+  if (effTemp > 40 && ageDays >= 7) {
+    const excessT = Math.min(45, effTemp - 40);
+    crossoverFactor = 1 - excessT * 0.0032; // up to ~14% long-term penalty at 85°C
+  }
+  // Severe freezing damage if curingTemp <= 0°C
+  if (curingTemp_C <= 0 && regime !== 'steam_precast') {
+    crossoverFactor *= 0.45;
+  }
+
+  return {
+    maturity_C_hr,
+    pctOf28dRef: Math.max(0, basePct * moistureFactor * crossoverFactor),
+  };
+}
+
+/**
+ * Lab 7 Engine (`ct_lab_curing`): Curing Regimes, Temperature & Nurse-Saul Maturity (ASTM C1074 / ACI 308R)
+ */
+export function analyzeCuringAndMaturityLab7(
+  input: CuringMaturityInput
+): CuringMaturityResult {
+  const fc28 = clamp(Number.isFinite(input.fc28Ref_MPa) ? input.fc28Ref_MPa : 32, 15, 80);
+  const tempC = clamp(Number.isFinite(input.curingTemp_C) ? input.curingTemp_C : 20, -5, 85);
+  const ageDays = clamp(Number.isFinite(input.ageDays) ? input.ageDays : 7, 0.5, 90);
+  const datumTemp_C = clamp(Number.isFinite(input.datumTemp_C ?? -10) ? (input.datumTemp_C ?? -10) : -10, -15, 0);
+  const cementType: MaturityCementType = input.cementType ?? 'type_I';
+  const regime = input.curingRegime;
+
+  const activeEval = evalConceptualMaturityPct(ageDays, tempC, datumTemp_C, regime, cementType);
+  const maturityIndex_C_hr = activeEval.maturity_C_hr;
+  const equivalentAge20C_days = maturityIndex_C_hr / ((20 - datumTemp_C) * 24);
+  const strengthPctOf28d = activeEval.pctOf28dRef;
+  const estimatedStrength_MPa = (fc28 * strengthPctOf28d) / 100;
+
+  const earlyFreezeSafe35MPa = estimatedStrength_MPa >= 3.5;
+  const soffitStripping70PctReady = strengthPctOf28d >= 70;
+  const freezeRiskFlag = tempC <= 0 && regime !== 'steam_precast';
+  const effTemp = regime === 'steam_precast' ? Math.max(tempC, 55) : tempC;
+  const defRiskFlag = effTemp > 70;
+  const crossoverPenaltyFlag = effTemp > 40;
+
+  const ageGrid = [1, 3, 7, 14, 28, 56, 90];
+  const comparisonCurves: CuringAgePoint[] = ageGrid.map((d) => ({
+    ageDays: d,
+    continuousMoistPct: evalConceptualMaturityPct(d, 20, datumTemp_C, 'continuous_moist', cementType).pctOf28dRef,
+    moist7dPct: evalConceptualMaturityPct(d, 20, datumTemp_C, 'moist_7d', cementType).pctOf28dRef,
+    moist3dPct: evalConceptualMaturityPct(d, 20, datumTemp_C, 'moist_3d', cementType).pctOf28dRef,
+    airDryPct: evalConceptualMaturityPct(d, 20, datumTemp_C, 'air_dry', cementType).pctOf28dRef,
+    activeRegimePct: evalConceptualMaturityPct(d, tempC, datumTemp_C, regime, cementType).pctOf28dRef,
+  }));
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (freezeRiskFlag) {
+    warningsFa.push(
+      'خطر بحرانی یخ‌زدگی اولیه! یخ‌زدن آب مویین پیش از رسیدن مقاومت به ۳.۵ MPa می‌تواند تا ۵۰٪ مقاومت نهایی بتن را به‌طور برگشت‌ناپذیر نابود کند.'
+    );
+    warningsEn.push(
+      'Critical early-freezing hazard! Freezing before reaching 3.5 MPa can permanently destroy up to 50% of ultimate strength.'
+    );
+  }
+  if (defRiskFlag) {
+    warningsFa.push(
+      `هشدار تشکیل اترینگایت تأخیری (DEF): دمای عمل‌آوری (${effTemp.toFixed(0)}°C) از سقف ایمنی ۷۰°C فراتر رفته است؛ در بتن‌های در معرض رطوبت باعث انبساط و ترک‌خوردگی دیررس می‌شود.`
+    );
+    warningsEn.push(
+      `Delayed Ettringite Formation (DEF) risk: Curing temperature (${effTemp.toFixed(0)}°C) exceeds the 70°C safety cap, risking destructive late expansion in moist service.`
+    );
+  } else if (crossoverPenaltyFlag) {
+    warningsFa.push(
+      'اثر متقاطع دما (Crossover Effect): دمای بالای اولیه (> ۴۰°C) رشد مقاومت ۱ تا ۳ روزه را سریع می‌کند اما تخلخل C–S–H را درشت‌تر کرده و مقاومت نهایی ۲۸ تا ۹۰ روزه را اندکی کاهش می‌دهد.'
+    );
+    warningsEn.push(
+      'Temperature crossover effect: Elevated early curing (> 40°C) speeds 1–3 day strength but coarsens C–S–H porosity, slightly lowering long-term 28–90 day strength.'
+    );
+  }
+  if (regime === 'air_dry') {
+    warningsFa.push(
+      'بتن رهاشده در هوای خشک بدون عمل‌آوری مرطوب، هیدراتاسیون را متوقف کرده و ممکن است ۴۰٪ یا بیشتر از پتانسیل مقاومت ۲۸روزه خود را برای همیشه از دست بدهد!'
+    );
+    warningsEn.push(
+      'Uncured air-dry concrete stalls hydration early and can permanently lose 40%+ of its potential 28-day strength!'
+    );
+  }
+  warningsFa.push(
+    'محدودیت ASTM C1074: منحنی بلوغ صرفاً آموزشی است؛ برای تصمیم بازکردن قالب یا انتقال پیش‌تنیدگی، کالیبراسیون اختصاصی همان طرح اختلاط و آزمون نمونه شاهد کارگاهی الزامی است.'
+  );
+  warningsEn.push(
+    'ASTM C1074 disclaimer: Conceptual educational maturity curve; formwork stripping or prestress transfer requires mix-specific calibration and companion cylinder verification.'
+  );
+
+  return {
+    ok: true,
+    datumTemp_C,
+    maturityIndex_C_hr,
+    equivalentAge20C_days,
+    estimatedStrength_MPa,
+    strengthPctOf28d,
+    earlyFreezeSafe35MPa,
+    soffitStripping70PctReady,
+    freezeRiskFlag,
+    defRiskFlag,
+    crossoverPenaltyFlag,
+    comparisonCurves,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// ============================================================================
+// LAB 10 (ct_lab_qc_aci214) — STATISTICAL QC (ACI 214R) & ACCEPTANCE (ACI 318)
+// ============================================================================
+
+export type Aci214RatingId = 'excellent' | 'very_good' | 'good' | 'fair' | 'poor';
+
+export interface ConcreteQcInput {
+  fcSpecified_MPa: number; // 15..80 MPa
+  testResults_MPa: number[]; // consecutive 28-day strength test results (n >= 3)
+}
+
+export interface ConcreteQcSeriesPoint {
+  testIndex: number; // 1-based
+  value_MPa: number;
+  avg3_MPa: number | null;
+  failsAvg3: boolean;
+  failsIndividual: boolean;
+}
+
+export interface ConcreteQcResult {
+  ok: boolean;
+  count: number;
+  fcSpecified_MPa: number;
+  mean_MPa: number;
+  stdDev_MPa: number;
+  cov_pct: number;
+  minTest_MPa: number;
+  maxTest_MPa: number;
+  range_MPa: number;
+  sampleModFactor: number; // ACI 318 modification factor for n < 30
+  requiredFcr_MPa: number;
+  lowIndividualThreshold_MPa: number;
+  aci214Rating: Aci214RatingId;
+  aci214RatingFa: string;
+  aci214RatingEn: string;
+  series: ConcreteQcSeriesPoint[];
+  failedAvg3Count: number;
+  failedIndividualCount: number;
+  passesAci318Avg3: boolean;
+  passesAci318Individual: boolean;
+  passesAci318Overall: boolean;
+  estimatedLowProbPct: number;
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+function approxNormalCdf(z: number): number {
+  // Abramowitz & Stegun 7.1.26 erf approximation (max error < 1.5e-7)
+  const sign = z < 0 ? -1 : 1;
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const poly =
+    (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t);
+  const erf = 1 - poly * Math.exp(-x * x);
+  return 0.5 * (1 + sign * erf);
+}
+
+/**
+ * Lab 10 Engine (`ct_lab_qc_aci214`): Statistical Concrete QC (ACI 214R) & Acceptance (ACI 318)
+ */
+export function analyzeConcreteQcAci214Lab10(input: ConcreteQcInput): ConcreteQcResult {
+  const fc = clamp(Number.isFinite(input.fcSpecified_MPa) ? input.fcSpecified_MPa : 30, 15, 80);
+  const clean = (input.testResults_MPa || [])
+    .filter((v) => Number.isFinite(v) && v > 2 && v < 150)
+    .slice(0, 60);
+
+  const values = clean.length >= 3 ? clean : [31.5, 33.0, 34.2, 32.1, 35.0, 33.4];
+  const n = values.length;
+  const sum = values.reduce((acc, v) => acc + v, 0);
+  const mean_MPa = sum / n;
+  const sqDiffSum = values.reduce((acc, v) => acc + Math.pow(v - mean_MPa, 2), 0);
+  const stdDev_MPa = Math.sqrt(sqDiffSum / (n - 1));
+  const cov_pct = mean_MPa > 1e-6 ? (stdDev_MPa / mean_MPa) * 100 : 0;
+  const minTest_MPa = Math.min(...values);
+  const maxTest_MPa = Math.max(...values);
+  const range_MPa = maxTest_MPa - minTest_MPa;
+
+  // ACI 318 sample-size modification factor for standard deviation when n < 30
+  const sampleModFactor =
+    n >= 30 ? 1.0 : n >= 25 ? 1.03 : n >= 20 ? 1.08 : n >= 15 ? 1.16 : 1.25;
+  const sMod = stdDev_MPa * sampleModFactor;
+
+  const requiredFcr_MPa =
+    fc <= 35
+      ? Math.max(fc + 1.34 * sMod, fc + 2.33 * sMod - 3.5)
+      : Math.max(fc + 1.34 * sMod, 0.9 * fc + 2.33 * sMod);
+
+  // ACI 318 individual-test lower bound
+  const lowIndividualThreshold_MPa = fc <= 35 ? fc - 3.5 : 0.9 * fc;
+
+  // ACI 214R General Construction control standard rating
+  let aci214Rating: Aci214RatingId;
+  if (fc <= 35) {
+    aci214Rating =
+      stdDev_MPa < 2.8
+        ? 'excellent'
+        : stdDev_MPa < 3.4
+          ? 'very_good'
+          : stdDev_MPa < 4.1
+            ? 'good'
+            : stdDev_MPa < 4.8
+              ? 'fair'
+              : 'poor';
+  } else {
+    aci214Rating =
+      cov_pct < 7.0
+        ? 'excellent'
+        : cov_pct < 9.0
+          ? 'very_good'
+          : cov_pct < 11.0
+            ? 'good'
+            : cov_pct < 14.0
+              ? 'fair'
+              : 'poor';
+  }
+
+  const ratingLabels: Record<Aci214RatingId, { fa: string; en: string }> = {
+    excellent: { fa: 'عالی (Excellent)', en: 'Excellent' },
+    very_good: { fa: 'بسیار خوب (Very Good)', en: 'Very Good' },
+    good: { fa: 'خوب (Good)', en: 'Good' },
+    fair: { fa: 'متوسط (Fair)', en: 'Fair' },
+    poor: { fa: 'ضعیف — نیازمند اصلاح بچینگ (Poor)', en: 'Poor — Batching Audit Needed' },
+  };
+
+  let failedAvg3Count = 0;
+  let failedIndividualCount = 0;
+  const series: ConcreteQcSeriesPoint[] = values.map((v, idx) => {
+    const avg3 =
+      idx >= 2 ? (values[idx] + values[idx - 1] + values[idx - 2]) / 3 : null;
+    const failsAvg3 = avg3 !== null && avg3 < fc - 1e-9;
+    const failsIndividual = v < lowIndividualThreshold_MPa - 1e-9;
+    if (failsAvg3) failedAvg3Count += 1;
+    if (failsIndividual) failedIndividualCount += 1;
+    return {
+      testIndex: idx + 1,
+      value_MPa: v,
+      avg3_MPa: avg3,
+      failsAvg3,
+      failsIndividual,
+    };
+  });
+
+  const passesAci318Avg3 = failedAvg3Count === 0;
+  const passesAci318Individual = failedIndividualCount === 0;
+  const passesAci318Overall = passesAci318Avg3 && passesAci318Individual;
+
+  const estimatedLowProbPct =
+    stdDev_MPa > 1e-6 ? approxNormalCdf((fc - mean_MPa) / stdDev_MPa) * 100 : mean_MPa < fc ? 100 : 0;
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (!passesAci318Avg3) {
+    warningsFa.push(
+      `عدم انطباق شرط ۱ (ACI 318): در ${failedAvg3Count} نقطه، میانگین ۳ آزمون متوالی کمتر از f'c (${fc} MPa) است؛ باید فوراً نسبت‌های طرح اختلاط برای افزایش میانگین اصلاح شود.`
+    );
+    warningsEn.push(
+      `ACI 318 Criterion 1 FAILED: ${failedAvg3Count} running 3-test average(s) fell below f'c (${fc} MPa); immediate mix adjustment to raise mean strength is required.`
+    );
+  }
+  if (!passesAci318Individual) {
+    warningsFa.push(
+      `عدم انطباق شرط ۲ (ACI 318): در ${failedIndividualCount} آزمون منفرد، مقاومت کمتر از حد پایین ${lowIndividualThreshold_MPa.toFixed(1)} MPa ثبت شده است؛ بررسی فنی سازه و در صورت لزوم مغزه‌گیری ASTM C42 الزامی است.`
+    );
+    warningsEn.push(
+      `ACI 318 Criterion 2 FAILED: ${failedIndividualCount} individual test(s) dropped below ${lowIndividualThreshold_MPa.toFixed(1)} MPa; engineering investigation and potential ASTM C42 coring are required.`
+    );
+  }
+  if (n < 15) {
+    warningsFa.push(
+      `تعداد داده‌ها (${n} آزمون) کمتر از حداقل آماری ۱۵ تا ۳۰ آزمون ACI 214 است؛ انحراف معیار برآوردی دارای عدم قطعیت نمونه کوچک بوده و با ضریب ${sampleModFactor.toFixed(2)} تعدیل شد.`
+    );
+    warningsEn.push(
+      `Small sample size (n = ${n} < 15–30): estimated standard deviation carries statistical uncertainty and is scaled by ${sampleModFactor.toFixed(2)}.`
+    );
+  }
+  if (mean_MPa < requiredFcr_MPa) {
+    warningsFa.push(
+      `میانگین تولید فعلی (${mean_MPa.toFixed(1)} MPa) کمتر از مقاومت هدف موردنیاز f'cr = ${requiredFcr_MPa.toFixed(1)} MPa است؛ یا باید پراکندگی بچینگ (s) کاهش یابد یا طرح اختلاط تقویت شود.`
+    );
+    warningsEn.push(
+      `Current production mean (${mean_MPa.toFixed(1)} MPa) is below required target f'cr = ${requiredFcr_MPa.toFixed(1)} MPa; tighten batching variance s or raise mix strength.`
+    );
+  }
+
+  return {
+    ok: true,
+    count: n,
+    fcSpecified_MPa: fc,
+    mean_MPa,
+    stdDev_MPa,
+    cov_pct,
+    minTest_MPa,
+    maxTest_MPa,
+    range_MPa,
+    sampleModFactor,
+    requiredFcr_MPa,
+    lowIndividualThreshold_MPa,
+    aci214Rating,
+    aci214RatingFa: ratingLabels[aci214Rating].fa,
+    aci214RatingEn: ratingLabels[aci214Rating].en,
+    series,
+    failedAvg3Count,
+    failedIndividualCount,
+    passesAci318Avg3,
+    passesAci318Individual,
+    passesAci318Overall,
+    estimatedLowProbPct,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// ============================================================================
+// PHASE 7 — DURABILITY LAB 8 (ct_lab_durability), SCC LAB 9 (ct_lab_scc) &
+// SPECIAL / SUSTAINABLE / MASS CONCRETE EXPLORER (CT-15 .. CT-24)
+// ============================================================================
+
+export type DurabilityBinderType =
+  | 'opc'
+  | 'flyash_25'
+  | 'slag_35'
+  | 'silica_fume_8'
+  | 'lc3';
+
+export type DurabilityExposureClass =
+  | 'indoor_dry'
+  | 'urban_carbonation'
+  | 'marine_splash'
+  | 'deicing_salts'
+  | 'severe_sulfate';
+
+export interface DurabilityServiceLifeInput {
+  wcm: number; // 0.28..0.65
+  binderType: DurabilityBinderType;
+  cover_mm: number; // 20..100 mm
+  exposureClass: DurabilityExposureClass;
+  surfaceChloride_pct?: number; // % by binder mass (optional default by exposure)
+  chlorideThreshold_pct?: number; // % by binder mass (default 0.40)
+  targetDesignLife_yr?: number; // 20..120 yr (default 50)
+}
+
+export interface ChlorideProfilePoint {
+  depth_mm: number;
+  chlorideAtTarget_pct: number;
+}
+
+export interface DurabilityServiceLifeResult {
+  ok: boolean;
+  wcm: number;
+  cover_mm: number;
+  targetDesignLife_yr: number;
+  surfaceChloride_pct: number;
+  chlorideThreshold_pct: number;
+  apparentDiffusivity_1e12_m2s: number; // D_app (x 10^-12 m^2/s)
+  carbonationCoeff_mm_sqrtYr: number; // k_c (mm / sqrt(yr))
+  chlorideAtCoverAtTarget_pct: number;
+  carbonationDepthAtTarget_mm: number;
+  chlorideInitiationTime_yr: number;
+  carbonationInitiationTime_yr: number;
+  governingMechanism: 'chloride' | 'carbonation' | 'sulfate_chemical' | 'benign';
+  initiationTime_yr: number;
+  propagationTime_yr: number;
+  estimatedServiceLife_yr: number;
+  meetsTargetLife: boolean;
+  recommendedMinCover_mm: number;
+  recommendedMaxWcm: number;
+  profilePoints: ChlorideProfilePoint[];
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+function approxErfc(z: number): number {
+  if (z <= 0) return 1.0;
+  if (z > 6) return 0.0;
+  // Abramowitz & Stegun 7.1.26 (max error < 1.5e-7)
+  const t = 1 / (1 + 0.3275911 * z);
+  const poly =
+    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;
+  return poly * Math.exp(-z * z);
+}
+
+function invertErfc(targetRatio: number): number {
+  if (targetRatio >= 1) return 0;
+  if (targetRatio <= 1e-9) return 4.5;
+  let lo = 0;
+  let hi = 4.5;
+  for (let i = 0; i < 40; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (approxErfc(mid) > targetRatio) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return 0.5 * (lo + hi);
+}
+
+/**
+ * Lab 8 Engine (`ct_lab_durability`): Chloride Diffusion (Fick's 2nd Law),
+ * Carbonation Front (k * sqrt(t)), Tuutti Two-Stage Service Life & Cover Screening.
+ */
+export function analyzeDurabilityServiceLifeLab8(
+  input: DurabilityServiceLifeInput
+): DurabilityServiceLifeResult {
+  const wcm = clamp(Number.isFinite(input.wcm) ? input.wcm : 0.45, 0.28, 0.65);
+  const cover_mm = clamp(Number.isFinite(input.cover_mm) ? input.cover_mm : 50, 20, 100);
+  const targetDesignLife_yr = clamp(
+    Number.isFinite(input.targetDesignLife_yr ?? 50) ? (input.targetDesignLife_yr ?? 50) : 50,
+    20,
+    120
+  );
+  const chlorideThreshold_pct = clamp(
+    Number.isFinite(input.chlorideThreshold_pct ?? 0.4) ? (input.chlorideThreshold_pct ?? 0.4) : 0.4,
+    0.15,
+    1.2
+  );
+
+  const defaultCs: Record<DurabilityExposureClass, number> = {
+    indoor_dry: 0.05,
+    urban_carbonation: 0.15,
+    marine_splash: 3.2,
+    deicing_salts: 2.4,
+    severe_sulfate: 0.6,
+  };
+  const surfaceChloride_pct = clamp(
+    Number.isFinite(input.surfaceChloride_pct ?? defaultCs[input.exposureClass])
+      ? (input.surfaceChloride_pct ?? defaultCs[input.exposureClass])
+      : defaultCs[input.exposureClass],
+    0.05,
+    6.0
+  );
+
+  // Life-365 long-term effective apparent diffusivity (incorporating time-aging reduction from 28-day D_28)
+  const baseOpcDiff = 0.45 * Math.pow(10, -12.06 + 2.4 * wcm) * 1e12;
+  const scmDiffFactor: Record<DurabilityBinderType, number> = {
+    opc: 1.0,
+    flyash_25: 0.40,
+    slag_35: 0.34,
+    silica_fume_8: 0.22,
+    lc3: 0.28,
+  };
+  const apparentDiffusivity_1e12_m2s = baseOpcDiff * scmDiffFactor[input.binderType];
+  const D_m2_s = apparentDiffusivity_1e12_m2s * 1e-12;
+  const secPerYr = 365.25 * 24 * 3600;
+
+  const expCarbFactor: Record<DurabilityExposureClass, number> = {
+    indoor_dry: 0.75,
+    urban_carbonation: 1.0,
+    marine_splash: 0.45,
+    deicing_salts: 0.70,
+    severe_sulfate: 0.80,
+  };
+  const scmCarbFactor: Record<DurabilityBinderType, number> = {
+    opc: 1.0,
+    flyash_25: 1.18,
+    slag_35: 1.15,
+    silica_fume_8: 1.08,
+    lc3: 1.22,
+  };
+  const baseKc = Math.max(0.8, 28.0 * Math.pow(Math.max(0.15, wcm - 0.22), 1.65));
+  const carbonationCoeff_mm_sqrtYr =
+    baseKc * expCarbFactor[input.exposureClass] * scmCarbFactor[input.binderType];
+
+  const carbonationDepthAtTarget_mm = carbonationCoeff_mm_sqrtYr * Math.sqrt(targetDesignLife_yr);
+  const carbonationInitiationTime_yr = Math.min(
+    300,
+    Math.pow(cover_mm / Math.max(0.2, carbonationCoeff_mm_sqrtYr), 2)
+  );
+
+  const cover_m = cover_mm / 1000;
+  const denomTarget = 2 * Math.sqrt(D_m2_s * targetDesignLife_yr * secPerYr);
+  const chlorideAtCoverAtTarget_pct =
+    denomTarget > 0 ? surfaceChloride_pct * approxErfc(cover_m / denomTarget) : 0;
+
+  let chlorideInitiationTime_yr = 300;
+  if (surfaceChloride_pct > chlorideThreshold_pct) {
+    const zCrit = invertErfc(chlorideThreshold_pct / surfaceChloride_pct);
+    const tSec = (cover_m * cover_m) / (4 * D_m2_s * zCrit * zCrit);
+    chlorideInitiationTime_yr = Math.min(300, tSec / secPerYr);
+  }
+
+  let governingMechanism: DurabilityServiceLifeResult['governingMechanism'] = 'benign';
+  const initiationTime_yr = Math.min(chlorideInitiationTime_yr, carbonationInitiationTime_yr);
+  if (input.exposureClass === 'marine_splash' || input.exposureClass === 'deicing_salts') {
+    governingMechanism =
+      chlorideInitiationTime_yr <= carbonationInitiationTime_yr ? 'chloride' : 'carbonation';
+  } else if (input.exposureClass === 'severe_sulfate') {
+    governingMechanism =
+      chlorideInitiationTime_yr < 100 && chlorideInitiationTime_yr < carbonationInitiationTime_yr
+        ? 'chloride'
+        : 'sulfate_chemical';
+  } else if (carbonationInitiationTime_yr < 150) {
+    governingMechanism = 'carbonation';
+  }
+
+  const propagationTime_yr =
+    input.exposureClass === 'marine_splash'
+      ? 5
+      : input.exposureClass === 'deicing_salts'
+        ? 6
+        : input.exposureClass === 'indoor_dry'
+          ? 15
+          : 8;
+
+  const estimatedServiceLife_yr = Math.min(300, initiationTime_yr + propagationTime_yr);
+  const meetsTargetLife = estimatedServiceLife_yr >= targetDesignLife_yr;
+
+  const recTable: Record<DurabilityExposureClass, { minCover: number; maxWcm: number }> = {
+    indoor_dry: { minCover: 25, maxWcm: 0.55 },
+    urban_carbonation: { minCover: 35, maxWcm: 0.50 },
+    marine_splash: { minCover: 65, maxWcm: 0.40 },
+    deicing_salts: { minCover: 50, maxWcm: 0.42 },
+    severe_sulfate: { minCover: 55, maxWcm: 0.40 },
+  };
+  const recommendedMinCover_mm = recTable[input.exposureClass].minCover;
+  const recommendedMaxWcm = recTable[input.exposureClass].maxWcm;
+
+  const profileDepths = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  const profilePoints: ChlorideProfilePoint[] = profileDepths.map((d) => ({
+    depth_mm: d,
+    chlorideAtTarget_pct:
+      denomTarget > 0 ? surfaceChloride_pct * approxErfc(d / 1000 / denomTarget) : 0,
+  }));
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (wcm > recommendedMaxWcm + 1e-6) {
+    warningsFa.push(
+      `نسبت آب به سیمان (${wcm.toFixed(2)}) از حداکثر توصیه‌شده برای این محیط (${recommendedMaxWcm.toFixed(2)}) بالاتر است؛ تخلخل مویین پیوسته نفوذ کلرید و CO₂ را به‌شدت تسریع می‌کند.`
+    );
+    warningsEn.push(
+      `Water-to-binder ratio (${wcm.toFixed(2)}) exceeds the exposure cap (${recommendedMaxWcm.toFixed(2)}); interconnected capillary pores accelerate chloride/CO₂ ingress.`
+    );
+  }
+  if (cover_mm < recommendedMinCover_mm) {
+    warningsFa.push(
+      `ضخامت پوشش بتنی (${cover_mm} mm) کمتر از حداقل پیشنهادی این رده محیطی (${recommendedMinCover_mm} mm) است؛ به دلیل رابطه مجذوری (t ∝ c²)، کاهش پوشش عمر مفید را به‌شدت کم می‌کند.`
+    );
+    warningsEn.push(
+      `Concrete cover (${cover_mm} mm) is below the recommended exposure minimum (${recommendedMinCover_mm} mm); because diffusion time scales with c², shallow cover drastically shortens life.`
+    );
+  }
+  if (input.exposureClass === 'marine_splash' && input.binderType === 'opc') {
+    warningsFa.push(
+      'در محیط پاشش دریایی، استفاده از سیمان پرتلند خالص (OPC) بدون مکمل سیمانی (دوده سیلیسی، سرباره یا LC3) نفوذپذیری کلریدی بالایی دارد؛ جایگزینی با SCM قویاً توصیه می‌شود.'
+    );
+    warningsEn.push(
+      'In marine splash zones, plain OPC exhibits high chloride diffusivity; incorporating silica fume, slag, fly ash, or LC3 is strongly recommended.'
+    );
+  }
+  if (input.exposureClass === 'severe_sulfate' && input.binderType === 'opc') {
+    warningsFa.push(
+      'هشدار حمله سولفاتی شدید: استفاده از سیمان تیپ ۵ (C3A ≤ 5%) یا سیمان‌های پوزولانی/سرباره‌ای همراه با w/cm ≤ 0.40 الزامی است (در حضور کربنات و دمای سرد، خطر توماسایت نیز بررسی شود).'
+    );
+    warningsEn.push(
+      'Severe sulfate exposure warning: Specify Type V cement (C3A ≤ 5%) or blended slag/pozzolan binders with w/cm ≤ 0.40 (check thaumasite risk in cold carbonate soils).'
+    );
+  }
+  if (!meetsTargetLife) {
+    warningsFa.push(
+      `عمر مفید برآوردی (${estimatedServiceLife_yr.toFixed(1)} سال) کمتر از عمر طرح هدف (${targetDesignLife_yr} سال) است؛ کاهش w/cm، افزودن SCM یا افزایش پوشش بتنی لازم است.`
+    );
+    warningsEn.push(
+      `Estimated service life (${estimatedServiceLife_yr.toFixed(1)} yr) falls short of the ${targetDesignLife_yr}-yr target; lower w/cm, add SCMs, or increase rebar cover.`
+    );
+  }
+  warningsFa.push(
+    'شفافیت علمی و ایمنی: این شبیه‌ساز از مدل آموزشی انتشار یک‌بعدی در بتن بدون ترک استفاده می‌کند؛ ترک‌های عرضی، چرخه تر و خشک شدن و کیفیت عمل‌آوری عمر واقعی را به‌شدت تغییر می‌دهند. در آزمایش واقعی کربناسیون با فنل‌فتالئین از دستکش و تهویه مناسب استفاده کنید.'
+  );
+  warningsEn.push(
+    'Scientific honesty & safety: Educational 1D uncracked diffusion model; cracks, wetting-drying cycles, and curing defects strongly alter real service life. Wear gloves and ensure ventilation when handling phenolphthalein in carbonation tests.'
+  );
+
+  return {
+    ok: true,
+    wcm,
+    cover_mm,
+    targetDesignLife_yr,
+    surfaceChloride_pct,
+    chlorideThreshold_pct,
+    apparentDiffusivity_1e12_m2s,
+    carbonationCoeff_mm_sqrtYr,
+    chlorideAtCoverAtTarget_pct,
+    carbonationDepthAtTarget_mm,
+    chlorideInitiationTime_yr,
+    carbonationInitiationTime_yr,
+    governingMechanism,
+    initiationTime_yr,
+    propagationTime_yr,
+    estimatedServiceLife_yr,
+    meetsTargetLife,
+    recommendedMinCover_mm,
+    recommendedMaxWcm,
+    profilePoints,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// ============================================================================
+// LAB 9 (ct_lab_scc) — SELF-CONSOLIDATING CONCRETE (EFNARC / ASTM C1611/C1621)
+// ============================================================================
+
+export interface SccLabInput {
+  slumpFlow_mm: number; // 450..880 mm (ASTM C1611)
+  t50_sec: number; // 0.8..12.0 s
+  jRingDelta_mm: number; // 0..90 mm (SF - J-Ring, ASTM C1621)
+  lBoxRatio: number; // 0.40..1.00 (H2/H1)
+  vsi: 0 | 1 | 2 | 3; // Visual Stability Index (ASTM C1611)
+  pourHeight_m?: number; // 1..10 m for full hydrostatic formwork pressure check
+  concreteDensity_kg_m3?: number; // default 2380 kg/m^3
+}
+
+export interface SccLabResult {
+  ok: boolean;
+  flowClass: 'under_flow' | 'SF1' | 'SF2' | 'SF3' | 'over_flow';
+  viscosityClass: 'VS1_low' | 'VS2_moderate' | 'high_viscous';
+  jRingClass: 'no_blocking' | 'minimal_blocking' | 'noticeable_blocking';
+  lBoxClass: 'PA2_pass' | 'PA1_borderline' | 'blocking_fail';
+  stabilityStatus: 'highly_stable' | 'stable' | 'unstable_halo' | 'severe_segregation';
+  overallSccPass: boolean;
+  hydrostaticFormPressure_kPa: number;
+  applicationFa: string;
+  applicationEn: string;
+  adjustmentAdviceFa: string[];
+  adjustmentAdviceEn: string[];
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+/**
+ * Lab 9 Engine (`ct_lab_scc`): Self-Consolidating Concrete (SCC) Flow, Passing Ability & Stability
+ * Aligned with EFNARC Guidelines, ACI 237R, ASTM C1611 (Slump Flow & VSI) & ASTM C1621 (J-Ring).
+ */
+export function analyzeSccMixLab9(input: SccLabInput): SccLabResult {
+  const sf = clamp(Number.isFinite(input.slumpFlow_mm) ? input.slumpFlow_mm : 690, 450, 900);
+  const t50 = clamp(Number.isFinite(input.t50_sec) ? input.t50_sec : 2.8, 0.5, 15);
+  const jDelta = clamp(Number.isFinite(input.jRingDelta_mm) ? input.jRingDelta_mm : 18, 0, 120);
+  const lBox = clamp(Number.isFinite(input.lBoxRatio) ? input.lBoxRatio : 0.86, 0.3, 1.0);
+  const vsi = clamp(Math.round(Number.isFinite(input.vsi) ? input.vsi : 0), 0, 3) as 0 | 1 | 2 | 3;
+  const pourH = clamp(Number.isFinite(input.pourHeight_m ?? 3.5) ? (input.pourHeight_m ?? 3.5) : 3.5, 0.5, 12);
+  const rho = clamp(
+    Number.isFinite(input.concreteDensity_kg_m3 ?? 2380) ? (input.concreteDensity_kg_m3 ?? 2380) : 2380,
+    1800,
+    2600
+  );
+
+  const flowClass: SccLabResult['flowClass'] =
+    sf < 550
+      ? 'under_flow'
+      : sf <= 650
+        ? 'SF1'
+        : sf <= 750
+          ? 'SF2'
+          : sf <= 850
+            ? 'SF3'
+            : 'over_flow';
+
+  const viscosityClass: SccLabResult['viscosityClass'] =
+    t50 <= 2.0 ? 'VS1_low' : t50 <= 5.0 ? 'VS2_moderate' : 'high_viscous';
+
+  const jRingClass: SccLabResult['jRingClass'] =
+    jDelta <= 25 ? 'no_blocking' : jDelta <= 50 ? 'minimal_blocking' : 'noticeable_blocking';
+
+  const lBoxClass: SccLabResult['lBoxClass'] =
+    lBox >= 0.8 ? 'PA2_pass' : lBox >= 0.75 ? 'PA1_borderline' : 'blocking_fail';
+
+  const stabilityStatus: SccLabResult['stabilityStatus'] =
+    vsi === 0
+      ? 'highly_stable'
+      : vsi === 1
+        ? 'stable'
+        : vsi === 2
+          ? 'unstable_halo'
+          : 'severe_segregation';
+
+  const overallSccPass =
+    (flowClass === 'SF1' || flowClass === 'SF2' || flowClass === 'SF3') &&
+    jRingClass !== 'noticeable_blocking' &&
+    lBoxClass !== 'blocking_fail' &&
+    vsi <= 1;
+
+  const hydrostaticFormPressure_kPa = (rho * 9.81 * pourH) / 1000;
+
+  let applicationFa = 'نامناسب برای بتن‌ریزی خودتراکم تا پیش از اصلاح طرح اختلاط.';
+  let applicationEn = 'Not suitable for vibration-free SCC placement until mix proportions are corrected.';
+  if (overallSccPass) {
+    if (flowClass === 'SF1') {
+      applicationFa = 'مناسب دال‌ها، شمع‌ها و مقاطع با آرماتوربندی کم‌تراکم (SF1: 550–650 mm).';
+      applicationEn = 'Suitable for lightly reinforced slabs, piles, and tunnel linings (SF1: 550–650 mm).';
+    } else if (flowClass === 'SF2') {
+      applicationFa = 'مناسب دیوارها، ستون‌ها و تیرهای سازه‌ای رایج (SF2: 660–750 mm — پرکاربردترین رده SCC).';
+      applicationEn = 'Suitable for standard structural walls, columns, and beams (SF2: 660–750 mm — most common SCC class).';
+    } else {
+      applicationFa = 'مناسب گره‌های لرزه‌ای بسیار متراکم و قطعات معماری پیچیده (SF3: 760–850 mm — نیازمند کنترل سخت‌گیرانه جداشدگی).';
+      applicationEn = 'Suitable for heavily congested seismic joints and architectural shapes (SF3: 760–850 mm — strict segregation control needed).';
+    }
+  }
+
+  const adjustmentAdviceFa: string[] = [];
+  const adjustmentAdviceEn: string[] = [];
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (flowClass === 'under_flow') {
+    adjustmentAdviceFa.push('دوز فوق‌روان‌کننده PCE را اندکی افزایش دهید یا حجم خمیر (پودر + آب) را بهینه کنید تا اسلامپ جریان به بالای ۵۵۰ mm برسد.');
+    adjustmentAdviceEn.push('Increase PCE superplasticizer dosage or paste volume to bring slump flow into 550–850 mm.');
+  }
+  if (flowClass === 'over_flow' || vsi >= 2) {
+    warningsFa.push(
+      `هشدار ناپایداری و جداشدگی (VSI = ${vsi}، SF = ${sf} mm): هاله ملات و ته‌نشینی شن مشاهده می‌شود؛ از افزودن آب خودداری کرده، دوز PCE را کاهش دهید و از اصلاح‌کننده ویسکوزیته (VMA) یا افزایش پودر (پودر سنگ‌آهک/پوزولان) بهره ببرید.`
+    );
+    warningsEn.push(
+      `Segregation/stability failure (VSI = ${vsi}, SF = ${sf} mm): Mortar halo or aggregate pileup detected—reduce PCE, add VMA or fine powder (limestone filler/SCM), and never add water.`
+    );
+    adjustmentAdviceFa.push('کاهش ۰.۱ تا ۰.۲٪ فوق‌روان‌کننده و افزودن اصلاح‌کننده ویسکوزیته (VMA) یا افزایش حجم ریزدانه.');
+    adjustmentAdviceEn.push('Trim PCE by 0.1–0.2% and add VMA or increase powder/fines content.');
+  }
+  if (jRingClass === 'noticeable_blocking' || lBoxClass === 'blocking_fail') {
+    warningsFa.push(
+      `هشدار انسداد بین میلگردها (Δ J-Ring = ${jDelta} mm، L-Box = ${lBox.toFixed(2)}): سنگ‌دانه‌های درشت در قفسه آرماتور گیر می‌کنند!`
+    );
+    warningsEn.push(
+      `Rebar blocking hazard (J-Ring Δ = ${jDelta} mm, L-Box = ${lBox.toFixed(2)}): Coarse aggregates bridge across reinforcing bars!`
+    );
+    adjustmentAdviceFa.push('کاهش حداکثر اندازه اسمی سنگ‌دانه (مثلاً از ۱۹ به ۱۲.۵ mm) و کاهش کسر حجمی شن (به حدود ۲۸–۳۲٪ حجم بتن).');
+    adjustmentAdviceEn.push('Reduce maximum aggregate size (e.g., 19 to 12.5 mm) and lower coarse aggregate volume fraction (~28–32%).');
+  }
+  if (viscosityClass === 'high_viscous') {
+    adjustmentAdviceFa.push(`زمان T₅₀ (${t50.toFixed(1)} s) زیاد و مخلوط چسبناک است؛ افزایش اندک PCE یا کاهش نسبت دوده سیلیسی/VMA سرعت پرکنندگی را بهبود می‌دهد.`);
+    adjustmentAdviceEn.push(`High viscosity (T₅₀ = ${t50.toFixed(1)} s): Slightly raise PCE or trim VMA/silica fume to improve filling speed.`);
+  }
+  if (adjustmentAdviceFa.length === 0) {
+    adjustmentAdviceFa.push('موازنه پرکنندگی، عبورپذیری و پایداری در پنجره استاندارد SCC قرار دارد؛ رطوبت ماسه را پیش از هر بچ رصد کنید.');
+    adjustmentAdviceEn.push('Filling, passing, and stability are well balanced; monitor fine-aggregate moisture closely for batch-to-batch stability.');
+  }
+
+  warningsFa.push(
+    `ایمنی قالب‌بندی (ACI 347 / ACI 237R): بتن SCC به صورت سیال رفتار کرده و در ارتفاع ${pourH.toFixed(1)} m فشار هیدرواستاتیک کامل تا ${hydrostaticFormPressure_kPa.toFixed(1)} kPa به قالب وارد می‌کند؛ بولت‌ها و مهاربندی قالب باید برای فشار کامل سیال طراحی و کنترل شوند.`
+  );
+  warningsEn.push(
+    `Formwork safety (ACI 347 / ACI 237R): Fluid SCC exerts full hydrostatic pressure up to ${hydrostaticFormPressure_kPa.toFixed(1)} kPa at ${pourH.toFixed(1)} m pour height; verify form ties and bracing for full liquid head.`
+  );
+
+  return {
+    ok: true,
+    flowClass,
+    viscosityClass,
+    jRingClass,
+    lBoxClass,
+    stabilityStatus,
+    overallSccPass,
+    hydrostaticFormPressure_kPa,
+    applicationFa,
+    applicationEn,
+    adjustmentAdviceFa,
+    adjustmentAdviceEn,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+// ============================================================================
+// CT-20..CT-24 EXPLORER — SPECIAL CONCRETES, MASS THERMAL & EMBODIED CO2 / LC3
+// ============================================================================
+
+export type SustainableBinderSystemId =
+  | 'opc_100'
+  | 'flyash_25'
+  | 'slag_40'
+  | 'lc3_45'
+  | 'uhpc_sf';
+
+export interface SpecialConcreteSustainabilityInput {
+  totalBinder_kg_m3: number; // 240..700 kg/m^3
+  scmSystem: SustainableBinderSystemId;
+  rcaReplacementPct: number; // 0..100 % recycled coarse aggregate
+  placementTemp_C: number; // 10..38 °C
+  leastDimension_m: number; // 0.3..4.0 m (mass concrete > 0.9–1.0 m)
+  density_kg_m3: number; // 1400..4000 kg/m^3
+}
+
+export interface SpecialConcreteSustainabilityResult {
+  ok: boolean;
+  clinker_kg_m3: number;
+  scm_kg_m3: number;
+  embodiedCo2_kg_m3: number;
+  opcBaselineCo2_kg_m3: number;
+  co2SavingsPct: number;
+  peakCoreTemp_C: number;
+  coreSurfaceDeltaT_C: number;
+  exceedsMassDelta20C: boolean;
+  exceedsDef70C: boolean;
+  densityClass: 'lightweight_structural' | 'normalweight' | 'heavyweight_shielding';
+  aciLambdaFactor: number;
+  rcaExtraAbsorptionPct: number;
+  warningsFa: string[];
+  warningsEn: string[];
+}
+
+/**
+ * CT-20..CT-24 Explorer: Mass Concrete Thermal Gradient (ACI 207.1R),
+ * Embodied CO2 / LC3 Decarbonization, Recycled Aggregate (RCA) & Lightweight/Heavyweight Classification.
+ */
+export function analyzeSpecialConcreteSustainability(
+  input: SpecialConcreteSustainabilityInput
+): SpecialConcreteSustainabilityResult {
+  const binder = clamp(Number.isFinite(input.totalBinder_kg_m3) ? input.totalBinder_kg_m3 : 380, 220, 750);
+  const rcaPct = clamp(Number.isFinite(input.rcaReplacementPct) ? input.rcaReplacementPct : 0, 0, 100);
+  const placeT = clamp(Number.isFinite(input.placementTemp_C) ? input.placementTemp_C : 22, 8, 40);
+  const minDim = clamp(Number.isFinite(input.leastDimension_m) ? input.leastDimension_m : 1.5, 0.25, 4.5);
+  const rho = clamp(Number.isFinite(input.density_kg_m3) ? input.density_kg_m3 : 2380, 1300, 4200);
+
+  const binderSpecs: Record<
+    SustainableBinderSystemId,
+    { clinkerFrac: number; efBinder: number; heatFactor: number }
+  > = {
+    opc_100: { clinkerFrac: 0.95, efBinder: 0.84, heatFactor: 1.0 },
+    flyash_25: { clinkerFrac: 0.71, efBinder: 0.65, heatFactor: 0.80 },
+    slag_40: { clinkerFrac: 0.57, efBinder: 0.54, heatFactor: 0.72 },
+    lc3_45: { clinkerFrac: 0.52, efBinder: 0.51, heatFactor: 0.78 },
+    uhpc_sf: { clinkerFrac: 0.78, efBinder: 0.74, heatFactor: 0.92 },
+  };
+  const spec = binderSpecs[input.scmSystem];
+  const clinker_kg_m3 = binder * spec.clinkerFrac;
+  const scm_kg_m3 = binder * (1 - spec.clinkerFrac);
+
+  const aggBaselineCo2 = 28 - (rcaPct / 100) * 3;
+  const embodiedCo2_kg_m3 = binder * spec.efBinder + aggBaselineCo2;
+  const opcBaselineCo2_kg_m3 = binder * binderSpecs.opc_100.efBinder + 28;
+  const co2SavingsPct =
+    opcBaselineCo2_kg_m3 > 0
+      ? ((opcBaselineCo2_kg_m3 - embodiedCo2_kg_m3) / opcBaselineCo2_kg_m3) * 100
+      : 0;
+
+  const retentionFactor = clamp(0.45 + 0.52 * (1 - Math.exp(-minDim / 0.95)), 0.45, 0.96);
+  const tempRise_C = (binder / 100) * 12.5 * spec.heatFactor * retentionFactor;
+  const peakCoreTemp_C = placeT + tempRise_C;
+  const gradFraction = clamp(0.28 + 0.42 * (1 - Math.exp(-minDim / 1.1)), 0.25, 0.72);
+  const coreSurfaceDeltaT_C = tempRise_C * gradFraction;
+  const exceedsMassDelta20C = coreSurfaceDeltaT_C > 20.0;
+  const exceedsDef70C = peakCoreTemp_C > 70.0;
+
+  let densityClass: SpecialConcreteSustainabilityResult['densityClass'] = 'normalweight';
+  let aciLambdaFactor = 1.0;
+  if (rho <= 1950) {
+    densityClass = 'lightweight_structural';
+    aciLambdaFactor = clamp(0.75 + ((rho - 1600) / (2160 - 1600)) * 0.25, 0.75, 1.0);
+  } else if (rho >= 2800) {
+    densityClass = 'heavyweight_shielding';
+    aciLambdaFactor = 1.0;
+  }
+
+  const rcaExtraAbsorptionPct = (rcaPct / 100) * 4.5;
+
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  if (exceedsDef70C) {
+    warningsFa.push(
+      `هشدار بحرانی بتن حجیم و DEF: دمای اوج هسته (${peakCoreTemp_C.toFixed(1)}°C) از مرز ۷۰°C عبور کرده است؛ جایگزینی با سرباره/پوزولان، خنک‌سازی با یخ پولکی یا لوله‌های خنک‌کننده الزامی است.`
+    );
+    warningsEn.push(
+      `Critical Mass Concrete / DEF alert: Peak core temperature (${peakCoreTemp_C.toFixed(1)}°C) exceeds 70°C—use slag/pozzolan replacement, shaved-ice cooling, or embedded cooling pipes.`
+    );
+  }
+  if (exceedsMassDelta20C) {
+    warningsFa.push(
+      `اختلاف دمای هسته تا سطح (${coreSurfaceDeltaT_C.toFixed(1)}°C) بیش از آستانه متداول ۲۰°C (ACI 207.1R) است؛ خطر ترک‌خوردگی حرارتی سطحی بالاست—از عایق حرارتی روی سطح و کاهش دمای بتن‌ریزی استفاده کنید.`
+    );
+    warningsEn.push(
+      `Core-to-surface differential (${coreSurfaceDeltaT_C.toFixed(1)}°C) exceeds the classic 20°C ACI 207.1R guideline—high thermal cracking risk; insulate surfaces and lower placement temperature.`
+    );
+  }
+  if (rcaPct > 30) {
+    warningsFa.push(
+      `جایگزینی بالای سنگ‌دانه بتنی بازیافتی (${rcaPct}% RCA): ملات قدیمی چسبیده به سنگ‌دانه حدود +${rcaExtraAbsorptionPct.toFixed(1)}% جذب آب اضافه و افزایش جمع‌شدگی خشک‌شدن ایجاد می‌کند؛ پیش‌اشباع سنگ‌دانه (SSD) و کنترل کلرید/سولفات الزامی است.`
+    );
+    warningsEn.push(
+      `High Recycled Concrete Aggregate (${rcaPct}% RCA): Adhered mortar adds ~+${rcaExtraAbsorptionPct.toFixed(1)}% water absorption and higher drying shrinkage; pre-wet to SSD and screen for contaminants.`
+    );
+  }
+  if (densityClass === 'lightweight_structural') {
+    warningsFa.push(
+      `بتن سبک سازه‌ای (${rho} kg/m³): در طراحی برش و مهاری ACI 318 / مبحث نهم باید ضریب تعدیل λ ≈ ${aciLambdaFactor.toFixed(2)} اعمال شود و سنگ‌دانه سبک پیش‌خیس‌خورده (Pre-wetted) مصرف گردد.`
+    );
+    warningsEn.push(
+      `Structural lightweight concrete (${rho} kg/m³): Apply ACI 318 modification factor λ ≈ ${aciLambdaFactor.toFixed(2)} for shear/development and pre-wet porous aggregates to avoid slump loss.`
+    );
+  } else if (densityClass === 'heavyweight_shielding') {
+    warningsFa.push(
+      `بتن سنگین سپر تشعشع (${rho} kg/m³ — باریت/مگنتیت/هماتیت): خطر جداشدگی سنگ‌دانه‌های سنگین و افزایش شدید فشار روی قالب بالاست؛ اسلامپ را پایین نگه دارید و قالب‌ها را تقویت کنید.`
+    );
+    warningsEn.push(
+      `Heavyweight radiation-shielding concrete (${rho} kg/m³ — barite/magnetite): High segregation tendency and elevated formwork pressure; keep slump low and strengthen formwork.`
+    );
+  }
+
+  return {
+    ok: true,
+    clinker_kg_m3,
+    scm_kg_m3,
+    embodiedCo2_kg_m3,
+    opcBaselineCo2_kg_m3,
+    co2SavingsPct,
+    peakCoreTemp_C,
+    coreSurfaceDeltaT_C,
+    exceedsMassDelta20C,
+    exceedsDef70C,
+    densityClass,
+    aciLambdaFactor,
+    rcaExtraAbsorptionPct,
+    warningsFa,
+    warningsEn,
+  };
+}
+
+
 
