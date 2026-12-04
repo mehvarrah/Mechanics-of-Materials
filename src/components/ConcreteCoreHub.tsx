@@ -76,6 +76,7 @@ interface ConcreteCoreHubProps {
     concreteMode?: ConcreteModeId
   ) => void;
   onNavigateAsset?: (target: FacultyAssetTarget) => void;
+  initialTab?: ConcreteHubTabId;
 }
 
 const GLOSSARY_CATEGORIES: {
@@ -98,6 +99,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
   onOpenLesson,
   onOpenCalculatorMode,
   onNavigateAsset,
+  initialTab = 'orientation',
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
@@ -107,7 +109,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
     return `${fa} · ${en}`;
   };
 
-  const [activeTab, setActiveTab] = useState<ConcreteHubTabId>('orientation');
+  const [activeTab, setActiveTab] = useState<ConcreteHubTabId>(initialTab);
 
   // Orientation interactive state
   const [activeRefresherId, setActiveRefresherId] = useState<string>(
@@ -131,10 +133,23 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
     'all'
   );
 
-  // Library filter
-  const [libTypeFilter, setLibTypeFilter] = useState<
-    'all' | 'Textbook' | 'Design Code / Manual' | 'Official Agency Portal'
+  // Library, Standards & Lesson-by-Lesson Reference Matrix filters
+  const [stdTrackFilter, setStdTrackFilter] = useState<
+    'all' | 'concrete_tech' | 'rc_design' | 'both'
   >('all');
+  const [libQuery, setLibQuery] = useState<string>('');
+  const [libTypeFilter, setLibTypeFilter] = useState<
+    'all' | 'Textbook' | 'Design Code / Manual' | 'Official Agency Portal' | 'Open Courseware'
+  >('all');
+  const [libLangFilter, setLibLangFilter] = useState<'all' | 'FA' | 'EN'>('all');
+  const [libAccessFilter, setLibAccessFilter] = useState<
+    | 'all'
+    | 'Official Free / Open Access'
+    | 'Commercial Print/eBook'
+    | 'Subscription / Standards Body'
+  >('all');
+  const [matrixTrackFilter, setMatrixTrackFilter] = useState<'all' | ConcreteTrackId>('all');
+  const [matrixQuery, setMatrixQuery] = useState<string>('');
 
   // Study workspace & localStorage persistence (100% compatible with existing f5_* IDs)
   const [bookmarks, setBookmarks] = useState<string[]>([]);
@@ -261,17 +276,134 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
     });
   }, [glossaryQuery, glossaryCategory]);
 
+  const bibById = useMemo(() => {
+    const map = new Map<string, (typeof FAC05_BIBLIOGRAPHY)[number]>();
+    for (const entry of FAC05_BIBLIOGRAPHY) {
+      map.set(entry.id, entry);
+    }
+    return map;
+  }, []);
+
+  const lessonsByBibId = useMemo(() => {
+    const map = new Map<string, StandardUniversityLesson[]>();
+    for (const lesson of fac05Lessons) {
+      const ids = lesson.academicExt?.bibliographyIds || [];
+      for (const bid of ids) {
+        const list = map.get(bid) || [];
+        list.push(lesson);
+        map.set(bid, list);
+      }
+    }
+    return map;
+  }, [fac05Lessons]);
+
+  const filteredStandards = useMemo(() => {
+    if (stdTrackFilter === 'all') return FAC05_STANDARDS_FAMILIES;
+    return FAC05_STANDARDS_FAMILIES.filter((std) => std.track === stdTrackFilter);
+  }, [stdTrackFilter]);
+
   const filteredLibrary = useMemo(() => {
+    const q = libQuery.trim().toLowerCase();
     return FAC05_BIBLIOGRAPHY.filter((entry) => {
       if (libTypeFilter !== 'all' && entry.sourceType !== libTypeFilter) return false;
-      return true;
+      if (libLangFilter !== 'all' && entry.language !== libLangFilter) return false;
+      if (libAccessFilter !== 'all' && entry.accessType !== libAccessFilter) return false;
+      if (!q) return true;
+      return (
+        entry.title.toLowerCase().includes(q) ||
+        entry.authorsOrOrg.toLowerCase().includes(q) ||
+        entry.publisher.toLowerCase().includes(q) ||
+        entry.topicsFa.toLowerCase().includes(q) ||
+        entry.topicsEn.toLowerCase().includes(q)
+      );
     });
-  }, [libTypeFilter]);
+  }, [libQuery, libTypeFilter, libLangFilter, libAccessFilter]);
+
+  const filteredLessonMatrix = useMemo(() => {
+    const q = matrixQuery.trim().toLowerCase();
+    return fac05Lessons.filter((lesson) => {
+      const isTech = dualProgress.concreteTech.lessonIds.includes(lesson.subtopicId);
+      if (matrixTrackFilter === 'concrete_tech' && !isTech) return false;
+      if (matrixTrackFilter === 'rc_design' && isTech) return false;
+      if (!q) return true;
+      const bibTitles = (lesson.academicExt?.bibliographyIds || [])
+        .map((id) => bibById.get(id)?.title || '')
+        .join(' ')
+        .toLowerCase();
+      return (
+        lesson.code.toLowerCase().includes(q) ||
+        lesson.titleFa.toLowerCase().includes(q) ||
+        lesson.titleEn.toLowerCase().includes(q) ||
+        bibTitles.includes(q)
+      );
+    });
+  }, [fac05Lessons, dualProgress, matrixTrackFilter, matrixQuery, bibById]);
+
+  const libraryAuditSummary = useMemo(() => {
+    const mappedLessonsCount = fac05Lessons.filter(
+      (l) => (l.academicExt?.bibliographyIds?.length || 0) >= 3
+    ).length;
+    const citedBibCount = FAC05_BIBLIOGRAPHY.filter(
+      (b) => (lessonsByBibId.get(b.id)?.length || 0) >= 1
+    ).length;
+    const totalCitations = fac05Lessons.reduce(
+      (sum, l) => sum + (l.academicExt?.bibliographyIds?.length || 0),
+      0
+    );
+    return { mappedLessonsCount, citedBibCount, totalCitations };
+  }, [fac05Lessons, lessonsByBibId]);
 
   const filteredProjects = useMemo(() => {
     if (projectTrackFilter === 'all') return FAC05_PRACTICAL_PROJECTS_PLAN;
     return FAC05_PRACTICAL_PROJECTS_PLAN.filter((p) => p.track === projectTrackFilter);
   }, [projectTrackFilter]);
+
+  const facultyQualityAudit = useMemo(() => {
+    let minScore = 100;
+    let maxScore = 0;
+    let sumScore = 0;
+    let passingCount = 0;
+    let workedExamplesCount = 0;
+    let practiceCount = 0;
+    let walkthroughCount = 0;
+    let caseStudyCount = 0;
+    let formulasCount = 0;
+
+    for (const lesson of fac05Lessons) {
+      const r = lesson.academicExt?.qualityRubric;
+      const score = r
+        ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5
+        : 0;
+      if (score < minScore) minScore = score;
+      if (score > maxScore) maxScore = score;
+      sumScore += score;
+      if (score >= FAC05_QUALITY_RUBRIC_SPEC.passingScore) passingCount += 1;
+      workedExamplesCount += 1 + (lesson.academicExt?.tieredExamples?.length || 0);
+      practiceCount +=
+        (lesson.exercises?.length || 0) + (lesson.academicExt?.tieredExercises?.length || 0);
+      walkthroughCount += lesson.academicExt?.interactiveWalkthroughs?.length || 0;
+      caseStudyCount += lesson.academicExt?.caseStudies?.length || 0;
+      formulasCount += lesson.formulas?.length || 0;
+    }
+
+    const avgScore = fac05Lessons.length > 0 ? sumScore / fac05Lessons.length : 0;
+    const upgradedModules = FAC05_CURRICULUM_MODULES.filter((m) => m.status === 'upgraded').length;
+    const activeLabs = FAC05_VIRTUAL_LABS_PLAN.filter((l) => l.status === 'existing_core').length;
+
+    return {
+      minScore: fac05Lessons.length > 0 ? minScore : 0,
+      maxScore,
+      avgScore: Number(avgScore.toFixed(1)),
+      passingCount,
+      workedExamplesCount,
+      practiceCount,
+      walkthroughCount,
+      caseStudyCount,
+      formulasCount,
+      upgradedModules,
+      activeLabs,
+    };
+  }, [fac05Lessons]);
 
   const jumpToModule = (code: string) => {
     const target = FAC05_CURRICULUM_MODULES.find((m) => m.code === code);
@@ -1505,16 +1637,109 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
       {/* =================================================================== */}
       {activeTab === 'library' && (
         <div className="space-y-8">
+          {/* 6.0 Scientific Library Integrity & Coverage Strip */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Library className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <span>
+                  {t(
+                    'کتابخانه علمی و منابع درس‌به‌درس دانشکده بتن و بتن‌آرمه',
+                    'Concrete & RC Scientific Library & Lesson-by-Lesson Reference Explorer'
+                  )}
+                </span>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400" dir="ltr">
+                {uiLang === 'fa'
+                  ? `آخرین ممیزی علمی: ${FAC05_LAST_SCIENTIFIC_REVIEW}`
+                  : `Last Scientific Review: ${FAC05_LAST_SCIENTIFIC_REVIEW}`}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#122333] px-3 py-2">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'مراجع علمی ممیزی‌شده' : 'Audited References'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                  {FAC05_BIBLIOGRAPHY.length}
+                  <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 ms-1.5">
+                    ({libraryAuditSummary.citedBibCount}/{FAC05_BIBLIOGRAPHY.length}{' '}
+                    {uiLang === 'fa' ? 'ارجاع‌شده' : 'cited'})
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#122333] px-3 py-2">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'خانواده‌های آیین‌نامه‌ای' : 'Standard Families'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                  {FAC05_STANDARDS_FAMILIES.length}
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ms-1.5">
+                    ACI · ASTM · EN · fib · ایران
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#122333] px-3 py-2">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'پوشش منابع درس‌به‌درس' : 'Lesson-Level Mapping'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                  {libraryAuditSummary.mappedLessonsCount}/{fac05Lessons.length}
+                  <span className="text-xs font-normal text-teal-700 dark:text-teal-400 ms-1.5">
+                    ({libraryAuditSummary.totalCitations}{' '}
+                    {uiLang === 'fa' ? 'ارجاع' : 'links'})
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#122333] px-3 py-2">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'سیاست صداقت علمی' : 'Integrity Standard'}
+                </div>
+                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-1">
+                  {uiLang === 'fa'
+                    ? 'صفر ISBN/URL ساختگی · درگاه رسمی'
+                    : 'Zero Fabricated ISBNs/URLs'}
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* 6A. Standards & Codes Matrix */}
           <div className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {t(
-                'ماتریس استانداردها و آیین‌نامه‌ها (با مقایسه ضوابط ایران و وضعیت نسخه)',
-                'Standards & Building Codes Matrix (With Iranian Code Comparison)'
-              )}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                {t(
+                  'ماتریس استانداردها و آیین‌نامه‌ها (با مقایسه ضوابط ایران و وضعیت نسخه)',
+                  'Standards & Building Codes Matrix (With Iranian Code Comparison)'
+                )}
+              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', fa: `همه (${FAC05_STANDARDS_FAMILIES.length})`, en: `All (${FAC05_STANDARDS_FAMILIES.length})` },
+                    { id: 'concrete_tech', fa: 'مسیر الف · تکنولوژی بتن', en: 'Track A · Concrete Tech' },
+                    { id: 'rc_design', fa: 'مسیر ب · بتن‌آرمه', en: 'Track B · RC Design' },
+                    { id: 'both', fa: 'مشترک دو مسیر', en: 'Dual-Track' },
+                  ] as const
+                ).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setStdTrackFilter(st.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                      stdTrackFilter === st.id
+                        ? 'bg-emerald-700 text-white'
+                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? st.fa : st.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="space-y-3">
-              {FAC05_STANDARDS_FAMILIES.map((std) => (
+              {filteredStandards.map((std) => (
                 <div
                   key={std.id}
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
@@ -1536,6 +1761,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-2 gap-y-1">
                     <span>{langMode === 'en' ? std.jurisdictionEn : std.jurisdictionFa}</span>
                     <span aria-hidden="true">·</span>
+                    <span>
+                      {std.track === 'concrete_tech'
+                        ? uiLang === 'fa' ? 'تکنولوژی بتن' : 'Concrete Tech'
+                        : std.track === 'rc_design'
+                        ? uiLang === 'fa' ? 'بتن‌آرمه' : 'RC Design'
+                        : uiLang === 'fa' ? 'مشترک هر دو مسیر' : 'Both Tracks'}
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <span>{langMode === 'en' ? std.accessTypeEn : std.accessTypeFa}</span>
                     <span aria-hidden="true">·</span>
                     <span className="text-amber-700 dark:text-amber-400">
@@ -1543,7 +1776,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {langMode === 'en' ? std.topicEn : std.topicFa}
+                    <RichMathText text={langMode === 'en' ? std.topicEn : std.topicFa} />
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 leading-relaxed">
                     <span className="font-semibold text-teal-700 dark:text-teal-400 me-1">
@@ -1558,26 +1791,47 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
           </div>
 
-          {/* 6B. Academic Bibliography */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          {/* 6B. Academic Bibliography (25 Curated References with Reverse Lesson Links) */}
+          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {t('کتابخانه علمی و مراجع دانشگاهی', 'Academic Textbooks & Official Portals')}
-              </h3>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {t('کتابخانه علمی و مراجع دانشگاهی', 'Academic Textbooks, Journals & Official Portals')}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa'
+                    ? `نمایش ${filteredLibrary.length} از ${FAC05_BIBLIOGRAPHY.length} منبع · کلیک روی کد هر درس شما را مستقیم به همان درسنامه می‌برد.`
+                    : `Showing ${filteredLibrary.length} of ${FAC05_BIBLIOGRAPHY.length} audited sources · Click any citing lesson code to jump straight to that lesson.`}
+                </p>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+                <input
+                  type="text"
+                  value={libQuery}
+                  onChange={(e) => setLibQuery(e.target.value)}
+                  placeholder={uiLang === 'fa' ? 'جستجوی نویسنده، کتاب یا موضوع...' : 'Search author, book, or topic...'}
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] ps-8 pe-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
-                    { id: 'all', fa: 'همه', en: 'All' },
+                    { id: 'all', fa: 'همه انواع', en: 'All Types' },
                     { id: 'Textbook', fa: 'کتاب درسی', en: 'Textbooks' },
                     { id: 'Design Code / Manual', fa: 'آیین‌نامه', en: 'Codes' },
-                    { id: 'Official Agency Portal', fa: 'پایگاه رسمی', en: 'Portals' },
+                    { id: 'Official Agency Portal', fa: 'پایگاه / نشریه', en: 'Portals & Journals' },
+                    { id: 'Open Courseware', fa: 'دوره آزاد', en: 'Open Courseware' },
                   ] as const
                 ).map((tOpt) => (
                   <button
                     key={tOpt.id}
                     type="button"
                     onClick={() => setLibTypeFilter(tOpt.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                       libTypeFilter === tOpt.id
                         ? 'bg-emerald-700 text-white'
                         : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
@@ -1587,43 +1841,244 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   </button>
                 ))}
               </div>
+
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', fa: 'همه زبان‌ها', en: 'All Lang' },
+                    { id: 'FA', fa: 'فارسی', en: 'Persian (FA)' },
+                    { id: 'EN', fa: 'انگلیسی', en: 'English (EN)' },
+                  ] as const
+                ).map((lOpt) => (
+                  <button
+                    key={lOpt.id}
+                    type="button"
+                    onClick={() => setLibLangFilter(lOpt.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                      libLangFilter === lOpt.id
+                        ? 'bg-teal-700 text-white'
+                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? lOpt.fa : lOpt.en}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', fa: 'همه دسترسی‌ها', en: 'All Access' },
+                    { id: 'Official Free / Open Access', fa: 'دسترسی آزاد رسمی', en: 'Free / Open' },
+                    { id: 'Commercial Print/eBook', fa: 'چاپی/تجاری', en: 'Commercial' },
+                    { id: 'Subscription / Standards Body', fa: 'اشتراکی/انجمن', en: 'Standards / Sub' },
+                  ] as const
+                ).map((aOpt) => (
+                  <button
+                    key={aOpt.id}
+                    type="button"
+                    onClick={() => setLibAccessFilter(aOpt.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                      libAccessFilter === aOpt.id
+                        ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900'
+                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {uiLang === 'fa' ? aOpt.fa : aOpt.en}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {filteredLibrary.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-1.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {entry.title}
-                    </h4>
-                    <a
-                      href={entry.officialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
-                      aria-label={entry.title}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+              {filteredLibrary.map((entry) => {
+                const citingLessons = lessonsByBibId.get(entry.id) || [];
+                return (
+                  <div
+                    key={entry.id}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                          {entry.title}
+                        </h4>
+                        <a
+                          href={entry.officialUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-emerald-700 dark:text-emerald-400 hover:underline shrink-0 inline-flex items-center gap-1 text-xs font-semibold"
+                          aria-label={entry.title}
+                        >
+                          <span>{uiLang === 'fa' ? 'رسمی' : 'Portal'}</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300">
+                        {entry.authorsOrOrg} · {entry.publisher}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-2 gap-y-0.5">
+                        <span className="font-mono tabular-nums">{entry.year}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{entry.language === 'FA' ? (uiLang === 'fa' ? 'فارسی' : 'Persian') : (uiLang === 'fa' ? 'انگلیسی' : 'English')}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{entry.level}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-teal-700 dark:text-teal-400">{entry.accessType}</span>
+                      </div>
+                      <div className="text-[11px] text-amber-800 dark:text-amber-300/90">
+                        {entry.edition} · {entry.isbnOrDoi}
+                      </div>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pt-0.5">
+                        {langMode === 'en' ? entry.topicsEn : entry.topicsFa}
+                      </p>
+                    </div>
+
+                    {citingLessons.length > 0 && (
+                      <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+                        <span className="font-semibold text-slate-500 dark:text-slate-400">
+                          {uiLang === 'fa'
+                            ? `ارجاع در ${citingLessons.length} درس:`
+                            : `Cited in ${citingLessons.length} lessons:`}
+                        </span>
+                        {citingLessons.map((les) => (
+                          <button
+                            key={les.subtopicId}
+                            type="button"
+                            onClick={() => onOpenLesson(les.subtopicId)}
+                            title={langMode === 'en' ? les.titleEn : les.titleFa}
+                            className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                          >
+                            {les.code}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">
-                    {entry.authorsOrOrg} · {entry.publisher}
-                  </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {entry.year} · {entry.isbnOrDoi} · {entry.accessType}
-                  </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pt-1">
-                    {langMode === 'en' ? entry.topicsEn : entry.topicsFa}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
-          {/* 6C. Engineering Software Ecosystem */}
+          {/* 6C. Lesson-by-Lesson Reference Matrix (All 30 Active Lessons) */}
+          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <BookMarked className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                  <span>
+                    {t(
+                      'ماتریس منابع درس‌به‌درس (تمام ۳۰ درس فعال دو مسیر)',
+                      'Lesson-by-Lesson Curated Reference Matrix (All 30 Active Lessons)'
+                    )}
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t(
+                    'هر درس بین ۵ تا ۷ منبع کاملاً مرتبط و ممیزی‌شده دارد (مطابق قاعده ۳ تا ۸ منبع در هر درس بدون پرکردن صوری).',
+                    'Every lesson carries 5–7 strictly relevant audited references (honoring the 3–8 curated references per lesson policy).'
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'all', fa: `همه (${fac05Lessons.length})`, en: `All (${fac05Lessons.length})` },
+                      { id: 'concrete_tech', fa: 'مسیر الف (۱۶)', en: 'Track A (16)' },
+                      { id: 'rc_design', fa: 'مسیر ب (۱۴)', en: 'Track B (14)' },
+                    ] as const
+                  ).map((mt) => (
+                    <button
+                      key={mt.id}
+                      type="button"
+                      onClick={() => setMatrixTrackFilter(mt.id)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                        matrixTrackFilter === mt.id
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? mt.fa : mt.en}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative w-full sm:w-52">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={matrixQuery}
+                    onChange={(e) => setMatrixQuery(e.target.value)}
+                    placeholder={uiLang === 'fa' ? 'فیلتر درس یا مرجع...' : 'Filter lesson or ref...'}
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] ps-8 pe-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] overflow-hidden">
+              {filteredLessonMatrix.map((lesson) => {
+                const isTech = dualProgress.concreteTech.lessonIds.includes(lesson.subtopicId);
+                const bibEntries = (lesson.academicExt?.bibliographyIds || [])
+                  .map((id) => bibById.get(id))
+                  .filter((x): x is (typeof FAC05_BIBLIOGRAPHY)[number] => Boolean(x));
+
+                return (
+                  <div key={lesson.subtopicId} className="p-3.5 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                          {lesson.code}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-400">·</span>
+                        <span
+                          className={`text-[11px] font-semibold ${
+                            isTech
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-teal-700 dark:text-teal-400'
+                          }`}
+                        >
+                          {isTech
+                            ? uiLang === 'fa' ? 'مسیر الف' : 'Track A'
+                            : uiLang === 'fa' ? 'مسیر ب' : 'Track B'}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-400">·</span>
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(lesson.subtopicId)}
+                          className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 text-start cursor-pointer"
+                        >
+                          {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
+                        </button>
+                      </div>
+                      <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                        {uiLang === 'fa'
+                          ? `${bibEntries.length} منبع`
+                          : `${bibEntries.length} refs`}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {bibEntries.map((bib, idx) => (
+                        <React.Fragment key={bib.id}>
+                          {idx > 0 && <span aria-hidden="true" className="text-slate-400">·</span>}
+                          <a
+                            href={bib.officialUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline"
+                          >
+                            {bib.title}
+                          </a>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 6D. Engineering Software Ecosystem */}
           <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
             <div className="space-y-0.5">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1942,6 +2397,106 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 </button>
               </div>
             )}
+          </div>
+
+          {/* 7C. Phase 12 Final Faculty Quality Audit & Scientific Safety Charter */}
+          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                  <span>
+                    {t(
+                      'کارنامه نهایی ارزیابی کیفیت و منشور ایمنی مهندسی دانشکده بتن (فاز ۱۲/۱۲)',
+                      'Final Quality Audit Scorecard & Engineering Safety Charter (Phase 12/12)'
+                    )}
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t(
+                    'تمامی شاخص‌ها به‌صورت زنده از ساختار داده‌های واقعی دانشکده محاسبه می‌شوند (حداقل امتیاز قبولی روبرک: ۸۵ از ۱۰۰).',
+                    'All metrics below are computed live from the faculty dataset (minimum passing rubric threshold: 85/100).'
+                  )}
+                </p>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold" dir="ltr">
+                {FAC05_LAST_SCIENTIFIC_REVIEW}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'ماژول‌ها و آزمایشگاه‌ها' : 'Modules & Virtual Labs'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                  {facultyQualityAudit.upgradedModules}/{FAC05_CURRICULUM_MODULES.length}
+                  <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 ms-1.5">
+                    · {facultyQualityAudit.activeLabs}/{FAC05_VIRTUAL_LABS_PLAN.length}{' '}
+                    {uiLang === 'fa' ? 'آزمایشگاه' : 'labs'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'میانگین کیفیت روبرک (۳۰ درس)' : 'Rubric Average (30 Lessons)'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                  {facultyQualityAudit.avgScore}/100
+                  <span className="text-xs font-normal text-teal-700 dark:text-teal-400 ms-1.5">
+                    ({facultyQualityAudit.minScore}–{facultyQualityAudit.maxScore})
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'مثال‌های حل‌شده و تمرین‌ها' : 'Worked Examples & Practice'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                  {facultyQualityAudit.workedExamplesCount}
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ms-1.5">
+                    · {facultyQualityAudit.practiceCount} {uiLang === 'fa' ? 'تمرین' : 'ex.'} ·{' '}
+                    {facultyQualityAudit.walkthroughCount} {uiLang === 'fa' ? 'تعاملی' : 'guided'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {uiLang === 'fa' ? 'فرمول‌ها، مراجع و قبولی روبرک' : 'Formulas, Refs & Pass Rate'}
+                </div>
+                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                  {facultyQualityAudit.passingCount}/{fac05Lessons.length}
+                  <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 ms-1.5">
+                    · {facultyQualityAudit.formulasCount} {uiLang === 'fa' ? 'فرمول' : 'eq.'} ·{' '}
+                    {FAC05_BIBLIOGRAPHY.length} {uiLang === 'fa' ? 'مرجع' : 'refs'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
+              <div className="font-bold text-amber-900 dark:text-amber-300">
+                {t(
+                  'تذکر علمی، آزمایشگاهی و مسئولیت حرفه‌ای مهندسی',
+                  'Scientific, Laboratory & Professional Engineering Notice'
+                )}
+              </div>
+              <p>
+                {t(
+                  'مقاومت نمونه استاندارد آزمایشگاهی (استوانه‌ای یا مکعبی عمل‌آوری‌شده در ۲۳ درجه) با مقاومت بتن درجای سازه یکسان نیست؛ اسلامپ به‌تنهایی شاخص کامل کیفیت بتن نیست؛ هر طرح اختلاط نیازمند بچ آزمایشی واقعی است؛ و آزمون‌های غیرمخرب (NDT) صرفاً ارزیابی تخمینی‌اند و جایگزین آزمایش مخرب معتبر نمی‌شوند.',
+                  'Standard laboratory cylinder/cube strengths differ from in-situ structural concrete; slump alone never defines concrete quality; every mix design requires physical trial-batch verification; and NDT provides comparative estimates rather than replacing qualified destructive tests.'
+                )}
+              </p>
+              <p>
+                {t(
+                  'خروجی محاسبات و شبیه‌سازهای این دانشکده صرفاً برای آموزش دانشگاهی و درک مهندسی است و در پروژه‌های اجرایی واقعی، رعایت آخرین ویرایش آیین‌نامه‌های ملی (مبحث ۹، آیین‌نامه ۲۸۰۰، آبا) و تأیید مهندس دارای صلاحیت الزامی است.',
+                  'All calculators and virtual labs are strictly for academic study and engineering intuition; real structural designs and site operations require verification against current governing codes and sign-off by a licensed engineer.'
+                )}
+              </p>
+            </div>
           </div>
         </div>
       )}

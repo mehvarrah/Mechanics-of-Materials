@@ -30,6 +30,7 @@ import { GeotechCoreHub } from './GeotechCoreHub';
 import { StructuralCoreHub } from './StructuralCoreHub';
 import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
+import { SeismicCoreHub } from './SeismicCoreHub';
 import { FacultySidebarNav } from './FacultySidebarNav';
 import {
   STUDY_PROGRESS_EVENT,
@@ -263,6 +264,13 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             onNavigateNode={handleSelectCurriculumNode}
             onOpenMobileOutline={() => setMobileOutlineOpen(true)}
             onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
+            onNavigateCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+              onSelectFaculty(targetFacultyId, targetLessonId);
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            allLessonsMeta={ALL_UNIVERSITY_LESSONS}
             onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
               onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
             }
@@ -552,6 +560,31 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 kind: 'calculator',
                 calcId,
                 steelMode,
+              })
+            }
+            onNavigateAsset={onNavigateAsset}
+          />
+        )}
+
+        {/* ================================================================= */}
+        {/* CHOPRA STRUCTURAL DYNAMICS INTEGRATED HUB — FACULTY 7 (fac07)     */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac07' && (
+          <SeismicCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+              onSelectFaculty(targetFacultyId, targetLessonId);
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            onOpenCalculatorMode={(calcId, seismicMode) =>
+              onNavigateAsset({
+                kind: 'calculator',
+                calcId,
+                seismicMode,
               })
             }
             onNavigateAsset={onNavigateAsset}

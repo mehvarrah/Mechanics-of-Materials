@@ -1,6 +1,13 @@
 import type { StandardUniversityLesson } from './university_lessons_types';
+import { FAC07_CHOPRA_STRUCTURE_LESSONS } from './fac07_chopra_structure_lessons';
+import { FAC07_CHOPRA_PART1A_LESSONS } from './fac07_chopra_part1a_lessons';
+import { FAC07_CHOPRA_PART1B_LESSONS } from './fac07_chopra_part1b_lessons';
+import { FAC07_CHOPRA_PART2A_LESSONS } from './fac07_chopra_part2a_lessons';
+import { FAC07_CHOPRA_PART2B_LESSONS } from './fac07_chopra_part2b_lessons';
+import { FAC07_CHOPRA_PART3_LESSONS } from './fac07_chopra_part3_lessons';
+import { FAC07_CHOPRA_APPENDICES_LESSONS } from './fac07_chopra_appendices_lessons';
 
-export const FAC07_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
+const FAC07_EXISTING_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
   f7_seismology: {
     subtopicId: 'f7_seismology',
     facultyId: 'fac07',
@@ -880,4 +887,15 @@ export const FAC07_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
     recommendedCalcId: 'seismic_lab',
     recommendedSeismicMode: 'equiv_static',
   },
+};
+
+export const FAC07_SEISMIC_LESSONS: Record<string, StandardUniversityLesson> = {
+  ...FAC07_EXISTING_SEISMIC_LESSONS,
+  ...FAC07_CHOPRA_STRUCTURE_LESSONS,
+  ...FAC07_CHOPRA_PART1A_LESSONS,
+  ...FAC07_CHOPRA_PART1B_LESSONS,
+  ...FAC07_CHOPRA_PART2A_LESSONS,
+  ...FAC07_CHOPRA_PART2B_LESSONS,
+  ...FAC07_CHOPRA_PART3_LESSONS,
+  ...FAC07_CHOPRA_APPENDICES_LESSONS,
 };

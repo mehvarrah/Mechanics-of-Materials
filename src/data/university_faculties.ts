@@ -70,7 +70,15 @@ export interface FacultySubtopic {
   linkedAssetId?: string;
   hasLesson?: boolean;
   lessonId?: string;
-  track?: 'concrete_tech' | 'rc_design';
+  track?:
+    | 'concrete_tech'
+    | 'rc_design'
+    | 'chopra_part1'
+    | 'chopra_part2'
+    | 'chopra_part3'
+    | 'chopra_appendices'
+    | 'applied_seismic'
+    | 'legacy_bridge';
 }
 
 export type FacultyReadiness = 'active' | 'partial' | 'roadmap';
@@ -336,7 +344,7 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
       'Two independent yet linked learning tracks: (A) Concrete Technology (cement, hydration, aggregates, mix design, fresh/hardened properties, lab testing, execution, durability, special concretes & QC) and (B) RC Analysis & Design (beams, shear/torsion, P–M columns, slabs, walls, footings, seismic, prestressed & retrofit).',
     accentColor: 'emerald',
     readiness: 'active',
-    targetPhase: 10,
+    targetPhase: 12,
     subtopics: [
       // Track A — Concrete Technology (existing IDs preserved 100% + Phase 3–7 complete 24-module Track A lessons)
       { id: 'f5_cement_agg', titleFa: 'مبانی بتن، تولید سیمان و تیپ‌های سیمان', titleEn: 'Concrete Fundamentals, Cement & Types', status: 'active', targetPhase: 3, linkedAssetId: 'f5_calc_mix', hasLesson: true, track: 'concrete_tech' },
@@ -473,8 +481,35 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
       { id: 'f7_isolators', titleFa: 'جداسازهای لرزهای', titleEn: 'Seismic Base Isolation', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_iso', hasLesson: true },
       { id: 'f7_dampers', titleFa: 'میراگرها', titleEn: 'Supplemental Energy Dissipators', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_iso', hasLesson: true, lessonId: 'f7_isolators' },
       { id: 'f7_retrofit', titleFa: 'بهسازی لرزهای', titleEn: 'Seismic Retrofitting', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_duc', hasLesson: true },
-      { id: 'f7_vulnerability', titleFa: 'ارزیابی آسیبپذیری', titleEn: 'Vulnerability & Fragility Assessment', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_duc', hasLesson: true, lessonId: 'f7_retrofit' },
-      { id: 'f7_seismic_design', titleFa: 'اصول طراحی لرزهای سازههای فولادی و بتنی', titleEn: 'Seismic Design of Steel & RC Buildings', status: 'shared_tool', targetPhase: 8, linkedAssetId: 'f7_frame2d_lateral', hasLesson: true },
+      { id: 'f7_vulnerability', titleFa: 'ارزیابی آسیبپذیری', titleEn: 'Vulnerability & Fragility Assessment', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_duc', hasLesson: true, lessonId: 'f7_retrofit', track: 'applied_seismic' },
+      { id: 'f7_seismic_design', titleFa: 'اصول طراحی لرزهای سازههای فولادی و بتنی', titleEn: 'Seismic Design of Steel & RC Buildings', status: 'shared_tool', targetPhase: 8, linkedAssetId: 'f7_frame2d_lateral', hasLesson: true, track: 'applied_seismic' },
+      // Main Course: Structural Dynamics and Applications to Earthquake Engineering (Chopra 4th Ed. — Parts I–III + Appendices)
+      { id: 'f7_ch01', titleFa: 'فصل ۱: معادلات حرکت، تعریف مسئله و روش‌های حل (+ ضمیمه ۱)', titleEn: 'Ch. 1: Equations of Motion & Solution Methods (+ App. 1)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch02', titleFa: 'فصل ۲: ارتعاش آزاد (نامیرا، ویسکوز، انرژی و کولمب)', titleEn: 'Ch. 2: Free Vibration (Undamped, Viscous & Coulomb)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch03', titleFa: 'فصل ۳: پاسخ به تحریک هارمونیک و تناوبی (+ ضمیمه ۳)', titleEn: 'Ch. 3: Response to Harmonic & Periodic Excitations (+ App. 3)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch04', titleFa: 'فصل ۴: پاسخ به تحریک دلخواه، پله‌ای و پالسی', titleEn: 'Ch. 4: Response to Arbitrary, Step & Pulse Excitations', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch05', titleFa: 'فصل ۵: ارزیابی عددی پاسخ دینامیکی SDOF', titleEn: 'Ch. 5: Numerical Evaluation of Dynamic Response (SDOF)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch06', titleFa: 'فصل ۶: پاسخ زلزله‌ای سیستم‌های خطی (+ ضمیمه ۶ السنترو)', titleEn: 'Ch. 6: Earthquake Response of Linear Systems (+ App. 6)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_elf', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch07', titleFa: 'فصل ۷: پاسخ زلزله‌ای سیستم‌های غیرخطی و شکل‌پذیری', titleEn: 'Ch. 7: Earthquake Response of Inelastic Systems', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_duc', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch08', titleFa: 'فصل ۸: سیستم‌های تعمیم‌یافته یک درجه آزادی (+ ضمیمه ۸)', titleEn: 'Ch. 8: Generalized SDOF Systems & Rayleigh (+ App. 8)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_part1' },
+      { id: 'f7_ch09', titleFa: 'فصل ۹: معادلات حرکت MDOF، تراکم استاتیکی و پلان نامتقارن', titleEn: 'Ch. 9: MDOF Equations of Motion & Unsymmetric Plan', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch10', titleFa: 'فصل ۱۰: ارتعاش آزاد سیستم‌های MDOF و مقادیر ویژه', titleEn: 'Ch. 10: MDOF Free Vibration & Eigenvalue Methods', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch11', titleFa: 'فصل ۱۱: میرایی در سازه‌ها (کلاسیک ریلی/کاگی و غیرکلاسیک)', titleEn: 'Ch. 11: Damping in Structures', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch12', titleFa: 'فصل ۱۲: تحلیل دینامیکی خطی، TMD، مشارکت و شتاب مود', titleEn: 'Ch. 12: Dynamic Analysis of Linear MDOF Systems & TMD', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch13', titleFa: 'فصل ۱۳: تحلیل زلزله‌ای سیستم‌های خطی (RHA، RSA، SRSS/CQC)', titleEn: 'Ch. 13: Earthquake Analysis of Linear Systems', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch14', titleFa: 'فصل ۱۴: تحلیل سیستم‌های با میرایی غیرکلاسیک (+ ضمیمه ۱۴)', titleEn: 'Ch. 14: Nonclassically Damped Linear Systems (+ App. 14)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_iso', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch15', titleFa: 'فصل ۱۵: کاهش درجات آزادی و بردارهای ریتز', titleEn: 'Ch. 15: Reduction of Degrees of Freedom & Ritz Vectors', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch16', titleFa: 'فصل ۱۶: ارزیابی عددی پاسخ دینامیکی MDOF', titleEn: 'Ch. 16: Numerical Evaluation of Dynamic Response (MDOF)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch17', titleFa: 'فصل ۱۷: سیستم‌های با جرم و الاستیسیته توزیع‌شده', titleEn: 'Ch. 17: Systems with Distributed Mass and Elasticity', status: 'active', targetPhase: 8, linkedAssetId: 'f7_frame2d_lateral', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch18', titleFa: 'فصل ۱۸: مقدمه روش اجزای محدود در دینامیک سازه', titleEn: 'Ch. 18: Introduction to FEM in Structural Dynamics', status: 'active', targetPhase: 8, linkedAssetId: 'f7_frame2d_lateral', hasLesson: true, track: 'chopra_part2' },
+      { id: 'f7_ch19', titleFa: 'فصل ۱۹: پاسخ زلزله‌ای ساختمان‌های الاستیک خطی', titleEn: 'Ch. 19: Earthquake Response of Linearly Elastic Buildings', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_mdof', hasLesson: true, track: 'chopra_part3' },
+      { id: 'f7_ch20', titleFa: 'فصل ۲۰: تحلیل و پاسخ زلزله‌ای ساختمان‌های غیرالاستیک (MPA)', titleEn: 'Ch. 20: Earthquake Analysis of Inelastic Buildings (MPA)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_duc', hasLesson: true, track: 'chopra_part3' },
+      { id: 'f7_ch21', titleFa: 'فصل ۲۱: دینامیک زلزله‌ای ساختمان‌های جداسازی‌شده از پایه', titleEn: 'Ch. 21: Earthquake Dynamics of Base-Isolated Buildings', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_iso', hasLesson: true, track: 'chopra_part3' },
+      { id: 'f7_ch22', titleFa: 'فصل ۲۲: دینامیک سازه در آیین‌نامه‌های ساختمانی', titleEn: 'Ch. 22: Structural Dynamics in Building Codes', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_elf', hasLesson: true, track: 'chopra_part3' },
+      { id: 'f7_ch23', titleFa: 'فصل ۲۳: دینامیک سازه در دستورالعمل‌های ارزیابی ساختمان', titleEn: 'Ch. 23: Structural Dynamics in Evaluation Guidelines', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_duc', hasLesson: true, track: 'chopra_part3' },
+      { id: 'f7_app_a', titleFa: 'ضمیمه A: روش تحلیل پاسخ در حوزه فرکانس (DFT/FFT)', titleEn: 'Appendix A: Frequency-Domain Method (DFT/FFT)', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_appendices' },
+      { id: 'f7_app_b', titleFa: 'ضمیمه B: راهنمای جامع نمادگذاری و واحدها', titleEn: 'Appendix B: Comprehensive Notation Guide', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_appendices' },
+      { id: 'f7_app_c', titleFa: 'ضمیمه C و نمایه: پاسخ مسائل منتخب و واژه‌نامه موضوعی', titleEn: 'Appendix C & Index: Selected Problem Answers', status: 'active', targetPhase: 8, linkedAssetId: 'f7_calc_sdof', hasLesson: true, track: 'chopra_appendices' },
     ],
     canonicalAssets: [
       { id: 'f7_calc_sdof', labelFa: 'آزمایشگاه زلزله: ارتعاش آزاد و اجباری SDOF و تشدید (ابزار ۲۳)', labelEn: 'Seismic Lab: SDOF Free/Forced Vibration & Resonance (Tool 23)', badge: 'Calc 23', isPrimaryHome: true, target: { kind: 'calculator', calcId: 'seismic_lab', seismicMode: 'sdof_vibration' } },

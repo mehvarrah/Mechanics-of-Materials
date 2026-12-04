@@ -521,6 +521,40 @@ export interface AcademicModuleMetadata {
   tieredExercises?: TieredPracticeItem[];
   glossaryAdditions?: { termFa: string; termEn: string; symbol?: string; noteFa: string; noteEn: string }[];
   bibliographyIds?: string[];
+  crossFacultyLinks?: {
+    facultyId: string;
+    lessonId: string;
+    labelFa: string;
+    labelEn: string;
+    relationFa: string;
+    relationEn: string;
+    direction: 'prerequisite' | 'bidirectional' | 'application';
+  }[];
+  flashcards?: {
+    id: string;
+    category: 'conceptual' | 'formula' | 'definition' | 'comparison';
+    frontFa: string;
+    frontEn: string;
+    backFa: string;
+    backEn: string;
+    latex?: string;
+  }[];
+  audioNarration?: {
+    titleFa: string;
+    titleEn: string;
+    durationMin: number;
+    scriptFa: string;
+    audioUrl?: string;
+  };
+  chopraMeta?: {
+    courseId: string;
+    partId: 'part1_sdof' | 'part2_mdof' | 'part3_buildings' | 'appendices';
+    chapterNumber: number | 'AppA' | 'AppB' | 'AppC';
+    pages: string;
+    chapterAppendix?: string;
+    phaseStatus: 'structure_ready' | 'full_content';
+    targetContentPhase: 3 | 4 | 5 | 6;
+  };
   qualityRubric?: {
     depth25: number;
     fromZero20: number;

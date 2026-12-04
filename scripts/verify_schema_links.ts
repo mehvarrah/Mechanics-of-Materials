@@ -620,6 +620,91 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
       check(`Phase 10 lesson ${lid} bibId ${bid} resolves`, fac05BibIds.has(bid));
     }
   }
+
+  // Phase 11 verification: Scientific Library (25 audited refs), Standards Matrix (9 families), Glossary (30 terms), and 100% 30-lesson reference mapping
+  check('Phase 11 FAC05_BIBLIOGRAPHY has exactly 25 audited references', FAC05_BIBLIOGRAPHY.length === 25, `found ${FAC05_BIBLIOGRAPHY.length}`);
+  check('Phase 11 FAC05_STANDARDS_FAMILIES has exactly 9 standard families', FAC05_STANDARDS_FAMILIES.length === 9, `found ${FAC05_STANDARDS_FAMILIES.length}`);
+  check('Phase 11 FAC05_GLOSSARY has exactly 30 bilingual terms', FAC05_GLOSSARY.length === 30, `found ${FAC05_GLOSSARY.length}`);
+
+  const validSourceTypes = new Set(['Textbook', 'Design Code / Manual', 'Official Agency Portal', 'Open Courseware']);
+  const validAccessTypes = new Set(['Commercial Print/eBook', 'Official Free / Open Access', 'Subscription / Standards Body']);
+  for (const bib of FAC05_BIBLIOGRAPHY) {
+    check(`Phase 11 bib ${bib.id} has valid https officialUrl`, bib.officialUrl.startsWith('https://'), bib.officialUrl);
+    check(`Phase 11 bib ${bib.id} has valid metadata & zero stale Phase 11 placeholder`, validSourceTypes.has(bib.sourceType) && validAccessTypes.has(bib.accessType) && (bib.language === 'FA' || bib.language === 'EN') && Boolean(bib.verifiedDate) && !bib.isbnOrDoi.includes('فاز ۱۱'), bib.isbnOrDoi);
+  }
+  for (const std of FAC05_STANDARDS_FAMILIES) {
+    check(`Phase 11 standard ${std.id} has valid https officialUrl & edition/Iran notes`, std.officialUrl.startsWith('https://') && Boolean(std.editionStatusFa) && Boolean(std.editionStatusEn) && Boolean(std.iranComparisonFa) && Boolean(std.iranComparisonEn));
+  }
+
+  const allFac05LessonsList = Object.values(FAC05_CONCRETE_LESSONS);
+  check('Phase 11 total active FAC05 lessons = 30 (16 Track A + 14 Track B)', allFac05LessonsList.length === 30, `found ${allFac05LessonsList.length}`);
+  const citedBibIds = new Set<string>();
+  for (const les of allFac05LessonsList) {
+    const bids = les.academicExt?.bibliographyIds || [];
+    const uniqueBids = new Set(bids);
+    check(
+      `Phase 11 lesson ${les.subtopicId} has 3..8 unique valid bibliographyIds`,
+      bids.length >= 3 && bids.length <= 8 && uniqueBids.size === bids.length && bids.every((id) => fac05BibIds.has(id)),
+      `count=${bids.length}, unique=${uniqueBids.size}`
+    );
+    for (const id of bids) citedBibIds.add(id);
+  }
+  const uncitedBibs = FAC05_BIBLIOGRAPHY.filter((b) => !citedBibIds.has(b.id)).map((b) => b.id);
+  check('Phase 11 ALL 25/25 bibliography entries cited by at least 1 active lesson (0 orphans)', uncitedBibs.length === 0, uncitedBibs.join(', '));
+
+  // Phase 12 Final Stabilization & Quality Audit (Section 15, 16, 17 compliance across all 30 active lessons & 45 modules)
+  check('Phase 12 fac05 targetPhase === 12 and readiness === active', fac05?.targetPhase === 12 && fac05?.readiness === 'active', `phase=${fac05?.targetPhase}, readiness=${fac05?.readiness}`);
+  const plannedMods = FAC05_CURRICULUM_MODULES.filter((m) => m.status === 'planned').length;
+  const plannedLabs = FAC05_VIRTUAL_LABS_PLAN.filter((l) => l.status === 'planned').length;
+  check('Phase 12 zero planned modules or planned virtual labs remain', plannedMods === 0 && plannedLabs === 0, `plannedMods=${plannedMods}, plannedLabs=${plannedLabs}`);
+
+  let fac05TotalFormulas = 0;
+  let fac05KaTeXErrors = 0;
+  for (const les of allFac05LessonsList) {
+    const ext = les.academicExt;
+    const r = ext?.qualityRubric;
+    const boundsOk = Boolean(
+      r &&
+        r.depth25 >= 0 && r.depth25 <= 25 &&
+        r.fromZero20 >= 0 && r.fromZero20 <= 20 &&
+        r.examples15 >= 0 && r.examples15 <= 15 &&
+        r.practical15 >= 0 && r.practical15 <= 15 &&
+        r.refs10 >= 0 && r.refs10 <= 10 &&
+        r.practice10 >= 0 && r.practice10 <= 10 &&
+        r.ux5 >= 0 && r.ux5 <= 5
+    );
+    const totalScore = r ? r.depth25 + r.fromZero20 + r.examples15 + r.practical15 + r.refs10 + r.practice10 + r.ux5 : 0;
+    check(
+      `Phase 12 lesson ${les.subtopicId} rubric valid & >= 85/100`,
+      boundsOk && totalScore >= 85,
+      `score=${totalScore}, boundsOk=${boundsOk}`
+    );
+    const bilingualPedagogyOk = Boolean(
+      les.titleFa && les.titleEn &&
+      les.introductionFa && les.introductionEn &&
+      les.summaryFa && les.summaryEn &&
+      ext?.standardDisclaimerFa && ext?.standardDisclaimerEn &&
+      les.workedExample?.steps?.length >= 1 &&
+      les.formulas?.length >= 1 &&
+      les.units?.length >= 1 &&
+      les.commonMistakesFa?.length >= 1 && les.commonMistakesEn?.length >= 1 &&
+      les.practicalNotesFa?.length >= 1 && les.practicalNotesEn?.length >= 1 &&
+      les.exercises?.length >= 1 &&
+      les.diagramType &&
+      ext?.interactiveSandboxType
+    );
+    check(`Phase 12 lesson ${les.subtopicId} complete bilingual pedagogy & safety disclaimer`, bilingualPedagogyOk);
+
+    for (const f of les.formulas || []) {
+      fac05TotalFormulas += 1;
+      try {
+        katex.renderToString(f.latex, { throwOnError: true });
+      } catch {
+        fac05KaTeXErrors += 1;
+      }
+    }
+  }
+  check('Phase 12 all formal LaTeX formulas across 30 Concrete lessons compile cleanly in KaTeX', fac05TotalFormulas >= 80 && fac05KaTeXErrors === 0, `total=${fac05TotalFormulas}, errors=${fac05KaTeXErrors}`);
 }
 
 console.log(`\nSCHEMA & LINKS SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

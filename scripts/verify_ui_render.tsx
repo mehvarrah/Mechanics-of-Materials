@@ -1013,6 +1013,25 @@ for (const tab of ['hand_vs_matrix_audit', 'eleven_capstones_studio', 'qa_report
   }
 }
 
+// Concrete Faculty (fac05) Phase 11–12 Verification: ALL 7 ConcreteCoreHub Tabs (bi/fa/en)
+for (const tab of ['orientation', 'roadmap', 'bridges', 'labs', 'glossary', 'library', 'study'] as const) {
+  const requireKatex = tab === 'orientation' || tab === 'bridges' || tab === 'glossary' || tab === 'library';
+  for (const lm of ['bi', 'fa', 'en'] as const) {
+    checkRender(
+      `ConcreteCoreHub ${tab} (${lm})`,
+      <ConcreteCoreHub
+        langMode={lm}
+        lessonsMap={FAC05_CONCRETE_LESSONS}
+        onOpenLesson={noop}
+        onOpenCalculatorMode={noop}
+        onNavigateAsset={noop}
+        initialTab={tab}
+      />,
+      requireKatex
+    );
+  }
+}
+
 console.log(`\nREACT DOM/SSR VERIFICATION SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} views)`);
 if (failed > 0) {
   process.exit(1);

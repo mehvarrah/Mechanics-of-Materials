@@ -245,6 +245,24 @@ export function buildFacultyCurriculum(
         groupEn = isTech
           ? 'Track A · Concrete Technology'
           : 'Track B · Reinforced Concrete Analysis & Design';
+      } else if (facultyId === 'fac07') {
+        const primarySub = faculty.subtopics.find((s) => s.id === lid) || sub;
+        if (primarySub.track === 'chopra_part1') {
+          groupFa = 'بخش اول چوپرا · سیستم‌های یک درجه آزادی (فصل ۱ تا ۸)';
+          groupEn = 'Chopra Part I · Single-Degree-of-Freedom Systems (Ch. 1–8)';
+        } else if (primarySub.track === 'chopra_part2') {
+          groupFa = 'بخش دوم چوپرا · سیستم‌های چند درجه آزادی (فصل ۹ تا ۱۸)';
+          groupEn = 'Chopra Part II · Multi-Degree-of-Freedom Systems (Ch. 9–18)';
+        } else if (primarySub.track === 'chopra_part3') {
+          groupFa = 'بخش سوم چوپرا · ساختمان‌های چندطبقه و آیین‌نامه‌ها (فصل ۱۹ تا ۲۳)';
+          groupEn = 'Chopra Part III · Multistory Buildings & Codes (Ch. 19–23)';
+        } else if (primarySub.track === 'chopra_appendices') {
+          groupFa = 'ضمائم کتاب چوپرا (A، B، C و نمایه)';
+          groupEn = 'Chopra Book Appendices (A, B, C & Index)';
+        } else {
+          groupFa = 'مهندسی زلزله کاربردی و مرورهای فشرده (دروس پایه fac07)';
+          groupEn = 'Applied Earthquake Engineering & Quick Bridges (fac07 Base)';
+        }
       }
 
       nodes.push({
@@ -391,6 +409,59 @@ export function computeConcreteDualTrackProgress(
       overallActiveLessons > 0
         ? Math.round((overallCompletedCount / overallActiveLessons) * 100)
         : 0,
+  };
+}
+
+export interface ChopraCourseProgressMetric {
+  partId: 'part1_sdof' | 'part2_mdof' | 'part3_buildings' | 'appendices';
+  completedCount: number;
+  totalCount: number;
+  percent: number;
+}
+
+export interface ChopraCourseProgressSummary {
+  parts: ChopraCourseProgressMetric[];
+  completedTotal: number;
+  totalCanonicalNodes: number;
+  overallPercent: number;
+}
+
+/**
+ * Computes live progress across the 26 canonical Chopra nodes inside fac07
+ * reading directly from the unified `daneshkade_completed_lessons_v1` storage.
+ */
+export function computeChopraCourseProgress(completedIds: string[]): ChopraCourseProgressSummary {
+  const completedSet = new Set(completedIds);
+  const faculty = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac07');
+  const partMap: { id: ChopraCourseProgressMetric['partId']; track: string }[] = [
+    { id: 'part1_sdof', track: 'chopra_part1' },
+    { id: 'part2_mdof', track: 'chopra_part2' },
+    { id: 'part3_buildings', track: 'chopra_part3' },
+    { id: 'appendices', track: 'chopra_appendices' },
+  ];
+
+  const parts: ChopraCourseProgressMetric[] = partMap.map(({ id, track }) => {
+    const ids = (faculty?.subtopics || [])
+      .filter((s) => s.track === track && s.hasLesson)
+      .map((s) => s.lessonId || s.id);
+    const done = ids.filter((lid) => completedSet.has(lid)).length;
+    return {
+      partId: id,
+      completedCount: done,
+      totalCount: ids.length,
+      percent: ids.length > 0 ? Math.round((done / ids.length) * 100) : 0,
+    };
+  });
+
+  const completedTotal = parts.reduce((acc, p) => acc + p.completedCount, 0);
+  const totalCanonicalNodes = parts.reduce((acc, p) => acc + p.totalCount, 0);
+
+  return {
+    parts,
+    completedTotal,
+    totalCanonicalNodes,
+    overallPercent:
+      totalCanonicalNodes > 0 ? Math.round((completedTotal / totalCanonicalNodes) * 100) : 0,
   };
 }
 

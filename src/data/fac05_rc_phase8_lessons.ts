@@ -188,7 +188,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Load combinations and $\\phi(\\varepsilon_t)$ follow ACI 318-19 with educational alignment to INBR-9; licensed project engineers must verify governing local codes.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_flexure_lab11',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_nawy_rc', 'bib_aci_portal', 'bib_ocw_nptel', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'ترک‌خوردگی خمشی در تیر بتن‌آرمه تحت بار بهره‌برداری نشانه خرابی نیست؛ بلکه دقیقاً مکانیزم طبیعی انتقال تنش کششی از بتن ترد به فولاد شکل‌پذیر است. هنر مهندس این است که عرض این ترک‌ها را ریز و توزیع‌شده نگه دارد و ظرفیت نهایی را کشش‌کنترل طراحی کند.',
       physicalInterpretationEn:
@@ -374,7 +374,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Virtual Lab 11 uses exact bisection strain compatibility per ACI 318-19 for educational modeling only.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_flexure_lab11',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_mccormac_brown', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_mccormac_brown', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_ocw_nptel', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'در تیر T تحت لنگر مثبت، بال عریض دال آن‌قدر نیروی فشاری عظیمی ذخیره دارد که عمق $a$ بسیار کم و بازوی داخلی $(d - a/2)$ بزرگ می‌شود؛ در نتیجه تیر T در میانه دهانه فوق‌العاده شکل‌پذیر است.',
       physicalInterpretationEn:
@@ -555,7 +555,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Lab 12 uses ACI 318-19 shear–torsion provisions with $\\theta=45^\\circ$ for educational use only.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_shear_torsion_lab12',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_nawy_rc', 'bib_aci_portal', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'در یک تیر تحت پیچش خالص، هسته مرکزی بتن عملاً بدون تنش می‌ماند؛ به همین دلیل مدل لوله جدارنازک فضایی حتی برای مقاطع توپر نیز رفتار واقعی پیچش پس از ترک‌خوردگی را با دقت بالایی شبیه‌سازی می‌کند.',
       physicalInterpretationEn:
@@ -727,7 +727,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Lab 16 displays both Branson and Bischoff (ACI 318-19) $I_e$ models for educational comparison; complex two-way slabs warrant cracked FEM verification.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_serviceability_lab16',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_nawy_rc', 'bib_darwin_nilson', 'bib_wight_macgregor', 'bib_aci_portal', 'bib_fib_portal', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'وقتی ارتفاع تیر را فقط ۱۵٪ بیشتر می‌کنید، ممان اینرسی $I_g \\propto h^3$ حدود ۵۲٪ جهش می‌کند! بنابراین کارآمدترین راه درمان خیز زیاد، افزایش ضخامت مقطع و سپس افزودن آرماتور فشاری است.',
       physicalInterpretationEn:
@@ -898,7 +898,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Lab 15 applies non-seismic ACI 318-19 Chapter 25 anchorage rules; special seismic moment frames require additional Chapter 18 confinement checks.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_anchorage_lab15',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_mccormac_brown', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_mccormac_brown', 'bib_aci_portal', 'bib_iran_inbr9', 'bib_iran_mporg'],
       physicalInterpretationFa:
         'طول مهاری در واقع «طول ترمز» نیروی کششی میلگرد است؛ اگر طول ترمز کمتر از $\\ell_d$ باشد، میلگرد قبل از تسلیم از بتن بیرون کشیده می‌شود و ظرفیت خمشی محاسبه‌شده در دفتر محاسبات هرگز محقق نخواهد شد.',
       physicalInterpretationEn:
@@ -1059,7 +1059,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Lab 13 models a symmetric 3-layer perimeter rebar layout and non-sway $\\delta_{ns}$ per ACI 318-19; sway frames require $\\delta_s$ or direct second-order analysis.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_column_pm_lab13',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_mccormac_brown', 'bib_aci_portal', 'bib_ocw_nptel', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'منحنی $P\\text{–}M$ نشان می‌دهد بتن‌آرمه یک ماده «نامتقارن در کشش و فشار» است: به همین دلیل بیشینه ظرفیت خمشی ستون نه در بار محوری صفر، بلکه در حوالی بار بالانس $P_b$ (فشار متوسط) رخ می‌دهد.',
       physicalInterpretationEn:
@@ -1232,7 +1232,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Lab 14 models interior-panel DDM and unreinforced ACI 318-19 punching with $\\lambda_s$; openings and shear-stud rails should be verified via slab FEM (e.g., SAFE).',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_slab_punching_lab14',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_nawy_rc', 'bib_aci_portal', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'اگر دال تخت را مانند یک ورق مقوا و ستون را مانند نوک یک مداد تصور کنید، فشار دادن مداد به مقوا آن را سوراخ (پانچ) می‌کند؛ گذاشتن کتیبه یا سرستون دقیقاً مانند پهن کردن سر مداد برای افزایش محیط برشی $b_0$ و ضخامت $d$ است.',
       physicalInterpretationEn:
@@ -1395,7 +1395,7 @@ export const FAC05_RC_PHASE8_LESSONS: Record<string, StandardUniversityLesson> =
         'Lab 17 models isolated rectangular footings per ACI 318-19; mat foundations and pile caps require soil–structure interaction and STM verification.',
       interactiveSandboxType: 'concrete_rc_members_lab',
       interactiveSandboxDefaultTab: 'rc_footing_lab17',
-      bibliographyIds: ['bib_wight_macgregor', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_wight_macgregor', 'bib_mccormac_brown', 'bib_darwin_nilson', 'bib_aci_portal', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'پی مانند یک کفش برفی برای ستون است: همان‌طور که کفش برفی وزن فرد را روی سطح گسترده پخش می‌کند تا در برف فرو نرود، پی نیروی متمرکز ستون را پخش می‌کند و ضخامت پی باید آن‌قدر قوی باشد که پاشنه ستون از وسط کفش سوراخ (پانچ) نشود!',
       physicalInterpretationEn:

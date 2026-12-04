@@ -417,7 +417,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         { termFa: 'کلسیناسیون', termEn: 'Calcination', symbol: 'CaCO₃ → CaO + CO₂', noteFa: 'تجزیه حرارتی سنگ‌آهک در حدود ۹۰۰ درجه در پیش‌کلسینر کارخانه سیمان.', noteEn: 'Thermal decomposition of limestone near 900°C in the precalciner.' },
         { termFa: 'نرمی بلین', termEn: 'Blaine Fineness', symbol: 'm²/kg', noteFa: 'شاخص سطح ویژه ذرات سیمان با روش نفوذپذیری هوا (ASTM C204).', noteEn: 'Cement specific surface area measured by air permeability (ASTM C204).' },
       ],
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks'],
+      bibliographyIds: ['bib_neville_prop', 'bib_neville_brooks', 'bib_shetty_ct', 'bib_pca_portal', 'bib_astm_c09', 'bib_iran_inso'],
       qualityRubric: {
         depth25: 23,
         fromZero20: 19,
@@ -804,7 +804,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         { termFa: 'اترینگایت تأخیری (DEF)', termEn: 'Delayed Ettringite Formation (DEF)', symbol: 'T > 70°C', noteFa: 'انبساط و ترک‌خوردگی داخلی بتن سال‌ها پس از قرار گرفتن در دمای بالای ۷۰ درجه حین عمل‌آوری اولیه.', noteEn: 'Internal expansive cracking occurring years after early curing temperatures exceeded ~70°C.' },
         { termFa: 'دوره خفتگی', termEn: 'Dormant Period', symbol: 'Stage II', noteFa: 'بازه ۱ تا ۳ ساعته پس از اختلاط که بتن خمیری و قابل ریختن باقی می‌ماند.', noteEn: '1–3 h low-heat induction window keeping fresh concrete workable.' },
       ],
-      bibliographyIds: ['bib_lea_chemistry', 'bib_mehta_monteiro', 'bib_neville_prop'],
+      bibliographyIds: ['bib_lea_chemistry', 'bib_mehta_monteiro', 'bib_neville_prop', 'bib_scrivener_micro', 'bib_pca_portal', 'bib_iran_inso'],
       qualityRubric: {
         depth25: 24,
         fromZero20: 19,
@@ -1237,7 +1237,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         { termFa: 'حالت SSD', termEn: 'Saturated Surface-Dry (SSD)', symbol: 'w = w_abs', noteFa: 'حالت مرجع طرح اختلاط که در آن منافذ سنگدانه پر و سطح خارجی آن خشک است.', noteEn: 'Mix-design reference moisture state with water-filled pores and dry outer surface.' },
         { termFa: 'واکنش قلیایی–سیلیسی', termEn: 'Alkali-Silica Reaction (ASR)', symbol: 'ASR', noteFa: 'واکنش انبساطی قلیایی‌های سیمان با سیلیس آمورف سنگدانه در محیط مرطوب.', noteEn: 'Expansive reaction between cement alkalis and reactive aggregate silica in moist concrete.' },
       ],
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks'],
+      bibliographyIds: ['bib_neville_prop', 'bib_shetty_ct', 'bib_pca_portal', 'bib_astm_c09', 'bib_iran_inso', 'bib_iran_inbr9'],
       qualityRubric: {
         depth25: 24,
         fromZero20: 19,
@@ -1652,7 +1652,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         { termFa: 'میکروسیلیس (دوده سیلیسی)', termEn: 'Silica Fume', symbol: 'ASTM C1240', noteFa: 'پوزولان بسیار نرم و فعال با دوز متعارف ۵ تا ۱۰٪', noteEn: 'Ultrafine amorphous silica pozzolan, typically 5–10%' },
         { termFa: 'سرباره کوره بلند گرانوله آسیاب‌شده', termEn: 'GGBFS Slag', symbol: 'ASTM C989', noteFa: 'مکمل هیدرولیکی نهفته عالی برای مقاومت کلریدی و سولفاتی', noteEn: 'Latent hydraulic SCM excelling in chloride & sulfate resistance' },
       ],
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_aitcin_hpc', 'bib_astm_c09'],
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_lea_chemistry', 'bib_aitcin_hpc', 'bib_astm_c09', 'bib_pca_portal', 'bib_iran_inso'],
       qualityRubric: {
         depth25: 24,
         fromZero20: 19,
@@ -2048,7 +2048,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         { termFa: 'بچ آزمایشی', termEn: 'Trial Batch', symbol: 'V_trial', noteFa: 'ساخت نمونه واقعی آزمایشگاهی برای تایید و اصلاح طرح', noteEn: 'Mandatory physical verification batch before production' },
         { termFa: 'جرم حجمی توده‌ای خشک میله‌زده', termEn: 'Dry-Rodded Unit Weight', symbol: 'DRUW', noteFa: 'وزن مخصوص توده‌ای شن خشک کوبیده‌شده (ASTM C29)', noteEn: 'Compacted oven-dry bulk density of coarse aggregate (ASTM C29)' },
       ],
-      bibliographyIds: ['bib_neville_prop', 'bib_neville_brooks', 'bib_mehta_monteiro', 'bib_aci_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_neville_prop', 'bib_shetty_ct', 'bib_pca_portal', 'bib_aci_portal', 'bib_iran_inbr9', 'bib_iran_mporg', 'bib_ocw_nptel'],
       qualityRubric: {
         depth25: 25,
         fromZero20: 19,
@@ -2424,7 +2424,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         { termFa: 'شیره سطحی', termEn: 'Laitance', symbol: 'Surface Crust', noteFa: 'لایه ضعیف و پوک روی بتن ناشی از آب‌انداختگی و ریزدانه‌های سیمانی', noteEn: 'Weak dusty top layer from bleed water and fine cement particles' },
         { termFa: 'تنش تسلیم رئولوژیکی', termEn: 'Rheological Yield Stress', symbol: 'τ₀', noteFa: 'حداقل تنش برشی لازم برای شروع جریان بتن تازه', noteEn: 'Minimum shear stress required to initiate fresh concrete flow' },
       ],
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_astm_c09'],
+      bibliographyIds: ['bib_neville_prop', 'bib_neville_brooks', 'bib_nrmca_portal', 'bib_astm_c09', 'bib_aci_portal', 'bib_iran_mporg'],
       qualityRubric: {
         depth25: 24,
         fromZero20: 19,
@@ -2572,7 +2572,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         {
           fa: 'گام ۲ — محاسبه تخلخل مویین خمیر A:',
           en: 'Step 2 — Compute capillary porosity of Paste A:',
-          latex: 'p_{c,A} = \\dfrac{0.50 - 0.36(0.80)}{0.50 + 0.32} = \\dfrac{0.212}{0.820} = 0.2585\\;(25.9\\% > 18\\% \\Rightarrow \\text{شبکه مویین پیوسته})',
+          latex: 'p_{c,A} = \\dfrac{0.50 - 0.36(0.80)}{0.50 + 0.32} = \\dfrac{0.212}{0.820} = 0.2585\\;(25.9\\% > 18\\% \\Rightarrow \\text{Percolated Pores})',
         },
         {
           fa: 'گام ۳ — تکرار محاسبات برای خمیر B ($w/c=0.35, \\alpha=0.75$):',
@@ -2582,7 +2582,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         {
           fa: 'گام ۴ — محاسبه تخلخل مویین خمیر B و مقایسه نفوذپذیری:',
           en: 'Step 4 — Compute capillary porosity of Paste B and evaluate percolation:',
-          latex: 'p_{c,B} = \\dfrac{0.35 - 0.36(0.75)}{0.35 + 0.32} = \\dfrac{0.080}{0.670} = 0.1194\\;(11.9\\% < 18\\% \\Rightarrow \\text{شبکه مویین گسسته و کم‌نفوذ})',
+          latex: 'p_{c,B} = \\dfrac{0.35 - 0.36(0.75)}{0.35 + 0.32} = \\dfrac{0.080}{0.670} = 0.1194\\;(11.9\\% < 18\\% \\Rightarrow \\text{Depercolated / Low-Permeability})',
         },
       ],
       answerFa: 'کاهش $w/c$ از $0.50$ به $0.35$ با وجود $\\alpha$ اندکی کمتر، تخلخل مویین را از $25.9\\%$ به $11.9\\%$ (زیر آستانه پیوستگی ۱۸٪) رسانده و مقاومت تئوریک خمیر را ۷۳٪ افزایش داده است؛ در بتن واقعی، کنترل ITZ شرط انتقال این جهش به مقاومت استوانه‌ای است.',
@@ -2643,7 +2643,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Powers volumetric equations were derived for neat Portland cement paste; real concrete with aggregates, SCMs, and air voids requires project-specific laboratory verification.',
       interactiveSandboxType: 'concrete_hardened_lab',
       interactiveSandboxDefaultTab: 'stress_strain',
-      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_lea_chemistry', 'bib_aitcin_hpc'],
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_scrivener_micro', 'bib_lea_chemistry', 'bib_rilem_portal', 'bib_concrete_journals'],
       physicalInterpretationFa:
         'دلیل غیرخطی شدن منحنی تنش–کرنش بتن حتی در تنش‌های میانی (۳۰ تا ۵۰ درصد $f\'_c$) دقیقاً وجود ناحیه ضعیف ITZ است: نه سنگ‌دانه به تنهایی غیرخطی است و نه خمیر سیمان خالص در آن تنش‌ها؛ بلکه رشد تدریجی ریزترک‌های چسبندگی در مرز ITZ باعث خمیدگی منحنی می‌شود.',
       physicalInterpretationEn:
@@ -2951,7 +2951,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Hognestad, Popovics, Mander, and ACI 209R expressions are educational empirical/analytical models; sensitive projects require physical ASTM C469/C512 testing and current-edition code verification.',
       interactiveSandboxType: 'concrete_hardened_lab',
       interactiveSandboxDefaultTab: 'stress_strain',
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_aci_portal', 'bib_astm_c09', 'bib_fib_portal', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'جمع‌شدگی و خزش هر دو از یک ریشه فیزیکی مشترک در خمیر سیمان هیدراته (جابجایی و خروج آب از نانوحفره‌های ژل C–S–H) سرچشمه می‌گیرند؛ به همین دلیل هر عاملی که حجم خمیر یا نسبت $w/cm$ را افزایش دهد، هر دو تغییرشکل بلندمدت را تشدید می‌کند و سنگ‌دانه‌های سفت نقش مهارکننده دارند.',
       physicalInterpretationEn:
@@ -3157,7 +3157,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
       {
         nameFa: 'معیار پذیرش ساختاری مغزه‌ها (ACI 318 — مفهومی)',
         nameEn: 'ACI 318 Core Structural Adequacy Criteria',
-        latex: '\\bar{f}_{\\text{core},3} \\ge 0.85\\,f\'_c \\qquad \\text{و} \\qquad f_{\\text{core},\\min} \\ge 0.75\\,f\'_c',
+        latex: '\\bar{f}_{\\text{core},3} \\ge 0.85\\,f\'_c \\qquad \\text{and} \\qquad f_{\\text{core},\\min} \\ge 0.75\\,f\'_c',
         symbolsFa: '$\\bar{f}_{\\text{core},3}$: میانگین مقاومت تصحیح‌شده ۳ مغزه؛ $f_{\\text{core},\\min}$: کمترین تک‌مغزه (بازبینی نسخه جاری آیین‌نامه الزامی است).',
         symbolsEn: 'Mean of 3 cores $\\ge 0.85\\,f\'_c$ and no individual core $< 0.75\\,f\'_c$ (verify current code edition).',
       },
@@ -3253,7 +3253,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Core and NDT evaluation criteria here follow standard ASTM/ACI educational principles; actual structural evaluations require current-edition local code verification and licensed engineering sign-off.',
       interactiveSandboxType: 'concrete_hardened_lab',
       interactiveSandboxDefaultTab: 'compression_c39',
-      bibliographyIds: ['bib_neville_prop', 'bib_neville_brooks', 'bib_astm_c09', 'bib_aci_portal', 'bib_iran_inbr9', 'bib_iran_bhrc'],
+      bibliographyIds: ['bib_neville_brooks', 'bib_shetty_ct', 'bib_astm_c09', 'bib_fhwa_nist', 'bib_iran_inso', 'bib_iran_bhrc'],
       physicalInterpretationFa:
         'چرا آیین‌نامه ACI 318 برای مغزه‌ها آستانه $0.85\\,f\'_c$ (به جای $1.00\\,f\'_c$) را کافی می‌داند؟ زیرا مغزه‌گیری مکانیکی با مته گردبر خودِ ریزساختار جداره مغزه را اندکی آسیب می‌زند و همچنین بتن درجا شرایط عمل‌آوری ایده‌آل حوضچه ۲۳ درجه را نداشته است؛ بنابراین میانگین $0.85\\,f\'_c$ در مغزه متناظر با ایمنی طراحی‌شده عضو است.',
       physicalInterpretationEn:
@@ -3530,7 +3530,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Uno (1998) evaporation and ACI 305R thermal equations are educational tools; project specifications and current code editions govern field operations.',
       interactiveSandboxType: 'concrete_execution_qc_lab',
       interactiveSandboxDefaultTab: 'weather_evap',
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_neville_prop', 'bib_pca_portal', 'bib_nrmca_portal', 'bib_aci_portal', 'bib_iran_mporg', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'در هوای گرم، آبِ سطح دال دقیقاً مانند یک ظرف آب در معرض باد گرم تبخیر می‌شود؛ تا وقتی آب‌انداختگی (Bleeding) سطح را مرطوب نگه دارد ترکی رخ نمی‌دهد، اما به‌محض اینکه نرخ تبخیر $E$ از نرخ آب‌انداختگی جلو بزند، منیسک‌های مویین مکش کششی ایجاد کرده و بتن خمیریِ بی‌مقاومت را پاره می‌کنند.',
       physicalInterpretationEn:
@@ -3569,7 +3569,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
           assumptionsEn: ['Thin member with smallest dimension $< 300\\;\\text{mm}$.'],
           steps: [
             { fa: 'مطابق ACI 306R برای بُعد کمتر از $300\\;\\text{mm}$، حداقل دمای بتن حین ریختن $13^\\circ\\text{C}$ است.', en: 'Per ACI 306R for sections $< 300\\;\\text{mm}$, minimum placement temperature is $13^\\circ\\text{C}$.', latex: 'h = 250\\;\\text{mm} < 300\\;\\text{mm} \\implies T_{c,\\min} = 13^\\circ\\text{C}' },
-            { fa: 'حفاظت حرارتی (پتوی عایق / چادر) باید تا کسب حداقل $3.5\\;\\text{MPa}$ ادامه یابد.', en: 'Thermal protection continues until strength reaches at least $3.5\\;\\text{MPa}$ (500 psi).', latex: 'f_{c,\\text{early}} \\ge 3.5\\;\\text{MPa}\\;\\;(\\text{حداقل ایمنی در برابر یخ‌زدگی اول})' },
+            { fa: 'حفاظت حرارتی (پتوی عایق / چادر) باید تا کسب حداقل $3.5\\;\\text{MPa}$ ادامه یابد.', en: 'Thermal protection continues until strength reaches at least $3.5\\;\\text{MPa}$ (500 psi).', latex: 'f_{c,\\text{early}} \\ge 3.5\\;\\text{MPa}\\;\\;(\\text{Min. Freeze Protection})' },
           ],
           answerFa: 'حداقل دمای تحویل $13^\\circ\\text{C}$ و پوشش عایق تا رسیدن مقاومت درجا به دست‌کم $3.5\\;\\text{MPa}$ الزامی است.',
           answerEn: 'Minimum placement temperature is $13^\\circ\\text{C}$ with insulated protection until at least $3.5\\;\\text{MPa}$ is achieved.',
@@ -3813,7 +3813,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Lab #7 maturity curves are educational; physical formwork stripping or prestress release requires mix-specific ASTM C1074 calibration and companion field cylinders.',
       interactiveSandboxType: 'concrete_execution_qc_lab',
       interactiveSandboxDefaultTab: 'curing_maturity',
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_neville_brooks', 'bib_pca_portal', 'bib_nrmca_portal', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_mporg'],
       physicalInterpretationFa:
         'آب داخل منافذ مویین بتن ماده اولیه واکنش شیمیایی ساخت ژل C–S–H است؛ وقتی سطح بتن بدون عمل‌آوری خشک می‌شود، منافذ سطحی باز و به هم پیوسته باقی می‌مانند و هم مقاومت را پایین می‌آورند و هم مسیر نفوذ کلرید و CO₂ را به‌سوی میلگردها باز می‌کنند.',
       physicalInterpretationEn:
@@ -3870,7 +3870,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
           assumptionsEn: ['Proper preset delay and controlled ramp rates ($\\le 20^\\circ\\text{C/hr}$).'],
           steps: [
             { fa: 'بلوغ کسب‌شده پس از ۱۸ ساعت بخار در $60^\\circ\\text{C}$ و سن معادل آن:', en: '18-hour steam maturity at $60^\\circ\\text{C}$ and equivalent age:', latex: 'M_{18} = (60 - (-10)) \\times 18 = 1260\\;^\\circ\\text{C}\\cdot\\text{hr} \\implies t_{e,20} = \\dfrac{1260}{720} = 1.75\\;\\text{days}' },
-            { fa: 'بررسی آستانه ایمنی DEF ($\\le 65\\text{–}70^\\circ\\text{C}$):', en: 'DEF safety check ($\\le 65\\text{–}70^\\circ\\text{C}$):', latex: '60^\\circ\\text{C} < 70^\\circ\\text{C}\\;(\\text{ایمن}) \\quad \\text{اما} \\quad 75^\\circ\\text{C} > 70^\\circ\\text{C}\\;(\\text{ریسک جدی DEF و افت نهایی})' },
+            { fa: 'بررسی آستانه ایمنی DEF ($\\le 65\\text{–}70^\\circ\\text{C}$):', en: 'DEF safety check ($\\le 65\\text{–}70^\\circ\\text{C}$):', latex: '60^\\circ\\text{C} < 70^\\circ\\text{C}\\;(\\text{Safe}) \\quad \\text{vs.} \\quad 75^\\circ\\text{C} > 70^\\circ\\text{C}\\;(\\text{High DEF Risk})' },
           ],
           answerFa: 'دمای $60^\\circ\\text{C}$ ظرف ۱۸ ساعت بلوغی معادل ۱.۷۵ روز تولید می‌کند بدون آنکه آستانه بحرانی $70^\\circ\\text{C}$ DEF را بشکند.',
           answerEn: '$60^\\circ\\text{C}$ achieves 1.75 equivalent days in 18 hours while staying safely below the $70^\\circ\\text{C}$ DEF threshold.',
@@ -4102,7 +4102,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Lab #10 ACI 214R/318 outputs are educational; real field non-conformance requires formal review by the licensed design professional under the governing code edition.',
       interactiveSandboxType: 'concrete_execution_qc_lab',
       interactiveSandboxDefaultTab: 'qc_aci214',
-      bibliographyIds: ['bib_neville_prop', 'bib_mehta_monteiro', 'bib_neville_brooks', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_neville_prop', 'bib_shetty_ct', 'bib_nrmca_portal', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'پراکندگی $s$ در مقاومت بتن مجموعه‌ای از دو منبع واریانس است: پراکندگی واقعی تولید در بچینگ (رطوبت متغیر ماسه، خطای توزین، نوسان سیمان) و پراکندگی خطای آزمایشگاه (قالب‌گیری، عمل‌آوری و کلاهک‌گذاری نامناسب)؛ کنترل هر دو منبع ضروری است.',
       physicalInterpretationEn:
@@ -4388,7 +4388,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Durability diffusivity and carbonation parameters follow educational benchmarks (ACI 201.2R, conceptual Life-365); real project service-life design requires project-specific laboratory calibration (ASTM C1202/C1556).',
       interactiveSandboxType: 'concrete_durability_special_lab',
       interactiveSandboxDefaultTab: 'durability_service_life',
-      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_iran_inbr9', 'bib_fib_portal'],
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_rilem_portal', 'bib_aci_portal', 'bib_fib_portal', 'bib_iran_bhrc', 'bib_iran_inbr9'],
       physicalInterpretationFa:
         'هرچند $w/cm$ پایین و پوشش ضخیم برای مقاومت فشاری پرهزینه به نظر می‌رسند، به دلیل رابطه مجذوری $t_i \\propto c^2/D_{\\text{app}}$، تنها چند درصد هزینه بیشتر در مرحله ساخت، از میلیاردها تومان هزینه ترمیم خوردگی و تخریب زودهنگام سازه جلوگیری می‌کند.',
       physicalInterpretationEn:
@@ -4599,7 +4599,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Definitive crack root-cause diagnosis and structural repair specification require field condition surveys and licensed structural/forensic engineer approval per ACI 224.1R.',
       interactiveSandboxType: 'concrete_durability_special_lab',
       interactiveSandboxDefaultTab: 'durability_service_life',
-      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_astm_c09', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_rilem_portal', 'bib_concrete_journals', 'bib_iran_mporg'],
       physicalInterpretationFa:
         'ترک در بتن، زبانِ تنش‌های درونی است؛ ترک‌های سطحی زودهنگام داستان تبخیر و نشست را می‌گویند، ترک‌های زنگ‌زده داستان نفوذ کلرید و کربناسیون، و ترک‌های مایل نزدیک تکیه‌گاه زنگ خطر ایمنی سازه‌اند.',
       physicalInterpretationEn:
@@ -4813,7 +4813,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'SCC bands (EFNARC / ASTM C1611 / C1621), UHPC mixes (ACI 239R), and FRC toughness (ASTM C1609) require jobsite trial-batch verification and full hydrostatic formwork checks.',
       interactiveSandboxType: 'concrete_durability_special_lab',
       interactiveSandboxDefaultTab: 'scc_flow_lab9',
-      bibliographyIds: ['bib_aitcin_hpc', 'bib_bentur_frc', 'bib_mehta_monteiro', 'bib_aci_portal', 'bib_astm_c09'],
+      bibliographyIds: ['bib_aitcin_hpc', 'bib_bentur_frc', 'bib_fhwa_nist', 'bib_rilem_portal', 'bib_aci_portal', 'bib_concrete_journals'],
       physicalInterpretationFa:
         'در SCC، تعادل میان تنش تسلیم پایین (برای جریان آزاد) و ویسکوزیته پلاستیک کافی (برای معلق نگه‌داشتن سنگ‌دانه‌ها) کلید موفقیت است؛ در HPC/UHPC حذف فضاهای خالی ریزساختار و در FRC دوختن ترک‌ها با پل‌های الیافی فیزیک حاکم را می‌سازند.',
       physicalInterpretationEn:
@@ -5055,7 +5055,7 @@ export const FAC05_CONCRETE_LESSONS: Record<string, StandardUniversityLesson> = 
         'Mass-concrete thermal estimates (ACI 207.1R), embodied CO₂ factors (LC3/SCM), and RCA adjustments are educational; field execution requires thermocouple monitoring, local EPD data, and project code compliance.',
       interactiveSandboxType: 'concrete_durability_special_lab',
       interactiveSandboxDefaultTab: 'special_carbon_mass',
-      bibliographyIds: ['bib_mehta_monteiro', 'bib_neville_prop', 'bib_aci_portal', 'bib_fib_portal', 'bib_iran_inbr9'],
+      bibliographyIds: ['bib_mehta_monteiro', 'bib_scrivener_micro', 'bib_rilem_portal', 'bib_fib_portal', 'bib_concrete_journals', 'bib_iran_bhrc'],
       physicalInterpretationFa:
         'چه در مهار گرمای سدهای عظیم، چه در کاهش کلینکر با LC3 و چه در تیکسوتروپی چاپ سه‌بعدی، هر فناوری نوین بتن به کنترل دقیق سه متغیر برمی‌گردد: شیمی چسباننده، ساختار منافذ و تاریخچه دما/رطوبت.',
       physicalInterpretationEn:

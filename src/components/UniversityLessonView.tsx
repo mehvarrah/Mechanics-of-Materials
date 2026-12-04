@@ -19,6 +19,7 @@ import {
   HelpCircle,
   ImageOff,
   Lightbulb,
+  Link2,
   ListChecks,
   Maximize2,
   Menu,
@@ -29,6 +30,7 @@ import {
 import { HighwayVisualStudio, type VisualStudioTabId } from './HighwayVisualStudio';
 import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
+import { getBidirectionalLinksForLesson } from '../data/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
@@ -108,6 +110,8 @@ interface UniversityLessonViewProps {
   prevNode?: FacultyCurriculumNode | null;
   nextNode?: FacultyCurriculumNode | null;
   onNavigateNode?: (node: FacultyCurriculumNode) => void;
+  onNavigateCrossFacultyLesson?: (facultyId: string, lessonId: string) => void;
+  allLessonsMeta?: Record<string, { code: string; titleFa: string; titleEn: string }>;
   onOpenMobileOutline?: () => void;
   onOpenCalculator?: (
     calcId: CalculatorId,
@@ -135,6 +139,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
   prevNode = null,
   nextNode = null,
   onNavigateNode,
+  onNavigateCrossFacultyLesson,
+  allLessonsMeta,
   onOpenMobileOutline,
   onOpenCalculator,
 }) => {
@@ -1614,13 +1620,24 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                   <div className="text-slate-600 dark:text-slate-300">
                     {bib.authorsOrOrg} · {bib.publisher} ({bib.edition}, {bib.year})
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
-                    <span dir="ltr" className="font-mono-tabular">{bib.isbnOrDoi}</span>
+                  <div className="text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-1.5 gap-y-0.5">
+                    <span>{bib.sourceType}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{bib.language}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{bib.level}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-teal-700 dark:text-teal-400">{bib.accessType}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400 pt-0.5">
+                    <span dir="ltr" className="font-mono-tabular truncate">
+                      {bib.isbnOrDoi} · {bib.verifiedDate}
+                    </span>
                     <a
                       href={bib.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-semibold hover:underline"
+                      className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-semibold hover:underline shrink-0"
                     >
                       <span>{uiLang === 'fa' ? 'لینک رسمی' : 'Portal'}</span>
                       <ExternalLink className="w-3 h-3" />
@@ -1638,6 +1655,117 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </p>
         </div>
       </section>
+
+      {/* Bidirectional Cross-Faculty & Canonical Chopra Links */}
+      {(() => {
+        const crossLinks = getBidirectionalLinksForLesson(
+          lesson.facultyId,
+          lesson.subtopicId,
+          allLessonsMeta
+        );
+        if (crossLinks.length === 0) return null;
+        return (
+          <section
+            aria-label={
+              uiLang === 'fa'
+                ? 'پیوندهای علمی دوطرفه میان دانشکده‌ها'
+                : 'Bidirectional cross-faculty links'
+            }
+            className="bg-gradient-to-br from-slate-50 to-teal-50/40 dark:from-[#0f2030] dark:to-[#102636] border border-teal-200/80 dark:border-teal-900/60 rounded-2xl p-5 space-y-3.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 rounded-xl bg-teal-600/10 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                  <Link2 className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {uiLang === 'fa'
+                      ? 'پیوندهای علمی دوطرفه میان دانشکده‌ها (بدون تکرار محتوا)'
+                      : 'Bidirectional Cross-Faculty Links (Single Source of Truth)'}
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                    {uiLang === 'fa'
+                      ? 'مالکیت هر مبحث در یک دانشکده متمرکز است؛ برای مطالعه پیش‌نیازها، کاربردها یا فصل مرجع چوپرا مستقیماً جابه‌جا شوید.'
+                      : 'Each topic is owned canonically by one faculty; jump directly to prerequisites, applications, or the canonical Chopra chapter.'}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-300 bg-white/80 dark:bg-slate-900/60 border border-teal-200 dark:border-teal-800 px-2.5 py-1 rounded-lg">
+                {uiLang === 'fa'
+                  ? `${crossLinks.length} پیوند فعال`
+                  : `${crossLinks.length} linked topics`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {crossLinks.map((lnk) => {
+                const dirLabelFa =
+                  lnk.direction === 'canonical_chopra'
+                    ? 'مرجع جامع چوپرا (CE-700)'
+                    : lnk.direction === 'prerequisite'
+                      ? 'پیش‌نیاز علمی'
+                      : lnk.direction === 'application'
+                        ? 'کاربرد در طراحی'
+                        : 'پیوند دوطرفه';
+                const dirLabelEn =
+                  lnk.direction === 'canonical_chopra'
+                    ? 'Canonical Chopra (CE-700)'
+                    : lnk.direction === 'prerequisite'
+                      ? 'Prerequisite'
+                      : lnk.direction === 'application'
+                        ? 'Design Application'
+                        : 'Bidirectional';
+
+                return (
+                  <button
+                    key={`${lnk.facultyId}:${lnk.lessonId}`}
+                    type="button"
+                    disabled={!onNavigateCrossFacultyLesson}
+                    onClick={() =>
+                      onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
+                    }
+                    className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                      onNavigateCrossFacultyLesson
+                        ? 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
+                        : 'bg-white/70 dark:bg-[#122333]/70 border-slate-200 dark:border-slate-800 cursor-default'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2 w-full">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                          <span className="font-mono-tabular px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            {lnk.facultyCode} · {lnk.lessonCode}
+                          </span>
+                          <span className="text-teal-700 dark:text-teal-300">
+                            {uiLang === 'fa' ? dirLabelFa : dirLabelEn}
+                          </span>
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1 leading-snug">
+                          {uiLang === 'fa' ? lnk.lessonTitleFa : lnk.lessonTitleEn}
+                        </div>
+                      </div>
+                      <span className="text-teal-600 dark:text-teal-400 shrink-0 mt-1">
+                        {isRtl ? (
+                          <ChevronLeft className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        {uiLang === 'fa' ? lnk.facultyTitleFa : lnk.facultyTitleEn}:{' '}
+                      </span>
+                      {lnk.relationFa}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Bottom Lesson Progression & Prev/Next Bar */}
       <nav
