@@ -17,6 +17,10 @@ export const CHOPRA_ARTWORK = {
   dampersIsolation: new URL('../assets/images/chopra_dampers_isolation_1796377536834.jpg', import.meta.url).href,
   femContinuousTower: new URL('../assets/images/chopra_fem_continuous_tower_1796377540124.jpg', import.meta.url).href,
   pushoverFftStudio: new URL('../assets/images/chopra_pushover_fft_studio_1796377537765.jpg', import.meta.url).href,
+  ch01Idealization: new URL('../assets/images/ch01_sdof_idealization_1796384733338.jpg', import.meta.url).href,
+  ch01Dalembert: new URL('../assets/images/ch01_dalembert_equilibrium_1796384734317.jpg', import.meta.url).href,
+  ch01EarthquakePeff: new URL('../assets/images/ch01_earthquake_effective_force_1796384735676.jpg', import.meta.url).href,
+  ch01FlexuralApp1: new URL('../assets/images/ch01_flexural_stiffness_app1_1796384739344.jpg', import.meta.url).href,
 } as const;
 
 export interface SimPreset {
@@ -179,8 +183,28 @@ export const CHOPRA_MULTIMEDIA_CATALOG: Record<string, ChopraMultimediaConfig> =
     ],
     challengeFa: 'دوره تناوب Tn را دو برابر کنید: ببینید فرکانس طبیعی ωn چگونه نصف و نوسان قاب سه‌بعدی چگونه آهسته‌تر می‌شود.',
     challengeEn: 'Double the natural period Tn and observe how ωn halves while the 3D frame oscillates at half the pace.',
-    primaryPlate: PLATES.sdof,
-    secondaryPlate: PLATES.spectra,
+    primaryPlate: {
+      src: CHOPRA_ARTWORK.ch01Idealization,
+      titleFa: 'ایده‌آل‌سازی سازه‌های واقعی (سوله و برج آب) به مدل جرم–فنر–میراگر SDOF (فصل ۱)',
+      titleEn: 'Idealizing Real Structures (Portal Frame & Water Tower) to SDOF Model (Ch. 1)',
+      captionFa: 'نگاشت دقیق قاب یک‌طبقه و برج مخزن آب هوایی به سیستم تک‌درجه آزادی با جرم متمرکز m، فنر معادل k و میراگر ویسکوز c.',
+      captionEn: 'Direct structural mapping from one-story frame and elevated water tank to lumped mass m, equivalent spring k, and viscous dashpot c.',
+      altFa: 'نگاره اختصاصی ایده‌آل‌سازی قاب یک‌طبقه و برج آب به سیستم جرم فنر میراگر چوپرا فصل ۱',
+      altEn: 'Bespoke studio visualization comparing one-story portal frame and elevated water tower with equivalent mass-spring-damper model',
+      calloutsFa: ['تمرکز جرم سقف و مخزن در تراز فوقانی', 'سختی خمشی ستون‌ها معادل فنر خطی بدون جرم', 'اتلاف انرژی در قالب میراگر ویسکوز معادل c u̇'],
+      calloutsEn: ['Mass lumped at roof and tank elevation', 'Column bending modeled as linear spring ku', 'Energy dissipation captured by viscous dashpot c u̇'],
+    },
+    secondaryPlate: {
+      src: CHOPRA_ARTWORK.ch01EarthquakePeff,
+      titleFa: 'تحریک زلزله روی میز لرزه، دریفت نسبی u(t) و نیروی زلزله مؤثر p_eff = −mü_g (بخش ۱.۷)',
+      titleEn: 'Shake-Table Earthquake Excitation, Relative Drift u(t) & Effective Force p_eff = −mü_g (Sec. 1.7)',
+      captionFa: 'تمایز حرکت زمین u_g، جابه‌جایی نسبی u و جابه‌جایی کل u^t در قاب یک‌طبقه روی میز لرزه هیدرولیک.',
+      captionEn: 'Distinguishing ground motion u_g, relative column drift u, and total displacement u^t on a hydraulic seismic shake table.',
+      altFa: 'قاب فولادی یک‌طبقه روی میز لرزه هیدرولیک تحت تحریک افقی زلزله در فصل اول چوپرا',
+      altEn: 'One-story steel portal frame undergoing horizontal seismic shake-table excitation showing relative column curvature',
+      calloutsFa: ['اینرسی سقف تابع شتاب کل ü^t = ü + ü_g', 'نیروی داخلی ستون‌ها فقط تابع تغییرشکل نسبی u', 'نیروی زلزله مؤثر معادل p_eff(t) = −m ü_g(t)'],
+      calloutsEn: ['Inertia depends on total acceleration ü^t = ü + ü_g', 'Column internal forces depend only on relative drift u', 'Equivalent seismic force p_eff(t) = −m ü_g(t)'],
+    },
   },
 
   f7_ch02: {

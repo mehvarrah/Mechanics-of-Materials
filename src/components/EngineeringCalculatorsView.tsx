@@ -10,6 +10,7 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { Frame2DAnalyzer } from './Frame2DAnalyzer';
+import { ChopraDynamicsStudio } from './ChopraDynamicsStudio';
 import { StaticsLessonDiagram } from './StaticsLessonDiagram';
 import { StructuralDiagram } from './StructuralDiagram';
 import { GeotechDiagram } from './GeotechDiagram';
@@ -93,7 +94,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [activeId, setActiveId] = useState<CalculatorId>(initialCalcId);
   const [showCalcRail, setShowCalcRail] = useState<boolean>(() => {
-    if (initialCalcId === 'frame_2d') return false;
+    if (initialCalcId === 'frame_2d' || initialCalcId === 'chopra_dynamics') return false;
     if (typeof window !== 'undefined') return window.innerWidth >= 1024;
     return true;
   });
@@ -140,7 +141,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
     const meta = CALCULATORS.find((c) => c.id === id) || CALCULATORS[0];
     setActiveId(id);
     setInputs({ ...meta.defaults });
-    if (id === 'frame_2d') {
+    if (id === 'frame_2d' || id === 'chopra_dynamics') {
       setShowCalcRail(false);
     }
   };
@@ -220,6 +221,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       case 'column_buckling':
         return calcColumnBuckling(num('E_GPa'), num('Imin_1e6mm4'), num('A_mm2'), num('L_m'), num('K'), num('sigmaY_MPa'));
       case 'frame_2d':
+      case 'chopra_dynamics':
         return { ok: true, results: [], steps: [], warningsFa: [], warningsEn: [] };
       case 'statics_lab':
         return calcStaticsLab((str('staticsMode') as StaticsModeId) || 'resultant', {
@@ -845,6 +847,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
         <div className="min-w-0 space-y-5">
           {activeId === 'frame_2d' ? (
             <Frame2DAnalyzer langMode={langMode} />
+          ) : activeId === 'chopra_dynamics' ? (
+            <ChopraDynamicsStudio langMode={langMode} />
           ) : (
           <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#647783]/15 dark:border-[#243B4E] pb-4">
@@ -2648,6 +2652,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         factor_safety: 'beam_strut_fs',
                         column_buckling: 'beam_strut_fs',
                         frame_2d: 'beam_diagrams',
+                        chopra_dynamics: 'beam_diagrams',
                       };
                       const numParams: Record<string, number> = {
                         P: safeDiagramNum('P_kN', 50),

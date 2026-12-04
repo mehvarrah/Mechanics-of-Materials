@@ -15,6 +15,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { UNIVERSITY_FACULTIES, type UniversityFaculty } from '../data/university_faculties';
 import type { FacultyCurriculumNode } from '../lib/study_progress';
+import { RichMathText } from './TextbookMath';
 
 interface FacultySidebarNavProps {
   langMode: LangMode;
@@ -243,7 +244,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
                           <span className={`font-mono-tabular text-[10px] me-1 ${isActive ? 'text-[#ECC789]' : 'text-[#647783]'}`}>
                             {String(nIdx + 1).padStart(2, '0')}
                           </span>
-                          {langMode === 'en' ? node.titleEn : node.titleFa}
+                          <RichMathText text={langMode === 'en' ? node.titleEn : node.titleFa} />
                         </div>
                         {node.moduleCount !== undefined && (
                           <div className={`text-[10px] font-mono-tabular ${isActive ? 'text-[#CADCEB]' : 'text-[#647783]'}`}>

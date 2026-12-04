@@ -5,11 +5,13 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eraser,
   FilePlus2,
   FileText,
   Hand,
+  Keyboard,
   Layers,
   Maximize2,
   Minimize2,
@@ -21,10 +23,14 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
+  Scale,
+  Scissors,
   Sigma,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Undo2,
+  Upload,
   X,
   ZoomIn,
   ZoomOut,
@@ -50,6 +56,21 @@ import {
   syncMemberLegacyLoadFields,
 } from '../lib/frame2d_engine';
 import { generateFrame2DReportHtml } from '../lib/frame2d_report';
+import {
+  buildMembersTableCsv,
+  buildNodesTableCsv,
+  clearAllModelLoads,
+  clearFrame2DDraft,
+  hasSelfWeightLoads,
+  loadFrame2DDraft,
+  parseAndValidateFrame2DJson,
+  saveFrame2DDraft,
+  scaleAllModelLoads,
+  serializeStandaloneSvg,
+  splitMemberAtRatio,
+  toggleSelfWeightOnModel,
+} from '../lib/frame2d_utils';
+import { Frame2DQuickGeneratorModal, Frame2DShortcutsModal } from './Frame2DQuickGeneratorModal';
 
 type DiagramOverlay = 'none' | 'bmd' | 'sfd' | 'afd' | 'deformed' | 'stress';
 type CanvasTool =
@@ -794,6 +815,96 @@ const BLANK_STARTER_MODEL: FrameModel = {
   members: [],
 };
 
+/**
+ * Controlled numeric input that preserves intermediate drafts ("", "-", "-0.", ".")
+ * so users can smoothly type negative and decimal engineering values without snapping to 0.
+ */
+interface NumericFieldProps {
+  value: number;
+  onChange: (val: number) => void;
+  min?: number;
+  max?: number;
+  step?: number | string;
+  disabled?: boolean;
+  className?: string;
+}
+
+const NumericField: React.FC<NumericFieldProps> = ({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  disabled,
+  className,
+}) => {
+  const [draft, setDraft] = useState<string>(() => (Number.isFinite(value) ? String(value) : '0'));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(Number.isFinite(value) ? String(value) : '0');
+    }
+  }, [value, focused]);
+
+  const clamp = (n: number) => {
+    let out = n;
+    if (min !== undefined && out < min) out = min;
+    if (max !== undefined && out > max) out = max;
+    return out;
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      dir="ltr"
+      disabled={disabled}
+      value={focused ? draft : Number.isFinite(value) ? String(value) : '0'}
+      onFocus={(e) => {
+        setFocused(true);
+        setDraft(Number.isFinite(value) ? String(value) : '0');
+        e.currentTarget.select();
+      }}
+      onChange={(e) => {
+        const raw = e.target.value.replace(/,/g, '.');
+        setDraft(raw);
+        if (raw === '' || raw === '-' || raw === '.' || raw === '-.') return;
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed)) {
+          onChange(clamp(parsed));
+        }
+      }}
+      onBlur={() => {
+        setFocused(false);
+        const parsed = Number(draft);
+        if (draft.trim() === '' || !Number.isFinite(parsed)) {
+          const fallback = clamp(0);
+          setDraft(String(fallback));
+          if (fallback !== value) onChange(fallback);
+        } else {
+          const clamped = clamp(parsed);
+          setDraft(String(clamped));
+          if (clamped !== value) onChange(clamped);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          const inc = typeof step === 'number' ? step : Number(step) || 1;
+          e.preventDefault();
+          const cur = Number.isFinite(Number(draft)) ? Number(draft) : value;
+          const next = clamp(Math.round((cur + (e.key === 'ArrowUp' ? inc : -inc)) * 10000) / 10000);
+          setDraft(String(next));
+          onChange(next);
+        } else if (e.key === 'Enter') {
+          e.currentTarget.blur();
+        }
+      }}
+      className={className}
+    />
+  );
+};
+
 export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   langMode,
   compact = false,
@@ -801,10 +912,29 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
 
   const [presetId, setPresetId] = useState<string>(FRAME_2D_PRESETS[0].id);
-  const [history, setHistory] = useState<FrameModel[]>(() => [cloneModel(FRAME_2D_PRESETS[0])]);
-  const [histIdx, setHistIdx] = useState<number>(0);
+  const [historyState, setHistoryState] = useState<{ items: FrameModel[]; idx: number }>(() => ({
+    items: [cloneModel(FRAME_2D_PRESETS[0])],
+    idx: 0,
+  }));
+  const [showGeneratorModal, setShowGeneratorModal] = useState<boolean>(false);
+  const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
+  const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'err' | 'info' } | null>(null);
+  const [savedDraft, setSavedDraft] = useState<{ model: FrameModel; presetId: string; savedAt: number } | null>(() =>
+    loadFrame2DDraft()
+  );
+  const hasUserEditedRef = useRef<boolean>(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const model = history[histIdx] || history[0];
+  const safeHistIdx = Math.max(0, Math.min(historyState.items.length - 1, historyState.idx));
+  const model = historyState.items[safeHistIdx] || historyState.items[0];
+  const selfWeightActive = useMemo(() => hasSelfWeightLoads(model), [model]);
+
+  const showToast = (text: string, tone: 'ok' | 'err' | 'info' = 'ok') => {
+    setToast({ text, tone });
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
+  };
 
   const [camera, setCamera] = useState<CameraState>(() => computeFitCamera(FRAME_2D_PRESETS[0].nodes));
   const [snapStep, setSnapStep] = useState<number>(0.5);
@@ -897,31 +1027,67 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   };
 
   const commitModel = (updater: (prev: FrameModel) => FrameModel) => {
-    const next = updater(cloneModel(liveRef.current.model));
-    liveRef.current.model = next;
-    setHistory((prevHist) => {
-      const idx = liveRef.current.histIdx;
-      const trimmed = prevHist.slice(0, idx + 1);
-      const updated = [...trimmed, next].slice(-35);
+    hasUserEditedRef.current = true;
+    setSavedDraft(null);
+    setHistoryState((prevState) => {
+      const clampedIdx = Math.max(0, Math.min(prevState.items.length - 1, prevState.idx));
+      const baseModel = prevState.items[clampedIdx] || prevState.items[0];
+      const next = updater(cloneModel(baseModel));
+      liveRef.current.model = next;
+      const trimmed = prevState.items.slice(0, clampedIdx + 1);
+      const updated = [...trimmed, next].slice(-40);
       const nextIdx = updated.length - 1;
       liveRef.current.histIdx = nextIdx;
-      setHistIdx(nextIdx);
-      return updated;
+      return { items: updated, idx: nextIdx };
     });
   };
 
   const replaceCurrentHistoryModel = (updater: (prev: FrameModel) => FrameModel) => {
-    const next = updater(cloneModel(liveRef.current.model));
-    liveRef.current.model = next;
-    setHistory((prevHist) => {
-      const idx = liveRef.current.histIdx;
-      return prevHist.map((h, i) => (i === idx ? next : h));
+    hasUserEditedRef.current = true;
+    setHistoryState((prevState) => {
+      const clampedIdx = Math.max(0, Math.min(prevState.items.length - 1, prevState.idx));
+      const baseModel = prevState.items[clampedIdx] || prevState.items[0];
+      const next = updater(cloneModel(baseModel));
+      liveRef.current.model = next;
+      return {
+        items: prevState.items.map((h, i) => (i === clampedIdx ? next : h)),
+        idx: clampedIdx,
+      };
     });
   };
 
+  const handleUndo = () => {
+    setHistoryState((prev) => {
+      if (prev.idx <= 0) return prev;
+      const nextIdx = prev.idx - 1;
+      liveRef.current.histIdx = nextIdx;
+      liveRef.current.model = prev.items[nextIdx];
+      return { ...prev, idx: nextIdx };
+    });
+  };
+
+  const handleRedo = () => {
+    setHistoryState((prev) => {
+      if (prev.idx >= prev.items.length - 1) return prev;
+      const nextIdx = prev.idx + 1;
+      liveRef.current.histIdx = nextIdx;
+      liveRef.current.model = prev.items[nextIdx];
+      return { ...prev, idx: nextIdx };
+    });
+  };
+
+  // Debounced auto-save to localStorage whenever user edits the structure
+  useEffect(() => {
+    if (!hasUserEditedRef.current) return;
+    const id = window.setTimeout(() => {
+      saveFrame2DDraft(model, presetId);
+    }, 800);
+    return () => window.clearTimeout(id);
+  }, [model, presetId]);
+
   const liveRef = useRef({
     model,
-    histIdx,
+    histIdx: safeHistIdx,
     camera,
     snapStep,
     tool,
@@ -939,9 +1105,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     canRedo: false,
   });
 
+  const canUndo = safeHistIdx > 0;
+  const canRedo = safeHistIdx < historyState.items.length - 1;
+
   liveRef.current = {
     model,
-    histIdx,
+    histIdx: safeHistIdx,
     camera,
     snapStep,
     tool,
@@ -955,12 +1124,9 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     pendingStartNodeId,
     svgW,
     svgH,
-    canUndo: histIdx > 0,
-    canRedo: histIdx < history.length - 1,
+    canUndo,
+    canRedo,
   };
-
-  const canUndo = histIdx > 0;
-  const canRedo = histIdx < history.length - 1;
 
   // Measure normal & fullscreen viewport stage so SVG adapts cleanly to phones (1:1 CSS parity) and 100vw x 100vh desktop
   useEffect(() => {
@@ -2413,6 +2579,8 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         if (tag === 'input' || tag === 'textarea' || tag === 'select') {
           targetEl?.blur();
         }
+        setShowGeneratorModal(false);
+        setShowShortcutsModal(false);
         const hadActiveToolOrSel =
           liveRef.current.tool !== 'select' ||
           Boolean(liveRef.current.selectedLoad) ||
@@ -2438,17 +2606,23 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      const lower = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && lower === 'z' && !e.shiftKey) {
         if (liveRef.current.canUndo) {
           e.preventDefault();
-          setHistIdx((i) => Math.max(0, i - 1));
+          handleUndo();
         }
-      } else if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && (lower === 'y' || (e.shiftKey && lower === 'z'))) {
         if (liveRef.current.canRedo) {
           e.preventDefault();
-          setHistIdx((i) => i + 1);
+          handleRedo();
         }
-      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        return;
+      }
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
         const curM = liveRef.current.model;
         const curSelLoad = liveRef.current.selectedLoad;
         if (curSelLoad) {
@@ -2458,17 +2632,67 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         }
         if (liveRef.current.selectedMemberId && curM.members.length > 0) {
           e.preventDefault();
-          const rem = curM.members.filter((m) => m.id !== liveRef.current.selectedMemberId);
-          commitModel((prev) => ({ ...prev, members: rem }));
+          const delMemberId = liveRef.current.selectedMemberId;
+          commitModel((prev) => ({
+            ...prev,
+            members: prev.members.filter((m) => m.id !== delMemberId),
+          }));
           setSelectedMemberId('');
         } else if (liveRef.current.selectedNodeId && curM.nodes.length > 0) {
           e.preventDefault();
           const delId = liveRef.current.selectedNodeId;
-          const remNodes = curM.nodes.filter((n) => n.id !== delId);
-          const remMembers = curM.members.filter((m) => m.startId !== delId && m.endId !== delId);
-          commitModel((prev) => ({ ...prev, nodes: remNodes, members: remMembers }));
+          commitModel((prev) => ({
+            ...prev,
+            nodes: prev.nodes.filter((n) => n.id !== delId),
+            members: prev.members.filter((m) => m.startId !== delId && m.endId !== delId),
+          }));
           setSelectedNodeId('');
         }
+        return;
+      }
+
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (lower === 'v') {
+        setTool('select');
+        setToolGroup('select');
+        setPendingStartNodeId(null);
+      } else if (lower === 'h') {
+        setTool('pan');
+        setToolGroup('select');
+        setPendingStartNodeId(null);
+      } else if (lower === 'f') {
+        setTool('add_frame');
+        setToolGroup('draw');
+        setPendingStartNodeId(null);
+      } else if (lower === 't') {
+        setTool('add_truss');
+        setToolGroup('draw');
+        setPendingStartNodeId(null);
+      } else if (lower === 'n') {
+        setTool('add_node');
+        setToolGroup('draw');
+        setPendingStartNodeId(null);
+      } else if (lower === 'j') {
+        setTool('hinge_release');
+        setToolGroup('draw');
+        setPendingStartNodeId(null);
+      } else if (lower === 'e') {
+        setTool('delete_item');
+        setToolGroup('select');
+        setPendingStartNodeId(null);
+      } else if (lower === 'g') {
+        e.preventDefault();
+        setShowGeneratorModal((v) => !v);
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setShowShortcutsModal((v) => !v);
+      } else if (e.key === '0') {
+        setCamera(computeFitCamera(liveRef.current.model.nodes, liveRef.current.svgW, liveRef.current.svgH));
+      } else if (e.key === '+' || e.key === '=') {
+        setCamera((prev) => ({ ...prev, pxPerM: Math.max(12, Math.min(220, prev.pxPerM * 1.2)) }));
+      } else if (e.key === '-') {
+        setCamera((prev) => ({ ...prev, pxPerM: Math.max(12, Math.min(220, prev.pxPerM / 1.2)) }));
       }
     };
 
@@ -2503,8 +2727,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     liveRef.current.model = cloned;
     liveRef.current.histIdx = 0;
     setPresetId(nextPresetId);
-    setHistory([cloned]);
-    setHistIdx(0);
+    setHistoryState({ items: [cloned], idx: 0 });
     setSelectedNodeId(cloned.nodes[1]?.id || cloned.nodes[0]?.id || '');
     setSelectedMemberId(cloned.members[0]?.id || '');
     setSelectedLoad(null);
@@ -2526,9 +2749,70 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   const handleReset = () => {
     if (presetId === 'custom_blank') {
       resetToModel(BLANK_STARTER_MODEL, 'custom_blank', 'add_frame');
-    } else {
+    } else if (FRAME_2D_PRESETS.some((p) => p.id === presetId)) {
       handleSelectPreset(presetId);
+    } else {
+      handleSelectPreset(FRAME_2D_PRESETS[0].id);
     }
+  };
+
+  const handleGeneratedModel = (genModel: FrameModel) => {
+    hasUserEditedRef.current = true;
+    setSavedDraft(null);
+    resetToModel(genModel, genModel.id, 'select');
+    showToast(
+      uiLang === 'fa'
+        ? `سازه «${genModel.titleFa}» ساخته شد (${genModel.nodes.length} گره، ${genModel.members.length} عضو).`
+        : `Generated "${genModel.titleEn}" (${genModel.nodes.length} nodes, ${genModel.members.length} members).`,
+      'ok'
+    );
+  };
+
+  const handleRestoreDraft = () => {
+    if (!savedDraft) return;
+    hasUserEditedRef.current = true;
+    resetToModel(savedDraft.model, savedDraft.presetId, 'select');
+    setSavedDraft(null);
+    showToast(
+      uiLang === 'fa' ? 'پیش‌نویس ذخیره‌شده قبلی بازیابی شد.' : 'Restored previous auto-saved draft.',
+      'info'
+    );
+  };
+
+  const handleDiscardDraft = () => {
+    clearFrame2DDraft();
+    setSavedDraft(null);
+  };
+
+  const handleImportJsonFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const res = parseAndValidateFrame2DJson(text);
+      if (!res.ok) {
+        showToast(uiLang === 'fa' ? res.errorFa : res.errorEn, 'err');
+        return;
+      }
+      hasUserEditedRef.current = true;
+      setSavedDraft(null);
+      resetToModel(res.model, res.model.id, 'select');
+      showToast(
+        uiLang === 'fa'
+          ? `مدل «${res.model.titleFa}» با موفقیت بارگذاری شد (${res.model.nodes.length} گره، ${res.model.members.length} عضو).`
+          : `Imported "${res.model.titleEn}" (${res.model.nodes.length} nodes, ${res.model.members.length} members).`,
+        'ok'
+      );
+    };
+    reader.onerror = () => {
+      showToast(
+        uiLang === 'fa' ? 'خطا در خواندن فایل انتخاب‌شده.' : 'Failed to read selected file.',
+        'err'
+      );
+    };
+    reader.readAsText(file);
   };
 
   const fitCamera = useMemo(() => computeFitCamera(model.nodes, svgW, svgH), [model.nodes, svgW, svgH]);
@@ -2553,38 +2837,127 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
     });
   };
 
-  const handleExportSvg = () => {
-    if (!svgRef.current) return;
-    const xml = new XMLSerializer().serializeToString(svgRef.current);
-    const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+  const triggerDownload = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `frame2d-${model.id}-${activeDiagram}.svg`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportSvg = () => {
+    if (!svgRef.current) return;
+    const xml = serializeStandaloneSvg(svgRef.current);
+    triggerDownload(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), `frame2d-${model.id}-${activeDiagram}.svg`);
+    showToast(uiLang === 'fa' ? 'فایل برداری SVG با رنگ‌بندی کامل ذخیره شد.' : 'Standalone vector SVG exported.', 'ok');
   };
 
   const handleExportJson = () => {
     const payload = { model, solved };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `frame2d-report-${model.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerDownload(
+      new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+      `frame2d-project-${model.id}.json`
+    );
+    showToast(uiLang === 'fa' ? 'فایل پروژه JSON ذخیره شد.' : 'Project JSON exported.', 'ok');
   };
 
   const handleExportReport = () => {
     const html = generateFrame2DReportHtml(model, solved, uiLang);
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `frame2d-calc-report-${model.id}-${uiLang}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerDownload(
+      new Blob([html], { type: 'text/html;charset=utf-8' }),
+      `frame2d-calc-report-${model.id}-${uiLang}.html`
+    );
+    showToast(uiLang === 'fa' ? 'گزارش محاسباتی HTML آماده و ذخیره شد.' : 'HTML calculation report exported.', 'ok');
+  };
+
+  const handleExportNodesCsv = () => {
+    if (!solved.ok) return;
+    const csv = buildNodesTableCsv(model, solved);
+    triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `frame2d-nodes-${model.id}.csv`);
+    showToast(uiLang === 'fa' ? 'جدول گره‌ها به فرمت CSV ذخیره شد.' : 'Nodes table exported as CSV.', 'ok');
+  };
+
+  const handleExportMembersCsv = () => {
+    if (!solved.ok) return;
+    const csv = buildMembersTableCsv(model, solved);
+    triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `frame2d-members-${model.id}.csv`);
+    showToast(uiLang === 'fa' ? 'جدول اعضا به فرمت CSV ذخیره شد.' : 'Members table exported as CSV.', 'ok');
+  };
+
+  const handleToggleSelfWeight = () => {
+    const nextEnable = !selfWeightActive;
+    commitModel((prev) => toggleSelfWeightOnModel(prev, nextEnable));
+    setShowLoads(true);
+    showToast(
+      nextEnable
+        ? uiLang === 'fa'
+          ? 'وزن خود سازه (γ·A) به تمام اعضا اضافه شد.'
+          : 'Member self-weight (γ·A) added to all members.'
+        : uiLang === 'fa'
+        ? 'وزن خود سازه از اعضا حذف شد.'
+        : 'Member self-weight removed.',
+      'info'
+    );
+  };
+
+  const handleSplitMember = (memberId: string, ratio = 0.5) => {
+    let createdNode = '';
+    let createdFirstMember = '';
+    commitModel((prev) => {
+      const nId = nextUid('N');
+      const nLabel = nextNodeLabel(prev.nodes);
+      const mId1 = nextUid('M');
+      const mId2 = nextUid('M');
+      const res = splitMemberAtRatio(prev, memberId, ratio, nId, nLabel, mId1, mId2);
+      if (!res) return prev;
+      createdNode = res.createdNodeId;
+      createdFirstMember = res.createdMemberIds[0];
+      return res.nextModel;
+    });
+    if (createdNode) {
+      setSelectedNodeId(createdNode);
+      setSelectedMemberId(createdFirstMember);
+      setSelectedLoad(null);
+      showToast(
+        uiLang === 'fa' ? 'عضو با حفظ بارها و مشخصات مقطع به دو بخش تقسیم شد.' : 'Member split into two segments with loads preserved.',
+        'ok'
+      );
+    }
+  };
+
+  const handleApplySectionToAll = (srcMember: FrameMember) => {
+    commitModel((prev) => ({
+      ...prev,
+      members: prev.members.map((m) => ({
+        ...m,
+        sectionName: srcMember.sectionName,
+        A_cm2: srcMember.A_cm2,
+        I_cm4: srcMember.I_cm4,
+        h_mm: srcMember.h_mm,
+        E_GPa: srcMember.E_GPa,
+        fy_MPa: srcMember.fy_MPa,
+        materialClass: srcMember.materialClass,
+      })),
+    }));
+    showToast(
+      uiLang === 'fa' ? 'مشخصات مقطع و مصالح به تمام اعضا اعمال شد.' : 'Section & material applied to all members.',
+      'info'
+    );
+  };
+
+  const handleScaleAllLoads = (factor: number) => {
+    commitModel((prev) => scaleAllModelLoads(prev, factor));
+    showToast(
+      uiLang === 'fa' ? `همه بارهای سازه در ضریب ${factor}× ضرب شدند.` : `Scaled all applied loads by ${factor}×.`,
+      'info'
+    );
+  };
+
+  const handleClearAllLoads = () => {
+    setSelectedLoad(null);
+    commitModel((prev) => clearAllModelLoads(prev));
+    showToast(uiLang === 'fa' ? 'تمام بارهای گره‌ای و عضوی پاک شدند.' : 'Cleared all nodal and member loads.', 'info');
   };
 
   const handleToggleAnalysisMode = (mode: AnalysisMode) => {
@@ -2629,20 +3002,30 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
   };
 
   const deleteNode = (id: string) => {
-    const remNodes = model.nodes.filter((n) => n.id !== id);
-    const remMembers = model.members.filter((m) => m.startId !== id && m.endId !== id);
-    commitModel((prev) => ({ ...prev, nodes: remNodes, members: remMembers }));
-    setSelectedNodeId(remNodes[0]?.id || '');
+    let fallbackNodeId = '';
+    let fallbackMemberId = '';
+    commitModel((prev) => {
+      const remNodes = prev.nodes.filter((n) => n.id !== id);
+      const remMembers = prev.members.filter((m) => m.startId !== id && m.endId !== id);
+      fallbackNodeId = remNodes[0]?.id || '';
+      fallbackMemberId = remMembers.some((m) => m.id === selectedMemberId)
+        ? selectedMemberId
+        : remMembers[0]?.id || '';
+      return { ...prev, nodes: remNodes, members: remMembers };
+    });
+    setSelectedNodeId(fallbackNodeId);
     setSelectedLoad(null);
-    if (!remMembers.some((m) => m.id === selectedMemberId)) {
-      setSelectedMemberId(remMembers[0]?.id || '');
-    }
+    setSelectedMemberId(fallbackMemberId);
   };
 
   const deleteMember = (id: string) => {
-    const rem = model.members.filter((m) => m.id !== id);
-    commitModel((prev) => ({ ...prev, members: rem }));
-    setSelectedMemberId(rem[0]?.id || '');
+    let fallbackMemberId = '';
+    commitModel((prev) => {
+      const rem = prev.members.filter((m) => m.id !== id);
+      fallbackMemberId = rem[0]?.id || '';
+      return { ...prev, members: rem };
+    });
+    setSelectedMemberId(fallbackMemberId);
     setSelectedLoad((prev) => (prev?.memberId === id ? null : prev));
   };
 
@@ -3782,7 +4165,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           ? `ممان عضو (${brushVal} kN·m): روی عضو کلیک یا درگ کنید تا ممان روی دهانه جابجا و نصب شود.`
           : `Member Moment (${brushVal} kN·m): click/drag along a member or drop the load chip onto it.`;
     }
-  }, [tool, pendingStartNodeId, brushVal, uiLang]);
+  }, [tool, pendingStartNodeId, brushVal, uiLang, selectedLoad]);
 
   const cadToolDockBody = (
     <div
@@ -4433,23 +4816,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">X (m)</span>
-                    <input
-                      type="number"
-                      step="0.5"
-                      dir="ltr"
+                    <NumericField
+                      step={0.5}
                       value={activeNode.x}
-                      onChange={(e) => updateNode(activeNode.id, { x: Number(e.target.value) || 0 })}
+                      onChange={(val) => updateNode(activeNode.id, { x: val })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Y (m)</span>
-                    <input
-                      type="number"
-                      step="0.5"
-                      dir="ltr"
+                    <NumericField
+                      step={0.5}
                       value={activeNode.y}
-                      onChange={(e) => updateNode(activeNode.id, { y: Number(e.target.value) || 0 })}
+                      onChange={(val) => updateNode(activeNode.id, { y: val })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
@@ -4483,34 +4862,28 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Fx (kN)</span>
-                    <input
-                      type="number"
-                      step="5"
-                      dir="ltr"
+                    <NumericField
+                      step={5}
                       value={activeNode.fx_kN}
-                      onChange={(e) => updateNode(activeNode.id, { fx_kN: Number(e.target.value) || 0 })}
+                      onChange={(val) => updateNode(activeNode.id, { fx_kN: val })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Fy (kN)</span>
-                    <input
-                      type="number"
-                      step="5"
-                      dir="ltr"
+                    <NumericField
+                      step={5}
                       value={activeNode.fy_kN}
-                      onChange={(e) => updateNode(activeNode.id, { fy_kN: Number(e.target.value) || 0 })}
+                      onChange={(val) => updateNode(activeNode.id, { fy_kN: val })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1 col-span-2">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Mz (kN·m)</span>
-                    <input
-                      type="number"
-                      step="5"
-                      dir="ltr"
+                    <NumericField
+                      step={5}
                       value={activeNode.mz_kNm}
-                      onChange={(e) => updateNode(activeNode.id, { mz_kNm: Number(e.target.value) || 0 })}
+                      onChange={(val) => updateNode(activeNode.id, { mz_kNm: val })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
@@ -4523,16 +4896,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         {uiLang === 'fa' ? 'زاویه تکیه‌گاه (درجه)' : 'Support Angle (°)'}
                       </span>
                       <div className="flex items-center gap-1.5" dir="ltr">
-                        <input
-                          type="number"
-                          step="5"
-                          min="-180"
-                          max="180"
+                        <NumericField
+                          step={5}
+                          min={-180}
+                          max={180}
                           value={getSupportVisualAngle(activeNode)}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             updateNode(activeNode.id, {
                               support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
-                              supportAngleDeg: Number(e.target.value) || 0,
+                              supportAngleDeg: val,
                             })
                           }
                           className="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular text-sm font-bold"
@@ -4587,37 +4959,31 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     <div className="grid grid-cols-3 gap-2">
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-500">kx (kN/m)</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="100"
-                          dir="ltr"
+                        <NumericField
+                          min={0}
+                          step={100}
                           value={activeNode.springKx_kNm ?? 0}
-                          onChange={(e) => updateNode(activeNode.id, { springKx_kNm: Math.max(0, Number(e.target.value) || 0) })}
+                          onChange={(val) => updateNode(activeNode.id, { springKx_kNm: Math.max(0, val) })}
                           className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-500">ky (kN/m)</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="100"
-                          dir="ltr"
+                        <NumericField
+                          min={0}
+                          step={100}
                           value={activeNode.springKy_kNm ?? 0}
-                          onChange={(e) => updateNode(activeNode.id, { springKy_kNm: Math.max(0, Number(e.target.value) || 0) })}
+                          onChange={(val) => updateNode(activeNode.id, { springKy_kNm: Math.max(0, val) })}
                           className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-500">kθ (kN·m/rad)</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="100"
-                          dir="ltr"
+                        <NumericField
+                          min={0}
+                          step={100}
                           value={activeNode.springKrz_kNmRad ?? 0}
-                          onChange={(e) => updateNode(activeNode.id, { springKrz_kNmRad: Math.max(0, Number(e.target.value) || 0) })}
+                          onChange={(val) => updateNode(activeNode.id, { springKrz_kNmRad: Math.max(0, val) })}
                           className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
@@ -4633,34 +4999,28 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     <div className="grid grid-cols-3 gap-2">
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-500">Δx (mm)</span>
-                        <input
-                          type="number"
-                          step="1"
-                          dir="ltr"
+                        <NumericField
+                          step={1}
                           value={activeNode.settleX_mm ?? 0}
-                          onChange={(e) => updateNode(activeNode.id, { settleX_mm: Number(e.target.value) || 0 })}
+                          onChange={(val) => updateNode(activeNode.id, { settleX_mm: val })}
                           className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-500">Δy (mm)</span>
-                        <input
-                          type="number"
-                          step="1"
-                          dir="ltr"
+                        <NumericField
+                          step={1}
                           value={activeNode.settleY_mm ?? 0}
-                          onChange={(e) => updateNode(activeNode.id, { settleY_mm: Number(e.target.value) || 0 })}
+                          onChange={(val) => updateNode(activeNode.id, { settleY_mm: val })}
                           className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-500">Δθ (mrad)</span>
-                        <input
-                          type="number"
-                          step="0.5"
-                          dir="ltr"
+                        <NumericField
+                          step={0.5}
                           value={activeNode.settleTheta_mrad ?? 0}
-                          onChange={(e) => updateNode(activeNode.id, { settleTheta_mrad: Number(e.target.value) || 0 })}
+                          onChange={(val) => updateNode(activeNode.id, { settleTheta_mrad: val })}
                           className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                         />
                       </label>
@@ -4690,14 +5050,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </select>
               </div>
               {activeMember && model.members.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => deleteMember(activeMember.id)}
-                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                  aria-label="Delete Member"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleSplitMember(activeMember.id, 0.5)}
+                    title={uiLang === 'fa' ? 'تقسیم عضو در میانه (½) با حفظ بارها' : 'Split member at midpoint (½)'}
+                    className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-1 cursor-pointer"
+                  >
+                    <Scissors className="w-3.5 h-3.5" />
+                    <span>{uiLang === 'fa' ? 'تقسیم ½' : 'Split ½'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteMember(activeMember.id)}
+                    className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                    aria-label="Delete Member"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               )}
             </div>
 
@@ -4900,13 +5271,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           <div className="grid grid-cols-3 gap-1.5">
                             <label className="space-y-0.5">
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">w₁ (kN/m)</span>
-                              <input
-                                type="number"
-                                step="2"
-                                dir="ltr"
+                              <NumericField
+                                step={2}
                                 value={dl.w1_kNm}
-                                onChange={(e) => {
-                                  const val = Number(e.target.value) || 0;
+                                onChange={(val) => {
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -4925,13 +5293,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             </label>
                             <label className="space-y-0.5">
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">w₂ (kN/m)</span>
-                              <input
-                                type="number"
-                                step="2"
-                                dir="ltr"
+                              <NumericField
+                                step={2}
                                 value={dl.w2_kNm ?? dl.w1_kNm}
-                                onChange={(e) => {
-                                  const val = Number(e.target.value) || 0;
+                                onChange={(val) => {
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -4976,15 +5341,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">
                                 {uiLang === 'fa' ? 'از (a/L)' : 'Start'}
                               </span>
-                              <input
-                                type="number"
-                                step="0.05"
-                                min="0"
-                                max="0.95"
-                                dir="ltr"
+                              <NumericField
+                                step={0.05}
+                                min={0}
+                                max={0.95}
                                 value={dl.startRatio ?? 0}
-                                onChange={(e) => {
-                                  const sr = Math.min(0.95, Math.max(0, Number(e.target.value) || 0));
+                                onChange={(val) => {
+                                  const sr = Math.min(0.95, Math.max(0, val));
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -5005,15 +5368,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">
                                 {uiLang === 'fa' ? 'تا (b/L)' : 'End'}
                               </span>
-                              <input
-                                type="number"
-                                step="0.05"
-                                min="0.05"
-                                max="1"
-                                dir="ltr"
+                              <NumericField
+                                step={0.05}
+                                min={0.05}
+                                max={1}
                                 value={dl.endRatio ?? 1}
-                                onChange={(e) => {
-                                  const er = Math.min(1, Math.max((dl.startRatio ?? 0) + 0.05, Number(e.target.value) || 1));
+                                onChange={(val) => {
+                                  const er = Math.min(1, Math.max((dl.startRatio ?? 0) + 0.05, val));
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -5055,13 +5416,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           <div className="grid grid-cols-3 gap-1.5">
                             <label className="space-y-0.5">
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">P (kN)</span>
-                              <input
-                                type="number"
-                                step="5"
-                                dir="ltr"
+                              <NumericField
+                                step={5}
                                 value={pl.p_kN}
-                                onChange={(e) => {
-                                  const val = Number(e.target.value) || 0;
+                                onChange={(val) => {
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -5078,15 +5436,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             </label>
                             <label className="space-y-0.5">
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">a/L</span>
-                              <input
-                                type="number"
-                                step="0.05"
-                                min="0.05"
-                                max="0.95"
-                                dir="ltr"
+                              <NumericField
+                                step={0.05}
+                                min={0.05}
+                                max={0.95}
                                 value={pl.ratio}
-                                onChange={(e) => {
-                                  const r = Math.min(0.95, Math.max(0.05, Number(e.target.value) || 0.5));
+                                onChange={(val) => {
+                                  const r = Math.min(0.95, Math.max(0.05, val));
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -5153,13 +5509,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           <div className="grid grid-cols-2 gap-1.5">
                             <label className="space-y-0.5">
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">M₀ (kN·m)</span>
-                              <input
-                                type="number"
-                                step="5"
-                                dir="ltr"
+                              <NumericField
+                                step={5}
                                 value={ml.m0_kNm}
-                                onChange={(e) => {
-                                  const val = Number(e.target.value) || 0;
+                                onChange={(val) => {
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -5176,15 +5529,13 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                             </label>
                             <label className="space-y-0.5">
                               <span className="text-[10px] text-slate-600 dark:text-slate-300">a/L</span>
-                              <input
-                                type="number"
-                                step="0.05"
-                                min="0.05"
-                                max="0.95"
-                                dir="ltr"
+                              <NumericField
+                                step={0.05}
+                                min={0.05}
+                                max={0.95}
                                 value={ml.ratio}
-                                onChange={(e) => {
-                                  const r = Math.min(0.95, Math.max(0.05, Number(e.target.value) || 0.5));
+                                onChange={(val) => {
+                                  const r = Math.min(0.95, Math.max(0.05, val));
                                   commitModel((prev) => ({
                                     ...prev,
                                     members: prev.members.map((m) => {
@@ -5209,59 +5560,64 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">E (GPa)</span>
-                    <input
-                      type="number"
-                      step="10"
-                      dir="ltr"
+                    <NumericField
+                      step={10}
+                      min={0.1}
                       value={activeMember.E_GPa}
-                      onChange={(e) => updateMember(activeMember.id, { E_GPa: Number(e.target.value) || 200 })}
+                      onChange={(val) => updateMember(activeMember.id, { E_GPa: Math.max(0.1, val) })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">A (cm²)</span>
-                    <input
-                      type="number"
-                      step="5"
-                      dir="ltr"
+                    <NumericField
+                      step={5}
+                      min={0.1}
                       value={activeMember.A_cm2}
-                      onChange={(e) => updateMember(activeMember.id, { A_cm2: Number(e.target.value) || 10 })}
+                      onChange={(val) => updateMember(activeMember.id, { A_cm2: Math.max(0.1, val) })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">I (cm⁴)</span>
-                    <input
-                      type="number"
-                      step="500"
-                      dir="ltr"
+                    <NumericField
+                      step={500}
+                      min={0.1}
                       value={activeMember.I_cm4}
-                      onChange={(e) => updateMember(activeMember.id, { I_cm4: Number(e.target.value) || 100 })}
+                      onChange={(val) => updateMember(activeMember.id, { I_cm4: Math.max(0.1, val) })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">h (mm)</span>
-                    <input
-                      type="number"
-                      step="20"
-                      dir="ltr"
+                    <NumericField
+                      step={20}
+                      min={1}
                       value={activeMember.h_mm ?? 240}
-                      onChange={(e) => updateMember(activeMember.id, { h_mm: Number(e.target.value) || 240 })}
+                      onChange={(val) => updateMember(activeMember.id, { h_mm: Math.max(1, val) })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">fy (MPa)</span>
-                    <input
-                      type="number"
-                      step="10"
-                      dir="ltr"
+                    <NumericField
+                      step={10}
+                      min={0}
                       value={activeMember.fy_MPa ?? 240}
-                      onChange={(e) => updateMember(activeMember.id, { fy_MPa: Number(e.target.value) || 240 })}
+                      onChange={(val) => updateMember(activeMember.id, { fy_MPa: Math.max(0, val) })}
                       className="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                     />
                   </label>
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      onClick={() => handleApplySectionToAll(activeMember)}
+                      className="w-full min-h-[38px] px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Copy className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{uiLang === 'fa' ? 'اعمال به همه اعضا' : 'Apply to All'}</span>
+                    </button>
+                  </div>
                 </div>
 
                 {activeMember.kind === 'frame' && (
@@ -5294,36 +5650,30 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <div className="grid grid-cols-3 gap-2">
                     <label className="space-y-1">
                       <span className="text-[11px] text-slate-500">ΔT (°C)</span>
-                      <input
-                        type="number"
-                        step="5"
-                        dir="ltr"
+                      <NumericField
+                        step={5}
                         value={activeMember.deltaT_C ?? 0}
-                        onChange={(e) => updateMember(activeMember.id, { deltaT_C: Number(e.target.value) || 0 })}
+                        onChange={(val) => updateMember(activeMember.id, { deltaT_C: val })}
                         className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                       />
                     </label>
                     <label className="space-y-1">
                       <span className="text-[11px] text-slate-500">ΔTg (°C)</span>
-                      <input
-                        type="number"
-                        step="5"
-                        dir="ltr"
+                      <NumericField
+                        step={5}
                         disabled={activeMember.kind === 'truss'}
                         value={activeMember.tempGrad_C ?? 0}
-                        onChange={(e) => updateMember(activeMember.id, { tempGrad_C: Number(e.target.value) || 0 })}
+                        onChange={(val) => updateMember(activeMember.id, { tempGrad_C: val })}
                         className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular disabled:opacity-45"
                       />
                     </label>
                     <label className="space-y-1">
                       <span className="text-[11px] text-slate-500">α (10⁻⁶/°C)</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        dir="ltr"
+                      <NumericField
+                        min={0}
+                        step={0.5}
                         value={activeMember.alpha_1e6 ?? 12}
-                        onChange={(e) => updateMember(activeMember.id, { alpha_1e6: Math.max(0, Number(e.target.value) || 12) })}
+                        onChange={(val) => updateMember(activeMember.id, { alpha_1e6: Math.max(0, val) })}
                         className="w-full px-2 py-1.5 text-xs rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular"
                       />
                     </label>
@@ -5332,6 +5682,55 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </div>
             )}
           </div>
+
+          {/* Global Load Controls (Self-Weight, Load Scaling, Clear All) */}
+          {model.members.length > 0 && (
+            <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                  <Scale className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                  <span>{uiLang === 'fa' ? 'ابزارهای بارگذاری کل سازه' : 'Global Load Actions'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleClearAllLoads}
+                  className="px-2 py-1 rounded-md text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                >
+                  {uiLang === 'fa' ? 'حذف همه بارها' : 'Clear All'}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleToggleSelfWeight}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+                    selfWeightActive
+                      ? 'bg-teal-700 border-teal-700 text-white'
+                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
+                  }`}
+                >
+                  {selfWeightActive
+                    ? uiLang === 'fa'
+                      ? 'وزن خود سازه: فعال'
+                      : 'Self-Weight: ON'
+                    : uiLang === 'fa'
+                    ? '+ وزن خود سازه (γ·A)'
+                    : '+ Self-Weight (γ·A)'}
+                </button>
+                {[1.2, 1.4, 1.6, 0.5].map((fac) => (
+                  <button
+                    key={fac}
+                    type="button"
+                    dir="ltr"
+                    onClick={() => handleScaleAllLoads(fac)}
+                    className="px-2 py-1.5 rounded-lg text-[11px] font-mono-tabular font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 cursor-pointer"
+                  >
+                    ×{fac}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -5467,7 +5866,21 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       )}
 
       {inspectorTab === 'nodes_table' && solved.ok && (
-        <div className="overflow-x-auto">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-slate-500 dark:text-slate-400">
+              {uiLang === 'fa' ? 'برای انتخاب روی بوم، روی ردیف گره کلیک کنید.' : 'Click any row to highlight node on canvas.'}
+            </span>
+            <button
+              type="button"
+              onClick={handleExportNodesCsv}
+              className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono-tabular font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <Download className="w-3 h-3" />
+              <span>CSV</span>
+            </button>
+          </div>
+          <div className="overflow-x-auto">
           <table className="w-full text-[11px] text-start border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
@@ -5516,10 +5929,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             </tbody>
           </table>
         </div>
+        </div>
       )}
 
       {inspectorTab === 'members_table' && solved.ok && (
-        <div className="overflow-x-auto">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-slate-500 dark:text-slate-400">
+              {uiLang === 'fa' ? 'کلیک روی نام عضو = نمایش نمودار مقطعی.' : 'Click member name to open section plot.'}
+            </span>
+            <button
+              type="button"
+              onClick={handleExportMembersCsv}
+              className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono-tabular font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <Download className="w-3 h-3" />
+              <span>CSV</span>
+            </button>
+          </div>
+          <div className="overflow-x-auto">
           <table className="w-full text-[11px] text-start border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
@@ -5600,6 +6028,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             </tbody>
           </table>
         </div>
+        </div>
       )}
 
       {inspectorTab === 'equations' && (
@@ -5673,9 +6102,67 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           : 'space-y-4'
       }
     >
+      {/* Hidden File Input for JSON Project Import */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleImportJsonFile}
+        className="hidden"
+      />
+
+      {/* Inline Toast Feedback Banner */}
+      {toast && (
+        <div
+          className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-[80] max-w-[92vw] px-4 py-2.5 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2 backdrop-blur-md ${
+            toast.tone === 'err'
+              ? 'bg-rose-600/95 border-rose-400 text-white'
+              : toast.tone === 'info'
+              ? 'bg-slate-900/95 border-slate-700 text-white dark:bg-slate-100/95 dark:border-slate-300 dark:text-slate-900'
+              : 'bg-teal-700/95 border-teal-500 text-white'
+          }`}
+        >
+          <span>{toast.text}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="opacity-80 hover:opacity-100 cursor-pointer"
+            aria-label="Dismiss"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Normal Mode Studio Header & Presets Bar */}
       {!isExpanded && (
         <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-3 sm:px-5 sm:py-4 space-y-2.5 sm:space-y-3">
+          {savedDraft && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-300/80 dark:border-teal-700/70 bg-teal-50/80 dark:bg-teal-950/40 px-3 py-2 text-xs text-teal-900 dark:text-teal-200">
+              <span>
+                {uiLang === 'fa'
+                  ? `پیش‌نویس ذخیره‌شده قبلی («${savedDraft.model.titleFa}» · ${savedDraft.model.nodes.length} گره، ${savedDraft.model.members.length} عضو) موجود است.`
+                  : `Auto-saved draft ("${savedDraft.model.titleEn}" · ${savedDraft.model.nodes.length} nodes, ${savedDraft.model.members.length} members) found.`}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleRestoreDraft}
+                  className="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer"
+                >
+                  {uiLang === 'fa' ? 'بازیابی پیش‌نویس' : 'Restore Draft'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDiscardDraft}
+                  className="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {uiLang === 'fa' ? 'نادیده گرفتن' : 'Dismiss'}
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
             <div className="min-w-0">
               <div className="text-[11px] sm:text-xs font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
@@ -5691,6 +6178,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+              <button
+                type="button"
+                onClick={() => setShowGeneratorModal(true)}
+                title={uiLang === 'fa' ? 'سازنده پارامتریک قاب، خرپا و تیر (G)' : 'Parametric Structure Builder (G)'}
+                className="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'سازنده سریع' : 'Builder'}</span>
+              </button>
               <button
                 type="button"
                 onClick={toggleFullscreen}
@@ -5717,6 +6213,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </button>
               <button
                 type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title={uiLang === 'fa' ? 'بارگذاری فایل پروژه JSON' : 'Import JSON Project'}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? 'ورود JSON' : 'Import'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={handleExportReport}
                 className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
@@ -5738,6 +6243,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>JSON</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowShortcutsModal(true)}
+                title={uiLang === 'fa' ? 'کلیدهای میانبر (?)' : 'Keyboard Shortcuts (?)'}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Keyboard className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -5773,9 +6286,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
             })}
           </div>
 
-          {activePresetMeta && (
+          {(activePresetMeta || model.descFa) && (
             <div className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
-              <RichMathText text={uiLang === 'fa' ? activePresetMeta.descFa : activePresetMeta.descEn} />
+              <RichMathText
+                text={
+                  activePresetMeta
+                    ? uiLang === 'fa'
+                      ? activePresetMeta.descFa
+                      : activePresetMeta.descEn
+                    : uiLang === 'fa'
+                    ? model.descFa
+                    : model.descEn
+                }
+              />
             </div>
           )}
         </div>
@@ -7549,7 +8072,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => canUndo && setHistIdx((i) => i - 1)}
+                    onClick={handleUndo}
                     disabled={!canUndo}
                     title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
                     className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
@@ -7558,7 +8081,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => canRedo && setHistIdx((i) => i + 1)}
+                    onClick={handleRedo}
                     disabled={!canRedo}
                     title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
                     className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
@@ -7602,12 +8125,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-white/90 dark:bg-[#121B20]/95 border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">
-                  <span>{toolHint}</span>
-                  {hoverInfo && (
-                    <span dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 shrink-0">
-                      X={hoverInfo.wx.toFixed(2)}m · Y={hoverInfo.wy.toFixed(2)}m
-                    </span>
-                  )}
+                  <span className="min-w-0">{toolHint}</span>
+                  <div className="flex items-center gap-2.5 shrink-0 font-mono-tabular" dir="ltr">
+                    {hoverInfo ? (
+                      <span className="font-bold text-teal-700 dark:text-teal-400">
+                        X={hoverInfo.wx.toFixed(2)}m · Y={hoverInfo.wy.toFixed(2)}m
+                        {hoverInfo.snapNodeId ? ' [Node]' : hoverInfo.memberSnap ? ' [Member]' : ''}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400 dark:text-slate-500">
+                        Grid {snapStep}m · {model.nodes.length}N / {model.members.length}M
+                      </span>
+                    )}
+                  </div>
                 </div>
               </>
             )}
@@ -7621,9 +8151,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto max-w-full bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
                     <select
                       value={presetId}
-                      onChange={(e) => (e.target.value === 'custom_blank' ? handleNewBlank() : handleSelectPreset(e.target.value))}
+                      onChange={(e) => {
+                        if (e.target.value === 'custom_blank') handleNewBlank();
+                        else if (FRAME_2D_PRESETS.some((p) => p.id === e.target.value)) handleSelectPreset(e.target.value);
+                      }}
                       className="max-w-[140px] sm:max-w-[180px] px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 cursor-pointer shrink-0"
                     >
+                      {presetId !== 'custom_blank' && !FRAME_2D_PRESETS.some((p) => p.id === presetId) && (
+                        <option value={presetId}>{uiLang === 'fa' ? model.titleFa : model.titleEn}</option>
+                      )}
                       <option value="custom_blank">{uiLang === 'fa' ? 'بوم خالی (از صفر)' : 'Blank Canvas'}</option>
                       {FRAME_2D_PRESETS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -7631,6 +8167,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         </option>
                       ))}
                     </select>
+                    <button
+                      type="button"
+                      onClick={() => setShowGeneratorModal(true)}
+                      title={uiLang === 'fa' ? 'سازنده پارامتریک سازه (G)' : 'Parametric Builder (G)'}
+                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{uiLang === 'fa' ? 'سازنده' : 'Build'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={handleNewBlank}
@@ -7648,6 +8193,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span className="hidden md:inline">{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      title={uiLang === 'fa' ? 'بارگذاری فایل JSON' : 'Import JSON'}
+                      className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <Upload className="w-3 h-3" />
+                      <span>JSON</span>
                     </button>
                     <button
                       type="button"
@@ -7697,7 +8251,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <div className="pointer-events-auto flex items-center gap-1 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
                     <button
                       type="button"
-                      onClick={() => canUndo && setHistIdx((i) => i - 1)}
+                      onClick={handleUndo}
                       disabled={!canUndo}
                       title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
                       className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
@@ -7706,7 +8260,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => canRedo && setHistIdx((i) => i + 1)}
+                      onClick={handleRedo}
                       disabled={!canRedo}
                       title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
                       className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
@@ -7859,17 +8413,26 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           <span className="text-teal-700 dark:text-teal-400">
                             |N|: <strong dir="ltr">{solved.maxAbsN_kN.toFixed(1)}</strong>
                           </span>
-                          <span
-                            className={
-                              solved.maxUtilizationPct > 100
-                                ? 'text-rose-600 dark:text-rose-400 font-bold'
-                                : solved.maxUtilizationPct > 75
-                                ? 'text-amber-600 dark:text-amber-400 font-bold'
-                                : 'text-emerald-700 dark:text-emerald-400 font-bold'
-                            }
-                          >
-                            {solved.maxUtilizationPct.toFixed(0)}%
-                          </span>
+                          {(() => {
+                            const allRc =
+                              solved.memberResults.length > 0 &&
+                              solved.memberResults.every((m) => m.stressCheckKind === 'rc_elastic_only_unchecked');
+                            return (
+                              <span
+                                className={
+                                  allRc
+                                    ? 'text-slate-500 dark:text-slate-400 font-semibold'
+                                    : solved.maxUtilizationPct > 100
+                                    ? 'text-rose-600 dark:text-rose-400 font-bold'
+                                    : solved.maxUtilizationPct > 75
+                                    ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                    : 'text-emerald-700 dark:text-emerald-400 font-bold'
+                                }
+                              >
+                                {allRc ? 'RC Elastic' : `${solved.maxUtilizationPct.toFixed(0)}%`}
+                              </span>
+                            );
+                          })()}
                           <span className="text-slate-500 dark:text-slate-400">
                             Ds={solved.indeterminacyDeg}°
                           </span>
@@ -8540,14 +9103,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         </button>
                       )}
                       {model.members.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => deleteMember(activeMember.id)}
-                          className="min-h-[34px] px-2 py-1 rounded bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>{uiLang === 'fa' ? 'حذف عضو' : 'Del'}</span>
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleSplitMember(activeMember.id, 0.5)}
+                            title={uiLang === 'fa' ? 'تقسیم عضو در میانه (½)' : 'Split member at midpoint (½)'}
+                            className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 font-semibold flex items-center gap-1 cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/30"
+                          >
+                            <Scissors className="w-3.5 h-3.5" />
+                            <span>½</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteMember(activeMember.id)}
+                            className="min-h-[34px] px-2 py-1 rounded bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>{uiLang === 'fa' ? 'حذف عضو' : 'Del'}</span>
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -8729,6 +9303,18 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           </span>
         </div>
       )}
+      {/* Parametric Structure Generator & Keyboard Shortcuts Modals */}
+      <Frame2DQuickGeneratorModal
+        open={showGeneratorModal}
+        uiLang={uiLang}
+        onClose={() => setShowGeneratorModal(false)}
+        onGenerate={handleGeneratedModel}
+      />
+      <Frame2DShortcutsModal
+        open={showShortcutsModal}
+        uiLang={uiLang}
+        onClose={() => setShowShortcutsModal(false)}
+      />
     </div>
   );
 };

@@ -143,10 +143,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           eq: 'T_n = 2\\pi\\sqrt{\\dfrac{m}{k}} \\quad , \\quad V = \\dfrac{S_a(T_1)}{R/I}\\,W',
           actionFa: 'ورود به دانشکده زلزله',
           actionEn: 'Open Seismic Faculty',
-          labFa: 'آزمایشگاه زلزله',
-          labEn: 'Seismic Lab',
+          labFa: 'استودیوی دینامیک چوپرا',
+          labEn: 'Chopra Dynamics Studio',
           onFaculty: () => onOpenFaculties('fac07'),
-          onLab: () => onOpenCalculators('seismic_lab', { seismicMode: 'sdof_vibration' }),
+          onLab: () => onOpenCalculators('chopra_dynamics'),
           sway,
         };
       case 'infra':
@@ -815,10 +815,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
               <Calculator className="w-4 h-4 text-[#D49A42] shrink-0" />
-              <span>{uiLang === 'fa' ? '۲۷ آزمایشگاه SI' : '27 SI Solvers'}</span>
+              <span>{uiLang === 'fa' ? '۲۸ آزمایشگاه SI' : '28 SI Solvers'}</span>
             </div>
             <div className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('ماشین‌حساب‌ها و قاب FEM', 'Calculators & 2D FEM')}
+              {t('ماشین‌حساب‌ها، قاب FEM و استودیو چوپرا', 'Calculators, 2D FEM & Chopra Studio')}
             </div>
             <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
               {t('تحلیل قاب، بتن، فولاد، خاک، زلزله و آب.', 'Frame FEM, concrete, steel, soil, seismic & water.')}

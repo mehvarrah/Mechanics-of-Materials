@@ -15,6 +15,7 @@ export type CalculatorId =
   | 'factor_safety'
   | 'column_buckling'
   | 'frame_2d'
+  | 'chopra_dynamics'
   | 'statics_lab'
   | 'structural_lab'
   | 'geotech_lab'
@@ -195,6 +196,14 @@ export const CALCULATORS: CalcMeta[] = [
     fa: 'تحلیلگر قاب و خرپای دوبعدی (FEM + P-Δ)',
     en: '2D Frame & Truss FEM Analyzer (+ P-Δ)',
     chapterRef: 'CE-200',
+    defaults: {},
+  },
+  {
+    id: 'chopra_dynamics',
+    num: '16B',
+    fa: 'استودیوی جامع دینامیک سازه‌های چوپرا (SDOF/MDOF/RHA/CQC)',
+    en: 'Chopra Structural Dynamics Studio (Ch. 1–23)',
+    chapterRef: 'CE-700',
     defaults: {},
   },
   {

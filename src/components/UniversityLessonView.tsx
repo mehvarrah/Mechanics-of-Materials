@@ -59,6 +59,8 @@ import { StabilityNonlinearLab } from './StabilityNonlinearLab';
 import { DynamicsSeismicLab } from './DynamicsSeismicLab';
 import { FemSoftwareLab } from './FemSoftwareLab';
 import { ChopraMultimediaStudio } from './ChopraMultimediaStudio';
+import { ChopraCh01MasteryStudio } from './ChopraCh01MasteryStudio';
+import { ChopraStudyPackStudio } from './ChopraStudyPackStudio';
 import { CapstoneProjectsLab } from './CapstoneProjectsLab';
 import { SteelMaterialsIntroLab } from './SteelMaterialsIntroLab';
 import { SteelSectionsDesignLab } from './SteelSectionsDesignLab';
@@ -455,11 +457,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             )}
           </div>
           <h1 className="text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-[#173B59] dark:text-white leading-[1.4] [text-wrap:balance]">
-            {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
+            <RichMathText text={langMode === 'en' ? lesson.titleEn : lesson.titleFa} />
           </h1>
           {langMode === 'bi' && (
             <div className="text-sm font-medium text-[#647783] dark:text-[#94A8B6]" dir="ltr">
-              {lesson.titleEn}
+              <RichMathText text={lesson.titleEn} />
             </div>
           )}
           {ext && (
@@ -668,7 +670,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                       <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-500 dark:text-slate-400">
                         <ImageOff className="w-6 h-6 text-slate-400" />
                         <span className="text-xs font-semibold">
-                          {langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa}
+                          <RichMathText text={langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa} />
                         </span>
                       </div>
                     )}
@@ -756,6 +758,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Dedicated Ultra-Professional Chapter 1 Bespoke Animations & Studio Plates */}
+      {lesson.subtopicId === 'f7_ch01' && <ChopraCh01MasteryStudio langMode={langMode} />}
 
       {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (All 26 Chapters & Appendices) */}
       <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
@@ -1746,7 +1751,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                           </span>
                         </div>
                         <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1 leading-snug">
-                          {uiLang === 'fa' ? lnk.lessonTitleFa : lnk.lessonTitleEn}
+                          <RichMathText text={uiLang === 'fa' ? lnk.lessonTitleFa : lnk.lessonTitleEn} />
                         </div>
                       </div>
                       <span className="text-teal-600 dark:text-teal-400 shrink-0 mt-1">
@@ -1770,6 +1775,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </section>
         );
       })()}
+
+      {/* Phase 8 Complete Study Pack & Exam Studio (all 26 Chopra chapters & appendices) */}
+      <ChopraStudyPackStudio lessonId={lesson.subtopicId} langMode={langMode} />
 
       {/* Bottom Lesson Progression & Prev/Next Bar */}
       <nav
@@ -1820,7 +1828,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     {uiLang === 'fa' ? 'درس قبلی' : 'Previous Lesson'} · <span className="font-mono-tabular">{prevNode.code}</span>
                   </div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                    {langMode === 'en' ? prevNode.titleEn : prevNode.titleFa}
+                    <RichMathText text={langMode === 'en' ? prevNode.titleEn : prevNode.titleFa} />
                   </div>
                 </div>
               </div>
@@ -1857,7 +1865,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                   · <span className="font-mono-tabular">{nextNode.code}</span>
                 </div>
                 <div className="text-sm font-bold text-white truncate">
-                  {langMode === 'en' ? nextNode.titleEn : nextNode.titleFa}
+                  <RichMathText text={langMode === 'en' ? nextNode.titleEn : nextNode.titleFa} />
                 </div>
               </div>
               {isRtl ? <ChevronLeft className="w-5 h-5 text-white shrink-0" /> : <ChevronRight className="w-5 h-5 text-white shrink-0" />}

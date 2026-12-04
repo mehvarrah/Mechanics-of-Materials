@@ -40,7 +40,7 @@ interface SeismicCoreHubProps {
   lessonsMap: Record<string, StandardUniversityLesson>;
   onOpenLesson: (lessonId: string) => void;
   onOpenCrossFacultyLesson: (facultyId: string, lessonId: string) => void;
-  onOpenCalculatorMode: (calcId: 'seismic_lab' | 'frame_2d', seismicMode?: SeismicModeId) => void;
+  onOpenCalculatorMode: (calcId: 'seismic_lab' | 'frame_2d' | 'chopra_dynamics', seismicMode?: SeismicModeId) => void;
   onNavigateAsset?: (target: FacultyAssetTarget) => void;
 }
 
@@ -206,6 +206,16 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               {isRtl ? <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => onOpenCalculatorMode('chopra_dynamics')}
+            className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-[#173B59] hover:bg-[#102B42] border border-[#D49A42]/60 text-white text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors"
+          >
+            <span className="truncate">
+              {t('استودیوی تعاملی دینامیک چوپرا (فصل ۱–۲۳)', 'Chopra Dynamics Studio (Ch. 1–23)')}
+            </span>
+            {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#E8BA6B] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#E8BA6B] shrink-0" />}
+          </button>
         </div>
       </div>
 
@@ -573,6 +583,13 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               <span>{t('ابزارهای محاسباتی و آزمایشگاه‌های مشترک (بدون نسخه تکراری)', 'Shared Computational Tools & Virtual Labs')}</span>
             </h3>
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenCalculatorMode('chopra_dynamics')}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#173B59] text-white border border-[#D49A42] hover:bg-[#102B42] cursor-pointer transition-colors"
+              >
+                {t('★ استودیوی جامع دینامیک چوپرا (SDOF/MDOF/RHA/CQC/Pushover/SSI)', '★ Chopra Structural Dynamics Studio (Full Ch. 1–23)')}
+              </button>
               {(
                 [
                   { mode: 'sdof_vibration', fa: 'ابزار ۲۳: ارتعاش SDOF و تشدید' },
