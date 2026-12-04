@@ -876,15 +876,17 @@ function row(r: CompactRowInput): ChopraTrackingEntry {
     relatedLinks: r.links ?? [],
     prerequisites: r.prereqs,
     existingContentFa: isContentComplete
-      ? `تکمیل‌شده در ${completedPhaseLabel} (${r.lessonId}) · ${r.existing}`
+      ? `تکمیل‌شده در ${completedPhaseLabel} + استودیوی 3D/2D و نمودار زنده فاز ۷ (${r.lessonId}) · ${r.existing}`
       : r.existing,
     neededContentFa: isContentComplete
-      ? 'انیمیشن اختصاصی (فاز ۷) + فلش‌کارت، صوت و بانک سؤال نهایی (فاز ۸)'
+      ? 'بسته یادگیری کامل: جزوه جمع‌بندی، فلش‌کارت، فایل صوتی و بانک آزمون جامع (فاز ۸)'
       : r.needed,
-    linkedToolsAndLabs: r.labs,
+    linkedToolsAndLabs: isContentComplete
+      ? Array.from(new Set([...r.labs, 'chopra_multimedia_studio:3d_2d_charts']))
+      : r.labs,
     lessonStatus: isContentComplete ? 'completed' : r.stLesson ?? 'not_started',
     examplesExercisesStatus: isContentComplete ? 'completed' : r.stEx ?? 'not_started',
-    diagramsAnimationsStatus: r.stDiag ?? 'not_started',
+    diagramsAnimationsStatus: isContentComplete ? 'completed' : r.stDiag ?? 'not_started',
     flashcardsAudioStatus: 'not_started',
     assessmentStatus: isContentComplete ? 'completed' : 'not_started',
     scientificReviewStatus: isContentComplete ? 'in_review' : 'pending',

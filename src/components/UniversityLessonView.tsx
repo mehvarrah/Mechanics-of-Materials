@@ -58,6 +58,7 @@ import { MovingLoadSpecialLab } from './MovingLoadSpecialLab';
 import { StabilityNonlinearLab } from './StabilityNonlinearLab';
 import { DynamicsSeismicLab } from './DynamicsSeismicLab';
 import { FemSoftwareLab } from './FemSoftwareLab';
+import { ChopraMultimediaStudio } from './ChopraMultimediaStudio';
 import { CapstoneProjectsLab } from './CapstoneProjectsLab';
 import { SteelMaterialsIntroLab } from './SteelMaterialsIntroLab';
 import { SteelSectionsDesignLab } from './SteelSectionsDesignLab';
@@ -755,6 +756,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (All 26 Chapters & Appendices) */}
+      <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
 
       {/* 7. فرمول‌ها و تعریف نمادها + 8. واحدهای اندازه‌گیری */}
       <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
