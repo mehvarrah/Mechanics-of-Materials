@@ -66,6 +66,10 @@ const SIMPLE_FACULTY_PITCH: Record<string, { fa: string; en: string }> = {
     fa: 'اوج مهندسی عمران: طراحی پل‌های بزرگ، تونل‌های کوهستانی، برج‌های بلند، سکوهای دریایی و گنبدها.',
     en: 'Capstone civil engineering: highway bridges, rock tunnels, tall skyscrapers, offshore rigs, and domes.',
   },
+  fac12: {
+    fa: 'پایه ریاضی و محاسباتی تمام دانشکده‌ها: از حسابان، ماتریس و معادلات دیفرانسیل تا محاسبات عددی، آمار و بهینه‌سازی.',
+    en: 'The shared mathematical & computational backbone of every civil discipline—from calculus and matrices to ODEs, numerics, statistics, and optimization.',
+  },
 };
 
 export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
@@ -158,8 +162,8 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
 
           <p className="text-sm sm:text-base text-[#1A242D]/85 dark:text-slate-300 leading-relaxed">
             {langMode === 'en'
-              ? 'Look around your city: every apartment, highway, bridge, subway tunnel, clean-water tap, and dam exists because Civil Engineers solved a chain of real physical questions. If you only know high-school Newton laws, springs, water pressure, and basic triangles, you already know enough to understand all 11 faculties of this university.'
-              : 'یک لحظه از پنجره به شهر نگاه کنید: آپارتمانی که در آن نشسته‌اید، آسفالت و پیچ جاده‌ها، پل‌های روی رودخانه، تونل مترو، آب صافی که از شیر می‌آید و سدهایی که شهر را سیراب می‌کنند، همگی نتیجه کار «مهندسان عمران» است. اگر فقط قوانین نیوتن، فنر، فشار آب و مثلثات دبیرستان را بلد باشید، دقیقاً آماده یادگیری تمام ۱۱ دانشکده این دانشگاه هستید!'}
+              ? 'Look around your city: every apartment, highway, bridge, subway tunnel, clean-water tap, and dam exists because Civil Engineers solved a chain of real physical questions. If you only know high-school Newton laws, springs, water pressure, and basic triangles, you already know enough to understand all 12 faculties of this university.'
+              : 'یک لحظه از پنجره به شهر نگاه کنید: آپارتمانی که در آن نشسته‌اید، آسفالت و پیچ جاده‌ها، پل‌های روی رودخانه، تونل مترو، آب صافی که از شیر می‌آید و سدهایی که شهر را سیراب می‌کنند، همگی نتیجه کار «مهندسان عمران» است. اگر فقط قوانین نیوتن، فنر، فشار آب و مثلثات دبیرستان را بلد باشید، دقیقاً آماده یادگیری تمام ۱۲ دانشکده این دانشگاه هستید!'}
           </p>
         </div>
 
@@ -555,7 +559,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-              <span>{t('نقشه ساده ۱۱ دانشکده: هر دانشکده دقیقاً چه کاری یاد می‌دهد؟', 'Plain-Language Guide to All 11 Faculties')}</span>
+              <span>{t('نقشه ساده ۱۲ دانشکده: هر دانشکده دقیقاً چه کاری یاد می‌دهد؟', 'Plain-Language Guide to All 12 Faculties')}</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {t(

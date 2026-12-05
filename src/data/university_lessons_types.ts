@@ -154,7 +154,16 @@ export type LessonDiagramType =
   | 'spec_tunnel_qsys'
   | 'spec_tall_wind'
   | 'spec_offshore_wave'
-  | 'spec_shell_cable';
+  | 'spec_shell_cable'
+  | 'math_a_algebra_log'
+  | 'math_a_trig_vectors'
+  | 'math_a_functions_units'
+  | 'math_b_limit_deriv'
+  | 'math_b_extrema_beam'
+  | 'math_b_integral_dam'
+  | 'math_c_polar_surface'
+  | 'math_c_gradient_seepage'
+  | 'math_c_multiple_flux';
 
 import type { HighwayModeId } from '../lib/highway_calculator';
 import type { ConcreteModeId } from '../lib/concrete_calculator';
@@ -413,7 +422,8 @@ export interface AcademicModuleMetadata {
     | 'concrete_durability_special_lab'
     | 'concrete_rc_members_lab'
     | 'concrete_rc_advanced_lab'
-    | 'concrete_phase10_studio';
+    | 'concrete_phase10_studio'
+    | 'math_calculus_lab';
   interactiveSandboxDefaultTab?:
     | 'beam_nvm'
     | 'truss_2d'
@@ -509,7 +519,10 @@ export interface AcademicModuleMetadata {
     | 'rc_nonlinear_pushover'
     | 'rc_retrofit_frp_jacketing'
     | 'rc_software_audit'
-    | 'rc_capstone_projects';
+    | 'rc_capstone_projects'
+    | 'deriv_lab'
+    | 'integral_lab'
+    | 'multivar_lab';
   interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
   physicalInterpretationFa?: string;
   physicalInterpretationEn?: string;

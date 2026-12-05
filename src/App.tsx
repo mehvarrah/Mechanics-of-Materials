@@ -596,8 +596,8 @@ export default function App() {
       document.title = fac
         ? `${langMode === 'en' ? fac.titleEn : fac.titleFa} · دانشگاه عمران`
         : langMode === 'en'
-        ? '11 Civil Engineering Faculties · Civil Engineering University'
-        : '۱۱ دانشکده تخصصی · دانشگاه عمران';
+        ? `${UNIVERSITY_FACULTIES.length} Civil Engineering Faculties · Civil Engineering University`
+        : `${UNIVERSITY_FACULTIES.length} دانشکده تخصصی · دانشگاه عمران`;
     } else if (activeView === 'civil_intro') {
       document.title =
         langMode === 'en' ? 'Pre-Chapter 0: What Is Civil Engineering? · Civil University' : 'پیش‌فصل ۰: مهندسی عمران چیست؟ · دانشگاه عمران';

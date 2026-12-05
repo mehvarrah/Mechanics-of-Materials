@@ -14,6 +14,7 @@ export const STUDY_STORAGE_KEYS = {
   legacyFac03Bookmarks: 'daneshkade_fac03_bookmarks',
   legacyFac03Notes: 'daneshkade_fac03_notes',
   legacyFac03Last: 'daneshkade_fac03_last_lesson',
+  mathMastery: 'daneshkade_math_mastery_v1',
 } as const;
 
 export const STUDY_PROGRESS_EVENT = 'daneshkade-study-progress-updated';
@@ -177,6 +178,55 @@ export function writeLastStudiedLesson(facultyId: string, lessonId: string): voi
   }
 }
 
+export interface MathMasteryState {
+  placementAnswers?: Record<string, number>;
+  placementScore?: number;
+  placementTotal?: number;
+  recommendedTrackId?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K';
+  remedialCourseIds?: string[];
+  placementEvaluatedAt?: string;
+}
+
+export function readMathMasteryState(): MathMasteryState {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(STUDY_STORAGE_KEYS.mathMastery);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as MathMasteryState)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveMathPlacementResult(result: {
+  answers: Record<string, number>;
+  score: number;
+  total: number;
+  recommendedTrackId: MathMasteryState['recommendedTrackId'];
+  remedialCourseIds: string[];
+}): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const prev = readMathMasteryState();
+    const next: MathMasteryState = {
+      ...prev,
+      placementAnswers: result.answers,
+      placementScore: result.score,
+      placementTotal: result.total,
+      recommendedTrackId: result.recommendedTrackId,
+      remedialCourseIds: result.remedialCourseIds,
+      placementEvaluatedAt: new Date().toISOString(),
+    };
+    window.localStorage.setItem(STUDY_STORAGE_KEYS.mathMastery, JSON.stringify(next));
+    emitProgressEvent();
+  } catch {
+    // Ignore restricted storage
+  }
+}
+
 export interface FacultyCurriculumNode {
   key: string;
   kind: 'lesson' | 'chapter' | 'advanced';
@@ -262,6 +312,26 @@ export function buildFacultyCurriculum(
         } else {
           groupFa = 'مهندسی زلزله کاربردی و مرورهای فشرده (دروس پایه fac07)';
           groupEn = 'Applied Earthquake Engineering & Quick Bridges (fac07 Base)';
+        }
+      } else if (facultyId === 'fac12') {
+        const primarySub = faculty.subtopics.find((s) => s.id === lid) || sub;
+        const trackLabels: Record<string, { fa: string; en: string }> = {
+          math_track_a: { fa: 'مسیر A · پیش‌نیازها و جبران پایه', en: 'Track A · Prerequisites' },
+          math_track_b: { fa: 'مسیر B · ریاضی عمومی ۱', en: 'Track B · Calculus I' },
+          math_track_c: { fa: 'مسیر C · ریاضی عمومی ۲', en: 'Track C · Calculus II' },
+          math_track_d: { fa: 'مسیر D · جبر خطی و ماتریس‌ها', en: 'Track D · Linear Algebra' },
+          math_track_e: { fa: 'مسیر E · معادلات دیفرانسیل معمولی', en: 'Track E · ODEs' },
+          math_track_f: { fa: 'مسیر F · ریاضیات مهندسی', en: 'Track F · Engineering Math' },
+          math_track_g: { fa: 'مسیر G · محاسبات عددی', en: 'Track G · Numerical Methods' },
+          math_track_h: { fa: 'مسیر H · آمار و احتمال مهندسی', en: 'Track H · Probability & Statistics' },
+          math_track_i: { fa: 'مسیر I · بهینه‌سازی و تصمیم‌گیری', en: 'Track I · Optimization' },
+          math_track_j: { fa: 'مسیر J · محاسبات علمی و برنامه‌نویسی', en: 'Track J · Scientific Computing' },
+          math_track_k: { fa: 'مسیر K · ریاضیات پیشرفته عمران', en: 'Track K · Advanced Civil Math' },
+        };
+        const matched = primarySub.track ? trackLabels[primarySub.track] : undefined;
+        if (matched) {
+          groupFa = matched.fa;
+          groupEn = matched.en;
         }
       }
 

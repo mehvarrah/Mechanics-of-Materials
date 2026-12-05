@@ -31,6 +31,7 @@ import { StructuralCoreHub } from './StructuralCoreHub';
 import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
 import { SeismicCoreHub } from './SeismicCoreHub';
+import { MathCoreHub } from './MathCoreHub';
 import { FacultySidebarNav } from './FacultySidebarNav';
 import {
   STUDY_PROGRESS_EVENT,
@@ -51,6 +52,7 @@ import { FAC08_WATER_LESSONS } from '../data/fac08_water_lessons';
 import { FAC09_SURVEYING_LESSONS } from '../data/fac09_surveying_lessons';
 import { FAC10_CONSTRUCTION_LESSONS } from '../data/fac10_construction_lessons';
 import { FAC11_SPECIAL_LESSONS } from '../data/fac11_special_lessons';
+import { FAC12_MATH_LESSONS } from '../data/fac12_math_lessons';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import {
   UNIVERSITY_FACULTIES,
@@ -106,6 +108,7 @@ const ALL_UNIVERSITY_LESSONS: Record<string, StandardUniversityLesson> = {
   ...FAC09_SURVEYING_LESSONS,
   ...FAC10_CONSTRUCTION_LESSONS,
   ...FAC11_SPECIAL_LESSONS,
+  ...FAC12_MATH_LESSONS,
 };
 
 export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
@@ -588,6 +591,23 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               })
             }
             onNavigateAsset={onNavigateAsset}
+          />
+        )}
+
+        {/* ================================================================= */}
+        {/* MATHEMATICS & COMPUTATIONAL CIVIL ENG. HUB — FACULTY 12 (fac12)  */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac12' && (
+          <MathCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+              onSelectFaculty(targetFacultyId, targetLessonId);
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
           />
         )}
 

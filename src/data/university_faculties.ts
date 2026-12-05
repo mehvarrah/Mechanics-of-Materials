@@ -32,7 +32,8 @@ export type FacultyId =
   | 'fac08'
   | 'fac09'
   | 'fac10'
-  | 'fac11';
+  | 'fac11'
+  | 'fac12';
 
 export type AppendixTabId =
   | 'deflections'
@@ -78,7 +79,18 @@ export interface FacultySubtopic {
     | 'chopra_part3'
     | 'chopra_appendices'
     | 'applied_seismic'
-    | 'legacy_bridge';
+    | 'legacy_bridge'
+    | 'math_track_a'
+    | 'math_track_b'
+    | 'math_track_c'
+    | 'math_track_d'
+    | 'math_track_e'
+    | 'math_track_f'
+    | 'math_track_g'
+    | 'math_track_h'
+    | 'math_track_i'
+    | 'math_track_j'
+    | 'math_track_k';
 }
 
 export type FacultyReadiness = 'active' | 'partial' | 'roadmap';
@@ -655,6 +667,49 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
       { id: 'f11_calc_shl', labelFa: 'آزمایشگاه سازه‌های خاص: گنبد غشایی، کمانش پوسته و کابل سهموی (ابزار ۲۷)', labelEn: 'Special Structures Lab: Thin Shell Dome & Cable Roof (Tool 27)', badge: 'Calc 27', isPrimaryHome: true, target: { kind: 'calculator', calcId: 'special_structures_lab', specialMode: 'shell_cable_spatial' } },
       { id: 'f11_composite_adv', labelFa: 'مبحث پیشرفته: لمینت‌های کامپوزیت و خمش نامتقارن (مشترک)', labelEn: 'Advanced: Composite Laminae & Unsymmetrical Bending', badge: 'Shared Adv.', isPrimaryHome: false, target: { kind: 'advanced', topicId: 'composite_materials' } },
       { id: 'f11_frame2d_bridge', labelFa: 'مدل قاب پل و دهانه پیوسته در تحلیلگر دوبعدی (مشترک)', labelEn: 'Continuous Bridge Frame in 2D FEM Analyzer', badge: 'Shared FEM', isPrimaryHome: false, target: { kind: 'calculator', calcId: 'frame_2d' } },
+    ],
+  },
+  {
+    id: 'fac12',
+    num: 12,
+    code: 'CE-000',
+    titleFa: 'دانشکده ریاضیات و محاسبات مهندسی عمران',
+    titleEn: 'Mathematics & Computational Civil Engineering',
+    summaryFa:
+      'مرجع مرکزی ریاضیات دانشگاه عمران از پایه تا تحصیلات تکمیلی: پیش‌نیازها، ریاضی ۱ و ۲، جبر خطی و ماتریس‌ها، معادلات دیفرانسیل، ریاضیات مهندسی، محاسبات عددی، آمار و احتمال، بهینه‌سازی، برنامه‌نویسی علمی و ریاضیات پیشرفته عمران.',
+    summaryEn:
+      'Central mathematics hub for civil engineering from zero prerequisites to graduate modeling: Calculus I & II, Linear Algebra, ODEs, Engineering Math (Fourier/Laplace/PDE), Numerical Methods, Probability & Statistics, Optimization, Scientific Computing, and Continuum/FEM Foundations.',
+    accentColor: 'indigo',
+    readiness: 'partial',
+    targetPhase: 2,
+    subtopics: [
+      { id: 'f12_a1', titleFa: 'A1 · جبر پایه، توان، رادیکال و لگاریتم', titleEn: 'A1 · Algebra, Exponents & Logarithms', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_a' },
+      { id: 'f12_a2', titleFa: 'A2 · معادلات، نامعادلات، مثلثات و هندسه تحلیلی', titleEn: 'A2 · Equations, Inequalities & Trigonometry', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_a' },
+      { id: 'f12_a3', titleFa: 'A3 · بردارها، دستگاه مختصات و مفهوم تابع', titleEn: 'A3 · Vectors, Coordinates & Functions', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_a' },
+      { id: 'f12_a4', titleFa: 'A4 · تبدیل واحدها، تحلیل ابعادی و تخمین مهندسی', titleEn: 'A4 · Units, Dimensional Analysis & Estimation', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_a' },
+      { id: 'f12_b1', titleFa: 'B1 · توابع مهندسی، حد و پیوستگی', titleEn: 'B1 · Engineering Functions, Limits & Continuity', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_b' },
+      { id: 'f12_b2', titleFa: 'B2 · مشتق، قواعد مشتق‌گیری و مشتق ضمنی/مراتب بالا', titleEn: 'B2 · Derivatives, Rules & Higher-Order', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_b' },
+      { id: 'f12_b3', titleFa: 'B3 · کاربرد مشتق: اکسترمم، بهینه‌سازی و تحلیل نمودار', titleEn: 'B3 · Applications: Extrema & Optimization', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_b' },
+      { id: 'f12_b4', titleFa: 'B4 · انتگرال نامعین و روش‌های انتگرال‌گیری', titleEn: 'B4 · Indefinite Integrals & Techniques', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_b' },
+      { id: 'f12_b5', titleFa: 'B5 · انتگرال معین، قضیه بنیادی و کاربردهای تجمعی', titleEn: 'B5 · Definite Integrals & Civil Applications', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_b' },
+      { id: 'f12_c1', titleFa: 'C1 · مختصات قطبی، منحنی‌ها و توابع چندمتغیره', titleEn: 'C1 · Polar Coordinates & Multivariable Functions', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_c' },
+      { id: 'f12_c2', titleFa: 'C2 · مشتق جزئی، جهت‌دار، گرادیان و سطوح تراز', titleEn: 'C2 · Partial Derivatives, Gradient & Contours', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_c' },
+      { id: 'f12_c3', titleFa: 'C3 · دیفرانسیل کل، اکسترمم چندمتغیره و ضرایب لاگرانژ', titleEn: 'C3 · Total Differential, Extrema & Lagrange', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_c' },
+      { id: 'f12_c4', titleFa: 'C4 · انتگرال دوگانه، سه‌گانه، تغییر متغیر و ژاکوبین', titleEn: 'C4 · Multiple Integrals & Jacobian', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_c' },
+      { id: 'f12_c5', titleFa: 'C5 · انتگرال خطی/سطحی، دیورژانس، کرل و گرین/گاوس/استوکس', titleEn: 'C5 · Vector Calculus & Green/Gauss/Stokes', status: 'active', targetPhase: 3, hasLesson: true, track: 'math_track_c' },
+      { id: 'f12_d1', titleFa: 'مسیر D · جبر خطی و ماتریس‌ها: دستگاه خطی، مقادیر ویژه، SVD و ماتریس سختی', titleEn: 'Track D · Linear Algebra, Eigenvalues, SVD & Stiffness Matrices', status: 'upcoming', targetPhase: 4, hasLesson: true, track: 'math_track_d' },
+      { id: 'f12_e1', titleFa: 'مسیر E · معادلات دیفرانسیل معمولی: ODE مرتبه ۱ و ۲، لاپلاس، ارتعاش و تحکیم', titleEn: 'Track E · Ordinary Differential Equations & Laplace', status: 'upcoming', targetPhase: 5, hasLesson: true, track: 'math_track_e' },
+      { id: 'f12_f1', titleFa: 'مسیر F · ریاضیات مهندسی: مختلط، سری و تبدیل فوریه، PDE گرما/موج/لاپلاس', titleEn: 'Track F · Engineering Math (Complex, Fourier & PDEs)', status: 'upcoming', targetPhase: 5, hasLesson: true, track: 'math_track_f' },
+      { id: 'f12_g1', titleFa: 'مسیر G · محاسبات عددی: خطا، ریشه‌یابی، اویلر/رانگ-کوتا و اعتبارسنجی نرم‌افزار', titleEn: 'Track G · Numerical Methods, RK4 & Software Verification', status: 'upcoming', targetPhase: 6, hasLesson: true, track: 'math_track_g' },
+      { id: 'f12_h1', titleFa: 'مسیر H · آمار و احتمال مهندسی: توزیع‌ها، رگرسیون، مونت‌کارلو و قابلیت اعتماد', titleEn: 'Track H · Engineering Probability, Statistics & Monte Carlo', status: 'upcoming', targetPhase: 7, hasLesson: true, track: 'math_track_h' },
+      { id: 'f12_i1', titleFa: 'مسیر I · بهینه‌سازی و تصمیم‌گیری: برنامه‌ریزی خطی، سیمپلکس، گرادیان و KKT', titleEn: 'Track I · Linear & Nonlinear Engineering Optimization', status: 'upcoming', targetPhase: 8, hasLesson: true, track: 'math_track_i' },
+      { id: 'f12_j1', titleFa: 'مسیر J · محاسبات علمی و برنامه‌نویسی ریاضی (Octave/MATLAB و Python)', titleEn: 'Track J · Scientific Computing (Octave/MATLAB & Python)', status: 'upcoming', targetPhase: 6, hasLesson: true, track: 'math_track_j' },
+      { id: 'f12_k1', titleFa: 'مسیر K · ریاضیات پیشرفته عمران: تانسور، حساب تغییرات، مبانی FEM و قابلیت اعتماد', titleEn: 'Track K · Advanced Civil Math (Tensors, Variations & FEM)', status: 'upcoming', targetPhase: 8, hasLesson: true, track: 'math_track_k' },
+    ],
+    canonicalAssets: [
+      { id: 'f12_eq_appendix', labelFa: 'ضمیمه فرمول‌های بنیادی مکانیک و ریاضیات مهندسی (مشترک)', labelEn: 'Fundamental Engineering Equations Appendix (Shared)', badge: 'Shared App.', isPrimaryHome: false, target: { kind: 'appendix', tab: 'equations' } },
+      { id: 'f12_frame2d_link', labelFa: 'کاربرد عملی جبر خطی: تحلیلگر ماتریسی قاب دوبعدی (مشترک با fac02)', labelEn: 'Linear Algebra in Action: 2D Frame Matrix Solver (Shared)', badge: 'Shared FEM', isPrimaryHome: false, target: { kind: 'calculator', calcId: 'frame_2d' } },
+      { id: 'f12_chopra_link', labelFa: 'کاربرد عملی معادلات دیفرانسیل و فوریه: استودیوی دینامیک چوپرا (مشترک با fac07)', labelEn: 'ODE & Fourier in Action: Chopra Dynamics Studio (Shared)', badge: 'Shared Dyn.', isPrimaryHome: false, target: { kind: 'calculator', calcId: 'chopra_dynamics' } },
     ],
   },
 ];

@@ -1,0 +1,938 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Compass,
+  ExternalLink,
+  FlaskConical,
+  GraduationCap,
+  Layers,
+  Library,
+  Link2,
+  RotateCcw,
+  Search,
+  Sigma,
+  Sparkles,
+  Target,
+} from 'lucide-react';
+import type { LangMode } from './ChapterSandbox';
+import { RichMathText, TextbookMath } from './TextbookMath';
+import { MathCalculusLab, type MathCalculusLabTab } from './MathCalculusLab';
+import type { StandardUniversityLesson } from '../data/university_lessons_types';
+import {
+  FAC12_BIBLIOGRAPHY,
+  FAC12_COURSES,
+  FAC12_PLACEMENT_QUIZ,
+  FAC12_QUICK_FORMULAS,
+  FAC12_SYMBOLS_GLOSSARY,
+  FAC12_TRACKS,
+  FAC12_VIRTUAL_LABS,
+  evaluateMathPlacement,
+  getRecommendedNextMathCourse,
+  searchMathCurriculum,
+  type MathCourseNode,
+  type MathTrackId,
+} from '../data/fac12_core_curriculum';
+import {
+  STUDY_PROGRESS_EVENT,
+  readCompletedLessonIds,
+  readMathMasteryState,
+  saveMathPlacementResult,
+  type MathMasteryState,
+} from '../lib/study_progress';
+
+interface MathCoreHubProps {
+  langMode: LangMode;
+  lessonsMap: Record<string, StandardUniversityLesson>;
+  onOpenLesson: (lessonId: string) => void;
+  onOpenCrossFacultyLesson?: (facultyId: string, lessonId: string) => void;
+}
+
+type HubTab = 'roadmap' | 'placement' | 'reference' | 'labs' | 'bibliography';
+
+export const MathCoreHub: React.FC<MathCoreHubProps> = ({
+  langMode,
+  lessonsMap,
+  onOpenLesson,
+  onOpenCrossFacultyLesson,
+}) => {
+  const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
+  const isRtl = langMode !== 'en';
+
+  const [activeTab, setActiveTab] = useState<HubTab>('roadmap');
+  const [selectedTrack, setSelectedTrack] = useState<'ALL' | MathTrackId>('ALL');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [completedIds, setCompletedIds] = useState<string[]>(() => readCompletedLessonIds());
+  const [mastery, setMastery] = useState<MathMasteryState>(() => readMathMasteryState());
+  const [placementAnswers, setPlacementAnswers] = useState<Record<string, number>>(
+    () => readMathMasteryState().placementAnswers || {}
+  );
+  const [placementSubmitted, setPlacementSubmitted] = useState<boolean>(
+    () => Boolean(readMathMasteryState().placementEvaluatedAt)
+  );
+  const [bibFilter, setBibFilter] = useState<'all' | 'free' | 'commercial'>('all');
+  const [activeCalcLab, setActiveCalcLab] = useState<MathCalculusLabTab | null>('deriv_lab');
+
+  useEffect(() => {
+    const sync = () => {
+      setCompletedIds(readCompletedLessonIds());
+      setMastery(readMathMasteryState());
+    };
+    sync();
+    if (typeof window !== 'undefined') {
+      window.addEventListener(STUDY_PROGRESS_EVENT, sync);
+      return () => window.removeEventListener(STUDY_PROGRESS_EVENT, sync);
+    }
+    return undefined;
+  }, []);
+
+  const t = (fa: string, en: string) => {
+    if (langMode === 'fa') return fa;
+    if (langMode === 'en') return en;
+    return `${fa} · ${en}`;
+  };
+
+  const availableLessonIds = useMemo(() => new Set(Object.keys(lessonsMap)), [lessonsMap]);
+  const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
+
+  const completedMathCount = useMemo(
+    () => FAC12_COURSES.filter((c) => completedSet.has(c.id)).length,
+    [completedSet]
+  );
+  const publishedMathCount = useMemo(
+    () => FAC12_COURSES.filter((c) => availableLessonIds.has(c.id)).length,
+    [availableLessonIds]
+  );
+  const progressPercent = Math.round((completedMathCount / FAC12_COURSES.length) * 100);
+
+  const recommendedNext = useMemo(
+    () =>
+      getRecommendedNextMathCourse(
+        completedIds,
+        availableLessonIds,
+        mastery.recommendedTrackId
+      ),
+    [completedIds, availableLessonIds, mastery.recommendedTrackId]
+  );
+
+  const searchResult = useMemo(() => searchMathCurriculum(searchQuery), [searchQuery]);
+
+  const visibleCourses = useMemo(() => {
+    const base = searchResult.courses;
+    if (selectedTrack === 'ALL') return base;
+    return base.filter((c) => c.trackId === selectedTrack);
+  }, [searchResult.courses, selectedTrack]);
+
+  const placementEvaluation = useMemo(
+    () => evaluateMathPlacement(placementAnswers),
+    [placementAnswers]
+  );
+
+  const filteredBibliography = useMemo(() => {
+    return FAC12_BIBLIOGRAPHY.filter((entry) => {
+      if (bibFilter === 'free') return entry.accessType === 'Official Free / Open Access';
+      if (bibFilter === 'commercial') return entry.accessType !== 'Official Free / Open Access';
+      return true;
+    });
+  }, [bibFilter]);
+
+  const handleSubmitPlacement = () => {
+    const res = evaluateMathPlacement(placementAnswers);
+    saveMathPlacementResult({
+      answers: placementAnswers,
+      score: res.score,
+      total: res.total,
+      recommendedTrackId: res.recommendedTrackId,
+      remedialCourseIds: res.remedialCourseIds,
+    });
+    setPlacementSubmitted(true);
+    setMastery(readMathMasteryState());
+  };
+
+  const handleResetPlacement = () => {
+    setPlacementAnswers({});
+    setPlacementSubmitted(false);
+  };
+
+  const getCourseBadge = (course: MathCourseNode) => {
+    if (completedSet.has(course.id)) {
+      return {
+        labelFa: 'تکمیل‌شده',
+        labelEn: 'Completed',
+        cls: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+      };
+    }
+    if (availableLessonIds.has(course.id)) {
+      return {
+        labelFa: 'آماده مطالعه',
+        labelEn: 'Ready',
+        cls: 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+      };
+    }
+    return {
+      labelFa: `فاز ${course.targetPhase} · طراحی‌نشده`,
+      labelEn: `Phase ${course.targetPhase} · Planned`,
+      cls: 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+    };
+  };
+
+  return (
+    <section
+      dir={isRtl ? 'rtl' : 'ltr'}
+      className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-6 shadow-xs"
+    >
+      {/* Top Academic Header */}
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div className="space-y-2 max-w-3xl">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <Sigma className="w-4 h-4 text-[#D49A42]" />
+            <span>
+              {t(
+                'مرکز مرجع ریاضیات دانشگاه عمران · ۱۱ مسیر (A تا K) · ۱۱۷ سرفصل',
+                'Central Mathematics Hub · 11 Tracks (A–K) · 117 Topics'
+              )}
+            </span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#173B59] dark:text-white leading-snug">
+            {t(
+              'دانشکده ریاضیات و محاسبات مهندسی عمران',
+              'Faculty of Mathematics & Computational Civil Engineering'
+            )}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            {t(
+              'آموزش از سطح کاملاً مبتدی تا مقطع کارشناسی ارشد عمران با اصل محوری «هر مفهوم ریاضی دقیقاً کجای مهندسی عمران به کار می‌رود؟» و پیوند مستقیم به تمام ۱۱ دانشکده تخصصی بدون تکرار محتوا.',
+              'From zero-prerequisite foundations to graduate computational civil engineering, connecting every mathematical concept directly to real civil engineering disciplines without duplicating content.'
+            )}
+          </p>
+        </div>
+
+        {/* Live Progress & Status Summary */}
+        <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800 p-4 min-w-[240px] space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <span>{t('پیشرفت دانشکده', 'Faculty Progress')}</span>
+            <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
+              {completedMathCount} / {FAC12_COURSES.length} ({progressPercent}%)
+            </span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div
+              className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>
+              {t(`دروس منتشرشده: ${publishedMathCount}`, `Published lessons: ${publishedMathCount}`)}
+            </span>
+            <span>{t('۱۵ آزمایشگاه برنامه‌ریزی‌شده', '15 Planned Labs')}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommended Next Course Banner */}
+      <div className="rounded-xl bg-[#173B59]/[0.04] dark:bg-[#173B59]/25 border border-[#173B59]/15 dark:border-[#E1AE5F]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <Target className="w-3.5 h-3.5 text-[#D49A42]" />
+            <span>{t('پیشنهاد هوشمند درس بعدی شما', 'Recommended Next Step')}</span>
+          </div>
+          <div className="text-sm font-bold text-slate-900 dark:text-white">
+            <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F] me-2">
+              {recommendedNext.code}
+            </span>
+            {uiLang === 'fa' ? recommendedNext.titleFa : recommendedNext.titleEn}
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {mastery.recommendedTrackId
+              ? t(
+                  `بر اساس آزمون تعیین سطح شما (مسیر پیشنهادی: ${mastery.recommendedTrackId}).`,
+                  `Based on your placement diagnostic (recommended track: ${mastery.recommendedTrackId}).`
+                )
+              : t(
+                  'برای دریافت مسیر شخصی‌سازی‌شده و تشخیص پیش‌نیازها، آزمون ورودی ۵سؤالی را انجام دهید.',
+                  'Take the 5-question placement quiz to receive a personalized starting track.'
+                )}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {availableLessonIds.has(recommendedNext.id) ? (
+            <button
+              type="button"
+              onClick={() => onOpenLesson(recommendedNext.id)}
+              className="min-h-[38px] px-4 py-2 rounded-xl text-xs font-bold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span>{t('شروع درس', 'Start Lesson')}</span>
+              {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('roadmap');
+                setSelectedTrack(recommendedNext.trackId);
+              }}
+              className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#0B1722] border border-[#173B59]/25 dark:border-[#E1AE5F]/35 text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+            >
+              {t(`مشاهده مسیر ${recommendedNext.trackId} (تولید در فاز ${recommendedNext.targetPhase})`, `View Track ${recommendedNext.trackId} (Phase ${recommendedNext.targetPhase})`)}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setActiveTab('placement')}
+            className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#D49A42]/15 hover:bg-[#D49A42]/25 text-[#8A5D12] dark:text-[#E1AE5F] border border-[#D49A42]/30 cursor-pointer"
+          >
+            {t('آزمون تعیین سطح', 'Placement Quiz')}
+          </button>
+        </div>
+      </div>
+
+      {/* Unified Search + Navigation Tabs */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t(
+              'جست‌وجوی درس، فصل، فرمول، نماد یا کاربرد عمران (مثلاً فوریه، ماتریس، تحکیم)...',
+              'Search courses, formulas, symbols, or civil applications (e.g., Fourier, stiffness)...'
+            )}
+            className="w-full min-h-[40px] ps-9 pe-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#173B59] dark:focus:border-[#E1AE5F]"
+          />
+        </div>
+
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800 overflow-x-auto no-scrollbar">
+          {(
+            [
+              { id: 'roadmap', fa: 'نقشه راه (۱۱ مسیر)', en: '11 Tracks', icon: Layers },
+              { id: 'placement', fa: 'آزمون ورودی', en: 'Placement', icon: GraduationCap },
+              { id: 'reference', fa: 'نمادها و فرمول‌نامه', en: 'Symbols & Formulas', icon: Sigma },
+              { id: 'labs', fa: '۱۵ آزمایشگاه مجازی', en: '15 Virtual Labs', icon: FlaskConical },
+              { id: 'bibliography', fa: 'منابع مرجع', en: 'Bibliography', icon: Library },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#173B59] text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* TAB 1: 11-TRACK CURRICULUM ROADMAP (A–K)                          */}
+      {/* ================================================================= */}
+      {activeTab === 'roadmap' && (
+        <div className="space-y-5">
+          {/* Track Filter Bar */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setSelectedTrack('ALL')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                selectedTrack === 'ALL'
+                  ? 'bg-[#173B59] text-white border-[#173B59]'
+                  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
+              }`}
+            >
+              {t(`همه مسیرها (${FAC12_COURSES.length} درس)`, `All Tracks (${FAC12_COURSES.length})`)}
+            </button>
+            {FAC12_TRACKS.map((tr) => (
+              <button
+                key={tr.id}
+                type="button"
+                onClick={() => setSelectedTrack(tr.id)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  selectedTrack === tr.id
+                    ? 'bg-[#173B59] text-white border-[#173B59]'
+                    : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
+                }`}
+              >
+                {uiLang === 'fa' ? `مسیر ${tr.id}` : `Track ${tr.id}`}
+              </button>
+            ))}
+          </div>
+
+          {/* Active Track Summary Banner */}
+          {selectedTrack !== 'ALL' && (
+            <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              {(() => {
+                const tr = FAC12_TRACKS.find((x) => x.id === selectedTrack);
+                if (!tr) return null;
+                return (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white">
+                        {uiLang === 'fa' ? tr.titleFa : tr.titleEn}
+                      </h3>
+                      <span className="text-[11px] font-mono-tabular px-2.5 py-0.5 rounded-md bg-[#D49A42]/15 text-[#8A5D12] dark:text-[#E1AE5F] font-semibold">
+                        {t(
+                          `${tr.topicCount} سرفصل · فاز اجرایی ${tr.targetPhase}`,
+                          `${tr.topicCount} topics · Target Phase ${tr.targetPhase}`
+                        )}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {uiLang === 'fa' ? tr.subtitleFa : tr.subtitleEn}
+                    </p>
+                    {tr.prereqTracks.length > 0 && (
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {t('مسیرهای پیش‌نیاز: ', 'Prerequisite tracks: ')}
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {tr.prereqTracks.join('، ')}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* Courses Grid */}
+          {visibleCourses.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              {t('هیچ درسی با عبارت جست‌وجوشده پیدا نشد.', 'No courses matched your search query.')}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {visibleCourses.map((course) => {
+                const badge = getCourseBadge(course);
+                const isPublished = availableLessonIds.has(course.id);
+                return (
+                  <article
+                    key={course.id}
+                    className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722]/90 p-4 flex flex-col justify-between gap-3.5"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                          {course.code}
+                        </span>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badge.cls}`}
+                        >
+                          {uiLang === 'fa' ? badge.labelFa : badge.labelEn}
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                        {uiLang === 'fa' ? course.titleFa : course.titleEn}
+                      </h4>
+
+                      <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                        <div className="font-semibold text-slate-700 dark:text-slate-200">
+                          {t('سرفصل‌های تحت پوشش:', 'Covered topics:')}
+                        </div>
+                        <ul className="list-disc ps-4 space-y-0.5">
+                          {(uiLang === 'fa' ? course.coveredTopicsFa : course.coveredTopicsEn).map(
+                            (topic, i) => (
+                              <li key={i}>{topic}</li>
+                            )
+                          )}
+                        </ul>
+                      </div>
+
+                      <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200/70 dark:border-slate-800 p-2.5 space-y-1">
+                        <div className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] flex items-center gap-1">
+                          <Compass className="w-3.5 h-3.5 text-[#D49A42]" />
+                          <span>
+                            {t('این مبحث کجای عمران به کار می‌رود؟', 'Where is this used in Civil Engineering?')}
+                          </span>
+                        </div>
+                        {(uiLang === 'fa'
+                          ? course.civilApplicationsFa
+                          : course.civilApplicationsEn
+                        ).map((app, i) => (
+                          <p
+                            key={i}
+                            className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed"
+                          >
+                            <RichMathText text={app} />
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Footer: Cross-faculty links + Lesson Action */}
+                    <div className="space-y-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                      {course.crossFacultyTargets.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+                            <Link2 className="w-3 h-3" />
+                            {t('کاربرد در دانشگاه عمران:', 'University links:')}
+                          </span>
+                          {course.crossFacultyTargets.map((lnk, idx) => {
+                            const canJump =
+                              !lnk.pendingInTarget &&
+                              Boolean(lnk.lessonId) &&
+                              Boolean(onOpenCrossFacultyLesson) &&
+                              availableLessonIds.has(lnk.lessonId || '');
+                            if (canJump && lnk.lessonId && onOpenCrossFacultyLesson) {
+                              return (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId!)}
+                                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#173B59]/20 dark:border-slate-700 text-[#173B59] dark:text-[#7DB4DD] hover:border-[#D49A42] cursor-pointer transition-colors"
+                                >
+                                  {uiLang === 'fa' ? lnk.labelFa : lnk.labelEn}
+                                </button>
+                              );
+                            }
+                            return (
+                              <span
+                                key={idx}
+                                className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                              >
+                                {uiLang === 'fa' ? lnk.labelFa : lnk.labelEn}{' '}
+                                {t('(در انتظار تکمیل)', '(Pending)')}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {course.prerequisites.length > 0
+                            ? t(
+                                `پیش‌نیاز: ${course.prerequisites.join('، ')}`,
+                                `Prereq: ${course.prerequisites.join(', ')}`
+                              )
+                            : t('شروع بدون پیش‌نیاز', 'Zero prerequisites')}
+                        </span>
+
+                        {isPublished ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLesson(course.id)}
+                            className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>{t('ورود به درس', 'Open Lesson')}</span>
+                          </button>
+                        ) : (
+                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            {t(`برنامه‌ریزی‌شده برای فاز ${course.targetPhase}`, `Scheduled Phase ${course.targetPhase}`)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 2: ENTRY DIAGNOSTIC PLACEMENT QUIZ                            */}
+      {/* ================================================================= */}
+      {activeTab === 'placement' && (
+        <div className="space-y-5">
+          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+            <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-[#D49A42]" />
+              <span>
+                {t(
+                  'آزمون ورودی سنجش پیش‌نیاز (۵ سؤال کلیدی از واحدها تا معادلات دیفرانسیل)',
+                  'Entry Prerequisite Diagnostic (5 Key Questions)'
+                )}
+              </span>
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              {t(
+                'این آزمون هیچ نمره منفی ندارد؛ هدف آن تشخیص دقیق نقطه شروع مناسب شما و پیشنهاد دروس جبرانی در صورت نیاز است.',
+                'No penalty—this check identifies your ideal starting track and suggests targeted remedial lessons if needed.'
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {FAC12_PLACEMENT_QUIZ.map((q, qIdx) => {
+              const picked = placementAnswers[q.id];
+              return (
+                <div
+                  key={q.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-white dark:bg-[#0E1D2B]"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span>
+                      {t(`سؤال ${qIdx + 1} · ${q.skillAreaFa}`, `Q${qIdx + 1} · ${q.skillAreaEn}`)}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
+                    <RichMathText text={uiLang === 'fa' ? q.questionFa : q.questionEn} />
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(uiLang === 'fa' ? q.optionsFa : q.optionsEn).map((opt, oIdx) => {
+                      const isSelected = picked === oIdx;
+                      const isCorrect = oIdx === q.correctIndex;
+                      let btnCls =
+                        'bg-slate-50 dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#173B59]';
+                      if (placementSubmitted) {
+                        if (isCorrect) {
+                          btnCls =
+                            'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+                        } else if (isSelected && !isCorrect) {
+                          btnCls =
+                            'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200';
+                        }
+                      } else if (isSelected) {
+                        btnCls =
+                          'bg-[#173B59] border-[#173B59] text-white font-semibold';
+                      }
+
+                      return (
+                        <button
+                          key={oIdx}
+                          type="button"
+                          onClick={() => {
+                            if (placementSubmitted) return;
+                            setPlacementAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
+                          }}
+                          className={`text-start min-h-[40px] px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer ${btnCls}`}
+                        >
+                          <RichMathText text={opt} />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {placementSubmitted && (
+                    <div className="rounded-lg bg-slate-50 dark:bg-[#122333] border border-slate-200 dark:border-slate-700 p-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] me-1">
+                        {t('توضیح علمی:', 'Explanation:')}
+                      </span>
+                      <RichMathText text={uiLang === 'fa' ? q.explanationFa : q.explanationEn} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            {!placementSubmitted ? (
+              <button
+                type="button"
+                onClick={handleSubmitPlacement}
+                disabled={Object.keys(placementAnswers).length < FAC12_PLACEMENT_QUIZ.length}
+                className="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#173B59] hover:bg-[#102B42] disabled:opacity-45 text-white cursor-pointer transition-colors"
+              >
+                {t('ارزیابی و دریافت مسیر پیشنهادی', 'Evaluate & Get Study Path')}
+              </button>
+            ) : (
+              <div className="w-full rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-sm font-extrabold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>
+                      {t(
+                        `نتیجه: ${placementEvaluation.score} از ${placementEvaluation.total} (${placementEvaluation.percent}٪) — ${placementEvaluation.levelFa}`,
+                        `Score: ${placementEvaluation.score}/${placementEvaluation.total} (${placementEvaluation.percent}%) — ${placementEvaluation.levelEn}`
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">
+                    {uiLang === 'fa' ? placementEvaluation.adviceFa : placementEvaluation.adviceEn}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTrack(placementEvaluation.recommendedTrackId);
+                      setActiveTab('roadmap');
+                    }}
+                    className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#173B59] text-white cursor-pointer"
+                  >
+                    {t(
+                      `رفتن به مسیر ${placementEvaluation.recommendedTrackId}`,
+                      `Go to Track ${placementEvaluation.recommendedTrackId}`
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetPlacement}
+                    className="min-h-[38px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{t('آزمون مجدد', 'Retake')}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 3: SYMBOLS GLOSSARY & QUICK FORMULA SHEET                     */}
+      {/* ================================================================= */}
+      {activeTab === 'reference' && (
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+              <Sigma className="w-4 h-4 text-[#D49A42]" />
+              <span>{t('واژه‌نامه سریع نمادهای ریاضی و مهندسی عمران', 'Mathematical Symbols Glossary')}</span>
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {searchResult.symbols.map((sym) => (
+                <div
+                  key={sym.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700">
+                      <TextbookMath expr={sym.symbolLatex} displayMode={false} size="sm" />
+                    </div>
+                    <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+                      {t(`واحد: ${sym.siUnit} · مسیر ${sym.trackId}`, `Unit: ${sym.siUnit} · Track ${sym.trackId}`)}
+                    </span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                    {uiLang === 'fa' ? sym.nameFa : sym.nameEn}
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <RichMathText text={uiLang === 'fa' ? sym.meaningFa : sym.meaningEn} />
+                  </p>
+                  <p className="text-[11.5px] text-[#173B59] dark:text-[#7DB4DD] leading-relaxed">
+                    <strong>{t('کاربرد عمران: ', 'Civil use: ')}</strong>
+                    <RichMathText text={uiLang === 'fa' ? sym.civilUseFa : sym.civilUseEn} />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#D49A42]" />
+              <span>{t('فرمول‌نامه مرجع (همراه با متغیرها، واحدها و دامنه اعتبار)', 'Core Formula Sheet (Variables, Units & Validity)')}</span>
+            </h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {searchResult.formulas.map((fm) => (
+                <div
+                  key={fm.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1722] p-4 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                      {uiLang === 'fa' ? fm.titleFa : fm.titleEn}
+                    </h4>
+                    <span className="text-[11px] font-mono-tabular px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#173B59] dark:text-[#E1AE5F]">
+                      {t(`مسیر ${fm.trackId}`, `Track ${fm.trackId}`)}
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-slate-50 dark:bg-[#122333] border border-slate-200/70 dark:border-slate-800 p-3 overflow-x-auto text-center">
+                    <TextbookMath expr={fm.latex} displayMode size="sm" />
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <RichMathText text={uiLang === 'fa' ? fm.variablesFa : fm.variablesEn} />
+                  </p>
+                  <p className="text-[11.5px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                    <strong>{t('شرایط اعتبار: ', 'Validity: ')}</strong>
+                    <RichMathText text={uiLang === 'fa' ? fm.validityFa : fm.validityEn} />
+                  </p>
+                  <p className="text-[11.5px] text-[#173B59] dark:text-[#7DB4DD] leading-relaxed">
+                    <strong>{t('کاربرد عمران: ', 'Civil engineering: ')}</strong>
+                    <RichMathText text={uiLang === 'fa' ? fm.civilAppFa : fm.civilAppEn} />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 4: 15 VIRTUAL INTERACTIVE LABS ROADMAP                        */}
+      {/* ================================================================= */}
+      {activeTab === 'labs' && (
+        <div className="space-y-5">
+          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {t(
+              'آزمایشگاه‌های ۱ تا ۳ (مشتق، انتگرال و چندمتغیره) در فاز ۳ فعال شده‌اند و هم‌اکنون در همین صفحه و درون دروس مسیرهای B و C قابل اجرا هستند. ۱۲ آزمایشگاه بعدی در فازهای ۴ تا ۹ به‌تدریج فعال می‌شوند.',
+              'Labs 1–3 (Derivative, Integral, and Multivariable Gradient) are now active right here and inside Tracks B & C lessons. Remaining labs activate across Phases 4–9.'
+            )}
+          </div>
+
+          {activeCalcLab && (
+            <MathCalculusLab key={activeCalcLab} langMode={langMode} defaultTab={activeCalcLab} />
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {searchResult.labs.map((lab) => {
+              const labTabMap: Record<string, MathCalculusLabTab> = {
+                lab_derivative: 'deriv_lab',
+                lab_integral: 'integral_lab',
+                lab_multivar: 'multivar_lab',
+              };
+              const mappedTab = labTabMap[lab.id];
+              const isActive = lab.status === 'active' && Boolean(mappedTab);
+              const isSelected = isActive && activeCalcLab === mappedTab;
+
+              return (
+                <div
+                  key={lab.id}
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                    isSelected
+                      ? 'border-[#173B59] dark:border-[#E1AE5F] bg-white dark:bg-[#0E1D2B] shadow-sm'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722]'
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                        {t(`آزمایشگاه ${lab.labNum} · مسیر ${lab.trackId}`, `Lab ${lab.labNum} · Track ${lab.trackId}`)}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded font-semibold ${
+                          isActive
+                            ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {isActive
+                          ? t('فعال', 'Active')
+                          : t(`فاز ${lab.targetPhase}`, `Phase ${lab.targetPhase}`)}
+                      </span>
+                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      {uiLang === 'fa' ? lab.titleFa : lab.titleEn}
+                    </h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {uiLang === 'fa' ? lab.objectiveFa : lab.objectiveEn}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] text-[#173B59] dark:text-[#7DB4DD]">
+                    <span className="truncate">
+                      <RichMathText text={uiLang === 'fa' ? lab.civilLinkFa : lab.civilLinkEn} />
+                    </span>
+                    {isActive && mappedTab && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveCalcLab(mappedTab)}
+                        className="shrink-0 px-2.5 py-1 rounded-lg bg-[#173B59] hover:bg-[#102B42] text-white text-[11px] font-bold cursor-pointer transition-colors"
+                      >
+                        {isSelected ? t('در حال اجرا', 'Running') : t('اجرای آزمایشگاه', 'Launch Lab')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* TAB 5: VERIFIED ACADEMIC BIBLIOGRAPHY                             */}
+      {/* ================================================================= */}
+      {activeTab === 'bibliography' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              {t(
+                'منابع آزاد دانشگاهی (رایگان) به‌طور شفاف از کتب چاپی/تجاری تفکیک شده‌اند. موارد نامطمئن با برچسب «نیازمند راستی‌آزمایی» مشخص شده‌اند.',
+                'Free open educational resources are clearly separated from commercial textbooks.'
+              )}
+            </p>
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
+              {(
+                [
+                  { id: 'all', fa: `همه (${FAC12_BIBLIOGRAPHY.length})`, en: `All (${FAC12_BIBLIOGRAPHY.length})` },
+                  { id: 'free', fa: 'منابع آزاد رایگان', en: 'Open Access Free' },
+                  { id: 'commercial', fa: 'کتب مرجع چاپی', en: 'Commercial Books' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setBibFilter(f.id)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                    bibFilter === f.id
+                      ? 'bg-[#173B59] text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59]'
+                  }`}
+                >
+                  {uiLang === 'fa' ? f.fa : f.en}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {filteredBibliography.map((bib) => {
+              const isFree = bib.accessType === 'Official Free / Open Access';
+              return (
+                <div
+                  key={bib.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug" dir="ltr">
+                      {bib.title}
+                    </h4>
+                    <span
+                      className={`shrink-0 text-[10.5px] font-bold px-2 py-0.5 rounded-md border ${
+                        isFree
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                          : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                      }`}
+                    >
+                      {isFree ? t('آزاد / رایگان', 'Free / Open') : t('چاپی / تجاری', 'Commercial')}
+                    </span>
+                  </div>
+                  <div className="text-[11.5px] text-slate-600 dark:text-slate-300" dir="ltr">
+                    {bib.authorsOrOrg} · {bib.publisher} ({bib.edition}, {bib.year})
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+                    {bib.isbnOrDoi}
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {uiLang === 'fa' ? bib.topicsFa : bib.topicsEn}
+                  </p>
+                  <div className="pt-1 flex items-center justify-between gap-2 text-[11px]">
+                    <a
+                      href={bib.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:underline"
+                    >
+                      <span>{t('صفحه رسمی مرجع', 'Official Source Page')}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <span className="text-slate-400 font-mono-tabular">{bib.verifiedDate}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};

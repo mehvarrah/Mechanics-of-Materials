@@ -819,4 +819,72 @@ export const FACULTY_FOUNDATIONS: Record<FacultyId, FacultyFoundationGuide> = {
       },
     ],
   },
+
+  fac12: {
+    facultyId: 'fac12',
+    highSchoolBridgeFa: [
+      'بسیاری از دانشجویان تازه‌وارد تصور می‌کنند ریاضیات دانشگاهی صرفاً مجموعه‌ای از انتگرال‌ها و ماتریس‌های انتزاعی برای پاس کردن امتحان است؛ اما در مهندسی عمران، ریاضیات دقیقاً همان زبانی است که یک پل، ساختمان، سد یا شبکه آب با آن صحبت می‌کند. اگر از نمادهای یونانی، مشتق، ماتریس یا معادله دیفرانسیل واهمه دارید یا ریاضی دبیرستان را فراموش کرده‌اید، نگران نباشید: این دانشکده دقیقاً از نقطه صفر شروع می‌کند.',
+      'اصل بنیادین این دانشکده ساده و روشن است: پیش از آنکه حتی یک فرمول بنویسیم، ابتدا شهود فیزیکی آن را می‌بینیم و دقیقاً پاسخ می‌دهیم که این مفهوم کجای تحلیل سازه، زلزله، مکانیک خاک، هیدرولیک، حمل‌ونقل یا کنترل کیفیت بتن به کار می‌رود.',
+    ],
+    highSchoolBridgeEn: [
+      'Many first-year students fear university mathematics as an abstract wall of symbols. In civil engineering, mathematics is the exact language spoken by bridges, buildings, soils, dams, and water networks—and this faculty starts gently from zero prerequisites.',
+      'Before writing any equation, we build visual intuition, define every symbol and SI unit, and answer one essential question: where exactly is this mathematical concept used in real civil engineering?',
+    ],
+    analogyTitleFa: 'تشبیه ساده: ریاضیات به‌مثابه دستگاه عکاسی اشعه ایکس برای مهندس عمران',
+    analogyTitleEn: 'Simple Analogy: Mathematics as the Civil Engineer X-Ray Machine',
+    analogyTextFa:
+      'پزشک بدون عکاسی و آزمایش نمی‌تواند درون بدن بیمار را ببیند؛ مهندس عمران هم بدون ریاضیات نمی‌تواند پیش از ساختن یک پل یا سد، نیروهای پنهان درون بتن و فولاد، مسیر حرکت آب زیر سد یا لرزش برج در زلزله را پیش‌بینی کند. مشتق مثل سرعت‌سنج تغییرات است، انتگرال مثل ترازوی جمع‌کننده نیروها و حجم‌ها، ماتریس مثل جدول منظم اتصال صدها تیر و ستون، و آمار و احتمال مثل عینک دیدن عدم قطعیت طبیعت.',
+    analogyTextEn:
+      'Just as medical imaging reveals what lies inside the body before surgery, mathematics lets civil engineers predict hidden stresses, seepage flows, and earthquake vibrations before pouring concrete. Derivatives measure rates, integrals accumulate totals, matrices organize interconnected frames, and probability quantifies natural uncertainty.',
+    theorySections: [
+      {
+        num: '۰۱',
+        titleFa: 'بخش اول: از حسابان تا معادلات دیفرانسیل (زبان تغییر، انباشت و حرکت)',
+        titleEn: 'Part 1: From Calculus to ODEs (Language of Change, Accumulation & Motion)',
+        paragraphsFa: [
+          'هرجا در عمران با **نرخ تغییر** روبه‌رو باشیم—مثل شیب خیز تیر، تغییر لنگر در طول دهانه ($V = dM/dx$) یا سرعت و شتاب طبقات ساختمان در زلزله—با **مشتق** سر و کار داریم. برعکس، هرجا بخواهیم اثرهای کوچک را روی طول، مساحت، حجم یا زمان جمع بزنیم—مثل نیروی آب پشت سد، مرکز سطح مقطع یا حجم سیلاب—به **انتگرال** نیاز داریم.',
+          'وقتی نرخ تغییر یک کمیت به خود آن کمیت وابسته باشد (مانند نیروی فنر و میرایی در ارتعاش سازه یا خروج آب از لایه رس در تحکیم خاک)، **معادله دیفرانسیل** شکل می‌گیرد که رفتار سامانه را در طول زمان یا مکان پیش‌بینی می‌کند.',
+        ],
+        paragraphsEn: [
+          'Wherever civil systems vary—beam slope, shear-moment gradient (V = dM/dx), or seismic acceleration—derivatives quantify rate of change. Wherever distributed effects add up—dam hydrostatic thrust, centroids, or flood runoff volume—integrals accumulate totals.',
+          'When a rate of change depends on the state itself (structural vibration or clay consolidation), differential equations govern the time or spatial evolution.',
+        ],
+        keyIdeaFa: 'مشتق = شیب و نرخ تغییر؛ انتگرال = جمع و انباشت؛ معادله دیفرانسیل = قانون فیزیکی حاکم بر سامانه.',
+        keyIdeaEn: 'Derivative = local rate/slope; Integral = cumulative total; Differential Equation = governing physical law.',
+        formulaLatex: 'V(x) = \\dfrac{dM}{dx} \\quad , \\quad m\\ddot{u} + c\\dot{u} + ku = p(t)',
+        formulaMeaningFa: 'در تیرها مشتق لنگر خمشی برابر نیروی برشی است و در دینامیک سازه تعادل اینرسی، میرایی و سختی یک معادله دیفرانسیل مرتبه دوم می‌سازد.',
+        formulaMeaningEn: 'Shear equals the spatial derivative of moment, while dynamic equilibrium forms a second-order ODE.',
+      },
+      {
+        num: '۰۲',
+        titleFa: 'بخش دوم: جبر خطی، فوریه و محاسبات عددی (موتور نرم‌افزارهای مهندسی)',
+        titleEn: 'Part 2: Linear Algebra, Fourier & Numerical Methods (Engine of Engineering Software)',
+        paragraphsFa: [
+          'یک ساختمان واقعی صدها تیر و ستون به هم متصل دارد. **جبر خطی و ماتریس‌ها** تمام معادلات تعادل گره‌ها را در یک رابطه منظم $\\mathbf{K}\\mathbf{u}=\\mathbf{F}$ جمع می‌کنند و با **مقادیر و بردارهای ویژه**، فرکانس‌های طبیعی و شکل مودهای لرزه‌ای سازه را استخراج می‌نمایند.',
+          'بسیاری از مسائل واقعی (مثل شتاب‌نگاشت زلزله، اصطکاک لوله کلبروک-وایت یا سازه‌های غیرخطی) جواب ساده دستی ندارند؛ اینجاست که **تحلیل فوریه** محتوای فرکانسی را آشکار می‌کند و **محاسبات عددی** با کنترل دقیق خطای گردکردن و برش، جواب مطمئن و قابل راستی‌آزمایی تولید می‌کند.',
+        ],
+        paragraphsEn: [
+          'Real buildings interconnect hundreds of beams and columns. Linear algebra assembles nodal equilibrium into Ku = F and extracts seismic natural frequencies and mode shapes via eigenvalues.',
+          'When closed-form formulas do not exist, Fourier analysis reveals frequency content and numerical methods solve nonlinear and time-stepping problems with quantified error bounds.',
+        ],
+        keyIdeaFa: 'مهندسی که جبر خطی و تحلیل خطای عددی را بفهمد، هرگز کاربر کورِ نرم‌افزارهای مهندسی نمی‌شود.',
+        keyIdeaEn: 'Understanding matrices and numerical error turns software users into rigorous engineers who verify every output.',
+      },
+      {
+        num: '۰۳',
+        titleFa: 'بخش سوم: آمار، احتمال، بهینه‌سازی و پیوند با ۱۱ دانشکده عمران',
+        titleEn: 'Part 3: Probability, Optimization & Unified University Links',
+        paragraphsFa: [
+          'در طبیعت هیچ مقاومت بتن، پارامتر خاک، بارش یا زلزله‌ای عدد قطعی ثابت نیست. **آمار، احتمال و شبیه‌سازی مونت‌کارلو** به ما اجازه می‌دهند پراکندگی داده‌های آزمایشگاهی را تحلیل کنیم، ضرایب ایمنی LRFD را بفهمیم و احتمال شکست سازه را بسنجیم.',
+          'در نهایت، **بهینه‌سازی** کمک می‌کند از میان هزاران طرح ایمن، اقتصادی‌ترین مقطع، مسیر شبکه آب یا زمان‌بندی پروژه را انتخاب کنیم. این دانشکده به‌عنوان مرجع مرکزی، به درس‌های واقعی هر ۱۱ دانشکده تخصصی لینک می‌دهد و از تکرار محتوا پرهیز می‌کند.',
+        ],
+        paragraphsEn: [
+          'Material strengths, soils, rainfall, and earthquakes are inherently uncertain. Probability, statistics, and Monte Carlo simulation quantify reliability and underpin LRFD safety factors.',
+          'Optimization then selects the most economical safe section, pipe network, or project schedule—linking directly into all 11 specialized civil engineering faculties without duplication.',
+        ],
+        keyIdeaFa: 'ریاضیات پایه مشترک هر ۱۱ دانشکده عمران است؛ یک‌بار عمیق یاد بگیرید و در تمام گرایش‌ها به‌کار ببرید.',
+        keyIdeaEn: 'Mathematics is the shared backbone of all 11 civil engineering faculties—master it once and apply it everywhere.',
+      },
+    ],
+  },
 };

@@ -62,10 +62,11 @@ interface UniversityHomeViewProps {
   onOpenAdvanced: () => void;
 }
 
-type FacultyCluster = 'all' | 'structures' | 'infra' | 'mgmt_special';
+type FacultyCluster = 'all' | 'foundations' | 'structures' | 'infra' | 'mgmt_special';
 type ObservatoryDiscipline = 'structures' | 'seismic' | 'infra' | 'special';
 
 const CLUSTER_IDS: Record<Exclude<FacultyCluster, 'all'>, FacultyId[]> = {
+  foundations: ['fac12'],
   structures: ['fac01', 'fac02', 'fac05', 'fac06', 'fac07'],
   infra: ['fac03', 'fac04', 'fac08'],
   mgmt_special: ['fac09', 'fac10', 'fac11'],
@@ -381,7 +382,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   </div>
                   <div className="text-[11px] sm:text-xs text-[#C6D5E1] flex flex-wrap items-center gap-1.5">
                     <span>
-                      {uiLang === 'fa' ? '۱۱ دانشکده تخصصی' : '11 Specialized Faculties'}
+                      {uiLang === 'fa' ? `${stats.totalFaculties} دانشکده تخصصی` : `${stats.totalFaculties} Specialized Faculties`}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>
@@ -420,7 +421,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   className="min-h-[46px] px-6 py-3 rounded-xl text-sm font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm whitespace-nowrap"
                 >
                   <Building2 className="w-4 h-4 shrink-0" />
-                  <span>{t('ورود به ۱۱ دانشکده', 'Explore 11 Faculties')}</span>
+                  <span>{t(`ورود به ${stats.totalFaculties} دانشکده`, `Explore ${stats.totalFaculties} Faculties`)}</span>
                   {isRtl ? (
                     <ArrowLeft className="w-4 h-4 shrink-0" />
                   ) : (
@@ -706,7 +707,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
-              {t('دانشکده‌های دانشگاه عمران', 'The 11 Faculties')}
+              {t('دانشکده‌های دانشگاه عمران', `The ${stats.totalFaculties} Faculties`)}
             </h2>
             <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
               {t(
@@ -720,7 +721,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           <div className="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] overflow-x-auto no-scrollbar max-w-full">
             {(
               [
-                { id: 'all', fa: 'همه (۱۱)', en: 'All (11)' },
+                { id: 'all', fa: `همه (${stats.totalFaculties})`, en: `All (${stats.totalFaculties})` },
+                { id: 'foundations', fa: 'ریاضیات و محاسبات', en: 'Math & Computing' },
                 { id: 'structures', fa: 'سازه و زلزله', en: 'Structures' },
                 { id: 'infra', fa: 'خاک، راه و آب', en: 'Geo & Infra' },
                 { id: 'mgmt_special', fa: 'اجرا و خاص', en: 'Mgmt & Special' },

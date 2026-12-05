@@ -37,6 +37,7 @@ import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
 import { FAC05_BIBLIOGRAPHY } from '../data/fac05_core_curriculum';
 import { FAC06_BIBLIOGRAPHY } from '../data/fac06_core_curriculum';
+import { FAC12_BIBLIOGRAPHY } from '../data/fac12_core_curriculum';
 import {
   readCompletedLessonIds,
   readLessonBookmarks,
@@ -90,6 +91,8 @@ import { WaterEnvDiagram } from './WaterEnvDiagram';
 import { SurveyingDiagram } from './SurveyingDiagram';
 import { ConstructionDiagram } from './ConstructionDiagram';
 import { SpecialStructuresDiagram } from './SpecialStructuresDiagram';
+import { MathLessonDiagram, type MathDiagramType } from './MathLessonDiagram';
+import { MathCalculusLab } from './MathCalculusLab';
 import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
@@ -234,6 +237,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
     ...FAC04_BIBLIOGRAPHY,
     ...FAC05_BIBLIOGRAPHY,
     ...FAC06_BIBLIOGRAPHY,
+    ...FAC12_BIBLIOGRAPHY,
   ];
   const resolvedBibliography = ext?.bibliographyIds
     ? allBibliographies.filter((b) => ext.bibliographyIds!.includes(b.id))
@@ -904,6 +908,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <ConstructionDiagram type={lesson.diagramType} lang={uiLang} />
           ) : lesson.diagramType.startsWith('spec_') ? (
             <SpecialStructuresDiagram type={lesson.diagramType} lang={uiLang} />
+          ) : lesson.diagramType.startsWith('math_') ? (
+            <MathLessonDiagram type={lesson.diagramType as MathDiagramType} lang={uiLang} />
           ) : (
             <StaticsLessonDiagram type={lesson.diagramType} lang={uiLang} />
           )}
@@ -1327,6 +1333,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'rc_capstone_projects'
               ? ext.interactiveSandboxDefaultTab
               : 'rc_nonlinear_pushover'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_calculus_lab' && (
+        <MathCalculusLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'integral_lab' ||
+            ext.interactiveSandboxDefaultTab === 'multivar_lab'
+              ? ext.interactiveSandboxDefaultTab
+              : 'deriv_lab'
           }
         />
       )}
