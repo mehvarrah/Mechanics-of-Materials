@@ -93,6 +93,10 @@ import { ConstructionDiagram } from './ConstructionDiagram';
 import { SpecialStructuresDiagram } from './SpecialStructuresDiagram';
 import { MathLessonDiagram, type MathDiagramType } from './MathLessonDiagram';
 import { MathCalculusLab } from './MathCalculusLab';
+import { MathLinearAlgebraLab } from './MathLinearAlgebraLab';
+import { MathOdeFourierLab } from './MathOdeFourierLab';
+import { MathNumericalLab } from './MathNumericalLab';
+import { MathStatsLab } from './MathStatsLab';
 import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
@@ -1344,6 +1348,48 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'multivar_lab'
               ? ext.interactiveSandboxDefaultTab
               : 'deriv_lab'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_linalg_lab' && (
+        <MathLinearAlgebraLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'eigen_modal_lab'
+              ? 'eigen_modal_lab'
+              : 'matrix_transform_lab'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_ode_fourier_lab' && (
+        <MathOdeFourierLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'vibration_ode_lab' ||
+            ext.interactiveSandboxDefaultTab === 'fourier_lab'
+              ? ext.interactiveSandboxDefaultTab
+              : 'ode_slope_lab'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_numerical_lab' && (
+        <MathNumericalLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'numeric_error_lab'
+              ? 'numeric_error_lab'
+              : 'ode_numeric_lab'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_stats_lab' && (
+        <MathStatsLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'montecarlo_lab' ||
+            ext.interactiveSandboxDefaultTab === 'regression_lab'
+              ? ext.interactiveSandboxDefaultTab
+              : 'stats_dist_lab'
           }
         />
       )}

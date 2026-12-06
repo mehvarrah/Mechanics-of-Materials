@@ -10,7 +10,25 @@ export type MathDiagramType =
   | 'math_b_integral_dam'
   | 'math_c_polar_surface'
   | 'math_c_gradient_seepage'
-  | 'math_c_multiple_flux';
+  | 'math_c_multiple_flux'
+  | 'math_d_matrix_system'
+  | 'math_d_rank_nullspace'
+  | 'math_d_eigen_modes'
+  | 'math_d_lu_least_squares'
+  | 'math_e_slope_field'
+  | 'math_e_damping_regimes'
+  | 'math_e_bvp_laplace'
+  | 'math_f_complex_phasor'
+  | 'math_f_fourier_spectrum'
+  | 'math_f_pde_civil'
+  | 'math_g_error_conditioning'
+  | 'math_g_root_quadrature'
+  | 'math_g_ode_fdm'
+  | 'math_h_distributions'
+  | 'math_h_ci_regression'
+  | 'math_h_reliability_mc'
+  | 'math_j_algorithm_tools'
+  | 'math_j_scientific_stack';
 
 interface MathLessonDiagramProps {
   type: MathDiagramType;
@@ -372,6 +390,771 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <text x="475" y="208" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-semibold">
               {isFa ? 'شار خروجی سطحی = ∬ F·n dS' : 'Surface Flux = ∬ F·n dS'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_d_matrix_system' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'دستگاه تعادل سازه‌ای Ku = F و معنای هندسی دترمینان det(A)' : 'Structural Equilibrium Ku = F & Geometric Meaning of det(A)'}
+            </text>
+            {/* Left: 2-spring axial assembly */}
+            <rect x="42" y="75" width="12" height="110" fill="#173B59" />
+            <polyline points="54,130 72,130 80,115 92,145 104,115 116,145 124,130 142,130" fill="none" stroke="#173B59" strokeWidth="2.4" />
+            <circle cx="152" cy="130" r="12" fill="#D49A42" stroke="#173B59" strokeWidth="2" />
+            <text x="152" y="134" textAnchor="middle" fill="#122333" fontSize="11" fontWeight="800">u₁</text>
+            <polyline points="164,130 182,130 190,115 202,145 214,115 226,145 234,130 252,130" fill="none" stroke="#0F766E" strokeWidth="2.4" />
+            <circle cx="262" cy="130" r="12" fill="#0F766E" stroke="#173B59" strokeWidth="2" />
+            <text x="262" y="134" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800">u₂</text>
+            <line x1="274" y1="130" x2="316" y2="130" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+            <text x="298" y="116" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">F₂</text>
+            <text x="98" y="102" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-300 text-[11px] font-mono">k₁</text>
+            <text x="208" y="102" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[11px] font-mono">k₂</text>
+            <text x="175" y="210" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-mono">
+              [[k₁+k₂, -k₂], [-k₂, k₂]] u = F
+            </text>
+
+            {/* Right: Unit square -> parallelogram area |det(A)| */}
+            <rect x="375" y="115" width="60" height="60" fill="#94A3B8" fillOpacity="0.2" stroke="#64748B" strokeDasharray="4 3" strokeWidth="1.5" />
+            <text x="405" y="150" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10.5px]">Area = 1</text>
+            <line x1="444" y1="145" x2="480" y2="145" stroke="#D49A42" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
+            <text x="462" y="135" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">A</text>
+            <polygon points="495,175 568,162 595,95 522,108" fill="#173B59" fillOpacity="0.18" stroke="#173B59" strokeWidth="2.2" />
+            <text x="546" y="140" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              Area = |det A|
+            </text>
+            <text x="546" y="210" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10.5px]">
+              {isFa ? 'det(K)=0 ⇔ ناپایداری هندسی' : 'det(K)=0 ⇔ mechanism'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_d_rank_nullspace' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'رتبه ماتریس سختی و فضای پوچ Null(K): تفاوت سازه پایدار و مکانیزم' : 'Stiffness Matrix Rank & Null(K): Stable Structure vs. Mechanism'}
+            </text>
+            {/* Left: Full rank stable */}
+            <rect x="40" y="55" width="250" height="175" rx="12" fill="#0F766E" fillOpacity="0.08" stroke="#0F766E" strokeWidth="1.8" />
+            <text x="165" y="78" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[12px] font-bold">
+              {isFa ? 'سازه مقید و پایدار (رتبه کامل)' : 'Restrained Stable Frame (Full Rank)'}
+            </text>
+            <polygon points="85,180 165,105 245,180" fill="none" stroke="#173B59" strokeWidth="3" />
+            <polygon points="75,195 95,195 85,180" fill="#0F766E" />
+            <circle cx="245" cy="188" r="7" fill="none" stroke="#0F766E" strokeWidth="2.2" />
+            <text x="165" y="214" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-mono">
+              rank(K) = n · Null(K) = {'{0}'}
+            </text>
+
+            {/* Right: Rank deficient mechanism */}
+            <rect x="350" y="55" width="250" height="175" rx="12" fill="#E11D48" fillOpacity="0.08" stroke="#E11D48" strokeWidth="1.8" />
+            <text x="475" y="78" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[12px] font-bold">
+              {isFa ? 'مکانیزم / کمبود تکیه‌گاه (رتبه ناقص)' : 'Mechanism / Rigid-Body Mode (Rank Deficient)'}
+            </text>
+            <polygon points="400,180 435,105 550,105 515,180" fill="none" stroke="#E11D48" strokeWidth="2.6" strokeDasharray="5 3" />
+            <line x1="490" y1="95" x2="545" y2="95" stroke="#D49A42" strokeWidth="2.6" markerEnd="url(#mathArrowGold)" />
+            <text x="515" y="88" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-bold">u ∈ Null(K)</text>
+            <text x="475" y="214" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[11px] font-mono">
+              K u = 0 (u ≠ 0) · det(K) = 0
+            </text>
+          </>
+        )}
+
+        {type === 'math_d_eigen_modes' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'مقادیر و بردارهای ویژه: مودهای طبیعی ساختمان و محورهای تنش اصلی' : 'Eigenvalues & Eigenvectors: Building Natural Modes & Principal Stress Axes'}
+            </text>
+            {/* Mode 1 */}
+            <line x1="80" y1="215" x2="180" y2="215" stroke="#173B59" strokeWidth="3" />
+            <line x1="130" y1="65" x2="130" y2="215" stroke="#94A3B8" strokeDasharray="4 4" strokeWidth="1.3" />
+            <polyline points="130,215 156,145 174,78" fill="none" stroke="#173B59" strokeWidth="3" />
+            <circle cx="156" cy="145" r="5" fill="#D49A42" />
+            <circle cx="174" cy="78" r="5" fill="#D49A42" />
+            <text x="130" y="238" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">
+              Mode 1 (φ₁ = [0.618, 1]ᵀ)
+            </text>
+
+            {/* Mode 2 */}
+            <line x1="255" y1="215" x2="355" y2="215" stroke="#173B59" strokeWidth="3" />
+            <line x1="305" y1="65" x2="305" y2="215" stroke="#94A3B8" strokeDasharray="4 4" strokeWidth="1.3" />
+            <polyline points="305,215 344,145 278,78" fill="none" stroke="#0F766E" strokeWidth="3" />
+            <circle cx="344" cy="145" r="5" fill="#0F766E" />
+            <circle cx="278" cy="78" r="5" fill="#0F766E" />
+            <text x="305" y="238" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11.5px] font-bold">
+              Mode 2 (φ₂ = [-1.618, 1]ᵀ)
+            </text>
+
+            {/* Right: Principal Stress Orthogonal Eigenvectors */}
+            <g transform="translate(505,138) rotate(-25)">
+              <rect x="-34" y="-34" width="68" height="68" fill="#173B59" fillOpacity="0.12" stroke="#173B59" strokeWidth="2" />
+              <line x1="36" y1="0" x2="72" y2="0" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+              <line x1="-36" y1="0" x2="-72" y2="0" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+              <line x1="0" y1="-36" x2="0" y2="-66" stroke="#0F766E" strokeWidth="2.4" markerEnd="url(#mathArrowTeal)" />
+              <line x1="0" y1="36" x2="0" y2="66" stroke="#0F766E" strokeWidth="2.4" markerEnd="url(#mathArrowTeal)" />
+            </g>
+            <text x="505" y="238" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11.5px] font-bold">
+              σ₁ ⊥ σ₂ (v₁·v₂ = 0)
+            </text>
+          </>
+        )}
+
+        {type === 'math_d_lu_least_squares' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'تصویر عمودی کمترین مربعات (AᵀAx̂ = Aᵀb) و تجزیه LU ماتریس سختی' : 'Least Squares Orthogonal Projection (AᵀAx̂ = Aᵀb) & LU Factorization'}
+            </text>
+            {/* Left: Orthogonal projection onto Col(A) */}
+            <polygon points="45,195 190,145 305,185 160,235" fill="#173B59" fillOpacity="0.12" stroke="#173B59" strokeWidth="1.8" />
+            <text x="242" y="196" className="fill-[#173B59] dark:fill-slate-200 text-[11px] font-bold">Col(A)</text>
+            <line x1="120" y1="190" x2="215" y2="75" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+            <line x1="120" y1="190" x2="215" y2="178" stroke="#0F766E" strokeWidth="2.8" markerEnd="url(#mathArrowTeal)" />
+            <line x1="215" y1="178" x2="215" y2="78" stroke="#E11D48" strokeWidth="2" strokeDasharray="4 3" />
+            <rect x="205" y="168" width="10" height="10" fill="none" stroke="#E11D48" strokeWidth="1.4" />
+            <text x="155" y="118" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[12px] font-bold">b</text>
+            <text x="172" y="205" className="fill-teal-700 dark:fill-teal-300 text-[11.5px] font-bold">p = Ax̂</text>
+            <text x="234" y="128" className="fill-rose-600 dark:fill-rose-400 text-[11px] font-bold">e ⊥ Col(A)</text>
+
+            {/* Right: A = L * U triangular block schematic */}
+            <rect x="365" y="90" width="60" height="60" fill="#173B59" fillOpacity="0.15" stroke="#173B59" strokeWidth="2" />
+            <text x="395" y="125" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[13px] font-bold">A</text>
+            <text x="442" y="126" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[15px] font-bold">=</text>
+            <polygon points="460,90 460,150 520,150" fill="#0F766E" fillOpacity="0.22" stroke="#0F766E" strokeWidth="2" />
+            <text x="480" y="138" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[12px] font-bold">L</text>
+            <polygon points="535,90 595,90 595,150" fill="#D49A42" fillOpacity="0.25" stroke="#D49A42" strokeWidth="2" />
+            <text x="576" y="112" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[12px] font-bold">U</text>
+            <text x="480" y="185" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
+              Ly = b → Ux = y
+            </text>
+            <text x="480" y="208" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10.5px]">
+              {isFa ? 'حل سریع چند ترکیب بار در FEM' : 'Fast multi-load-case FEM solve'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_e_slope_field' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'میدان شیب معادله دیفرانسیل مرتبه اول و همگرایی به تعادل ماندگار' : 'First-Order ODE Slope Field & Convergence to Steady Equilibrium'}
+            </text>
+            <line x1="65" y1="225" x2="585" y2="225" stroke="#64748B" strokeWidth="1.6" />
+            <line x1="65" y1="45" x2="65" y2="225" stroke="#64748B" strokeWidth="1.6" />
+            <line x1="65" y1="130" x2="585" y2="130" stroke="#D49A42" strokeWidth="1.8" strokeDasharray="6 4" />
+            <text x="580" y="122" textAnchor="end" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'تراز تعادل y∞ = q/k' : 'Steady State y∞ = q/k'}
+            </text>
+            {/* Decay curve from above */}
+            <path d="M 65 62 C 170 72, 270 116, 560 128" fill="none" stroke="#173B59" strokeWidth="2.8" />
+            <circle cx="65" cy="62" r="4.5" fill="#173B59" />
+            {/* Growth curve from below */}
+            <path d="M 65 205 C 170 192, 270 144, 560 132" fill="none" stroke="#0F766E" strokeWidth="2.8" />
+            <circle cx="65" cy="205" r="4.5" fill="#0F766E" />
+            {/* Slope ticks */}
+            {[120, 200, 280, 360, 440, 520].map((tx) => (
+              <g key={tx}>
+                <line x1={tx - 8} y1="74" x2={tx + 8} y2="84" stroke="#94A3B8" strokeWidth="1.5" />
+                <line x1={tx - 8} y1="186" x2={tx + 8} y2="176" stroke="#94A3B8" strokeWidth="1.5" />
+                <line x1={tx - 8} y1="130" x2={tx + 8} y2="130" stroke="#D49A42" strokeWidth="1.5" />
+              </g>
+            ))}
+            <text x="325" y="250" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
+              dy/dt = -k y + q · y(t) = y∞ + (y₀ - y∞) e^(-kt)
+            </text>
+          </>
+        )}
+
+        {type === 'math_e_damping_regimes' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'سه رژیم میرایی در معادله حرکت مرتبه دوم (m u″ + c u′ + k u = 0)' : 'Damping Regimes in 2nd-Order Structural ODE (m u″ + c u′ + k u = 0)'}
+            </text>
+            <line x1="65" y1="145" x2="585" y2="145" stroke="#64748B" strokeWidth="1.4" />
+            <line x1="65" y1="45" x2="65" y2="230" stroke="#64748B" strokeWidth="1.6" />
+            {/* Underdamped oscillating curve */}
+            <path d="M 65 65 Q 115 215, 165 145 T 265 145 T 365 145 T 465 145 T 565 145" fill="none" stroke="#173B59" strokeWidth="2.8" />
+            {/* Decay envelope */}
+            <path d="M 65 65 Q 200 112, 565 142" fill="none" stroke="#D49A42" strokeWidth="1.5" strokeDasharray="5 4" />
+            {/* Critically damped */}
+            <path d="M 65 65 C 125 68, 175 138, 320 144 L 565 145" fill="none" stroke="#0F766E" strokeWidth="2.6" />
+            {/* Overdamped */}
+            <path d="M 65 65 C 165 78, 290 120, 565 140" fill="none" stroke="#E11D48" strokeWidth="2.2" strokeDasharray="6 3" />
+            <text x="195" y="76" className="fill-[#173B59] dark:fill-sky-300 text-[11px] font-bold">
+              {isFa ? 'زیربحرانی (0 < ζ < 1)' : 'Underdamped (0 < ζ < 1)'}
+            </text>
+            <text x="330" y="132" className="fill-teal-700 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'بحرانی (ζ = 1)' : 'Critical (ζ = 1)'}
+            </text>
+            <text x="415" y="108" className="fill-rose-600 dark:fill-rose-400 text-[11px] font-bold">
+              {isFa ? 'فوق‌بحرانی (ζ > 1)' : 'Overdamped (ζ > 1)'}
+            </text>
+            <text x="325" y="252" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
+              r = -ζ ωₙ ± ωₙ √(ζ² - 1) · Envelope: ±A e^(-ζ ωₙ t)
+            </text>
+          </>
+        )}
+
+        {type === 'math_e_bvp_laplace' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'مسئله مقدار مرزی تیر/کمانش ستون (BVP) و نگاشت لاپلاس به حوزه s' : 'Beam/Buckling Boundary Value Problem (BVP) & Laplace s-Domain Mapping'}
+            </text>
+            {/* Left: Euler Column Buckling BVP */}
+            <rect x="35" y="50" width="265" height="190" rx="12" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.6" />
+            <text x="167" y="72" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">
+              {isFa ? 'کمانش اویلر (BVP با مقادیر ویژه)' : 'Euler Buckling (BVP Eigenvalues)'}
+            </text>
+            <line x1="125" y1="88" x2="125" y2="205" stroke="#94A3B8" strokeDasharray="4 4" strokeWidth="1.4" />
+            <path d="M 125 88 Q 185 146, 125 205" fill="none" stroke="#D49A42" strokeWidth="3" />
+            <circle cx="125" cy="88" r="4" fill="#173B59" />
+            <circle cx="125" cy="205" r="4" fill="#173B59" />
+            <text x="225" y="135" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10.5px] font-mono">
+              EI y″ + P y = 0
+            </text>
+            <text x="225" y="155" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-mono font-bold">
+              P_cr = π²EI / (KL)²
+            </text>
+            <text x="167" y="226" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+              y(0) = 0,  y(L) = 0
+            </text>
+
+            {/* Right: Laplace Transform Box */}
+            <rect x="335" y="50" width="270" height="190" rx="12" fill="#0F766E" fillOpacity="0.07" stroke="#0F766E" strokeWidth="1.6" />
+            <text x="470" y="72" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11.5px] font-bold">
+              {isFa ? 'تبدیل لاپلاس: ODE زمانی ← جبر در حوزه s' : 'Laplace Transform: Time ODE → s-Algebra'}
+            </text>
+            <rect x="355" y="92" width="100" height="44" rx="8" fill="#FFFFFF" stroke="#173B59" strokeWidth="1.5" />
+            <text x="405" y="118" textAnchor="middle" className="fill-[#173B59] text-[11px] font-bold">ODE: y(t)</text>
+            <line x1="457" y1="114" x2="490" y2="114" stroke="#D49A42" strokeWidth="2.4" markerEnd="url(#mathArrowGold)" />
+            <rect x="494" y="92" width="96" height="44" rx="8" fill="#FFFFFF" stroke="#0F766E" strokeWidth="1.5" />
+            <text x="542" y="118" textAnchor="middle" className="fill-teal-800 text-[11px] font-bold">Y(s) = H(s)F(s)</text>
+            <text x="470" y="172" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+              L{'{'}y′{'}'} = sY(s) - y(0)
+            </text>
+            <text x="470" y="196" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
+              u(t) = (h * p)(t)  [Duhamel]
+            </text>
+          </>
+        )}
+
+        {type === 'math_f_complex_phasor' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'صفحه مختلط، فرمول اویلر (z = r e^(iθ)) و فازور پاسخ فرکانسی سازه' : 'Complex Plane, Euler Formula (z = r e^(iθ)) & Structural Frequency Phasor'}
+            </text>
+            {/* Left: Argand plane */}
+            <line x1="60" y1="150" x2="290" y2="150" stroke="#64748B" strokeWidth="1.5" />
+            <line x1="175" y1="50" x2="175" y2="235" stroke="#64748B" strokeWidth="1.5" />
+            <circle cx="175" cy="150" r="68" fill="none" stroke="#CBD5E1" strokeWidth="1.4" strokeDasharray="4 3" />
+            <line x1="175" y1="150" x2="228" y2="105" stroke="#173B59" strokeWidth="3" markerEnd="url(#mathArrowNavy)" />
+            <line x1="228" y1="105" x2="228" y2="150" stroke="#0F766E" strokeWidth="1.6" strokeDasharray="3 3" />
+            <text x="285" y="143" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[10.5px] font-bold">Re(z)</text>
+            <text x="182" y="60" className="fill-slate-600 dark:fill-slate-300 text-[10.5px] font-bold">Im(z)</text>
+            <text x="236" y="98" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">z = r e^(iθ)</text>
+            <text x="200" y="142" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-bold">θ</text>
+            <text x="175" y="252" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
+              e^(iθ) = cos θ + i sin θ
+            </text>
+
+            {/* Right: Complex Transfer Function H(omega) */}
+            <rect x="335" y="62" width="265" height="158" rx="12" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.6" />
+            <text x="467" y="88" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[12px] font-bold">
+              {isFa ? 'تابع انتقال مختلط در دینامیک سازه' : 'Complex Frequency Response H(ω)'}
+            </text>
+            <text x="467" y="122" textAnchor="middle" className="fill-[#0F766E] dark:fill-teal-300 text-[12px] font-mono font-bold">
+              H(ω) = 1 / [(k - mω²) + i cω]
+            </text>
+            <text x="467" y="156" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[11px]">
+              {isFa ? 'اندازه |H(ω)| = دامنه پاسخ پایدار' : 'Magnitude |H(ω)| = Steady amplitude'}
+            </text>
+            <text x="467" y="182" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px]">
+              {isFa ? 'زاویه arg H(ω) = تأخیر فاز نسبت به بار' : 'Angle arg H(ω) = Phase lag behind load'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_f_fourier_spectrum' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'دوگانگی حوزه زمان و حوزه فرکانس (سری و تبدیل فوریه سیگنال زلزله)' : 'Time-Domain vs. Frequency-Domain Duality (Fourier Series & Seismic Spectrum)'}
+            </text>
+            {/* Left: Time domain wave */}
+            <rect x="35" y="52" width="255" height="175" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.5" />
+            <text x="162" y="72" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">
+              {isFa ? 'حوزه زمان f(t)' : 'Time Domain f(t)'}
+            </text>
+            <line x1="52" y1="145" x2="274" y2="145" stroke="#94A3B8" strokeWidth="1.2" />
+            <path d="M 52 145 L 70 112 L 88 178 L 106 96 L 128 192 L 152 104 L 176 184 L 200 118 L 226 168 L 252 132 L 274 145" fill="none" stroke="#173B59" strokeWidth="2.4" />
+            <text x="162" y="214" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
+              a_g(t) = Σ cₙ cos(nω₀t - φₙ)
+            </text>
+
+            {/* Arrow */}
+            <line x1="296" y1="138" x2="342" y2="138" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+            <text x="319" y="126" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">FFT</text>
+
+            {/* Right: Frequency spectrum */}
+            <rect x="350" y="52" width="255" height="175" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.5" />
+            <text x="477" y="72" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11.5px] font-bold">
+              {isFa ? 'طیف فرکانسی |F(ω)|' : 'Frequency Spectrum |F(ω)|'}
+            </text>
+            <line x1="370" y1="190" x2="585" y2="190" stroke="#64748B" strokeWidth="1.4" />
+            {[
+              { x: 392, h: 32 },
+              { x: 422, h: 68 },
+              { x: 452, h: 98 },
+              { x: 482, h: 52 },
+              { x: 512, h: 28 },
+              { x: 542, h: 16 },
+              { x: 570, h: 10 },
+            ].map((bar, idx) => (
+              <rect
+                key={idx}
+                x={bar.x - 8}
+                y={190 - bar.h}
+                width="16"
+                height={bar.h}
+                rx="2"
+                fill={idx === 2 ? '#D49A42' : '#0F766E'}
+              />
+            ))}
+            <text x="452" y="86" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10px] font-bold">
+              {isFa ? 'فرکانس غالب ω_dom' : 'Dominant ω_dom'}
+            </text>
+            <text x="477" y="214" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
+              F(ω) = ∫ f(t) e^(-iωt) dt
+            </text>
+          </>
+        )}
+
+        {type === 'math_f_pde_civil' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'سه معادله PDE کلاسیک در مهندسی عمران: انتشار (تحکیم)، موج (خاک) و لاپلاس (نشت)' : 'The 3 Canonical Civil PDEs: Diffusion (Consolidation), Wave (Soil) & Laplace (Seepage)'}
+            </text>
+            {/* Box 1: Parabolic (Consolidation / Heat) */}
+            <rect x="26" y="54" width="186" height="186" rx="10" fill="#173B59" fillOpacity="0.07" stroke="#173B59" strokeWidth="1.6" />
+            <text x="119" y="76" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">
+              {isFa ? '۱. سهموی (انتشار/تحکیم)' : '1. Parabolic (Diffusion)'}
+            </text>
+            <text x="119" y="102" textAnchor="middle" className="fill-[#0F766E] dark:fill-teal-300 text-[11px] font-mono font-bold">
+              ∂u/∂t = c_v ∂²u/∂z²
+            </text>
+            <path d="M 48 195 Q 119 125, 190 195" fill="none" stroke="#173B59" strokeWidth="2.4" />
+            <path d="M 48 195 Q 119 158, 190 195" fill="none" stroke="#D49A42" strokeWidth="2" strokeDasharray="4 3" />
+            <text x="119" y="224" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+              {isFa ? 'تحکیم ترزاقی / گرمای بتن' : 'Terzaghi / Mass Concrete'}
+            </text>
+
+            {/* Box 2: Hyperbolic (Wave) */}
+            <rect x="227" y="54" width="186" height="186" rx="10" fill="#0F766E" fillOpacity="0.07" stroke="#0F766E" strokeWidth="1.6" />
+            <text x="320" y="76" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11.5px] font-bold">
+              {isFa ? '۲. هذلولوی (موج برشی)' : '2. Hyperbolic (Wave)'}
+            </text>
+            <text x="320" y="102" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-300 text-[11px] font-mono font-bold">
+              ∂²u/∂t² = V_s² ∂²u/∂z²
+            </text>
+            <path d="M 248 165 Q 272 130, 296 165 T 344 165 T 392 165" fill="none" stroke="#0F766E" strokeWidth="2.5" />
+            <text x="320" y="224" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+              {isFa ? 'انتشار موج زلزله در خاک' : '1D Seismic Site Response'}
+            </text>
+
+            {/* Box 3: Elliptic (Laplace) */}
+            <rect x="428" y="54" width="186" height="186" rx="10" fill="#D49A42" fillOpacity="0.10" stroke="#D49A42" strokeWidth="1.6" />
+            <text x="521" y="76" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11.5px] font-bold">
+              {isFa ? '۳. بیضوی (لاپلاس/نشت)' : '3. Elliptic (Laplace)'}
+            </text>
+            <text x="521" y="102" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-mono font-bold">
+              ∂²h/∂x² + ∂²h/∂y² = 0
+            </text>
+            <path d="M 455 135 Q 521 205, 587 135" fill="none" stroke="#173B59" strokeWidth="2" />
+            <path d="M 472 135 Q 521 182, 570 135" fill="none" stroke="#173B59" strokeWidth="2" />
+            <line x1="521" y1="125" x2="521" y2="195" stroke="#D49A42" strokeWidth="1.8" strokeDasharray="3 3" />
+            <text x="521" y="224" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+              {isFa ? 'شبکه جریان نشت زیر سد' : 'Steady Dam Seepage'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_g_error_conditioning' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'تقابل خطای برش و خطای گردکردن (منحنی V) + عدد شرطی ماتریس سختی' : 'Truncation vs. Round-off Error (V-Curve) & Stiffness Conditioning'}
+            </text>
+            {/* Left: V-Curve */}
+            <rect x="24" y="42" width="292" height="205" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.4" />
+            <text x="170" y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              {isFa ? 'خطای کل در مقیاس لگاریتمی log(E) بر حسب log(h)' : 'Total Error log(E) vs. Step log(h)'}
+            </text>
+            <line x1="54" y1="212" x2="296" y2="212" stroke="#64748B" strokeWidth="1.3" />
+            <line x1="54" y1="78" x2="54" y2="212" stroke="#64748B" strokeWidth="1.3" />
+            <path d="M 74 96 L 166 190 L 280 94" fill="none" stroke="#0F766E" strokeWidth="2.6" />
+            <line x1="166" y1="84" x2="166" y2="212" stroke="#D49A42" strokeWidth="1.5" strokeDasharray="4 3" />
+            <circle cx="166" cy="190" r="4.5" fill="#D49A42" />
+            <text x="108" y="114" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[9.5px] font-bold">
+              {isFa ? 'غالبیت گردکردن' : 'Round-off'}
+            </text>
+            <text x="235" y="114" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[9.5px] font-bold">
+              {isFa ? 'غالبیت برش' : 'Truncation'}
+            </text>
+            <text x="166" y="229" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">
+              h* (optimal)
+            </text>
+
+            {/* Right: Ill-conditioned 2-spring system */}
+            <rect x="332" y="42" width="284" height="205" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.4" />
+            <text x="474" y="62" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'بدشرطی در سازه: نسبت سختی k₁/k₂ = 10⁶' : 'Ill-Conditioned Structure: k₁/k₂ = 10⁶'}
+            </text>
+            <rect x="352" y="102" width="16" height="52" fill="#475569" rx="2" />
+            <rect x="368" y="116" width="84" height="24" rx="4" fill="#173B59" />
+            <text x="410" y="132" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">k₁ = 10⁸</text>
+            <circle cx="462" cy="128" r="7" fill="#D49A42" />
+            <path d="M 469 128 L 484 118 L 498 138 L 512 118 L 526 138 L 540 128" fill="none" stroke="#0F766E" strokeWidth="2.2" />
+            <circle cx="546" cy="128" r="7" fill="#0F766E" />
+            <text x="505" y="156" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[10px] font-mono font-bold">k₂ = 10²</text>
+            <text x="474" y="190" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-mono font-bold">
+              κ₂(K) ≈ k₁/k₂ ⇒ log₁₀(κ) ≈ 6 digits lost
+            </text>
+            <text x="474" y="216" textAnchor="middle" className="fill-slate-600 dark:text-slate-300 text-[10px]">
+              {isFa ? 'تفاوت سختی شدید موجب بزرگنمایی خطای عددی می‌شود' : 'Extreme stiffness contrast amplifies numerical error'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_g_root_quadrature' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'ریشه‌یابی نیوتن-رافسون (کلبروک-وایت) و انتگرال‌گیری عددی سیمپسون/گاوس' : 'Newton-Raphson Root-Finding & Simpson/Gauss Numerical Quadrature'}
+            </text>
+            {/* Left: Newton-Raphson */}
+            <rect x="24" y="42" width="290" height="205" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.4" />
+            <text x="169" y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              {isFa ? 'همگرایی درجه دوم نیوتن-رافسون' : 'Quadratic Newton-Raphson Steps'}
+            </text>
+            <line x1="44" y1="186" x2="296" y2="186" stroke="#64748B" strokeWidth="1.4" />
+            <path d="M 60 218 Q 165 182, 272 78" fill="none" stroke="#173B59" strokeWidth="2.4" />
+            {/* Tangent from x0 */}
+            <line x1="252" y1="98" x2="184" y2="186" stroke="#D49A42" strokeWidth="2" strokeDasharray="4 2" />
+            <circle cx="252" cy="98" r="4" fill="#D49A42" />
+            <circle cx="184" cy="186" r="4" fill="#0F766E" />
+            <circle cx="132" cy="186" r="4.5" fill="#DC2626" />
+            <text x="252" y="204" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">x₀</text>
+            <text x="184" y="204" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-mono">x₁</text>
+            <text x="132" y="204" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[10px] font-mono font-bold">x*</text>
+            <text x="169" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              xₙ₊₁ = xₙ − f(xₙ)/f&apos;(xₙ)
+            </text>
+
+            {/* Right: Gauss / Simpson Quadrature */}
+            <rect x="330" y="42" width="286" height="205" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.4" />
+            <text x="473" y="62" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'انتگرال‌گیری عددی در FEM و احجام خاکی' : 'Gauss Quadrature (FEM) & Simpson Rule'}
+            </text>
+            <line x1="354" y1="190" x2="594" y2="190" stroke="#64748B" strokeWidth="1.4" />
+            <path d="M 366 190 L 366 140 Q 473 72, 580 132 L 580 190 Z" fill="#0F766E" fillOpacity="0.16" stroke="#0F766E" strokeWidth="2" />
+            <line x1="428" y1="110" x2="428" y2="190" stroke="#D49A42" strokeWidth="2" strokeDasharray="3 3" />
+            <line x1="518" y1="108" x2="518" y2="190" stroke="#D49A42" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="428" cy="110" r="4.5" fill="#D49A42" />
+            <circle cx="518" cy="108" r="4.5" fill="#D49A42" />
+            <text x="428" y="206" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[9.5px] font-mono">ξ₁=-1/√3</text>
+            <text x="518" y="206" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[9.5px] font-mono">ξ₂=+1/√3</text>
+            <text x="473" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              ∫ f(ξ)dξ ≈ Σ wᵢ f(ξᵢ)
+            </text>
+          </>
+        )}
+
+        {type === 'math_g_ode_fdm' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'گام‌برداری عددی ODE (اویلر در برابر RK4) و شبکه تفاضل محدود ۵نقطه‌ای PDE' : 'Numerical ODE Stepping (Euler vs. RK4) & 5-Point FDM Stencil'}
+            </text>
+            {/* Left: Euler vs RK4 */}
+            <rect x="24" y="42" width="290" height="205" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.4" />
+            <text x="169" y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              {isFa ? 'اویلر (۱ شیب) در برابر رانگ-کوتا (۴ شیب)' : 'Euler (1 Slope) vs. RK4 (4 Slopes)'}
+            </text>
+            <line x1="48" y1="205" x2="294" y2="205" stroke="#64748B" strokeWidth="1.3" />
+            <path d="M 60 88 Q 145 162, 282 194" fill="none" stroke="#173B59" strokeWidth="2.4" />
+            <path d="M 60 88 L 135 178 L 210 156 L 282 204" fill="none" stroke="#DC2626" strokeWidth="2" strokeDasharray="5 3" />
+            <circle cx="135" cy="144" r="4" fill="#0F766E" />
+            <circle cx="210" cy="175" r="4" fill="#0F766E" />
+            <circle cx="282" cy="194" r="4" fill="#0F766E" />
+            <text x="232" y="138" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[10px] font-bold">
+              {isFa ? 'انحراف اویلر (O(h))' : 'Euler Drift O(h)'}
+            </text>
+            <text x="169" y="228" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-bold">
+              {isFa ? 'نقاط سبز: RK4 منطبق بر منحنی دقیق O(h⁴)' : 'Teal dots: RK4 tracking exact O(h⁴)'}
+            </text>
+
+            {/* Right: 5-point FDM Stencil */}
+            <rect x="330" y="42" width="286" height="205" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.4" />
+            <text x="473" y="62" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'الگوی ۵نقطه‌ای تفاضل محدود (نشت لاپلاس)' : '5-Point FDM Stencil (Laplace Seepage)'}
+            </text>
+            <line x1="413" y1="142" x2="533" y2="142" stroke="#173B59" strokeWidth="2" />
+            <line x1="473" y1="88" x2="473" y2="196" stroke="#173B59" strokeWidth="2" />
+            <circle cx="473" cy="142" r="10" fill="#D49A42" />
+            <circle cx="413" cy="142" r="7" fill="#0F766E" />
+            <circle cx="533" cy="142" r="7" fill="#0F766E" />
+            <circle cx="473" cy="88" r="7" fill="#0F766E" />
+            <circle cx="473" cy="196" r="7" fill="#0F766E" />
+            <text x="473" y="146" textAnchor="middle" className="fill-white text-[9.5px] font-mono font-bold">i,j</text>
+            <text x="380" y="146" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i-1,j</text>
+            <text x="566" y="146" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i+1,j</text>
+            <text x="473" y="76" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i,j+1</text>
+            <text x="473" y="213" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i,j-1</text>
+            <text x="473" y="234" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">
+              hᵢ,ⱼ = ¼(hᵢ₊₁,ⱼ + hᵢ₋₁,ⱼ + hᵢ,ⱼ₊₁ + hᵢ,ⱼ₋₁)
+            </text>
+          </>
+        )}
+
+        {type === 'math_j_algorithm_tools' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'نردبان انتخاب ابزار محاسباتی در مهندسی عمران و چرخه تفکر الگوریتمی' : 'Civil Computational Tool Selection Ladder & Algorithmic Cycle'}
+            </text>
+            {[
+              { x: 30, titleFa: '۱. حل دستی و تخمین', titleEn: '1. Hand Check', subFa: 'تعادل، ابعاد، مرتبه بزرگی', subEn: 'Equilibrium & units', color: '#173B59' },
+              { x: 180, titleFa: '۲. صفحه‌گسترده', titleEn: '2. Spreadsheet', subFa: 'جدول طراحی تکراری', subEn: 'Tabular checks', color: '#0F766E' },
+              { x: 330, titleFa: '۳. اسکریپت علمی', titleEn: '3. Octave / Python', subFa: 'ماتریس، ODE، داده', subEn: 'Matrices, ODE, stats', color: '#B45309' },
+              { x: 480, titleFa: '۴. نرم‌افزار FEM', titleEn: '4. Commercial FEM', subFa: 'مدل سه‌بعدی کامل', subEn: 'Full 3D models', color: '#475569' },
+            ].map((b, i) => (
+              <g key={i}>
+                <rect x={b.x} y={64} width="132" height="106" rx="10" fill={b.color} fillOpacity="0.10" stroke={b.color} strokeWidth="1.6" />
+                <text x={b.x + 66} y={98} textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+                  {isFa ? b.titleFa : b.titleEn}
+                </text>
+                <text x={b.x + 66} y={130} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+                  {isFa ? b.subFa : b.subEn}
+                </text>
+                {i < 3 && (
+                  <line x1={b.x + 132} y1={117} x2={b.x + 150} y2={117} stroke="#D49A42" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
+                )}
+              </g>
+            ))}
+            <rect x="64" y="196" width="512" height="44" rx="8" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.2" strokeDasharray="4 3" />
+            <text x="320" y="222" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa
+                ? 'اصل طلایی: ابزار پیچیده‌تر هرگز جایگزین کنترل دستی، تحلیل ابعادی و آزمون حالت مرزی نیست!'
+                : 'Golden Rule: Complex solvers never replace hand checks, unit audits & benchmark verification!'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_j_scientific_stack' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'پشته محاسبات علمی مهندسی عمران: Octave/MATLAB و Python + خط لوله اعتبارسنجی' : 'Civil Scientific Computing Stack: Octave/MATLAB, Python & Verification Pipeline'}
+            </text>
+            {/* Left stack: Octave/MATLAB */}
+            <rect x="28" y="48" width="276" height="114" rx="10" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.5" />
+            <text x="166" y="70" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">
+              GNU Octave / MATLAB
+            </text>
+            <text x="166" y="96" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10.5px] font-mono">
+              u = K \ F;  [V, D] = eig(K, M);
+            </text>
+            <text x="166" y="122" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+              {isFa ? 'جبر ماتریسی برداری، تحلیل مودال و رسم طیف' : 'Vectorized matrices, modal analysis & plotting'}
+            </text>
+            <text x="166" y="144" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-semibold">
+              {isFa ? 'GNU Octave کاملاً رایگان و متن‌باز است' : 'GNU Octave is free & open-source'}
+            </text>
+
+            {/* Right stack: Python */}
+            <rect x="336" y="48" width="276" height="114" rx="10" fill="#0F766E" fillOpacity="0.07" stroke="#0F766E" strokeWidth="1.5" />
+            <text x="474" y="70" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11.5px] font-bold">
+              Scientific Python Ecosystem
+            </text>
+            <text x="474" y="96" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10.5px] font-mono">
+              NumPy · SciPy · SymPy · Matplotlib
+            </text>
+            <text x="474" y="122" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
+              {isFa ? 'حل ODE/بهینه‌سازی، جبر نمادین و داده آزمایشگاهی' : 'ODE/optimization, symbolic checks & lab data'}
+            </text>
+            <text x="474" y="144" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10px] font-semibold">
+              {isFa ? 'مناسب دفترچه‌های محاسباتی بازتولیدپذیر' : 'Ideal for reproducible calculation notebooks'}
+            </text>
+
+            {/* Bottom verification bar */}
+            <rect x="28" y="182" width="584" height="62" rx="10" fill="#D49A42" fillOpacity="0.10" stroke="#D49A42" strokeWidth="1.5" />
+            <text x="320" y="204" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'چهار قفل بازتولیدپذیری و کنترل خطای کد مهندسی' : 'Four Pillars of Reproducible Engineering Code QA'}
+            </text>
+            <text x="320" y="228" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10.5px]">
+              {isFa
+                ? '۱. ثبت صریح واحدهای SI   ·   ۲. تست با حالت تحلیلی بسته   ·   ۳. کنترل باقیمانده ||Ku-F||   ·   ۴. نسخه‌بندی و مستندسازی'
+                : '1. Explicit SI units   ·   2. Analytical benchmark test   ·   3. Residual ||Ku-F|| check   ·   4. Versioned notebook'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_h_distributions' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'توزیع‌های کلیدی احتمال در مهندسی عمران: نرمال (بتن)، پواسون (ترافیک) و گامبل (سیلاب)' : 'Key Civil Distributions: Normal (Concrete), Poisson (Traffic) & Gumbel (Floods)'}
+            </text>
+            {/* Panel 1: Normal / Lognormal */}
+            <rect x="22" y="42" width="188" height="202" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.4" />
+            <text x="116" y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              {isFa ? 'نرمال و لوگ‌نرمال' : 'Normal & Lognormal'}
+            </text>
+            <line x1="36" y1="188" x2="196" y2="188" stroke="#64748B" strokeWidth="1.2" />
+            <path d="M 42 186 C 68 184, 88 86, 116 86 C 144 86, 164 184, 190 186" fill="#173B59" fillOpacity="0.14" stroke="#173B59" strokeWidth="2.2" />
+            <line x1="88" y1="112" x2="88" y2="188" stroke="#D49A42" strokeWidth="1.8" strokeDasharray="3 2" />
+            <text x="88" y="206" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[9.5px] font-mono font-bold">
+              5% (f′c)
+            </text>
+            <text x="116" y="228" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px]">
+              {isFa ? 'مقاومت بتن و خاک' : 'Concrete & Soil Strength'}
+            </text>
+
+            {/* Panel 2: Poisson */}
+            <rect x="226" y="42" width="188" height="202" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.4" />
+            <text x="320" y="62" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'پواسون (گسسته)' : 'Poisson (Discrete)'}
+            </text>
+            <line x1="242" y1="188" x2="398" y2="188" stroke="#64748B" strokeWidth="1.2" />
+            {[
+              { x: 258, h: 24 },
+              { x: 278, h: 58 },
+              { x: 298, h: 86 },
+              { x: 318, h: 94 },
+              { x: 338, h: 72 },
+              { x: 358, h: 44 },
+              { x: 378, h: 22 },
+            ].map((b, i) => (
+              <rect key={i} x={b.x - 6} y={188 - b.h} width="12" height={b.h} rx="2" fill={i === 3 ? '#D49A42' : '#0F766E'} />
+            ))}
+            <text x="320" y="206" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[9.5px] font-mono font-bold">
+              P(k) = λ^k e^(-λ) / k!
+            </text>
+            <text x="320" y="228" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px]">
+              {isFa ? 'ورود خودرو / رخداد زلزله' : 'Traffic Arrivals / Quakes'}
+            </text>
+
+            {/* Panel 3: Gumbel Extreme Value */}
+            <rect x="430" y="42" width="188" height="202" rx="10" fill="#D49A42" fillOpacity="0.09" stroke="#D49A42" strokeWidth="1.4" />
+            <text x="524" y="62" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'گامبل (مقادیر حدی)' : 'Gumbel (Extreme Value)'}
+            </text>
+            <line x1="444" y1="188" x2="604" y2="188" stroke="#64748B" strokeWidth="1.2" />
+            <path d="M 450 186 C 464 184, 474 90, 494 90 C 516 90, 540 166, 600 184" fill="#D49A42" fillOpacity="0.22" stroke="#B45309" strokeWidth="2.2" />
+            <line x1="566" y1="145" x2="566" y2="188" stroke="#DC2626" strokeWidth="1.8" strokeDasharray="3 2" />
+            <text x="566" y="206" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-mono font-bold">
+              Q₁₀₀ (T=100yr)
+            </text>
+            <text x="524" y="228" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px]">
+              {isFa ? 'سیلاب و باد حداکثر سالانه' : 'Annual Peak Flood & Wind'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_h_ci_regression' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'فاصله اطمینان نمونه‌گیری (1/√n) و برازش کمترین مربعات موهر-کولمب (OLS)' : 'Sampling Confidence Interval (1/√n) & Mohr-Coulomb OLS Regression'}
+            </text>
+            {/* Left: CI shrinking with n */}
+            <rect x="24" y="42" width="286" height="202" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.4" />
+            <text x="167" y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              {isFa ? 'کاهش عرض فاصله اطمینان با رشد حجم نمونه n' : 'CI Narrowing as Sample Size n Grows'}
+            </text>
+            <line x1="167" y1="78" x2="167" y2="210" stroke="#0F766E" strokeWidth="1.6" strokeDasharray="4 3" />
+            <text x="167" y="226" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[10px] font-mono font-bold">
+              {isFa ? 'میانگین واقعی μ' : 'True Mean μ'}
+            </text>
+            {[
+              { y: 102, hw: 88, label: 'n = 9' },
+              { y: 142, hw: 44, label: 'n = 36' },
+              { y: 182, hw: 22, label: 'n = 144' },
+            ].map((row, idx) => (
+              <g key={idx}>
+                <line x1={167 - row.hw} y1={row.y} x2={167 + row.hw} y2={row.y} stroke="#D49A42" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="167" cy={row.y} r="4" fill="#173B59" />
+                <text x="50" y={row.y + 4} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px] font-mono font-bold">
+                  {row.label}
+                </text>
+              </g>
+            ))}
+
+            {/* Right: OLS Regression + Residuals */}
+            <rect x="330" y="42" width="286" height="202" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.4" />
+            <text x="473" y="62" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'رگرسیون کمترین مربعات: τ_f = c + σ_n tan(φ)' : 'OLS Fit: τ_f = c + σ_n tan(φ)'}
+            </text>
+            <line x1="358" y1="205" x2="594" y2="205" stroke="#64748B" strokeWidth="1.3" />
+            <line x1="358" y1="78" x2="358" y2="205" stroke="#64748B" strokeWidth="1.3" />
+            <line x1="358" y1="184" x2="586" y2="92" stroke="#173B59" strokeWidth="2.4" />
+            {[
+              { x: 390, y: 164, yhat: 171 },
+              { x: 432, y: 162, yhat: 154 },
+              { x: 474, y: 129, yhat: 137 },
+              { x: 516, y: 128, yhat: 120 },
+              { x: 558, y: 97, yhat: 103 },
+            ].map((pt, i) => (
+              <g key={i}>
+                <line x1={pt.x} y1={pt.y} x2={pt.x} y2={pt.yhat} stroke="#DC2626" strokeWidth="1.6" strokeDasharray="2.5 2" />
+                <circle cx={pt.x} cy={pt.y} r="4.5" fill="#D49A42" stroke="#FFFFFF" strokeWidth="1.2" />
+              </g>
+            ))}
+            <text x="473" y="226" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10px] font-mono">
+              min Σ e_i² = min Σ (y_i − ŷ_i)²
+            </text>
+          </>
+        )}
+
+        {type === 'math_h_reliability_mc' && (
+          <>
+            <text x="320" y="22" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-100 text-[13px] font-bold">
+              {isFa ? 'قابلیت اعتماد سازه: هم‌پوشانی مقاومت R و بار S، شاخص β و شبیه‌سازی مونت‌کارلو' : 'Structural Reliability: R vs. S Overlap, Reliability Index β & Monte Carlo'}
+            </text>
+            {/* Left: Overlapping R & S */}
+            <rect x="24" y="42" width="288" height="202" rx="10" fill="#173B59" fillOpacity="0.05" stroke="#173B59" strokeWidth="1.4" />
+            <text x="168" y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
+              {isFa ? 'توزیع بار S و مقاومت R' : 'Load S & Resistance R PDFs'}
+            </text>
+            <line x1="40" y1="196" x2="296" y2="196" stroke="#64748B" strokeWidth="1.3" />
+            {/* S bell */}
+            <path d="M 46 195 C 74 192, 92 94, 122 94 C 152 94, 170 192, 198 195" fill="#D49A42" fillOpacity="0.22" stroke="#D49A42" strokeWidth="2.2" />
+            {/* R bell */}
+            <path d="M 134 195 C 162 192, 182 94, 212 94 C 242 94, 260 192, 288 195" fill="#173B59" fillOpacity="0.20" stroke="#173B59" strokeWidth="2.2" />
+            <text x="115" y="88" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-bold">S</text>
+            <text x="218" y="88" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-300 text-[10.5px] font-bold">R</text>
+            <text x="166" y="182" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
+              {isFa ? 'تداخل (R < S)' : 'Overlap'}
+            </text>
+            <text x="168" y="224" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              P_f = P(R − S &lt; 0)
+            </text>
+
+            {/* Right: Safety Margin M = R - S */}
+            <rect x="328" y="42" width="288" height="202" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.4" />
+            <text x="472" y="62" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'حاشیه ایمنی M = R − S و شاخص β' : 'Safety Margin M = R − S & Index β'}
+            </text>
+            <line x1="344" y1="196" x2="600" y2="196" stroke="#64748B" strokeWidth="1.3" />
+            {/* Failure tail shading M < 0 */}
+            <path d="M 356 195 C 378 193, 396 178, 412 152 L 412 195 Z" fill="#DC2626" fillOpacity="0.55" />
+            {/* Full M curve */}
+            <path d="M 356 195 C 398 192, 434 90, 488 90 C 542 90, 566 192, 594 195" fill="none" stroke="#0F766E" strokeWidth="2.4" />
+            {/* Zero limit state line */}
+            <line x1="412" y1="84" x2="412" y2="196" stroke="#DC2626" strokeWidth="1.8" strokeDasharray="4 3" />
+            {/* Mean M line */}
+            <line x1="488" y1="84" x2="488" y2="196" stroke="#173B59" strokeWidth="1.5" strokeDasharray="3 3" />
+            {/* Beta arrow */}
+            <line x1="414" y1="126" x2="486" y2="126" stroke="#D49A42" strokeWidth="2.2" />
+            <text x="450" y="118" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-mono font-bold">
+              β·σ_M
+            </text>
+            <text x="386" y="182" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-bold">P_f</text>
+            <text x="412" y="210" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-mono">0</text>
+            <text x="488" y="210" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[9.5px] font-mono">μ_M</text>
+            <text x="472" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              β = μ_M / σ_M ⇒ P_f = Φ(−β)
             </text>
           </>
         )}

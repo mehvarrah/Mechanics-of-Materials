@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath } from './TextbookMath';
+import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
 import { readLastStudiedLesson } from '../lib/study_progress';
 import {
   UNIVERSITY_FACULTIES,
@@ -744,51 +745,96 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </div>
         </div>
 
-        {/* Sleek, Single-Level Pure White Cards (#FFFFFF) with Steel Gray Hairlines */}
+        {/* Architectural Civil Engineering Faculty Entry Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-          {visibleFaculties.map((fac) => (
-            <button
-              key={fac.id}
-              type="button"
-              onClick={() => onOpenFaculties(fac.id)}
-              className={`group text-start bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] ${UNIFIED_FACULTY_HOVER} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer shadow-xs`}
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
-                  <span className={`font-bold ${UNIFIED_FACULTY_CODE}`}>
-                    {fac.code}
-                  </span>
-                  <span>
-                    {fac.subtopics.length} {uiLang === 'fa' ? 'درس' : 'lessons'}
-                  </span>
-                </div>
+          {visibleFaculties.map((fac) => {
+            const activeLessons = fac.subtopics.filter((s) => s.status !== 'upcoming').length;
+            const totalLessons = fac.subtopics.length;
+            const readinessRatio = totalLessons > 0 ? Math.round((activeLessons / totalLessons) * 100) : 0;
 
-                <div className="space-y-0.5">
-                  <h3 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors">
-                    {langMode === 'en' ? fac.titleEn : fac.titleFa}
-                  </h3>
-                  {langMode === 'bi' && (
-                    <div className="text-xs text-[#647783] dark:text-[#94A8B6] truncate" dir="ltr">
-                      {fac.titleEn}
+            return (
+              <button
+                key={fac.id}
+                type="button"
+                onClick={() => onOpenFaculties(fac.id)}
+                className={`group relative overflow-hidden text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] ${UNIFIED_FACULTY_HOVER} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(15,39,59,0.2)] dark:hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.55)] cursor-pointer shadow-xs motion-reduce:transform-none`}
+              >
+                <FacultyCardHoverChrome isRtl={isRtl} />
+
+                <div className="relative z-10 space-y-3.5">
+                  {/* Emblem Medallion + Clean Unboxed Metadata */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <FacultyEmblemBadge facultyId={fac.id} size="md" />
+                      <div className="min-w-0 space-y-0.5">
+                        <div className={`text-xs font-mono-tabular font-bold ${UNIFIED_FACULTY_CODE}`}>
+                          {String(fac.num).padStart(2, '0')} · {fac.code}
+                        </div>
+                        <div className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
+                          {totalLessons} {uiLang === 'fa' ? 'سرفصل درسی' : 'lessons'}
+                          <span aria-hidden="true"> · </span>
+                          {fac.canonicalAssets.length} {uiLang === 'fa' ? 'منبع' : 'assets'}
+                        </div>
+                      </div>
                     </div>
-                  )}
+                  </div>
+
+                  {/* Faculty Title & Summary */}
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors leading-snug">
+                      {langMode === 'en' ? fac.titleEn : fac.titleFa}
+                    </h3>
+                    {langMode === 'bi' && (
+                      <div className="text-xs text-[#647783] dark:text-[#94A8B6] truncate" dir="ltr">
+                        {fac.titleEn}
+                      </div>
+                    )}
+                    <p className="text-[13px] sm:text-sm text-[#1A242D]/80 dark:text-[#CBD6DF] leading-[1.8] line-clamp-2 pt-0.5">
+                      {langMode === 'en' ? fac.summaryEn : fac.summaryFa}
+                    </p>
+                  </div>
                 </div>
 
-                <p className="text-[13px] sm:text-sm text-[#1A242D]/80 dark:text-[#CBD6DF] leading-[1.8] line-clamp-2">
-                  {langMode === 'en' ? fac.summaryEn : fac.summaryFa}
-                </p>
-              </div>
+                {/* Footer Action Strip with Subtle Readiness Line */}
+                <div className="relative z-10 space-y-2.5 pt-1">
+                  <svg
+                    viewBox="0 0 100 2"
+                    preserveAspectRatio="none"
+                    className="w-full h-[2px] rounded-full overflow-hidden block"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="0"
+                      y="0"
+                      width="100"
+                      height="2"
+                      className="fill-[#647783]/15 dark:fill-[#243B4E]"
+                    />
+                    <rect
+                      x={isRtl ? 100 - Math.max(readinessRatio, 12) : 0}
+                      y="0"
+                      width={Math.max(readinessRatio, 12)}
+                      height="2"
+                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-200"
+                    />
+                  </svg>
 
-              <div className="flex items-center justify-between text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] pt-2 border-t border-[#647783]/12 dark:border-[#243B4E]">
-                <span>{uiLang === 'fa' ? 'مشاهده سرفصل‌ها' : 'Open Faculty'}</span>
-                {isRtl ? (
-                  <ChevronLeft className="w-4 h-4 text-[#D49A42] transition-transform group-hover:-translate-x-0.5" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-[#D49A42] transition-transform group-hover:translate-x-0.5" />
-                )}
-              </div>
-            </button>
-          ))}
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span className="transition-colors group-hover:text-[#0F273B] dark:group-hover:text-[#ECC789]">
+                      {uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}
+                    </span>
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#F4F6F8] dark:bg-[#0D1C29] border border-[#647783]/18 dark:border-[#243B4E] group-hover:bg-[#173B59] group-hover:border-[#173B59] dark:group-hover:bg-[#D49A42] dark:group-hover:border-[#D49A42] transition-colors duration-200">
+                      {isRtl ? (
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none" />
+                      ) : (
+                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 

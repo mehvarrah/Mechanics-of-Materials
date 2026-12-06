@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
 
 interface CivilIntroViewProps {
@@ -570,30 +570,41 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {UNIVERSITY_FACULTIES.map((fac) => {
             const pitch = SIMPLE_FACULTY_PITCH[fac.id] || { fa: fac.summaryFa, en: fac.summaryEn };
+            const isRtlCard = uiLang === 'fa';
             return (
               <button
                 key={fac.id}
                 type="button"
                 onClick={() => onOpenFaculty(fac.id)}
-                className="text-start rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-600 bg-slate-50/70 dark:bg-[#0B1722] p-4 flex items-start justify-between gap-3 transition-colors cursor-pointer"
+                className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
               >
-                <div className="space-y-1 min-w-0">
-                  <div className="text-[11px] font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
-                    {fac.code} · {uiLang === 'fa' ? `دانشکده ${fac.num}` : `Faculty ${fac.num}`}
+                <FacultyCardHoverChrome isRtl={isRtlCard} />
+
+                <div className="relative z-10 flex items-start gap-3 min-w-0">
+                  <FacultyEmblemBadge facultyId={fac.id} size="sm" className="mt-0.5" />
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                      {String(fac.num).padStart(2, '0')} · {fac.code}
+                    </div>
+                    <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors">
+                      {langMode === 'en' ? fac.titleEn : fac.titleFa}
+                    </div>
+                    <p className="text-xs text-[#1A242D]/78 dark:text-[#CBD6DF] leading-relaxed">
+                      {langMode === 'en' ? pitch.en : pitch.fa}
+                    </p>
                   </div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">
-                    {langMode === 'en' ? fac.titleEn : fac.titleFa}
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {langMode === 'en' ? pitch.en : pitch.fa}
-                  </p>
                 </div>
-                <span className="shrink-0 text-xs font-semibold text-teal-700 dark:text-teal-400 mt-1 flex items-center gap-1 whitespace-nowrap">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>{uiLang === 'fa' ? 'درسنامه' : 'Read'}</span>
+
+                <span className="relative z-10 shrink-0 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] mt-1 inline-flex items-center gap-1 whitespace-nowrap">
+                  <span>{uiLang === 'fa' ? 'ورود' : 'Open'}</span>
+                  {isRtlCard ? (
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none" />
+                  ) : (
+                    <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
+                  )}
                 </span>
               </button>
             );

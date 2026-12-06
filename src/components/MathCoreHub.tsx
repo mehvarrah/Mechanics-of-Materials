@@ -20,6 +20,10 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { MathCalculusLab, type MathCalculusLabTab } from './MathCalculusLab';
+import { MathLinearAlgebraLab, type MathLinearAlgebraLabTab } from './MathLinearAlgebraLab';
+import { MathOdeFourierLab, type MathOdeFourierLabTab } from './MathOdeFourierLab';
+import { MathNumericalLab, type MathNumericalLabTab } from './MathNumericalLab';
+import { MathStatsLab, type MathStatsLabTab } from './MathStatsLab';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import {
   FAC12_BIBLIOGRAPHY,
@@ -73,7 +77,13 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
     () => Boolean(readMathMasteryState().placementEvaluatedAt)
   );
   const [bibFilter, setBibFilter] = useState<'all' | 'free' | 'commercial'>('all');
-  const [activeCalcLab, setActiveCalcLab] = useState<MathCalculusLabTab | null>('deriv_lab');
+  const [activeLab, setActiveLab] = useState<
+    | { kind: 'calc'; tab: MathCalculusLabTab }
+    | { kind: 'linalg'; tab: MathLinearAlgebraLabTab }
+    | { kind: 'ode_fourier'; tab: MathOdeFourierLabTab }
+    | { kind: 'numerical'; tab: MathNumericalLabTab }
+    | { kind: 'stats'; tab: MathStatsLabTab }
+  >({ kind: 'stats', tab: 'stats_dist_lab' });
 
   useEffect(() => {
     const sync = () => {
@@ -227,7 +237,12 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             <span>
               {t(`دروس منتشرشده: ${publishedMathCount}`, `Published lessons: ${publishedMathCount}`)}
             </span>
-            <span>{t('۱۵ آزمایشگاه برنامه‌ریزی‌شده', '15 Planned Labs')}</span>
+            <span>
+              {t(
+                `${FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length} از ۱۵ آزمایشگاه فعال`,
+                `${FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length} / 15 Labs Active`
+              )}
+            </span>
           </div>
         </div>
       </div>
@@ -774,25 +789,54 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
         <div className="space-y-5">
           <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             {t(
-              'آزمایشگاه‌های ۱ تا ۳ (مشتق، انتگرال و چندمتغیره) در فاز ۳ فعال شده‌اند و هم‌اکنون در همین صفحه و درون دروس مسیرهای B و C قابل اجرا هستند. ۱۲ آزمایشگاه بعدی در فازهای ۴ تا ۹ به‌تدریج فعال می‌شوند.',
-              'Labs 1–3 (Derivative, Integral, and Multivariable Gradient) are now active right here and inside Tracks B & C lessons. Remaining labs activate across Phases 4–9.'
+              'آزمایشگاه‌های ۱ تا ۱۳ (حسابان، جبر خطی و مودال، ODE و فوریه، حل عددی اویلر/RK4، خطای برش/بدشرطی، توزیع‌های آماری و فاصله اطمینان، مونت‌کارلو و قابلیت اعتماد β، و رگرسیون OLS و باقیمانده‌ها) هم‌اکنون فعال شده‌اند و در همین صفحه و درون دروس مسیرهای B تا H و J قابل اجرا هستند. ۲ آزمایشگاه نهایی (بهینه‌سازی و مدل‌سازی عمران) در فازهای ۸ و ۹ فعال می‌شوند.',
+              'Labs 1–13 (Calculus, Linear Algebra/Modal, ODE/Fourier, Numerical Euler/RK4, Error/Conditioning, Probability Distributions & CI, Monte Carlo Reliability β, and OLS Regression & Residuals) are now active here and inside Tracks B–H & J. Final 2 labs activate in Phases 8–9.'
             )}
           </div>
 
-          {activeCalcLab && (
-            <MathCalculusLab key={activeCalcLab} langMode={langMode} defaultTab={activeCalcLab} />
+          {activeLab.kind === 'calc' ? (
+            <MathCalculusLab key={`calc-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
+          ) : activeLab.kind === 'linalg' ? (
+            <MathLinearAlgebraLab key={`linalg-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
+          ) : activeLab.kind === 'ode_fourier' ? (
+            <MathOdeFourierLab key={`ode-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
+          ) : activeLab.kind === 'numerical' ? (
+            <MathNumericalLab key={`num-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
+          ) : (
+            <MathStatsLab key={`stats-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {searchResult.labs.map((lab) => {
-              const labTabMap: Record<string, MathCalculusLabTab> = {
-                lab_derivative: 'deriv_lab',
-                lab_integral: 'integral_lab',
-                lab_multivar: 'multivar_lab',
+              const labTargetMap: Record<
+                string,
+                | { kind: 'calc'; tab: MathCalculusLabTab }
+                | { kind: 'linalg'; tab: MathLinearAlgebraLabTab }
+                | { kind: 'ode_fourier'; tab: MathOdeFourierLabTab }
+                | { kind: 'numerical'; tab: MathNumericalLabTab }
+                | { kind: 'stats'; tab: MathStatsLabTab }
+              > = {
+                lab_derivative: { kind: 'calc', tab: 'deriv_lab' },
+                lab_integral: { kind: 'calc', tab: 'integral_lab' },
+                lab_multivar: { kind: 'calc', tab: 'multivar_lab' },
+                lab_matrix_transform: { kind: 'linalg', tab: 'matrix_transform_lab' },
+                lab_eigen: { kind: 'linalg', tab: 'eigen_modal_lab' },
+                lab_ode: { kind: 'ode_fourier', tab: 'ode_slope_lab' },
+                lab_vibration_math: { kind: 'ode_fourier', tab: 'vibration_ode_lab' },
+                lab_fourier: { kind: 'ode_fourier', tab: 'fourier_lab' },
+                lab_ode_numeric: { kind: 'numerical', tab: 'ode_numeric_lab' },
+                lab_numeric_error: { kind: 'numerical', tab: 'numeric_error_lab' },
+                lab_stats_dist: { kind: 'stats', tab: 'stats_dist_lab' },
+                lab_montecarlo: { kind: 'stats', tab: 'montecarlo_lab' },
+                lab_regression: { kind: 'stats', tab: 'regression_lab' },
               };
-              const mappedTab = labTabMap[lab.id];
-              const isActive = lab.status === 'active' && Boolean(mappedTab);
-              const isSelected = isActive && activeCalcLab === mappedTab;
+              const mappedTarget = labTargetMap[lab.id];
+              const isActive = lab.status === 'active' && Boolean(mappedTarget);
+              const isSelected =
+                isActive &&
+                mappedTarget &&
+                activeLab.kind === mappedTarget.kind &&
+                activeLab.tab === mappedTarget.tab;
 
               return (
                 <div
@@ -831,10 +875,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                     <span className="truncate">
                       <RichMathText text={uiLang === 'fa' ? lab.civilLinkFa : lab.civilLinkEn} />
                     </span>
-                    {isActive && mappedTab && (
+                    {isActive && mappedTarget && (
                       <button
                         type="button"
-                        onClick={() => setActiveCalcLab(mappedTab)}
+                        onClick={() => setActiveLab(mappedTarget)}
                         className="shrink-0 px-2.5 py-1 rounded-lg bg-[#173B59] hover:bg-[#102B42] text-white text-[11px] font-bold cursor-pointer transition-colors"
                       >
                         {isSelected ? t('در حال اجرا', 'Running') : t('اجرای آزمایشگاه', 'Launch Lab')}

@@ -163,7 +163,25 @@ export type LessonDiagramType =
   | 'math_b_integral_dam'
   | 'math_c_polar_surface'
   | 'math_c_gradient_seepage'
-  | 'math_c_multiple_flux';
+  | 'math_c_multiple_flux'
+  | 'math_d_matrix_system'
+  | 'math_d_rank_nullspace'
+  | 'math_d_eigen_modes'
+  | 'math_d_lu_least_squares'
+  | 'math_e_slope_field'
+  | 'math_e_damping_regimes'
+  | 'math_e_bvp_laplace'
+  | 'math_f_complex_phasor'
+  | 'math_f_fourier_spectrum'
+  | 'math_f_pde_civil'
+  | 'math_g_error_conditioning'
+  | 'math_g_root_quadrature'
+  | 'math_g_ode_fdm'
+  | 'math_j_algorithm_tools'
+  | 'math_j_scientific_stack'
+  | 'math_h_distributions'
+  | 'math_h_ci_regression'
+  | 'math_h_reliability_mc';
 
 import type { HighwayModeId } from '../lib/highway_calculator';
 import type { ConcreteModeId } from '../lib/concrete_calculator';
@@ -423,7 +441,11 @@ export interface AcademicModuleMetadata {
     | 'concrete_rc_members_lab'
     | 'concrete_rc_advanced_lab'
     | 'concrete_phase10_studio'
-    | 'math_calculus_lab';
+    | 'math_calculus_lab'
+    | 'math_linalg_lab'
+    | 'math_ode_fourier_lab'
+    | 'math_numerical_lab'
+    | 'math_stats_lab';
   interactiveSandboxDefaultTab?:
     | 'beam_nvm'
     | 'truss_2d'
@@ -522,7 +544,17 @@ export interface AcademicModuleMetadata {
     | 'rc_capstone_projects'
     | 'deriv_lab'
     | 'integral_lab'
-    | 'multivar_lab';
+    | 'multivar_lab'
+    | 'matrix_transform_lab'
+    | 'eigen_modal_lab'
+    | 'ode_slope_lab'
+    | 'vibration_ode_lab'
+    | 'fourier_lab'
+    | 'ode_numeric_lab'
+    | 'numeric_error_lab'
+    | 'stats_dist_lab'
+    | 'montecarlo_lab'
+    | 'regression_lab';
   interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
   physicalInterpretationFa?: string;
   physicalInterpretationEn?: string;
