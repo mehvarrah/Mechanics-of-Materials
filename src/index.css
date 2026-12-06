@@ -278,3 +278,88 @@
   }
 }
 
+/* Slow compositor-only atmospheric breathing drift for the University Campus Hero panorama */
+@keyframes heroCinematicDrift {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+@keyframes heroCinematicDriftFlip {
+  0% {
+    transform: scaleX(-1) scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scaleX(-1) scale(1.06) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+.hero-cinematic-drift {
+  animation: heroCinematicDrift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.hero-cinematic-drift-flip {
+  animation: heroCinematicDriftFlip 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Smooth architectural photo zoom on studio showcase cards */
+.studio-card-photo {
+  transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .studio-card-photo {
+  transform: scale(1.045);
+}
+
+/* Precision golden-navy range slider for the homepage Live Engineering Observatory */
+.home-eng-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(212, 154, 66, 0.32), rgba(212, 154, 66, 0.72));
+  cursor: pointer;
+}
+
+.home-eng-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #D49A42;
+  border: 2.5px solid #0F273B;
+  box-shadow: 0 2px 8px rgba(15, 39, 59, 0.35);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
+}
+
+.home-eng-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #E6BA72;
+}
+
+.home-eng-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #D49A42;
+  border: 2.5px solid #0F273B;
+  box-shadow: 0 2px 8px rgba(15, 39, 59, 0.35);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cinematic-drift,
+  .hero-cinematic-drift-flip {
+    animation: none !important;
+  }
+  .group:hover .studio-card-photo {
+    transform: none;
+  }
+}
+

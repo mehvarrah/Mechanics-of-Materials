@@ -1,14 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  BookOpenCheck,
   Building2,
   Calculator,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Cpu,
   GraduationCap,
+  Layers,
+  Pause,
   Play,
+  Sigma,
+  SlidersHorizontal,
   TableProperties,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
@@ -21,12 +28,17 @@ import {
   getFacultyStats,
   type FacultyId,
 } from '../data/university_faculties';
-import type { CalculatorId } from './EngineeringCalculatorsView';
+import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
+import { FAC12_VIRTUAL_LABS } from '../data/fac12_core_curriculum';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
 import type { AssignmentTab } from './NativeAssignmentsView';
 import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
 import type { SeismicModeId } from '../lib/seismic_calculator';
 import type { WaterEnvModeId } from '../lib/water_env_calculator';
+
+import heroCampusImg from '../assets/images/hero_civil_campus_1796553683826.jpg';
+import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.jpg';
+import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.jpg';
 
 export interface HomeChapterSummary {
   id: string;
@@ -64,18 +76,60 @@ interface UniversityHomeViewProps {
 }
 
 type FacultyCluster = 'all' | 'foundations' | 'structures' | 'infra' | 'mgmt_special';
-type ObservatoryDiscipline = 'structures' | 'seismic' | 'infra' | 'special';
+type ObservatoryDiscipline = 'structures' | 'math' | 'seismic' | 'infra' | 'special';
 
 const CLUSTER_IDS: Record<Exclude<FacultyCluster, 'all'>, FacultyId[]> = {
-  foundations: ['fac12'],
-  structures: ['fac01', 'fac02', 'fac05', 'fac06', 'fac07'],
+  foundations: ['fac12', 'fac01'],
+  structures: ['fac02', 'fac05', 'fac06', 'fac07'],
   infra: ['fac03', 'fac04', 'fac08'],
   mgmt_special: ['fac09', 'fac10', 'fac11'],
 };
 
-// Unified Academic Civil Engineering Palette — zero multi-color clutter across faculty cards
 const UNIFIED_FACULTY_CODE = 'text-[#173B59] dark:text-[#E1AE5F]';
 const UNIFIED_FACULTY_HOVER = 'hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/70';
+
+function buildGaussianPath(
+  meanX: number,
+  sigmaX: number,
+  peakY: number,
+  baseY: number,
+  xStart: number,
+  xEnd: number,
+  steps = 48
+): string {
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = xStart + ((xEnd - xStart) * i) / steps;
+    const z = (x - meanX) / sigmaX;
+    const y = baseY - peakY * Math.exp(-0.5 * z * z);
+    pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+function buildGaussianOverlapFill(
+  meanS: number,
+  sigmaS: number,
+  peakS: number,
+  meanR: number,
+  sigmaR: number,
+  peakR: number,
+  baseY: number,
+  xStart: number,
+  xEnd: number,
+  steps = 56
+): string {
+  const pts: string[] = [`M ${xStart.toFixed(1)} ${baseY.toFixed(1)}`];
+  for (let i = 0; i <= steps; i++) {
+    const x = xStart + ((xEnd - xStart) * i) / steps;
+    const hS = peakS * Math.exp(-0.5 * Math.pow((x - meanS) / sigmaS, 2));
+    const hR = peakR * Math.exp(-0.5 * Math.pow((x - meanR) / sigmaR, 2));
+    const y = baseY - Math.min(hS, hR);
+    pts.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  pts.push(`L ${xEnd.toFixed(1)} ${baseY.toFixed(1)} Z`);
+  return pts.join(' ');
+}
 
 export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   langMode,
@@ -95,9 +149,15 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 }) => {
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
+
   const [facultyCluster, setFacultyCluster] = useState<FacultyCluster>('all');
   const [observatory, setObservatory] = useState<ObservatoryDiscipline>('structures');
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [loadFactor, setLoadFactor] = useState<number>(1.15);
+  const [isObsPaused, setIsObsPaused] = useState<boolean>(false);
+
+  const [heroImgStage, setHeroImgStage] = useState<0 | 1 | 2>(0);
+  const [labImgFailed, setLabImgFailed] = useState<boolean>(false);
+  const [bridgeImgFailed, setBridgeImgFailed] = useState<boolean>(false);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -106,6 +166,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   };
 
   const stats = useMemo(() => getFacultyStats(), []);
+  const activeMathLabsCount = useMemo(
+    () => FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length,
+    []
+  );
+  const totalInteractiveLabs = CALCULATORS.length + activeMathLabsCount;
+
   const completedModulesCount = useMemo(
     () => chapters.reduce((sum, ch) => sum + ch.done, 0),
     [chapters]
@@ -126,23 +192,88 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     [lastStudiedFaculty, lastStudied]
   );
 
+  const fac12Info = useMemo(() => getFacultyById('fac12'), []);
+  const fac12ActiveLessons = useMemo(
+    () => (fac12Info ? fac12Info.subtopics.filter((s) => s.status !== 'upcoming').length : 48),
+    [fac12Info]
+  );
+
   const visibleFaculties = useMemo(() => {
     if (facultyCluster === 'all') return UNIVERSITY_FACULTIES;
     const allowed = new Set<string>(CLUSTER_IDS[facultyCluster]);
     return UNIVERSITY_FACULTIES.filter((f) => allowed.has(f.id));
   }, [facultyCluster]);
 
+  const scrollToSection = (elementId: string) => {
+    const el = document.getElementById(elementId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSelectRoadmapCluster = (cluster: Exclude<FacultyCluster, 'all'>) => {
+    setFacultyCluster(cluster);
+    scrollToSection('faculties-directory');
+  };
+
+  // Live Interactive Observatory Model
   const obsData = useMemo(() => {
-    const wave = Math.sin(heroAnimPhase * Math.PI * 2);
-    const sway = wave * 12;
+    const phase = isObsPaused ? 0.22 : heroAnimPhase;
+    const wave = Math.sin(phase * Math.PI * 2);
+    const sway = wave * 11 * loadFactor;
 
     switch (observatory) {
-      case 'seismic':
+      case 'math': {
+        const muR = 260;
+        const muS = 115 * loadFactor;
+        const sigmaR = 26;
+        const sigmaS = 18 * loadFactor;
+        const beta = (muR - muS) / Math.sqrt(sigmaR * sigmaR + sigmaS * sigmaS);
+        const safe = beta >= 2.5;
+        return {
+          titleFa: 'آمار مهندسی، قابلیت اطمینان سازه (LRFD) و مونت‌کارلو',
+          titleEn: 'Engineering Statistics, Structural Reliability & Monte Carlo',
+          facCode: 'CE-000',
+          eq: '\\beta = \\dfrac{\\mu_R - \\mu_S}{\\sqrt{\\sigma_R^2 + \\sigma_S^2}} \\quad , \\quad P_f = \\Phi(-\\beta)',
+          sliderLabelFa: 'نسبت بار بهره‌برداری (S)',
+          sliderLabelEn: 'Demand Load Ratio (S)',
+          metric1LabelFa: 'شاخص ایمنی β',
+          metric1LabelEn: 'Reliability β',
+          metric1Value: beta.toFixed(2),
+          metric2LabelFa: 'وضعیت طرح',
+          metric2LabelEn: 'Design State',
+          metric2Value: safe
+            ? uiLang === 'fa'
+              ? 'ایمن (β ≥ 2.5)'
+              : 'Safe (β ≥ 2.5)'
+            : uiLang === 'fa'
+              ? 'هشدار ایمنی'
+              : 'Elevated Risk',
+          actionFa: 'ورود به دانشکده ریاضیات',
+          actionEn: 'Open Math Faculty',
+          labFa: 'آزمایشگاه قابلیت اطمینان',
+          labEn: 'Reliability & MC Lab',
+          onFaculty: () => onOpenFaculties('fac12'),
+          onLab: () => onOpenFaculties('fac12', 'f12_h6'),
+          sway,
+          muS,
+          beta,
+        };
+      }
+      case 'seismic': {
+        const sa = 0.38 * loadFactor;
+        const driftPct = 0.65 * loadFactor;
         return {
           titleFa: 'دینامیک سازه، طیف طرح و ایزولاسیون لرزه‌ای',
           titleEn: 'Structural Dynamics, Response Spectra & Base Isolation',
           facCode: 'CE-700',
           eq: 'T_n = 2\\pi\\sqrt{\\dfrac{m}{k}} \\quad , \\quad V = \\dfrac{S_a(T_1)}{R/I}\\,W',
+          sliderLabelFa: 'شدت شتاب زلزله (PGA)',
+          sliderLabelEn: 'Ground Motion Intensity',
+          metric1LabelFa: 'شتاب طیفی Sa',
+          metric1LabelEn: 'Spectral Sa',
+          metric1Value: `${sa.toFixed(2)} g`,
+          metric2LabelFa: 'دریفت نسبی',
+          metric2LabelEn: 'Story Drift',
+          metric2Value: `${driftPct.toFixed(2)} %`,
           actionFa: 'ورود به دانشکده زلزله',
           actionEn: 'Open Seismic Faculty',
           labFa: 'استودیوی دینامیک چوپرا',
@@ -150,13 +281,26 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           onFaculty: () => onOpenFaculties('fac07'),
           onLab: () => onOpenCalculators('chopra_dynamics'),
           sway,
+          muS: 140,
+          beta: 3,
         };
-      case 'infra':
+      }
+      case 'infra': {
+        const depthM = 1.2 + 0.65 * loadFactor;
+        const discharge = 11.8 * Math.pow(loadFactor, 1.45);
         return {
-          titleFa: 'ژئوتکنیک، هیدرولیک کانال و مهندسی راهسازی',
+          titleFa: 'ژئوتکنیک، هیدرولیک کانال باز و مهندسی راهسازی',
           titleEn: 'Geotechnics, Open-Channel Hydraulics & Highway Design',
           facCode: 'CE-300 · CE-400 · CE-800',
           eq: 'q_u = cN_c + qN_q + \\tfrac{1}{2}\\gamma B N_\\gamma \\quad , \\quad Q = \\dfrac{1}{n}AR^{2/3}S_0^{1/2}',
+          sliderLabelFa: 'ضریب دبی سیلاب و فشار خاک',
+          sliderLabelEn: 'Flow & Earth Pressure Factor',
+          metric1LabelFa: 'عمق جریان y',
+          metric1LabelEn: 'Flow Depth y',
+          metric1Value: `${depthM.toFixed(2)} m`,
+          metric2LabelFa: 'دبی کانال Q',
+          metric2LabelEn: 'Discharge Q',
+          metric2Value: `${discharge.toFixed(1)} m³/s`,
           actionFa: 'ورود به دانشکده آب',
           actionEn: 'Open Water Faculty',
           labFa: 'آزمایشگاه هیدرولیک',
@@ -164,27 +308,53 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           onFaculty: () => onOpenFaculties('fac08'),
           onLab: () => onOpenCalculators('water_env_lab', { waterMode: 'open_channel' }),
           sway,
+          muS: 140,
+          beta: 3,
         };
-      case 'special':
+      }
+      case 'special': {
+        const momentMu = 2650 * loadFactor;
+        const cableTension = 1480 * loadFactor;
         return {
-          titleFa: 'پل‌های دهانه بلند، تونل Q-System و برج‌های بلند',
-          titleEn: 'Long-Span Bridges, Tunnels & Tall Structures',
+          titleFa: 'پل‌های کابلی دهانه بلند، تونل Q-System و برج‌ها',
+          titleEn: 'Long-Span Cable Bridges, Tunnels & Tall Structures',
           facCode: 'CE-990',
           eq: 'Q = \\dfrac{RQD}{J_n}\\cdot\\dfrac{J_r}{J_a}\\cdot\\dfrac{J_w}{SRF} \\quad , \\quad M_u = 1.25M_{DC} + 1.75M_{LL+IM}',
+          sliderLabelFa: 'ضریب بار زنده کامیون HL-93',
+          sliderLabelEn: 'HL-93 Live Load Factor',
+          metric1LabelFa: 'لنگر عرشه Mu',
+          metric1LabelEn: 'Deck Moment Mu',
+          metric1Value: `${momentMu.toFixed(0)} kN·m`,
+          metric2LabelFa: 'کشش کابل T',
+          metric2LabelEn: 'Stay Tension T',
+          metric2Value: `${cableTension.toFixed(0)} kN`,
           actionFa: 'دانشکده سازه‌های خاص',
           actionEn: 'Special Structures',
           labFa: 'آزمایشگاه پل و تونل',
-          labEn: 'Special Structures Lab',
+          labEn: 'Bridge & Tunnel Lab',
           onFaculty: () => onOpenFaculties('fac11'),
           onLab: () => onOpenCalculators('special_structures_lab', { specialMode: 'bridge_girder' }),
           sway,
+          muS: 140,
+          beta: 3,
         };
-      default:
+      }
+      default: {
+        const deltaMm = 7.4 * loadFactor;
+        const maxMoment = 142 * loadFactor;
         return {
           titleFa: 'تحلیل قاب FEM، استاتیک، بتن‌آرمه و فولاد',
           titleEn: '2D Frame FEM, Statics, Concrete & Steel Design',
           facCode: 'CE-100 · CE-200',
           eq: '[K]\\{\\Delta\\} = \\{F\\} \\quad , \\quad \\sigma = \\dfrac{P}{A} \\pm \\dfrac{My}{I}',
+          sliderLabelFa: 'شدت بار گسترده و جانبی',
+          sliderLabelEn: 'Gravity & Lateral Load Factor',
+          metric1LabelFa: 'حداکثر تغییرمکان Δ',
+          metric1LabelEn: 'Max Deflection Δ',
+          metric1Value: `${deltaMm.toFixed(1)} mm`,
+          metric2LabelFa: 'لنگر بحرانی M',
+          metric2LabelEn: 'Peak Moment M',
+          metric2Value: `${maxMoment.toFixed(0)} kN·m`,
           actionFa: 'ورود به تحلیل سازه',
           actionEn: 'Structural Analysis',
           labFa: 'تحلیلگر قاب دوبعدی',
@@ -192,321 +362,443 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           onFaculty: () => onOpenFaculties('fac02'),
           onLab: () => onOpenCalculators('frame_2d'),
           sway,
+          muS: 140,
+          beta: 3,
         };
+      }
     }
-  }, [observatory, heroAnimPhase, onOpenFaculties, onOpenCalculators]);
+  }, [observatory, heroAnimPhase, isObsPaused, loadFactor, uiLang, onOpenFaculties, onOpenCalculators]);
+
+  const heroSrc = heroImgStage === 0 ? heroCampusImg : '/images/civil_campus_panorama.jpg';
+
+  // SVG paths for the Math / Reliability mode
+  const mathSvg = useMemo(() => {
+    const sMeanPx = 82 + loadFactor * 52; // shifts rightward toward resistance as load grows
+    const rMeanPx = 266;
+    const sSigmaPx = 22 + loadFactor * 7;
+    const rSigmaPx = 28;
+    const baseY = 148;
+    return {
+      sMeanPx,
+      rMeanPx,
+      sCurve: buildGaussianPath(sMeanPx, sSigmaPx, 86, baseY, 24, 356),
+      rCurve: buildGaussianPath(rMeanPx, rSigmaPx, 92, baseY, 24, 356),
+      overlap: buildGaussianOverlapFill(sMeanPx, sSigmaPx, 86, rMeanPx, rSigmaPx, 92, baseY, 24, 356),
+    };
+  }, [loadFactor]);
+
+  const roadmapStages = useMemo(
+    () =>
+      [
+        {
+          num: '01',
+          cluster: 'foundations' as const,
+          codes: 'CE-000 · CE-100',
+          titleFa: 'پایه‌های ریاضی و مکانیک',
+          titleEn: 'Math & Mechanics Core',
+          descFa: 'ریاضیات مهندسی، آمار، محاسبات عددی، استاتیک و مقاومت مصالح',
+          descEn: 'Calculus, linear algebra, statistics, statics & mechanics of materials.',
+        },
+        {
+          num: '02',
+          cluster: 'structures' as const,
+          codes: 'CE-200 · CE-500 · CE-600 · CE-700',
+          titleFa: 'تحلیل و طراحی سازه و زلزله',
+          titleEn: 'Structures & Earthquake',
+          descFa: 'تحلیل ماتریسی و FEM، طراحی بتن‌آرمه، سازه‌های فولادی و دینامیک چوپرا',
+          descEn: 'Matrix FEM analysis, reinforced concrete, steel design & seismic dynamics.',
+        },
+        {
+          num: '03',
+          cluster: 'infra' as const,
+          codes: 'CE-300 · CE-400 · CE-800',
+          titleFa: 'ژئوتکنیک، راه و منابع آب',
+          titleEn: 'Geotech, Highways & Water',
+          descFa: 'مکانیک خاک و مهندسی پی، طرح هندسی راه و ترافیک، هیدرولیک و هیدرولوژی',
+          descEn: 'Soil mechanics, foundations, highway geometry, hydraulics & hydrology.',
+        },
+        {
+          num: '04',
+          cluster: 'mgmt_special' as const,
+          codes: 'CE-900 · CE-950 · CE-990',
+          titleFa: 'اجرا، ژئوماتیک و سازه‌های خاص',
+          titleEn: 'Delivery, Geomatics & Special',
+          descFa: 'نقشه‌برداری، مدیریت پروژه و متره، پل‌های دهانه‌بلند، تونل و برج‌ها',
+          descEn: 'Surveying, construction management, long-span bridges & tunneling.',
+        },
+      ] as const,
+    []
+  );
 
   return (
-    <div className="space-y-10 lg:space-y-14 pb-6">
+    <div className="space-y-12 lg:space-y-16 pb-8">
       {/* =================================================================== */}
-      {/* 1. GRAND ARCHITECTURAL UNIVERSITY ENTRANCE GRAPHIC HEADER           */}
+      {/* 1. MONUMENTAL ARCHITECTURAL UNIVERSITY CAMPUS ENTRANCE              */}
       {/* =================================================================== */}
-      <section className="relative overflow-hidden -mx-4 sm:mx-0 -mt-5 sm:mt-0 rounded-none sm:rounded-3xl bg-[#0F273B] border-b sm:border border-[#647783]/25 dark:border-[#243B4E] shadow-md">
-        {/* Top Engineering Gold Architectural Hairline Accent */}
+      <section className="relative overflow-hidden -mx-4 sm:mx-0 -mt-5 sm:mt-0 rounded-none sm:rounded-[28px] bg-[#0B1C2C] border-b sm:border border-[#647783]/25 dark:border-[#243B4E] shadow-[0_24px_60px_-24px_rgba(11,28,44,0.45)]">
+        {/* Crown Architectural Hairline Accent */}
         <div
-          className="h-[3px] w-full bg-gradient-to-l from-[#D49A42] via-[#E6BA72] to-[#173B59]"
+          className="h-[3px] w-full bg-gradient-to-l from-[#D49A42] via-[#ECC789] to-[#173B59]"
           aria-hidden="true"
         />
 
-        {/* Mobile Full-Width Panoramic Visual Crest (< lg): spans 100% edge-to-edge cleanly */}
-        <div className="relative lg:hidden h-56 sm:h-72 w-full overflow-hidden bg-[#0F273B]">
-          {!heroImgFailed ? (
+        {/* Mobile Full-Bleed Architectural Campus Crest (< lg) */}
+        <div className="relative lg:hidden h-64 sm:h-80 w-full overflow-hidden bg-[#0B1C2C]">
+          {heroImgStage < 2 ? (
             <img
-              src="/images/civil_campus_panorama.jpg"
+              src={heroSrc}
               alt={
                 uiLang === 'fa'
-                  ? 'نمای پانورامای پل کابلی و پردیس مدرن دانشگاه مهندسی عمران'
-                  : 'Panoramic view of the cable-stayed bridge and modern Civil Engineering University campus'
+                  ? 'نمای پانورامای پردیس مدرن دانشگاه دیجیتال مهندسی عمران و پل کابلی در گرگ‌ومیش'
+                  : 'Twilight architectural panorama of the Digital University of Civil Engineering campus and cable-stayed bridge'
               }
               referrerPolicy="no-referrer"
-              onError={() => setHeroImgFailed(true)}
-              className="w-full h-full object-cover object-center"
+              onError={() => setHeroImgStage((s) => (s === 0 ? 1 : 2))}
+              className="w-full h-full object-cover object-center hero-cinematic-drift"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#0B1E2E]" />
+            <div className="w-full h-full bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
           )}
-          {/* Smooth bottom fade into petroleum navy body & subtle golden corner drafting marks */}
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0F273B] via-[#0F273B]/20 to-[#0B1E2E]/25"
+            className="absolute inset-0 bg-gradient-to-t from-[#0B1C2C] via-[#0B1C2C]/30 to-[#0B1C2C]/25"
             aria-hidden="true"
           />
+          {/* Crisp Architectural Corner Registration Marks */}
           <svg
-            className="absolute inset-0 w-full h-full pointer-events-none opacity-40"
-            viewBox="0 0 600 260"
+            className="absolute inset-0 w-full h-full pointer-events-none opacity-55"
+            viewBox="0 0 600 280"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <line x1="18" y1="18" x2="64" y2="18" stroke="#D49A42" strokeWidth="1.2" />
-            <line x1="18" y1="18" x2="18" y2="50" stroke="#D49A42" strokeWidth="1.2" />
-            <line x1="582" y1="18" x2="536" y2="18" stroke="#D49A42" strokeWidth="1.2" />
-            <line x1="582" y1="18" x2="582" y2="50" stroke="#D49A42" strokeWidth="1.2" />
+            <path d="M 18 46 L 18 18 L 54 18" fill="none" stroke="#D49A42" strokeWidth="1.3" />
+            <path d="M 582 46 L 582 18 L 546 18" fill="none" stroke="#D49A42" strokeWidth="1.3" />
           </svg>
         </div>
 
-        {/* Desktop Full-Bleed 100% Edge-to-Edge Architectural Graphic Stage (lg+) */}
-        <div className="relative">
-          {/* Desktop Continuous Panoramic Background */}
+        {/* Main Hero Architectural Stage */}
+        <div className="relative lg:min-h-[530px] flex flex-col justify-between">
+          {/* Desktop Full-Bleed Atmospheric Photography Layer (lg+) */}
           <div className="hidden lg:block absolute inset-0 overflow-hidden" aria-hidden="true">
-            {!heroImgFailed ? (
+            {heroImgStage < 2 ? (
               <img
-                src="/images/civil_campus_panorama.jpg"
+                src={heroSrc}
                 alt=""
                 referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className={`w-full h-full object-cover object-center ${
-                  isRtl ? '-scale-x-100' : ''
+                onError={() => setHeroImgStage((s) => (s === 0 ? 1 : 2))}
+                className={`w-full h-full object-cover object-[35%_center] ${
+                  isRtl ? 'hero-cinematic-drift' : 'hero-cinematic-drift-flip'
                 }`}
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#0B1E2E]" />
+              <div className="w-full h-full bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
             )}
 
-            {/* Smooth Translucent Petroleum-Navy Scrim (preserves full 100% panoramic depth while guaranteeing WCAG AA text contrast) */}
+            {/* Measured Architectural Gradient Scrim:
+                Preserves crystal-clear golden pavilion & cable-stayed bridge while guaranteeing WCAG AA text contrast */}
             <div
               className={`absolute inset-0 ${
                 isRtl
-                  ? 'bg-[linear-gradient(270deg,rgba(11,30,46,0.92)_0%,rgba(15,39,59,0.82)_38%,rgba(15,39,59,0.48)_58%,rgba(15,39,59,0.14)_78%,rgba(11,28,43,0.08)_100%)]'
-                  : 'bg-[linear-gradient(90deg,rgba(11,30,46,0.92)_0%,rgba(15,39,59,0.82)_38%,rgba(15,39,59,0.48)_58%,rgba(15,39,59,0.14)_78%,rgba(11,28,43,0.08)_100%)]'
+                  ? 'bg-[linear-gradient(270deg,rgba(8,21,34,0.94)_0%,rgba(11,28,44,0.86)_36%,rgba(11,28,44,0.52)_56%,rgba(11,28,44,0.16)_76%,rgba(8,21,34,0.06)_100%)]'
+                  : 'bg-[linear-gradient(90deg,rgba(8,21,34,0.94)_0%,rgba(11,28,44,0.86)_36%,rgba(11,28,44,0.52)_56%,rgba(11,28,44,0.16)_76%,rgba(8,21,34,0.06)_100%)]'
               }`}
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/80 via-transparent to-[#081522]/35" />
 
-            {/* Soft Top & Bottom Depth Vignette */}
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-[#0B1E2E]/65 via-transparent to-[#0B1E2E]/30"
-              aria-hidden="true"
-            />
-
-            {/* Bespoke Architectural Blueprint Geometry & Golden Elevation Drafting Lines */}
+            {/* Subtle Architectural Blueprint Elevation Geometry Overlay */}
             <svg
               className={`absolute inset-0 w-full h-full pointer-events-none ${!isRtl ? '-scale-x-100' : ''}`}
-              viewBox="0 0 1200 440"
+              viewBox="0 0 1280 540"
               preserveAspectRatio="xMidYMid slice"
             >
               <defs>
-                <pattern id="hero-draft-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <pattern id="hero-monograph-grid" width="44" height="44" patternUnits="userSpaceOnUse">
                   <path
-                    d="M 40 0 L 0 0 0 40"
+                    d="M 44 0 L 0 0 0 44"
                     fill="none"
                     stroke="#D49A42"
                     strokeOpacity="0.065"
                     strokeWidth="0.75"
                   />
                 </pattern>
-                <linearGradient id="hero-grid-mask-grad" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="hero-monograph-mask-grad" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="white" stopOpacity="0" />
-                  <stop offset="48%" stopColor="white" stopOpacity="0.15" />
+                  <stop offset="46%" stopColor="white" stopOpacity="0.14" />
                   <stop offset="68%" stopColor="white" stopOpacity="0.95" />
                   <stop offset="100%" stopColor="white" stopOpacity="1" />
                 </linearGradient>
-                <mask id="hero-grid-mask">
-                  <rect width="1200" height="440" fill="url(#hero-grid-mask-grad)" />
+                <mask id="hero-monograph-mask">
+                  <rect width="1280" height="540" fill="url(#hero-monograph-mask-grad)" />
                 </mask>
               </defs>
 
-              {/* Drafting Grid over Editorial Blueprint Side */}
-              <rect width="1200" height="440" fill="url(#hero-draft-grid)" mask="url(#hero-grid-mask)" />
+              <rect width="1280" height="540" fill="url(#hero-monograph-grid)" mask="url(#hero-monograph-mask)" />
 
-              {/* Subtle Golden Structural Arch Compass & Elevation Arcs */}
-              <g stroke="#D49A42" fill="none" opacity="0.22">
-                <circle cx="1095" cy="95" r="145" strokeWidth="0.9" strokeDasharray="4 5" />
-                <circle cx="1095" cy="95" r="95" strokeWidth="0.8" />
-                <line x1="720" y1="36" x2="1164" y2="36" strokeWidth="0.8" opacity="0.7" />
-                <line x1="1164" y1="36" x2="1164" y2="112" strokeWidth="1.2" />
-                <line x1="36" y1="36" x2="92" y2="36" strokeWidth="1.2" opacity="0.9" />
-                <line x1="36" y1="36" x2="36" y2="92" strokeWidth="1.2" opacity="0.9" />
+              {/* Precision Golden Corner Brackets & Compass Arcs */}
+              <g stroke="#D49A42" fill="none">
+                <path d="M 32 76 L 32 32 L 76 32" strokeWidth="1.25" opacity="0.55" />
+                <path d="M 1248 76 L 1248 32 L 1204 32" strokeWidth="1.25" opacity="0.55" />
+                <circle cx="1175" cy="96" r="168" strokeWidth="0.85" strokeDasharray="3 6" opacity="0.2" />
+                <circle cx="1175" cy="96" r="112" strokeWidth="0.75" opacity="0.18" />
+                <line x1="760" y1="32" x2="1190" y2="32" strokeWidth="0.7" opacity="0.22" />
+                <line x1="720" y1="504" x2="1248" y2="504" strokeWidth="0.85" opacity="0.25" />
+                <path d="M 1234 504 L 1248 504 L 1248 490" strokeWidth="1.3" opacity="0.5" />
               </g>
-
-              {/* Fine Architectural Truss Horizon Line Connecting Photo & Blueprint */}
-              <line
-                x1="640"
-                y1="398"
-                x2="1164"
-                y2="398"
-                stroke="#D49A42"
-                strokeOpacity="0.28"
-                strokeWidth="1"
-              />
-              <path
-                d="M 1152 398 L 1164 398 L 1164 386"
-                fill="none"
-                stroke="#D49A42"
-                strokeOpacity="0.55"
-                strokeWidth="1.4"
-              />
             </svg>
           </div>
 
-          {/* Editorial Content Overlay Container */}
-          <div className="relative z-10 px-5 sm:px-8 lg:px-12 pt-5 pb-7 sm:py-9 lg:py-12">
-            <div className="lg:max-w-[54%] space-y-6">
-              {/* Architectural University Crest + Clean Unboxed Identity Kicker */}
-              <div className="flex items-center gap-3.5">
-                <div
-                  className="w-11 h-11 rounded-xl bg-[#173B59]/90 border border-[#D49A42]/45 flex items-center justify-center shrink-0 shadow-xs"
-                  aria-hidden="true"
-                >
-                  <svg viewBox="0 0 36 36" className="w-6 h-6">
-                    {/* Geometric Civil Engineering Crest: Cable-Stayed Pylon + Arch + Datum Base */}
-                    <path
-                      d="M 5 27 L 31 27"
-                      stroke="#D49A42"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M 8 27 Q 18 14 28 27"
-                      fill="none"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M 18 7 L 18 27"
-                      stroke="#D49A42"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M 18 9 L 9 23 M 18 9 L 27 23 M 18 14 L 12 24 M 18 14 L 24 24"
-                      stroke="#E5B567"
-                      strokeWidth="1.15"
-                      strokeLinecap="round"
-                      opacity="0.85"
-                    />
-                  </svg>
-                </div>
-
-                <div className="space-y-0.5 min-w-0">
-                  <div className="text-xs sm:text-[13px] font-bold text-[#E6BA72]">
-                    {uiLang === 'fa'
-                      ? 'دانشگاه دیجیتال مهندسی عمران'
-                      : 'Digital University of Civil Engineering'}
+          {/* Foreground Hero Grid: Editorial Narrative + Open-Side Frosted Architectural Plate */}
+          <div className="relative z-10 px-5 sm:px-8 lg:px-12 pt-5 pb-7 sm:py-10 lg:py-14 flex-1 flex flex-col justify-center">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-end">
+              {/* Primary Editorial Column */}
+              <div className="lg:max-w-[58%] xl:max-w-none xl:col-span-7 space-y-6">
+                {/* Bespoke Architectural University Seal + Clean Unboxed Identity Line */}
+                <div className="flex items-center gap-4">
+                  <div
+                    className="w-12 h-12 rounded-2xl bg-[#122D45]/90 border border-[#D49A42]/50 flex items-center justify-center shrink-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 40 40" className="w-7 h-7">
+                      <circle cx="20" cy="20" r="16" fill="none" stroke="#D49A42" strokeWidth="0.9" strokeDasharray="2 2.5" opacity="0.65" />
+                      <path d="M 6 29 L 34 29" stroke="#D49A42" strokeWidth="2" strokeLinecap="round" />
+                      <path d="M 9 29 Q 20 14 31 29" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
+                      <path d="M 20 7 L 20 29" stroke="#D49A42" strokeWidth="2.1" strokeLinecap="round" />
+                      <path
+                        d="M 20 9.5 L 10 25 M 20 9.5 L 30 25 M 20 15 L 13.5 26 M 20 15 L 26.5 26"
+                        stroke="#ECC789"
+                        strokeWidth="1.15"
+                        strokeLinecap="round"
+                        opacity="0.9"
+                      />
+                    </svg>
                   </div>
-                  <div className="text-[11px] sm:text-xs text-[#C6D5E1] flex flex-wrap items-center gap-1.5">
-                    <span>
-                      {uiLang === 'fa' ? `${stats.totalFaculties} دانشکده تخصصی` : `${stats.totalFaculties} Specialized Faculties`}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {uiLang === 'fa' ? 'آموزش تعاملی و آزمایشگاه‌های SI' : 'Interactive SI Labs & FEM'}
-                    </span>
+
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-xs sm:text-[13px] font-bold text-[#ECC789]">
+                      {uiLang === 'fa'
+                        ? 'دانشگاه دیجیتال مهندسی عمران'
+                        : 'Digital University of Civil Engineering'}
+                    </div>
+                    <div className="text-[11px] sm:text-xs text-[#C6D5E1] flex flex-wrap items-center gap-1.5">
+                      <span>
+                        {uiLang === 'fa'
+                          ? `${stats.totalFaculties} دانشکده تخصصی`
+                          : `${stats.totalFaculties} Specialized Faculties`}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{uiLang === 'fa' ? 'استاندارد بین‌المللی SI' : 'International SI Standard'}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{uiLang === 'fa' ? 'شبیه‌سازی زنده و FEM' : 'Live Solvers & FEM'}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Hero Display Headline */}
-              <div className="space-y-3">
-                <h1 className="text-2xl sm:text-4xl lg:text-[2.55rem] font-bold text-white leading-[1.32] ltr:tracking-tight [text-wrap:balance]">
-                  {langMode === 'en'
-                    ? 'The Complete Interactive Digital University of Civil Engineering'
-                    : 'دانشگاه جامع و تعاملی مهندسی عمران'}
-                </h1>
+                {/* Commanding Balanced Display Headline */}
+                <div className="space-y-3.5">
+                  <h1 className="text-[1.95rem] sm:text-[2.65rem] lg:text-[3.05rem] font-bold text-white leading-[1.24] ltr:tracking-tight [text-wrap:balance]">
+                    {langMode === 'en'
+                      ? 'The Complete Interactive University of Civil Engineering'
+                      : 'دانشگاه جامع و تعاملی مهندسی عمران'}
+                  </h1>
 
-                {langMode === 'bi' && (
-                  <p className="text-sm font-medium text-[#B8CAD8]" dir="ltr">
-                    Civil Engineering Digital University
-                  </p>
-                )}
-
-                <p className="text-[14px] sm:text-[15.5px] text-[#DCE6EE] leading-[1.9] max-w-xl">
-                  {langMode === 'en'
-                    ? 'Master every civil engineering discipline step by step—from Statics and Mechanics of Materials to Structural Analysis, Geotechnics, Highways, Concrete, Steel, Earthquake, and Water Engineering.'
-                    : 'آموزش دقیق، شهودی و دانشگاهی از استاتیک و مقاومت مصالح تا تحلیل سازه، خاک و پی، راهسازی، بتن‌آرمه، سازه‌های فولادی، زلزله و آب — همراه با آزمایشگاه‌های محاسباتی و شبیه‌سازی سه‌بعدی.'}
-                </p>
-              </div>
-
-              {/* Primary Gold CTA (#D49A42) + Secondary Architectural Navy/Glass CTA */}
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onOpenFaculties(null)}
-                  className="min-h-[46px] px-6 py-3 rounded-xl text-sm font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm whitespace-nowrap"
-                >
-                  <Building2 className="w-4 h-4 shrink-0" />
-                  <span>{t(`ورود به ${stats.totalFaculties} دانشکده`, `Explore ${stats.totalFaculties} Faculties`)}</span>
-                  {isRtl ? (
-                    <ArrowLeft className="w-4 h-4 shrink-0" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  {langMode === 'bi' && (
+                    <p className="text-sm font-medium text-[#B8CAD8]" dir="ltr">
+                      Civil Engineering Digital University · Architecture of Computation & Structure
+                    </p>
                   )}
-                </button>
 
-                <button
-                  type="button"
-                  onClick={onOpenCivilIntro}
-                  className="min-h-[46px] px-5 py-3 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/25 backdrop-blur-xs transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-                >
-                  <GraduationCap className="w-4 h-4 text-[#E6BA72] shrink-0" />
-                  <span>{t('شروع از پایه (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}</span>
-                </button>
-              </div>
+                  <p className="text-[14.5px] sm:text-[16px] text-[#DCE6EE] leading-[1.95] max-w-xl">
+                    {langMode === 'en'
+                      ? 'From foundational mathematics, statics, and mechanics of materials to 2D frame FEM, geotechnics, concrete, steel, seismic dynamics, and long-span bridges—crafted as one living engineering campus.'
+                      : 'از نخستین معادلهٔ ریاضیات مهندسی، استاتیک و مقاومت مصالح تا تحلیل قاب FEM، مکانیک خاک، بتن‌آرمه، فولاد، دینامیک زلزله و پل‌های دهانه‌بلند — در یک پردیس دانشگاهی زنده و تعاملی.'}
+                  </p>
+                </div>
 
-              {/* Clean Single-Line Resume Strip (only when user has history) */}
-              {lastStudied && lastStudiedFaculty && lastStudiedSubtopic && (
-                <div className="pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0 text-[#C6D5E1]">
-                    <span className="font-semibold text-[#E6BA72]">
-                      {uiLang === 'fa' ? 'ادامه آخرین مطالعه:' : 'Resume:'}{' '}
-                    </span>
-                    <span className="font-semibold text-white">
-                      {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
-                    </span>
-                    <span className="text-[#9AB1C2] ms-1.5 font-mono-tabular">
-                      ({lastStudiedFaculty.code})
-                    </span>
-                  </div>
+                {/* Focused Action Hierarchy: 1 Primary Gold CTA + 1 Glass Secondary + Live Lab Anchor */}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
-                    className="inline-flex items-center gap-1 font-bold text-[#E6BA72] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
+                    onClick={() => onOpenFaculties(null)}
+                    className="min-h-[48px] px-6 py-3 rounded-xl text-sm font-bold bg-[#D49A42] hover:bg-[#E1AE5F] text-[#0B1C2C] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_10px_28px_-10px_rgba(212,154,66,0.65)] whitespace-nowrap shrink-0"
                   >
-                    <Play className="w-3 h-3 text-[#D49A42]" />
-                    <span>{uiLang === 'fa' ? 'ادامه درس' : 'Resume'}</span>
+                    <Building2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      {t(`ورود به ${stats.totalFaculties} دانشکده`, `Explore ${stats.totalFaculties} Faculties`)}
+                    </span>
+                    {isRtl ? (
+                      <ArrowLeft className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenCivilIntro}
+                    className="min-h-[48px] px-5 py-3 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/25 backdrop-blur-sm transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <GraduationCap className="w-4 h-4 text-[#ECC789] shrink-0" />
+                    <span>{t('شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('live-observatory')}
+                    className="min-h-[44px] px-3 py-2 text-xs sm:text-[13px] font-semibold text-[#C6D5E1] hover:text-[#ECC789] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <span>{t('تجربه آزمایشگاه زنده', 'Try Live Observatory')}</span>
+                    <ArrowDown className="w-3.5 h-3.5 text-[#D49A42]" />
                   </button>
                 </div>
-              )}
+
+                {/* Inline Resume Strip on Mobile / Tablet / Standard Desktop (< xl) */}
+                {lastStudied && lastStudiedFaculty && lastStudiedSubtopic && (
+                  <div className="xl:hidden pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0 text-[#C6D5E1]">
+                      <span className="font-semibold text-[#ECC789]">
+                        {uiLang === 'fa' ? 'ادامه آخرین مطالعه:' : 'Resume:'}{' '}
+                      </span>
+                      <span className="font-semibold text-white">
+                        {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
+                      </span>
+                      <span className="text-[#9AB1C2] ms-1.5 font-mono-tabular">
+                        ({lastStudiedFaculty.code})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
+                      className="inline-flex items-center gap-1 font-bold text-[#ECC789] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
+                    >
+                      <Play className="w-3 h-3 text-[#D49A42]" />
+                      <span>{uiLang === 'fa' ? 'ادامه درس' : 'Resume'}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* XL Open-Side Architectural Spotlight Plate (Floats cleanly over dark reflecting canal, zero headline overlap) */}
+              <div className="hidden xl:flex xl:col-span-5 justify-end">
+                {lastStudied && lastStudiedFaculty && lastStudiedSubtopic ? (
+                  <div className="w-full max-w-[330px] rounded-2xl bg-[#091826]/78 backdrop-blur-md border border-white/18 p-5 space-y-3.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#ECC789]">
+                      <span>{uiLang === 'fa' ? 'ادامه آخرین مطالعه شما' : 'Continue Where You Left Off'}</span>
+                      <span className="font-mono-tabular text-[#A8B7C1]" dir="ltr">
+                        {lastStudiedFaculty.code}
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="text-sm font-bold text-white leading-snug line-clamp-2">
+                        {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
+                      </div>
+                      <div className="text-xs text-[#B4C6D4] truncate">
+                        {langMode === 'en' ? lastStudiedFaculty.titleEn : lastStudiedFaculty.titleFa}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
+                      className="w-full min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#E1AE5F] text-[#0B1C2C] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                    >
+                      <Play className="w-3.5 h-3.5 shrink-0" />
+                      <span>{uiLang === 'fa' ? 'ورود مستقیم به درس' : 'Resume Lesson'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-full max-w-[330px] rounded-2xl bg-[#091826]/76 backdrop-blur-md border border-white/18 p-5 space-y-3.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#ECC789]">
+                      <span>{uiLang === 'fa' ? 'ویژه دانشجویان جدید' : 'Featured Foundation Faculty'}</span>
+                      <span className="font-mono-tabular text-[#A8B7C1]" dir="ltr">
+                        CE-000
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="text-sm font-bold text-white leading-snug">
+                        {uiLang === 'fa'
+                          ? 'دانشکده ریاضیات و محاسبات مهندسی'
+                          : 'Faculty of Civil Engineering Mathematics'}
+                      </div>
+                      <div className="text-xs text-[#C6D5E1] leading-relaxed">
+                        {uiLang === 'fa'
+                          ? `${fac12ActiveLessons} درس ۱۶بخشی · ${activeMathLabsCount} آزمایشگاه تعاملی (حسابان، ماتریس، فوریه، مونت‌کارلو)`
+                          : `${fac12ActiveLessons} full lessons · ${activeMathLabsCount} interactive labs (Calculus, Matrices, Fourier, Monte Carlo)`}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenFaculties('fac12')}
+                      className="w-full min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-white/12 hover:bg-white/20 text-white border border-white/20 transition-colors inline-flex items-center justify-between gap-2 cursor-pointer whitespace-nowrap"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Sigma className="w-3.5 h-3.5 text-[#ECC789] shrink-0" />
+                        <span>{uiLang === 'fa' ? 'مشاهده دانشکده پایه (CE-000)' : 'Explore Math Core (CE-000)'}</span>
+                      </span>
+                      {isRtl ? (
+                        <ChevronLeft className="w-4 h-4 text-[#ECC789] shrink-0" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4 text-[#ECC789] shrink-0" />
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Integrated Architectural Metrics Strip (4-Column Proof Bar at Base of Entrance Header) */}
-        <div className="relative z-10 bg-[#0B1E2E]/90 border-t border-white/12 px-5 sm:px-8 lg:px-12 py-4">
+        {/* Integrated 4-Column Architectural Proof Plinth (100% Live Registry Numbers) */}
+        <div className="relative z-10 bg-[#081522]/92 border-t border-white/12 px-5 sm:px-8 lg:px-12 py-4 sm:py-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-6 lg:divide-x rtl:lg:divide-x-reverse lg:divide-white/12">
-            <div className="lg:pe-4">
-              <div className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
+            <button
+              type="button"
+              onClick={() => scrollToSection('faculties-directory')}
+              className="text-start group cursor-pointer lg:pe-4"
+            >
+              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-white group-hover:text-[#ECC789] transition-colors">
                 {stats.totalFaculties}
               </div>
               <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
                 {t('دانشکده تخصصی عمران', 'Specialized Faculties')}
               </div>
-            </div>
-            <div className="lg:px-5">
-              <div className="font-mono-tabular text-xl sm:text-2xl font-bold text-white">
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenFaculties(null)}
+              className="text-start group cursor-pointer lg:px-5"
+            >
+              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-white group-hover:text-[#ECC789] transition-colors">
                 {stats.totalSubtopics}
               </div>
               <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
                 {t('سرفصل درسی ۱۶بخشی', '16-Section Curriculum Topics')}
               </div>
-            </div>
-            <div className="lg:px-5">
-              <div className="font-mono-tabular text-xl sm:text-2xl font-bold text-[#E6BA72]">
-                27
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCalculators()}
+              className="text-start group cursor-pointer lg:px-5"
+            >
+              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#ECC789] group-hover:text-white transition-colors">
+                {totalInteractiveLabs}
               </div>
               <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
-                {t('آزمایشگاه محاسباتی و FEM', 'Interactive Solvers & 2D FEM')}
+                {t('آزمایشگاه محاسباتی، ریاضی و FEM', 'Interactive Solvers, Math & FEM Labs')}
               </div>
-            </div>
+            </button>
+
             <button
               type="button"
               onClick={() => onOpenFaculties('fac01')}
               className="text-start group cursor-pointer lg:ps-5"
             >
-              <div className="font-mono-tabular text-xl sm:text-2xl font-bold text-white group-hover:text-[#E6BA72] transition-colors">
+              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-white group-hover:text-[#ECC789] transition-colors">
                 {totalModulesCount}
               </div>
               <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
                 {t(
-                  `ماژول مقاومت مصالح در دانشکده ۱ (${completedModulesCount} تکمیل‌شده)`,
-                  `Mechanics Modules in Fac. 1 (${completedModulesCount} done)`
+                  `ماژول مقاومت مصالح (${completedModulesCount} تکمیل‌شده)`,
+                  `Mechanics Modules (${completedModulesCount} completed)`
                 )}
               </div>
             </button>
@@ -515,172 +807,378 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       </section>
 
       {/* =================================================================== */}
-      {/* 1B. INTERACTIVE ENGINEERING OBSERVATORY (LIVE BLUEPRINT PREVIEW)    */}
+      {/* 2. INTERACTIVE ENGINEERING OBSERVATORY (LIVE BLUEPRINT BENCH)       */}
       {/* =================================================================== */}
-      <section className="rounded-2xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 sm:p-6 shadow-xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
-          {/* Interactive Live Blueprint Canvas */}
-          <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] overflow-hidden">
-            <svg viewBox="0 0 380 175" className="w-full h-44 sm:h-48 select-none" aria-label={obsData.titleEn}>
+      <section
+        id="live-observatory"
+        className="scroll-mt-20 rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-5 sm:p-6 lg:p-7 shadow-xs space-y-5"
+      >
+        {/* Top Observatory Header + 5-Discipline Switcher */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-[#D49A42] dark:text-[#E1AE5F] flex items-center gap-2">
+              <Compass className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('میز شبیه‌سازی زنده دانشگاه', 'Live Interactive Engineering Bench')}</span>
+              <span aria-hidden="true" className="text-[#647783]">
+                ·
+              </span>
+              <span className="font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
+                {obsData.facCode}
+              </span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
+              {uiLang === 'fa' ? obsData.titleFa : obsData.titleEn}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/18 dark:border-[#1E3549] overflow-x-auto no-scrollbar max-w-full">
+            {(
+              [
+                { id: 'structures', fa: 'سازه و FEM', en: 'Structures' },
+                { id: 'math', fa: 'آمار و ایمنی', en: 'Reliability' },
+                { id: 'seismic', fa: 'زلزله', en: 'Seismic' },
+                { id: 'infra', fa: 'خاک و آب', en: 'Infra' },
+                { id: 'special', fa: 'پل و خاص', en: 'Bridges' },
+              ] as const
+            ).map((tab) => {
+              const active = observatory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setObservatory(tab.id)}
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[#173B59] text-white shadow-xs'
+                      : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+                  }`}
+                >
+                  {uiLang === 'fa' ? tab.fa : tab.en}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Two-Zone Educational Simulation Split (Blueprint Stage + Interactive Control Deck) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
+          {/* Blueprint Simulation Canvas (Architectural Deep Navy Drafting Surface for High Precision Contrast) */}
+          <div className="lg:col-span-7 rounded-xl border border-[#243B4E] bg-[#0B1B2B] overflow-hidden relative flex flex-col justify-between">
+            <svg viewBox="0 0 380 185" className="w-full h-52 sm:h-60 select-none" aria-label={obsData.titleEn}>
               <defs>
-                <pattern id="uni-obs-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#647783" strokeOpacity="0.14" strokeWidth="0.8" />
+                <pattern id="uni-obs-blueprint-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#6BA0C7" strokeOpacity="0.14" strokeWidth="0.7" />
                 </pattern>
               </defs>
-              <rect width="380" height="175" fill="url(#uni-obs-grid)" />
+              <rect width="380" height="185" fill="url(#uni-obs-blueprint-grid)" />
+
+              {/* Subtle Golden Drafting Registration Marks */}
+              <path d="M 10 24 L 10 10 L 24 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 370 24 L 370 10 L 356 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 10 161 L 10 175 L 24 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 370 161 L 370 175 L 356 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
 
               {observatory === 'structures' && (
                 <g>
-                  <line x1="40" y1="150" x2="340" y2="150" stroke="#647783" strokeWidth="2" />
-                  <line x1="75" y1="150" x2={75 + obsData.sway * 0.45} y2="56" stroke="#173B59" strokeWidth="4" />
-                  <line x1="190" y1="150" x2={190 + obsData.sway * 0.45} y2="56" stroke="#173B59" strokeWidth="4" />
-                  <line x1="305" y1="150" x2={305 + obsData.sway * 0.45} y2="56" stroke="#173B59" strokeWidth="4" />
-                  <line
-                    x1={75 + obsData.sway * 0.45}
-                    y1="56"
-                    x2={305 + obsData.sway * 0.45}
-                    y2="56"
-                    stroke="#173B59"
-                    strokeWidth="4.5"
-                  />
-                  <path
-                    d={`M ${75 + obsData.sway * 0.45} 56 Q ${132 + obsData.sway * 0.45} 106 ${190 + obsData.sway * 0.45} 56 Q ${248 + obsData.sway * 0.45} 106 ${305 + obsData.sway * 0.45} 56`}
-                    fill="#173B59"
-                    fillOpacity="0.14"
-                    stroke="#2A6391"
-                    strokeWidth="2"
-                  />
-                  {[95, 130, 165, 215, 250, 285].map((xPos) => (
-                    <g key={xPos} transform={`translate(${obsData.sway * 0.45}, 0)`}>
-                      <line x1={xPos} y1="26" x2={xPos} y2="48" stroke="#D49A42" strokeWidth="1.6" />
-                      <polygon points={`${xPos},51 ${xPos - 3},45 ${xPos + 3},45`} fill="#D49A42" />
+                  <line x1="40" y1="154" x2="340" y2="154" stroke="#6BA0C7" strokeOpacity="0.6" strokeWidth="2" />
+                  {/* Fixed support hatching */}
+                  {[75, 190, 305].map((bx) => (
+                    <g key={bx}>
+                      <line x1={bx - 12} y1="154" x2={bx + 12} y2="154" stroke="#E1AE5F" strokeWidth="2.5" />
+                      <line x1={bx - 8} y1="154" x2={bx - 13} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
+                      <line x1={bx} y1="154" x2={bx - 5} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
+                      <line x1={bx + 8} y1="154" x2={bx + 3} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
                     </g>
                   ))}
+                  {/* Undeformed ghost outline */}
+                  <path
+                    d="M 75 154 L 75 60 L 305 60 L 305 154 M 190 154 L 190 60"
+                    fill="none"
+                    stroke="#6BA0C7"
+                    strokeOpacity="0.24"
+                    strokeDasharray="3 3"
+                    strokeWidth="1.5"
+                  />
+                  {/* Deformed columns & beam */}
+                  <line x1="75" y1="154" x2={75 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line x1="190" y1="154" x2={190 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line x1="305" y1="154" x2={305 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line
+                    x1={75 + obsData.sway * 0.55}
+                    y1="60"
+                    x2={305 + obsData.sway * 0.55}
+                    y2="60"
+                    stroke="#E6EDF3"
+                    strokeWidth="4.2"
+                  />
+                  {/* Bending Moment Diagram */}
+                  <path
+                    d={`M ${75 + obsData.sway * 0.55} 60 Q ${132 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${190 + obsData.sway * 0.55} 60 Q ${248 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${305 + obsData.sway * 0.55} 60`}
+                    fill="#72A8D1"
+                    fillOpacity="0.22"
+                    stroke="#72A8D1"
+                    strokeWidth="2"
+                  />
+                  {/* Gravity Load Arrows */}
+                  {[95, 130, 165, 215, 250, 285].map((xPos) => {
+                    const arrowTop = Math.max(16, 46 - 14 * loadFactor);
+                    return (
+                      <g key={xPos} transform={`translate(${obsData.sway * 0.55}, 0)`}>
+                        <line x1={xPos} y1={arrowTop} x2={xPos} y2="51" stroke="#E1AE5F" strokeWidth="1.6" />
+                        <polygon points={`${xPos},55 ${xPos - 3.2},48 ${xPos + 3.2},48`} fill="#E1AE5F" />
+                      </g>
+                    );
+                  })}
+                  <text x="190" y="176" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    {uiLang === 'fa' ? 'تغییرمکان قاب و دیاگرام لنگر خمشی (FEM)' : '2D Portal Frame Drift & Bending Moment'}
+                  </text>
+                </g>
+              )}
+
+              {observatory === 'math' && (
+                <g>
+                  {/* Coordinate Axis */}
+                  <line x1="26" y1="148" x2="354" y2="148" stroke="#6BA0C7" strokeWidth="1.4" />
+                  <line x1="26" y1="148" x2="26" y2="26" stroke="#6BA0C7" strokeWidth="1.2" opacity="0.65" />
+                  {/* Failure Overlap Region (S > R) */}
+                  <path d={mathSvg.overlap} fill="#E05A47" fillOpacity="0.48" />
+                  {/* Load Demand Curve S */}
+                  <path d={mathSvg.sCurve} fill="none" stroke="#E6BA72" strokeWidth="2.4" />
+                  {/* Resistance Curve R */}
+                  <path d={mathSvg.rCurve} fill="none" stroke="#72A8D1" strokeWidth="2.4" />
+                  {/* Mean vertical markers */}
+                  <line
+                    x1={mathSvg.sMeanPx}
+                    y1="56"
+                    x2={mathSvg.sMeanPx}
+                    y2="148"
+                    stroke="#E6BA72"
+                    strokeDasharray="3 3"
+                    strokeWidth="1.1"
+                    opacity="0.8"
+                  />
+                  <line
+                    x1={mathSvg.rMeanPx}
+                    y1="50"
+                    x2={mathSvg.rMeanPx}
+                    y2="148"
+                    stroke="#72A8D1"
+                    strokeDasharray="3 3"
+                    strokeWidth="1.1"
+                    opacity="0.8"
+                  />
+                  <text x={mathSvg.sMeanPx} y="44" textAnchor="middle" fill="#ECC789" fontSize="10" fontWeight="700">
+                    S (Load)
+                  </text>
+                  <text x={mathSvg.rMeanPx} y="38" textAnchor="middle" fill="#9AC0DC" fontSize="10" fontWeight="700">
+                    R (Resistance)
+                  </text>
+                  <text x="190" y="173" textAnchor="middle" fill="#C6D5E1" fontSize="9.5">
+                    {uiLang === 'fa'
+                      ? 'ناحیه همپوشانی قرمز: احتمال گسیختگی Pf = P(R < S)'
+                      : 'Shaded Overlap Tail: Failure Probability Pf = P(R < S)'}
+                  </text>
                 </g>
               )}
 
               {observatory === 'seismic' && (
                 <g>
-                  <line x1="35" y1="154" x2="185" y2="154" stroke="#647783" strokeWidth="2" />
-                  <rect x="75" y="143" width="70" height="9" rx="2" fill="#D49A42" fillOpacity="0.92" />
-                  <line x1="82" y1="143" x2={82 + obsData.sway * 0.5} y2="107" stroke="#173B59" strokeWidth="3" />
-                  <line x1="138" y1="143" x2={138 + obsData.sway * 0.5} y2="107" stroke="#173B59" strokeWidth="3" />
-                  <line x1={80 + obsData.sway * 0.5} y1="107" x2={140 + obsData.sway * 0.5} y2="107" stroke="#173B59" strokeWidth="4" />
+                  <line x1="30" y1="156" x2="184" y2="156" stroke="#6BA0C7" strokeWidth="2" />
+                  {/* Base Isolator Pad */}
+                  <rect x="74" y="144" width="68" height="10" rx="2" fill="#D49A42" />
+                  {/* 3-Story Frame */}
+                  <line x1="82" y1="144" x2={82 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1="134" y1="144" x2={134 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 0.45} y1="108" x2={138 + obsData.sway * 0.45} y2="108" stroke="#72A8D1" strokeWidth="4" />
 
-                  <line x1={82 + obsData.sway * 0.5} y1="107" x2={82 + obsData.sway * 1.0} y2="71" stroke="#173B59" strokeWidth="3" />
-                  <line x1={138 + obsData.sway * 0.5} y1="107" x2={138 + obsData.sway * 1.0} y2="71" stroke="#173B59" strokeWidth="3" />
-                  <line x1={80 + obsData.sway * 1.0} y1="71" x2={140 + obsData.sway * 1.0} y2="71" stroke="#173B59" strokeWidth="4" />
+                  <line x1={82 + obsData.sway * 0.45} y1="108" x2={82 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={134 + obsData.sway * 0.45} y1="108" x2={134 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 0.92} y1="72" x2={138 + obsData.sway * 0.92} y2="72" stroke="#72A8D1" strokeWidth="4" />
 
-                  <line x1={82 + obsData.sway * 1.0} y1="71" x2={82 + obsData.sway * 1.35} y2="35" stroke="#173B59" strokeWidth="3" />
-                  <line x1={138 + obsData.sway * 1.0} y1="71" x2={138 + obsData.sway * 1.35} y2="35" stroke="#173B59" strokeWidth="3" />
-                  <line x1={80 + obsData.sway * 1.35} y1="35" x2={140 + obsData.sway * 1.35} y2="35" stroke="#173B59" strokeWidth="4" />
+                  <line x1={82 + obsData.sway * 0.92} y1="72" x2={82 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={134 + obsData.sway * 0.92} y1="72" x2={134 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 1.3} y1="36" x2={138 + obsData.sway * 1.3} y2="36" stroke="#E6BA72" strokeWidth="4" />
 
-                  <line x1="210" y1="138" x2="355" y2="138" stroke="#647783" strokeWidth="1.5" />
-                  <line x1="210" y1="138" x2="210" y2="34" stroke="#647783" strokeWidth="1.5" />
+                  {/* Response Spectrum Chart */}
+                  <line x1="208" y1="144" x2="354" y2="144" stroke="#6BA0C7" strokeWidth="1.4" />
+                  <line x1="208" y1="144" x2="208" y2="32" stroke="#6BA0C7" strokeWidth="1.4" />
                   <path
-                    d="M 210 106 L 232 52 L 278 52 Q 308 76 350 122"
+                    d={`M 208 ${120 - 10 * loadFactor} L 230 ${Math.max(38, 92 - 26 * loadFactor)} L 278 ${Math.max(38, 92 - 26 * loadFactor)} Q 308 ${105 - 12 * loadFactor} 350 132`}
                     fill="none"
-                    stroke="#D49A42"
-                    strokeWidth="2.5"
+                    stroke="#E6BA72"
+                    strokeWidth="2.4"
                   />
-                  <circle cx={255 + obsData.sway * 1.1} cy="52" r="4" fill="#173B59" stroke="#D49A42" strokeWidth="1.5" />
+                  <circle
+                    cx={254 + obsData.sway * 0.65}
+                    cy={Math.max(38, 92 - 26 * loadFactor)}
+                    r="4.5"
+                    fill="#0B1B2B"
+                    stroke="#E6BA72"
+                    strokeWidth="2"
+                  />
+                  <text x="282" y="166" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    Sa(T) Design Spectrum
+                  </text>
                 </g>
               )}
 
               {observatory === 'infra' && (
                 <g>
-                  <path d="M 28 64 L 58 136 L 152 136 L 182 64" fill="none" stroke="#647783" strokeWidth="3.5" />
+                  {/* Open Channel Cross Section */}
+                  <path d="M 28 60 L 58 140 L 154 140 L 184 60" fill="none" stroke="#C6D5E1" strokeWidth="3.5" />
                   <path
-                    d={`M 42 ${96 + obsData.sway * 0.25} L 58 136 L 152 136 L 168 ${96 + obsData.sway * 0.25} Z`}
-                    fill="#173B59"
-                    fillOpacity="0.22"
-                    stroke="#173B59"
+                    d={`M ${48 - 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} L 58 140 L 154 140 L ${164 + 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} Z`}
+                    fill="#72A8D1"
+                    fillOpacity="0.34"
+                    stroke="#72A8D1"
                     strokeWidth="2"
                   />
-                  <path d="M 225 40 L 238 40 L 246 136 L 218 136 Z" fill="#647783" />
-                  <line x1="205" y1="136" x2="355" y2="136" stroke="#647783" strokeWidth="2" />
-                  <polygon points="246,136 292,136 246,62" fill="#D49A42" fillOpacity="0.24" stroke="#D49A42" strokeWidth="1.8" />
-                  <line x1="246" y1="62" x2="352" y2="62" stroke="#D49A42" strokeWidth="1.5" strokeDasharray="4 3" />
+                  {/* Gravity Retaining Wall & Active Earth Pressure Wedge */}
+                  <path d="M 224 44 L 238 44 L 248 140 L 216 140 Z" fill="#94A8B6" />
+                  <line x1="204" y1="140" x2="356" y2="140" stroke="#6BA0C7" strokeWidth="2" />
+                  <polygon
+                    points={`248,140 ${248 + 34 * loadFactor},140 248,62`}
+                    fill="#D49A42"
+                    fillOpacity="0.28"
+                    stroke="#E6BA72"
+                    strokeWidth="1.8"
+                  />
+                  <line x1="248" y1="62" x2="354" y2="62" stroke="#E6BA72" strokeWidth="1.4" strokeDasharray="4 3" />
+                  <text x="106" y="168" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    {uiLang === 'fa' ? 'کانال هیدرولیکی' : 'Open Channel'}
+                  </text>
+                  <text x="292" y="168" textAnchor="middle" fill="#ECC789" fontSize="9.5">
+                    {uiLang === 'fa' ? 'فشار خاک رانکین' : 'Rankine Earth Pressure'}
+                  </text>
                 </g>
               )}
 
               {observatory === 'special' && (
                 <g>
-                  <line x1="20" y1="120" x2="360" y2="120" stroke="#173B59" strokeWidth="4" />
-                  <line x1="108" y1="36" x2="108" y2="154" stroke="#647783" strokeWidth="4" />
-                  <line x1="272" y1="36" x2="272" y2="154" stroke="#647783" strokeWidth="4" />
+                  {/* Twin Pylons */}
+                  <line x1="108" y1="32" x2="108" y2="156" stroke="#C6D5E1" strokeWidth="4" />
+                  <line x1="272" y1="32" x2="272" y2="156" stroke="#C6D5E1" strokeWidth="4" />
+                  {/* Stay Cables */}
                   {[42, 72, 144, 174].map((x) => (
-                    <line key={`l-${x}`} x1="108" y1="40" x2={x} y2="118" stroke="#647783" strokeWidth="1.4" />
+                    <line key={`l-${x}`} x1="108" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
                   ))}
                   {[206, 236, 308, 338].map((x) => (
-                    <line key={`r-${x}`} x1="272" y1="40" x2={x} y2="118" stroke="#647783" strokeWidth="1.4" />
+                    <line key={`r-${x}`} x1="272" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
                   ))}
-                  <g transform={`translate(${175 + obsData.sway * 2.2}, 105)`}>
+                  {/* Deflecting Deck */}
+                  <path
+                    d={`M 20 120 L 108 120 Q 190 ${120 + 6.5 * loadFactor} 272 120 L 360 120`}
+                    fill="none"
+                    stroke="#72A8D1"
+                    strokeWidth="4"
+                  />
+                  {/* Moving HL-93 Truck */}
+                  <g transform={`translate(${182 + obsData.sway * 1.9}, ${105 + 2.2 * loadFactor})`}>
                     <rect x="-18" y="0" width="36" height="11" rx="2" fill="#D49A42" />
-                    <circle cx="-11" cy="13" r="3" fill="#173B59" />
-                    <circle cx="11" cy="13" r="3" fill="#173B59" />
+                    <circle cx="-11" cy="13" r="3" fill="#E6EDF3" />
+                    <circle cx="11" cy="13" r="3" fill="#E6EDF3" />
                   </g>
+                  <text x="190" y="172" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    {uiLang === 'fa' ? 'پل کابلی تحت بار متحرک HL-93' : 'Cable-Stayed Deck under Moving HL-93 Load'}
+                  </text>
                 </g>
               )}
             </svg>
+
+            {/* Live Tabular Numerical Readout Strip inside Blueprint Stage */}
+            <div className="bg-[#081522]/90 border-t border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <div>
+                  <span className="text-[#9AB1C2] me-1.5">
+                    {uiLang === 'fa' ? obsData.metric1LabelFa : obsData.metric1LabelEn}:
+                  </span>
+                  <span className="font-mono-tabular font-bold text-[#ECC789]" dir="ltr">
+                    {obsData.metric1Value}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#9AB1C2] me-1.5">
+                    {uiLang === 'fa' ? obsData.metric2LabelFa : obsData.metric2LabelEn}:
+                  </span>
+                  <span className="font-mono-tabular font-bold text-white" dir="ltr">
+                    {obsData.metric2Value}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsObsPaused((p) => !p)}
+                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/16 text-[#DCE6EE] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                {isObsPaused ? (
+                  <>
+                    <Play className="w-3 h-3 text-[#ECC789]" />
+                    <span>{uiLang === 'fa' ? 'پخش' : 'Play'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="w-3 h-3 text-[#ECC789]" />
+                    <span>{uiLang === 'fa' ? 'توقف' : 'Pause'}</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Discipline Switcher, Governing Equation & Quick Lab Launcher */}
+          {/* Interactive Control & Governing Equation Deck */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#647783] dark:text-[#94A8B6]">
-                  {uiLang === 'fa' ? 'پیش‌نمایش زنده آزمایشگاه‌های مهندسی' : 'Live Engineering Lab Preview'}
-                </span>
-                <span className="font-mono-tabular text-[11px] font-bold text-[#D49A42] shrink-0" dir="ltr">
-                  {obsData.facCode}
-                </span>
+            <div className="space-y-4">
+              {/* Interactive Load / Parameter Slider (Real-Time Student Manipulation on Landing!) */}
+              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <label
+                    htmlFor="home-obs-load-slider"
+                    className="font-semibold text-[#173B59] dark:text-[#E6EDF3] inline-flex items-center gap-1.5"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#D49A42] shrink-0" />
+                    <span>{uiLang === 'fa' ? obsData.sliderLabelFa : obsData.sliderLabelEn}</span>
+                  </label>
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    {loadFactor.toFixed(2)}×
+                  </span>
+                </div>
+                <input
+                  id="home-obs-load-slider"
+                  type="range"
+                  min={0.45}
+                  max={1.95}
+                  step={0.05}
+                  value={loadFactor}
+                  onChange={(e) => setLoadFactor(Number(e.target.value))}
+                  className="w-full home-eng-slider"
+                />
+                <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
+                  <span>0.45×</span>
+                  <span>1.20×</span>
+                  <span>1.95×</span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/15 dark:border-[#1E3549]">
-                {(
-                  [
-                    { id: 'structures', fa: 'سازه', en: 'Struct' },
-                    { id: 'seismic', fa: 'زلزله', en: 'Seismic' },
-                    { id: 'infra', fa: 'زیربنا', en: 'Infra' },
-                    { id: 'special', fa: 'پل و خاص', en: 'Bridges' },
-                  ] as const
-                ).map((tab) => {
-                  const active = observatory === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setObservatory(tab.id)}
-                      className={`min-h-[38px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
-                        active
-                          ? 'bg-[#173B59] text-white shadow-xs'
-                          : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                      }`}
-                    >
-                      {uiLang === 'fa' ? tab.fa : tab.en}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="text-sm font-bold text-[#173B59] dark:text-white">
-                {uiLang === 'fa' ? obsData.titleFa : obsData.titleEn}
-              </div>
-
-              <div
-                dir="ltr"
-                className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-3 py-2.5 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
-              >
-                <TextbookMath expr={obsData.eq} displayMode={false} size="xs" />
+              {/* Governing Mathematical Equation */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold text-[#647783] dark:text-[#94A8B6]">
+                  {uiLang === 'fa' ? 'معادله حاکم بر مدل:' : 'Governing Engineering Equation:'}
+                </div>
+                <div
+                  dir="ltr"
+                  className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-3.5 py-3 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
+                >
+                  <TextbookMath expr={obsData.eq} displayMode={false} size="xs" />
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <button
                 type="button"
                 onClick={obsData.onFaculty}
-                className="min-h-[40px] font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                className="min-h-[42px] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <span>{uiLang === 'fa' ? obsData.actionFa : obsData.actionEn}</span>
                 {isRtl ? (
@@ -689,10 +1187,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />
                 )}
               </button>
+
               <button
                 type="button"
                 onClick={obsData.onLab}
-                className="min-h-[40px] px-4 py-2 rounded-xl font-semibold bg-[#173B59] hover:bg-[#102B42] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#173B59] hover:bg-[#102B42] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 {uiLang === 'fa' ? obsData.labFa : obsData.labEn}
               </button>
@@ -702,31 +1201,114 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       </section>
 
       {/* =================================================================== */}
-      {/* 2. CLEAN, UNCLUTTERED 11-FACULTY DIRECTORY                          */}
+      {/* 3. GUIDED 4-STAGE ACADEMIC ROADMAP (WHERE TO START)                 */}
       {/* =================================================================== */}
-      <section className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
-              {t('دانشکده‌های دانشگاه عمران', `The ${stats.totalFaculties} Faculties`)}
+              {t('نقشه راه تحصیل در دانشگاه عمران', 'Your 4-Stage Engineering Curriculum')}
             </h2>
             <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
               {t(
-                'برای شروع یادگیری، دانشکده مورد نظر خود را انتخاب کنید.',
-                'Select a faculty to enter its curriculum, 16-section lessons, and labs.'
+                'روی هر مرحله کلیک کنید تا دانشکده‌های متناظر آن فیلتر شوند.',
+                'Select any academic stage to filter its corresponding faculties below.'
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="relative">
+          {/* Connecting Hairline Architectural Rail on Desktop */}
+          <div
+            className="hidden lg:block absolute top-8 inset-x-10 h-px bg-gradient-to-l from-[#D49A42]/50 via-[#647783]/30 to-[#173B59]/40 pointer-events-none"
+            aria-hidden="true"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {roadmapStages.map((stage) => {
+              const isSelected = facultyCluster === stage.cluster;
+              return (
+                <button
+                  key={stage.num}
+                  type="button"
+                  onClick={() => handleSelectRoadmapCluster(stage.cluster)}
+                  className={`group relative text-start rounded-2xl p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 ${
+                    isSelected
+                      ? 'bg-[#173B59] text-white border-[#173B59] shadow-md'
+                      : 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/70 hover:-translate-y-0.5 shadow-xs'
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`w-9 h-9 rounded-xl font-mono-tabular text-sm font-bold flex items-center justify-center border transition-colors ${
+                          isSelected
+                            ? 'bg-[#D49A42] text-[#0B1C2C] border-[#D49A42]'
+                            : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#ECC789] border-[#647783]/20 dark:border-[#243B4E] group-hover:border-[#D49A42]/60'
+                        }`}
+                      >
+                        {stage.num}
+                      </span>
+                      <span
+                        className={`font-mono-tabular text-[11px] truncate ${
+                          isSelected ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'
+                        }`}
+                        dir="ltr"
+                      >
+                        {stage.codes}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`text-sm font-bold leading-snug ${
+                        isSelected ? 'text-white' : 'text-[#173B59] dark:text-white'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? stage.titleFa : stage.titleEn}
+                    </div>
+
+                    <p
+                      className={`text-xs leading-[1.8] ${
+                        isSelected ? 'text-[#DCE6EE]' : 'text-[#647783] dark:text-[#94A8B6]'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? stage.descFa : stage.descEn}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================== */}
+      {/* 4. ARCHITECTURAL 12-FACULTY DIRECTORY                               */}
+      {/* =================================================================== */}
+      <section id="faculties-directory" className="scroll-mt-20 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
+              {t('دانشکده‌های دانشگاه عمران', `The ${stats.totalFaculties} Specialized Faculties`)}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
+              {t(
+                'هر دانشکده شامل درسنامه‌های استاندارد ۱۶بخشی، نمودارهای فنی و آزمایشگاه تعاملی است.',
+                'Each faculty includes 16-section university lessons, technical diagrams, and interactive labs.'
               )}
             </p>
           </div>
 
-          {/* Segmented Cluster Filter (Clean Horizontal Scroll on Mobile) */}
+          {/* Segmented Cluster Filter */}
           <div className="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] overflow-x-auto no-scrollbar max-w-full">
             {(
               [
                 { id: 'all', fa: `همه (${stats.totalFaculties})`, en: `All (${stats.totalFaculties})` },
-                { id: 'foundations', fa: 'ریاضیات و محاسبات', en: 'Math & Computing' },
-                { id: 'structures', fa: 'سازه و زلزله', en: 'Structures' },
-                { id: 'infra', fa: 'خاک، راه و آب', en: 'Geo & Infra' },
-                { id: 'mgmt_special', fa: 'اجرا و خاص', en: 'Mgmt & Special' },
+                { id: 'foundations', fa: 'پایه و ریاضیات (۲)', en: 'Foundations (2)' },
+                { id: 'structures', fa: 'سازه و زلزله (۴)', en: 'Structures (4)' },
+                { id: 'infra', fa: 'خاک، راه و آب (۳)', en: 'Geo & Infra (3)' },
+                { id: 'mgmt_special', fa: 'اجرا و خاص (۳)', en: 'Mgmt & Special (3)' },
               ] as const
             ).map((btn) => (
               <button
@@ -762,7 +1344,6 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 <FacultyCardHoverChrome isRtl={isRtl} />
 
                 <div className="relative z-10 space-y-3.5">
-                  {/* Emblem Medallion + Clean Unboxed Metadata */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <FacultyEmblemBadge facultyId={fac.id} size="md" />
@@ -779,7 +1360,6 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Faculty Title & Summary */}
                   <div className="space-y-1">
                     <h3 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors leading-snug">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
@@ -803,13 +1383,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     className="w-full h-[2px] rounded-full overflow-hidden block"
                     aria-hidden="true"
                   >
-                    <rect
-                      x="0"
-                      y="0"
-                      width="100"
-                      height="2"
-                      className="fill-[#647783]/15 dark:fill-[#243B4E]"
-                    />
+                    <rect x="0" y="0" width="100" height="2" className="fill-[#647783]/15 dark:fill-[#243B4E]" />
                     <rect
                       x={isRtl ? 100 - Math.max(readinessRatio, 12) : 0}
                       y="0"
@@ -839,93 +1413,197 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       </section>
 
       {/* =================================================================== */}
-      {/* 3. UNIFIED LABS, TOOLS & QUICK REFERENCES STRIP                     */}
+      {/* 5. ASYMMETRIC ENGINEERING STUDIOS & LABS EDITORIAL SHOWCASE         */}
       {/* =================================================================== */}
-      <section className="space-y-4">
+      <section className="space-y-5">
         <div className="space-y-1">
-          <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
-            {t('آزمایشگاه‌ها و ابزارهای کاربردی', 'Labs & Quick Tools')}
+          <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
+            {t('آزمایشگاه‌ها، استودیو سه‌بعدی و منابع مرجع', 'Engineering Studios, Solvers & Reference Vault')}
           </h2>
           <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
             {t(
-              'دسترسی مستقیم به ماشین‌حساب‌های مهندسی، شبیه‌ساز سه‌بعدی، آزمون‌ها و جداول مرجع.',
-              'Direct access to engineering solvers, 3D structural simulations, exams, and reference tables.'
+              'محیط‌های محاسباتی واقعی برای تحلیل قاب، شبیه‌سازی سه‌بعدی شکست، آزمون‌ها و جداول مهندسی.',
+              'Computational workbenches for frame analysis, 3D fracture simulation, graded exams, and steel tables.'
             )}
           </p>
         </div>
 
-        {/* Single Clean Hairline-Divided Bar (4 Core Tools — Navy & Gold Icon Pairing) */}
-        <div className="rounded-2xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[#647783]/20 dark:divide-[#243B4E] overflow-hidden shadow-xs">
+        {/* Asymmetric Photographic Bento Pair (7 / 5 Desktop Split) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Marquee Photographic Studio Card 1: Structural & SI Computational Labs */}
           <button
             type="button"
             onClick={() => onOpenCalculators()}
-            className="text-start p-5 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2"
+            className="lg:col-span-7 group relative overflow-hidden rounded-2xl border border-[#243B4E] bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
           >
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-              <Calculator className="w-4 h-4 text-[#D49A42] shrink-0" />
-              <span>{uiLang === 'fa' ? '۲۸ آزمایشگاه SI' : '28 SI Solvers'}</span>
+            {!labImgFailed ? (
+              <img
+                src={studioStructuralLabImg}
+                alt={
+                  uiLang === 'fa'
+                    ? 'تالار آزمایشگاه سازه و بارگذاری تیر بتنی با جک هیدرولیک'
+                    : 'Modern structural engineering testing hall with hydraulic portal load frame'
+                }
+                referrerPolicy="no-referrer"
+                onError={() => setLabImgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+            )}
+
+            {/* Measured Scrim for WCAG AA Contrast */}
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18"
+              aria-hidden="true"
+            />
+
+            <div className="relative z-10 space-y-2.5 max-w-lg">
+              <div className="text-xs font-semibold text-[#ECC789] flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-[#D49A42] shrink-0" />
+                <span className="font-mono-tabular">
+                  {uiLang === 'fa'
+                    ? `${CALCULATORS.length} ماشین‌حساب SI · قاب FEM · استودیو چوپرا`
+                    : `${CALCULATORS.length} SI Solvers · 2D Frame FEM · Chopra Studio`}
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+                {t('مرکز آزمایشگاه‌های محاسباتی عمران', 'Computational Civil Engineering Labs')}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#DCE6EE] leading-relaxed">
+                {t(
+                  'تحلیل مستقیم قاب دوبعدی، طراحی تیر و ستون بتن و فولاد، ژئوتکنیک، زلزله و هیدرولیک با خروجی گام‌به‌گام.',
+                  'Run 2D frame FEM, concrete & steel member checks, soil consolidation, seismic spectra, and open-channel flow.'
+                )}
+              </p>
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors">
+                <span>{uiLang === 'fa' ? 'ورود به آزمایشگاه‌ها' : 'Open Engineering Labs'}</span>
+                {isRtl ? (
+                  <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+                ) : (
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                )}
+              </div>
             </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('ماشین‌حساب‌ها، قاب FEM و استودیو چوپرا', 'Calculators, 2D FEM & Chopra Studio')}
-            </div>
-            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
-              {t('تحلیل قاب، بتن، فولاد، خاک، زلزله و آب.', 'Frame FEM, concrete, steel, soil, seismic & water.')}
-            </p>
           </button>
 
+          {/* Marquee Photographic Studio Card 2: 3D Animation, Fracture & Bridges Studio */}
           <button
             type="button"
             onClick={() => onOpenAnimations('tension_comp')}
-            className="text-start p-5 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2"
+            className="lg:col-span-5 group relative overflow-hidden rounded-2xl border border-[#243B4E] bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
           >
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-              <Cpu className="w-4 h-4 text-[#D49A42] shrink-0" />
-              <span>{uiLang === 'fa' ? 'شبیه‌ساز ۳بعدی' : '3D FEM Studio'}</span>
-            </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('استودیو انیمیشن و شکست', '3D Fracture & Buckling')}
-            </div>
-            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
-              {t('تست کشش، ترک ۴۵ درجه تیر طره و منشور تنش.', 'Tension necking, cantilever fracture & section prism.')}
-            </p>
-          </button>
+            {!bridgeImgFailed ? (
+              <img
+                src={studioBridgeViaductImg}
+                alt={
+                  uiLang === 'fa'
+                    ? 'پل کابلی دهانه بلند بر فراز دره در گرگ‌ومیش با نورپردازی طلایی'
+                    : 'Modern cable-stayed concrete and steel bridge viaduct spanning a misty gorge at twilight'
+                }
+                referrerPolicy="no-referrer"
+                onError={() => setBridgeImgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+            )}
 
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18"
+              aria-hidden="true"
+            />
+
+            <div className="relative z-10 space-y-2.5">
+              <div className="text-xs font-semibold text-[#ECC789] flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-[#D49A42] shrink-0" />
+                <span>{uiLang === 'fa' ? 'شبیه‌ساز تعاملی ۳بعدی' : 'Interactive 3D WebGL Studio'}</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+                {t('استودیو انیمیشن، شکست و کمانش', '3D Fracture, Buckling & Dynamics')}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#DCE6EE] leading-relaxed">
+                {t(
+                  'تست کشش و گلویی‌شدن فولاد، ترک ۴۵ درجه برشی تیر طره، کمانش اوئلر و منشور تنش سه‌بعدی.',
+                  'Explore steel necking, cantilever shear cracks, Euler column buckling, and 3D stress prisms.'
+                )}
+              </p>
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors">
+                <span>{uiLang === 'fa' ? 'اجرای استودیو ۳بعدی' : 'Launch 3D Studio'}</span>
+                {isRtl ? (
+                  <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+                ) : (
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                )}
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* Hairline-Divided 3-Column Academic Utility Strip */}
+        <div className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#647783]/18 dark:divide-[#243B4E] overflow-hidden shadow-xs">
           <button
             type="button"
             onClick={() => onOpenAssignments('solved')}
-            className="text-start p-5 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2"
+            className="text-start p-5 sm:p-6 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2 group"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-              <GraduationCap className="w-4 h-4 text-[#D49A42] shrink-0" />
-              <span>{uiLang === 'fa' ? 'تمرین و ارزیابی' : 'Practice & Exams'}</span>
+              <BookOpenCheck className="w-4 h-4 text-[#D49A42] shrink-0" />
+              <span>{uiLang === 'fa' ? 'تمرین و ارزیابی دانشگاهی' : 'Practice & Graded Exams'}</span>
             </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('۳۴ مسئله حل‌شده و آزمون', '34 Problems & 5 Exams')}
+            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
+              {t('۳۴ مسئله حل‌شده تشریحی و ۵ آزمون', '34 Worked Problems & 5 Exams')}
             </div>
             <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
-              {t('حل گام‌به‌گام تشریحی همراه با آزمون‌های نمره‌دار.', 'Worked solutions alongside interactive graded exams.')}
+              {t(
+                'حل گام‌به‌گام همراه با آزمون‌های استاندارد نمره‌دار برای سنجش تسلط.',
+                'Step-by-step worked solutions paired with interactive graded engineering exams.'
+              )}
             </p>
           </button>
 
           <button
             type="button"
             onClick={onOpenAppendices}
-            className="text-start p-5 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2"
+            className="text-start p-5 sm:p-6 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2 group"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
               <TableProperties className="w-4 h-4 text-[#D49A42] shrink-0" />
-              <span>{uiLang === 'fa' ? 'جداول مهندسی' : 'Reference Tables'}</span>
+              <span>{uiLang === 'fa' ? 'بانک جداول و استانداردها' : 'Reference Tables & Profiles'}</span>
             </div>
-            <div className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('ضمائم، پروفیل‌ها و فرمول‌ها', 'Appendices & W-Shapes')}
+            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
+              {t('ضمائم، پروفیل‌های فولادی W و خیز تیرها', 'Appendices, W-Shapes & Deflections')}
             </div>
             <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
-              {t('جداول مقاطع فولادی، خواص مصالح و خیز تیرها.', 'Steel tables, material data & beam deflection guides.')}
+              {t(
+                'جداول مقاطع فولادی، خواص مکانیکی مصالح و فرمول‌های خیز استاندارد.',
+                'Structural steel section tables, material properties, and beam deflection charts.'
+              )}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAdvanced}
+            className="text-start p-5 sm:p-6 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2 group"
+          >
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+              <Layers className="w-4 h-4 text-[#D49A42] shrink-0" />
+              <span>{uiLang === 'fa' ? 'مباحث تکمیلی کارشناسی ارشد' : 'Graduate & Special Topics'}</span>
+            </div>
+            <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
+              {t('۱۲ مبحث پیشرفته سازه و مکانیک محیط پیوسته', '12 Advanced Structural Topics')}
+            </div>
+            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
+              {t(
+                'خمش نامتقارن، تحلیل پلاستیک، روش انرژی و پایداری ارتجاعی سازه‌ها.',
+                'Unsymmetric bending, plastic analysis, energy methods, and elastic stability.'
+              )}
             </p>
           </button>
         </div>
 
-        {/* Quiet Quick Links Row for Foundation Resources inside Faculty 1 */}
+        {/* Quiet Quick-Access Links Row for Foundation Modules */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-1 text-xs text-[#647783] dark:text-[#94A8B6]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <button
@@ -933,7 +1611,15 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               onClick={() => onOpenFaculties('fac01')}
               className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
             >
-              {t('دانشکده ۱: استاتیک و کل مقاومت مصالح (۱۶ فصل)', 'Faculty 1: Statics & Mechanics (16 Ch.)')}
+              {t('دانشکده ۱: استاتیک و مقاومت مصالح (۱۶ فصل)', 'Faculty 1: Statics & Mechanics (16 Ch.)')}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={onOpenChaptersOverview}
+              className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
+            >
+              {t('فهرست کامل فصل‌های مقاومت مصالح', 'All Mechanics Chapters')}
             </button>
             <span aria-hidden="true">·</span>
             <button
@@ -950,14 +1636,6 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
             >
               {t('آزمایشگاه تنش–کرنش (σ–ε)', 'Stress-Strain Lab')}
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onOpenAdvanced}
-              className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
-            >
-              {t('۱۲ مبحث پیشرفته سازه', '12 Advanced Topics')}
             </button>
           </div>
         </div>
