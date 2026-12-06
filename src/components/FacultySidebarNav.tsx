@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Building2,
@@ -53,6 +53,25 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const [facultyDropdownOpen, setFacultyDropdownOpen] = useState(false);
+  const desktopListRef = useRef<HTMLDivElement | null>(null);
+
+  // Keep the active lesson visible inside the sidebar without hijacking window scroll
+  useEffect(() => {
+    const container = desktopListRef.current;
+    if (!container || !activeNodeKey || activeNodeKey === 'overview') return;
+    const activeEl = container.querySelector<HTMLElement>('[data-active-node="true"]');
+    if (!activeEl) return;
+    const containerRect = container.getBoundingClientRect();
+    const itemRect = activeEl.getBoundingClientRect();
+    if (itemRect.top < containerRect.top || itemRect.bottom > containerRect.bottom) {
+      const targetTop =
+        container.scrollTop +
+        (itemRect.top - containerRect.top) -
+        container.clientHeight / 2 +
+        itemRect.height / 2;
+      container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    }
+  }, [activeNodeKey, activeFaculty.id]);
 
   const groupedNodes = useMemo(() => {
     const groups: { titleFa: string; titleEn: string; items: FacultyCurriculumNode[] }[] = [];
@@ -86,12 +105,14 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
   const pct = nodes.length > 0 ? Math.round((doneCount / nodes.length) * 100) : 0;
 
   const renderBody = (isMobileDrawer = false) => (
-    <div className="flex flex-col h-full">
+    <>
       {/* Faculty Quick Switcher */}
-      <div className="p-3.5 border-b border-[#647783]/20 dark:border-[#243B4E] space-y-2.5">
+      <div className="shrink-0 relative z-20 p-3.5 border-b border-[#647783]/20 dark:border-[#243B4E] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold text-[#647783] dark:text-[#94A8B6]">
-            {uiLang === 'fa' ? 'ناوبری دانشکده‌ها (۱ تا ۱۱)' : 'Switch Faculty (1–11)'}
+            {uiLang === 'fa'
+              ? `ناوبری دانشکده‌ها (۱ تا ${UNIVERSITY_FACULTIES.length.toLocaleString('fa-IR')})`
+              : `Switch Faculty (1–${UNIVERSITY_FACULTIES.length})`}
           </span>
           {!isMobileDrawer && onToggleCollapse && (
             <button
@@ -133,7 +154,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           </button>
 
           {facultyDropdownOpen && (
-            <div className="absolute start-0 end-0 top-full mt-1.5 z-30 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] shadow-xl max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+            <div className="absolute start-0 end-0 top-full mt-1.5 z-30 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] shadow-xl max-h-72 overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
               {UNIVERSITY_FACULTIES.map((fac) => {
                 const isCurr = fac.id === activeFaculty.id;
                 return (
@@ -182,7 +203,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
       </div>
 
       {/* Overview Shortcut */}
-      <div className="p-2.5 border-b border-[#647783]/15 dark:border-[#243B4E]">
+      <div className="shrink-0 p-2.5 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <button
           type="button"
           onClick={() => {
@@ -203,7 +224,10 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
       </div>
 
       {/* Curriculum Tree */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-4">
+      <div
+        ref={isMobileDrawer ? undefined : desktopListRef}
+        className="flex-auto min-h-0 overflow-y-auto overscroll-contain sidebar-scroll p-3 space-y-4"
+      >
         {groupedNodes.map((grp, gIdx) => (
           <div key={gIdx} className="space-y-1.5">
             <div className="px-2 py-1 text-xs font-bold text-[#647783] dark:text-[#94A8B6]">
@@ -217,6 +241,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
                   <button
                     key={node.key}
                     type="button"
+                    data-active-node={isActive ? 'true' : undefined}
                     onClick={() => {
                       onSelectNode(node);
                       onCloseMobile?.();
@@ -265,19 +290,19 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 
   return (
     <>
       {/* Desktop Sticky Collapsible Sidebar */}
       {collapsed ? (
-        <div className="hidden lg:flex flex-col items-center shrink-0">
+        <div className="hidden lg:flex flex-col items-center shrink-0 sticky top-20">
           <button
             type="button"
             onClick={onToggleCollapse}
             title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
-            className="sticky top-20 p-2.5 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer flex flex-col items-center gap-1.5 shadow-xs"
+            className="p-2.5 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer flex flex-col items-center gap-1.5 shadow-xs"
           >
             <PanelLeftOpen className="w-4 h-4 text-[#D49A42]" />
             <span className="text-[10px] font-semibold">
@@ -286,10 +311,8 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           </button>
         </div>
       ) : (
-        <aside className="hidden lg:block w-72 xl:w-80 shrink-0">
-          <div className="sticky top-20 max-h-[calc(100vh-6rem)] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl overflow-hidden flex flex-col shadow-xs">
-            {renderBody(false)}
-          </div>
+        <aside className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl overflow-hidden shadow-xs">
+          {renderBody(false)}
         </aside>
       )}
 
@@ -300,7 +323,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           onClick={onCloseMobile}
         >
           <div
-            className="w-[310px] max-w-[88vw] h-full bg-white dark:bg-[#122333] border-e border-[#647783]/25 dark:border-[#243B4E] shadow-2xl"
+            className="w-[310px] max-w-[88vw] h-full flex flex-col overflow-hidden bg-white dark:bg-[#122333] border-e border-[#647783]/25 dark:border-[#243B4E] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {renderBody(true)}

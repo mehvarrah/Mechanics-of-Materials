@@ -24,6 +24,8 @@ import { MathLinearAlgebraLab, type MathLinearAlgebraLabTab } from './MathLinear
 import { MathOdeFourierLab, type MathOdeFourierLabTab } from './MathOdeFourierLab';
 import { MathNumericalLab, type MathNumericalLabTab } from './MathNumericalLab';
 import { MathStatsLab, type MathStatsLabTab } from './MathStatsLab';
+import { MathOptimizationLab, type MathOptimizationLabTab } from './MathOptimizationLab';
+import { MathCivilModelingLab, type MathCivilModelingLabTab } from './MathCivilModelingLab';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import {
   FAC12_BIBLIOGRAPHY,
@@ -83,7 +85,9 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
     | { kind: 'ode_fourier'; tab: MathOdeFourierLabTab }
     | { kind: 'numerical'; tab: MathNumericalLabTab }
     | { kind: 'stats'; tab: MathStatsLabTab }
-  >({ kind: 'stats', tab: 'stats_dist_lab' });
+    | { kind: 'opt'; tab: MathOptimizationLabTab }
+    | { kind: 'civil_model'; tab: MathCivilModelingLabTab }
+  >({ kind: 'civil_model', tab: 'beam_modeling' });
 
   useEffect(() => {
     const sync = () => {
@@ -789,8 +793,8 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
         <div className="space-y-5">
           <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             {t(
-              'آزمایشگاه‌های ۱ تا ۱۳ (حسابان، جبر خطی و مودال، ODE و فوریه، حل عددی اویلر/RK4، خطای برش/بدشرطی، توزیع‌های آماری و فاصله اطمینان، مونت‌کارلو و قابلیت اعتماد β، و رگرسیون OLS و باقیمانده‌ها) هم‌اکنون فعال شده‌اند و در همین صفحه و درون دروس مسیرهای B تا H و J قابل اجرا هستند. ۲ آزمایشگاه نهایی (بهینه‌سازی و مدل‌سازی عمران) در فازهای ۸ و ۹ فعال می‌شوند.',
-              'Labs 1–13 (Calculus, Linear Algebra/Modal, ODE/Fourier, Numerical Euler/RK4, Error/Conditioning, Probability Distributions & CI, Monte Carlo Reliability β, and OLS Regression & Residuals) are now active here and inside Tracks B–H & J. Final 2 labs activate in Phases 8–9.'
+              'هر ۱۵ آزمایشگاه مجازی دانشکده ریاضیات و محاسبات مهندسی عمران (۱۵ از ۱۵ فعال: حسابان، جبر خطی و مودال، ODE و فوریه، حل عددی اویلر/RK4، خطای برش/بدشرطی، توزیع‌های آماری و فاصله اطمینان، مونت‌کارلو و قابلیت اعتماد β، رگرسیون OLS، بهینه‌سازی گرادیان مقید/KKT و برنامه‌ریزی خطی LP، و آزمایشگاه مدل‌سازی جامع تیر/کانال/تحکیم) هم‌اکنون به‌طور کامل فعال هستند و در همین صفحه و درون تمام ۵۸ درس مسیرهای A تا K قابل اجرا می‌باشند.',
+              'All 15 of 15 virtual laboratories of the Faculty of Civil Mathematics & Scientific Computing (Calculus, Linear Algebra/Modal, ODE/Fourier, Numerical Euler/RK4, Error/Conditioning, Probability & CI, Monte Carlo Reliability β, OLS Regression, Constrained Gradient/KKT & LP Optimization, and Integrated Civil Modeling of Beam/Channel/Consolidation) are now 100% active here and embedded across all 58 lessons in Tracks A–K.'
             )}
           </div>
 
@@ -802,8 +806,12 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             <MathOdeFourierLab key={`ode-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
           ) : activeLab.kind === 'numerical' ? (
             <MathNumericalLab key={`num-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
-          ) : (
+          ) : activeLab.kind === 'stats' ? (
             <MathStatsLab key={`stats-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
+          ) : activeLab.kind === 'opt' ? (
+            <MathOptimizationLab key={`opt-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
+          ) : (
+            <MathCivilModelingLab key={`civil-${activeLab.tab}`} langMode={langMode} defaultTab={activeLab.tab} />
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -815,6 +823,8 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                 | { kind: 'ode_fourier'; tab: MathOdeFourierLabTab }
                 | { kind: 'numerical'; tab: MathNumericalLabTab }
                 | { kind: 'stats'; tab: MathStatsLabTab }
+                | { kind: 'opt'; tab: MathOptimizationLabTab }
+                | { kind: 'civil_model'; tab: MathCivilModelingLabTab }
               > = {
                 lab_derivative: { kind: 'calc', tab: 'deriv_lab' },
                 lab_integral: { kind: 'calc', tab: 'integral_lab' },
@@ -829,6 +839,8 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                 lab_stats_dist: { kind: 'stats', tab: 'stats_dist_lab' },
                 lab_montecarlo: { kind: 'stats', tab: 'montecarlo_lab' },
                 lab_regression: { kind: 'stats', tab: 'regression_lab' },
+                lab_optimization: { kind: 'opt', tab: 'gd_contour_lab' },
+                lab_civil_modeling: { kind: 'civil_model', tab: 'beam_modeling' },
               };
               const mappedTarget = labTargetMap[lab.id];
               const isActive = lab.status === 'active' && Boolean(mappedTarget);

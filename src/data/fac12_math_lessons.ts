@@ -12,7 +12,9 @@ import { FAC12_TRACK_E_LESSONS } from './fac12_track_e_lessons';
 import { FAC12_TRACK_F_LESSONS } from './fac12_track_f_lessons';
 import { FAC12_TRACK_G_LESSONS } from './fac12_track_g_lessons';
 import { FAC12_TRACK_H_LESSONS } from './fac12_track_h_lessons';
+import { FAC12_TRACK_I_LESSONS } from './fac12_track_i_lessons';
 import { FAC12_TRACK_J_LESSONS } from './fac12_track_j_lessons';
+import { FAC12_TRACK_K_LESSONS } from './fac12_track_k_lessons';
 
 export const FAC12_MATH_LESSONS: Record<string, StandardUniversityLesson> = {
   // Phase 3: Track A (Prerequisites), Track B (Calculus I), Track C (Calculus II)
@@ -30,4 +32,6 @@ export const FAC12_MATH_LESSONS: Record<string, StandardUniversityLesson> = {
   // Phase 7: Track H (Engineering Probability & Statistics)
   ...FAC12_TRACK_H_LESSONS,
   // Phase 8: Track I (Optimization) & Track K (Advanced Civil Math)
+  ...FAC12_TRACK_I_LESSONS,
+  ...FAC12_TRACK_K_LESSONS,
 };

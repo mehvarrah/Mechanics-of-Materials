@@ -181,7 +181,11 @@ export type LessonDiagramType =
   | 'math_j_scientific_stack'
   | 'math_h_distributions'
   | 'math_h_ci_regression'
-  | 'math_h_reliability_mc';
+  | 'math_h_reliability_mc'
+  | 'math_i_lp_feasible'
+  | 'math_i_grad_kkt'
+  | 'math_k_tensor_variational'
+  | 'math_k_fem_buckingham';
 
 import type { HighwayModeId } from '../lib/highway_calculator';
 import type { ConcreteModeId } from '../lib/concrete_calculator';
@@ -445,7 +449,9 @@ export interface AcademicModuleMetadata {
     | 'math_linalg_lab'
     | 'math_ode_fourier_lab'
     | 'math_numerical_lab'
-    | 'math_stats_lab';
+    | 'math_stats_lab'
+    | 'math_optimization_lab'
+    | 'math_civil_modeling_lab';
   interactiveSandboxDefaultTab?:
     | 'beam_nvm'
     | 'truss_2d'
@@ -554,7 +560,12 @@ export interface AcademicModuleMetadata {
     | 'numeric_error_lab'
     | 'stats_dist_lab'
     | 'montecarlo_lab'
-    | 'regression_lab';
+    | 'regression_lab'
+    | 'gd_contour_lab'
+    | 'lp_simplex_lab'
+    | 'beam_modeling'
+    | 'channel_modeling'
+    | 'consolidation_modeling';
   interactiveWalkthroughs?: InteractiveWalkthroughProblem[];
   physicalInterpretationFa?: string;
   physicalInterpretationEn?: string;

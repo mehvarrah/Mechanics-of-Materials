@@ -843,7 +843,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     targetPhase: 5,
     status: 'completed',
     crossFacultyTargets: [
-      { facultyId: 'fac05', lessonId: 'f5_slab_two_way', labelFa: 'رفتار دال دوطرفه بتنی (مبنای سری ناویر)', labelEn: 'Two-Way RC Slabs', pendingInTarget: true },
+      { facultyId: 'fac05', lessonId: 'f5_slab_design', labelFa: 'رفتار و طراحی دال دوطرفه بتنی (مبنای سری ناویر)', labelEn: 'Two-Way RC Slabs' },
       { facultyId: 'fac11', lessonId: 'f11_offshore', labelFa: 'بارگذاری متناوب امواج دریایی', labelEn: 'Periodic Offshore Wave Loading' },
     ],
     recommendedLabIds: ['lab_fourier'],
@@ -1180,7 +1180,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['کمینه‌سازی وزن تیر یا هزینه مصالح با قیود تنش مجاز و خیز', 'تعیین نسبت ابعاد بهینه مخزن آب برای کمترین سطح بتن‌ریزی'],
     civilApplicationsEn: ['Minimizing beam weight under stress/deflection constraints', 'Optimal water tank proportions for minimum concrete area'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac06', lessonId: 'f6_sections_geometry', labelFa: 'انتخاب بهینه مقطع فولادی', labelEn: 'Steel Section Selection' },
     ],
@@ -1199,7 +1199,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['بهینه‌سازی حمل خاک (مسئله حمل‌ونقل کارگاه) و اختلاط مصالح با کمترین هزینه', 'تخصیص بهینه منابع آب در حوضه آبریز و تخصیص ماشین‌آلات'],
     civilApplicationsEn: ['Minimum-cost earthwork haul & aggregate blending', 'Water resource & construction equipment allocation'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac10', lessonId: 'f10_resources', labelFa: 'تخصیص و تسطیح منابع کارگاه', labelEn: 'Construction Resource Allocation' },
     ],
@@ -1218,7 +1218,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['کالیبراسیون پارامترهای مدل‌های غیرخطی خاک و سازه با کمینه‌سازی خطا', 'جست‌وجوی سطح لغزش بحرانی در پایداری شیروانی'],
     civilApplicationsEn: ['Calibrating nonlinear constitutive parameters', 'Searching critical slip surfaces in slope stability'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac03', lessonId: 'f3_shear_strength', labelFa: 'جست‌وجوی بحرانی و پارامترهای ژئوتکنیک', labelEn: 'Critical Geotech Optimization' },
     ],
@@ -1237,7 +1237,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['تحلیل حساسیت قیمت مصالح یا تغییر قیود آیین‌نامه‌ای بر طرح بهینه', 'تنظیم معیار همگرایی و جلوگیری از بهینه محلی کاذب'],
     civilApplicationsEn: ['Sensitivity of optimal design to unit costs & code limits', 'Convergence tolerances & avoiding local-minima traps'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac10', lessonId: 'f10_planning', labelFa: 'زمان‌بندی و موازنه زمان-هزینه پروژه', labelEn: 'Time-Cost Trade-Off Scheduling' },
     ],
@@ -1256,7 +1256,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['طراحی بهینه خرپا و قاب با قیود تنش و خیز', 'تخصیص جریان در شبکه حمل‌ونقل و قطر بهینه لوله در شبکه آبرسانی'],
     civilApplicationsEn: ['Minimum-weight truss/frame sizing', 'Traffic network equilibrium & optimal pipe sizing'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac04', lessonId: 'f4_intro', labelFa: 'برنامه‌ریزی و تخصیص شبکه حمل‌ونقل', labelEn: 'Transport Network Planning' },
       { facultyId: 'fac08', lessonId: 'f8_hydraulics', labelFa: 'طراحی اقتصادی شبکه‌های لوله‌کشی', labelEn: 'Optimal Pipe Network Design' },
@@ -1318,7 +1318,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     targetPhase: 6,
     status: 'completed',
     crossFacultyTargets: [
-      { facultyId: 'fac04', lessonId: 'f4_mix_lab', labelFa: 'تحلیل داده‌های آزمایشگاهی مهندسی', labelEn: 'Engineering Lab Data Processing' },
+      { facultyId: 'fac04', lessonId: 'f4_tests', labelFa: 'تحلیل داده‌های آزمایشگاهی مهندسی راه و آسفالت', labelEn: 'Engineering Lab Data Processing' },
     ],
     recommendedLabIds: ['lab_ode_numeric', 'lab_montecarlo'],
   },
@@ -1356,7 +1356,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['تانسور تنش کوشی $\\sigma_{ij}$، تانسور کرنش $\\varepsilon_{ij}$ و معادلات تعادل محیط پیوسته', 'معیارهای تسلیم فون‌میزز، دراکر-پراگر و نامتغیرهای تنش در خاک و بتن'],
     civilApplicationsEn: ['Cauchy stress & strain tensors in 3D continua', 'Stress invariants for von Mises & Drucker-Prager failure criteria'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac11', lessonId: 'f11_special', labelFa: 'پوسته‌ها و سازه‌های فضایی پیوسته', labelEn: 'Shells & Spatial Continuum Structures' },
     ],
@@ -1375,7 +1375,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['استخراج معادله تیر، صفحه و کمانش از انرژی پتانسیل کل ($\\delta \\Pi = 0$)', 'روش ریلی-ریتز به‌عنوان پل مستقیم به روش اجزای محدود'],
     civilApplicationsEn: ['Deriving beam/plate equations from δΠ=0', 'Rayleigh-Ritz approximation bridging directly to FEM'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac02', lessonId: 'f2_energy_methods', labelFa: 'روش‌های انرژی و کار مجازی در سازه', labelEn: 'Energy Methods & Virtual Work' },
     ],
@@ -1394,7 +1394,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['شرط پایداری CFL در شبیه‌سازی موج لرزه‌ای و جریان سیلاب (معادلات سنت‌ونانت)', 'پراکنش امواج دریایی روی سازه‌های ساحلی و دریایی'],
     civilApplicationsEn: ['CFL stability in seismic wave & Saint-Venant flood simulations', 'Ocean wave dispersion on offshore/coastal structures'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac11', lessonId: 'f11_offshore', labelFa: 'تئوری موج و بارگذاری سازه‌های دریایی', labelEn: 'Wave Theory & Offshore Loading' },
       { facultyId: 'fac08', lessonId: 'f8_open_channel', labelFa: 'موج سیلاب و جریان غیرماندگار کانال', labelEn: 'Unsteady Open-Channel Wave Flow' },
@@ -1414,7 +1414,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['تبدیل معادله دیفرانسیل تیر، میله و نشت به شکل ضعیف و ماتریس سختی المان', 'تحلیل همگرایی مش، قفل‌شدگی برشی و ارزیابی خطای گسسته‌سازی'],
     civilApplicationsEn: ['Weak-form derivation of bar, beam & seepage element matrices', 'Mesh convergence rates, shear locking & discretization error'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac02', lessonId: 'f2_fem_basics', labelFa: 'پیاده‌سازی اجزای محدود در دانشکده تحلیل سازه', labelEn: 'Structural FEM Implementation' },
     ],
@@ -1433,7 +1433,7 @@ export const FAC12_COURSES: MathCourseNode[] = [
     civilApplicationsFa: ['قضیه پی باکینگهام در طراحی مدل‌های فیزیکی هیدرولیکی و تونل باد برج‌ها', 'محاسبه منحنی‌های شکنندگی (Fragility) و شاخص قابلیت اعتماد سازه‌های حیاتی'],
     civilApplicationsEn: ['Buckingham Π scaling for hydraulic flumes & wind-tunnel tower models', 'Fragility curves & FORM reliability for critical infrastructure'],
     targetPhase: 8,
-    status: 'not_designed',
+    status: 'completed',
     crossFacultyTargets: [
       { facultyId: 'fac07', lessonId: 'f7_retrofit', labelFa: 'ارزیابی آسیب‌پذیری و شکنندگی لرزه‌ای', labelEn: 'Seismic Vulnerability & Fragility' },
       { facultyId: 'fac11', lessonId: 'f11_tall', labelFa: 'مدل‌سازی تونل باد و سازه‌های بلند', labelEn: 'Wind-Tunnel Modeling for Tall Buildings' },
@@ -2452,7 +2452,7 @@ export const FAC12_VIRTUAL_LABS: MathVirtualLabSpec[] = [
     id: 'lab_optimization',
     trackId: 'I',
     targetPhase: 8,
-    status: 'planned',
+    status: 'active',
     titleFa: 'آزمایشگاه بهینه‌سازی: تابع هدف، ناحیه شدنی و مسیر گرادیان',
     titleEn: 'Optimization Lab: Feasible Region & Descent Path',
     objectiveFa: 'مشاهده خطوط تراز تابع هدف، مرز قیود و حرکت گام‌به‌گام الگوریتم نزول گرادیان به سمت نقطه بهینه.',
@@ -2466,7 +2466,7 @@ export const FAC12_VIRTUAL_LABS: MathVirtualLabSpec[] = [
     id: 'lab_civil_modeling',
     trackId: 'K',
     targetPhase: 9,
-    status: 'planned',
+    status: 'active',
     titleFa: 'آزمایشگاه مدل‌سازی عمران: تبدیل مسئله واقعی به مدل ریاضی',
     titleEn: 'Civil Mathematical Modeling Lab: Beam, Channel & Consolidation',
     objectiveFa: 'انتخاب یک مسئله واقعی (تیر، کانال یا لایه رس) و مشاهده مرحله‌به‌مرحله تبدیل آن به معادله، حل و کنترل ابعادی.',

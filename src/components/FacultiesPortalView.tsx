@@ -826,14 +826,36 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-tabular text-[11px] font-bold text-[#647783]">
                         {String(idx + 1).padStart(2, '0')}
-                        {sub.track && (
-                          <span className="font-sans font-medium text-emerald-700 dark:text-emerald-400 ms-1.5">
-                            ·{' '}
-                            {sub.track === 'concrete_tech'
-                              ? uiLang === 'fa' ? 'تکنولوژی بتن' : 'Concrete Tech'
-                              : uiLang === 'fa' ? 'بتن‌آرمه' : 'RC Design'}
-                          </span>
-                        )}
+                        {(() => {
+                          if (!sub.track) return null;
+                          const trackLabels: Record<string, { fa: string; en: string }> = {
+                            concrete_tech: { fa: 'تکنولوژی بتن', en: 'Concrete Tech' },
+                            rc_design: { fa: 'بتن‌آرمه', en: 'RC Design' },
+                            applied_seismic: { fa: 'مهندسی زلزله کاربردی', en: 'Applied Seismic' },
+                            chopra_part1: { fa: 'چوپرا · بخش ۱ (SDOF)', en: 'Chopra · Part I (SDOF)' },
+                            chopra_part2: { fa: 'چوپرا · بخش ۲ (MDOF)', en: 'Chopra · Part II (MDOF)' },
+                            chopra_part3: { fa: 'چوپرا · بخش ۳ (طراحی لرزه‌ای)', en: 'Chopra · Part III (Design)' },
+                            chopra_appendices: { fa: 'چوپرا · ضمایم', en: 'Chopra · Appendices' },
+                            math_track_a: { fa: 'مسیر A · پیش‌نیازها', en: 'Track A · Foundations' },
+                            math_track_b: { fa: 'مسیر B · حسابان ۱', en: 'Track B · Calculus I' },
+                            math_track_c: { fa: 'مسیر C · حسابان ۲', en: 'Track C · Calculus II' },
+                            math_track_d: { fa: 'مسیر D · جبر خطی', en: 'Track D · Linear Algebra' },
+                            math_track_e: { fa: 'مسیر E · معادلات دیفرانسیل', en: 'Track E · ODEs' },
+                            math_track_f: { fa: 'مسیر F · ریاضی مهندسی', en: 'Track F · Eng. Math' },
+                            math_track_g: { fa: 'مسیر G · محاسبات عددی', en: 'Track G · Numerical' },
+                            math_track_h: { fa: 'مسیر H · آمار و احتمال', en: 'Track H · Probability' },
+                            math_track_i: { fa: 'مسیر I · بهینه‌سازی', en: 'Track I · Optimization' },
+                            math_track_j: { fa: 'مسیر J · محاسبات علمی', en: 'Track J · Computing' },
+                            math_track_k: { fa: 'مسیر K · ریاضی پیشرفته', en: 'Track K · Advanced Math' },
+                          };
+                          const label = trackLabels[sub.track];
+                          if (!label) return null;
+                          return (
+                            <span className="font-sans font-medium text-emerald-700 dark:text-emerald-400 ms-1.5">
+                              · {uiLang === 'fa' ? label.fa : label.en}
+                            </span>
+                          );
+                        })()}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-semibold ${

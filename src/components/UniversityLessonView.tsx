@@ -97,6 +97,8 @@ import { MathLinearAlgebraLab } from './MathLinearAlgebraLab';
 import { MathOdeFourierLab } from './MathOdeFourierLab';
 import { MathNumericalLab } from './MathNumericalLab';
 import { MathStatsLab } from './MathStatsLab';
+import { MathOptimizationLab } from './MathOptimizationLab';
+import { MathCivilModelingLab } from './MathCivilModelingLab';
 import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
@@ -1390,6 +1392,27 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'regression_lab'
               ? ext.interactiveSandboxDefaultTab
               : 'stats_dist_lab'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_optimization_lab' && (
+        <MathOptimizationLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'lp_simplex_lab'
+              ? 'lp_simplex_lab'
+              : 'gd_contour_lab'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'math_civil_modeling_lab' && (
+        <MathCivilModelingLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'channel_modeling' ||
+            ext.interactiveSandboxDefaultTab === 'consolidation_modeling'
+              ? ext.interactiveSandboxDefaultTab
+              : 'beam_modeling'
           }
         />
       )}

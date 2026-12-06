@@ -27,6 +27,10 @@ export type MathDiagramType =
   | 'math_h_distributions'
   | 'math_h_ci_regression'
   | 'math_h_reliability_mc'
+  | 'math_i_lp_feasible'
+  | 'math_i_grad_kkt'
+  | 'math_k_tensor_variational'
+  | 'math_k_fem_buckingham'
   | 'math_j_algorithm_tools'
   | 'math_j_scientific_stack';
 
@@ -1155,6 +1159,240 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="488" y="210" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[9.5px] font-mono">μ_M</text>
             <text x="472" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
               β = μ_M / σ_M ⇒ P_f = Φ(−β)
+            </text>
+          </>
+        )}
+
+        {type === 'math_i_lp_feasible' && (
+          <>
+            <text x="320" y="24" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[13px] font-bold">
+              {isFa
+                ? 'برنامه‌ریزی خطی (LP): ناحیه شدنی محدب و رأس بهینه سیمپلکس'
+                : 'Linear Programming (LP): Convex Feasible Polygon & Simplex Optimal Vertex'}
+            </text>
+            {/* Left Panel: Feasible Polygon */}
+            <rect x="20" y="40" width="335" height="212" rx="10" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.3" />
+            <line x1="56" y1="220" x2="332" y2="220" stroke="#64748B" strokeWidth="1.5" />
+            <line x1="56" y1="220" x2="56" y2="58" stroke="#64748B" strokeWidth="1.5" />
+            {/* Feasible region polygon */}
+            <polygon points="56,220 220,220 250,152 178,98 56,120" fill="#173B59" fillOpacity="0.22" stroke="#173B59" strokeWidth="2" />
+            {/* Constraint lines */}
+            <line x1="56" y1="120" x2="322" y2="74" stroke="#D49A42" strokeWidth="1.6" strokeDasharray="5 3" />
+            <line x1="130" y1="62" x2="292" y2="184" stroke="#0F766E" strokeWidth="1.6" strokeDasharray="5 3" />
+            <line x1="210" y1="234" x2="285" y2="72" stroke="#64748B" strokeWidth="1.5" strokeDasharray="4 3" />
+            {/* Iso-objective line at optimal corner (178, 98) */}
+            <line x1="108" y1="68" x2="278" y2="140" stroke="#10B981" strokeWidth="2.2" />
+            {/* Corner vertices */}
+            {[
+              [56, 220],
+              [220, 220],
+              [250, 152],
+              [56, 120],
+            ].map(([vx, vy], i) => (
+              <circle key={i} cx={vx} cy={vy} r="4" fill="#D49A42" stroke="#FFFFFF" strokeWidth="1.2" />
+            ))}
+            <circle cx="178" cy="98" r="6" fill="#10B981" stroke="#FFFFFF" strokeWidth="2" />
+            <text x="190" y="90" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
+              {isFa ? 'رأس بهینه (x₁*, x₂*)' : 'Optimal Vertex x*'}
+            </text>
+            <text x="148" y="176" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-200 text-[10.5px] font-bold">
+              {isFa ? 'ناحیه شدنی (Feasible)' : 'Feasible Region'}
+            </text>
+            <text x="326" y="236" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">x₁</text>
+            <text x="46" y="64" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">x₂</text>
+
+            {/* Right Panel: Simplex Concept & Sensitivity */}
+            <rect x="372" y="40" width="248" height="212" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.3" />
+            <text x="496" y="64" textAnchor="middle" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'منطق سیمپلکس و قیمت سایه' : 'Simplex Logic & Shadow Price'}
+            </text>
+            <text x="496" y="92" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[10.5px] font-mono">
+              max Z = c₁x₁ + c₂x₂
+            </text>
+            <text x="496" y="114" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              A·x ≤ b,   x ≥ 0
+            </text>
+            <line x1="392" y1="130" x2="600" y2="130" stroke="#D49A42" strokeOpacity="0.4" strokeWidth="1" />
+            <text x="496" y="152" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10px]">
+              {isFa ? '۱. بهینه سراسری همیشه در یک رأس است' : '1. Optimum always lies on a vertex'}
+            </text>
+            <text x="496" y="176" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10px]">
+              {isFa ? '۲. قید فعال: متغیر کمکی sᵢ = 0' : '2. Binding constraint: slack sᵢ = 0'}
+            </text>
+            <text x="496" y="200" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10px]">
+              {isFa ? '۳. قیمت سایه: λᵢ = ∂Z*/∂bᵢ' : '3. Shadow price: λᵢ = ∂Z*/∂bᵢ'}
+            </text>
+            <text x="496" y="232" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
+              {isFa ? 'حرکت از رأس به رأس تا بهبود = ۰' : 'Pivot corner-to-corner until optimal'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_i_grad_kkt' && (
+          <>
+            <text x="320" y="24" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[13px] font-bold">
+              {isFa
+                ? 'نزول گرادیان روی خطوط تراز و شرط بهینگی مقید (KKT)'
+                : 'Gradient Descent on Level Contours & KKT Constrained Optimality'}
+            </text>
+            {/* Left: Unconstrained Gradient Descent */}
+            <rect x="20" y="40" width="292" height="212" rx="10" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.3" />
+            <text x="166" y="60" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-200 text-[11px] font-bold">
+              {isFa ? 'نزول گرادیان: xₖ₊₁ = xₖ − α∇f(xₖ)' : 'Gradient Descent: xₖ₊₁ = xₖ − α∇f(xₖ)'}
+            </text>
+            <ellipse cx="172" cy="154" rx="108" ry="62" fill="none" stroke="#6BA0C7" strokeWidth="1.2" opacity="0.55" />
+            <ellipse cx="172" cy="154" rx="72" ry="40" fill="none" stroke="#6BA0C7" strokeWidth="1.4" opacity="0.75" />
+            <ellipse cx="172" cy="154" rx="36" ry="20" fill="#D49A42" fillOpacity="0.14" stroke="#D49A42" strokeWidth="1.6" />
+            {/* Zig-zag descent trajectory */}
+            <polyline
+              points="74,116 112,182 138,136 156,164 166,149 172,154"
+              fill="none"
+              stroke="#D49A42"
+              strokeWidth="2.4"
+            />
+            <circle cx="74" cy="116" r="4.5" fill="#173B59" stroke="#FFFFFF" strokeWidth="1.5" />
+            <circle cx="172" cy="154" r="5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.8" />
+            <text x="74" y="106" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[9.5px] font-mono">x₀</text>
+            <text x="192" y="158" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-mono font-bold">x*</text>
+            <text x="166" y="238" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px]">
+              {isFa ? 'جهت −∇f بر خط تراز عمود است' : '−∇f is perpendicular to contours'}
+            </text>
+
+            {/* Right: KKT Constrained Geometry */}
+            <rect x="328" y="40" width="292" height="212" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.3" />
+            <text x="474" y="60" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'تفسیر هندسی شرط KKT روی مرز قید' : 'Geometric KKT Condition at Boundary'}
+            </text>
+            {/* Feasible half-space below curve */}
+            <path d="M 352 178 Q 470 112 598 158 L 598 226 L 352 226 Z" fill="#0F766E" fillOpacity="0.14" />
+            <path d="M 352 178 Q 470 112 598 158" fill="none" stroke="#DC2626" strokeWidth="2.2" />
+            {/* Tangent objective contour */}
+            <circle cx="468" cy="100" r="40" fill="none" stroke="#173B59" strokeWidth="1.7" strokeDasharray="4 3" />
+            <circle cx="468" cy="100" r="22" fill="none" stroke="#173B59" strokeWidth="1.2" opacity="0.55" />
+            {/* KKT point */}
+            <circle cx="472" cy="140" r="5.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.8" />
+            {/* Opposing gradient arrows */}
+            <line x1="472" y1="140" x2="476" y2="178" stroke="#173B59" strokeWidth="2.2" />
+            <line x1="472" y1="140" x2="468" y2="104" stroke="#DC2626" strokeWidth="2.2" />
+            <text x="514" y="176" className="fill-[#173B59] dark:fill-sky-200 text-[10px] font-mono font-bold">∇f(x*)</text>
+            <text x="518" y="108" className="fill-rose-700 dark:fill-rose-400 text-[10px] font-mono font-bold">∇g(x*)</text>
+            <text x="474" y="238" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono">
+              ∇f + μ∇g = 0,  μ ≥ 0,  μ·g(x*) = 0
+            </text>
+          </>
+        )}
+
+        {type === 'math_k_tensor_variational' && (
+          <>
+            <text x="320" y="24" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[13px] font-bold">
+              {isFa
+                ? 'تانسور تنش کوشی (σᵢⱼ) و اصل حداقل انرژی پتانسیل (δΠ = 0)'
+                : 'Cauchy Stress Tensor (σᵢⱼ) & Minimum Potential Energy (δΠ = 0)'}
+            </text>
+            {/* Left: 3D Cauchy Stress Element */}
+            <rect x="20" y="40" width="292" height="212" rx="10" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.3" />
+            <text x="166" y="60" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-200 text-[11px] font-bold">
+              {isFa ? 'المان تنش سه‌بعدی محیط پیوسته' : '3D Continuum Stress Element'}
+            </text>
+            {/* Isometric cube */}
+            <polygon points="116,126 196,126 196,198 116,198" fill="#173B59" fillOpacity="0.16" stroke="#173B59" strokeWidth="1.8" />
+            <polygon points="116,126 148,96 228,96 196,126" fill="#2A6391" fillOpacity="0.22" stroke="#173B59" strokeWidth="1.8" />
+            <polygon points="196,126 228,96 228,168 196,198" fill="#0F273B" fillOpacity="0.22" stroke="#173B59" strokeWidth="1.8" />
+            {/* Normal stress arrows */}
+            <line x1="172" y1="110" x2="172" y2="74" stroke="#D49A42" strokeWidth="2.4" />
+            <polygon points="172,70 167,79 177,79" fill="#D49A42" />
+            <text x="184" y="82" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">σ₂₂</text>
+
+            <line x1="212" y1="148" x2="256" y2="148" stroke="#D49A42" strokeWidth="2.4" />
+            <polygon points="260,148 251,143 251,153" fill="#D49A42" />
+            <text x="266" y="152" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">σ₁₁</text>
+
+            {/* Shear arrows */}
+            <line x1="212" y1="138" x2="212" y2="108" stroke="#0F766E" strokeWidth="2" />
+            <text x="234" y="114" className="fill-teal-700 dark:fill-teal-300 text-[9.5px] font-mono">τ₁₂</text>
+
+            <text x="166" y="234" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              σᵢⱼ = σⱼᵢ,   σᵢⱼ,ⱼ + bᵢ = 0
+            </text>
+
+            {/* Right: Minimum Potential Energy Bowl */}
+            <rect x="328" y="40" width="292" height="212" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.3" />
+            <text x="474" y="60" textAnchor="middle" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[11px] font-bold">
+              {isFa ? 'اصل حداقل انرژی پتانسیل کل (Π = U − W)' : 'Minimum Total Potential Energy (Π = U − W)'}
+            </text>
+            <line x1="354" y1="202" x2="594" y2="202" stroke="#64748B" strokeWidth="1.3" />
+            <line x1="364" y1="202" x2="364" y2="80" stroke="#64748B" strokeWidth="1.3" />
+            {/* Energy parabola */}
+            <path d="M 382 96 Q 478 242 574 96" fill="none" stroke="#173B59" strokeWidth="2.6" />
+            {/* Stationary tangent at minimum */}
+            <line x1="436" y1="169" x2="520" y2="169" stroke="#10B981" strokeWidth="2" strokeDasharray="4 3" />
+            <circle cx="478" cy="169" r="5.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.8" />
+            <text x="478" y="155" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-mono font-bold">
+              δΠ = 0
+            </text>
+            <text x="478" y="218" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px] font-mono">
+              {isFa ? 'جواب تعادل واقعی u*(x)' : 'Equilibrium Displacement u*(x)'}
+            </text>
+            <text x="474" y="238" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[9.5px]">
+              {isFa ? 'ریلی-ریتز و شکل ضعیف → ماتریس سختی FEM' : 'Rayleigh-Ritz & Weak Form → FEM [K]{u}={F}'}
+            </text>
+          </>
+        )}
+
+        {type === 'math_k_fem_buckingham' && (
+          <>
+            <text x="320" y="24" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[13px] font-bold">
+              {isFa
+                ? 'توابع شکل اجزای محدود (FEM) و مدل‌سازی/قابلیت اعتماد پیشرفته'
+                : 'FEM Hat Shape Functions Nᵢ(x) & Reliability U-Space (FORM)'}
+            </text>
+            {/* Left: FEM 1D Hat Shape Functions */}
+            <rect x="20" y="40" width="292" height="212" rx="10" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.3" />
+            <text x="166" y="60" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-200 text-[11px] font-bold">
+              {isFa ? 'توابع شکل کلاهی گالرکین Nᵢ(x)' : 'Galerkin Hat Basis Functions Nᵢ(x)'}
+            </text>
+            <line x1="42" y1="184" x2="292" y2="184" stroke="#64748B" strokeWidth="1.5" />
+            {/* Hat functions */}
+            <polyline points="56,112 126,184" fill="none" stroke="#6BA0C7" strokeWidth="1.8" strokeDasharray="4 3" />
+            <polygon points="56,184 126,112 196,184" fill="#D49A42" fillOpacity="0.2" stroke="#D49A42" strokeWidth="2.4" />
+            <polyline points="126,184 196,112 266,184" fill="none" stroke="#0F766E" strokeWidth="2" />
+            {[
+              [56, 'x₁'],
+              [126, 'x₂'],
+              [196, 'x₃'],
+              [266, 'x₄'],
+            ].map(([nx, lbl]) => (
+              <g key={String(lbl)}>
+                <circle cx={Number(nx)} cy="184" r="4" fill="#173B59" stroke="#FFFFFF" strokeWidth="1.2" />
+                <text x={Number(nx)} y="200" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px] font-mono">
+                  {lbl}
+                </text>
+              </g>
+            ))}
+            <text x="126" y="102" textAnchor="middle" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">N₂(x)=1</text>
+            <text x="166" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              uₕ(x) = Σ uᵢ Nᵢ(x) ⇒ [K]&#123;u&#125; = &#123;F&#125;
+            </text>
+
+            {/* Right: FORM Reliability U-Space & Buckingham Pi */}
+            <rect x="328" y="40" width="292" height="212" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.3" />
+            <text x="474" y="60" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">
+              {isFa ? 'فضای نرمال استاندارد FORM و شاخص β' : 'FORM Standard Normal Space (β Distance)'}
+            </text>
+            <line x1="364" y1="154" x2="584" y2="154" stroke="#64748B" strokeWidth="1.2" />
+            <line x1="464" y1="214" x2="464" y2="76" stroke="#64748B" strokeWidth="1.2" />
+            {/* Standard normal concentric contours */}
+            <circle cx="464" cy="154" r="24" fill="none" stroke="#6BA0C7" strokeWidth="1.1" strokeDasharray="3 3" />
+            <circle cx="464" cy="154" r="48" fill="none" stroke="#6BA0C7" strokeWidth="1.2" strokeDasharray="3 3" />
+            {/* Limit state surface g(u) = 0 */}
+            <path d="M 412 86 Q 486 106 544 188" fill="none" stroke="#DC2626" strokeWidth="2.2" />
+            {/* Shortest distance β to MPP u* */}
+            <line x1="464" y1="154" x2="498" y2="120" stroke="#D49A42" strokeWidth="2.6" />
+            <circle cx="498" cy="120" r="5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.5" />
+            <text x="488" y="148" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[11px] font-mono font-bold">β</text>
+            <text x="514" y="114" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-mono font-bold">u* (MPP)</text>
+            <text x="474" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+              β = min ||u||  s.t. g(u)=0  |  Π = n − k
             </text>
           </>
         )}

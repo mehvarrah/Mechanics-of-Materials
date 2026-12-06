@@ -549,7 +549,7 @@ export const FAC12_TRACK_J_LESSONS: Record<string, StandardUniversityLesson> = {
       crossFacultyLinks: [
         {
           facultyId: 'fac04',
-          lessonId: 'f4_mix_lab',
+          lessonId: 'f4_tests',
           labelFa: 'تحلیل داده‌های آزمایشگاهی مهندسی راه و آسفالت (fac04)',
           labelEn: 'Engineering Lab Data Processing (fac04)',
           relationFa: 'کاربرد پایتون علمی در پردازش، برازش و کنترل کیفیت داده‌های آزمایشگاهی',
