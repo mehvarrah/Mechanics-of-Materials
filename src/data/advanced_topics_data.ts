@@ -1,3 +1,5 @@
+import { ADVANCED_TOPICS_EXTRA_GUIDES } from './advanced_topics_extra';
+
 export interface AdvancedParameterDef {
   symbol: string;
   nameFa: string;
@@ -1338,4 +1340,5 @@ export const ADVANCED_TOPICS_GUIDES: Record<string, AdvancedTopicRichGuide> = {
       'Theoretical calibration basis for AISC and Eurocode structural column curves',
     ],
   },
+  ...ADVANCED_TOPICS_EXTRA_GUIDES,
 };
