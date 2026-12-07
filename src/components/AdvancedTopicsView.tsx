@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -6,6 +6,7 @@ import {
   Calculator,
   CheckCircle2,
   Compass,
+  Layers,
   ListChecks,
   ShieldAlert,
   Sigma,
@@ -16,13 +17,41 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
 import { Advanced3DViewer } from './Advanced3DViewer';
 import { Frame2DAnalyzer } from './Frame2DAnalyzer';
-import { CantileverVideoReplica } from './CantileverVideoReplica';
-import { TopicAnimationPlayer } from './TopicAnimationPlayer';
+import {
+  CastiglianoEnergyAnimator,
+  CompositeAnisotropyAnimator,
+  CurvedBeamExplorer,
+  ElasticFoundationExplorer,
+  FatigueSNExplorer,
+  InelasticBucklingExplorer,
+  PlateBucklingExplorer,
+  ShearCenterTwistAnimator,
+  StressConcentrationAnimator,
+  ThickCylinderExplorer,
+  TorsionContactExplorer,
+  UnsymBendingAnimator,
+} from './AdvancedTopicAnimations';
 import { ADVANCED_TOPICS_GUIDES } from '../data/advanced_topics_data';
+import {
+  computeEulerJohnsonStress,
+  computeFailureCriteria,
+  computeFractureLEFM,
+  computeHoleKt,
+  computeLTBMoment,
+  computeSecantColumn,
+  evaluateBucklingModeShape,
+} from '../utils/advancedMechanicsMath';
+
+export type AdvancedTopicCategory =
+  | 'stability'
+  | 'failure'
+  | 'energy_bending'
+  | 'elasticity_fem';
 
 export interface AdvancedTopicSpec {
   id: string;
   num: string;
+  category: AdvancedTopicCategory;
   titleFa: string;
   titleEn: string;
   prereqFa: string;
@@ -37,18 +66,26 @@ export interface AdvancedTopicSpec {
     | 'buckling'
     | 'energy'
     | 'failure_theories'
-    | 'kt_fatigue'
+    | 'kt'
+    | 'fatigue'
     | 'fracture'
     | 'composite'
     | 'shear_center'
     | 'fem'
-    | 'unsym_bend';
+    | 'unsym_bend'
+    | 'curved_beam'
+    | 'thick_cylinder'
+    | 'elastic_foundation'
+    | 'ltb_plate'
+    | 'inelastic_buckling'
+    | 'torsion_contact';
 }
 
 export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'buckling_columns',
     num: '01',
+    category: 'stability',
     titleFa: 'کمانش ستون‌ها (تحلیل اویلر و نواحی لاغری)',
     titleEn: 'Buckling of Columns (Euler Instability & Slenderness Regimes)',
     prereqFa: 'فصل‌های ۱، ۵، ۸ و پیوست A (ممان اینرسی حداقل $I_{\\min}$)',
@@ -69,6 +106,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'energy_methods',
     num: '02',
+    category: 'energy_bending',
     titleFa: 'روش‌های انرژی (انرژی کرنشی و کار مجازی)',
     titleEn: 'Energy Methods (Elastic Strain Energy & Virtual Work)',
     prereqFa: 'فصل‌های ۳، ۵، ۶ و ۸',
@@ -89,6 +127,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'castigliano',
     num: '03',
+    category: 'energy_bending',
     titleFa: 'قضیه کاستیلیانو (دومین قضیه انرژی)',
     titleEn: "Castigliano's Second Theorem",
     prereqFa: 'روش‌های انرژی + دیاگرام لنگر $M(x)$ (فصل ۷ و ۱۰)',
@@ -109,6 +148,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'stress_concentration',
     num: '04',
+    category: 'failure',
     titleFa: 'ضریب تمرکز تنش هندسی ($K_t$)',
     titleEn: 'Stress Concentration Factors ($K_t$)',
     prereqFa: 'فصل ۱، ۶ و ۸',
@@ -124,13 +164,14 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
       'K_t \\approx 3.0 - 3.13\\left(\\dfrac{d}{w}\\right) + 3.66\\left(\\dfrac{d}{w}\\right)^2 - 1.53\\left(\\dfrac{d}{w}\\right)^3 \\;(\\text{Finite Strip Hole})',
     ],
     refs: "Peterson's Stress Concentration Factors · Beer & Johnston (Ch. 2/4/5) · Hibbeler",
-    interactiveKind: 'kt_fatigue',
+    interactiveKind: 'kt',
   },
   {
     id: 'fatigue_sn',
     num: '05',
-    titleFa: 'خستگی و حد دوام (منحنی $S\\text{–}N$)',
-    titleEn: 'Fatigue Loading & $S\\text{–}N$ Endurance Limit',
+    category: 'failure',
+    titleFa: 'خستگی و حد دوام (منحنی $S\\text{–}N$ و گودمن)',
+    titleEn: 'Fatigue Loading, $S\\text{–}N$ Life & Goodman Criteria',
     prereqFa: 'فصل ۳، ۴ و تمرکز تنش $K_t$',
     prereqEn: 'Chapters 3, 4 & Stress Concentration $K_t$',
     summaryFa:
@@ -144,11 +185,12 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
       '\\dfrac{\\sigma_a}{S_e} + \\dfrac{\\sigma_m}{S_u} = \\dfrac{1}{n} \\;(\\text{Modified Goodman})',
     ],
     refs: "Shigley's Mechanical Engineering Design · Beer & Johnston · MIT OCW 2.002",
-    interactiveKind: 'kt_fatigue',
+    interactiveKind: 'fatigue',
   },
   {
     id: 'fracture_mechanics',
     num: '06',
+    category: 'failure',
     titleFa: 'مکانیک شکست خطی الاستیک (ضریب شدت تنش $K_I$)',
     titleEn: 'Linear Elastic Fracture Mechanics (Stress Intensity $K_I$)',
     prereqFa: 'فصل ۱، ۳ و ۱۲',
@@ -169,19 +211,20 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'failure_theories',
     num: '07',
-    titleFa: 'تئوری‌های گسیختگی و تسلیم (فون‌میسز، ترسکا و رانکین)',
-    titleEn: 'Yield & Failure Theories (von Mises, Tresca & Rankine)',
+    category: 'failure',
+    titleFa: 'تئوری‌های گسیختگی و تسلیم (فون‌میسز، ترسکا، رانکین و موهر–کولمب)',
+    titleEn: 'Yield & Failure Theories (von Mises, Tresca, Rankine & Mohr–Coulomb)',
     prereqFa: 'فصل ۴، ۱۲ و ۱۵ (تنش‌های اصلی $\\sigma_1, \\sigma_2$)',
     prereqEn: 'Chapters 4, 12 & 15 (Principal Stresses $\\sigma_1, \\sigma_2$)',
     summaryFa:
-      'برای حالت‌های تنش دوبعدی و سه‌بعدی، معیارهای تسلیم (برش ماکزیمم ترسکا و انرژی اعوجاج فون‌میسز برای مواد شکل‌پذیر؛ تنش نرمال ماکزیمم برای مواد ترد) ایمنی قطعه را تعیین می‌کنند.',
+      'برای حالت‌های تنش دوبعدی و سه‌بعدی، معیارهای تسلیم (ترسکا و فون‌میسز برای مواد شکل‌پذیر؛ رانکین و موهر–کولمب برای مواد ترد با مقاومت فشاری بالاتر) ایمنی قطعه را تعیین می‌کنند.',
     summaryEn:
-      'Combines principal stresses into equivalent failure envelopes: Tresca & von Mises distortion energy for ductile metals, Maximum Normal Stress for brittle solids.',
-    assumptionsFa: 'مواد همسانگرد؛ استحکام کششی و فشاری در ترسکا/فون‌میسز یکسان فرض می‌شود.',
-    assumptionsEn: 'Isotropic materials; equal tensile/compressive yield assumed in Tresca/von Mises.',
+      'Combines principal stresses into equivalent failure envelopes: Tresca & von Mises for ductile metals; Rankine & asymmetric Mohr–Coulomb for brittle solids.',
+    assumptionsFa: 'مواد همسانگرد؛ در ترسکا و فون‌میسز استحکام کششی و فشاری یکسان است اما موهر–کولمب نامتقارن ($\\sigma_{uc} > \\sigma_{ut}$) است.',
+    assumptionsEn: 'Isotropic solids; ductile criteria assume symmetric yield while Brittle Mohr–Coulomb accounts for $\\sigma_{uc} > \\sigma_{ut}$.',
     equations: [
-      '\\sigma_{\\text{vM}} = \\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2} \\le \\frac{\\sigma_Y}{FS}',
-      '\\max\\left(|\\sigma_1|,\\,|\\sigma_2|,\\,|\\sigma_1 - \\sigma_2|\\right) \\le \\frac{\\sigma_Y}{FS} \\;(\\text{Tresca})',
+      '\\sigma_{\\text{vM}} = \\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2} \\le \\frac{\\sigma_Y}{FS} \\;,\\quad \\max(|\\sigma_1|,|\\sigma_2|,|\\sigma_1-\\sigma_2|) \\le \\frac{\\sigma_Y}{FS}',
+      '\\dfrac{\\sigma_1}{\\sigma_{ut}} - \\dfrac{\\sigma_2}{\\sigma_{uc}} \\le \\dfrac{1}{FS} \\;(\\text{Brittle Mohr–Coulomb, Q-IV})',
     ],
     refs: 'Beer & Johnston (Ch. 7) · Philpot Mechanics of Materials · Hibbeler (Ch. 10)',
     interactiveKind: 'failure_theories',
@@ -189,6 +232,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'composite_materials',
     num: '08',
+    category: 'elasticity_fem',
     titleFa: 'مکانیک مواد کامپوزیت و لمینت‌های الیاف‌تقویت‌شده',
     titleEn: 'Mechanics of Composite Materials & Anisotropic Laminae',
     prereqFa: 'فصل ۳، ۵ و ۸ (تیر مرکب)',
@@ -208,6 +252,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'shear_center',
     num: '09',
+    category: 'energy_bending',
     titleFa: 'مرکز برش در مقاطع جدارنازک باز (Shear Center)',
     titleEn: 'Shear Center of Thin-Walled Open Sections',
     prereqFa: 'فصل ۹ (شار برشی $q = VQ/I$)',
@@ -227,6 +272,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'fem_basics',
     num: '10',
+    category: 'elasticity_fem',
     titleFa: 'مبانی روش اجزای محدود (المان خرپایی $1\\text{D}$ و ماتریس سختی)',
     titleEn: 'Finite Element Method (FEM) Basics — $1\\text{D}$ Bar & Beam Elements',
     prereqFa: 'فصل ۵ و ۱۱ (مجهولات نامعین)',
@@ -246,6 +292,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'unsymmetrical_bending',
     num: '11',
+    category: 'energy_bending',
     titleFa: 'خمش نامتقارن و خمش دو محوره ($M_y, M_z$ با $I_{yz} \\neq 0$)',
     titleEn: 'Unsymmetrical & Biaxial Bending ($M_y, M_z$)',
     prereqFa: 'فصل ۸ و پیوست A (ممان‌های اینرسی اصلی)',
@@ -265,6 +312,7 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
   {
     id: 'elastic_stability',
     num: '12',
+    category: 'stability',
     titleFa: 'پایداری الاستیک، فرمول سکانت و کمانش برون‌محور',
     titleEn: 'Elastic Stability, Eccentric Loading & Secant Formula',
     prereqFa: 'کمانش اویلر + بارگذاری ترکیبی (فصل ۱۵)',
@@ -277,10 +325,148 @@ export const ADVANCED_TOPICS: AdvancedTopicSpec[] = [
     assumptionsEn: 'Second-order $P\\text{–}\\delta$ geometry with linear material up to yield onset.',
     equations: [
       '\\sigma_{\\max} = \\dfrac{P}{A}\\left[1 + \\dfrac{e\\,c}{r^2}\\sec\\left(\\dfrac{L_e}{2r}\\sqrt{\\dfrac{P}{E A}}\\right)\\right]',
+      '\\delta_{\\max} = e\\left[\\sec\\left(\\dfrac{L_e}{2r}\\sqrt{\\dfrac{P}{E A}}\\right) - 1\\right]',
     ],
     refs: 'Hibbeler (Ch. 13) · Timoshenko Theory of Elastic Stability',
     interactiveKind: 'buckling',
   },
+  {
+    id: 'curved_beams',
+    num: '13',
+    category: 'energy_bending',
+    titleFa: 'تیرهای منحنی (تئوری وینکلر–باخ و توزیع هذلولوی تنش)',
+    titleEn: 'Curved Beams (Winkler–Bach Hyperbolic Flexure Theory)',
+    prereqFa: 'خمش خالص (فصل ۸) و انتگرال‌گیری هندسی',
+    prereqEn: 'Pure Bending (Ch. 8) & Section Integration',
+    summaryFa:
+      'در تیرهای با انحنای زیاد مانند قلاب جرثقیل، قاب C-شکل و قوس‌های عمیق، محور خنثی به سمت مرکز انحنا جابه‌جا شده و تنش در الیاف داخلی به‌شدت بیشتر از فرمول تیر مستقیم ($My/I$) می‌شود.',
+    summaryEn:
+      'In strongly curved members (crane hooks, C-frames, deep arches), the neutral axis shifts inward toward the center of curvature, causing a hyperbolic stress peak on the inner fiber.',
+    assumptionsFa: 'مقاطع تخت پیش از خمش همچنان تخت می‌مانند، ماده خطی الاستیک و بار در صفحه تقارن است.',
+    assumptionsEn: 'Plane radial sections remain plane; linear elastic material with symmetric plane loading.',
+    equations: [
+      'R = \\dfrac{A}{\\int_A \\frac{dA}{r}} \\;,\\quad e = \\bar{r} - R \\;,\\quad \\sigma_\\theta = \\dfrac{M\\,(R - r)}{A\\,e\\,r}',
+    ],
+    refs: 'Boresi & Schmidt (Advanced Mechanics of Materials, Ch. 9) · Ugural & Fenster',
+    interactiveKind: 'curved_beam',
+  },
+  {
+    id: 'thick_walled_cylinders',
+    num: '14',
+    category: 'elasticity_fem',
+    titleFa: 'استوانه‌های جدارضخیم و اتصالات پرسی (معادلات لامه)',
+    titleEn: 'Thick-Walled Cylinders & Shrink Fits (Lamé Equations)',
+    prereqFa: 'مخازن جدارنازک، قانون هوک سه‌بعدی و معادلات تعادل قطبی',
+    prereqEn: 'Thin Pressure Vessels, 3D Hooke Law & Polar Equilibrium',
+    summaryFa:
+      'هنگامی که نسبت شعاع به ضخامت $r_i/t < 10$ است، تنش شعاعی دیگر ناچیز نبوده و تنش محیطی در طول ضخامت غیریکنواخت می‌شود؛ معادلات لامه توزیع دقیق $\\sigma_\\theta(r)$ و $\\sigma_r(r)$ را می‌دهند.',
+    summaryEn:
+      'When $r_i/t < 10$, radial stress is non-negligible and hoop stress varies strongly through the wall; Lamé equations give exact axisymmetric stresses for pressure vessels and shrink fits.',
+    assumptionsFa: 'تقارن محوری، طول بلند (کرنش صفحه‌ای یا تنش محوری ثابت)، ماده همسانگرد خطی الاستیک.',
+    assumptionsEn: 'Axisymmetric geometry, isotropic linear elastic response away from end caps.',
+    equations: [
+      '\\sigma_r(r) = A - \\dfrac{B}{r^2} \\;,\\quad \\sigma_\\theta(r) = A + \\dfrac{B}{r^2}',
+      'A = \\dfrac{p_i r_i^2 - p_o r_o^2}{r_o^2 - r_i^2} \\;,\\quad B = \\dfrac{(p_i - p_o) r_i^2 r_o^2}{r_o^2 - r_i^2}',
+    ],
+    refs: 'Boresi & Schmidt (Ch. 11) · Timoshenko & Goodier · Ugural & Fenster',
+    interactiveKind: 'thick_cylinder',
+  },
+  {
+    id: 'elastic_foundation',
+    num: '15',
+    category: 'elasticity_fem',
+    titleFa: 'تیرها روی بستر الاستیک وینکلر (پی‌های نواری و خطوط ریلی)',
+    titleEn: 'Beams on Winkler Elastic Foundations (Strip Footings & Rails)',
+    prereqFa: 'معادله دیفرانسیل خط الاستیک تیر (فصل ۱۰) و ODE مرتبه چهارم',
+    prereqEn: 'Euler–Bernoulli Beam Equation (Ch. 10) & 4th-Order ODEs',
+    summaryFa:
+      'تحلیل تیرها و پی‌های پیوسته‌ای که بر روی بستر خاک فنری با عکس‌العمل موضعی $q(x)=k\\,w(x)$ تکیه دارند؛ پاسخ به‌صورت موج میراشونده با طول مشخصه $1/\\beta$ است.',
+    summaryEn:
+      'Models continuous beams and strip foundations supported on Winkler soil springs $q(x)=k\\,w(x)$, yielding exponentially damped harmonic deflection and moment waves.',
+    assumptionsFa: 'مدل بستر وینکلر (فنرهای مستقل بدون برش بین‌لایه‌ای در خاک) و تماس دائمی تیر با بستر.',
+    assumptionsEn: 'Independent linear Winkler springs without soil shear coupling; continuous contact.',
+    equations: [
+      'E I \\dfrac{d^4 w}{dx^4} + k\\,w = p(x) \\;,\\quad \\beta = \\sqrt[4]{\\dfrac{k}{4 E I}}',
+      'w_{\\max} = \\dfrac{P\\,\\beta}{2 k} \\;,\\quad M_{\\max} = \\dfrac{P}{4\\beta} \\;(\\text{Infinite Beam})',
+    ],
+    refs: 'Hetényi (Beams on Elastic Foundation) · Boresi & Schmidt (Ch. 10)',
+    interactiveKind: 'elastic_foundation',
+  },
+  {
+    id: 'ltb_plate_buckling',
+    num: '16',
+    category: 'stability',
+    titleFa: 'کمانش جانبی–پیچشی تیرها (LTB) و کمانش موضعی ورق‌ها',
+    titleEn: 'Lateral-Torsional Buckling (LTB) & Timoshenko Plate Buckling',
+    prereqFa: 'کمانش اویلر، پیچش مقاطع باز (سنت‌ونان و تابیدگی $C_w$) و خمش',
+    prereqEn: 'Euler Buckling, Open-Section Torsion ($J, C_w$) & Bending',
+    summaryFa:
+      'در تیرهای I-شکل مهارنشده، بال فشاری تمایل به کمانش جانبی داشته و کل مقطع هم‌زمان دچار خیز جانبی و پیچش می‌شود؛ در جداره‌های نازک نیز کمانش موضعی ورق با ضریب تیموشنکو $k_c$ رخ می‌دهد.',
+    summaryEn:
+      'Unbraced I-beams fail by coupled lateral sway and twist (LTB) before plastic yielding; slender webs and flanges buckle locally into sinusoidal half-waves governed by Timoshenko $k_c$.',
+    assumptionsFa: 'تکیه‌گاه‌های چنگالی در دو انتها (ممانعت از پیچش و جابه‌جایی جانبی با آزادی تابیدگی)؛ ورق الاستیک همسانگرد.',
+    assumptionsEn: 'Forked end supports preventing twist/sway while allowing warping; elastic isotropic plate.',
+    equations: [
+      'M_{\\text{cr}} = C_b \\dfrac{\\pi}{L_b}\\sqrt{E I_y G J + \\left(\\dfrac{\\pi E}{L_b}\\right)^2 I_y C_w}',
+      '\\sigma_{\\text{cr,plate}} = \\dfrac{k_c \\pi^2 E}{12(1-\\nu^2)(b/t)^2} \\;,\\quad k_c = \\left(\\dfrac{m b}{a} + \\dfrac{a}{m b}\\right)^2',
+    ],
+    refs: 'Timoshenko & Gere (Theory of Elastic Stability) · AISC 360 Ch. F · Bazant & Cedolin',
+    interactiveKind: 'ltb_plate',
+  },
+  {
+    id: 'inelastic_buckling_shanley',
+    num: '17',
+    category: 'stability',
+    titleFa: 'کمانش غیرالاستیک: مدول مماسی انگسر، پارادوکس شنلی و منحنی AISC',
+    titleEn: 'Inelastic Buckling: Engesser Tangent Modulus, Shanley & AISC Curves',
+    prereqFa: 'کمانش ستون‌ها (مبحث ۰۱) و نمودار تنش–کرنش غیرخطی (فصل ۳)',
+    prereqEn: 'Column Buckling (Topic 01) & Nonlinear Stress–Strain Curve (Ch. 3)',
+    summaryFa:
+      'برای ستون‌های با لاغری متوسط، کمانش پس از عبور از حد تناسب رخ می‌دهد؛ تئوری شنلی نشان داد انشعاب تعادل دقیقاً از بار مدول مماسی $P_t$ آغاز و با افزایش بار به سمت بار مدول کاهشی $P_r$ بالا می‌رود.',
+    summaryEn:
+      'Intermediate columns buckle beyond the proportional limit; Shanley resolved the inelastic buckling paradox by showing bifurcation begins at Engesser tangent-modulus load $P_t$ with rising post-buckling load.',
+    assumptionsFa: 'رابطه یک‌بعدی تنش–کرنش غیرخطی، تنش‌های پسماند نورد و نقص هندسی اولیه در منحنی‌های آیین‌نامه‌ای (AISC/EC3).',
+    assumptionsEn: 'Nonlinear stress–strain tangent stiffness $E_t$; residual stresses & initial crookedness captured in AISC/EC3.',
+    equations: [
+      '\\sigma_t = \\dfrac{\\pi^2 E_t}{(KL/r)^2} \\;,\\quad E_r = \\dfrac{4 E E_t}{(\\sqrt{E}+\\sqrt{E_t})^2}',
+      'F_{\\text{cr,AISC}} = \\left(0.658^{F_y / F_e}\\right) F_y \\;\\;\\left(F_e \\ge 0.44 F_y\\right)',
+    ],
+    refs: 'Shanley (1947) · Timoshenko & Gere · Galambos · AISC 360-22 Ch. E',
+    interactiveKind: 'inelastic_buckling',
+  },
+  {
+    id: 'noncircular_torsion_contact',
+    num: '18',
+    category: 'elasticity_fem',
+    titleFa: 'پیچش مقاطع غیرمدور (برِدت–باتو) و تنش‌های تماسی هرتز',
+    titleEn: 'Noncircular / Bredt–Batho Torsion & Hertzian Contact Stress',
+    prereqFa: 'پیچش دایره‌ای (فصل ۶)، شار برشی و تنش‌های سه‌بعدی',
+    prereqEn: 'Circular Torsion (Ch. 6), Shear Flow & 3D Stress States',
+    summaryFa:
+      'مقایسه عظیم سختی پیچشی مقاطع جدارنازک بسته (فرمول برِدت–باتو) در برابر مقاطع باز شکاف‌دار، همراه با تحلیل تماس الاستیک غلتک‌ها و چرخ‌دنده‌ها (هرتز) و اوج تنش برشی زیرسطحی در عمق $z = 0.78b$.',
+    summaryEn:
+      'Contrasts closed thin-walled Bredt–Batho torsion against slit open tubes, paired with Hertzian line/point contact mechanics where maximum shear stress peaks below the surface at $z = 0.78b$.',
+    assumptionsFa: 'پیچش آزاد بدون مهار تابیدگی (سنت‌ونان)؛ تماس بدون اصطکاک اجسام الاستیک با ناحیه تماس کوچک نسبت به شعاع انحنا.',
+    assumptionsEn: 'Unrestrained Saint-Venant torsion; frictionless non-conforming elastic contact with $b \\ll R$.',
+    equations: [
+      'q = \\dfrac{T}{2 A_m} \\;,\\quad J_{\\text{closed}} = \\dfrac{4 A_m^2}{\\oint ds/t} \\;\\gg\\; J_{\\text{open}} = \\sum \\dfrac{1}{3} b_i t_i^3',
+      'b = \\sqrt{\\dfrac{4 F' + "'" + ' R^*}{\\pi E^*}} \\;,\\quad p_{\\max} = \\dfrac{2 F' + "'" + '}{\\pi b} \\;,\\quad \\tau_{\\max} \\approx 0.30\\,p_{\\max} \\;\\text{at } z = 0.78 b',
+    ],
+    refs: 'Boresi & Schmidt (Ch. 6 & 14) · Johnson (Contact Mechanics) · Shigley',
+    interactiveKind: 'torsion_contact',
+  },
+];
+
+const CATEGORY_TABS: {
+  id: 'all' | AdvancedTopicCategory;
+  fa: string;
+  en: string;
+}[] = [
+  { id: 'all', fa: 'همه (۱۸)', en: 'All (18)' },
+  { id: 'stability', fa: 'پایداری و کمانش', en: 'Stability' },
+  { id: 'failure', fa: 'گسیختگی و شکست', en: 'Failure & Fatigue' },
+  { id: 'energy_bending', fa: 'انرژی و خمش', en: 'Energy & Bending' },
+  { id: 'elasticity_fem', fa: 'الاستیسیته و FEM', en: 'Elasticity & FEM' },
 ];
 
 export const AdvancedTopicsView: React.FC<{
@@ -292,23 +478,48 @@ export const AdvancedTopicsView: React.FC<{
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const [selectedId, setSelectedId] = useState<string>(initialTopicId);
   const [studyTab, setStudyTab] = useState<'lesson' | 'example' | 'pitfalls'>(initialStudyTab);
+  const [activeCategory, setActiveCategory] = useState<'all' | AdvancedTopicCategory>('all');
   const [bucklingView, setBucklingView] = useState<'2d' | '3d'>('3d');
   const [fractureView, setFractureView] = useState<'2d' | '3d'>('3d');
+
+  // Sync internal state when parent changes initialTopicId or initialStudyTab
+  useEffect(() => {
+    setSelectedId(initialTopicId);
+    const matched = ADVANCED_TOPICS.find((t) => t.id === initialTopicId);
+    if (matched && activeCategory !== 'all' && matched.category !== activeCategory) {
+      setActiveCategory('all');
+    }
+  }, [initialTopicId]);
+
+  useEffect(() => {
+    setStudyTab(initialStudyTab);
+  }, [initialStudyTab]);
 
   // Interactive explorers state
   const [colK, setColK] = useState<number>(1.0);
   const [colE, setColE] = useState<number>(200); // GPa
   const [colSigY, setColSigY] = useState<number>(250); // MPa
+  const [colSlenderness, setColSlenderness] = useState<number>(95); // KL/r
   const [secantEcc_mm, setSecantEcc_mm] = useState<number>(25); // eccentricity e
+  const [secantP_kN, setSecantP_kN] = useState<number>(140); // axial load P for Topic 12
+
   const [testSig1, setTestSig1] = useState<number>(180);
   const [testSig2, setTestSig2] = useState<number>(-90);
+  const [mcRatio, setMcRatio] = useState<number>(2.0); // sigma_uc / sigma_ut for Brittle Mohr-Coulomb
+
   const [holeDw, setHoleDw] = useState<number>(0.25);
   const [nomStress, setNomStress] = useState<number>(100);
-  const [crackA_mm, setCrackA_mm] = useState<number>(12);
+
+  // Dedicated Fracture Mechanics sliders (Topic 06 — includes remote tensile stress!)
+  const [crackA_mm, setCrackA_mm] = useState<number>(14);
+  const [fracStress, setFracStress] = useState<number>(160);
   const [KIc, setKIc] = useState<number>(55);
+
+  // Energy & Castigliano sliders (Topics 02 & 03)
   const [energyP_kN, setEnergyP_kN] = useState<number>(15);
   const [energyL_m, setEnergyL_m] = useState<number>(3.0);
   const [energyEI, setEnergyEI] = useState<number>(12); // MN·m^2
+
   // Topics 08-11 interactive state
   const [compVf, setCompVf] = useState<number>(0.55);
   const [compEf_GPa, setCompEf_GPa] = useState<number>(230);
@@ -323,55 +534,126 @@ export const AdvancedTopicsView: React.FC<{
   const [unsymH_mm, setUnsymH_mm] = useState<number>(120);
   const [unsymThetaDeg, setUnsymThetaDeg] = useState<number>(30);
 
+  // Topic 16 LTB state
+  const [ltbLb_m, setLtbLb_m] = useState<number>(5.0);
+  const [ltbCb, setLtbCb] = useState<number>(1.0);
+
+  const visibleTopics = useMemo(
+    () =>
+      activeCategory === 'all'
+        ? ADVANCED_TOPICS
+        : ADVANCED_TOPICS.filter((t) => t.category === activeCategory),
+    [activeCategory]
+  );
+
   const topic = useMemo(
     () => ADVANCED_TOPICS.find((t) => t.id === selectedId) || ADVANCED_TOPICS[0],
     [selectedId]
   );
   const richGuide = ADVANCED_TOPICS_GUIDES[topic.id];
 
-  // Compute Failure Theory Checks
-  const failureCalc = useMemo(() => {
-    const vm = Math.sqrt(testSig1 ** 2 - testSig1 * testSig2 + testSig2 ** 2);
-    const tresca = Math.max(Math.abs(testSig1), Math.abs(testSig2), Math.abs(testSig1 - testSig2));
-    return {
-      vm,
-      tresca,
-      fsVM: vm > 0 ? colSigY / vm : 99,
-      fsTresca: tresca > 0 ? colSigY / tresca : 99,
-    };
-  }, [testSig1, testSig2, colSigY]);
+  // Derived physics calculations via pure math helpers
+  const eulerJohnson = useMemo(
+    () => computeEulerJohnsonStress(colSlenderness, colE, colSigY),
+    [colSlenderness, colE, colSigY]
+  );
 
-  // Kt for finite-width tension strip with central hole
-  const ktVal = 3.0 - 3.13 * holeDw + 3.66 * holeDw ** 2 - 1.53 * holeDw ** 3;
-  const sigMaxHole = ktVal * nomStress;
+  const secantCalc = useMemo(
+    () =>
+      computeSecantColumn({
+        P_kN: secantP_kN,
+        A_mm2: 2500,
+        cOverR2_invMm: 0.04,
+        ecc_mm: secantEcc_mm,
+        slenderness: colSlenderness,
+        E_GPa: colE,
+      }),
+    [secantP_kN, secantEcc_mm, colSlenderness, colE]
+  );
 
-  // Fracture Mechanics K_I (Y = 1.12 edge crack approx)
-  const Y_edge = 1.12;
-  const KI_val = Y_edge * nomStress * Math.sqrt(Math.PI * (crackA_mm / 1000));
+  const failureCalc = useMemo(
+    () => computeFailureCriteria(testSig1, testSig2, colSigY, mcRatio),
+    [testSig1, testSig2, colSigY, mcRatio]
+  );
+
+  const { kt: ktVal, sigmaMax: sigMaxHole } = useMemo(
+    () => computeHoleKt(holeDw, nomStress),
+    [holeDw, nomStress]
+  );
+
+  const fractureCalc = useMemo(
+    () => computeFractureLEFM(crackA_mm, fracStress, KIc, 1.12),
+    [crackA_mm, fracStress, KIc]
+  );
+
+  const ltbCalc = useMemo(
+    () => computeLTBMoment({ Lb_m: ltbLb_m, Cb: ltbCb }),
+    [ltbLb_m, ltbCb]
+  );
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-2 shadow-xs">
-        <div className="text-xs font-mono-tabular font-bold text-[#D49A42]">
-          {uiLang === 'fa' ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (خارج از فصول ۱ تا ۱۶ هسته پایه دانشگاه عمران)' : 'Separate Advanced Topics Track (Distinct from Core Ch. 1–16)'}
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-2.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-mono-tabular font-bold text-[#D49A42]">
+            {uiLang === 'fa'
+              ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (۱۸ مبحث دانشگاهی · خارج از ۱۶ فصل پایه)'
+              : 'Separate Advanced Curriculum Track (18 University Topics · Beyond Core Ch. 1–16)'}
+          </div>
+          <span className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
+            {uiLang === 'fa' ? `مبحث فعال: ${topic.num} از ۱۸` : `Active Topic: ${topic.num} / 18`}
+          </span>
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
           {langMode === 'en'
-            ? 'Advanced Mechanics of Materials & Structural Stability'
+            ? 'Advanced Mechanics of Materials, Structural Stability & Failure Criteria'
             : 'مباحث پیشرفته مقاومت مصالح، پایداری سازه و معیارهای شکست'}
         </h1>
         <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6] max-w-3xl">
           {langMode === 'en'
-            ? 'Twelve supplementary university topics cleanly separated from the 16-chapter core curriculum, complete with prerequisites, assumptions, KaTeX equations, and interactive plot explorers.'
-            : 'دوازده مبحث تکمیلی مهندسی مکانیک و عمران به‌صورت مستقل از ۱۶ فصل اصلی هسته مقاومت مصالح؛ شامل پیش‌نیازها، فرضیات اعتبار هر مدل و ابزارهای تحلیلی تعاملی.'}
+            ? 'Eighteen comprehensive graduate & senior undergraduate topics spanning stability, inelastic/LTB/plate buckling, fracture, fatigue, failure envelopes, curved beams, Lamé cylinders, Winkler foundations, torsion/Hertz contact, and FEM — each paired with dedicated live animations and textbook guides.'
+            : 'هجده مبحث جامع دانشگاهی در مقاومت مصالح پیشرفته، پایداری سازه و معیارهای شکست؛ شامل کمانش اویلر و غیرالاستیک، کمانش جانبی–پیچشی و ورق، خستگی و مکانیک شکست، تیر منحنی، استوانه جدارضخیم، بستر الاستیک، پیچش برِدت–باتو، تماس هرتز و المان محدود — همراه با درسنامه کامل و شبیه‌ساز اختصاصی هر مبحث.'}
         </p>
+
+        {/* Category filter bar */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-1" role="tablist" aria-label={uiLang === 'fa' ? 'دسته‌بندی مباحث پیشرفته' : 'Advanced topic categories'}>
+          {CATEGORY_TABS.map((cat) => {
+            const active = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#173B59] text-white'
+                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A5E6D] dark:text-slate-300 hover:bg-[#E7EEF3] dark:hover:bg-[#173B59]/50'
+                }`}
+              >
+                {uiLang === 'fa' ? cat.fa : cat.en}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Topic Index */}
-        <aside className="xl:col-span-4 bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-3 space-y-1 shadow-xs">
-          {ADVANCED_TOPICS.map((item) => {
+        {/* Sticky Scrollable Topic Index */}
+        <aside
+          aria-label={uiLang === 'fa' ? 'فهرست مباحث پیشرفته' : 'Advanced topics list'}
+          className="xl:col-span-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto overscroll-contain sidebar-scroll bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-3 space-y-1 shadow-xs"
+        >
+          <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#647783] dark:text-[#94A8B6] flex items-center justify-between border-b border-slate-100 dark:border-slate-800 mb-1">
+            <span className="flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#D49A42]" />
+              <span>{uiLang === 'fa' ? 'فهرست مباحث پیشرفته' : 'Topics Directory'}</span>
+            </span>
+            <span className="font-mono-tabular">{visibleTopics.length}</span>
+          </div>
+          {visibleTopics.map((item) => {
             const active = item.id === selectedId;
             return (
               <button
@@ -384,7 +666,11 @@ export const AdvancedTopicsView: React.FC<{
                     : 'text-[#1A242D] dark:text-slate-300 hover:bg-[#F4F6F8] dark:hover:bg-[#173B59]/40'
                 }`}
               >
-                <span className={`font-mono-tabular text-[11px] shrink-0 ${active ? 'text-[#E8BA6B]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'}`}>
+                <span
+                  className={`font-mono-tabular text-[11px] shrink-0 ${
+                    active ? 'text-[#E8BA6B]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'
+                  }`}
+                >
                   {item.num}.
                 </span>
                 <span className="truncate">
@@ -395,7 +681,7 @@ export const AdvancedTopicsView: React.FC<{
           })}
         </aside>
 
-        {/* Right Topic Content + Interactive Explorer */}
+        {/* Main Topic Content + Interactive Lab */}
         <div className="xl:col-span-8 space-y-5">
           <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-5 shadow-xs">
             <div className="space-y-1.5 border-b border-[#647783]/15 dark:border-[#243B4E] pb-4">
@@ -440,7 +726,11 @@ export const AdvancedTopicsView: React.FC<{
               </div>
               <div className="space-y-2">
                 {topic.equations.map((eq, idx) => (
-                  <div key={idx} dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div
+                    key={idx}
+                    dir="ltr"
+                    className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
+                  >
                     <TextbookMath expr={eq} displayMode size="sm" />
                   </div>
                 ))}
@@ -452,7 +742,9 @@ export const AdvancedTopicsView: React.FC<{
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    {uiLang === 'fa' ? 'درسنامه جامع، تشریح پارامترها و مثال حل‌شده' : 'Comprehensive Textbook Guide, Parameters & Worked Example'}
+                    {uiLang === 'fa'
+                      ? 'درسنامه جامع، تشریح پارامترها و مثال حل‌شده'
+                      : 'Comprehensive Textbook Guide, Parameters & Worked Example'}
                   </span>
                   <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
                     {[
@@ -619,7 +911,9 @@ export const AdvancedTopicsView: React.FC<{
                             <span className="w-5 h-5 rounded-full bg-teal-700 text-white font-mono-tabular text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                               {stIdx + 1}
                             </span>
-                            <span><RichMathText text={step} /></span>
+                            <span>
+                              <RichMathText text={step} />
+                            </span>
                           </li>
                         ))}
                       </ol>
@@ -668,7 +962,9 @@ export const AdvancedTopicsView: React.FC<{
                         {(langMode === 'en' ? richGuide.pitfallsEn : richGuide.pitfallsFa).map((pit, pIdx) => (
                           <li key={pIdx} className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-2">
                             <span className="text-rose-500 font-bold">•</span>
-                            <span><RichMathText text={pit} /></span>
+                            <span>
+                              <RichMathText text={pit} />
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -683,7 +979,9 @@ export const AdvancedTopicsView: React.FC<{
                         {(langMode === 'en' ? richGuide.applicationsEn : richGuide.applicationsFa).map((app, aIdx) => (
                           <li key={aIdx} className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-2">
                             <span className="text-teal-600 dark:text-teal-400 font-bold">•</span>
-                            <span><RichMathText text={app} /></span>
+                            <span>
+                              <RichMathText text={app} />
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -693,7 +991,11 @@ export const AdvancedTopicsView: React.FC<{
               </div>
             )}
 
-            {/* Interactive Explorer Section when available */}
+            {/* ============================================================== */}
+            {/* INTERACTIVE PHYSICS LABS & TOPIC-MATCHED ANIMATIONS            */}
+            {/* ============================================================== */}
+
+            {/* TOPICS 01 & 12: EULER–JOHNSON BUCKLING & ECCENTRIC SECANT LAB */}
             {topic.interactiveKind === 'buckling' && (
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-white">
@@ -702,11 +1004,11 @@ export const AdvancedTopicsView: React.FC<{
                     <span>
                       {selectedId === 'elastic_stability'
                         ? uiLang === 'fa'
-                          ? 'پایداری الاستیک سه‌بعدی و فرمول سکانت برون‌محور'
-                          : '3D Elastic Stability & Eccentric Secant Buckling'
+                          ? 'پایداری الاستیک سه‌بعدی و شبیه‌ساز فرمول سکانت برون‌محور'
+                          : '3D Elastic Stability & Eccentric Secant Buckling Lab'
                         : uiLang === 'fa'
-                        ? 'نمودار تنش بحرانی اویلر و شبیه‌ساز سه‌بعدی کمانش ستون'
-                        : 'Euler Critical Stress Curve & 3D Buckling Simulator'}
+                        ? 'منحنی اویلر–جانسون و شبیه‌ساز سه‌بعدی کمانش ستون'
+                        : 'Euler–Johnson Critical Stress Curve & 3D Buckling Simulator'}
                     </span>
                   </div>
                   <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
@@ -727,7 +1029,7 @@ export const AdvancedTopicsView: React.FC<{
                         bucklingView === '2d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {uiLang === 'fa' ? '۲D نمودار اویلر' : '2D Euler Curve'}
+                      {uiLang === 'fa' ? '۲D نمودار اویلر–جانسون' : '2D Euler–Johnson'}
                     </button>
                   </div>
                 </div>
@@ -735,102 +1037,203 @@ export const AdvancedTopicsView: React.FC<{
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                   <div className="lg:col-span-7 space-y-3">
                     {bucklingView === '3d' ? (
-                      <Advanced3DViewer mode="buckling" langMode={langMode} colK={colK} theme={theme} />
+                      <Advanced3DViewer
+                        mode="buckling"
+                        langMode={langMode}
+                        colK={colK}
+                        eccRatio={selectedId === 'elastic_stability' ? secantEcc_mm / 60 : 0}
+                        theme={theme}
+                      />
                     ) : (
                       <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                        <svg viewBox="0 0 310 200" className="sm:col-span-8 w-full h-auto select-none">
-                          <line x1="42" y1="165" x2="292" y2="165" className="stroke-slate-500" strokeWidth="1.8" />
-                          <line x1="42" y1="165" x2="42" y2="22" className="stroke-slate-500" strokeWidth="1.8" />
+                        <svg viewBox="0 0 320 205" className="sm:col-span-8 w-full h-auto select-none">
+                          <line x1="42" y1="168" x2="300" y2="168" className="stroke-slate-500" strokeWidth="1.6" />
+                          <line x1="42" y1="168" x2="42" y2="20" className="stroke-slate-500" strokeWidth="1.6" />
                           {(() => {
-                            const yY = 165 - Math.min(130, (colSigY / 450) * 130);
-                            const cc = Math.sqrt((2 * Math.PI ** 2 * colE * 1000) / colSigY);
-                            const pts: string[] = [];
-                            for (let sr = 35; sr <= 200; sr += 5) {
-                              const sig = Math.min(450, (Math.PI ** 2 * colE * 1000) / (sr ** 2));
-                              const px = 42 + (sr / 210) * 240;
-                              const py = 165 - (sig / 450) * 130;
-                              pts.push(`${pts.length === 0 ? 'M' : 'L'} ${px.toFixed(1)},${py.toFixed(1)}`);
+                            const maxSig = 480;
+                            const mapX = (sr: number) => 42 + (Math.min(210, sr) / 210) * 248;
+                            const mapY = (s: number) => 168 - (Math.min(maxSig, Math.max(0, s)) / maxSig) * 138;
+                            const yY = mapY(colSigY);
+                            const cc = eulerJohnson.Cc;
+
+                            // Smooth Johnson inelastic parabola (0 -> Cc) + Euler hyperbola (Cc -> 205)
+                            const johnsonPts: string[] = [];
+                            const eulerPts: string[] = [];
+                            const eulerDashedPts: string[] = [];
+                            for (let sr = 10; sr <= 205; sr += 5) {
+                              const ej = computeEulerJohnsonStress(sr, colE, colSigY);
+                              const px = mapX(sr);
+                              const py = mapY(ej.sigmaCr);
+                              if (sr <= cc) {
+                                johnsonPts.push(`${johnsonPts.length === 0 ? 'M' : 'L'} ${px.toFixed(1)},${py.toFixed(1)}`);
+                                const eSig = (Math.PI ** 2 * colE * 1000) / (sr * sr);
+                                if (eSig <= maxSig) {
+                                  eulerDashedPts.push(`${eulerDashedPts.length === 0 ? 'M' : 'L'} ${px.toFixed(1)},${mapY(eSig).toFixed(1)}`);
+                                }
+                              }
+                              if (sr >= Math.floor(cc / 5) * 5) {
+                                eulerPts.push(`${eulerPts.length === 0 ? 'M' : 'L'} ${px.toFixed(1)},${py.toFixed(1)}`);
+                              }
                             }
-                            const xTransition = 42 + (Math.min(200, cc) / 210) * 240;
+
+                            // Secant locus when in Topic 12 (P_avg causing first yield for current eccentricity)
+                            const opX = mapX(colSlenderness);
+                            const opY = mapY(eulerJohnson.sigmaCr);
+                            const xCc = mapX(Math.min(205, cc));
+
                             return (
                               <>
-                                <line x1="42" y1={yY} x2={xTransition} y2={yY} className="stroke-amber-500" strokeWidth="2.5" strokeDasharray="5 3" />
-                                <path d={pts.join(' ')} fill="none" className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.8" />
-                                <text x="48" y={yY - 6} className="fill-amber-600 dark:fill-amber-300 font-mono-tabular text-[10px] font-bold">
-                                  σ_Y = {colSigY} MPa
+                                {/* Yield reference line */}
+                                <line x1="42" y1={yY} x2="292" y2={yY} className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" strokeDasharray="3 3" />
+                                {/* Transition Cc marker */}
+                                <line x1={xCc} y1="24" x2={xCc} y2="168" className="stroke-amber-500/60" strokeWidth="1.2" strokeDasharray="3 3" />
+                                {/* Pure Euler extension above Cc */}
+                                {eulerDashedPts.length > 1 && (
+                                  <path d={eulerDashedPts.join(' ')} fill="none" className="stroke-slate-400/60" strokeWidth="1.3" strokeDasharray="4 3" />
+                                )}
+                                {/* Johnson parabola */}
+                                <path d={johnsonPts.join(' ')} fill="none" className="stroke-amber-500" strokeWidth="2.8" />
+                                {/* Euler elastic curve */}
+                                <path d={eulerPts.join(' ')} fill="none" className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.8" />
+                                {/* Live operating point */}
+                                <line x1={opX} y1="168" x2={opX} y2={opY} className="stroke-rose-500/50" strokeWidth="1.2" strokeDasharray="2 2" />
+                                <circle cx={opX} cy={opY} r="5" className="fill-rose-600 stroke-white" strokeWidth="1.6" />
+                                <text x="48" y={Math.max(30, yY - 6)} className="fill-amber-600 dark:fill-amber-300 font-mono-tabular text-[9.5px] font-bold">
+                                  σ_Y = {colSigY} MPa · Johnson (KL/r &lt; {cc.toFixed(0)})
                                 </text>
-                                <text x="292" y="184" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 font-mono-tabular text-[10px]">
-                                  KL/r (Cc ≈ {cc.toFixed(0)})
+                                <text x="296" y="186" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 font-mono-tabular text-[9.5px]">
+                                  KL/r = {colSlenderness} · σ_cr = {eulerJohnson.sigmaCr.toFixed(1)} MPa
                                 </text>
                               </>
                             );
                           })()}
                         </svg>
-                        <svg viewBox="0 0 110 200" className="sm:col-span-4 w-full h-40 select-none">
-                          <line x1="55" y1="30" x2="55" y2="175" strokeDasharray="4 3" className="stroke-slate-400" strokeWidth="1.2" />
+
+                        {/* Exact 2D Buckling Eigenmode Shape */}
+                        <svg viewBox="0 0 115 205" className="sm:col-span-4 w-full h-44 select-none">
+                          <line x1="56" y1="30" x2="56" y2="176" strokeDasharray="4 3" className="stroke-slate-400" strokeWidth="1.2" />
                           {(() => {
                             const modePts: string[] = [];
-                            for (let i = 0; i <= 20; i++) {
-                              const s = i / 20;
-                              const yy = 175 - s * 140;
-                              const sway =
-                                colK === 0.5
-                                  ? 18 * 0.5 * (1 - Math.cos(2 * Math.PI * s))
-                                  : colK === 2.0
-                                  ? 22 * (1 - Math.cos((Math.PI * s) / 2))
-                                  : colK === 0.7
-                                  ? 18 * Math.sin(Math.PI * s) * s
-                                  : 20 * Math.sin(Math.PI * s);
-                              modePts.push(`${modePts.length === 0 ? 'M' : 'L'} ${(55 + sway).toFixed(1)},${yy.toFixed(1)}`);
+                            const ampPx = colK === 2.0 ? 24 : 20;
+                            for (let i = 0; i <= 28; i++) {
+                              const s = i / 28;
+                              const yy = 176 - s * 142;
+                              const sway = ampPx * evaluateBucklingModeShape(s, colK);
+                              modePts.push(`${modePts.length === 0 ? 'M' : 'L'} ${(56 + sway).toFixed(1)},${yy.toFixed(1)}`);
                             }
                             return (
                               <path d={modePts.join(' ')} fill="none" className="stroke-rose-500" strokeWidth="3.2" strokeLinecap="round" />
                             );
                           })()}
-                          <line x1="35" y1="175" x2="75" y2="175" className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="3" />
-                          <text x="55" y="18" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
+                          {/* Support symbols matching K */}
+                          {colK !== 1.0 ? (
+                            <rect x="36" y="176" width="40" height="6" className="fill-slate-600 dark:fill-slate-300" />
+                          ) : (
+                            <polygon points="56,176 46,186 66,186" className="fill-slate-500" />
+                          )}
+                          {colK === 0.5 && <rect x="36" y="28" width="40" height="6" className="fill-slate-600 dark:fill-slate-300" />}
+                          {(colK === 1.0 || colK === 0.7) && <circle cx="56" cy="34" r="4" className="fill-rose-500 stroke-white" strokeWidth="1.2" />}
+                          <text x="56" y="17" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
                             K = {colK}
                           </text>
-                          <text x="55" y="192" textAnchor="middle" className="fill-slate-500 font-mono-tabular text-[9px]">
-                            P_ratio = {(1 / (colK * colK)).toFixed(2)}×
+                          <text x="56" y="198" textAnchor="middle" className="fill-slate-500 font-mono-tabular text-[9px]">
+                            P_cr ratio = {(1 / (colK * colK)).toFixed(2)}×
                           </text>
                         </svg>
                       </div>
                     )}
                   </div>
 
-                  <div className="lg:col-span-5 space-y-3 text-xs">
+                  <div className="lg:col-span-5 space-y-2.5 text-xs">
                     <div className="space-y-1">
-                      <div className="flex justify-between"><span>E</span><span dir="ltr" className="font-mono-tabular font-bold">{colE} GPa</span></div>
+                      <div className="flex justify-between">
+                        <span>{uiLang === 'fa' ? 'نسبت لاغری مؤثر KL/r' : 'Slenderness Ratio KL/r'}</span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{colSlenderness}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={20}
+                        max={200}
+                        step={5}
+                        value={colSlenderness}
+                        onChange={(e) => setColSlenderness(Number(e.target.value))}
+                        className="w-full accent-rose-600 cursor-pointer"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between">
+                        <span>E</span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{colE} GPa</span>
+                      </div>
                       <input type="range" min={60} max={220} step={10} value={colE} onChange={(e) => setColE(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
                     <div className="space-y-1">
-                      <div className="flex justify-between"><span><RichMathText text="σ_Y" /></span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span></div>
+                      <div className="flex justify-between">
+                        <span><RichMathText text={"$\\sigma_Y$"} /></span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span>
+                      </div>
                       <input type="range" min={150} max={450} step={25} value={colSigY} onChange={(e) => setColSigY(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                     </div>
-                    {selectedId === 'elastic_stability' && (() => {
-                      // Secant example: A = 2500 mm2, c/r^2 = 0.04 mm^-1, P = 140 kN, Le/r = 90
-                      const sigmaAvg = 140e3 / 2500;
-                      const arg = Math.min(1.45, (90 / 2) * Math.sqrt(sigmaAvg / (colE * 1000)));
-                      const secMax = sigmaAvg * (1 + secantEcc_mm * 0.04 * (1 / Math.cos(arg)));
-                      return (
-                        <div className="space-y-1.5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+
+                    {selectedId === 'elastic_stability' ? (
+                      <div className="space-y-2 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                        <div className="space-y-1">
+                          <div className="flex justify-between">
+                            <span>{uiLang === 'fa' ? 'بار محوری فشاری P' : 'Axial Load P'}</span>
+                            <span dir="ltr" className="font-mono-tabular font-bold">{secantP_kN} kN</span>
+                          </div>
+                          <input type="range" min={40} max={320} step={10} value={secantP_kN} onChange={(e) => setSecantP_kN(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
+                        </div>
+                        <div className="space-y-1">
                           <div className="flex justify-between">
                             <span>{uiLang === 'fa' ? 'برون‌محوری e' : 'Eccentricity e'}</span>
                             <span dir="ltr" className="font-mono-tabular font-bold">{secantEcc_mm} mm</span>
                           </div>
                           <input type="range" min={0} max={60} step={5} value={secantEcc_mm} onChange={(e) => setSecantEcc_mm(Number(e.target.value))} className="w-full accent-rose-600 cursor-pointer" />
-                          <div dir="ltr" className="font-mono-tabular text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                            σ_max (Secant) = {secMax.toFixed(1)} MPa {secMax > colSigY ? '> σ_Y!' : '≤ σ_Y'}
+                        </div>
+                        <div dir="ltr" className="font-mono-tabular text-[11px] space-y-0.5 pt-0.5">
+                          <div className={`font-bold ${secantCalc.buckled || secantCalc.sigmaMax > colSigY ? 'text-rose-600 dark:text-rose-400' : 'text-teal-700 dark:text-teal-300'}`}>
+                            {secantCalc.buckled
+                              ? 'P ≥ P_cr (Elastic Buckling!)'
+                              : `σ_max (Secant) = ${secantCalc.sigmaMax.toFixed(1)} MPa ${secantCalc.sigmaMax > colSigY ? '> σ_Y!' : '≤ σ_Y'}`}
+                          </div>
+                          <div className="text-slate-500 dark:text-slate-400">
+                            δ_max = {secantCalc.buckled ? '∞' : `${secantCalc.deltaMax_mm.toFixed(2)} mm`} · σ_E = {secantCalc.sigmaEuler.toFixed(0)} MPa
                           </div>
                         </div>
-                      );
-                    })()}
+                      </div>
+                    ) : (
+                      <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-2.5 font-mono-tabular text-[11px] flex justify-between items-center">
+                        <span>
+                          {eulerJohnson.regime === 'inelastic'
+                            ? uiLang === 'fa'
+                              ? 'ناحیه غیرالاستیک (جانسون)'
+                              : 'Inelastic (Johnson)'
+                            : uiLang === 'fa'
+                            ? 'ناحیه الاستیک (اویلر)'
+                            : 'Elastic (Euler)'}
+                        </span>
+                        <strong dir="ltr" className="text-teal-700 dark:text-teal-300">
+                          σ<sub>cr</sub> = {eulerJohnson.sigmaCr.toFixed(1)} MPa
+                        </strong>
+                      </div>
+                    )}
+
                     <div className="space-y-1">
-                      <div className="flex justify-between"><span>{uiLang === 'fa' ? 'ضریب تکیه‌گاه K' : 'Factor K'}</span><span dir="ltr" className="font-mono-tabular font-bold">{colK}</span></div>
+                      <div className="flex justify-between">
+                        <span>{uiLang === 'fa' ? 'ضریب طول مؤثر تکیه‌گاه K' : 'Effective Length Factor K'}</span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{colK}</span>
+                      </div>
                       <div className="flex gap-1">
                         {[0.5, 0.7, 1.0, 2.0].map((kVal) => (
-                          <button key={kVal} type="button" onClick={() => setColK(kVal)} className={`flex-1 py-1 rounded text-[11px] font-mono-tabular cursor-pointer ${colK === kVal ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                          <button
+                            key={kVal}
+                            type="button"
+                            onClick={() => setColK(kVal)}
+                            className={`flex-1 py-1.5 rounded text-[11px] font-mono-tabular cursor-pointer ${
+                              colK === kVal ? 'bg-teal-700 text-white font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            }`}
+                          >
                             K={kVal}
                           </button>
                         ))}
@@ -841,36 +1244,34 @@ export const AdvancedTopicsView: React.FC<{
               </div>
             )}
 
+            {/* TOPICS 02 & 03: STRAIN ENERGY & CASTIGLIANO ANIMATED LAB */}
             {topic.interactiveKind === 'energy' && (() => {
               const tipDefMm = ((energyP_kN * 1e3) * (energyL_m * 1000) ** 3) / (3 * energyEI * 1e12);
+              const tipSlopeMrad = (((energyP_kN * 1e3) * (energyL_m * 1000) ** 2) / (2 * energyEI * 1e12)) * 1000;
               const uStrainJ = 0.5 * (energyP_kN * 1e3) * (tipDefMm / 1000);
-              const tipDipPx = Math.min(44, Math.max(4, tipDefMm * 1.1));
               return (
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
                     <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>{uiLang === 'fa' ? 'آزمایشگاه انرژی کرنشی و قضیه کاستیلیانو (تیر طره‌ای)' : "Interactive Energy & Castigliano's Theorem Explorer"}</span>
+                    <span>
+                      {selectedId === 'castigliano'
+                        ? uiLang === 'fa'
+                          ? 'آزمایشگاه زنده قضیه کاستیلیانو (خیز و شیب انتهایی از مشتق انرژی کرنشی)'
+                          : "Interactive Castigliano's Second Theorem Lab (Tip Deflection & Rotation)"
+                        : uiLang === 'fa'
+                        ? 'آزمایشگاه زنده انرژی کرنشی خمشی و کار خارجی (W_e = U)'
+                        : 'Interactive Elastic Strain Energy & External Work Lab (W_e = U)'}
+                    </span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                      <svg viewBox="0 0 360 150" className="w-full h-36 select-none">
-                        <rect x="28" y="34" width="14" height="72" className="fill-slate-400 dark:fill-slate-600" />
-                        <line x1="42" y1="62" x2="310" y2="62" strokeDasharray="5 3" className="stroke-slate-400" strokeWidth="1.5" />
-                        <path
-                          d={`M 42,62 Q 185,62 310,${62 + tipDipPx}`}
-                          fill="none"
-                          className="stroke-teal-700 dark:stroke-teal-400"
-                          strokeWidth="4"
-                        />
-                        <line x1="310" y1="16" x2="310" y2={58 + tipDipPx} className="stroke-amber-600" strokeWidth="2.8" />
-                        <polygon points={`305,${52 + tipDipPx} 315,${52 + tipDipPx} 310,${61 + tipDipPx}`} className="fill-amber-600" />
-                        <text x="318" y="28" className="fill-amber-700 dark:fill-amber-300 font-mono-tabular text-[11px] font-bold">
-                          P={energyP_kN} kN
-                        </text>
-                        <text x="176" y="136" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 font-mono-tabular text-[11px] font-bold">
-                          δ = PL³/(3EI) = {tipDefMm.toFixed(2)} mm · U = ½Pδ = {uStrainJ.toFixed(1)} J
-                        </text>
-                      </svg>
+                    <div className="lg:col-span-7">
+                      <CastiglianoEnergyAnimator
+                        mode={selectedId === 'castigliano' ? 'castigliano' : 'energy_methods'}
+                        P_kN={energyP_kN}
+                        L_m={energyL_m}
+                        EI_MNm2={energyEI}
+                        langMode={langMode}
+                      />
                     </div>
                     <div className="lg:col-span-5 space-y-2.5 text-xs">
                       <div className="space-y-1">
@@ -885,174 +1286,353 @@ export const AdvancedTopicsView: React.FC<{
                         <div className="flex justify-between"><span>EI</span><span dir="ltr" className="font-mono-tabular font-bold">{energyEI} MN·m²</span></div>
                         <input type="range" min={4} max={24} step={2} value={energyEI} onChange={(e) => setEnergyEI(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                       </div>
+                      <div className="grid grid-cols-2 gap-2 font-mono-tabular pt-1">
+                        <div className="rounded-lg bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-2">
+                          <div className="text-[10px] text-slate-500">δ = PL³/(3EI)</div>
+                          <div className="text-xs font-bold text-teal-700 dark:text-teal-300">{tipDefMm.toFixed(2)} mm</div>
+                        </div>
+                        <div className="rounded-lg bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-2">
+                          <div className="text-[10px] text-slate-500">{selectedId === 'castigliano' ? 'θ = PL²/(2EI)' : 'U = ½Pδ'}</div>
+                          <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                            {selectedId === 'castigliano' ? `${tipSlopeMrad.toFixed(2)} mrad` : `${uStrainJ.toFixed(1)} J`}
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="pt-2">
-                    <CantileverVideoReplica langMode={langMode} compact />
                   </div>
                 </div>
               );
             })()}
 
-            {topic.interactiveKind === 'failure_theories' && (
+            {/* TOPIC 04: STRESS CONCENTRATION (DEDICATED KIRSCH STREAMLINES) */}
+            {topic.interactiveKind === 'kt' && (
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
-                  <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                  <span>{uiLang === 'fa' ? 'مقایسه سطح تسلیم فون‌میسز (بیضی) و ترسکا (شش‌ضلعی)' : 'Tresca Hexagon vs von Mises Ellipse Explorer'}</span>
+                  <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                  <span>
+                    {uiLang === 'fa'
+                      ? 'آزمایشگاه ضریب تمرکز تنش K_t در ورق دارای سوراخ مرکزی'
+                      : 'Interactive Stress Concentration Lab (Finite Plate with Central Hole)'}
+                  </span>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                  <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                    <svg viewBox="-150 -150 300 300" className="w-full max-w-[260px] mx-auto h-auto select-none">
-                      <line x1="-135" y1="0" x2="135" y2="0" className="stroke-slate-400" strokeWidth="1" />
-                      <line x1="0" y1="-135" x2="0" y2="135" className="stroke-slate-400" strokeWidth="1" />
-                      {/* Tresca Hexagon scaled to R=90 (= sigma_Y) */}
-                      <polygon points="90,0 90,-90 0,-90 -90,0 -90,90 0,90" fill="none" className="stroke-amber-600" strokeWidth="2.2" strokeDasharray="5 3" />
-                      {/* von Mises Ellipse */}
-                      <ellipse cx="0" cy="0" rx="127" ry="73.5" transform="rotate(-45)" fill="none" className="stroke-teal-700 dark:stroke-teal-400" strokeWidth="2.5" />
-                      {/* User Principal Stress Point */}
-                      {(() => {
-                        const scale = 90 / colSigY;
-                        const px = Math.max(-130, Math.min(130, testSig1 * scale));
-                        const py = Math.max(-130, Math.min(130, -testSig2 * scale));
-                        return <circle cx={px} cy={py} r="6" className={failureCalc.fsVM < 1 ? 'fill-rose-600 stroke-white' : 'fill-amber-500 stroke-white'} strokeWidth="2" />;
-                      })()}
-                      <text x="118" y="-6" className="fill-slate-500 text-[10px] font-mono">σ₁</text>
-                      <text x="6" y="-122" className="fill-slate-500 text-[10px] font-mono">σ₂</text>
-                    </svg>
+                <StressConcentrationAnimator
+                  holeDw={holeDw}
+                  nomStress={nomStress}
+                  ktVal={ktVal}
+                  langMode={langMode}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
+                  <div className="space-y-1">
+                    <div className="flex justify-between">
+                      <span>d / w</span>
+                      <span dir="ltr" className="font-mono-tabular font-bold">{holeDw.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.05}
+                      max={0.65}
+                      step={0.05}
+                      value={holeDw}
+                      onChange={(e) => setHoleDw(Number(e.target.value))}
+                      className="w-full accent-teal-700 cursor-pointer"
+                    />
                   </div>
-                  <div className="lg:col-span-6 space-y-3 text-xs">
-                    <div className="space-y-1">
-                      <div className="flex justify-between"><span>σ₁</span><span dir="ltr" className="font-mono-tabular font-bold">{testSig1} MPa</span></div>
-                      <input type="range" min={-300} max={300} step={10} value={testSig1} onChange={(e) => setTestSig1(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
+                  <div className="space-y-1">
+                    <div className="flex justify-between">
+                      <span><RichMathText text={"$\\sigma_{\\text{nom}}$"} /></span>
+                      <span dir="ltr" className="font-mono-tabular font-bold">{nomStress} MPa</span>
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex justify-between"><span>σ₂</span><span dir="ltr" className="font-mono-tabular font-bold">{testSig2} MPa</span></div>
-                      <input type="range" min={-300} max={300} step={10} value={testSig2} onChange={(e) => setTestSig2(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex justify-between"><span><RichMathText text="σ_Y" /></span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY} MPa</span></div>
-                      <input type="range" min={150} max={450} step={25} value={colSigY} onChange={(e) => setColSigY(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1 font-mono-tabular">
-                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
-                        <div className="text-[10px] text-slate-500">von Mises FS</div>
-                        <div className={`text-sm font-bold ${failureCalc.fsVM < 1 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
-                          {failureCalc.fsVM.toFixed(2)} (σ<sub>vM</sub>={failureCalc.vm.toFixed(0)} MPa)
-                        </div>
-                      </div>
-                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5">
-                        <div className="text-[10px] text-slate-500">Tresca FS</div>
-                        <div className={`text-sm font-bold ${failureCalc.fsTresca < 1 ? 'text-rose-600' : 'text-amber-600 dark:text-amber-400'}`}>
-                          {failureCalc.fsTresca.toFixed(2)} (max={failureCalc.tresca.toFixed(0)} MPa)
-                        </div>
-                      </div>
+                    <input
+                      type="range"
+                      min={20}
+                      max={250}
+                      step={10}
+                      value={nomStress}
+                      onChange={(e) => setNomStress(Number(e.target.value))}
+                      className="w-full accent-amber-500 cursor-pointer"
+                    />
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
+                    <div className="text-[11px] text-slate-500">K<sub>t</sub> = {ktVal.toFixed(2)}</div>
+                    <div className="text-base font-bold text-rose-600 dark:text-rose-400">
+                      σ<sub>max</sub> = {sigMaxHole.toFixed(1)} MPa
                     </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {topic.interactiveKind === 'kt_fatigue' && (
+            {/* TOPIC 05: DEDICATED FATIGUE S-N & GOODMAN/GERBER EXPLORER */}
+            {topic.interactiveKind === 'fatigue' && <FatigueSNExplorer langMode={langMode} />}
+
+            {/* TOPIC 06: FRACTURE MECHANICS (WITH REMOTE STRESS SLIDER) */}
+            {topic.interactiveKind === 'fracture' && (
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                  <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                    <svg viewBox="0 0 260 120" className="w-full h-28 select-none">
-                      <rect x="42" y="20" width="176" height="80" rx="4" className="fill-teal-600/20 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
-                      <circle cx="130" cy="60" r={8 + holeDw * 28} className="fill-white dark:fill-[#0B1722] stroke-rose-500" strokeWidth="2.4" />
-                      <line x1="130" y1={60 - (8 + holeDw * 28)} x2="130" y2="20" strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="1.5" />
-                      <line x1="130" y1={60 + (8 + holeDw * 28)} x2="130" y2="100" strokeDasharray="3 2" className="stroke-rose-500" strokeWidth="1.5" />
-                      <text x="130" y="14" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
-                        <SvgSymText text={`K_t = ${ktVal.toFixed(2)} · σ_max = ${sigMaxHole.toFixed(0)} MPa`} />
-                      </text>
-                    </svg>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                    <span>
+                      {uiLang === 'fa'
+                        ? 'شبیه‌ساز بازشدگی ترک مد I و آستانه شکست بحرانی'
+                        : 'Mode-I Crack Opening & Fracture Toughness Threshold'}
+                    </span>
                   </div>
-                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="space-y-1">
-                      <div className="flex justify-between"><span>d / w</span><span dir="ltr" className="font-mono-tabular font-bold">{holeDw.toFixed(2)}</span></div>
-                      <input type="range" min={0.05} max={0.65} step={0.05} value={holeDw} onChange={(e) => setHoleDw(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex justify-between"><span><RichMathText text="σ_nom" /></span><span dir="ltr" className="font-mono-tabular font-bold">{nomStress} MPa</span></div>
-                      <input type="range" min={20} max={250} step={10} value={nomStress} onChange={(e) => setNomStress(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                    </div>
-                    <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
-                      <div className="text-[11px] text-slate-500">K<sub>t</sub> = {ktVal.toFixed(2)}</div>
-                      <div className="text-base font-bold text-rose-600 dark:text-rose-400">σ<sub>max</sub> = {sigMaxHole.toFixed(1)} MPa</div>
-                    </div>
+                  <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                    <button
+                      type="button"
+                      onClick={() => setFractureView('3d')}
+                      className={`px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer ${
+                        fractureView === '3d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <Box className="w-3 h-3" />
+                      <span>{uiLang === 'fa' ? '۳D بازشدگی ترک' : '3D Crack Tip'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFractureView('2d')}
+                      className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
+                        fractureView === '2d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {uiLang === 'fa' ? '۲D مقطع ورق' : '2D Edge Crack'}
+                    </button>
                   </div>
                 </div>
-                <div className="pt-2">
-                  <TopicAnimationPlayer topicId="ch04" langMode={langMode} compact />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                  <div className="lg:col-span-6">
+                    {fractureView === '3d' ? (
+                      <Advanced3DViewer
+                        mode="fracture"
+                        langMode={langMode}
+                        crackRatio={Math.min(1.5, Math.max(0.15, fractureCalc.ratio))}
+                        theme={theme}
+                      />
+                    ) : (
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                        <svg viewBox="0 0 280 140" className="w-full h-40 select-none">
+                          {/* Remote tensile arrows top & bottom */}
+                          {[100, 140, 180].map((ax) => (
+                            <g key={ax}>
+                              <line x1={ax} y1="22" x2={ax} y2="6" className="stroke-amber-600" strokeWidth="1.8" />
+                              <polygon points={`${ax - 3},10 ${ax + 3},10 ${ax},4`} className="fill-amber-600" />
+                              <line x1={ax} y1="112" x2={ax} y2="128" className="stroke-amber-600" strokeWidth="1.8" />
+                              <polygon points={`${ax - 3},124 ${ax + 3},124 ${ax},130`} className="fill-amber-600" />
+                            </g>
+                          ))}
+                          <rect x="76" y="24" width="128" height="86" rx="4" className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
+                          <polygon
+                            points={`76,63 ${76 + Math.min(86, crackA_mm * 2.1)},67 76,71`}
+                            className="fill-rose-600"
+                          />
+                          <circle
+                            cx={76 + Math.min(86, crackA_mm * 2.1)}
+                            cy="67"
+                            r={fractureCalc.unstable ? 11 : 7}
+                            className={fractureCalc.unstable ? 'fill-rose-500/40 stroke-rose-600' : 'fill-amber-400/30 stroke-amber-500'}
+                            strokeWidth="1.6"
+                          />
+                          <text x="140" y="138" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 font-mono-tabular text-[9.5px]">
+                            <SvgSymText text={`σ = ${fracStress} MPa · a = ${crackA_mm} mm · a_c = ${fractureCalc.aCrit_mm.toFixed(1)} mm`} />
+                          </text>
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="lg:col-span-6 space-y-2.5 text-xs">
+                    <div className="space-y-1">
+                      <div className="flex justify-between">
+                        <span>{uiLang === 'fa' ? 'تنش کششی دوردست σ' : 'Remote Tensile Stress σ'}</span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{fracStress} MPa</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={40}
+                        max={360}
+                        step={10}
+                        value={fracStress}
+                        onChange={(e) => setFracStress(Number(e.target.value))}
+                        className="w-full accent-rose-600 cursor-pointer"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between">
+                        <span>{uiLang === 'fa' ? 'طول ترک لبه‌ای a' : 'Edge Crack Length a'}</span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{crackA_mm} mm</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={2}
+                        max={40}
+                        step={1}
+                        value={crackA_mm}
+                        onChange={(e) => setCrackA_mm(Number(e.target.value))}
+                        className="w-full accent-teal-700 cursor-pointer"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between">
+                        <span><RichMathText text={"$K_{Ic}$"} /></span>
+                        <span dir="ltr" className="font-mono-tabular font-bold">{KIc} MPa√m</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={20}
+                        max={110}
+                        step={5}
+                        value={KIc}
+                        onChange={(e) => setKIc(Number(e.target.value))}
+                        className="w-full accent-amber-500 cursor-pointer"
+                      />
+                    </div>
+                    <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular space-y-1">
+                      <div dir="ltr" className="text-[11px] text-slate-500">
+                        K<sub>I</sub> = {fractureCalc.KI.toFixed(1)} MPa√m · a<sub>c</sub> = {fractureCalc.aCrit_mm.toFixed(1)} mm · FS = {fractureCalc.fs.toFixed(2)}
+                      </div>
+                      <div className={`text-sm font-bold ${fractureCalc.unstable ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
+                        {fractureCalc.unstable
+                          ? uiLang === 'fa'
+                            ? <>رشد ناپایدار ترک! (K<sub>I</sub> ≥ K<sub>Ic</sub>)</>
+                            : <>Unstable Fracture! (K<sub>I</sub> ≥ K<sub>Ic</sub>)</>
+                          : uiLang === 'fa'
+                          ? <>ایمن (K<sub>I</sub> &lt; K<sub>Ic</sub>)</>
+                          : <>Safe (K<sub>I</sub> &lt; K<sub>Ic</sub>)</>}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
 
-            {topic.interactiveKind === 'fracture' && (() => {
-              const aCritMm = ((KIc / (Y_edge * nomStress)) ** 2 / Math.PI) * 1000;
+            {/* TOPIC 07: FAILURE THEORIES (VON MISES + TRESCA + RANKINE + MOHR-COULOMB) */}
+            {topic.interactiveKind === 'failure_theories' && (() => {
+              const rT = 76; // sigma_Y = sigma_ut radius in SVG units
+              const rC = Math.min(132, rT * mcRatio); // sigma_uc for Brittle Mohr-Coulomb
+              const scale = rT / colSigY;
+              const px = Math.max(-138, Math.min(138, testSig1 * scale));
+              const py = Math.max(-138, Math.min(138, -testSig2 * scale));
+              const vmRx = rT * Math.SQRT2;
+              const vmRy = rT * Math.sqrt(2 / 3);
               return (
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-white">
-                    <div className="flex items-center gap-2">
-                      <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                      <span>{uiLang === 'fa' ? 'شبیه‌ساز بازشدگی ترک مد I و آستانه شکست بحرانی' : 'Mode-I Crack Opening & Fracture Toughness Threshold'}</span>
-                    </div>
-                    <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                      <button
-                        type="button"
-                        onClick={() => setFractureView('3d')}
-                        className={`px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer ${
-                          fractureView === '3d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        <Box className="w-3 h-3" />
-                        <span>{uiLang === 'fa' ? '۳D بازشدگی ترک' : '3D Crack Tip'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFractureView('2d')}
-                        className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
-                          fractureView === '2d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        {uiLang === 'fa' ? '۲D مقطع ورق' : '2D Edge Crack'}
-                      </button>
-                    </div>
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                    <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                    <span>
+                      {uiLang === 'fa'
+                        ? 'مقایسه سطوح گسیختگی: فون‌میسز (بیضی)، ترسکا (شش‌ضلعی)، رانکین (مربع) و موهر–کولمب نامتقارن'
+                        : 'Failure Envelopes: von Mises, Tresca, Rankine Square & Brittle Mohr–Coulomb'}
+                    </span>
                   </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div className="lg:col-span-6">
-                      {fractureView === '3d' ? (
-                        <Advanced3DViewer
-                          mode="fracture"
-                          langMode={langMode}
-                          crackRatio={Math.min(1.5, Math.max(0.15, KI_val / KIc))}
-                          theme={theme}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+                      <svg viewBox="-150 -150 300 300" className="w-full max-w-[280px] mx-auto h-auto select-none">
+                        <line x1="-142" y1="0" x2="142" y2="0" className="stroke-slate-400" strokeWidth="1" />
+                        <line x1="0" y1="-142" x2="0" y2="142" className="stroke-slate-400" strokeWidth="1" />
+
+                        {/* Brittle Mohr-Coulomb asymmetric hexagon (sigma_ut = rT, sigma_uc = rC) */}
+                        <polygon
+                          points={`${rT},0 ${rT},${-rT} 0,${-rT} ${-rC},0 ${-rC},${rC} 0,${rC}`}
+                          fill="rgba(225,29,72,0.06)"
+                          className="stroke-rose-500/80"
+                          strokeWidth="1.8"
+                          strokeDasharray="6 3"
                         />
-                      ) : (
-                        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                          <svg viewBox="0 0 260 120" className="w-full h-36 select-none">
-                            <rect x="70" y="16" width="120" height="88" rx="4" className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
-                            <polygon points={`70,56 ${70 + Math.min(82, crackA_mm * 2)},60 70,64`} className="fill-rose-600" />
-                            <circle cx={70 + Math.min(82, crackA_mm * 2)} cy="60" r="8" className={KI_val >= KIc ? 'fill-rose-500/35 stroke-rose-500' : 'fill-amber-400/30 stroke-amber-500'} strokeWidth="1.5" />
-                            <text x="130" y="115" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 font-mono-tabular text-[10px]">
-                              <SvgSymText text={`a = ${crackA_mm} mm · a_crit = ${aCritMm.toFixed(1)} mm`} />
-                            </text>
-                          </svg>
-                        </div>
-                      )}
+                        {/* Rankine Maximum Normal Stress Square */}
+                        <rect
+                          x={-rT}
+                          y={-rT}
+                          width={2 * rT}
+                          height={2 * rT}
+                          fill="none"
+                          className="stroke-sky-500/80"
+                          strokeWidth="1.6"
+                          strokeDasharray="2 3"
+                        />
+                        {/* Tresca Hexagon */}
+                        <polygon
+                          points={`${rT},0 ${rT},${-rT} 0,${-rT} ${-rT},0 ${-rT},${rT} 0,${rT}`}
+                          fill="none"
+                          className="stroke-amber-500"
+                          strokeWidth="2.1"
+                          strokeDasharray="5 3"
+                        />
+                        {/* von Mises Ellipse */}
+                        <ellipse
+                          cx="0"
+                          cy="0"
+                          rx={vmRx}
+                          ry={vmRy}
+                          transform="rotate(-45)"
+                          fill="rgba(15,118,110,0.08)"
+                          className="stroke-teal-700 dark:stroke-teal-400"
+                          strokeWidth="2.5"
+                        />
+
+                        {/* Radial loading ray from origin to current stress state */}
+                        <line x1="0" y1="0" x2={px} y2={py} className="stroke-slate-600 dark:stroke-slate-300" strokeWidth="1.5" strokeDasharray="3 2" />
+                        <circle
+                          cx={px}
+                          cy={py}
+                          r="6"
+                          className={failureCalc.fsVM < 1 ? 'fill-rose-600 stroke-white' : 'fill-amber-500 stroke-white'}
+                          strokeWidth="2"
+                        />
+                        <text x="122" y="-6" className="fill-slate-500 text-[10px] font-mono">σ₁</text>
+                        <text x="6" y="-128" className="fill-slate-500 text-[10px] font-mono">σ₂</text>
+                      </svg>
+                      {/* Compact Legend */}
+                      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] font-mono-tabular text-slate-600 dark:text-slate-300">
+                        <span className="text-teal-700 dark:text-teal-400 font-bold">― von Mises</span>
+                        <span className="text-amber-600 dark:text-amber-400 font-bold">╌ Tresca</span>
+                        <span className="text-sky-600 dark:text-sky-400 font-bold">┈ Rankine</span>
+                        <span className="text-rose-600 dark:text-rose-400 font-bold">╌ Mohr–Coulomb</span>
+                      </div>
                     </div>
-                    <div className="lg:col-span-6 space-y-3 text-xs">
+
+                    <div className="lg:col-span-6 space-y-2.5 text-xs">
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span>{uiLang === 'fa' ? 'طول ترک a' : 'Crack Length a'}</span><span dir="ltr" className="font-mono-tabular font-bold">{crackA_mm} mm</span></div>
-                        <input type="range" min={2} max={40} step={1} value={crackA_mm} onChange={(e) => setCrackA_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
+                        <div className="flex justify-between"><span>σ₁</span><span dir="ltr" className="font-mono-tabular font-bold">{testSig1} MPa</span></div>
+                        <input type="range" min={-350} max={350} step={10} value={testSig1} onChange={(e) => setTestSig1(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span><RichMathText text="K_Ic" /></span><span dir="ltr" className="font-mono-tabular font-bold">{KIc} MPa√m</span></div>
-                        <input type="range" min={20} max={110} step={5} value={KIc} onChange={(e) => setKIc(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
+                        <div className="flex justify-between"><span>σ₂</span><span dir="ltr" className="font-mono-tabular font-bold">{testSig2} MPa</span></div>
+                        <input type="range" min={-350} max={350} step={10} value={testSig2} onChange={(e) => setTestSig2(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
-                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular">
-                        <div className="text-[11px] text-slate-500">K<sub>I</sub> = {KI_val.toFixed(1)} MPa√m · a<sub>c</sub> = {aCritMm.toFixed(1)} mm</div>
-                        <div className={`text-sm font-bold ${KI_val >= KIc ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
-                          {KI_val >= KIc ? (uiLang === 'fa' ? 'رشد ناپایدار ترک!' : 'Unstable Fracture!') : uiLang === 'fa' ? <>ایمن (K<sub>I</sub> &lt; K<sub>Ic</sub>)</> : <>Safe (K<sub>I</sub> &lt; K<sub>Ic</sub>)</>}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <div className="flex justify-between"><span><RichMathText text={"$\\sigma_Y / \\sigma_{ut}$"} /></span><span dir="ltr" className="font-mono-tabular font-bold">{colSigY}</span></div>
+                          <input type="range" min={150} max={450} step={25} value={colSigY} onChange={(e) => setColSigY(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex justify-between"><span>σ<sub>uc</sub>/σ<sub>ut</sub></span><span dir="ltr" className="font-mono-tabular font-bold">{mcRatio.toFixed(1)}×</span></div>
+                          <input type="range" min={1.0} max={3.0} step={0.2} value={mcRatio} onChange={(e) => setMcRatio(Number(e.target.value))} className="w-full accent-rose-600 cursor-pointer" />
+                        </div>
+                      </div>
+
+                      <div dir="ltr" className="grid grid-cols-2 gap-2 pt-1 font-mono-tabular text-left">
+                        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2">
+                          <div className="text-[10px] text-slate-500">von Mises FS</div>
+                          <div className={`text-xs font-bold ${failureCalc.fsVM < 1 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`}>
+                            {failureCalc.fsVM.toFixed(2)} (σ<sub>vM</sub>={failureCalc.vm.toFixed(0)})
+                          </div>
+                        </div>
+                        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2">
+                          <div className="text-[10px] text-slate-500">Tresca FS</div>
+                          <div className={`text-xs font-bold ${failureCalc.fsTresca < 1 ? 'text-rose-600' : 'text-amber-600 dark:text-amber-400'}`}>
+                            {failureCalc.fsTresca.toFixed(2)} (max={failureCalc.tresca.toFixed(0)})
+                          </div>
+                        </div>
+                        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2">
+                          <div className="text-[10px] text-slate-500">Rankine FS</div>
+                          <div className={`text-xs font-bold ${failureCalc.fsRankine < 1 ? 'text-rose-600' : 'text-sky-600 dark:text-sky-400'}`}>
+                            {failureCalc.fsRankine.toFixed(2)} (|σ|={failureCalc.rankine.toFixed(0)})
+                          </div>
+                        </div>
+                        <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2">
+                          <div className="text-[10px] text-slate-500">Mohr–Coulomb FS</div>
+                          <div className={`text-xs font-bold ${failureCalc.fsMC < 1 ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            {failureCalc.fsMC.toFixed(2)} (σ<sub>uc</sub>={(colSigY * mcRatio).toFixed(0)})
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1061,6 +1641,7 @@ export const AdvancedTopicsView: React.FC<{
               );
             })()}
 
+            {/* TOPIC 08: COMPOSITE MATERIALS + OFF-AXIS ANISOTROPY ANIMATOR */}
             {topic.interactiveKind === 'composite' && (() => {
               const E1 = compEf_GPa * compVf + compEm_GPa * (1 - compVf);
               const E2 = 1 / (compVf / compEf_GPa + (1 - compVf) / compEm_GPa);
@@ -1082,7 +1663,11 @@ export const AdvancedTopicsView: React.FC<{
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
                     <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>{uiLang === 'fa' ? 'آزمایشگاه قانون مخلوط‌های کامپوزیت (سختی طولی E₁ و عرضی E₂)' : 'Composite Rule of Mixtures Explorer (E₁ Longitudinal vs E₂ Transverse)'}</span>
+                    <span>
+                      {uiLang === 'fa'
+                        ? 'آزمایشگاه قانون مخلوط‌های کامپوزیت (سختی طولی E₁ و عرضی E₂)'
+                        : 'Composite Rule of Mixtures Explorer (E₁ Longitudinal vs E₂ Transverse)'}
+                    </span>
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                     <div className="lg:col-span-7 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
@@ -1102,81 +1687,62 @@ export const AdvancedTopicsView: React.FC<{
                     </div>
                     <div className="lg:col-span-5 space-y-2.5 text-xs">
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span><RichMathText text="V_f" /></span><span dir="ltr" className="font-mono-tabular font-bold">{(compVf * 100).toFixed(0)}%</span></div>
+                        <div className="flex justify-between"><span><RichMathText text={"$V_f$"} /></span><span dir="ltr" className="font-mono-tabular font-bold">{(compVf * 100).toFixed(0)}%</span></div>
                         <input type="range" min={0.1} max={0.8} step={0.05} value={compVf} onChange={(e) => setCompVf(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span><RichMathText text="E_f (Fiber)" /></span><span dir="ltr" className="font-mono-tabular font-bold">{compEf_GPa} GPa</span></div>
+                        <div className="flex justify-between"><span><RichMathText text={"$E_f$ (Fiber)"} /></span><span dir="ltr" className="font-mono-tabular font-bold">{compEf_GPa} GPa</span></div>
                         <input type="range" min={70} max={380} step={10} value={compEf_GPa} onChange={(e) => setCompEf_GPa(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex justify-between"><span><RichMathText text="E_m (Matrix)" /></span><span dir="ltr" className="font-mono-tabular font-bold">{compEm_GPa.toFixed(1)} GPa</span></div>
+                        <div className="flex justify-between"><span><RichMathText text={"$E_m$ (Matrix)"} /></span><span dir="ltr" className="font-mono-tabular font-bold">{compEm_GPa.toFixed(1)} GPa</span></div>
                         <input type="range" min={2.0} max={8.0} step={0.5} value={compEm_GPa} onChange={(e) => setCompEm_GPa(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                       </div>
                     </div>
                   </div>
-                  <div className="pt-2">
-                    <TopicAnimationPlayer topicId="rc_flow" langMode={langMode} compact />
-                  </div>
+                  <CompositeAnisotropyAnimator E1={E1} E2={E2} langMode={langMode} />
                 </div>
               );
             })()}
 
+            {/* TOPIC 09: SHEAR CENTER + DEDICATED SHEAR FLOW TWIST ANIMATOR */}
             {topic.interactiveKind === 'shear_center' && (() => {
               const e_mm = (3 * chanB_mm * chanB_mm) / (6 * chanB_mm + chanH_mm);
-              const eScale = Math.min(62, Math.max(12, e_mm * 1.1));
-              const bScale = Math.min(80, Math.max(28, chanB_mm * 0.72));
-              const hHalf = Math.min(54, Math.max(26, chanH_mm * 0.28));
               return (
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
                     <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>{uiLang === 'fa' ? 'تعیین موقعیت مرکز برش ناودانی (e = 3b² / (6b + h))' : 'C-Channel Shear Center Offset Explorer'}</span>
+                    <span>
+                      {uiLang === 'fa'
+                        ? 'تعیین موقعیت مرکز برش ناودانی (e = 3b² / (6b + h)) و انیمیشن شار برشی'
+                        : 'C-Channel Shear Center Offset & Animated Shear Flow Explorer'}
+                    </span>
                   </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                      <svg viewBox="0 0 280 155" className="w-full h-36 select-none">
-                        <line x1="40" y1="78" x2="250" y2="78" strokeDasharray="4 3" className="stroke-slate-400" strokeWidth="1" />
-                        <polyline
-                          points={`${140 + bScale},${78 - hHalf} 140,${78 - hHalf} 140,${78 + hHalf} ${140 + bScale},${78 + hHalf}`}
-                          fill="none"
-                          className="stroke-teal-700 dark:stroke-teal-400"
-                          strokeWidth="7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        {/* Shear Center S to the left of web */}
-                        <circle cx={140 - eScale} cy="78" r="5.5" className="fill-rose-600 stroke-white" strokeWidth="1.5" />
-                        <line x1={140 - eScale} y1="22" x2={140 - eScale} y2="68" className="stroke-rose-600" strokeWidth="2.2" />
-                        <polygon points={`${140 - eScale - 4},64 ${140 - eScale + 4},64 ${140 - eScale},72`} className="fill-rose-600" />
-                        <text x={140 - eScale} y="16" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
-                          V (S) · e = {e_mm.toFixed(1)} mm
-                        </text>
-                      </svg>
+                  <ShearCenterTwistAnimator
+                    chanB_mm={chanB_mm}
+                    chanH_mm={chanH_mm}
+                    e_mm={e_mm}
+                    langMode={langMode}
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
+                    <div className="space-y-1">
+                      <div className="flex justify-between"><span>{uiLang === 'fa' ? 'عرض بال b' : 'Flange Width b'}</span><span dir="ltr" className="font-mono-tabular font-bold">{chanB_mm} mm</span></div>
+                      <input type="range" min={35} max={120} step={5} value={chanB_mm} onChange={(e) => setChanB_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                     </div>
-                    <div className="lg:col-span-6 space-y-3 text-xs">
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>{uiLang === 'fa' ? 'عرض بال b' : 'Flange Width b'}</span><span dir="ltr" className="font-mono-tabular font-bold">{chanB_mm} mm</span></div>
-                        <input type="range" min={35} max={120} step={5} value={chanB_mm} onChange={(e) => setChanB_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>{uiLang === 'fa' ? 'ارتفاع جان h' : 'Web Height h'}</span><span dir="ltr" className="font-mono-tabular font-bold">{chanH_mm} mm</span></div>
-                        <input type="range" min={80} max={240} step={10} value={chanH_mm} onChange={(e) => setChanH_mm(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
-                      </div>
-                      <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300">
-                        e = 3b²/(6b + h) = {e_mm.toFixed(2)} mm
-                      </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between"><span>{uiLang === 'fa' ? 'ارتفاع جان h' : 'Web Height h'}</span><span dir="ltr" className="font-mono-tabular font-bold">{chanH_mm} mm</span></div>
+                      <input type="range" min={80} max={240} step={10} value={chanH_mm} onChange={(e) => setChanH_mm(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                     </div>
-                  </div>
-                  <div className="pt-2">
-                    <TopicAnimationPlayer topicId="ch09" langMode={langMode} compact />
+                    <div dir="ltr" className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-300">
+                      e = 3b²/(6b + h) = {e_mm.toFixed(2)} mm
+                    </div>
                   </div>
                 </div>
               );
             })()}
 
+            {/* TOPIC 10: FINITE ELEMENT METHOD (2D FRAME + 1D BAR) */}
             {topic.interactiveKind === 'fem' && (() => {
-              // 2-element 1D bar: node 1 fixed, load P at node 3 -> u2 = P/k1, u3 = P*(1/k1 + 1/k2)
               const u2_mm = femP_kN / femK1;
               const u3_mm = femP_kN * (1 / femK1 + 1 / femK2);
               const shift2 = Math.min(24, u2_mm * 4.5);
@@ -1255,73 +1821,134 @@ export const AdvancedTopicsView: React.FC<{
               );
             })()}
 
-            {topic.interactiveKind === 'unsym_bend' && (() => {
-              const Iz = (unsymB_mm * unsymH_mm ** 3) / 12;
-              const Iy = (unsymH_mm * unsymB_mm ** 3) / 12;
-              const thRad = (unsymThetaDeg * Math.PI) / 180;
-              const betaRad = Math.atan((Iz / Iy) * Math.tan(thRad));
-              const betaDeg = (betaRad * 180) / Math.PI;
-              const rx = Math.min(48, Math.max(18, unsymB_mm * 0.45));
-              const ry = Math.min(58, Math.max(24, unsymH_mm * 0.42));
-              return (
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
-                    <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span><RichMathText text={uiLang === 'fa' ? 'انحراف محور خنثی در خمش نامتقارن ($\\tan\\beta = (I_z/I_y)\\tan\\theta$)' : 'Unsymmetrical Bending Neutral-Axis Rotation Explorer'} /></span>
+            {/* TOPIC 11: UNSYMMETRICAL BENDING + DEDICATED 4-CORNER ANIMATOR */}
+            {topic.interactiveKind === 'unsym_bend' && (
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                  <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                  <span>
+                    <RichMathText
+                      text={
+                        uiLang === 'fa'
+                          ? 'انحراف محور خنثی و تنش گوشه‌های مقطع در خمش نامتقارن ($\\tan\\beta = (I_z/I_y)\\tan\\theta$)'
+                          : 'Unsymmetrical Bending Neutral-Axis Rotation & Corner Stress Lab'
+                      }
+                    />
+                  </span>
+                </div>
+                <UnsymBendingAnimator
+                  b_mm={unsymB_mm}
+                  h_mm={unsymH_mm}
+                  thetaDeg={unsymThetaDeg}
+                  langMode={langMode}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="space-y-1">
+                    <div className="flex justify-between"><span>{uiLang === 'fa' ? 'زاویه لنگر θ' : 'Moment Angle θ'}</span><span dir="ltr" className="font-mono-tabular font-bold">{unsymThetaDeg}°</span></div>
+                    <input type="range" min={5} max={80} step={5} value={unsymThetaDeg} onChange={(e) => setUnsymThetaDeg(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
                   </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                      <svg viewBox="-110 -85 220 170" className="w-full h-40 select-none">
-                        <rect x={-rx} y={-ry} width={2 * rx} height={2 * ry} className="fill-teal-600/15 stroke-teal-700 dark:stroke-teal-400" strokeWidth="2" />
-                        <line x1="-85" y1="0" x2="85" y2="0" strokeDasharray="3 3" className="stroke-slate-400" strokeWidth="1" />
-                        <line x1="0" y1="-70" x2="0" y2="70" strokeDasharray="3 3" className="stroke-slate-400" strokeWidth="1" />
-                        {/* Tilted Neutral Axis beta */}
-                        <line
-                          x1={-80 * Math.cos(betaRad)}
-                          y1={80 * Math.sin(betaRad)}
-                          x2={80 * Math.cos(betaRad)}
-                          y2={-80 * Math.sin(betaRad)}
-                          className="stroke-rose-600"
-                          strokeWidth="2.6"
-                        />
-                        {/* Moment Vector M at angle theta */}
-                        <line
-                          x1="0"
-                          y1="0"
-                          x2={64 * Math.cos(thRad)}
-                          y2={-64 * Math.sin(thRad)}
-                          className="stroke-amber-500"
-                          strokeWidth="2.8"
-                        />
-                        <text x="-102" y="-68" className="fill-amber-600 dark:fill-amber-300 font-mono-tabular text-[10px] font-bold">
-                          M θ = {unsymThetaDeg}°
-                        </text>
-                        <text x="-102" y="76" className="fill-rose-600 dark:fill-rose-400 font-mono-tabular text-[10px] font-bold">
-                          <SvgSymText text={`N.A. β = ${betaDeg.toFixed(1)}° (I_z/I_y = ${(Iz / Iy).toFixed(2)})`} />
-                        </text>
-                      </svg>
-                    </div>
-                    <div className="lg:col-span-6 space-y-2.5 text-xs">
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>{uiLang === 'fa' ? 'زاویه لنگر θ' : 'Moment Angle θ'}</span><span dir="ltr" className="font-mono-tabular font-bold">{unsymThetaDeg}°</span></div>
-                        <input type="range" min={5} max={80} step={5} value={unsymThetaDeg} onChange={(e) => setUnsymThetaDeg(Number(e.target.value))} className="w-full accent-amber-500 cursor-pointer" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>{uiLang === 'fa' ? 'عرض b' : 'Width b'}</span><span dir="ltr" className="font-mono-tabular font-bold">{unsymB_mm} mm</span></div>
-                        <input type="range" min={30} max={120} step={10} value={unsymB_mm} onChange={(e) => setUnsymB_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between"><span>{uiLang === 'fa' ? 'ارتفاع h' : 'Height h'}</span><span dir="ltr" className="font-mono-tabular font-bold">{unsymH_mm} mm</span></div>
-                        <input type="range" min={40} max={160} step={10} value={unsymH_mm} onChange={(e) => setUnsymH_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
-                      </div>
-                    </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between"><span>{uiLang === 'fa' ? 'عرض b' : 'Width b'}</span><span dir="ltr" className="font-mono-tabular font-bold">{unsymB_mm} mm</span></div>
+                    <input type="range" min={30} max={120} step={10} value={unsymB_mm} onChange={(e) => setUnsymB_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                   </div>
-                  <div className="pt-2">
-                    <TopicAnimationPlayer topicId="ch08" langMode={langMode} compact />
+                  <div className="space-y-1">
+                    <div className="flex justify-between"><span>{uiLang === 'fa' ? 'ارتفاع h' : 'Height h'}</span><span dir="ltr" className="font-mono-tabular font-bold">{unsymH_mm} mm</span></div>
+                    <input type="range" min={40} max={160} step={10} value={unsymH_mm} onChange={(e) => setUnsymH_mm(Number(e.target.value))} className="w-full accent-teal-700 cursor-pointer" />
                   </div>
                 </div>
-              );
-            })()}
+              </div>
+            )}
+
+            {/* TOPIC 13: CURVED BEAMS (WINKLER–BACH) */}
+            {topic.interactiveKind === 'curved_beam' && <CurvedBeamExplorer langMode={langMode} />}
+
+            {/* TOPIC 14: LAMÉ THICK-WALLED CYLINDERS */}
+            {topic.interactiveKind === 'thick_cylinder' && <ThickCylinderExplorer langMode={langMode} />}
+
+            {/* TOPIC 15: BEAMS ON WINKLER ELASTIC FOUNDATIONS */}
+            {topic.interactiveKind === 'elastic_foundation' && <ElasticFoundationExplorer langMode={langMode} />}
+
+            {/* TOPIC 16: 3D LATERAL-TORSIONAL BUCKLING (LTB) + PLATE BUCKLING */}
+            {topic.interactiveKind === 'ltb_plate' && (
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-5">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                    <Box className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                    <span>
+                      {uiLang === 'fa' ? (
+                        <>شبیه‌ساز سه‌بعدی کمانش جانبی–پیچشی تیر I-شکل (W310×74) و لنگر بحرانی M<sub>cr</sub></>
+                      ) : (
+                        <>3D Lateral-Torsional Buckling (LTB) Simulator & Critical Moment M<sub>cr</sub> (W310×74)</>
+                      )}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div className="lg:col-span-7">
+                      <Advanced3DViewer
+                        mode="ltb"
+                        langMode={langMode}
+                        ltbSlenderness={ltbCalc.ltbSlenderness}
+                        theme={theme}
+                      />
+                    </div>
+                    <div className="lg:col-span-5 space-y-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <span>{uiLang === 'fa' ? <>طول مهارنشده جانبی L<sub>b</sub></> : <>Unbraced Length L<sub>b</sub></>}</span>
+                          <span dir="ltr" className="font-mono-tabular font-bold">{ltbLb_m.toFixed(1)} m</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={2.0}
+                          max={10.0}
+                          step={0.5}
+                          value={ltbLb_m}
+                          onChange={(e) => setLtbLb_m(Number(e.target.value))}
+                          className="w-full accent-teal-700 cursor-pointer"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <span>{uiLang === 'fa' ? <>ضریب گرادیان لنگر C<sub>b</sub></> : <>Moment Gradient Factor C<sub>b</sub></>}</span>
+                          <span dir="ltr" className="font-mono-tabular font-bold">{ltbCb.toFixed(2)}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1.0}
+                          max={2.2}
+                          step={0.1}
+                          value={ltbCb}
+                          onChange={(e) => setLtbCb(Number(e.target.value))}
+                          className="w-full accent-amber-500 cursor-pointer"
+                        />
+                      </div>
+                      <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 font-mono-tabular space-y-1">
+                        <div className="text-[10px] text-slate-500">
+                          {uiLang === 'fa' ? 'لنگر بحرانی الاستیک LTB' : 'Elastic LTB Critical Moment'}
+                        </div>
+                        <div dir="ltr" className="text-base font-bold text-teal-700 dark:text-teal-300">
+                          M<sub>cr</sub> = {ltbCalc.Mcr_kNm.toFixed(1)} kN·m
+                        </div>
+                        <div className="text-[10px] text-slate-500 font-sans">
+                          {uiLang === 'fa' ? (
+                            <>کاهش L<sub>b</sub> با مهار جانبی بال فشاری، ظرفیت M<sub>cr</sub> را به‌شدت افزایش می‌دهد.</>
+                          ) : (
+                            <>Bracing the compression flange cuts L<sub>b</sub> and sharply boosts M<sub>cr</sub>.</>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <PlateBucklingExplorer langMode={langMode} />
+              </div>
+            )}
+
+            {/* TOPIC 17: INELASTIC BUCKLING (ENGESSER, SHANLEY, AISC) */}
+            {topic.interactiveKind === 'inelastic_buckling' && <InelasticBucklingExplorer langMode={langMode} />}
+
+            {/* TOPIC 18: NONCIRCULAR BREDT-BATHO TORSION & HERTZIAN CONTACT */}
+            {topic.interactiveKind === 'torsion_contact' && <TorsionContactExplorer langMode={langMode} />}
 
             {/* References Footer */}
             <div className="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3 font-mono-tabular" dir="ltr">

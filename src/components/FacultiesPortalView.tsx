@@ -32,6 +32,7 @@ import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
 import { SeismicCoreHub } from './SeismicCoreHub';
 import { MathCoreHub } from './MathCoreHub';
+import { EnglishCoreHub } from './EnglishCoreHub';
 import { FacultySidebarNav } from './FacultySidebarNav';
 import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
 import {
@@ -608,6 +609,21 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
             onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
               onSelectFaculty(targetFacultyId, targetLessonId);
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+          />
+        )}
+
+        {/* ================================================================= */}
+        {/* GENERAL & CIVIL ENGINEERING ENGLISH HUB — FACULTY 13 (fac13)      */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac13' && (
+          <EnglishCoreHub
+            langMode={langMode}
+            onOpenCrossFaculty={(targetFacultyId) => {
+              onSelectFaculty(targetFacultyId, null);
               if (typeof window !== 'undefined') {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }

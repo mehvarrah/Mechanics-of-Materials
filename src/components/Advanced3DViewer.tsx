@@ -4,6 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Box, Pause, Play, RotateCcw } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 
+import { evaluateBucklingModeShape } from '../utils/advancedMechanicsMath';
+export { evaluateBucklingModeShape };
+
 interface Advanced3DViewerProps {
   mode: 'buckling' | 'fracture' | 'ltb';
   langMode: LangMode;
@@ -12,26 +15,6 @@ interface Advanced3DViewerProps {
   crackRatio?: number; // K_I / K_Ic (0.15..1.5)
   ltbSlenderness?: number; // 0.3..1.5 normalized L_b / L_r
   theme?: 'light' | 'dark';
-}
-
-/** Exact normalized column buckling eigenmodes w(s) in [0, 1] for s in [0, 1] */
-export function evaluateBucklingModeShape(s: number, colK: number): number {
-  if (colK === 0.5) {
-    // Fixed-Fixed: w(s) = 0.5 * (1 - cos(2*pi*s))
-    return 0.5 * (1 - Math.cos(2 * Math.PI * s));
-  }
-  if (colK === 2.0) {
-    // Fixed-Free cantilever: w(s) = 1 - cos(pi*s/2)
-    return 1 - Math.cos((Math.PI * s) / 2);
-  }
-  if (colK === 0.7) {
-    // Exact Fixed-Pinned eigenmode: tan(kL) = kL => kL = 4.4934094579
-    const kL = 4.4934094579;
-    const raw = 1 - Math.cos(kL * s) + (Math.sin(kL * s) - kL * s) / kL;
-    return raw / 1.430296653;
-  }
-  // Pinned-Pinned (K = 1.0): w(s) = sin(pi*s)
-  return Math.sin(Math.PI * s);
 }
 
 function disposeObjectTree(root: THREE.Object3D) {
@@ -79,12 +62,16 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : true
+  );
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   // Live parameter ref prevents destructive WebGL context recreation on slider drags
   const paramsRef = useRef({
-    isPlaying: true,
+    isPlaying,
     colK,
     eccRatio,
     crackRatio,
@@ -102,16 +89,27 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
 
     let renderer: THREE.WebGLRenderer | null = null;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' });
     } catch {
       setWebglUnavailable(true);
       return;
     }
 
+    // Detect software WebGL (SwiftShader/llvmpipe) to throttle CPU frame budget gracefully
+    let isSoftwareGl = false;
+    try {
+      const gl = renderer.getContext();
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      const rName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
+      isSoftwareGl = /SwiftShader|llvmpipe|Software|Mesa/i.test(rName);
+    } catch {
+      isSoftwareGl = false;
+    }
+
     const width = Math.max(260, host.clientWidth || 380);
     const height = Math.max(210, host.clientHeight || 240);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     host.innerHTML = '';
     host.appendChild(renderer.domElement);
     renderer.domElement.style.cursor = 'grab';
@@ -311,9 +309,16 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
     let rafId = 0;
     let phase = 0;
     let last = performance.now();
+    let lastRender = 0;
+    const minFrameMs = isSoftwareGl ? 90 : 0;
 
     const animate = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      rafId = requestAnimationFrame(animate);
+      if (minFrameMs > 0 && lastRender > 0 && now - lastRender < minFrameMs) {
+        return;
+      }
+      lastRender = now;
+      const dt = Math.min(0.08, (now - last) / 1000);
       last = now;
       const p = paramsRef.current;
       if (p.isPlaying) {
@@ -430,7 +435,6 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
 
       controls.update();
       renderer!.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     rafId = requestAnimationFrame(animate);

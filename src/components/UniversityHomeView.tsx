@@ -79,7 +79,7 @@ type FacultyCluster = 'all' | 'foundations' | 'structures' | 'infra' | 'mgmt_spe
 type ObservatoryDiscipline = 'structures' | 'math' | 'seismic' | 'infra' | 'special';
 
 const CLUSTER_IDS: Record<Exclude<FacultyCluster, 'all'>, FacultyId[]> = {
-  foundations: ['fac12', 'fac01'],
+  foundations: ['fac12', 'fac13', 'fac01'],
   structures: ['fac02', 'fac05', 'fac06', 'fac07'],
   infra: ['fac03', 'fac04', 'fac08'],
   mgmt_special: ['fac09', 'fac10', 'fac11'],
@@ -393,11 +393,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         {
           num: '01',
           cluster: 'foundations' as const,
-          codes: 'CE-000 · CE-100',
-          titleFa: 'پایه‌های ریاضی و مکانیک',
-          titleEn: 'Math & Mechanics Core',
-          descFa: 'ریاضیات مهندسی، آمار، محاسبات عددی، استاتیک و مقاومت مصالح',
-          descEn: 'Calculus, linear algebra, statistics, statics & mechanics of materials.',
+          codes: 'CE-000 · ENG-000 · CE-100',
+          titleFa: 'پایه‌های ریاضی، زبان و مکانیک',
+          titleEn: 'Math, English & Mechanics Core',
+          descFa: 'ریاضیات مهندسی، زبان انگلیسی عمومی و تخصصی عمران، استاتیک و مقاومت مصالح',
+          descEn: 'Calculus, linear algebra, General & Civil English, statics & mechanics of materials.',
         },
         {
           num: '02',
@@ -1305,7 +1305,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             {(
               [
                 { id: 'all', fa: `همه (${stats.totalFaculties})`, en: `All (${stats.totalFaculties})` },
-                { id: 'foundations', fa: 'پایه و ریاضیات (۲)', en: 'Foundations (2)' },
+                { id: 'foundations', fa: 'پایه، ریاضی و زبان (۳)', en: 'Foundations (3)' },
                 { id: 'structures', fa: 'سازه و زلزله (۴)', en: 'Structures (4)' },
                 { id: 'infra', fa: 'خاک، راه و آب (۳)', en: 'Geo & Infra (3)' },
                 { id: 'mgmt_special', fa: 'اجرا و خاص (۳)', en: 'Mgmt & Special (3)' },
@@ -1592,7 +1592,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               <span>{uiLang === 'fa' ? 'مباحث تکمیلی کارشناسی ارشد' : 'Graduate & Special Topics'}</span>
             </div>
             <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
-              {t('۱۲ مبحث پیشرفته سازه و مکانیک محیط پیوسته', '12 Advanced Structural Topics')}
+              {t('۱۸ مبحث پیشرفته سازه و مکانیک محیط پیوسته', '18 Advanced Structural Topics')}
             </div>
             <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
               {t(

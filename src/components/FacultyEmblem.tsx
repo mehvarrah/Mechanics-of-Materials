@@ -355,6 +355,48 @@ export const FacultyEmblemSvg: React.FC<FacultyEmblemProps> = ({
           <circle cx="18.2" cy="16.4" r="1.8" className={goldFill} />
         </svg>
       );
+
+    // fac13: General & Civil Engineering English — Open Technical Lexicon + Globe Meridian + Drafting Quill
+    case 'fac13':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          {/* Open book / technical lexicon base */}
+          <path
+            d="M6 12.5C10.5 11 15.5 11.5 20 14.5C24.5 11.5 29.5 11 34 12.5V29.5C29.5 28 24.5 28.5 20 31.5C15.5 28.5 10.5 28 6 29.5V12.5Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+            fill="currentColor"
+            fillOpacity="0.07"
+          />
+          {/* Book center spine */}
+          <line x1="20" y1="14.5" x2="20" y2="31.5" stroke="currentColor" strokeWidth="1.5" />
+          {/* Left page: structured typography lines */}
+          <path
+            d="M9.5 17.5H16.5M9.5 21.2H16.5M9.5 24.8H14.5"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+            strokeOpacity="0.72"
+          />
+          {/* Right page: crisp gold "A" glyph representing English linguistics */}
+          <path
+            d="M23.5 25.2L26.8 16.8L30.1 25.2M24.6 22.8H29"
+            className={goldStroke}
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Top gold arc / international acoustic wave */}
+          <path
+            d="M14.5 8.8C17.8 6.5 22.2 6.5 25.5 8.8"
+            className={goldStroke}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle cx="20" cy="7.2" r="1.3" className={goldFill} />
+        </svg>
+      );
   }
 };
 
@@ -469,4 +511,5 @@ export const ALL_FACULTY_EMBLEM_IDS: readonly FacultyId[] = [
   'fac10',
   'fac11',
   'fac12',
+  'fac13',
 ] as const;

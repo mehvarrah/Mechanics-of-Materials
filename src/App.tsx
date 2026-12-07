@@ -1407,7 +1407,7 @@ export default function App() {
                     >
                       <Sparkles className="w-4 h-4 text-[#173B59] dark:text-[#7DB4DD] shrink-0" />
                       <div>
-                        <div className="font-semibold">{uiLang === 'fa' ? '۱۲ مبحث پیشرفته سازه' : '12 Advanced Topics'}</div>
+                        <div className="font-semibold">{uiLang === 'fa' ? '۱۸ مبحث پیشرفته سازه' : '18 Advanced Topics'}</div>
                         <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">{uiLang === 'fa' ? 'کمانش، شکست، تحلیل ماتریسی' : 'Buckling, failure & FEM'}</div>
                       </div>
                     </button>
@@ -2889,7 +2889,7 @@ export default function App() {
                 >
                   <span className="flex items-center gap-3">
                     <Sparkles className="w-4 h-4 text-[#D49A42] shrink-0" />
-                    <span>{uiLang === 'fa' ? '۱۲ مبحث پیشرفته سازه' : '12 Advanced Topics'}</span>
+                    <span>{uiLang === 'fa' ? '۱۸ مبحث پیشرفته سازه' : '18 Advanced Topics'}</span>
                   </span>
                   {isRtl ? <ChevronLeft className="w-4 h-4 text-[#647783]" /> : <ChevronRight className="w-4 h-4 text-[#647783]" />}
                 </button>

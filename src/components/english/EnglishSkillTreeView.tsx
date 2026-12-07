@@ -1,0 +1,181 @@
+import React, { useMemo, useState } from 'react';
+import { CheckCircle2, Clock, Link2, Search } from 'lucide-react';
+import type { LangMode } from '../ChapterSandbox';
+import { FAC13_SKILL_TREE } from '../../data/fac13_placement_and_skills';
+import type { EnglishTrackId } from '../../data/fac13_english_types';
+
+interface EnglishSkillTreeViewProps {
+  langMode: LangMode;
+  completedNodeIds: string[];
+  recommendedNodeId?: string;
+  onOpenCrossFaculty?: (facultyId: string) => void;
+}
+
+const TRACK_TABS: { id: 'all' | EnglishTrackId; fa: string; en: string }[] = [
+  { id: 'all', fa: 'همه مسیرها', en: 'All Tracks' },
+  { id: 'general', fa: 'انگلیسی عمومی (Pre-A1 تا C2)', en: 'General English (Pre-A1–C2)' },
+  { id: 'esp_civil', fa: 'تخصصی عمران (۷ گرایش)', en: 'Civil ESP (7 Domains)' },
+  { id: 'msc_1264', fa: 'آمادگی ارشد عمران ۱۲۶۴', en: 'M.Sc. 1264 Prep' },
+];
+
+export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
+  langMode,
+  completedNodeIds,
+  recommendedNodeId,
+  onOpenCrossFaculty,
+}) => {
+  const isEnOnly = langMode === 'en';
+  const [trackFilter, setTrackFilter] = useState<'all' | EnglishTrackId>('all');
+  const [query, setQuery] = useState<string>('');
+
+  const completedSet = useMemo(() => new Set(completedNodeIds), [completedNodeIds]);
+
+  const filteredNodes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return FAC13_SKILL_TREE.filter((node) => {
+      if (trackFilter !== 'all' && node.track !== trackFilter) return false;
+      if (!q) return true;
+      return (
+        node.titleEn.toLowerCase().includes(q) ||
+        node.titleFa.toLowerCase().includes(q) ||
+        node.summaryFa.toLowerCase().includes(q) ||
+        node.code.toLowerCase().includes(q) ||
+        node.cefrLevel.toLowerCase().includes(q)
+      );
+    });
+  }, [trackFilter, query]);
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29]">
+            {TRACK_TABS.map((tab) => {
+              const active = trackFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTrackFilter(tab.id)}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {isEnOnly ? tab.en : tab.fa}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 right-3 rtl:right-3 ltr:left-3 pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label={isEnOnly ? 'Search skill tree' : 'جست‌وجو در نقشه مهارت‌ها'}
+              placeholder={isEnOnly ? 'Filter by CEFR or domain...' : 'جست‌وجو (مثلاً B2، خاک، ارشد)...'}
+              className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42]"
+            />
+          </div>
+        </div>
+
+        <p className="text-xs text-slate-600 dark:text-slate-400">
+          {isEnOnly
+            ? 'Soft prerequisites guide your progression without ever locking you out of essential lessons. Interactive General, Civil ESP, and M.Sc. lesson modules activate progressively in Phases 4–6.'
+            : 'پیش‌نیازها صرفاً راهنمای مسیر یادگیری هستند و هیچ‌گاه دسترسی شما به آموزش را مسدود نمی‌کنند. دروس تعاملی هر مسیر در فازهای ۴ تا ۶ فعال می‌شوند.'}
+        </p>
+      </div>
+
+      {filteredNodes.length === 0 ? (
+        <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {isEnOnly ? 'No matching skill nodes found.' : 'هیچ گره مهارتی با این عبارت یافت نشد.'}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredNodes.map((node) => {
+            const isCompleted = completedSet.has(node.id);
+            const isRecommended = recommendedNodeId === node.id;
+            return (
+              <article
+                key={node.id}
+                className={`bg-white dark:bg-[#122333] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
+                  isRecommended
+                    ? 'border-[#D49A42] dark:border-[#E1AE5F]'
+                    : 'border-slate-200/80 dark:border-slate-800'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                      {node.code} · {node.cefrLevel}
+                    </span>
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Clock className="w-3.5 h-3.5" />
+                      {node.estimatedMinutes} {isEnOnly ? 'min' : 'دقیقه'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                      {isEnOnly ? node.titleEn : node.titleFa}
+                    </h3>
+                    {!isEnOnly && (
+                      <p dir="ltr" className="text-xs font-medium text-slate-500 dark:text-slate-400 text-left">
+                        {node.titleEn}
+                      </p>
+                    )}
+                  </div>
+
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {isEnOnly ? node.summaryEn : node.summaryFa}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                    {isCompleted ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
+                        <CheckCircle2 className="w-4 h-4" />
+                        {isEnOnly ? 'Completed' : 'تکمیل شده'}
+                      </span>
+                    ) : isRecommended ? (
+                      <span className="font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                        {isEnOnly
+                          ? `Recommended Starting Point · Phase ${node.targetPhase}`
+                          : `نقطه شروع پیشنهادی شما · فعال‌سازی در فاز ${node.targetPhase}`}
+                      </span>
+                    ) : (
+                      <span>
+                        {isEnOnly
+                          ? `Scheduled for Phase ${node.targetPhase}`
+                          : `زمان‌بندی محتوا: فاز ${node.targetPhase}`}
+                      </span>
+                    )}
+                  </div>
+
+                  {node.crossFacultyId && onOpenCrossFaculty && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCrossFaculty(node.crossFacultyId!)}
+                      className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                      <span>
+                        {isEnOnly
+                          ? `Civil Link (${node.crossFacultyId})`
+                          : `پیوند به دانشکده (${node.crossFacultyId})`}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

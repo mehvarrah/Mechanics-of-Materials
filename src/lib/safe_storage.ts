@@ -21,6 +21,7 @@ export interface ProgressBackupPayload {
   savedIds: string[];
   solvedProblems: string[];
   examHistory: ExamHistoryEntry[];
+  englishState?: unknown;
 }
 
 function getStorageSafe(): Storage | null {
@@ -175,6 +176,7 @@ export function validateProgressBackup(rawJson: string): ProgressBackupPayload |
       savedIds: cleanStrings(o.savedIds),
       solvedProblems: cleanStrings(o.solvedProblems),
       examHistory,
+      ...(o.englishState && typeof o.englishState === 'object' ? { englishState: o.englishState } : {}),
     };
   } catch {
     return null;

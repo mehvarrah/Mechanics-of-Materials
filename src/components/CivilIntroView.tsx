@@ -70,6 +70,10 @@ const SIMPLE_FACULTY_PITCH: Record<string, { fa: string; en: string }> = {
     fa: 'پایه ریاضی و محاسباتی تمام دانشکده‌ها: از حسابان، ماتریس و معادلات دیفرانسیل تا محاسبات عددی، آمار و بهینه‌سازی.',
     en: 'The shared mathematical & computational backbone of every civil discipline—from calculus and matrices to ODEs, numerics, statistics, and optimization.',
   },
+  fac13: {
+    fa: 'زبان انگلیسی عمومی (Pre-A1 تا C2) و تخصصی هر ۷ گرایش مهندسی عمران، واژه‌نامه فنی، مرور فاصله‌دار و آمادگی ارشد ۱۲۶۴.',
+    en: 'General English (Pre-A1 to C2) and 7-domain Civil Engineering ESP, technical glossary, SM-2 review, and M.Sc. 1264 exam prep.',
+  },
 };
 
 export const CivilIntroView: React.FC<CivilIntroViewProps> = ({

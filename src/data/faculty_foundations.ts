@@ -887,4 +887,53 @@ export const FACULTY_FOUNDATIONS: Record<FacultyId, FacultyFoundationGuide> = {
       },
     ],
   },
+  fac13: {
+    facultyId: 'fac13',
+    highSchoolBridgeFa: [
+      'بسیاری از دانشجویان عمران در خواندن کتاب‌های مرجع (مانند هبلر، داس، چوپرا یا آیین‌نامه‌های ACI و AISC) با مشکل مواجه می‌شوند؛ نه به این دلیل که مفهوم مهندسی را نمی‌دانند، بلکه چون زبان علمی انگلیسی ساختار متفاوتی از مکالمه روزمره دارد: جملات مجهول، اسمی‌سازی‌ها (Nominalization)، هم‌آیی‌های فنی و تفاوت‌های ظریف اصطلاحاتی مثل stress و strain یا consolidation و compaction.',
+      'دانشکده زبان انگلیسی دانشگاه دیجیتال عمران (صرفاً با تمرکز بر زبان انگلیسی) این فاصله را به‌صورت علمی و مرحله‌ای پر می‌کند: از تعیین سطح استاندارد CEFR (از Pre-A1 تا C2) و تقویت چهار مهارت اصلی آغاز می‌شود و تا درک عمیق متون ۷ گرایش تخصصی عمران، نگارش فنی و آمادگی آزمون کارشناسی ارشد عمران (کد ۱۲۶۴) ادامه می‌یابد.',
+    ],
+    highSchoolBridgeEn: [
+      'Many civil engineering students struggle with international textbooks and design codes (ACI, AISC, ASCE) not because the physics is unfamiliar, but because technical English relies heavily on passive voice, nominalization, precise collocations, and non-interchangeable terms such as stress vs. strain or consolidation vs. compaction.',
+      'This dedicated English-only faculty bridges that gap systematically—from CEFR Pre-A1 foundations through all seven Civil Engineering ESP domains, academic writing, SM-2 spaced repetition, and M.Sc. entrance exam readiness.',
+    ],
+    analogyTitleFa: 'تشبیه مهندسی: زبان انگلیسی همان «مقیاس و راهنمای نقشه» برای دسترسی به دانش جهانی عمران است',
+    analogyTitleEn: 'Engineering Analogy: English Is the Universal Drawing Scale for Global Civil Knowledge',
+    analogyTextFa:
+      'همانطور که بدون خواندن راهنما و مقیاس یک نقشه اجرایی نمی‌توان تیر و ستون را درست اجرا کرد، بدون تسلط بر گرامر پایه و واژگان دقیق مهندسی نیز نمی‌توان از آیین‌نامه‌ها، نرم‌افزارها، مقالات و مستندات بین‌المللی بهره کامل برد. یادگیری پیوسته با مرور فاصله‌دار و مثال‌های واقعی عمرانی، انگلیسی را از یک مانع درسی به ابزار روزمره مهندسی شما تبدیل می‌کند.',
+    analogyTextEn:
+      'Just as reading a drawing legend and scale unlocks a structural blueprint, mastering core grammar and domain-accurate engineering vocabulary unlocks international codes, research journals, and design software.',
+    theorySections: [
+      {
+        num: '۰۱',
+        titleFa: 'چارچوب CEFR و توازن چهار مهارت اصلی (Pre-A1 تا C2)',
+        titleEn: 'CEFR Framework & Balanced Four-Skills Progression (Pre-A1 to C2)',
+        paragraphsFa: [
+          'تمامی مسیرهای یادگیری این دانشکده بر پایه چارچوب مشترک اروپایی (CEFR) طراحی شده‌اند تا هر زبان‌آموز دقیقاً بداند در چه سطحی قرار دارد و گام بعدی او چیست. در سطوح پایه (Pre-A1 تا A2) تمرکز بر ساختار جمله، آواشناسی IPA و ارتباط روزمره دانشگاهی است.',
+          'از سطح B1 و B2 به بعد، ساختارهای کلیدی متون علمی مانند مجهول، شرطی‌های علمی، جملات موصولی و فهرست ۵۷۰ خانواده واژه آکادمیک (AWL) وارد مسیر می‌شوند و در C1–C2 به نگارش پژوهشی، پارافریز و خوانش نقادانه استانداردها می‌رسند.',
+        ],
+        paragraphsEn: [
+          'Every learning track is aligned to CEFR (Pre-A1 through C2) so learners always know their current standing and exact next target.',
+          'From B1/B2 onward, scientific passive voice, relative clauses, and the Academic Word List bridge smoothly into C1–C2 research writing and standards literacy.',
+        ],
+        keyIdeaFa: 'تعیین سطح دقیق CEFR از اتلاف وقت روی مطالب بیش‌ازحد ساده یا بیش‌ازحد دشوار جلوگیری می‌کند.',
+        keyIdeaEn: 'Accurate CEFR placement prevents wasting time on material that is either too basic or prematurely dense.',
+      },
+      {
+        num: '۰۲',
+        titleFa: 'انگلیسی تخصصی ۷ حوزه مهندسی عمران (ESP) و تمایز اصطلاحات متشابه',
+        titleEn: 'Seven-Domain Civil Engineering ESP & Confusable Technical Terms',
+        paragraphsFa: [
+          'واژگان مهندسی عمران صرفاً فهرستی از لغت‌های جدا از هم نیستند؛ در متون واقعی، واژه‌ها در قالب هم‌آیی‌ها (Collocations) و روابط فیزیکی ظاهر می‌شوند (مانند bearing capacity، bending moment، shear strength، water-cement ratio و critical path).',
+          'به همین دلیل هفت شاخه سازه، ژئوتکنیک، آب و هیدرولیک، حمل‌ونقل، مدیریت ساخت، محیط زیست و ریاضیات مهندسی با واژه‌نامه IPA و مقایسه اصطلاحات مشابه طراحی شده‌اند تا خطاهای رایج ترجمه فنی برطرف شود.',
+        ],
+        paragraphsEn: [
+          'Civil engineering terminology operates through domain collocations and physical definitions rather than isolated word translations.',
+          'All seven civil domains are organized with IPA pronunciation, authentic technical examples, and confusable-term comparisons.',
+        ],
+        keyIdeaFa: 'تفاوت میان stress/strain، consolidation/compaction و beam/girder مرز بین درک سطحی و تسلط مهندسی است.',
+        keyIdeaEn: 'Mastering confusable pairs like stress vs. strain and consolidation vs. compaction marks true technical fluency.',
+      },
+    ],
+  },
 };
