@@ -52,7 +52,18 @@ export type FacultyAssetTarget =
   | { kind: 'advanced'; topicId: string }
   | { kind: 'appendix'; tab: AppendixTabId }
   | { kind: 'animation'; sceneId: AnimationSceneId }
-  | { kind: 'assignments'; tab: AssignmentTab };
+  | { kind: 'assignments'; tab: AssignmentTab }
+  | {
+      kind: 'english_lab';
+      tab:
+        | 'smart_coach'
+        | 'glossary'
+        | 'review_studio'
+        | 'msc_1264'
+        | 'placement'
+        | 'library'
+        | 'skill_tree';
+    };
 
 export interface FacultyAssetLink {
   id: string;
@@ -766,18 +777,65 @@ export const UNIVERSITY_FACULTIES: UniversityFaculty[] = [
     readiness: 'active',
     targetPhase: 3,
     subtopics: [
-      { id: 'eng_gen_pre_a1_a2', titleFa: 'مسیر ۱ · انگلیسی عمومی پایه (Pre-A1 تا A2)', titleEn: 'Track 1 · Foundational General English (Pre-A1–A2)', status: 'active', targetPhase: 4, hasLesson: false, track: 'eng_general' },
-      { id: 'eng_gen_b1_b2', titleFa: 'مسیر ۱ · انگلیسی عمومی و آکادمیک میانه (B1 و B2)', titleEn: 'Track 1 · Intermediate & Academic English (B1–B2)', status: 'active', targetPhase: 4, hasLesson: false, track: 'eng_general' },
-      { id: 'eng_gen_c1_c2', titleFa: 'مسیر ۱ · نگارش پژوهشی و خوانش نقادانه (C1 و C2)', titleEn: 'Track 1 · Research Writing & Critical Reading (C1–C2)', status: 'active', targetPhase: 4, hasLesson: false, track: 'eng_general' },
-      { id: 'eng_esp_structural', titleFa: 'مسیر ۲ · انگلیسی تخصصی سازه، مقاومت مصالح، بتن، فولاد و زلزله', titleEn: 'Track 2 · Structural, Mechanics, Concrete, Steel & Seismic ESP', status: 'active', targetPhase: 5, hasLesson: false, track: 'eng_esp' },
-      { id: 'eng_esp_geotech', titleFa: 'مسیر ۲ · انگلیسی تخصصی مکانیک خاک، پی‌سازی و ژئوتکنیک', titleEn: 'Track 2 · Geotechnical & Foundation Engineering ESP', status: 'active', targetPhase: 5, hasLesson: false, track: 'eng_esp' },
-      { id: 'eng_esp_water_env', titleFa: 'مسیر ۲ · انگلیسی تخصصی آب، هیدرولیک و مهندسی محیط زیست', titleEn: 'Track 2 · Water, Hydraulics & Environmental Engineering ESP', status: 'active', targetPhase: 5, hasLesson: false, track: 'eng_esp' },
-      { id: 'eng_esp_transport_cem', titleFa: 'مسیر ۲ · انگلیسی تخصصی حمل‌ونقل، راهسازی و مدیریت ساخت', titleEn: 'Track 2 · Transportation & Construction Management ESP', status: 'active', targetPhase: 5, hasLesson: false, track: 'eng_esp' },
-      { id: 'eng_esp_math_tech', titleFa: 'مسیر ۲ · زبان انگلیسی ریاضیات مهندسی، واحدها و نمودارها', titleEn: 'Track 2 · Engineering Mathematics & Quantitative English', status: 'active', targetPhase: 5, hasLesson: false, track: 'eng_esp' },
-      { id: 'eng_msc_1264', titleFa: 'مسیر ۳ · آمادگی زبان عمومی و تخصصی ارشد عمران (کد ۱۲۶۴)', titleEn: 'Track 3 · Civil Engineering M.Sc. (Code 1264) Prep', status: 'active', targetPhase: 6, hasLesson: false, track: 'eng_msc' },
+      { id: 'eng_gen_pre_a1_a2', titleFa: 'مسیر ۱ · انگلیسی عمومی پایه (Pre-A1 تا A2)', titleEn: 'Track 1 · Foundational General English (Pre-A1–A2)', status: 'active', targetPhase: 4, hasLesson: true, track: 'eng_general' },
+      { id: 'eng_gen_b1_b2', titleFa: 'مسیر ۱ · انگلیسی عمومی و آکادمیک میانه (B1 و B2)', titleEn: 'Track 1 · Intermediate & Academic English (B1–B2)', status: 'active', targetPhase: 4, hasLesson: true, track: 'eng_general' },
+      { id: 'eng_gen_c1_c2', titleFa: 'مسیر ۱ · نگارش پژوهشی و خوانش نقادانه (C1 و C2)', titleEn: 'Track 1 · Research Writing & Critical Reading (C1–C2)', status: 'active', targetPhase: 4, hasLesson: true, track: 'eng_general' },
+      { id: 'eng_esp_structural', titleFa: 'مسیر ۲ · انگلیسی تخصصی سازه، مقاومت مصالح، بتن، فولاد و زلزله', titleEn: 'Track 2 · Structural, Mechanics, Concrete, Steel & Seismic ESP', status: 'active', targetPhase: 5, hasLesson: true, track: 'eng_esp' },
+      { id: 'eng_esp_geotech', titleFa: 'مسیر ۲ · انگلیسی تخصصی مکانیک خاک، پی‌سازی و ژئوتکنیک', titleEn: 'Track 2 · Geotechnical & Foundation Engineering ESP', status: 'active', targetPhase: 5, hasLesson: true, track: 'eng_esp' },
+      { id: 'eng_esp_water_env', titleFa: 'مسیر ۲ · انگلیسی تخصصی آب، هیدرولیک و مهندسی محیط زیست', titleEn: 'Track 2 · Water, Hydraulics & Environmental Engineering ESP', status: 'active', targetPhase: 5, hasLesson: true, track: 'eng_esp' },
+      { id: 'eng_esp_transport_cem', titleFa: 'مسیر ۲ · انگلیسی تخصصی حمل‌ونقل، راهسازی و مدیریت ساخت', titleEn: 'Track 2 · Transportation & Construction Management ESP', status: 'active', targetPhase: 5, hasLesson: true, track: 'eng_esp' },
+      { id: 'eng_esp_math_tech', titleFa: 'مسیر ۲ · زبان انگلیسی ریاضیات مهندسی، واحدها و نمودارها', titleEn: 'Track 2 · Engineering Mathematics & Quantitative English', status: 'active', targetPhase: 5, hasLesson: true, track: 'eng_esp' },
+      { id: 'eng_msc_1264', titleFa: 'مسیر ۳ · آمادگی زبان عمومی و تخصصی ارشد عمران (کد ۱۲۶۴)', titleEn: 'Track 3 · Civil Engineering M.Sc. (Code 1264) Prep', status: 'active', targetPhase: 6, hasLesson: true, track: 'eng_msc' },
     ],
     canonicalAssets: [
-      { id: 'f13_math_eq_link', labelFa: 'ضمیمه فرمول‌ها و نمادهای انگلیسی ریاضیات مهندسی (مشترک)', labelEn: 'Engineering Math Symbols & Equations Appendix (Shared)', badge: 'Shared Ref.', isPrimaryHome: false, target: { kind: 'appendix', tab: 'equations' } },
+      {
+        id: 'f13_lab_smart_coach',
+        labelFa: 'مربی هوشمند محلی زبان و عمران (تحلیل متن، نقد نگارش و تمرین ارائه — رایگان بدون API)',
+        labelEn: 'Offline Smart English & Civil Coach (Text Analysis, Writing Review & Speaking)',
+        badge: 'Offline Coach',
+        isPrimaryHome: true,
+        target: { kind: 'english_lab', tab: 'smart_coach' },
+      },
+      {
+        id: 'f13_lab_glossary',
+        labelFa: 'آزمایشگاه واژه‌نامه تخصصی ۷ حوزه عمران (۷۰ اصطلاح با IPA، تلفظ US/UK و آزمون واژگان)',
+        labelEn: '7-Domain Civil Engineering Glossary Lab (70 Terms · IPA · Audio · Quiz)',
+        badge: '70 Terms · IPA',
+        isPrimaryHome: true,
+        target: { kind: 'english_lab', tab: 'glossary' },
+      },
+      {
+        id: 'f13_lab_srs_review',
+        labelFa: 'آزمایشگاه مرور فاصله‌دار هوشمند SM-2، فلش‌کارت و دفترچه اشتباهات',
+        labelEn: 'SM-2 Spaced Repetition Flashcard Studio & Mistake Notebook',
+        badge: 'SM-2 SRS',
+        isPrimaryHome: true,
+        target: { kind: 'english_lab', tab: 'review_studio' },
+      },
+      {
+        id: 'f13_lab_msc1264',
+        labelFa: 'شبیه‌ساز زمان‌دار آزمون زبان ارشد عمران (کد ۱۲۶۴) با کارنامه و نمره منفی ۳ به ۱',
+        labelEn: 'Timed M.Sc. Civil Engineering English Exam Simulator (Code 1264 · 3:1 Penalty)',
+        badge: 'M.Sc. 1264',
+        isPrimaryHome: true,
+        target: { kind: 'english_lab', tab: 'msc_1264' },
+      },
+      {
+        id: 'f13_lab_placement',
+        labelFa: 'آزمایشگاه تعیین سطح استاندارد CEFR (آزمون ۱۶سؤالی Pre-A1 تا C2)',
+        labelEn: 'CEFR Diagnostic Placement Lab (16-Item Pre-A1 to C2 Assessment)',
+        badge: 'CEFR Test',
+        isPrimaryHome: true,
+        target: { kind: 'english_lab', tab: 'placement' },
+      },
+      {
+        id: 'f13_math_eq_link',
+        labelFa: 'ضمیمه فرمول‌ها و نمادهای انگلیسی ریاضیات مهندسی (مشترک)',
+        labelEn: 'Engineering Math Symbols & Equations Appendix (Shared)',
+        badge: 'Shared Ref.',
+        isPrimaryHome: false,
+        target: { kind: 'appendix', tab: 'equations' },
+      },
     ],
   },
 ];

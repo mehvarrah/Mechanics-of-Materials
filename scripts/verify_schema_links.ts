@@ -61,6 +61,32 @@ import {
   buildFacultyCurriculum,
   computeConcreteDualTrackProgress,
 } from '../src/lib/study_progress';
+import { FAC13_BIBLIOGRAPHY } from '../src/data/fac13_bibliography';
+import {
+  FAC13_PLACEMENT_QUESTIONS,
+  FAC13_SKILL_TREE,
+} from '../src/data/fac13_placement_and_skills';
+import {
+  FAC13_GENERAL_LESSONS,
+  FAC13_LESSON_KEY_WORDS,
+} from '../src/data/fac13_general_lessons';
+import {
+  FAC13_CIVIL_GLOSSARY,
+  FAC13_GLOSSARY_MAP,
+} from '../src/data/fac13_civil_glossary';
+import { FAC13_ESP_LESSONS } from '../src/data/fac13_esp_lessons';
+import {
+  FAC13_MSC1264_EXAMS,
+  MSC1264_STRATEGY_MODULES,
+} from '../src/data/fac13_msc1264_data';
+import {
+  COACH_AWL_LEXICON,
+  COACH_GRAMMAR_TOPICS,
+  COACH_SAMPLE_DRAFTS,
+  COACH_SAMPLE_PASSAGES,
+  COACH_SPEAKING_SCENARIOS,
+} from '../src/data/fac13_coach_data';
+import { CEFR_ORDER } from '../src/data/fac13_english_types';
 
 let passed = 0;
 let failed = 0;
@@ -705,6 +731,105 @@ console.log('=== 8. Verifying Faculty 6 (Structural Steel Design — CE-600) Pha
     }
   }
   check('Phase 12 all formal LaTeX formulas across 30 Concrete lessons compile cleanly in KaTeX', fac05TotalFormulas >= 80 && fac05KaTeXErrors === 0, `total=${fac05TotalFormulas}, errors=${fac05KaTeXErrors}`);
+}
+
+console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English — ENG-000) Complete Integrity ===');
+{
+  const fac13 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac13');
+  check('fac13 registered in UNIVERSITY_FACULTIES as active ENG-000', Boolean(fac13 && fac13.code === 'ENG-000' && fac13.readiness === 'active'));
+
+  const fac13BibIds = new Set(FAC13_BIBLIOGRAPHY.map((b) => b.id));
+  assertUniqueIds('FAC13_BIBLIOGRAPHY', FAC13_BIBLIOGRAPHY.map((b) => b.id));
+  check('FAC13_BIBLIOGRAPHY has >= 39 verified references', FAC13_BIBLIOGRAPHY.length >= 39, `count=${FAC13_BIBLIOGRAPHY.length}`);
+  for (const bib of FAC13_BIBLIOGRAPHY) {
+    check(`FAC13 bib ${bib.id} non-empty title, authors, accessType`, Boolean(bib.title?.trim() && bib.authorsOrOrg?.trim() && bib.accessType?.trim()));
+  }
+
+  assertUniqueIds('FAC13_SKILL_TREE', FAC13_SKILL_TREE.map((n) => n.id));
+  check('FAC13_SKILL_TREE has 15 active nodes (Pre-A1..C2 + 7 Civil ESP + M.Sc. 1264)', FAC13_SKILL_TREE.length >= 15 && FAC13_SKILL_TREE.every((n) => n.status === 'active'));
+
+  assertUniqueIds('FAC13_PLACEMENT_QUESTIONS', FAC13_PLACEMENT_QUESTIONS.map((q) => q.id));
+  check('FAC13_PLACEMENT_QUESTIONS has 16 diagnostic items', FAC13_PLACEMENT_QUESTIONS.length === 16);
+
+  assertUniqueIds('FAC13_GENERAL_LESSONS', FAC13_GENERAL_LESSONS.map((l) => l.id));
+  const coveredCefr = new Set(FAC13_GENERAL_LESSONS.map((l) => l.cefrLevel));
+  check('FAC13_GENERAL_LESSONS covers all 7 CEFR levels (Pre-A1..C2)', CEFR_ORDER.every((lvl) => coveredCefr.has(lvl)));
+  const generalExerciseTypes = new Set(FAC13_GENERAL_LESSONS.flatMap((l) => l.exercises.map((e) => e.type)));
+  check('FAC13_GENERAL_LESSONS covers all 16 interactive exercise types', generalExerciseTypes.size === 16, `types=${generalExerciseTypes.size}`);
+
+  assertUniqueIds('FAC13_CIVIL_GLOSSARY', FAC13_CIVIL_GLOSSARY.map((t) => t.id));
+  check('FAC13_CIVIL_GLOSSARY has 70 terms across 7 civil domains', FAC13_CIVIL_GLOSSARY.length === 70);
+  const glossaryDomains = new Set(FAC13_CIVIL_GLOSSARY.map((t) => t.civilDomain));
+  check('FAC13_CIVIL_GLOSSARY covers all 7 Civil ESP domains', glossaryDomains.size === 7);
+  for (const term of FAC13_CIVIL_GLOSSARY) {
+    const valid = Boolean(
+      term.term?.trim() &&
+      term.persianEquivalent?.trim() &&
+      term.ipaUs?.trim() &&
+      term.ipaUk?.trim() &&
+      term.collocations.length >= 2 &&
+      fac13BibIds.has(term.sourceBibId)
+    );
+    check(`FAC13 glossary term ${term.id} complete IPA, collocations & verified ref`, valid);
+    if (term.formulaLatex) {
+      checkKatexStrict(`KaTeX FAC13 glossary term ${term.id}`, term.formulaLatex);
+    }
+  }
+
+  assertUniqueIds('FAC13_LESSON_KEY_WORDS', Object.keys(FAC13_LESSON_KEY_WORDS));
+
+  assertUniqueIds('FAC13_ESP_LESSONS', FAC13_ESP_LESSONS.map((l) => l.id));
+  check('FAC13_ESP_LESSONS covers all 7 Civil ESP domains', FAC13_ESP_LESSONS.length === 7);
+  for (const les of FAC13_GENERAL_LESSONS) {
+    const refsOk = les.bibliographyIds.length >= 1 && les.bibliographyIds.every((id) => fac13BibIds.has(id));
+    const vocabOk = les.keyTermIds.length >= 1 && les.keyTermIds.every((tid) => Boolean(FAC13_LESSON_KEY_WORDS[tid]));
+    check(`FAC13 general lesson ${les.id} verified refs & vocab links`, refsOk && vocabOk);
+    les.steps.forEach((st, idx) => {
+      if (st.formulaLatex) checkKatexStrict(`KaTeX FAC13 lesson ${les.id}.steps[${idx}]`, st.formulaLatex);
+    });
+  }
+  for (const les of FAC13_ESP_LESSONS) {
+    const refsOk = les.bibliographyIds.length >= 1 && les.bibliographyIds.every((id) => fac13BibIds.has(id));
+    const glossOk = les.keyTermIds.length >= 1 && les.keyTermIds.every((tid) => Boolean(FAC13_GLOSSARY_MAP[tid]));
+    check(`FAC13 ESP lesson ${les.id} verified refs & glossary links`, refsOk && glossOk);
+    les.steps.forEach((st, idx) => {
+      if (st.formulaLatex) checkKatexStrict(`KaTeX FAC13 lesson ${les.id}.steps[${idx}]`, st.formulaLatex);
+    });
+  }
+
+  const allFac13LessonIds = new Set([...FAC13_GENERAL_LESSONS, ...FAC13_ESP_LESSONS].map((l) => l.id));
+  const mscQuestions = FAC13_MSC1264_EXAMS.flatMap((ex) => ex.questions);
+  assertUniqueIds('FAC13_MSC1264_EXAMS', FAC13_MSC1264_EXAMS.map((e) => e.id));
+  assertUniqueIds('FAC13_MSC_QUESTIONS', mscQuestions.map((q) => q.id));
+  check(
+    'FAC13_MSC1264_EXAMS has 2 mock exams (32 original items) & 4 strategy guides',
+    FAC13_MSC1264_EXAMS.length === 2 && mscQuestions.length === 32 && MSC1264_STRATEGY_MODULES.length === 4
+  );
+  for (const q of mscQuestions) {
+    const valid = q.options.length === 4 && q.correctIndex >= 0 && q.correctIndex < 4 && fac13BibIds.has(q.sourceBibId);
+    check(`FAC13 M.Sc. item ${q.id} valid 4-option structure & verified ref`, valid);
+  }
+
+  assertUniqueIds('COACH_AWL_LEXICON', COACH_AWL_LEXICON.map((w) => w.word));
+  assertUniqueIds('COACH_GRAMMAR_TOPICS', COACH_GRAMMAR_TOPICS.map((g) => g.id));
+  assertUniqueIds('COACH_SPEAKING_SCENARIOS', COACH_SPEAKING_SCENARIOS.map((s) => s.id));
+  check(
+    'FAC13 Offline Smart Coach datasets complete (25 AWL, 8 grammar, 6 speaking, 4 passages, 2 drafts)',
+    COACH_AWL_LEXICON.length === 25 &&
+      COACH_GRAMMAR_TOPICS.length === 8 &&
+      COACH_SPEAKING_SCENARIOS.length === 6 &&
+      COACH_SAMPLE_PASSAGES.length === 4 &&
+      COACH_SAMPLE_DRAFTS.length === 2
+  );
+  for (const aw of COACH_AWL_LEXICON) {
+    check(`FAC13 Coach AWL ${aw.word} verified bib ref`, fac13BibIds.has(aw.sourceBibId));
+  }
+  for (const g of COACH_GRAMMAR_TOPICS) {
+    check(`FAC13 Coach Grammar ${g.id} verified bib & linked lesson`, fac13BibIds.has(g.sourceBibId) && allFac13LessonIds.has(g.linkedLessonId));
+  }
+  for (const sc of COACH_SPEAKING_SCENARIOS) {
+    check(`FAC13 Coach Speaking ${sc.id} verified bib & 3 moves`, fac13BibIds.has(sc.sourceBibId) && sc.moves.length >= 3);
+  }
 }
 
 console.log(`\nSCHEMA & LINKS SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} assertions)`);

@@ -24,6 +24,9 @@ export default defineConfig(() => {
             // view downloads several parallel files instead of one 7 MB+ bundle.
             const lessonsMatch = id.match(/[\\/]src[\\/]data[\\/](fac\d{2}_[a-z0-9_]+_lessons)\.ts$/);
             if (lessonsMatch) return `data-${lessonsMatch[1]}`;
+            if (/[\\/]src[\\/]data[\\/]fac13_(civil_glossary|msc1264_data|coach_data|bibliography|placement_and_skills)\.ts$/.test(id)) {
+              return 'data-fac13-english-core';
+            }
             return undefined;
           },
         },

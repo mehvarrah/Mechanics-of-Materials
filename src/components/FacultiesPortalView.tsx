@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,7 +32,10 @@ import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
 import { SeismicCoreHub } from './SeismicCoreHub';
 import { MathCoreHub } from './MathCoreHub';
-import { EnglishCoreHub } from './EnglishCoreHub';
+import type { EnglishExternalNavRequest, EnglishHubTab } from './EnglishCoreHub';
+const EnglishCoreHub = lazy(() =>
+  import('./EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
+);
 import { FacultySidebarNav } from './FacultySidebarNav';
 import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
 import {
@@ -93,6 +96,8 @@ function assetIcon(target: FacultyAssetTarget) {
       return <Cpu className="w-4 h-4 text-[#D49A42] shrink-0" />;
     case 'assignments':
       return <CheckCircle2 className="w-4 h-4 text-[#173B59] dark:text-[#7DB4DD] shrink-0" />;
+    case 'english_lab':
+      return <Sparkles className="w-4 h-4 text-[#D49A42] shrink-0" />;
     default:
       return <BookOpen className="w-4 h-4 text-[#173B59] dark:text-[#7DB4DD] shrink-0" />;
   }
@@ -111,6 +116,65 @@ const ALL_UNIVERSITY_LESSONS: Record<string, StandardUniversityLesson> = {
   ...FAC10_CONSTRUCTION_LESSONS,
   ...FAC11_SPECIAL_LESSONS,
   ...FAC12_MATH_LESSONS,
+};
+
+const FAC13_SUBTOPIC_ROUTE_MAP: Record<
+  string,
+  { tab: EnglishHubTab; lessonId?: string; actionFa: string; actionEn: string }
+> = {
+  eng_gen_pre_a1_a2: {
+    tab: 'general_lessons',
+    lessonId: 'eng_g_pre_a1_01',
+    actionFa: 'ورود به درس پایه (Pre-A1–A2)',
+    actionEn: 'Open Pre-A1–A2 Lesson',
+  },
+  eng_gen_b1_b2: {
+    tab: 'general_lessons',
+    lessonId: 'eng_g_b1_01',
+    actionFa: 'ورود به درس میانه (B1–B2)',
+    actionEn: 'Open B1–B2 Lesson',
+  },
+  eng_gen_c1_c2: {
+    tab: 'general_lessons',
+    lessonId: 'eng_g_c1_01',
+    actionFa: 'ورود به درس پیشرفته (C1–C2)',
+    actionEn: 'Open C1–C2 Lesson',
+  },
+  eng_esp_structural: {
+    tab: 'esp_civil',
+    lessonId: 'eng_esp_str_01',
+    actionFa: 'ورود به تخصصی سازه و زلزله',
+    actionEn: 'Open Structural ESP',
+  },
+  eng_esp_geotech: {
+    tab: 'esp_civil',
+    lessonId: 'eng_esp_geo_01',
+    actionFa: 'ورود به تخصصی ژئوتکنیک',
+    actionEn: 'Open Geotechnical ESP',
+  },
+  eng_esp_water_env: {
+    tab: 'esp_civil',
+    lessonId: 'eng_esp_hyd_01',
+    actionFa: 'ورود به تخصصی آب و محیط زیست',
+    actionEn: 'Open Water & Env. ESP',
+  },
+  eng_esp_transport_cem: {
+    tab: 'esp_civil',
+    lessonId: 'eng_esp_trn_01',
+    actionFa: 'ورود به تخصصی حمل‌ونقل و ساخت',
+    actionEn: 'Open Transport & CEM ESP',
+  },
+  eng_esp_math_tech: {
+    tab: 'esp_civil',
+    lessonId: 'eng_esp_mth_01',
+    actionFa: 'ورود به زبان ریاضیات مهندسی',
+    actionEn: 'Open Eng. Math ESP',
+  },
+  eng_msc_1264: {
+    tab: 'msc_1264',
+    actionFa: 'ورود به استودیوی ارشد ۱۲۶۴',
+    actionEn: 'Open M.Sc. 1264 Studio',
+  },
 };
 
 export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
@@ -138,6 +202,29 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   const [lastStudied, setLastStudied] = useState<{ facultyId: string; lessonId: string } | null>(() =>
     readLastStudiedLesson()
   );
+  const [englishNavRequest, setEnglishNavRequest] = useState<EnglishExternalNavRequest | null>(null);
+
+  const openFac13Tab = (tab: EnglishHubTab, lessonId?: string) => {
+    setEnglishNavRequest({
+      tab,
+      lessonId,
+      nonce: Date.now(),
+    });
+    if (typeof window !== 'undefined') {
+      const targetEl = document.getElementById('english-core-hub-workspace');
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  };
+
+  const openFac13Subtopic = (subtopicId: string) => {
+    const route = FAC13_SUBTOPIC_ROUTE_MAP[subtopicId];
+    if (!route) return;
+    openFac13Tab(route.tab, route.lessonId);
+  };
 
   useEffect(() => {
     const sync = () => {
@@ -620,15 +707,26 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {/* GENERAL & CIVIL ENGINEERING ENGLISH HUB — FACULTY 13 (fac13)      */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac13' && (
-          <EnglishCoreHub
-            langMode={langMode}
-            onOpenCrossFaculty={(targetFacultyId) => {
-              onSelectFaculty(targetFacultyId, null);
-              if (typeof window !== 'undefined') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                {langMode === 'en'
+                  ? 'Loading General & Civil Engineering English Studio...'
+                  : 'در حال بارگذاری استودیوی زبان انگلیسی عمومی و تخصصی عمران...'}
+              </div>
+            }
+          >
+            <EnglishCoreHub
+              langMode={langMode}
+              externalNavRequest={englishNavRequest}
+              onOpenCrossFaculty={(targetFacultyId) => {
+                onSelectFaculty(targetFacultyId, null);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
@@ -863,6 +961,9 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                             math_track_i: { fa: 'مسیر I · بهینه‌سازی', en: 'Track I · Optimization' },
                             math_track_j: { fa: 'مسیر J · محاسبات علمی', en: 'Track J · Computing' },
                             math_track_k: { fa: 'مسیر K · ریاضی پیشرفته', en: 'Track K · Advanced Math' },
+                            eng_general: { fa: 'مسیر ۱ · انگلیسی عمومی', en: 'Track 1 · General English' },
+                            eng_esp: { fa: 'مسیر ۲ · تخصصی عمران', en: 'Track 2 · Civil ESP' },
+                            eng_msc: { fa: 'مسیر ۳ · ارشد ۱۲۶۴', en: 'Track 3 · M.Sc. 1264' },
                           };
                           const label = trackLabels[sub.track];
                           if (!label) return null;
@@ -915,6 +1016,24 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                       >
                         <span className="truncate">{uiLang === 'fa' ? 'درسنامه ۱۶بخشی' : '16-Sec Lesson'}</span>
                         {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] shrink-0" />}
+                      </button>
+                    )}
+                    {activeFaculty.id === 'fac13' && FAC13_SUBTOPIC_ROUTE_MAP[sub.id] && (
+                      <button
+                        type="button"
+                        onClick={() => openFac13Subtopic(sub.id)}
+                        className="inline-flex items-center justify-between gap-2 flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] dark:bg-[#E1AE5F] dark:hover:bg-[#D49A42] text-white dark:text-[#0B1C2C] cursor-pointer transition-colors"
+                      >
+                        <span className="truncate">
+                          {uiLang === 'fa'
+                            ? FAC13_SUBTOPIC_ROUTE_MAP[sub.id].actionFa
+                            : FAC13_SUBTOPIC_ROUTE_MAP[sub.id].actionEn}
+                        </span>
+                        {isRtl ? (
+                          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        )}
                       </button>
                     )}
                     {linked ? (
@@ -1012,7 +1131,17 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
               <Link2 className="w-4 h-4 text-[#D49A42]" />
-              <span>{t('گام ۳ · آزمایشگاه‌های محاسباتی و ابزارهای متصل', 'Step 3 · Connected Labs & Engineering Solvers')}</span>
+              <span>
+                {activeFaculty.id === 'fac13'
+                  ? t(
+                      'گام ۳ · آزمایشگاه‌های تعاملی زبان انگلیسی و ابزارهای متصل',
+                      'Step 3 · Interactive English Labs & Connected Reference Tools'
+                    )
+                  : t(
+                      'گام ۳ · آزمایشگاه‌های محاسباتی و ابزارهای متصل',
+                      'Step 3 · Connected Labs & Engineering Solvers'
+                    )}
+              </span>
             </h2>
             <span className="text-xs text-[#647783] dark:text-[#94A8B6]">
               {uiLang === 'fa'
@@ -1037,7 +1166,13 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 <button
                   key={asset.id}
                   type="button"
-                  onClick={() => onNavigateAsset(asset.target)}
+                  onClick={() => {
+                    if (asset.target.kind === 'english_lab') {
+                      openFac13Tab(asset.target.tab);
+                    } else {
+                      onNavigateAsset(asset.target);
+                    }
+                  }}
                   className="text-start p-3.5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/70 dark:bg-[#0B1722] hover:border-[#D49A42] hover:bg-white dark:hover:bg-[#182C3F] transition-colors flex items-start justify-between gap-3 cursor-pointer"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
@@ -1052,7 +1187,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                         </div>
                       )}
                       <div className="flex items-center gap-1.5 pt-0.5">
-                        <span className="px-1.5 py-0.5 rounded bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] font-mono-tabular text-[10px] font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                        <span
+                          dir="ltr"
+                          className="inline-block px-1.5 py-0.5 rounded bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] font-mono-tabular text-[10px] font-semibold text-[#173B59] dark:text-[#E1AE5F]"
+                        >
                           {asset.badge}
                         </span>
                         <span className="text-[10px] text-[#647783] dark:text-[#94A8B6]">
@@ -1063,7 +1201,15 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                       </div>
                     </div>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#647783] shrink-0 mt-0.5" />
+                  {asset.target.kind === 'english_lab' ? (
+                    isRtl ? (
+                      <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] shrink-0 mt-0.5" />
+                    ) : (
+                      <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] shrink-0 mt-0.5" />
+                    )
+                  ) : (
+                    <ExternalLink className="w-3.5 h-3.5 text-[#647783] shrink-0 mt-0.5" />
+                  )}
                 </button>
               ))}
             </div>

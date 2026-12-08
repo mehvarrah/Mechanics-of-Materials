@@ -53,11 +53,12 @@ export function reviewSrsCard(
     lapses += 1;
   } else {
     if (repetitions === 0) {
-      intervalDays = 1;
+      intervalDays = q === 5 ? 4 : 1;
     } else if (repetitions === 1) {
-      intervalDays = 6;
+      intervalDays = q === 5 ? 8 : q === 3 ? 4 : 6;
     } else {
-      intervalDays = Math.round(intervalDays * easeFactor);
+      const mult = q === 3 ? Math.max(1.2, easeFactor * 0.8) : q === 5 ? easeFactor * 1.15 : easeFactor;
+      intervalDays = Math.round(intervalDays * mult);
     }
     repetitions += 1;
   }

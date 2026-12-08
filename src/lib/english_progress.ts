@@ -312,6 +312,45 @@ export function recordExerciseOutcome(
   return awardMeaningfulXp(nextBase, params.isCorrect ? params.xpReward : 2, 1, now);
 }
 
+export function recordLessonCompletion(
+  state: EnglishLearnerState,
+  params: {
+    lessonId: string;
+    skillNodeId: string;
+    nodeLessonIds: string[];
+    studyMinutes?: number;
+  },
+  now: Date = new Date()
+): EnglishLearnerState {
+  const alreadyCompleted = state.completedLessonIds.includes(params.lessonId);
+  const nextCompletedLessons = alreadyCompleted
+    ? state.completedLessonIds
+    : [...state.completedLessonIds, params.lessonId];
+
+  const allNodeLessonsDone =
+    params.nodeLessonIds.length > 0 &&
+    params.nodeLessonIds.every((id) => nextCompletedLessons.includes(id));
+
+  const nextCompletedNodes =
+    allNodeLessonsDone && !state.completedNodeIds.includes(params.skillNodeId)
+      ? [...state.completedNodeIds, params.skillNodeId]
+      : state.completedNodeIds;
+
+  const nextBase: EnglishLearnerState = {
+    ...state,
+    completedLessonIds: nextCompletedLessons,
+    completedNodeIds: nextCompletedNodes,
+  };
+
+  // Meaningful XP: +35 XP on first full completion, +10 XP on deliberate full review
+  return awardMeaningfulXp(
+    nextBase,
+    alreadyCompleted ? 10 : 35,
+    params.studyMinutes ?? 8,
+    now
+  );
+}
+
 export function recordSrsReviewOutcome(
   state: EnglishLearnerState,
   cardId: string,
@@ -364,14 +403,167 @@ export function toggleFavoriteEnglishTerm(
 
 export function resolveMistakeEntry(
   state: EnglishLearnerState,
-  mistakeId: string
+  mistakeId: string,
+  now: Date = new Date()
 ): EnglishLearnerState {
-  return {
+  const target = state.mistakeNotebook.find((m) => m.id === mistakeId);
+  if (!target || target.resolved) return state;
+  const nextState: EnglishLearnerState = {
     ...state,
     mistakeNotebook: state.mistakeNotebook.map((m) =>
       m.id === mistakeId ? { ...m, resolved: true } : m
     ),
   };
+  return awardMeaningfulXp(nextState, 4, 1, now);
+}
+
+export function reopenMistakeEntry(
+  state: EnglishLearnerState,
+  mistakeId: string
+): EnglishLearnerState {
+  return {
+    ...state,
+    mistakeNotebook: state.mistakeNotebook.map((m) =>
+      m.id === mistakeId ? { ...m, resolved: false } : m
+    ),
+  };
+}
+
+export function addSrsCardsBatch(
+  state: EnglishLearnerState,
+  cards: {
+    cardId: string;
+    termOrPrompt: string;
+    answer: string;
+    sourceKind: 'glossary' | 'lesson' | 'mistake';
+  }[],
+  now: Date = new Date()
+): EnglishLearnerState {
+  const nextSrs = { ...state.srsCards };
+  let added = 0;
+  for (const item of cards) {
+    if (!nextSrs[item.cardId]) {
+      nextSrs[item.cardId] = createSrsCard({
+        cardId: item.cardId,
+        termOrPrompt: item.termOrPrompt,
+        answer: item.answer,
+        sourceKind: item.sourceKind,
+        now,
+      });
+      added += 1;
+    }
+  }
+  if (added === 0) return state;
+  return {
+    ...state,
+    srsCards: nextSrs,
+  };
+}
+
+export function recordExamAttempt(
+  state: EnglishLearnerState,
+  params: {
+    examId: string;
+    titleFa: string;
+    correct: number;
+    total: number;
+    percent: number;
+    durationSeconds: number;
+    sectionMetrics?: { skill: EnglishSkillKind; correct: number; total: number }[];
+    missedItems?: {
+      exerciseId: string;
+      skill: EnglishSkillKind;
+      promptEn: string;
+      userAnswer: string;
+      correctAnswer: string;
+      explanationFa: string;
+    }[];
+  },
+  now: Date = new Date()
+): EnglishLearnerState {
+  const attemptId = `exatt_${params.examId}_${now.getTime()}`;
+  const attempt = {
+    id: attemptId,
+    examId: params.examId,
+    titleFa: params.titleFa,
+    dateIso: now.toISOString(),
+    correct: params.correct,
+    total: params.total,
+    percent: params.percent,
+    durationSeconds: Math.max(1, Math.round(params.durationSeconds)),
+    origin: 'original_exam_style' as const,
+  };
+
+  const nextSkillStats = { ...state.skillStats };
+  if (params.sectionMetrics) {
+    for (const metric of params.sectionMetrics) {
+      const prev = nextSkillStats[metric.skill] ?? { correct: 0, total: 0, studyMinutes: 0 };
+      nextSkillStats[metric.skill] = {
+        correct: prev.correct + metric.correct,
+        total: prev.total + metric.total,
+        studyMinutes: prev.studyMinutes + Math.max(1, Math.round(metric.total * 0.8)),
+      };
+    }
+  }
+
+  let nextMistakes = [...state.mistakeNotebook];
+  const nextSrs = { ...state.srsCards };
+  if (params.missedItems && params.missedItems.length > 0) {
+    for (const miss of params.missedItems) {
+      const existingIdx = nextMistakes.findIndex((m) => m.exerciseId === miss.exerciseId);
+      const entry: MistakeEntry = {
+        id: `mk_${miss.exerciseId}`,
+        exerciseId: miss.exerciseId,
+        lessonId: params.examId,
+        promptEn: miss.promptEn,
+        userAnswer: miss.userAnswer,
+        correctAnswer: miss.correctAnswer,
+        explanationFa: miss.explanationFa,
+        skill: miss.skill,
+        wrongCount: existingIdx >= 0 ? nextMistakes[existingIdx].wrongCount + 1 : 1,
+        lastWrongAt: now.toISOString(),
+        resolved: false,
+      };
+      if (existingIdx >= 0) {
+        nextMistakes[existingIdx] = entry;
+      } else {
+        nextMistakes = [entry, ...nextMistakes];
+      }
+
+      const srsId = `mistake:${miss.exerciseId}`;
+      if (!nextSrs[srsId]) {
+        nextSrs[srsId] = createSrsCard({
+          cardId: srsId,
+          termOrPrompt: miss.promptEn,
+          answer: miss.correctAnswer,
+          sourceKind: 'mistake',
+          now,
+        });
+      }
+    }
+  }
+
+  const nextCompletedLessons = state.completedLessonIds.includes('eng_msc_01')
+    ? state.completedLessonIds
+    : [...state.completedLessonIds, 'eng_msc_01'];
+  const nextCompletedNodes =
+    params.percent >= 50 && !state.completedNodeIds.includes('msc_1264_track')
+      ? [...state.completedNodeIds, 'msc_1264_track']
+      : state.completedNodeIds;
+
+  const nextBase: EnglishLearnerState = {
+    ...state,
+    skillStats: nextSkillStats,
+    mistakeNotebook: nextMistakes,
+    srsCards: nextSrs,
+    completedLessonIds: nextCompletedLessons,
+    completedNodeIds: nextCompletedNodes,
+    examAttempts: [attempt, ...state.examAttempts].slice(0, 30),
+  };
+
+  const xpEarned = Math.max(15, params.correct * 4 + 15);
+  const studyMinutes = Math.max(3, Math.round(params.durationSeconds / 60));
+  return awardMeaningfulXp(nextBase, xpEarned, studyMinutes, now);
 }
 
 export function setEnglishSpeechPreferences(
@@ -425,6 +617,13 @@ export const ENGLISH_ACHIEVEMENT_CATALOG: Omit<AchievementBadge, 'unlockedAt'>[]
     descriptionFa: 'اتمام کامل نخستین درس در دانشکده زبان انگلیسی',
     descriptionEn: 'Complete your first full English Faculty lesson.',
   },
+  {
+    id: 'ach_msc_mock',
+    titleFa: 'آزمون‌دیده ارشد ۱۲۶۴',
+    titleEn: 'M.Sc. 1264 Challenger',
+    descriptionFa: 'تکمیل نخستین آزمون شبیه‌ساز زمان‌دار ارشد عمران (کد ۱۲۶۴)',
+    descriptionEn: 'Complete your first timed Civil Engineering M.Sc. 1264 mock exam.',
+  },
 ];
 
 export function evaluateAchievements(state: EnglishLearnerState): EnglishLearnerState {
@@ -434,6 +633,7 @@ export function evaluateAchievements(state: EnglishLearnerState): EnglishLearner
   if (state.longestStreak >= 3) unlocked.add('ach_streak_3');
   if (state.favoriteTermIds.length >= 5) unlocked.add('ach_esp_collector');
   if (state.completedLessonIds.length >= 1) unlocked.add('ach_first_lesson');
+  if (state.examAttempts.length >= 1) unlocked.add('ach_msc_mock');
 
   return {
     ...state,

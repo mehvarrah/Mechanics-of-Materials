@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Link2, Search } from 'lucide-react';
+import { CheckCircle2, Clock, Link2, Play, Search } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
 import { FAC13_SKILL_TREE } from '../../data/fac13_placement_and_skills';
 import type { EnglishTrackId } from '../../data/fac13_english_types';
@@ -8,6 +8,7 @@ interface EnglishSkillTreeViewProps {
   langMode: LangMode;
   completedNodeIds: string[];
   recommendedNodeId?: string;
+  onOpenLesson?: (lessonId: string) => void;
   onOpenCrossFaculty?: (facultyId: string) => void;
 }
 
@@ -22,6 +23,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
   langMode,
   completedNodeIds,
   recommendedNodeId,
+  onOpenLesson,
   onOpenCrossFaculty,
 }) => {
   const isEnOnly = langMode === 'en';
@@ -84,8 +86,8 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
 
         <p className="text-xs text-slate-600 dark:text-slate-400">
           {isEnOnly
-            ? 'Soft prerequisites guide your progression without ever locking you out of essential lessons. Interactive General, Civil ESP, and M.Sc. lesson modules activate progressively in Phases 4–6.'
-            : 'پیش‌نیازها صرفاً راهنمای مسیر یادگیری هستند و هیچ‌گاه دسترسی شما به آموزش را مسدود نمی‌کنند. دروس تعاملی هر مسیر در فازهای ۴ تا ۶ فعال می‌شوند.'}
+            ? 'Soft prerequisites guide your progression without ever locking you out of essential lessons. All 7 General English levels (Pre-A1–C2), all 7 Civil Engineering ESP domains, and the M.Sc. 1264 Prep track are now active and interactive.'
+            : 'پیش‌نیازها صرفاً راهنمای مسیر یادگیری هستند و هیچ‌گاه دسترسی شما به آموزش را مسدود نمی‌کنند. هم‌اکنون هر ۷ سطح انگلیسی عمومی (Pre-A1 تا C2)، هر ۷ گرایش تخصصی عمران (ESP) و مسیر آمادگی آزمون کارشناسی ارشد عمران (کد ۱۲۶۴) کاملاً فعال و تعاملی هستند.'}
         </p>
       </div>
 
@@ -98,6 +100,9 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
           {filteredNodes.map((node) => {
             const isCompleted = completedSet.has(node.id);
             const isRecommended = recommendedNodeId === node.id;
+            const firstLessonId = node.lessonIds[0];
+            const isInteractive = node.status === 'active' && Boolean(firstLessonId) && Boolean(onOpenLesson);
+
             return (
               <article
                 key={node.id}
@@ -109,7 +114,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span dir="ltr" className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap">
                       {node.code} · {node.cefrLevel}
                     </span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
@@ -143,9 +148,17 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
                       </span>
                     ) : isRecommended ? (
                       <span className="font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
-                        {isEnOnly
-                          ? `Recommended Starting Point · Phase ${node.targetPhase}`
-                          : `نقطه شروع پیشنهادی شما · فعال‌سازی در فاز ${node.targetPhase}`}
+                        {isInteractive
+                          ? isEnOnly
+                            ? 'Recommended · Ready Now'
+                            : 'نقطه شروع پیشنهادی شما · آماده مطالعه'
+                          : isEnOnly
+                            ? `Recommended Starting Point · Phase ${node.targetPhase}`
+                            : `نقطه شروع پیشنهادی شما · فعال‌سازی در فاز ${node.targetPhase}`}
+                      </span>
+                    ) : isInteractive ? (
+                      <span className="font-semibold text-[#173B59] dark:text-[#7DB4DD]">
+                        {isEnOnly ? 'Interactive Lesson Active' : 'درس تعاملی فعال'}
                       </span>
                     ) : (
                       <span>
@@ -156,20 +169,41 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
                     )}
                   </div>
 
-                  {node.crossFacultyId && onOpenCrossFaculty && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenCrossFaculty(node.crossFacultyId!)}
-                      className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
-                    >
-                      <Link2 className="w-3.5 h-3.5" />
-                      <span>
-                        {isEnOnly
-                          ? `Civil Link (${node.crossFacultyId})`
-                          : `پیوند به دانشکده (${node.crossFacultyId})`}
-                      </span>
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {node.crossFacultyId && onOpenCrossFaculty && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCrossFaculty(node.crossFacultyId!)}
+                        className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
+                      >
+                        <Link2 className="w-3.5 h-3.5" />
+                        <span>
+                          {isEnOnly
+                            ? `Civil Link (${node.crossFacultyId})`
+                            : `پیوند به دانشکده (${node.crossFacultyId})`}
+                        </span>
+                      </button>
+                    )}
+
+                    {isInteractive && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenLesson!(firstLessonId)}
+                        className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>
+                          {isCompleted
+                            ? isEnOnly
+                              ? 'Review Lesson'
+                              : 'مرور درس'
+                            : isEnOnly
+                              ? 'Open Lesson'
+                              : 'شروع درس تعاملی'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );

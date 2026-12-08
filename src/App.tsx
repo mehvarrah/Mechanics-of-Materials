@@ -890,6 +890,9 @@ export default function App() {
       case 'assignments':
         openAssignments(target.tab);
         break;
+      case 'english_lab':
+        openFaculties('fac13', null);
+        break;
     }
   };
 
