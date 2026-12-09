@@ -92,12 +92,18 @@ interface EnglishCoreHubProps {
   langMode: LangMode;
   externalNavRequest?: EnglishExternalNavRequest | null;
   onOpenCrossFaculty?: (facultyId: string) => void;
+  onNavigationChange?: (state: {
+    tab: EnglishHubTab;
+    generalLessonId: string | null;
+    espLessonId: string | null;
+  }) => void;
 }
 
 export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
   langMode,
   externalNavRequest,
   onOpenCrossFaculty,
+  onNavigationChange,
 }) => {
   const isEnOnly = langMode === 'en';
   const [activeTab, setActiveTab] = useState<EnglishHubTab>('dashboard');
@@ -142,6 +148,14 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
       setActiveEspLessonId(externalNavRequest.lessonId ?? null);
     }
   }, [externalNavRequest]);
+
+  useEffect(() => {
+    onNavigationChange?.({
+      tab: activeTab,
+      generalLessonId: activeLessonId,
+      espLessonId: activeEspLessonId,
+    });
+  }, [activeTab, activeLessonId, activeEspLessonId, onNavigationChange]);
 
   const summary = useMemo(() => computeEnglishDashboardSummary(learner), [learner]);
   const recommendedNode = useMemo(

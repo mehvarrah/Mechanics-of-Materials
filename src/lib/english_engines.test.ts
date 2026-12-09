@@ -44,6 +44,12 @@ import {
 } from '../data/fac13_general_lessons';
 import { CEFR_ORDER } from '../data/fac13_english_types';
 import {
+  buildFacultyCurriculum,
+  FAC13_CURRICULUM_NODES,
+  getFac13CompletedTargetIds,
+  resolveFac13ActiveNodeKey,
+} from './study_progress';
+import {
   FAC13_CIVIL_GLOSSARY,
   FAC13_GLOSSARY_MAP,
 } from '../data/fac13_civil_glossary';
@@ -757,6 +763,45 @@ test('Smart Coach datasets verify 100% bibliography grounding, grammar filtering
   assert.ok(allConfusables.length >= 15);
   const geoConf = extractConfusableComparisons('compaction');
   assert.ok(geoConf.some((c) => c.primaryTerm.id === 'term_geo_consolidation'));
+});
+
+test('Faculty 13 right sidebar curriculum covers all 14 lessons + 5 studio labs with 100% referential integrity', () => {
+  const nodes = buildFacultyCurriculum('fac13', {});
+  assert.equal(nodes.length, 19);
+  assert.equal(nodes.length, FAC13_CURRICULUM_NODES.length);
+
+  const generalIds = new Set(FAC13_GENERAL_LESSONS.map((l) => l.id));
+  const espIds = new Set(FAC13_ESP_LESSONS.map((l) => l.id));
+
+  const generalNodes = nodes.filter((n) => n.englishTab === 'general_lessons');
+  const espNodes = nodes.filter((n) => n.englishTab === 'esp_civil');
+  const toolNodes = nodes.filter((n) => !n.englishLessonId);
+
+  assert.equal(generalNodes.length, FAC13_GENERAL_LESSONS.length);
+  assert.equal(espNodes.length, FAC13_ESP_LESSONS.length);
+  assert.equal(toolNodes.length, 5);
+
+  for (const n of generalNodes) {
+    assert.ok(n.englishLessonId && generalIds.has(n.englishLessonId), `Missing general lesson: ${n.englishLessonId}`);
+  }
+  for (const n of espNodes) {
+    assert.ok(n.englishLessonId && espIds.has(n.englishLessonId), `Missing ESP lesson: ${n.englishLessonId}`);
+  }
+
+  assert.equal(resolveFac13ActiveNodeKey('dashboard', null, null), 'overview');
+  assert.equal(resolveFac13ActiveNodeKey('general_lessons', 'eng_g_b2_01', null), 'eng_studio:eng_g_b2_01');
+  assert.equal(resolveFac13ActiveNodeKey('esp_civil', null, 'eng_esp_geo_01'), 'eng_studio:eng_esp_geo_01');
+  assert.equal(resolveFac13ActiveNodeKey('smart_coach', null, null), 'eng_tool:smart_coach');
+
+  const completed = getFac13CompletedTargetIds({
+    completedLessonIds: ['eng_g_pre_a1_01', 'eng_esp_str_01'],
+    placementResult: { level: 'B1' },
+    examAttempts: [{ id: 'a1' }],
+  });
+  assert.deepEqual(
+    new Set(completed),
+    new Set(['eng_g_pre_a1_01', 'eng_esp_str_01', 'eng_tool:placement', 'eng_tool:msc_1264'])
+  );
 });
 
 

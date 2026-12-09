@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -48,10 +48,13 @@ import {
 import {
   STUDY_PROGRESS_EVENT,
   buildFacultyCurriculum,
+  getFac13CompletedTargetIds,
   readCompletedLessonIds,
   readLastStudiedLesson,
+  resolveFac13ActiveNodeKey,
   type FacultyCurriculumNode,
 } from '../lib/study_progress';
+import { readEnglishLearnerState } from '../lib/english_progress';
 import { FACULTY_FOUNDATIONS } from '../data/faculty_foundations';
 import { FAC01_STATICS_LESSONS } from '../data/fac01_statics_lessons';
 import { FAC02_STRUCTURAL_LESSONS } from '../data/fac02_structural_lessons';
@@ -261,17 +264,28 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState<boolean>(false);
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => readCompletedLessonIds());
+  const [fac13CompletedIds, setFac13CompletedIds] = useState<string[]>(() =>
+    getFac13CompletedTargetIds(readEnglishLearnerState())
+  );
   const [lastStudied, setLastStudied] = useState<{ facultyId: string; lessonId: string } | null>(() =>
     readLastStudiedLesson()
   );
   const [englishNavRequest, setEnglishNavRequest] = useState<EnglishExternalNavRequest | null>(null);
+  const [fac13ActiveNodeKey, setFac13ActiveNodeKey] = useState<string>('overview');
 
-  const openFac13Tab = (tab: EnglishHubTab, lessonId?: string) => {
-    setEnglishNavRequest({
+  const openFac13Tab = useCallback((tab: EnglishHubTab, lessonId?: string) => {
+    setEnglishNavRequest((prev) => ({
       tab,
       lessonId,
-      nonce: Date.now(),
-    });
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+    setFac13ActiveNodeKey(
+      resolveFac13ActiveNodeKey(
+        tab,
+        tab === 'general_lessons' ? lessonId ?? null : null,
+        tab === 'esp_civil' ? lessonId ?? null : null
+      )
+    );
     if (typeof window !== 'undefined') {
       const targetEl = document.getElementById('english-core-hub-workspace');
       if (targetEl) {
@@ -280,7 +294,16 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
-  };
+  }, []);
+
+  const handleEnglishNavChange = useCallback(
+    (nav: { tab: EnglishHubTab; generalLessonId: string | null; espLessonId: string | null }) => {
+      setFac13ActiveNodeKey(
+        resolveFac13ActiveNodeKey(nav.tab, nav.generalLessonId, nav.espLessonId)
+      );
+    },
+    []
+  );
 
   const openFac13Subtopic = (subtopicId: string) => {
     const route = FAC13_SUBTOPIC_ROUTE_MAP[subtopicId];
@@ -291,6 +314,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   useEffect(() => {
     const sync = () => {
       setCompletedLessonIds(readCompletedLessonIds());
+      setFac13CompletedIds(getFac13CompletedTargetIds(readEnglishLearnerState()));
       setLastStudied(readLastStudiedLesson());
     };
     sync();
@@ -300,6 +324,12 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
     }
     return undefined;
   }, [selectedFacultyId, selectedLessonId]);
+
+  useEffect(() => {
+    if (selectedFacultyId !== 'fac13') {
+      setFac13ActiveNodeKey('overview');
+    }
+  }, [selectedFacultyId]);
 
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
@@ -347,6 +377,11 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
 
   const handleSelectCurriculumNode = (node: FacultyCurriculumNode) => {
     if (!activeFaculty) return;
+    if (node.kind === 'english_studio') {
+      openFac13Tab(node.englishTab || 'general_lessons', node.englishLessonId);
+      setFac13ActiveNodeKey(node.key);
+      return;
+    }
     if (node.kind === 'lesson') {
       onSelectFaculty(activeFaculty.id, node.targetId);
       if (typeof window !== 'undefined') {
@@ -463,12 +498,17 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           langMode={langMode}
           activeFaculty={activeFaculty}
           nodes={curriculumNodes}
-          activeNodeKey="overview"
-          completedLessonIds={completedLessonIds}
+          activeNodeKey={activeFaculty.id === 'fac13' ? fac13ActiveNodeKey : 'overview'}
+          completedLessonIds={activeFaculty.id === 'fac13' ? fac13CompletedIds : completedLessonIds}
           completedModuleKeys={completedModuleKeys}
           chapterModuleKeysMap={chapterModuleKeysMap}
           onSelectFaculty={(fid) => onSelectFaculty(fid, null)}
-          onSelectOverview={() => scrollToSection('faculty-textbook-section')}
+          onSelectOverview={() => {
+            if (activeFaculty.id === 'fac13') {
+              setFac13ActiveNodeKey('overview');
+            }
+            scrollToSection('faculty-textbook-section');
+          }}
           onSelectNode={handleSelectCurriculumNode}
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -816,6 +856,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             <EnglishCoreHub
               langMode={langMode}
               externalNavRequest={englishNavRequest}
+              onNavigationChange={handleEnglishNavChange}
               onOpenCrossFaculty={(targetFacultyId) => {
                 onSelectFaculty(targetFacultyId, null);
                 if (typeof window !== 'undefined') {

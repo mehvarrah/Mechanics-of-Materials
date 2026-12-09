@@ -200,7 +200,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'chopra_dynamics',
-    num: '16B',
+    num: '17',
     fa: 'استودیوی جامع دینامیک سازه‌های چوپرا (SDOF/MDOF/RHA/CQC)',
     en: 'Chopra Structural Dynamics Studio (Ch. 1–23)',
     chapterRef: 'CE-700',
@@ -208,7 +208,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'statics_lab',
-    num: '17',
+    num: '18',
     fa: 'آزمایشگاه جامع استاتیک (بردار، گشتاور، تعادل، اصطکاک)',
     en: 'Statics Lab (Resultants, Moments, Equilibrium, Friction)',
     chapterRef: 'CE-100',
@@ -240,7 +240,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'structural_lab',
-    num: '18',
+    num: '19',
     fa: 'آزمایشگاه تحلیل سازه (شیب و افت، هاردی کراس، خطوط تأثیر)',
     en: 'Structural Analysis Lab (Slope-Deflection, Hardy Cross, Influence Lines)',
     chapterRef: 'CE-200',
@@ -264,7 +264,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'geotech_lab',
-    num: '19',
+    num: '20',
     fa: 'آزمایشگاه مکانیک خاک و مهندسی پی',
     en: 'Geotechnical & Foundation Engineering Lab',
     chapterRef: 'CE-300',
@@ -303,7 +303,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'highway_lab',
-    num: '20',
+    num: '21',
     fa: 'آزمایشگاه جامع راهسازی، ترافیک و حمل‌ونقل',
     en: 'Highway, Traffic & Transportation Engineering Lab',
     chapterRef: 'CE-400',
@@ -448,7 +448,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'concrete_lab',
-    num: '21',
+    num: '22',
     fa: 'آزمایشگاه بتن و طراحی سازه‌های بتن‌آرمه',
     en: 'Concrete Technology & RC Design Lab',
     chapterRef: 'CE-500',
@@ -489,7 +489,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'steel_lab',
-    num: '22',
+    num: '23',
     fa: 'آزمایشگاه مهندسی سازه‌های فولادی (AISC)',
     en: 'Structural Steel Design Lab (AISC)',
     chapterRef: 'CE-600',
@@ -542,7 +542,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'seismic_lab',
-    num: '23',
+    num: '24',
     fa: 'آزمایشگاه مهندسی زلزله و دینامیک سازه',
     en: 'Earthquake Engineering & Structural Dynamics Lab',
     chapterRef: 'CE-700',
@@ -588,7 +588,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'water_env_lab',
-    num: '24',
+    num: '25',
     fa: 'آزمایشگاه مهندسی آب، هیدرولیک و محیط زیست',
     en: 'Water Resources, Hydraulics & Environmental Lab',
     chapterRef: 'CE-800',
@@ -632,7 +632,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'surveying_lab',
-    num: '25',
+    num: '26',
     fa: 'آزمایشگاه نقشه‌برداری و ژئوماتیک',
     en: 'Surveying & Geomatics Engineering Lab',
     chapterRef: 'CE-900',
@@ -674,7 +674,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'construction_lab',
-    num: '26',
+    num: '27',
     fa: 'آزمایشگاه مدیریت ساخت، CPM و متره',
     en: 'Construction Management, CPM & Take-Off Lab',
     chapterRef: 'CE-950',
@@ -718,7 +718,7 @@ export const CALCULATORS: CalcMeta[] = [
   },
   {
     id: 'special_structures_lab',
-    num: '27',
+    num: '28',
     fa: 'آزمایشگاه سازه‌های خاص (پل، تونل، برج، دریا، پوسته)',
     en: 'Special Structures Lab (Bridge, Tunnel, Tall, Offshore, Shell)',
     chapterRef: 'CE-990',

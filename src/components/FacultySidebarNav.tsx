@@ -54,6 +54,26 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
   const isRtl = langMode !== 'en';
   const [facultyDropdownOpen, setFacultyDropdownOpen] = useState(false);
   const desktopListRef = useRef<HTMLDivElement | null>(null);
+  const switcherRef = useRef<HTMLDivElement | null>(null);
+
+  // Close faculty switcher dropdown on Escape or outside click
+  useEffect(() => {
+    if (!facultyDropdownOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (switcherRef.current && !switcherRef.current.contains(e.target as Node)) {
+        setFacultyDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFacultyDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [facultyDropdownOpen]);
 
   // Keep the active lesson visible inside the sidebar without hijacking window scroll
   useEffect(() => {
@@ -87,7 +107,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
   }, [nodes]);
 
   const isNodeDone = (node: FacultyCurriculumNode): boolean => {
-    if (node.kind === 'lesson') {
+    if (node.kind === 'lesson' || node.kind === 'english_studio') {
       return completedLessonIds.includes(node.targetId);
     }
     if (node.kind === 'chapter') {
@@ -136,9 +156,11 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           )}
         </div>
 
-        <div className="relative">
+        <div ref={switcherRef} className="relative">
           <button
             type="button"
+            aria-expanded={facultyDropdownOpen}
+            aria-haspopup="listbox"
             onClick={() => setFacultyDropdownOpen((o) => !o)}
             className="ios-tab-press w-full min-h-[46px] px-3 py-2 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#D49A42] text-start flex items-center justify-between gap-2 cursor-pointer transition-colors"
           >
@@ -258,7 +280,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
                           <CheckCircle2 className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-emerald-600 dark:text-emerald-400'}`} />
                         ) : node.kind === 'chapter' ? (
                           <Layers className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#7DB4DD]'}`} />
-                        ) : node.kind === 'advanced' ? (
+                        ) : node.kind === 'advanced' || (node.kind === 'english_studio' && !node.englishLessonId) ? (
                           <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-[#D49A42]'}`} />
                         ) : (
                           <BookOpen className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-[#647783]'}`} />
@@ -311,7 +333,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           </button>
         </div>
       ) : (
-        <aside className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl overflow-hidden shadow-xs">
+        <aside className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl overflow-visible shadow-xs">
           {renderBody(false)}
         </aside>
       )}

@@ -227,9 +227,21 @@ export function saveMathPlacementResult(result: {
   }
 }
 
+export type EnglishSidebarTab =
+  | 'dashboard'
+  | 'general_lessons'
+  | 'esp_civil'
+  | 'glossary'
+  | 'review_studio'
+  | 'msc_1264'
+  | 'smart_coach'
+  | 'placement'
+  | 'skill_tree'
+  | 'library';
+
 export interface FacultyCurriculumNode {
   key: string;
-  kind: 'lesson' | 'chapter' | 'advanced';
+  kind: 'lesson' | 'chapter' | 'advanced' | 'english_studio';
   targetId: string;
   code: string;
   titleFa: string;
@@ -237,6 +249,277 @@ export interface FacultyCurriculumNode {
   groupFa: string;
   groupEn: string;
   moduleCount?: number;
+  englishTab?: EnglishSidebarTab;
+  englishLessonId?: string;
+}
+
+export const FAC13_CURRICULUM_NODES: readonly FacultyCurriculumNode[] = [
+  // Group 1: General English CEFR Progression (Pre-A1 -> C2)
+  {
+    key: 'eng_studio:eng_g_pre_a1_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_pre_a1_01',
+    code: 'Pre-A1',
+    titleFa: 'بنیادهای انگلیسی: الفبای آوایی IPA و فعل «to be»',
+    titleEn: 'Pre-A1 · Foundations: IPA Sounds & Verb "to be"',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_pre_a1_01',
+  },
+  {
+    key: 'eng_studio:eng_g_a1_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_a1_01',
+    code: 'A1',
+    titleFa: 'سطح A1: زمان حال ساده و اطلاعیه‌های دانشگاهی',
+    titleEn: 'A1 · Everyday Routines, Present Simple & Notices',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_a1_01',
+  },
+  {
+    key: 'eng_studio:eng_g_a2_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_a2_01',
+    code: 'A2',
+    titleFa: 'سطح A2: گذشته ساده، مقایسه مصالح و ایمیل دانشگاهی',
+    titleEn: 'A2 · Past Simple, Material Comparisons & Emails',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_a2_01',
+  },
+  {
+    key: 'eng_studio:eng_g_b1_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_b1_01',
+    code: 'B1',
+    titleFa: 'سطح B1: مجهول علمی، شرطی‌ها و تفسیر نمودار',
+    titleEn: 'B1 · Scientific Passive, Conditionals & Diagrams',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_b1_01',
+  },
+  {
+    key: 'eng_studio:eng_g_b2_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_b2_01',
+    code: 'B2',
+    titleFa: 'سطح B2: درک مطلب دانشگاهی، واژگان AWL و پاراگراف فنی',
+    titleEn: 'B2 · Academic Reading, AWL & Technical Paragraphs',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_b2_01',
+  },
+  {
+    key: 'eng_studio:eng_g_c1_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_c1_01',
+    code: 'C1',
+    titleFa: 'سطح C1: نگارش پژوهشی، Hedging و پارافریز علمی',
+    titleEn: 'C1 · Research Writing, Nominalization & Hedging',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_c1_01',
+  },
+  {
+    key: 'eng_studio:eng_g_c2_01',
+    kind: 'english_studio',
+    targetId: 'eng_g_c2_01',
+    code: 'C2',
+    titleFa: 'سطح C2: خوانش نقادانه، نثر آیین‌نامه‌ها و مقالات ژورنالی',
+    titleEn: 'C2 · Critical Reading, Standards Prose & Journals',
+    groupFa: 'مسیر ۱ · انگلیسی عمومی (CEFR Pre-A1 تا C2)',
+    groupEn: 'Track 1 · General English (CEFR Pre-A1 to C2)',
+    englishTab: 'general_lessons',
+    englishLessonId: 'eng_g_c2_01',
+  },
+
+  // Group 2: 7-Domain Civil Engineering ESP
+  {
+    key: 'eng_studio:eng_esp_str_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_str_01',
+    code: 'ESP-STR',
+    titleFa: 'سازه، مقاومت مصالح، بتن‌آرمه، فولاد و زلزله',
+    titleEn: 'Structural, Mechanics, Concrete, Steel & Seismic',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_str_01',
+  },
+  {
+    key: 'eng_studio:eng_esp_geo_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_geo_01',
+    code: 'ESP-GEO',
+    titleFa: 'مکانیک خاک، پی‌سازی و مهندسی ژئوتکنیک',
+    titleEn: 'Geotechnical, Soil Mechanics & Foundations',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_geo_01',
+  },
+  {
+    key: 'eng_studio:eng_esp_hyd_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_hyd_01',
+    code: 'ESP-HYD',
+    titleFa: 'مهندسی آب، مکانیک سیالات و هیدرولیک',
+    titleEn: 'Water Resources, Fluid Mechanics & Hydraulics',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_hyd_01',
+  },
+  {
+    key: 'eng_studio:eng_esp_trn_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_trn_01',
+    code: 'ESP-TRN',
+    titleFa: 'راه، ترافیک، روسازی و مهندسی حمل‌ونقل',
+    titleEn: 'Highway, Traffic, Pavement & Transportation',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_trn_01',
+  },
+  {
+    key: 'eng_studio:eng_esp_cem_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_cem_01',
+    code: 'ESP-CEM',
+    titleFa: 'اجرا، قراردادها، کنترل کیفیت و مدیریت ساخت',
+    titleEn: 'Construction Methods, Scheduling, Contracts & QC',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_cem_01',
+  },
+  {
+    key: 'eng_studio:eng_esp_env_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_env_01',
+    code: 'ESP-ENV',
+    titleFa: 'مهندسی محیط زیست، تصفیه آب و ساخت پایدار',
+    titleEn: 'Environmental Engineering, Treatment & Sustainability',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_env_01',
+  },
+  {
+    key: 'eng_studio:eng_esp_mth_01',
+    kind: 'english_studio',
+    targetId: 'eng_esp_mth_01',
+    code: 'ESP-MTH',
+    titleFa: 'ریاضیات مهندسی، واحدها، معادلات و نمودارها',
+    titleEn: 'Engineering Math, Units, Equations & Graphs',
+    groupFa: 'مسیر ۲ · انگلیسی تخصصی ۷ گرایش عمران (ESP)',
+    groupEn: 'Track 2 · 7-Domain Civil Engineering ESP',
+    englishTab: 'esp_civil',
+    englishLessonId: 'eng_esp_mth_01',
+  },
+
+  // Group 3: M.Sc. 1264 Exam & Interactive Studio Tools
+  {
+    key: 'eng_tool:placement',
+    kind: 'english_studio',
+    targetId: 'eng_tool:placement',
+    code: 'CEFR',
+    titleFa: 'آزمون تعیین سطح استاندارد CEFR (۱۶ سؤال)',
+    titleEn: 'CEFR Diagnostic Placement Test (16 Items)',
+    groupFa: 'مسیر ۳ · ارشد ۱۲۶۴ و ابزارهای استودیو',
+    groupEn: 'Track 3 · M.Sc. 1264 & Studio Labs',
+    englishTab: 'placement',
+  },
+  {
+    key: 'eng_tool:msc_1264',
+    kind: 'english_studio',
+    targetId: 'eng_tool:msc_1264',
+    code: '1264',
+    titleFa: 'شبیه‌ساز آزمون ارشد عمران (کد ۱۲۶۴)',
+    titleEn: 'Civil M.Sc. Exam Simulator (Code 1264)',
+    groupFa: 'مسیر ۳ · ارشد ۱۲۶۴ و ابزارهای استودیو',
+    groupEn: 'Track 3 · M.Sc. 1264 & Studio Labs',
+    englishTab: 'msc_1264',
+  },
+  {
+    key: 'eng_tool:glossary',
+    kind: 'english_studio',
+    targetId: 'eng_tool:glossary',
+    code: 'LEX',
+    titleFa: 'واژه‌نامه تخصصی ۷۰ اصطلاح (IPA و تلفظ)',
+    titleEn: '70-Term Civil Glossary (IPA & Audio)',
+    groupFa: 'مسیر ۳ · ارشد ۱۲۶۴ و ابزارهای استودیو',
+    groupEn: 'Track 3 · M.Sc. 1264 & Studio Labs',
+    englishTab: 'glossary',
+  },
+  {
+    key: 'eng_tool:review_studio',
+    kind: 'english_studio',
+    targetId: 'eng_tool:review_studio',
+    code: 'SM-2',
+    titleFa: 'مرور فاصله‌دار SM-2 و دفترچه اشتباهات',
+    titleEn: 'SM-2 Spaced Repetition & Mistake Notebook',
+    groupFa: 'مسیر ۳ · ارشد ۱۲۶۴ و ابزارهای استودیو',
+    groupEn: 'Track 3 · M.Sc. 1264 & Studio Labs',
+    englishTab: 'review_studio',
+  },
+  {
+    key: 'eng_tool:smart_coach',
+    kind: 'english_studio',
+    targetId: 'eng_tool:smart_coach',
+    code: 'COACH',
+    titleFa: 'مربی هوشمند محلی (تحلیل متن و نگارش)',
+    titleEn: 'Offline Smart Coach (Analyzer & Reviewer)',
+    groupFa: 'مسیر ۳ · ارشد ۱۲۶۴ و ابزارهای استودیو',
+    groupEn: 'Track 3 · M.Sc. 1264 & Studio Labs',
+    englishTab: 'smart_coach',
+  },
+];
+
+export function resolveFac13ActiveNodeKey(
+  tab: EnglishSidebarTab,
+  generalLessonId: string | null,
+  espLessonId: string | null
+): string {
+  if (tab === 'general_lessons' && generalLessonId) {
+    return `eng_studio:${generalLessonId}`;
+  }
+  if (tab === 'esp_civil' && espLessonId) {
+    return `eng_studio:${espLessonId}`;
+  }
+  if (
+    tab === 'placement' ||
+    tab === 'msc_1264' ||
+    tab === 'glossary' ||
+    tab === 'review_studio' ||
+    tab === 'smart_coach'
+  ) {
+    return `eng_tool:${tab}`;
+  }
+  return 'overview';
+}
+
+export function getFac13CompletedTargetIds(state: {
+  completedLessonIds?: string[];
+  placementResult?: unknown;
+  examAttempts?: unknown[];
+}): string[] {
+  const out = new Set<string>(state.completedLessonIds || []);
+  if (state.placementResult) {
+    out.add('eng_tool:placement');
+  }
+  if (Array.isArray(state.examAttempts) && state.examAttempts.length > 0) {
+    out.add('eng_tool:msc_1264');
+  }
+  return Array.from(out);
 }
 
 const MEC_CHAPTERS = (mecmoviesRaw as {
@@ -268,6 +551,10 @@ export function buildFacultyCurriculum(
 ): FacultyCurriculumNode[] {
   const faculty = UNIVERSITY_FACULTIES.find((f) => f.id === facultyId);
   if (!faculty) return [];
+
+  if (facultyId === 'fac13') {
+    return FAC13_CURRICULUM_NODES.slice();
+  }
 
   const nodes: FacultyCurriculumNode[] = [];
   const seenLessonIds = new Set<string>();
