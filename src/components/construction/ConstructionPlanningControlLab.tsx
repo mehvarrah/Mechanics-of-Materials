@@ -19,6 +19,10 @@ import {
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
 import type { ConstructionModeId } from '../../lib/construction_calculator';
+import {
+  solveNonPreemptiveLeveling,
+  solvePdmCpmNetwork,
+} from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionPlanningTab =
   | 'plan_cpm_pert'
@@ -172,106 +176,114 @@ export const ConstructionPlanningControlLab: React.FC<
     Record<string, number>
   >({});
 
-  // PDM 6-Node Forward/Backward Computation
-  // Topology:
-  // A -> B (FS=0), A -> C (FS=0)
-  // B -> D (SS+4 if useSsLag else FS=0), B -> E (FS=0)
-  // C -> E (FS=0), D -> F (FS=0), E -> F (FS=0)
+  // PDM 6-Node Forward/Backward Computation (exact SS+4 Free Float & true critical-edge test)
   const cpmResult = useMemo(() => {
-    const esA = 0;
-    const efA = esA + durA;
+    const labels: Record<string, { nameFa: string; nameEn: string }> = {
+      A: { nameFa: 'بسیج و خاک‌برداری', nameEn: 'Mobilize & Excavate' },
+      B: { nameFa: 'فونداسیون و کرسی‌چینی', nameEn: 'Footings & Plinth' },
+      C: { nameFa: 'تأسیسات زیرزمینی', nameEn: 'Underground MEP' },
+      D: { nameFa: 'اسکلت و دیوارچینی', nameEn: 'Frame & Masonry' },
+      E: { nameFa: 'سفت‌کاری و لوله', nameEn: 'Rough-In Trades' },
+      F: { nameFa: 'نازک‌کاری و تحویل', nameEn: 'Finishes & Handover' },
+    };
 
+    if (useSsLag) {
+      const solved = solvePdmCpmNetwork({
+        durA,
+        durB,
+        durC,
+        durD,
+        durE,
+        durF,
+        ssLagBD: 4,
+      });
+      return {
+        totalDur: solved.projectDuration,
+        nodes: solved.nodes.map((n) => ({ ...n, ...labels[n.id] })),
+        edges: solved.edges,
+      };
+    }
+
+    // Pure FS mode (when SS+4 toggle is off)
+    const esA = 0;
+    const efA = durA;
     const esB = efA;
     const efB = esB + durB;
-
     const esC = efA;
     const efC = esC + durC;
-
-    const esD = useSsLag ? esB + 4 : efB;
+    const esD = efB;
     const efD = esD + durD;
-
     const esE = Math.max(efB, efC);
     const efE = esE + durE;
-
     const esF = Math.max(efD, efE);
     const efF = esF + durF;
-
     const totalDur = efF;
 
-    // Backward pass
     const lfF = totalDur;
     const lsF = lfF - durF;
-
     const lfE = lsF;
     const lsE = lfE - durE;
-
     const lfD = lsF;
     const lsD = lfD - durD;
-
     const lfC = lsE;
     const lsC = lfC - durC;
-
-    // From D (SS+4 means B must start by lsD - 4 -> lfB_from_D = (lsD - 4) + durB)
-    const lfBFromD = useSsLag ? lsD - 4 + durB : lsD;
-    const lfB = Math.min(lfBFromD, lsE);
+    const lfB = Math.min(lsD, lsE);
     const lsB = lfB - durB;
-
     const lfA = Math.min(lsB, lsC);
     const lsA = lfA - durA;
 
     const nodes = [
-      { id: 'A', nameFa: 'بسیج و خاک‌برداری', nameEn: 'Mobilize & Excavate', dur: durA, es: esA, ef: efA, ls: lsA, lf: lfA, succEs: [esB, esC] },
-      { id: 'B', nameFa: 'فونداسیون و کرسی‌چینی', nameEn: 'Footings & Plinth', dur: durB, es: esB, ef: efB, ls: lsB, lf: lfB, succEs: [useSsLag ? Math.max(efB, esD - 4 + durB) : esD, esE] },
-      { id: 'C', nameFa: 'تأسیسات زیرزمینی', nameEn: 'Underground MEP', dur: durC, es: esC, ef: efC, ls: lsC, lf: lfC, succEs: [esE] },
-      { id: 'D', nameFa: 'اسکلت و دیوارچینی', nameEn: 'Frame & Masonry', dur: durD, es: esD, ef: efD, ls: lsD, lf: lfD, succEs: [esF] },
-      { id: 'E', nameFa: 'سفت‌کاری و لوله', nameEn: 'Rough-In Trades', dur: durE, es: esE, ef: efE, ls: lsE, lf: lfE, succEs: [esF] },
-      { id: 'F', nameFa: 'نازک‌کاری و تحویل', nameEn: 'Finishes & Handover', dur: durF, es: esF, ef: efF, ls: lsF, lf: lfF, succEs: [totalDur] },
-    ].map((n) => {
-      const tf = n.ls - n.es;
-      const ff = Math.max(0, Math.min(...n.succEs) - n.ef);
-      return { ...n, tf, ff, critical: tf === 0 };
+      { id: 'A' as const, ...labels.A, dur: durA, es: esA, ef: efA, ls: lsA, lf: lfA, tf: lsA - esA, ff: Math.max(0, Math.min(esB, esC) - efA), critical: lsA - esA === 0 },
+      { id: 'B' as const, ...labels.B, dur: durB, es: esB, ef: efB, ls: lsB, lf: lfB, tf: lsB - esB, ff: Math.max(0, Math.min(esD, esE) - efB), critical: lsB - esB === 0 },
+      { id: 'C' as const, ...labels.C, dur: durC, es: esC, ef: efC, ls: lsC, lf: lfC, tf: lsC - esC, ff: Math.max(0, esE - efC), critical: lsC - esC === 0 },
+      { id: 'D' as const, ...labels.D, dur: durD, es: esD, ef: efD, ls: lsD, lf: lfD, tf: lsD - esD, ff: Math.max(0, esF - efD), critical: lsD - esD === 0 },
+      { id: 'E' as const, ...labels.E, dur: durE, es: esE, ef: efE, ls: lsE, lf: lfE, tf: lsE - esE, ff: Math.max(0, esF - efE), critical: lsE - esE === 0 },
+      { id: 'F' as const, ...labels.F, dur: durF, es: esF, ef: efF, ls: lsF, lf: lfF, tf: lsF - esF, ff: 0, critical: lsF - esF === 0 },
+    ];
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const edges = (
+      [
+        ['A', 'B'],
+        ['A', 'C'],
+        ['B', 'D'],
+        ['B', 'E'],
+        ['C', 'E'],
+        ['D', 'F'],
+        ['E', 'F'],
+      ] as const
+    ).map(([from, to]) => {
+      const u = byId[from];
+      const v = byId[to];
+      return {
+        from,
+        to,
+        type: 'FS' as const,
+        lag: 0,
+        critical: u.critical && v.critical && u.ef === v.es,
+      };
     });
 
-    return { totalDur, nodes };
+    return { totalDur, nodes, edges };
   }, [durA, durB, durC, durD, durE, durF, useSsLag]);
 
   const pertStats = useMemo(() => {
-    const te = (pertTo + 4 * pertTm + pertTp) / 6;
-    const sigma = Math.max(0.1, (pertTp - pertTo) / 6);
+    const safeTo = Math.max(1, pertTo);
+    const safeTm = Math.max(safeTo, pertTm);
+    const safeTp = Math.max(safeTm, pertTp);
+    const te = (safeTo + 4 * safeTm + safeTp) / 6;
+    const sigma = Math.max(0.1, (safeTp - safeTo) / 6);
     const z = (pertTarget - te) / sigma;
     const prob = normalCdf(z) * 100;
-    return { te, sigma, variance: sigma * sigma, z, prob };
+    const orderWarning = pertTo > pertTm || pertTm > pertTp;
+    return { te, sigma, variance: sigma * sigma, z, prob, orderWarning };
   }, [pertTo, pertTm, pertTp, pertTarget]);
 
-  // Tab 2: 10-day Crew Histogram (Critical A runs Days 1-6 @ 4 workers; flexible B runs 3d @ 3 workers TF=4d; C runs 2d @ 2 workers TF=5d)
+  // Tab 2: 10-day Non-Preemptive Contiguous Crew Histogram (fixes Day 3=7 & contiguous B/C)
   const levelingModel = useMemo(() => {
     const days = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    // Early-Start unleveled demand: Days 1-3 = 4+3+2=9, Days 4-6 = 4, Days 7-10 = 0
-    const unleveled = [9, 9, 6, 4, 4, 4, 0, 0, 0, 0];
-    // Float-smoothed demand trying to honor crewCap within TF (B can slide up to Day 7-9; C up to Day 9-10)
-    const leveled = [4, 4, 4, 4, 4, 4, 0, 0, 0, 0]; // critical A
-    // Place B (3 days, 3 workers) in best window fitting crewCap or lowest days
-    for (let k = 0; k < 3; k++) {
-      const idx = crewCap >= 7 ? k : 6 + k; // slide into Days 7-9 if crewCap < 7
-      leveled[idx] += 3;
-    }
-    // Place C (2 days, 2 workers) in remaining lowest days
-    let cLeft = 2;
-    for (let d = 0; d < 10 && cLeft > 0; d++) {
-      if (leveled[d] + 2 <= crewCap) {
-        leveled[d] += 2;
-        cLeft--;
-      }
-    }
-    while (cLeft > 0) {
-      // pick day with minimum load
-      let minIdx = 6;
-      for (let d = 1; d < 10; d++) {
-        if (leveled[d] < leveled[minIdx]) minIdx = d;
-      }
-      leveled[minIdx] += 2;
-      cLeft--;
-    }
+    const res = solveNonPreemptiveLeveling(crewCap);
+    const unleveled = days.map((_, i) => res.unleveled[i] ?? 0);
+    const leveled = days.map((_, i) => res.leveled[i] ?? 0);
 
     const peakBefore = Math.max(...unleveled);
     const peakAfter = Math.max(...leveled);
@@ -279,7 +291,18 @@ export const ConstructionPlanningControlLab: React.FC<
     const ssAfter = leveled.reduce((acc, v) => acc + v * v, 0);
     const capViolations = leveled.filter((v) => v > crewCap).length;
 
-    return { days, unleveled, leveled, peakBefore, peakAfter, ssBefore, ssAfter, capViolations };
+    return {
+      days,
+      unleveled,
+      leveled,
+      peakBefore,
+      peakAfter,
+      ssBefore,
+      ssAfter,
+      capViolations,
+      taskBStartDay: res.taskBStartDay,
+      taskCStartDay: res.taskCStartDay,
+    };
   }, [crewCap]);
 
   // Tab 3: Workshop 6 14-Activity EVM Aggregation + S-Curve Points
@@ -303,7 +326,13 @@ export const ConstructionPlanningControlLab: React.FC<
     const eacAtyp = ac + (bac - ev);
     const etc = Math.max(0, eacTyp - ac);
     const vac = bac - eacTyp;
-    const tcpiBac = bac - ac > 0 ? (bac - ev) / (bac - ac) : 9.99;
+    const bacExhausted = bac - ac <= 0;
+    const tcpiValue = !bacExhausted
+      ? (bac - ev) / (bac - ac)
+      : eacTyp - ac > 0
+      ? (bac - ev) / (eacTyp - ac)
+      : null;
+    const tcpiBac = tcpiValue ?? 0;
 
     // 5 milestone curve weeks: W0, W5, W10 (Data Date), W15, W20
     const pvCurve = [0, Math.round(bac * 0.21), Math.round(pv), Math.round(bac * 0.85), Math.round(bac)];
@@ -335,6 +364,8 @@ export const ConstructionPlanningControlLab: React.FC<
       etc,
       vac,
       tcpiBac,
+      tcpiValue,
+      bacExhausted,
       pvCurve,
       evCurve,
       acCurve,
@@ -466,7 +497,7 @@ export const ConstructionPlanningControlLab: React.FC<
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('ابزار ۲۶ محاسباتی', 'Tool #26 Calc')}</span>
+              <span>{t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}</span>
             </button>
           )}
         </div>
@@ -554,15 +585,15 @@ export const ConstructionPlanningControlLab: React.FC<
                       <path d="M0,1 L7,4 L0,7 Z" fill="#64748B" />
                     </marker>
                   </defs>
-                  {/* Edges */}
+                  {/* Edges (using exact driving-relationship criticality, not just endpoint TF===0) */}
                   {[
-                    { x1: 120, y1: 120, x2: 185, y2: 55, crit: cpmResult.nodes[0].critical && cpmResult.nodes[1].critical, lbl: 'FS' },
-                    { x1: 120, y1: 120, x2: 185, y2: 185, crit: cpmResult.nodes[0].critical && cpmResult.nodes[2].critical, lbl: 'FS' },
-                    { x1: 295, y1: 55, x2: 375, y2: 55, crit: cpmResult.nodes[1].critical && cpmResult.nodes[3].critical, lbl: useSsLag ? 'SS+4' : 'FS' },
-                    { x1: 295, y1: 72, x2: 375, y2: 170, crit: cpmResult.nodes[1].critical && cpmResult.nodes[4].critical, lbl: 'FS' },
-                    { x1: 295, y1: 185, x2: 375, y2: 185, crit: cpmResult.nodes[2].critical && cpmResult.nodes[4].critical, lbl: 'FS' },
-                    { x1: 485, y1: 55, x2: 565, y2: 105, crit: cpmResult.nodes[3].critical && cpmResult.nodes[5].critical, lbl: 'FS' },
-                    { x1: 485, y1: 185, x2: 565, y2: 135, crit: cpmResult.nodes[4].critical && cpmResult.nodes[5].critical, lbl: 'FS' },
+                    { x1: 120, y1: 120, x2: 185, y2: 55, crit: cpmResult.edges[0].critical, lbl: 'FS' },
+                    { x1: 120, y1: 120, x2: 185, y2: 185, crit: cpmResult.edges[1].critical, lbl: 'FS' },
+                    { x1: 295, y1: 55, x2: 375, y2: 55, crit: cpmResult.edges[2].critical, lbl: useSsLag ? 'SS+4' : 'FS' },
+                    { x1: 295, y1: 72, x2: 375, y2: 170, crit: cpmResult.edges[3].critical, lbl: 'FS' },
+                    { x1: 295, y1: 185, x2: 375, y2: 185, crit: cpmResult.edges[4].critical, lbl: 'FS' },
+                    { x1: 485, y1: 55, x2: 565, y2: 105, crit: cpmResult.edges[5].critical, lbl: 'FS' },
+                    { x1: 485, y1: 185, x2: 565, y2: 135, crit: cpmResult.edges[6].critical, lbl: 'FS' },
                   ].map((edge, idx) => (
                     <g key={idx}>
                       <line
@@ -968,7 +999,11 @@ export const ConstructionPlanningControlLab: React.FC<
               { label: 'CPI (EV / AC)', val: ws6Metrics.cpi.toFixed(3), color: ws6Metrics.cpi >= 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400' },
               { label: 'SPI (EV / PV)', val: ws6Metrics.spi.toFixed(3), color: ws6Metrics.spi >= 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300' },
               { label: 'EAC (BAC / CPI)', val: `${ws6Metrics.eacTyp.toFixed(0)} M`, color: 'text-[#986921] dark:text-[#E1AE5F]' },
-              { label: 'TCPI_BAC / VAC', val: `${ws6Metrics.tcpiBac.toFixed(2)} / ${ws6Metrics.vac.toFixed(0)}`, color: ws6Metrics.vac >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400' },
+              {
+                label: ws6Metrics.bacExhausted ? 'TCPI_EAC / VAC' : 'TCPI_BAC / VAC',
+                val: `${ws6Metrics.tcpiValue !== null ? ws6Metrics.tcpiValue.toFixed(2) : 'N/A'} / ${ws6Metrics.vac.toFixed(0)}`,
+                color: ws6Metrics.vac >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400',
+              },
             ].map((k) => (
               <div key={k.label} className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-3">
                 <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] font-mono-tabular">{k.label}</div>

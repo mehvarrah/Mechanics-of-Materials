@@ -15,6 +15,7 @@ import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
+import { solveSkewedPertPortfolio } from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionEstimatingTab =
   | 'aace_classes'
@@ -320,18 +321,17 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
     };
   }, [contractRegime, directBaseTotal, proposedOverhead]);
 
-  // Computations Tab 4
+  // Computations Tab 4 (Skewed PERT Expected Mean Shift + RSS Std Dev)
   const tornadoRes = useMemo(() => {
-    const baseSum = rebarBase + concBase + laborBase + mepBase;
-    const rows = [
+    const rawRows = [
       {
         id: 'rebar',
         labelFa: 'آرماتور و فولاد',
         labelEn: 'Rebar & Structural Steel',
         base: rebarBase,
         swingPct: rebarSwingPct,
-        lowDelta: -rebarBase * (rebarSwingPct * 0.4) / 100,
-        highDelta: rebarBase * (rebarSwingPct * 0.6) / 100,
+        lowDelta: (-rebarBase * (rebarSwingPct * 0.4)) / 100,
+        highDelta: (rebarBase * (rebarSwingPct * 0.6)) / 100,
       },
       {
         id: 'mep',
@@ -339,8 +339,8 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
         labelEn: 'MEP & Envelope',
         base: mepBase,
         swingPct: mepSwingPct,
-        lowDelta: -mepBase * (mepSwingPct * 0.35) / 100,
-        highDelta: mepBase * (mepSwingPct * 0.65) / 100,
+        lowDelta: (-mepBase * (mepSwingPct * 0.35)) / 100,
+        highDelta: (mepBase * (mepSwingPct * 0.65)) / 100,
       },
       {
         id: 'conc',
@@ -348,8 +348,8 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
         labelEn: 'Ready-Mix Concrete',
         base: concBase,
         swingPct: concSwingPct,
-        lowDelta: -concBase * (concSwingPct * 0.35) / 100,
-        highDelta: concBase * (concSwingPct * 0.65) / 100,
+        lowDelta: (-concBase * (concSwingPct * 0.35)) / 100,
+        highDelta: (concBase * (concSwingPct * 0.65)) / 100,
       },
       {
         id: 'labor',
@@ -357,37 +357,43 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
         labelEn: 'Crew & Equipment Output',
         base: laborBase,
         swingPct: laborSwingPct,
-        lowDelta: -laborBase * (laborSwingPct * 0.3) / 100,
-        highDelta: laborBase * (laborSwingPct * 0.7) / 100,
+        lowDelta: (-laborBase * (laborSwingPct * 0.3)) / 100,
+        highDelta: (laborBase * (laborSwingPct * 0.7)) / 100,
       },
-    ].map((r) => ({
-      ...r,
-      totalSwing: r.highDelta - r.lowDelta,
-      sd: (r.highDelta - r.lowDelta) / 6,
-    }));
+    ];
 
-    rows.sort((a, b) => b.totalSwing - a.totalSwing);
+    const zVal = confidenceLevel === 'P80' ? 0.842 : 1.282;
+    const pert = solveSkewedPertPortfolio(rawRows, zVal);
+
+    const rows = rawRows
+      .map((r, idx) => ({
+        ...r,
+        totalSwing: pert.items[idx].span,
+        sd: pert.items[idx].sd,
+        meanShift: pert.items[idx].meanShift,
+      }))
+      .sort((a, b) => b.totalSwing - a.totalSwing);
+
     const maxAbsDelta = Math.max(
       1,
       ...rows.map((r) => Math.max(Math.abs(r.lowDelta), Math.abs(r.highDelta)))
     );
 
-    const sdPortfolio = Math.sqrt(rows.reduce((acc, r) => acc + r.sd * r.sd, 0));
     const sdLinearTrap = rows.reduce((acc, r) => acc + r.sd, 0);
-    const zVal = confidenceLevel === 'P80' ? 0.842 : 1.282;
-    const contingency = zVal * sdPortfolio;
-    const targetBudget = baseSum + contingency;
 
     return {
-      baseSum,
+      baseSum: pert.baseSum,
+      expectedMeanSum: pert.expectedMeanSum,
+      meanShiftSum: pert.meanShiftSum,
+      spreadBuffer: pert.spreadBuffer,
       rows,
       maxAbsDelta,
-      sdPortfolio,
+      sdPortfolio: pert.sdPortfolio,
       sdLinearTrap,
       zVal,
-      contingency,
-      contingencyPct: baseSum > 0 ? (contingency / baseSum) * 100 : 0,
-      targetBudget,
+      contingency: pert.contingencyNeeded,
+      contingencyPct: pert.contingencyPct,
+      targetBudget: pert.targetBudget,
     };
   }, [
     rebarBase,
@@ -459,7 +465,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors"
             >
               <Calculator className="w-3.5 h-3.5" />
-              <span>{t('بازکردن ابزار ۲۶', 'Open Tool #26')}</span>
+              <span>{t('آزمایشگاه محاسباتی ساخت', 'Open Construction Lab')}</span>
             </button>
           )}
         </div>
@@ -833,13 +839,24 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
 
               <label className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="font-semibold text-[#173B59] dark:text-white">{t('نرخ پایه مصالح + پرت %', 'Material Rate & Waste %')}</span>
-                  <span className="font-mono-tabular font-bold">{matNetRate.toFixed(0)} · {matWastePct}%</span>
+                  <span className="font-semibold text-[#173B59] dark:text-white">{t('نرخ پایه مصالح (فرضی)', 'Base Material Rate')}</span>
+                  <span className="font-mono-tabular font-bold">{matNetRate.toFixed(1)}</span>
                 </div>
-                <input type="range" min={0} max={15} step={1} value={matWastePct} onChange={(e) => setMatWastePct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                <input type="range" min={10} max={100} step={1} value={matNetRate} onChange={(e) => setMatNetRate(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
               </label>
 
-              <label className="space-y-1 sm:col-span-2">
+              <label className="space-y-1">
+                <div className="flex justify-between">
+                  <span className="font-semibold text-[#173B59] dark:text-white">{t('پرت مصالح (%) و تولید اسمی', 'Waste % & Ideal Output')}</span>
+                  <span className="font-mono-tabular font-bold">{matWastePct}% · {idealHourlyOut.toFixed(1)}/hr</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="range" min={0} max={15} step={1} value={matWastePct} onChange={(e) => setMatWastePct(Number(e.target.value))} aria-label="Material Waste Percent" className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={1} max={15} step={0.5} value={idealHourlyOut} onChange={(e) => setIdealHourlyOut(Number(e.target.value))} aria-label="Ideal Hourly Output" className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                </div>
+              </label>
+
+              <label className="space-y-1">
                 <div className="flex justify-between">
                   <span className="font-semibold text-[#173B59] dark:text-white">{t('مسافت حمل تا کارگاه / دپو (km)', 'Haul Distance (km)')}</span>
                   <span className="font-mono-tabular font-bold">{haulDistKm} km ({haulMassTon} t × {haulTariff})</span>
@@ -1117,13 +1134,16 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#122333] p-3 border border-[#647783]/15 dark:border-[#243B4E]">
-                <div className="text-[#647783] dark:text-[#94A8B6]">{t(`ذخیره ریسک ${confidenceLevel}`, `${confidenceLevel} Contingency Reserve`)}</div>
+                <div className="text-[#647783] dark:text-[#94A8B6]">{t(`ذخیره ریسک ${confidenceLevel} (شیفت میانگین + Zσ)`, `${confidenceLevel} Contingency (Skew Shift + Zσ)`)}</div>
                 <div className="font-mono-tabular font-bold text-sm text-[#986921] dark:text-[#E1AE5F] mt-0.5">
                   +{tornadoRes.contingency.toFixed(0)} ({tornadoRes.contingencyPct.toFixed(1)}%)
                 </div>
+                <div className="text-[10px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
+                  Δμ={tornadoRes.meanShiftSum >= 0 ? '+' : ''}{tornadoRes.meanShiftSum.toFixed(0)} · Zσ=+{tornadoRes.spreadBuffer.toFixed(0)}
+                </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#122333] p-3 border border-[#647783]/15 dark:border-[#243B4E]">
-                <div className="text-[#647783] dark:text-[#94A8B6]">{t(`بودجه هدف ${confidenceLevel}`, `Authorized ${confidenceLevel} Budget`)}</div>
+                <div className="text-[#647783] dark:text-[#94A8B6]">{t(`بودجه هدف ${confidenceLevel} (E[C]+Zσ)`, `Authorized ${confidenceLevel} Budget`)}</div>
                 <div className="font-mono-tabular font-bold text-sm text-emerald-700 dark:text-emerald-300 mt-0.5">
                   {tornadoRes.targetBudget.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </div>

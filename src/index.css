@@ -67,6 +67,58 @@
   --color-amber-200: #F0DDB8;
   --color-amber-100: #FAF1DF;
   --color-amber-50: #FDF9F1;
+
+  /* Phase 2: Harmonize rogue decorative patchwork brand tokens (indigo/violet/purple/fuchsia)
+     into the unified Petroleum Navy & Slate-Blue academic spectrum so every deep calculator,
+     frame analyzer, studio, and faculty sub-lab speaks one cohesive visual language while
+     preserving semantic engineering colors (emerald/rose/sky/amber) for diagrams & pass/fail checks. */
+  --color-indigo-950: #0C2133;
+  --color-indigo-900: #102B42;
+  --color-indigo-800: #14344F;
+  --color-indigo-700: #173B59;
+  --color-indigo-600: #1F4E75;
+  --color-indigo-500: #2A6391;
+  --color-indigo-400: #6BA0C7;
+  --color-indigo-300: #9AC0DC;
+  --color-indigo-200: #CADCEB;
+  --color-indigo-100: #E5EFF6;
+  --color-indigo-50: #F2F6FA;
+
+  --color-violet-950: #0C2133;
+  --color-violet-900: #102B42;
+  --color-violet-800: #153652;
+  --color-violet-700: #1A4263;
+  --color-violet-600: #23557E;
+  --color-violet-500: #336B96;
+  --color-violet-400: #74A4C9;
+  --color-violet-300: #A3C4DE;
+  --color-violet-200: #CFE0EE;
+  --color-violet-100: #E8F0F7;
+  --color-violet-50: #F3F7FA;
+
+  --color-purple-950: #0C2133;
+  --color-purple-900: #112D45;
+  --color-purple-800: #173B59;
+  --color-purple-700: #1F4E75;
+  --color-purple-600: #295F8A;
+  --color-purple-500: #3E739E;
+  --color-purple-400: #7CA9CC;
+  --color-purple-300: #AAC8DF;
+  --color-purple-200: #D2E2EE;
+  --color-purple-100: #EAF1F7;
+  --color-purple-50: #F4F7FA;
+
+  --color-fuchsia-950: #2D1E08;
+  --color-fuchsia-900: #4B330E;
+  --color-fuchsia-800: #714D17;
+  --color-fuchsia-700: #986921;
+  --color-fuchsia-600: #BC8430;
+  --color-fuchsia-500: #D49A42;
+  --color-fuchsia-400: #E1AE5F;
+  --color-fuchsia-300: #ECC789;
+  --color-fuchsia-200: #F0DDB8;
+  --color-fuchsia-100: #FAF0DC;
+  --color-fuchsia-50: #FDF9F0;
 }
 
 @layer base {
@@ -228,6 +280,394 @@
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
 }
 
+/* ==========================================================================
+   Unified Civil Engineering University Design System («روح و قالب واحد دانشگاه»)
+   One calm architectural frame, one typographic rhythm, one touch-first control
+   language across Home, all 13 Faculties, Core Hubs, and University Lessons.
+   ========================================================================== */
+
+/* Unified Surface Geometry */
+.uni-panel {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(100, 119, 131, 0.22);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 39, 59, 0.04);
+}
+
+.dark .uni-panel {
+  background-color: #122333;
+  border-color: #243B4E;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.uni-inset {
+  background-color: rgba(244, 246, 248, 0.78);
+  border: 1px solid rgba(100, 119, 131, 0.2);
+  border-radius: 0.75rem;
+}
+
+.dark .uni-inset {
+  background-color: #0B1722;
+  border-color: #243B4E;
+}
+
+.uni-divider {
+  border-color: rgba(100, 119, 131, 0.18);
+}
+
+.dark .uni-divider {
+  border-color: #243B4E;
+}
+
+/* Unified Typographic Scale & Editorial Rhythm (Persian + English + Math) */
+.uni-kicker {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: #647783;
+}
+
+.dark .uni-kicker {
+  color: #94A8B6;
+}
+
+.uni-kicker-code {
+  font-family: 'IBM Plex Mono', 'Vazirmatn', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #173B59;
+}
+
+.dark .uni-kicker-code {
+  color: #E1AE5F;
+}
+
+.uni-h1 {
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.38;
+  color: #173B59;
+  text-wrap: balance;
+}
+
+.dark .uni-h1 {
+  color: #FFFFFF;
+}
+
+.uni-h2 {
+  font-size: clamp(1.0625rem, 0.98rem + 0.42vw, 1.275rem);
+  font-weight: 700;
+  line-height: 1.42;
+  color: #173B59;
+  text-wrap: balance;
+}
+
+.dark .uni-h2 {
+  color: #FFFFFF;
+}
+
+.uni-h3 {
+  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: #173B59;
+}
+
+.dark .uni-h3 {
+  color: #FFFFFF;
+}
+
+.uni-lead {
+  font-size: 0.90625rem;
+  line-height: 1.85;
+  color: rgba(26, 36, 45, 0.84);
+  max-width: 72ch;
+}
+
+.dark .uni-lead {
+  color: #CBD6DF;
+}
+
+.uni-body {
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: rgba(26, 36, 45, 0.86);
+}
+
+.dark .uni-body {
+  color: #CBD6DF;
+}
+
+.uni-muted {
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: #647783;
+}
+
+.dark .uni-muted {
+  color: #94A8B6;
+}
+
+/* Unified Mobile-First Touch-Friendly Segmented Tab Strip */
+.uni-tab-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border-radius: 0.875rem;
+  background-color: #F4F6F8;
+  border: 1px solid rgba(100, 119, 131, 0.18);
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.dark .uni-tab-strip {
+  background-color: #0B1722;
+  border-color: #243B4E;
+}
+
+.uni-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  scroll-snap-align: start;
+  border: 1px solid transparent;
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 200ms ease,
+    color 180ms ease,
+    border-color 200ms ease;
+}
+
+.uni-tab-btn:active {
+  transform: scale(0.965);
+}
+
+.uni-tab-btn-active {
+  background-color: #173B59;
+  border-color: #173B59;
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 39, 59, 0.18);
+}
+
+.dark .uni-tab-btn-active {
+  background-color: #1B466A;
+  border-color: rgba(225, 174, 95, 0.45);
+  color: #FFFFFF;
+}
+
+.uni-tab-btn-idle {
+  background-color: transparent;
+  color: #46555F;
+}
+
+.uni-tab-btn-idle:hover {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #173B59;
+  border-color: rgba(212, 154, 66, 0.45);
+}
+
+.dark .uni-tab-btn-idle {
+  color: #B9C8D3;
+}
+
+.dark .uni-tab-btn-idle:hover {
+  background-color: #122333;
+  color: #FFFFFF;
+  border-color: rgba(225, 174, 95, 0.4);
+}
+
+/* Unified Button Hierarchy (Primary Navy, Accent Gold, Calm Secondary) */
+.uni-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  background-color: #173B59;
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 39, 59, 0.15);
+  transition: background-color 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.uni-btn-primary:hover {
+  background-color: #102B42;
+}
+
+.uni-btn-primary:active {
+  transform: scale(0.97);
+}
+
+.uni-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  background-color: #D49A42;
+  color: #0F273B;
+  box-shadow: 0 1px 2px rgba(15, 39, 59, 0.12);
+  transition: background-color 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.uni-btn-gold:hover {
+  background-color: #C08630;
+}
+
+.uni-btn-gold:active {
+  transform: scale(0.97);
+}
+
+.uni-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  background-color: #FFFFFF;
+  color: #173B59;
+  border: 1px solid rgba(100, 119, 131, 0.25);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.uni-btn-secondary:hover {
+  border-color: #D49A42;
+  background-color: #FDF9F0;
+}
+
+.dark .uni-btn-secondary {
+  background-color: #0B1722;
+  color: #E6EDF3;
+  border-color: #243B4E;
+}
+
+.dark .uni-btn-secondary:hover {
+  border-color: #E1AE5F;
+  background-color: #182C3F;
+}
+
+.uni-btn-secondary:active {
+  transform: scale(0.97);
+}
+
+/* Mobile-safe horizontal scroll wrapper for wide technical tables & formulas */
+.uni-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Unified Form Inputs & Selects (44px touch target, 16px on mobile to prevent iOS auto-zoom) */
+.uni-input,
+.uni-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  background-color: #F4F6F8;
+  border: 1px solid rgba(100, 119, 131, 0.26);
+  color: #173B59;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+@media (min-width: 640px) {
+  .uni-input,
+  .uni-select {
+    font-size: 0.875rem;
+  }
+}
+
+.uni-input:focus,
+.uni-select:focus {
+  border-color: #D49A42;
+  background-color: #FFFFFF;
+}
+
+.dark .uni-input,
+.dark .uni-select {
+  background-color: #0B1722;
+  border-color: #243B4E;
+  color: #E6EDF3;
+}
+
+.dark .uni-input:focus,
+.dark .uni-select:focus {
+  border-color: #E1AE5F;
+  background-color: #102030;
+}
+
+/* Unified Architectural KPI Cell */
+.uni-kpi {
+  background-color: rgba(244, 246, 248, 0.82);
+  border: 1px solid rgba(100, 119, 131, 0.2);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.dark .uni-kpi {
+  background-color: #0B1722;
+  border-color: #243B4E;
+}
+
+/* Unified Calm Callouts (all-around hairline border, zero thick left stripe) */
+.uni-callout {
+  background-color: rgba(242, 246, 250, 0.85);
+  border: 1px solid rgba(23, 59, 89, 0.16);
+  border-radius: 0.875rem;
+  padding: 0.875rem 1rem;
+}
+
+.dark .uni-callout {
+  background-color: rgba(23, 59, 89, 0.26);
+  border-color: rgba(154, 192, 220, 0.22);
+}
+
+.uni-callout-gold {
+  background-color: rgba(253, 249, 240, 0.9);
+  border: 1px solid rgba(212, 154, 66, 0.34);
+  border-radius: 0.875rem;
+  padding: 0.875rem 1rem;
+}
+
+.dark .uni-callout-gold {
+  background-color: rgba(212, 154, 66, 0.1);
+  border-color: rgba(225, 174, 95, 0.32);
+}
+
 /* Subtle 8px architectural drafting grid for Faculty Emblem Medallions */
 .faculty-blueprint-grid {
   background-image:
@@ -243,38 +683,299 @@
   background-size: 8px 8px;
 }
 
-/* Compositor-only architectural light sheen sweep across faculty entry cards on hover */
+/* ==========================================================================
+   iOS-Grade Butter-Smooth GPU-Composited Entry Card Motion System
+   Zero main-thread box-shadow repaints, true spring deceleration & tactile press
+   ========================================================================== */
+.ios-entry-card {
+  position: relative;
+  isolation: isolate;
+  transform: translate3d(0, 0, 0) scale(1);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pre-rendered diffused iOS elevation shadow composited strictly via opacity (0 paint jank) */
+.ios-entry-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  box-shadow:
+    0 22px 44px -18px rgba(15, 39, 59, 0.24),
+    0 8px 18px -8px rgba(15, 39, 59, 0.11),
+    0 0 0 1px rgba(212, 154, 66, 0.22);
+  transition: opacity 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.dark .ios-entry-card::after {
+  box-shadow:
+    0 24px 48px -16px rgba(0, 0, 0, 0.62),
+    0 8px 20px -8px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(225, 174, 95, 0.24);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ios-entry-card:hover {
+    transform: translate3d(0, -6px, 0) scale(1.013);
+  }
+
+  .ios-entry-card:hover::after {
+    opacity: 1;
+  }
+}
+
+.ios-entry-card:focus-visible {
+  transform: translate3d(0, -4px, 0) scale(1.008);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(212, 154, 66, 0.75);
+}
+
+.ios-entry-card:focus-visible::after {
+  opacity: 0.9;
+}
+
+/* Instant tactile iOS press compression & spring release */
+.ios-entry-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.978);
+  transition:
+    transform 115ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.ios-entry-card:active::after {
+  opacity: 0.38;
+  transition: opacity 115ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Soft interactive cursor-following Apple specular spotlight (CSS vars updated with zero React re-renders) */
+.ios-card-spotlight {
+  background: radial-gradient(
+    280px circle at var(--ios-mx, 50%) var(--ios-my, 15%),
+    rgba(212, 154, 66, 0.12),
+    rgba(212, 154, 66, 0.03) 42%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.dark .ios-card-spotlight {
+  background: radial-gradient(
+    300px circle at var(--ios-mx, 50%) var(--ios-my, 15%),
+    rgba(225, 174, 95, 0.14),
+    rgba(114, 168, 209, 0.05) 45%,
+    transparent 74%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .ios-card-spotlight {
+    opacity: 1;
+  }
+}
+
+/* Pure radial-gradient warmth glow (replaces expensive blur-2xl filter pass for 120fps fluidity) */
+.ios-card-emblem-aura {
+  background: radial-gradient(
+    circle at center,
+    rgba(212, 154, 66, 0.13) 0%,
+    rgba(212, 154, 66, 0.04) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.dark .ios-card-emblem-aura {
+  background: radial-gradient(
+    circle at center,
+    rgba(225, 174, 95, 0.16) 0%,
+    rgba(225, 174, 95, 0.05) 45%,
+    transparent 72%
+  );
+}
+
+.group:hover .ios-card-emblem-aura {
+  opacity: 1;
+}
+
+/* Liquid forward-only architectural sheen: glides smoothly on hover, fades cleanly on leave with NO backward rewind */
 .faculty-card-sheen {
   background: linear-gradient(
-    112deg,
-    transparent 30%,
-    rgba(212, 154, 66, 0.09) 48%,
-    rgba(255, 255, 255, 0.22) 52%,
-    transparent 68%
+    114deg,
+    transparent 28%,
+    rgba(212, 154, 66, 0.08) 46%,
+    rgba(255, 255, 255, 0.28) 51%,
+    rgba(212, 154, 66, 0.05) 56%,
+    transparent 72%
   );
-  transform: translateX(-115%);
+  transform: translate3d(-120%, 0, 0);
   opacity: 0;
-  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+  will-change: transform, opacity;
+  transition:
+    opacity 180ms ease-out,
+    transform 0ms linear 200ms;
 }
 
 .dark .faculty-card-sheen {
   background: linear-gradient(
-    112deg,
-    transparent 30%,
-    rgba(225, 174, 95, 0.08) 48%,
-    rgba(255, 255, 255, 0.06) 52%,
-    transparent 68%
+    114deg,
+    transparent 28%,
+    rgba(225, 174, 95, 0.08) 46%,
+    rgba(255, 255, 255, 0.07) 51%,
+    rgba(225, 174, 95, 0.04) 56%,
+    transparent 72%
   );
 }
 
-.group:hover .faculty-card-sheen {
-  transform: translateX(115%);
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .faculty-card-sheen {
+    transform: translate3d(120%, 0, 0);
+    opacity: 1;
+    transition:
+      transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease-out;
+  }
+}
+
+/* Buoyant iOS spring lift for Faculty Emblem Medallions (compositor-only, zero shadow repaint) */
+.ios-emblem-spring {
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
+  transition:
+    transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ios-emblem-spring {
+  transform: translate3d(0, -3px, 0) scale(1.075);
+}
+
+.group:active .ios-emblem-spring {
+  transform: translate3d(0, 0, 0) scale(0.95);
+  transition-duration: 115ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ios-emblem-svg {
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.group:hover .ios-emblem-svg {
+  transform: translate3d(0, 0, 0) scale(1.06);
+}
+
+/* Spring-guided arrow glide inside entry cards */
+.ios-arrow-glide-rtl,
+.ios-arrow-glide-ltr {
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 220ms ease;
+}
+
+.group:hover .ios-arrow-glide-rtl {
+  transform: translate3d(-4px, 0, 0);
+}
+
+.group:hover .ios-arrow-glide-ltr {
+  transform: translate3d(4px, 0, 0);
+}
+
+.group:active .ios-arrow-glide-rtl {
+  transform: translate3d(-6px, 0, 0);
+  transition-duration: 110ms;
+}
+
+.group:active .ios-arrow-glide-ltr {
+  transform: translate3d(6px, 0, 0);
+  transition-duration: 110ms;
+}
+
+/* Compositor-only CAD drafting corner brackets */
+.ios-cad-tick {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.84);
+  transition:
+    transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ios-cad-tick {
   opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Silky staggered spring entrance when switching faculty clusters (`backwards` avoids overriding hover transforms) */
+@keyframes iosCardSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.978);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ios-card-enter {
+  animation: iosCardSpringIn 440ms cubic-bezier(0.22, 1, 0.36, 1) var(--ios-enter-delay, 0ms) backwards;
+}
+
+/* Tactile iOS press feedback for segmented filter tabs & action chips */
+.ios-tab-press {
+  transform: translate3d(0, 0, 0) scale(1);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease,
+    border-color 220ms ease;
+}
+
+.ios-tab-press:active {
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition-duration: 100ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .faculty-card-sheen {
-    display: none;
+  .ios-entry-card,
+  .ios-entry-card::after,
+  .ios-emblem-spring,
+  .ios-emblem-svg,
+  .ios-arrow-glide-rtl,
+  .ios-arrow-glide-ltr,
+  .ios-cad-tick,
+  .ios-tab-press,
+  .studio-card-photo {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .ios-card-enter {
+    animation: none !important;
+  }
+
+  .faculty-card-sheen,
+  .ios-card-spotlight {
+    display: none !important;
   }
 }
 
@@ -309,12 +1010,20 @@
 
 /* Smooth architectural photo zoom on studio showcase cards */
 .studio-card-photo {
-  transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 0, 0) scale(1.001);
+  will-change: transform;
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .group:hover .studio-card-photo {
-  transform: scale(1.045);
+  transform: translate3d(0, 0, 0) scale(1.052);
 }
+
+.group:active .studio-card-photo {
+  transform: translate3d(0, 0, 0) scale(1.022);
+  transition-duration: 140ms;
+}
+
 
 /* Precision golden-navy range slider for the homepage Live Engineering Observatory */
 .home-eng-slider {

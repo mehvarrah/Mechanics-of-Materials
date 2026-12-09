@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -99,17 +99,39 @@ import { MathNumericalLab } from './MathNumericalLab';
 import { MathStatsLab } from './MathStatsLab';
 import { MathOptimizationLab } from './MathOptimizationLab';
 import { MathCivilModelingLab } from './MathCivilModelingLab';
-import { ConstructionFoundationsLab } from './construction/ConstructionFoundationsLab';
-import { ConstructionTakeoffLab } from './construction/ConstructionTakeoffLab';
-import { ConstructionEstimatingLab } from './construction/ConstructionEstimatingLab';
-import { ConstructionPriceListLab } from './construction/ConstructionPriceListLab';
-import { ConstructionEscalationLab } from './construction/ConstructionEscalationLab';
-import { ConstructionBillingLab } from './construction/ConstructionBillingLab';
-import { ConstructionContractsLab } from './construction/ConstructionContractsLab';
-import { ConstructionPlanningControlLab } from './construction/ConstructionPlanningControlLab';
-import { ConstructionSiteExecutionLab } from './construction/ConstructionSiteExecutionLab';
-import { ConstructionCostRiskSafetyLab } from './construction/ConstructionCostRiskSafetyLab';
-import { ConstructionBimInfoLab } from './construction/ConstructionBimInfoLab';
+const ConstructionFoundationsLab = lazy(() =>
+  import('./construction/ConstructionFoundationsLab').then((m) => ({ default: m.ConstructionFoundationsLab }))
+);
+const ConstructionTakeoffLab = lazy(() =>
+  import('./construction/ConstructionTakeoffLab').then((m) => ({ default: m.ConstructionTakeoffLab }))
+);
+const ConstructionEstimatingLab = lazy(() =>
+  import('./construction/ConstructionEstimatingLab').then((m) => ({ default: m.ConstructionEstimatingLab }))
+);
+const ConstructionPriceListLab = lazy(() =>
+  import('./construction/ConstructionPriceListLab').then((m) => ({ default: m.ConstructionPriceListLab }))
+);
+const ConstructionEscalationLab = lazy(() =>
+  import('./construction/ConstructionEscalationLab').then((m) => ({ default: m.ConstructionEscalationLab }))
+);
+const ConstructionBillingLab = lazy(() =>
+  import('./construction/ConstructionBillingLab').then((m) => ({ default: m.ConstructionBillingLab }))
+);
+const ConstructionContractsLab = lazy(() =>
+  import('./construction/ConstructionContractsLab').then((m) => ({ default: m.ConstructionContractsLab }))
+);
+const ConstructionPlanningControlLab = lazy(() =>
+  import('./construction/ConstructionPlanningControlLab').then((m) => ({ default: m.ConstructionPlanningControlLab }))
+);
+const ConstructionSiteExecutionLab = lazy(() =>
+  import('./construction/ConstructionSiteExecutionLab').then((m) => ({ default: m.ConstructionSiteExecutionLab }))
+);
+const ConstructionCostRiskSafetyLab = lazy(() =>
+  import('./construction/ConstructionCostRiskSafetyLab').then((m) => ({ default: m.ConstructionCostRiskSafetyLab }))
+);
+const ConstructionBimInfoLab = lazy(() =>
+  import('./construction/ConstructionBimInfoLab').then((m) => ({ default: m.ConstructionBimInfoLab }))
+);
 import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
@@ -302,7 +324,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <button
               type="button"
               onClick={onOpenMobileOutline}
-              className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#647783]/30 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-semibold cursor-pointer"
+              className="lg:hidden uni-btn-secondary"
             >
               <Menu className="w-4 h-4 text-[#D49A42]" />
               <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
@@ -462,22 +484,22 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       )}
 
       {/* 1. عنوان درس + 2. پیش‌نیازها + 3. اهداف یادگیری (آرام و بدون جعبه‌های تودرتو) */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-6 shadow-xs">
+      <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-6">
         <div className="space-y-2.5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+          <div className="flex flex-wrap items-center gap-2 uni-kicker">
+            <span className="uni-kicker-code">
               {lesson.code}
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="opacity-50">·</span>
             <span>{t('درسنامه دانشگاهی', 'University Lesson')}</span>
             {ext && (
               <>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="opacity-50">·</span>
                 <span dir="ltr" className="font-mono-tabular">{ext.lastReviewedDate}</span>
               </>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-[#173B59] dark:text-white leading-[1.4] [text-wrap:balance]">
+          <h1 className="uni-h1">
             <RichMathText text={langMode === 'en' ? lesson.titleEn : lesson.titleFa} />
           </h1>
           {langMode === 'bi' && (
@@ -486,7 +508,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             </div>
           )}
           {ext && (
-            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-[1.8] pt-1">
+            <p className="uni-muted pt-1">
               <RichMathText text={langMode === 'en' ? ext.standardDisclaimerEn : ext.standardDisclaimerFa} />
             </p>
           )}
@@ -526,9 +548,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
 
       {/* 11-Point Beginner Onboarding Section (when academicExt.beginnerOrientation exists) */}
       {ext?.beginnerOrientation && (
-        <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#647783]/18 dark:border-[#243B4E] pb-3">
+            <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               <span>{t('۰. راهنمای ۱۱موردی ورود از صفر به این درس', '0. 11-Point Zero-Prerequisite Course Guide')}</span>
             </h2>
@@ -538,7 +560,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-1">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3.5 space-y-1">
               <div className="font-bold text-teal-800 dark:text-teal-300">
                 {uiLang === 'fa' ? 'چرایی و موضوع درس' : 'What & Why'}
               </div>
@@ -546,7 +568,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 <RichMathText text={langMode === 'en' ? ext.beginnerOrientation.whatAndWhyEn : ext.beginnerOrientation.whatAndWhyFa} />
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-1">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3.5 space-y-1">
               <div className="font-bold text-teal-800 dark:text-teal-300">
                 {uiLang === 'fa' ? 'نقش مهندس در این گام' : 'Engineer Role'}
               </div>
@@ -554,7 +576,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 <RichMathText text={langMode === 'en' ? ext.beginnerOrientation.whatEngineerDoesEn : ext.beginnerOrientation.whatEngineerDoesFa} />
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-1">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3.5 space-y-1">
               <div className="font-bold text-teal-800 dark:text-teal-300">
                 {uiLang === 'fa' ? 'مسئله انسانی حل‌شده' : 'Human Problem Solved'}
               </div>
@@ -575,8 +597,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 ))}
               </ul>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-1.5">
-              <div className="font-bold text-slate-900 dark:text-white">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3.5 space-y-1.5">
+              <div className="font-bold text-[#173B59] dark:text-white">
                 {uiLang === 'fa' ? 'نرم‌افزارها و نقشه مطالعه درس' : 'Tools & Lesson Roadmap'}
               </div>
               <ul className="list-disc ps-4 space-y-1 text-slate-700 dark:text-slate-300">
@@ -591,9 +613,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
 
           {ext.beginnerOrientation.readinessQuestions.length > 0 && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                <span className="text-xs font-bold text-[#173B59] dark:text-white">
                   {t('سنجش سریع آمادگی پیش از مطالعه عمیق', 'Quick Readiness Check')}
                 </span>
                 <button
@@ -649,11 +671,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       )}
 
       {/* 4. مقدمه و کاربرد مهندسی + 5. آموزش مفهومی + 6. تعاریف */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-7 space-y-7">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7">
         {lesson.visualFigures && lesson.visualFigures.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-3">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                 <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
               </h2>
@@ -665,8 +687,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
               const primaryFig = lesson.visualFigures[0];
               const isBroken = !!failedImages[primaryFig.src];
               return (
-                <figure className="lg:col-span-5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] overflow-hidden">
-                  <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+                <figure className="lg:col-span-5 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50 dark:bg-[#0B1722] overflow-hidden">
+                  <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#0B1722] overflow-hidden">
                     {!isBroken ? (
                       <button
                         type="button"
@@ -697,7 +719,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     )}
                   </div>
                   <figcaption className="p-3.5 space-y-1 border-t border-slate-200/70 dark:border-slate-800">
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <div className="text-xs font-bold text-[#173B59] dark:text-white">
                       <RichMathText text={langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa} />
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400 leading-[1.7]">
@@ -710,7 +732,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
         ) : (
           <div className="space-y-3 max-w-[72ch]">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
               <span>{t('۴. مقدمه و کاربرد مهندسی', '4. Introduction & Engineering Application')}</span>
             </h2>
@@ -720,9 +742,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
         )}
 
-        <div className="space-y-3 pt-5 border-t border-slate-100 dark:border-slate-800/80">
+        <div className="space-y-3 pt-5 border-t border-[#647783]/18 dark:border-[#243B4E]/80">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
               {t('۵. آموزش مفهومی (به زبان ساده پیش از فرمول)', '5. Plain-Language Conceptual Intuition')}
             </h2>
             {lesson.facultyId === 'fac04' && (
@@ -761,8 +783,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </div>
 
-        <div className="space-y-3.5 pt-5 border-t border-slate-100 dark:border-slate-800/80">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+        <div className="space-y-3.5 pt-5 border-t border-[#647783]/18 dark:border-[#243B4E]/80">
+          <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
             {t('۶. تعاریف و اصطلاحات کلیدی', '6. Key Definitions & Terminology')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -787,9 +809,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
 
       {/* 7. فرمول‌ها و تعریف نمادها + 8. واحدهای اندازه‌گیری */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
         <div className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
             <Sigma className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             <span>{t('۷. فرمول‌ها و تعریف نمادها', '7. Governing Formulas & Symbol Definitions')}</span>
           </h2>
@@ -797,18 +819,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             {lesson.formulas.map((f, i) => {
               const deep = ext?.formulaDetails?.find((fd) => fd.formulaIndex === i);
               return (
-                <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">
+                <div key={i} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-2.5">
+                  <div className="text-xs font-bold text-[#173B59] dark:text-white">
                     <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
                   </div>
-                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={f.latex} displayMode size="sm" />
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
                     <RichMathText text={langMode === 'en' ? f.symbolsEn : f.symbolsFa} />
                   </p>
                   {deep && (
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="pt-2 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                       <div>
                         <strong className="text-teal-800 dark:text-teal-300">
                           {uiLang === 'fa' ? 'منطق و استخراج: ' : 'Derivation: '}
@@ -838,14 +860,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
         </div>
 
-        <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+        <div className="space-y-2.5 pt-3 border-t border-[#647783]/18 dark:border-[#243B4E]">
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white">
             {t('۸. واحدهای اندازه‌گیری (SI)', '8. Consistent Engineering Units (SI)')}
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-[#647783]/22 dark:border-[#243B4E] text-slate-500 dark:text-slate-400">
                   <th className="text-start py-2 pe-3">{uiLang === 'fa' ? 'کمیت' : 'Quantity'}</th>
                   <th className="text-start py-2 px-3">{uiLang === 'fa' ? 'واحد SI' : 'SI Unit'}</th>
                   <th className="text-start py-2 ps-3">{uiLang === 'fa' ? 'توضیح تبدیل' : 'Notes'}</th>
@@ -853,7 +875,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
               </thead>
               <tbody>
                 {lesson.units.map((u, i) => (
-                  <tr key={i} className="border-b border-slate-100 dark:border-slate-800/60">
+                  <tr key={i} className="border-b border-[#647783]/18 dark:border-[#243B4E]/60">
                     <td className="py-2 pe-3 font-semibold text-slate-800 dark:text-slate-200">
                       <RichMathText text={langMode === 'en' ? u.quantityEn : u.quantityFa} />
                     </td>
@@ -870,26 +892,26 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       </section>
 
       {/* 9. مثال حل‌شده مرحله‌به‌مرحله + 10. شکل و نمودار آموزشی */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-7 space-y-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>{t('۹. مثال حل‌شده مرحله‌به‌مرحله', '9. Step-by-Step Worked Example')}</span>
           </h2>
           <div className="text-sm font-bold text-teal-800 dark:text-teal-300">
             <RichMathText text={langMode === 'en' ? lesson.workedExample.titleEn : lesson.workedExample.titleFa} />
           </div>
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#0B1722] border border-[#647783]/22 dark:border-[#243B4E] rounded-xl p-3">
             <RichMathText text={langMode === 'en' ? lesson.workedExample.givenEn : lesson.workedExample.givenFa} />
           </p>
           <div className="space-y-2.5">
             {lesson.workedExample.steps.map((st, idx) => (
-              <div key={idx} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-3 space-y-1.5">
+              <div key={idx} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-3 space-y-1.5">
                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   <RichMathText text={langMode === 'en' ? st.en : st.fa} />
                 </div>
                 {st.latex && (
-                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
+                  <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
                     <TextbookMath expr={st.latex} displayMode size="sm" />
                   </div>
                 )}
@@ -902,7 +924,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
         </div>
 
         <div className="xl:col-span-5 space-y-2.5">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white">
             {t('۱۰. شکل و نمودار آموزشی', '10. Educational Engineering Diagram')}
           </h2>
           {lesson.diagramType.startsWith('struct_') ? (
@@ -940,9 +962,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 return (
                   <figure
                     key={fig.src}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] overflow-hidden"
+                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50 dark:bg-[#0B1722] overflow-hidden"
                   >
-                    <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
+                    <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#0B1722] overflow-hidden">
                       {!isBroken ? (
                         <button
                           type="button"
@@ -965,7 +987,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                       )}
                     </div>
                     <figcaption className="p-2.5 text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5">
-                      <div className="font-bold text-slate-900 dark:text-white">
+                      <div className="font-bold text-[#173B59] dark:text-white">
                         <RichMathText text={langMode === 'en' ? fig.titleEn : fig.titleFa} />
                       </div>
                       <div>
@@ -1427,331 +1449,343 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           }
         />
       )}
-      {ext?.interactiveSandboxType === 'construction_foundations_lab' && (
-        <ConstructionFoundationsLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'wbs_raci_studio' ||
-            ext.interactiveSandboxDefaultTab === 'site_docs_typology'
-              ? ext.interactiveSandboxDefaultTab
-              : 'lifecycle_actors'
+      {ext?.interactiveSandboxType?.startsWith('construction_') && (
+        <Suspense
+          fallback={
+            <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+              {langMode === 'en'
+                ? 'Loading interactive construction engineering lab...'
+                : 'در حال بارگذاری آزمایشگاه تعاملی مدیریت ساخت...'}
+            </div>
           }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_takeoff_lab' && (
-        <ConstructionTakeoffLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'concrete_bbs_qto' ||
-            ext.interactiveSandboxDefaultTab === 'steel_arch_deductions' ||
-            ext.interactiveSandboxDefaultTab === 'infra_mep_qto'
-              ? ext.interactiveSandboxDefaultTab
-              : 'blueprint_grid'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? () =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    'takeoff_concrete'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_estimating_lab' && (
-        <ConstructionEstimatingLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'unit_rate_96' ||
-            ext.interactiveSandboxDefaultTab === 'overhead_cap' ||
-            ext.interactiveSandboxDefaultTab === 'sensitivity_tornado'
-              ? ext.interactiveSandboxDefaultTab
-              : 'aace_classes'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? () =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    lesson.recommendedConstructionMode || 'earned_value'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_pricelist_lab' && (
-        <ConstructionPriceListLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'pl_workshop2_boq' ||
-            ext.interactiveSandboxDefaultTab === 'pl_mismatch_audit' ||
-            ext.interactiveSandboxDefaultTab === 'pl_version_diff'
-              ? ext.interactiveSandboxDefaultTab
-              : 'pl_explorer_1404'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? () =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    lesson.recommendedConstructionMode || 'takeoff_concrete'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_escalation_lab' && (
-        <ConstructionEscalationLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'esc_workshop4_sheet' ||
-            ext.interactiveSandboxDefaultTab === 'esc_audit_traps' ||
-            ext.interactiveSandboxDefaultTab === 'esc_provisional_final'
-              ? ext.interactiveSandboxDefaultTab
-              : 'esc_rules_scope'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? () =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    lesson.recommendedConstructionMode || 'earned_value'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_billing_lab' && (
-        <ConstructionBillingLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'bill_workshop5_sheet' ||
-            ext.interactiveSandboxDefaultTab === 'bill_materials_retention' ||
-            ext.interactiveSandboxDefaultTab === 'bill_error_hunt'
-              ? ext.interactiveSandboxDefaultTab
-              : 'bill_ipc_audit'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? () =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    lesson.recommendedConstructionMode || 'earned_value'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_contracts_lab' && (
-        <ConstructionContractsLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'con_4311_epc' ||
-            ext.interactiveSandboxDefaultTab === 'con_fidic_notices' ||
-            ext.interactiveSandboxDefaultTab === 'con_workshop8_claims'
-              ? ext.interactiveSandboxDefaultTab
-              : 'con_delivery_tender'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? () =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    lesson.recommendedConstructionMode || 'earned_value'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_planning_control_lab' && (
-        <ConstructionPlanningControlLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'plan_baseline_level' ||
-            ext.interactiveSandboxDefaultTab === 'plan_workshop6_evm' ||
-            ext.interactiveSandboxDefaultTab === 'plan_audit_traps'
-              ? ext.interactiveSandboxDefaultTab
-              : 'plan_cpm_pert'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? (mode) =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    mode || lesson.recommendedConstructionMode || 'cpm_pert'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_site_execution_lab' && (
-        <ConstructionSiteExecutionLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'site_methods_pub55' ||
-            ext.interactiveSandboxDefaultTab === 'site_workshop9_lean' ||
-            ext.interactiveSandboxDefaultTab === 'site_commissioning_handover'
-              ? ext.interactiveSandboxDefaultTab
-              : 'site_layout_fleet'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? (mode) =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    mode || lesson.recommendedConstructionMode || 'equipment_prod'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_cost_risk_safety_lab' && (
-        <ConstructionCostRiskSafetyLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'risk_iso31000_mc' ||
-            ext.interactiveSandboxDefaultTab === 'quality_iso9001_aci214' ||
-            ext.interactiveSandboxDefaultTab === 'hse_code12_osha'
-              ? ext.interactiveSandboxDefaultTab
-              : 'cost_cashflow_lcca'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? (mode) =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    mode || lesson.recommendedConstructionMode || 'safety_qc'
-                  )
-              : undefined
-          }
-        />
-      )}
-      {ext?.interactiveSandboxType === 'construction_bim_info_lab' && (
-        <ConstructionBimInfoLab
-          langMode={langMode}
-          defaultTab={
-            ext.interactiveSandboxDefaultTab === 'bim_clash_4d' ||
-            ext.interactiveSandboxDefaultTab === 'bim_5d_audit_ws10' ||
-            ext.interactiveSandboxDefaultTab === 'bim_tools_matrix'
-              ? ext.interactiveSandboxDefaultTab
-              : 'bim_cde_iso19650'
-          }
-          onOpenCalculatorMode={
-            onOpenCalculator
-              ? (mode) =>
-                  onOpenCalculator(
-                    'construction_lab',
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    mode || lesson.recommendedConstructionMode || 'takeoff_concrete'
-                  )
-              : undefined
-          }
-        />
+        >
+          {ext.interactiveSandboxType === 'construction_foundations_lab' && (
+            <ConstructionFoundationsLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'wbs_raci_studio' ||
+                ext.interactiveSandboxDefaultTab === 'site_docs_typology'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'lifecycle_actors'
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_takeoff_lab' && (
+            <ConstructionTakeoffLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'concrete_bbs_qto' ||
+                ext.interactiveSandboxDefaultTab === 'steel_arch_deductions' ||
+                ext.interactiveSandboxDefaultTab === 'infra_mep_qto'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'blueprint_grid'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? () =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        'takeoff_concrete'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_estimating_lab' && (
+            <ConstructionEstimatingLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'unit_rate_96' ||
+                ext.interactiveSandboxDefaultTab === 'overhead_cap' ||
+                ext.interactiveSandboxDefaultTab === 'sensitivity_tornado'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'aace_classes'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? () =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        lesson.recommendedConstructionMode || 'earned_value'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_pricelist_lab' && (
+            <ConstructionPriceListLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'pl_workshop2_boq' ||
+                ext.interactiveSandboxDefaultTab === 'pl_mismatch_audit' ||
+                ext.interactiveSandboxDefaultTab === 'pl_version_diff'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'pl_explorer_1404'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? () =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        lesson.recommendedConstructionMode || 'takeoff_concrete'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_escalation_lab' && (
+            <ConstructionEscalationLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'esc_workshop4_sheet' ||
+                ext.interactiveSandboxDefaultTab === 'esc_audit_traps' ||
+                ext.interactiveSandboxDefaultTab === 'esc_provisional_final'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'esc_rules_scope'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? () =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        lesson.recommendedConstructionMode || 'earned_value'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_billing_lab' && (
+            <ConstructionBillingLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'bill_workshop5_sheet' ||
+                ext.interactiveSandboxDefaultTab === 'bill_materials_retention' ||
+                ext.interactiveSandboxDefaultTab === 'bill_error_hunt'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'bill_ipc_audit'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? () =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        lesson.recommendedConstructionMode || 'earned_value'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_contracts_lab' && (
+            <ConstructionContractsLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'con_4311_epc' ||
+                ext.interactiveSandboxDefaultTab === 'con_fidic_notices' ||
+                ext.interactiveSandboxDefaultTab === 'con_workshop8_claims'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'con_delivery_tender'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? () =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        lesson.recommendedConstructionMode || 'earned_value'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_planning_control_lab' && (
+            <ConstructionPlanningControlLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'plan_baseline_level' ||
+                ext.interactiveSandboxDefaultTab === 'plan_workshop6_evm' ||
+                ext.interactiveSandboxDefaultTab === 'plan_audit_traps'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'plan_cpm_pert'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? (mode) =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        mode || lesson.recommendedConstructionMode || 'cpm_pert'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_site_execution_lab' && (
+            <ConstructionSiteExecutionLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'site_methods_pub55' ||
+                ext.interactiveSandboxDefaultTab === 'site_workshop9_lean' ||
+                ext.interactiveSandboxDefaultTab === 'site_commissioning_handover'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'site_layout_fleet'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? (mode) =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        mode || lesson.recommendedConstructionMode || 'equipment_prod'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_cost_risk_safety_lab' && (
+            <ConstructionCostRiskSafetyLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'risk_iso31000_mc' ||
+                ext.interactiveSandboxDefaultTab === 'quality_iso9001_aci214' ||
+                ext.interactiveSandboxDefaultTab === 'hse_code12_osha'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'cost_cashflow_lcca'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? (mode) =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        mode || lesson.recommendedConstructionMode || 'safety_qc'
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {ext.interactiveSandboxType === 'construction_bim_info_lab' && (
+            <ConstructionBimInfoLab
+              langMode={langMode}
+              defaultTab={
+                ext.interactiveSandboxDefaultTab === 'bim_clash_4d' ||
+                ext.interactiveSandboxDefaultTab === 'bim_5d_audit_ws10' ||
+                ext.interactiveSandboxDefaultTab === 'bim_tools_matrix'
+                  ? ext.interactiveSandboxDefaultTab
+                  : 'bim_cde_iso19650'
+              }
+              onOpenCalculatorMode={
+                onOpenCalculator
+                  ? (mode) =>
+                      onOpenCalculator(
+                        'construction_lab',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        mode || lesson.recommendedConstructionMode || 'takeoff_concrete'
+                      )
+                  : undefined
+              }
+            />
+          )}
+        </Suspense>
       )}
 
       {/* Tiered Worked Examples (Basic -> Intermediate -> Advanced) + Case Studies */}
       {ext && (ext.tieredExamples?.length || ext.caseStudies?.length) ? (
-        <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
+        <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
           {ext.tieredExamples && ext.tieredExamples.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold text-[#173B59] dark:text-white">
                 {t('۹ب. مثال‌های حل‌شده سه‌سطحی (مقدماتی، متوسط، پیشرفته)', '9B. 3-Level Solved Examples (Basic, Intermediate, Advanced)')}
               </h2>
               <div className="space-y-4">
                 {ext.tieredExamples.map((ex, idx) => (
                   <article
                     key={idx}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-3"
+                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-teal-800 dark:text-teal-300">
@@ -1761,10 +1795,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                         <RichMathText text={langMode === 'en' ? ex.standardBasisEn : ex.standardBasisFa} />
                       </span>
                     </div>
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
                       <RichMathText text={langMode === 'en' ? ex.titleEn : ex.titleFa} />
                     </h3>
-                    <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg p-3 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg p-3 leading-relaxed">
                       <RichMathText text={langMode === 'en' ? ex.givenEn : ex.givenFa} />
                     </p>
                     <div className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -1773,7 +1807,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     </div>
                     <div className="space-y-2">
                       {ex.steps.map((st, sIdx) => (
-                        <div key={sIdx} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-1.5">
+                        <div key={sIdx} className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1.5">
                           <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
                             <RichMathText text={langMode === 'en' ? st.en : st.fa} />
                           </div>
@@ -1795,17 +1829,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
 
           {ext.caseStudies && ext.caseStudies.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            <div className="space-y-3 pt-4 border-t border-[#647783]/22 dark:border-[#243B4E]">
+              <h2 className="text-base font-bold text-[#173B59] dark:text-white">
                 {t('۱۰ب. مطالعه موردی مهندسی و درس‌آموخته‌ها', '10B. Engineering Case Study & Lessons Learned')}
               </h2>
               {ext.caseStudies.map((cs) => (
                 <article
                   key={cs.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2.5 text-xs"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2.5 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-[#173B59] dark:text-white">
                       <RichMathText text={langMode === 'en' ? cs.titleEn : cs.titleFa} />
                     </h3>
                     <span className="font-mono-tabular text-[11px] text-amber-800 dark:text-amber-300 font-semibold">
@@ -1843,8 +1877,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       )}
 
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
+        <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-teal-600" />
           <span>{t('۱۳ و ۱۴. تمرین‌های آموزشی و پاسخ تشریحی', '13 & 14. Practice Exercises & Worked Solutions')}</span>
         </h2>
@@ -1852,7 +1886,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           {lesson.exercises.map((ex, idx) => {
             const shown = !!revealedExercises[ex.id];
             return (
-              <div key={ex.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
+              <div key={ex.id} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed flex-1">
                     <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400 me-2">
@@ -1871,7 +1905,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 </div>
 
                 {shown && (
-                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="pt-3 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-2">
                     <p className="text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
                       <RichMathText text={langMode === 'en' ? ex.solutionEn : ex.solutionFa} />
                     </p>
@@ -1889,8 +1923,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
 
         {/* 4-Tier Practice Bank & End-of-Chapter Quiz */}
         {ext?.tieredExercises && ext.tieredExercises.length > 0 && (
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+          <div className="pt-4 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-3">
+            <h3 className="text-sm font-bold text-[#173B59] dark:text-white">
               {t('بسته تمرینی ۴رده (مفهومی، عددی، ترکیبی، آزمون پایان فصل)', '4-Tier Practice Bank (Conceptual, Numerical, Combined, Quiz)')}
             </h3>
             <div className="space-y-3">
@@ -1901,7 +1935,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 const selectedOpt = tieredQuizAnswers[tex.id];
 
                 return (
-                  <div key={tex.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
+                  <div key={tex.id} className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-4 space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="space-y-1 flex-1">
                         <div className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
@@ -1963,7 +1997,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     )}
 
                     {((!isQuiz && shown) || (isQuiz && qChecked)) && (
-                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                      <div className="pt-3 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-2">
                         <p className="text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
                           <RichMathText text={langMode === 'en' ? tex.solutionEn : tex.solutionFa} />
                         </p>
@@ -1983,9 +2017,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       </section>
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+      <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <div className="space-y-1.5">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base font-bold text-[#173B59] dark:text-white">
             {t('۱۵. خلاصه درس', '15. Lesson Summary')}
           </h2>
           <p className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-[1.85]">
@@ -1993,13 +2027,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </p>
         </div>
         {ext?.glossaryAdditions && ext.glossaryAdditions.length > 0 && (
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div className="pt-3 border-t border-[#647783]/18 dark:border-[#243B4E] space-y-2.5">
             <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
               {t('۲۱. واژه‌نامه دوزبانه تخصصی این فصل', '21. Bilingual Technical Glossary')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {ext.glossaryAdditions.map((g, gIdx) => (
-                <div key={gIdx} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 text-xs space-y-1">
+                <div key={gIdx} className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2 font-bold text-teal-800 dark:text-teal-300">
                     <span>{langMode === 'en' ? g.termEn : `${g.termFa} (${g.termEn})`}</span>
                     {g.symbol && (
@@ -2016,7 +2050,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             </div>
           </div>
         )}
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+        <div className="pt-3 border-t border-[#647783]/18 dark:border-[#243B4E] space-y-2.5">
           <h2 className="text-sm font-bold text-slate-800 dark:text-slate-200">
             {t('۱۶. منابع معتبر دانشگاهی', '16. Academic References')}
           </h2>
@@ -2031,9 +2065,9 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
               {resolvedBibliography.map((bib) => (
                 <div
                   key={bib.id}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 text-[11px] space-y-1"
+                  className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] p-3 text-[11px] space-y-1"
                 >
-                  <div className="font-bold text-slate-900 dark:text-white">{bib.title}</div>
+                  <div className="font-bold text-[#173B59] dark:text-white">{bib.title}</div>
                   <div className="text-slate-600 dark:text-slate-300">
                     {bib.authorsOrOrg} · {bib.publisher} ({bib.edition}, {bib.year})
                   </div>
@@ -2096,7 +2130,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                   <Link2 className="w-4 h-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-[#173B59] dark:text-white">
                     {uiLang === 'fa'
                       ? 'پیوندهای علمی دوطرفه میان دانشکده‌ها (بدون تکرار محتوا)'
                       : 'Bidirectional Cross-Faculty Links (Single Source of Truth)'}
@@ -2144,8 +2178,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     }
                     className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
                       onNavigateCrossFacultyLesson
-                        ? 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
-                        : 'bg-white/70 dark:bg-[#122333]/70 border-slate-200 dark:border-slate-800 cursor-default'
+                        ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
+                        : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2 w-full">
@@ -2158,7 +2192,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                             {uiLang === 'fa' ? dirLabelFa : dirLabelEn}
                           </span>
                         </div>
-                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1 leading-snug">
+                        <div className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white mt-1 leading-snug">
                           <RichMathText text={uiLang === 'fa' ? lnk.lessonTitleFa : lnk.lessonTitleEn} />
                         </div>
                       </div>
@@ -2190,11 +2224,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       {/* Bottom Lesson Progression & Prev/Next Bar */}
       <nav
         aria-label={uiLang === 'fa' ? 'ناوبری پایان درس' : 'End of lesson navigation'}
-        className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4"
+        className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-4"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#647783]/18 dark:border-[#243B4E]">
           <div className="space-y-0.5">
-            <div className="text-xs font-bold text-slate-900 dark:text-white">
+            <div className="text-xs font-bold text-[#173B59] dark:text-white">
               {uiLang === 'fa' ? 'مطالعه این درس به پایان رسید' : 'End of Lesson'}
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -2227,7 +2261,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigateNode(prevNode)}
-              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
@@ -2235,7 +2269,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {uiLang === 'fa' ? 'درس قبلی' : 'Previous Lesson'} · <span className="font-mono-tabular">{prevNode.code}</span>
                   </div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <div className="text-sm font-bold text-[#173B59] dark:text-white truncate">
                     <RichMathText text={langMode === 'en' ? prevNode.titleEn : prevNode.titleFa} />
                   </div>
                 </div>
@@ -2245,14 +2279,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             <button
               type="button"
               onClick={onBackToFaculty}
-              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
+              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
             >
               {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
               <div className="min-w-0 space-y-0.5">
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'آغاز سرفصل' : 'Start of Faculty'}
                 </div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-sm font-bold text-[#173B59] dark:text-white truncate">
                   {uiLang === 'fa' ? 'بازگشت به نمای کلی دانشکده' : 'Back to Faculty Overview'}
                 </div>
               </div>

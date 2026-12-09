@@ -577,7 +577,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                         className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
                       >
                         <Calculator className="w-3.5 h-3.5 shrink-0" />
-                        <span>{t('ابزار ۲۶', 'Tool #26')}</span>
+                        <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
                       </button>
                     )}
                   </div>
@@ -673,8 +673,8 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                   setSavedRoleNotice(false);
                 }}
                 placeholder={t(
-                  'مثال: LibreOffice Calc + Bonsai IFC + آزمایشگاه ابزار ۲۶',
-                  'e.g. LibreOffice Calc + Bonsai IFC + Tool #26 Lab'
+                  'مثال: LibreOffice Calc + Bonsai IFC + آزمایشگاه محاسباتی ساخت',
+                  'e.g. LibreOffice Calc + Bonsai IFC + Construction Lab'
                 )}
                 className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs sm:text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#D49A42]"
               />

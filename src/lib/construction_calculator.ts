@@ -377,7 +377,11 @@ export function calcConstructionLab(mode: ConstructionModeId, raw: ConstructionL
       {
         labelFa: '۲. کنترل کیفیت آماری بتن ACI 214/318 و حاشیه اطمینان',
         labelEn: '2. ACI 214/318 Concrete Strength Target & COV Check',
-        eqLatex: `f'_{cr} = \\max\\left(${fcSpec} + 1.34(${sdFc}),\\; ${fcSpec} + 2.33(${sdFc}) - 3.5\\right) = ${fcrReq.toFixed(2)}\\;\\text{MPa},\\qquad \\text{COV} = ${covPct.toFixed(1)}\\%`,
+        eqLatex: `f'_{cr} = \\max\\left(${fcSpec} + 1.34(${sdFc}),\\; ${
+          fcSpec > 35
+            ? `0.90(${fcSpec}) + 2.33(${sdFc})`
+            : `${fcSpec} + 2.33(${sdFc}) - 3.5`
+        }\\right) = ${fcrReq.toFixed(2)}\\;\\text{MPa},\\qquad \\text{COV} = ${covPct.toFixed(1)}\\%`,
       },
     ],
   };

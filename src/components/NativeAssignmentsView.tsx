@@ -27,6 +27,7 @@ import {
 } from '../data/exams_bank';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { SolvedProblemsBank } from './SolvedProblemsBank';
+import { UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
 
 export type AssignmentTab = 'calendar' | 'exercises' | 'checkpoints' | 'finalexam' | 'solved';
 
@@ -315,49 +316,38 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
-        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-          <button type="button" onClick={onBackHome} className="hover:text-teal-700 cursor-pointer">
-            {uiLang === 'fa' ? 'خانه' : 'Home'}
-          </button>
-          <span aria-hidden="true">/</span>
-          <span className="text-slate-800 dark:text-slate-200 font-medium">
-            {t('تکالیف، چک‌پوینت‌ها و آزمون پایان‌ترم', 'Assignments & Exam Prep')}
-          </span>
-        </div>
-
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-            {t('برنامه درسی، بانک تمرین‌ها و آمادگی امتحان پایان‌ترم', 'Course Schedule, Practice Index & Final Exam Prep')}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-            {t(
-              'پیاده‌سازی کامل و بومی بدون وابستگی خارجی — با کلیک روی هر آیتم مستقیم وارد شبیه‌ساز یا حل تمرین شوید.',
-              '100% native interactive study planner — click any row to launch the native module lab or Try-One solver.'
-            )}
-          </p>
-        </div>
-
-        {/* 4 Section Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 w-fit">
-          {tabs.map((tb) => (
-            <button
-              key={tb.id}
-              type="button"
-              onClick={() => onChangeTab(tb.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                activeTab === tb.id
-                  ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {tb.icon}
-              <span>{langMode === 'bi' ? `${tb.fa} · ${tb.en}` : langMode === 'fa' ? tb.fa : tb.en}</span>
+      {/* Unified Header Banner & Single-Row Tab Bar */}
+      <UniversityPageHeader
+        breadcrumb={
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
+              {uiLang === 'fa' ? 'خانه' : 'Home'}
             </button>
-          ))}
-        </div>
-      </section>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#173B59] dark:text-[#E6EDF3] font-semibold">
+              {t('تکالیف، چک‌پوینت‌ها و آزمون پایان‌ترم', 'Assignments & Exam Prep')}
+            </span>
+          </div>
+        }
+        title={t('برنامه درسی، بانک تمرین‌ها و آمادگی امتحان پایان‌ترم', 'Course Schedule, Practice Index & Final Exam Prep')}
+        description={t(
+          'پیاده‌سازی کامل و بومی — با کلیک روی هر آیتم مستقیم وارد شبیه‌ساز یا حل تمرین تعاملی شوید.',
+          '100% native interactive study planner — click any row to launch the native module lab or Try-One solver.'
+        )}
+      >
+        <UniversityTabBar
+          tabs={tabs.map((tb) => ({
+            id: tb.id,
+            icon: tb.icon,
+            label: langMode === 'bi' ? `${tb.fa} · ${tb.en}` : langMode === 'fa' ? tb.fa : tb.en,
+          }))}
+          activeId={activeTab}
+          onChange={onChangeTab}
+          ariaLabel={uiLang === 'fa' ? 'بخش‌های تمرین و ارزیابی' : 'Assignments and exam sections'}
+          isRtl={langMode !== 'en'}
+          idPrefix="assign-tab"
+        />
+      </UniversityPageHeader>
 
       {/* TAB 1: SEMESTER CALENDAR */}
       {activeTab === 'calendar' && (
@@ -368,13 +358,13 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
             return (
               <div
                 key={wk.week}
-                className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="uni-panel p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <div className="text-xs font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
+                  <div className="uni-kicker font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
                     {uiLang === 'fa' ? `هفته ${wk.week} · ${FA_CHAPTERS[wk.chId]}` : `Week ${wk.week} · ${ch.title}`}
                   </div>
-                  <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="uni-h3">
                     {langMode === 'bi' ? `${wk.topicFa} · ${wk.topicEn}` : langMode === 'fa' ? wk.topicFa : wk.topicEn}
                   </h2>
                 </div>
@@ -390,13 +380,13 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                         key={`${wk.week}-${mIdx}`}
                         type="button"
                         onClick={() => onOpenModule(ch.id, m, mIdx)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
                           done
                             ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
-                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600'
+                            : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42]'
                         }`}
                       >
-                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3 h-3 text-amber-600" />}
+                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3 h-3 text-[#D49A42]" />}
                         <span className="truncate max-w-[180px]">{getModTitle(ch.id, m, mIdx)}</span>
                       </button>
                     );
@@ -411,11 +401,11 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
       {/* TAB 2: EXERCISES & TRY-ONE MATRIX */}
       {activeTab === 'exercises' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="uni-panel p-4 flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3">
             <select
               value={exFilterCh}
               onChange={(e) => setExFilterCh(e.target.value)}
-              className="px-3 py-2 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white"
+              className="uni-select sm:w-auto font-semibold cursor-pointer"
             >
               <option value="all">{uiLang === 'fa' ? 'همه فصل‌ها (۱ تا ۱۶)' : 'All 16 Chapters'}</option>
               {chapters.map((ch) => (
@@ -425,18 +415,18 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
               ))}
             </select>
 
-            <div className="relative flex-1 min-w-[220px] max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+            <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
+              <Search className="w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
               <input
                 type="text"
                 value={exQuery}
                 onChange={(e) => setExQuery(e.target.value)}
                 placeholder={t('جستجو در عنوان تمرین...', 'Filter exercise title...')}
-                className="w-full ps-9 pe-3 py-2 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722]"
+                className="uni-input ps-9"
               />
             </div>
 
-            <div className="text-xs font-mono-tabular text-slate-500">
+            <div className="text-xs font-mono-tabular font-semibold text-[#647783] dark:text-[#94A8B6]">
               {tryOneModules.length} {uiLang === 'fa' ? 'تمرین' : 'exercises'}
             </div>
           </div>
@@ -450,19 +440,19 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
-                  className="text-start bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 hover:border-teal-600 rounded-xl p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+                  className="ios-tab-press text-start uni-panel hover:border-[#D49A42] p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="uni-kicker">
                       {langMode === 'en' ? item.chTitleEn : item.chTitleFa} · {catText}
                     </div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    <div className="text-sm font-bold text-[#173B59] dark:text-white truncate">
                       {getModTitle(item.chId, item.movie, item.idx)}
                     </div>
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
-                    {done && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-                    <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">
+                    {done && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#D49A42] text-[#0F273B]">
                       {uiLang === 'fa' ? 'حل تعاملی' : 'Solve'}
                     </span>
                   </div>
@@ -483,20 +473,20 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 key={item.key}
                 type="button"
                 onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
-                className="text-start bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 hover:border-amber-500 rounded-xl p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
+                className="ios-tab-press text-start uni-panel hover:border-[#D49A42] p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="text-xs font-semibold text-teal-700 dark:text-teal-400">
+                  <div className="uni-kicker font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                     {item.isGame ? (uiLang === 'fa' ? 'بازی آموزشی' : 'Engineering Game') : uiLang === 'fa' ? 'چک‌پوینت مفهومی' : 'Concept Checkpoint'} ·{' '}
                     {langMode === 'en' ? item.chTitleEn : item.chTitleFa}
                   </div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <div className="text-sm font-bold text-[#173B59] dark:text-white truncate">
                     {getModTitle(item.chId, item.movie, item.idx)}
                   </div>
                 </div>
                 <div className="shrink-0 flex items-center gap-2">
-                  {done && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-                  <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white">
+                  {done && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+                  <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#173B59] text-white dark:bg-[#1B466A]">
                     {uiLang === 'fa' ? 'شروع' : 'Start'}
                   </span>
                 </div>
@@ -510,10 +500,10 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
       {activeTab === 'finalexam' && (
         <div className="space-y-5">
           {/* Controls & Configuration Card */}
-          <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="uni-panel p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#FAF0DC] dark:bg-[#D49A42]/15 text-[#986921] dark:text-[#E1AE5F] flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>

@@ -276,7 +276,6 @@ export default function App() {
   const [playerInitialScene, setPlayerInitialScene] = useState<number | undefined>(undefined);
   const [playerInitialPracticeTab, setPlayerInitialPracticeTab] = useState<'tryone' | 'checkpoint' | 'game' | undefined>(undefined);
   const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>('calendar');
-  const [heroAnimPhase, setHeroAnimPhase] = useState<number>(0.25);
   const [animInitialScene, setAnimInitialScene] = useState<AnimationSceneId>('tension_comp');
   const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
@@ -627,62 +626,8 @@ export default function App() {
   }, [langMode, activeView, currentChapter, playerTitle, selectedFacultyId]);
 
   // Subtle live hero simulation motion on Home view (honors prefers-reduced-motion & background tabs)
-  useEffect(() => {
-    if (activeView !== 'home') return;
-    const motionQuery =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
-    if (motionQuery?.matches) return;
-
-    let rafId = 0;
-    let last = performance.now();
-
-    const startLoop = () => {
-      if (rafId || document.visibilityState === 'hidden' || motionQuery?.matches) return;
-      last = performance.now();
-      const step = (now: number) => {
-        if (document.visibilityState === 'hidden' || motionQuery?.matches) {
-          rafId = 0;
-          return;
-        }
-        const dt = Math.min(0.08, (now - last) / 1000);
-        last = now;
-        setHeroAnimPhase((p) => {
-          const nxt = p + dt * 0.12;
-          return nxt > 1 ? nxt - 1 : nxt;
-        });
-        rafId = requestAnimationFrame(step);
-      };
-      rafId = requestAnimationFrame(step);
-    };
-
-    const stopLoop = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
-
-    const onVisChange = () => {
-      if (document.visibilityState === 'hidden') stopLoop();
-      else startLoop();
-    };
-
-    const onMotionChange = (ev: MediaQueryListEvent) => {
-      if (ev.matches) stopLoop();
-      else startLoop();
-    };
-
-    startLoop();
-    document.addEventListener('visibilitychange', onVisChange);
-    motionQuery?.addEventListener('change', onMotionChange);
-    return () => {
-      stopLoop();
-      document.removeEventListener('visibilitychange', onVisChange);
-      motionQuery?.removeEventListener('change', onMotionChange);
-    };
-  }, [activeView]);
+  // Live Observatory animation is self-contained inside UniversityHomeView (paused off-screen)
+  // so the homepage entry cards and App shell never re-render at 60Hz.
 
   const getChapterProgress = (ch: Chapter) => {
     const done = ch.movies.filter((m, idx) => completedIds.includes(getModuleKey(ch.id, m.file, idx))).length;
@@ -1160,8 +1105,8 @@ export default function App() {
   }, [savedIds, data.chapters]);
 
   const viewLoadingFallback = (
-    <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2 animate-pulse">
-      <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+    <div className="uni-panel p-10 text-center space-y-2 animate-pulse">
+      <div className="text-sm font-semibold text-[#173B59] dark:text-[#E6EDF3]">
         {uiLang === 'fa' ? 'در حال بارگذاری ماژول تعاملی...' : 'Loading interactive module...'}
       </div>
     </div>
@@ -1520,7 +1465,6 @@ export default function App() {
               >
                 <UniversityHomeView
                   langMode={langMode}
-                  heroAnimPhase={heroAnimPhase}
                   chapters={data.chapters.map((ch) => {
                     const { done, total } = getChapterProgress(ch);
                     const disp = getChapterDisplay(ch);
@@ -2372,20 +2316,20 @@ export default function App() {
                 transition={{ duration: 0.16 }}
                 className="space-y-5"
               >
-                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                    <button type="button" onClick={openHome} className="hover:text-teal-700 cursor-pointer">
+                <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
+                    <button type="button" onClick={openHome} className="hover:text-[#173B59] dark:hover:text-white cursor-pointer">
                       {uiLang === 'fa' ? 'خانه' : 'Home'}
                     </button>
                     <span aria-hidden="true">/</span>
-                    <span className="text-slate-800 dark:text-slate-200 font-medium">
+                    <span className="text-[#1A242D] dark:text-white font-semibold">
                       {t('ضمائم و جداول جامع مهندسی', 'Engineering Reference Appendices')}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => openAssignments('finalexam')}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer"
+                    className="uni-btn-gold text-xs px-3.5 py-2 min-h-[38px]"
                   >
                     {t('آزمون از فرمول‌های ضمائم ←', 'Test Yourself on Appendices →')}
                   </button>
@@ -2491,20 +2435,20 @@ export default function App() {
                 transition={{ duration: 0.16 }}
                 className="space-y-4"
               >
-                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                    <button type="button" onClick={openHome} className="hover:text-teal-700 cursor-pointer">
+                <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
+                    <button type="button" onClick={openHome} className="hover:text-[#173B59] dark:hover:text-white cursor-pointer">
                       {uiLang === 'fa' ? 'خانه' : 'Home'}
                     </button>
                     <span aria-hidden="true">/</span>
-                    <span className="text-slate-800 dark:text-slate-200 font-medium">
+                    <span className="text-[#1A242D] dark:text-white font-semibold">
                       {t('استودیو انیمیشن‌های سه‌بعدی FEM و شکست', '3D FEM & Fracture Animation Studio')}
                     </span>
                   </div>
                   <button
                     type="button"
-                    onClick={openCalculators}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                    onClick={() => openCalculatorsTo('frame_2d')}
+                    className="uni-btn-primary text-xs px-3.5 py-2 min-h-[38px]"
                   >
                     {t('تحلیلگر قاب دوبعدی (FEM)', '2D Frame FEA Analyzer')}
                   </button>
@@ -2551,18 +2495,18 @@ export default function App() {
                 transition={{ duration: 0.16 }}
                 className="space-y-6"
               >
-                <div className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="uni-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5">
-                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                      <button type="button" onClick={openHome} className="hover:text-teal-700 cursor-pointer">
+                    <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
+                      <button type="button" onClick={openHome} className="hover:text-[#173B59] dark:hover:text-white cursor-pointer">
                         {uiLang === 'fa' ? 'خانه' : 'Home'}
                       </button>
                       <span aria-hidden="true">/</span>
-                      <span className="text-slate-800 dark:text-slate-200 font-medium">
+                      <span className="text-[#1A242D] dark:text-white font-semibold">
                         {t('نشان‌شده‌ها و پشتیبان', 'Saved & Backup')}
                       </span>
                     </div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                    <h1 className="uni-h1">
                       {t('ماژول‌های نشان‌شده و پشتیبان پیشرفت', 'Bookmarked Modules & Progress Backup')}
                     </h1>
                     <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -2960,8 +2904,8 @@ export default function App() {
                 {!globalQuery.trim() ? (
                   <div className="p-8 text-center text-xs text-[#647783] dark:text-[#94A8B6]">
                     {uiLang === 'fa'
-                      ? 'نام دانشکده، سرفصل درسی، آزمایشگاه محاسباتی (۰۱ تا ۲۷) یا کد ماژول (M1.1) را تایپ کنید.'
-                      : 'Type a faculty, subtopic, engineering solver (01–27), or module code (e.g. M1.1).'}
+                      ? 'نام دانشکده، سرفصل درسی، آزمایشگاه محاسباتی (۰۱ تا ۲۸) یا کد ماژول (M1.1) را تایپ کنید.'
+                      : 'Type a faculty, subtopic, engineering solver (01–28), or module code (e.g. M1.1).'}
                   </div>
                 ) : globalFacultyResults.length === 0 && globalCalcResults.length === 0 && globalResults.length === 0 ? (
                   <div className="p-8 text-center text-xs text-[#647783] dark:text-[#94A8B6]">
@@ -3003,7 +2947,7 @@ export default function App() {
                     {globalCalcResults.length > 0 && (
                       <div className="space-y-1">
                         <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                          {uiLang === 'fa' ? 'آزمایشگاه‌ها و ماشین‌حساب‌ها (۲۷)' : 'Engineering Calculators (27)'}
+                          {uiLang === 'fa' ? 'آزمایشگاه‌ها و ماشین‌حساب‌ها (۲۸)' : 'Engineering Calculators (28)'}
                         </div>
                         {globalCalcResults.slice(0, 6).map((calc) => (
                           <button

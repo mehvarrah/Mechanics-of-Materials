@@ -33,6 +33,18 @@ import {
 } from '../src/data/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../src/data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../src/data/fac04_core_curriculum';
+import { FAC10_CONSTRUCTION_LESSONS } from '../src/data/fac10_construction_lessons';
+import {
+  FAC10_CAREER_ROLES,
+  FAC10_COMPETENCIES,
+  FAC10_LAST_SCIENTIFIC_REVIEW,
+  FAC10_MODULES,
+  FAC10_TRACKS,
+  FAC10_VERIFIED_SOURCES,
+  FAC10_WORKSHOPS,
+} from '../src/data/fac10_core_curriculum';
+import { FAC10_RECALL_CARDS, FAC10_SKILL_NODES } from '../src/data/fac10_skills_data';
+import { FAC10_PORTFOLIO_CAPSTONES } from '../src/data/fac10_portfolio_projects';
 import { FAC05_CONCRETE_LESSONS } from '../src/data/fac05_concrete_lessons';
 import {
   FAC05_BIBLIOGRAPHY,
@@ -829,6 +841,96 @@ console.log('=== 9. Verifying Faculty 13 (General & Civil Engineering English â€
   }
   for (const sc of COACH_SPEAKING_SCENARIOS) {
     check(`FAC13 Coach Speaking ${sc.id} verified bib & 3 moves`, fac13BibIds.has(sc.sourceBibId) && sc.moves.length >= 3);
+  }
+}
+
+// ============================================================================
+// 10. Faculty 10 (CE-950 â€” Construction Engineering & Management) Integrity
+// ============================================================================
+{
+  const fac10 = UNIVERSITY_FACULTIES.find((f) => f.id === 'fac10');
+  const fac10LessonIds = new Set(Object.keys(FAC10_CONSTRUCTION_LESSONS));
+  const fac10SubtopicIds = new Set((fac10?.subtopics || []).map((s) => s.id));
+  const fac10ModuleCodes = new Set(FAC10_MODULES.map((m) => m.code));
+  const fac10SkillIds = new Set(FAC10_SKILL_NODES.map((n) => n.id));
+  const fac10WorkshopIds = new Set(FAC10_WORKSHOPS.map((w) => w.id));
+  const fac10TrackIds = new Set(FAC10_TRACKS.map((tr) => tr.id));
+
+  check(
+    'FAC10 core counts complete (13 tracks, 6 competencies, 34 modules/lessons/subtopics, 10 roles, 10 workshops, 18 skills, 43 recall cards, 3 capstones)',
+    FAC10_TRACKS.length === 13 &&
+      FAC10_COMPETENCIES.length === 6 &&
+      FAC10_MODULES.length === 34 &&
+      fac10LessonIds.size === 34 &&
+      fac10SubtopicIds.size === 34 &&
+      FAC10_CAREER_ROLES.length === 10 &&
+      FAC10_WORKSHOPS.length === 10 &&
+      FAC10_SKILL_NODES.length === 18 &&
+      FAC10_RECALL_CARDS.length === 43 &&
+      FAC10_PORTFOLIO_CAPSTONES.length === 3 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(FAC10_LAST_SCIENTIFIC_REVIEW)
+  );
+
+  assertUniqueIds('FAC10_MODULES', FAC10_MODULES.map((m) => m.code));
+  assertUniqueIds('FAC10_SKILL_NODES', FAC10_SKILL_NODES.map((n) => n.id));
+  assertUniqueIds('FAC10_RECALL_CARDS', FAC10_RECALL_CARDS.map((c) => c.id));
+  assertUniqueIds('FAC10_CAREER_ROLES', FAC10_CAREER_ROLES.map((r) => r.id));
+  assertUniqueIds('FAC10_WORKSHOPS', FAC10_WORKSHOPS.map((w) => w.id));
+  assertUniqueIds('FAC10_VERIFIED_SOURCES', FAC10_VERIFIED_SOURCES.map((s) => s.id));
+  assertUniqueIds('FAC10_PORTFOLIO_CAPSTONES', FAC10_PORTFOLIO_CAPSTONES.map((c) => c.id));
+
+  for (const mod of FAC10_MODULES) {
+    check(
+      `FAC10 module ${mod.code} links active lesson, valid track & prereqs`,
+      Boolean(mod.existingLessonId && fac10LessonIds.has(mod.existingLessonId)) &&
+        fac10TrackIds.has(mod.trackId) &&
+        mod.prereqCodes.every((p) => fac10ModuleCodes.has(p))
+    );
+  }
+
+  for (const [lid, les] of Object.entries(FAC10_CONSTRUCTION_LESSONS)) {
+    check(
+      `FAC10 lesson ${lid} mapped to subtopic with bilingual content, mistakes & references`,
+      fac10SubtopicIds.has(lid) &&
+        Boolean(les.titleFa && les.titleEn && les.introductionFa && les.summaryFa) &&
+        les.conceptualExplanationFa.length >= 1 &&
+        les.commonMistakesFa.length >= 1 &&
+        les.references.length >= 1
+    );
+    les.formulas.forEach((fm, idx) => {
+      checkKatexStrict(`KaTeX FAC10 lesson ${lid}.formulas[${idx}]`, fm.latex);
+    });
+  }
+
+  for (const role of FAC10_CAREER_ROLES) {
+    check(
+      `FAC10 career role ${role.id} maps only valid module codes`,
+      role.requiredModuleCodes.length >= 4 &&
+        role.requiredModuleCodes.every((c) => fac10ModuleCodes.has(c))
+    );
+  }
+
+  for (const node of FAC10_SKILL_NODES) {
+    check(
+      `FAC10 skill node ${node.id} has valid prereqs & module codes`,
+      node.prereqNodeIds.every((pid) => fac10SkillIds.has(pid)) &&
+        node.moduleCodes.length >= 1 &&
+        node.moduleCodes.every((c) => fac10ModuleCodes.has(c))
+    );
+  }
+
+  for (const src of FAC10_VERIFIED_SOURCES) {
+    check(
+      `FAC10 verified source ${src.id} has HTTPS officialUrl & ISO verifiedDate`,
+      src.officialUrl.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(src.verifiedDate)
+    );
+  }
+
+  for (const cap of FAC10_PORTFOLIO_CAPSTONES) {
+    check(
+      `FAC10 capstone ${cap.id} links valid workshops & steps`,
+      cap.steps.length >= 3 && cap.linkedWorkshopIds.every((wid) => fac10WorkshopIds.has(wid))
+    );
   }
 }
 

@@ -118,13 +118,13 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Breadcrumb & Quick Actions */}
-      <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex items-center gap-2">
+      <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="uni-kicker flex items-center gap-2">
           <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
             {uiLang === 'fa' ? 'خانه دانشگاه' : 'University Home'}
           </button>
           <span aria-hidden="true">/</span>
-          <span className="text-[#173B59] dark:text-slate-200 font-semibold">
+          <span className="text-[#173B59] dark:text-[#E6EDF3] font-semibold">
             {t('پیش‌فصل ۰ · اصلاً مهندسی عمران چیست؟', 'Pre-Chapter 0 · What Is Civil Engineering?')}
           </span>
         </div>
@@ -132,7 +132,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenFaculty('fac01')}
-          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="uni-btn-gold"
         >
           <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
           {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
@@ -140,9 +140,9 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       </div>
 
       {/* Hero Narrative for High-School Graduates */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
+      <section className="uni-panel p-5 sm:p-8 space-y-6">
         <div className="space-y-3 max-w-4xl">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+          <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
             <GraduationCap className="w-4 h-4 text-[#D49A42]" />
             <span>
               {t(
@@ -152,7 +152,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#173B59] dark:text-white leading-tight [text-wrap:balance]">
+          <h1 className="uni-h1 sm:text-3xl">
             {langMode === 'en'
               ? 'What Is Civil Engineering — Explained From Zero for High-School Graduates'
               : 'اصلاً «مهندسی عمران» چیست و از فیزیک دبیرستان چطور به ساخت شهر می‌رسیم؟'}

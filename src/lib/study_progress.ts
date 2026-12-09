@@ -280,11 +280,11 @@ export function buildFacultyCurriculum(
       let groupFa =
         facultyId === 'fac01'
           ? 'الف · دروس استاتیک (۷ درس جامع)'
-          : 'دروس تخصصی ۱۶بخشی';
+          : 'درسنامه‌های تخصصی';
       let groupEn =
         facultyId === 'fac01'
           ? 'Part A · Statics (7 Comprehensive Lessons)'
-          : 'Core 16-Section Curriculum';
+          : 'Core University Curriculum';
 
       if (facultyId === 'fac05') {
         const primarySub = faculty.subtopics.find((s) => s.id === lid) || sub;

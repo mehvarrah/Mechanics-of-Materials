@@ -17,6 +17,11 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import {
+  UniversityHubHeader,
+  UniversityHubShell,
+  UniversityTabBar,
+} from './UniversityUiPrimitives';
 import { FAC13_SKILL_TREE } from '../data/fac13_placement_and_skills';
 import type {
   CivilDomainId,
@@ -401,82 +406,70 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
   );
 
   return (
-    <section
+    <UniversityHubShell
       id="english-core-hub-workspace"
-      aria-label={
+      ariaLabel={
         isEnOnly
           ? 'Faculty of General and Civil Engineering English Hub'
           : 'هاب دانشکده زبان انگلیسی عمومی و تخصصی عمران'
       }
-      className="space-y-6 scroll-mt-24"
+      className="scroll-mt-24"
     >
-      {/* Top Interactive Studio Bar + Workspace Tabs */}
-      <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1 max-w-2xl">
-            <p className="text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
-              {isEnOnly ? (
-                <>
-                  <span dir="ltr" className="inline-block whitespace-nowrap">ENG-000</span>
-                  {' · English-Only Interactive Workspace · '}
-                  <span dir="ltr" className="inline-block whitespace-nowrap">CEFR Pre-A1–C2</span>
-                  {' · 7 Civil ESP Domains · M.Sc. 1264'}
-                </>
-              ) : (
-                <>
-                  <span dir="ltr" className="inline-block whitespace-nowrap">ENG-000</span>
-                  {' · میز کار تعاملی زبان انگلیسی · '}
-                  <span dir="ltr" className="inline-block whitespace-nowrap">Pre-A1</span>
-                  {' تا '}
-                  <span dir="ltr" className="inline-block whitespace-nowrap">C2</span>
-                  {' · ۷ گرایش عمران · ارشد ۱۲۶۴'}
-                </>
-              )}
-            </p>
-            <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-slate-100 leading-snug">
-              {isEnOnly
-                ? 'General & Civil English Learning Studio (Zero Locking Hearts · Real Progress)'
-                : (
-                  <>
-                    استودیوی یادگیری زبان انگلیسی و مرور فاصله‌دار{' '}
-                    <span dir="ltr" className="inline-block whitespace-nowrap">SM-2</span>
-                  </>
-                )}
-            </h2>
-          </div>
-
-          {/* Speech Accent & Speed Controls */}
+      {/* Unified Studio Header + Speech Preferences */}
+      <UniversityHubHeader
+        code="ENG-000"
+        kickerLabel={
+          isEnOnly
+            ? 'CEFR Pre-A1–C2 · 7 Civil ESP Domains · M.Sc. 1264'
+            : 'میز کار تعاملی زبان انگلیسی · Pre-A1 تا C2 · ۷ گرایش عمران · ارشد ۱۲۶۴'
+        }
+        title={
+          isEnOnly
+            ? 'General & Civil English Learning Studio (SM-2 Spaced Repetition)'
+            : (
+              <>
+                استودیوی یادگیری زبان انگلیسی و مرور فاصله‌دار{' '}
+                <span dir="ltr" className="inline-block whitespace-nowrap">SM-2</span>
+              </>
+            )
+        }
+        description={
+          isEnOnly
+            ? 'Master General English (Pre-A1 to C2), 7 Civil Engineering ESP domains, interactive listening/speaking drills, and M.Sc. 1264 exam passages with SM-2 spaced repetition.'
+            : 'آموزش یکپارچه انگلیسی عمومی (از پایه تا C2)، زبان تخصصی ۷ گرایش مهندسی عمران، تمرین شنیداری و تلفظ با مرور فاصله‌دار علمی SM-2 و آمادگی آزمون ارشد ۱۲۶۴.'
+        }
+        actions={
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-              <Volume2 className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1 text-[#647783] dark:text-[#94A8B6]">
+              <Volume2 className="w-3.5 h-3.5 text-[#D49A42]" />
               {isEnOnly ? 'Voice:' : 'لهجه تلفظ:'}
             </span>
-            <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D1C29]">
+            <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
               {(['en-US', 'en-GB'] as const).map((acc) => (
                 <button
                   key={acc}
                   type="button"
                   onClick={() => handleSpeechPrefChange({ accentPreference: acc })}
-                  className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`ios-tab-press min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     learner.accentPreference === acc
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#173B59] text-white'
+                      : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
                   }`}
                 >
                   {acc === 'en-US' ? 'US' : 'UK'}
                 </button>
               ))}
             </div>
-            <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D1C29]">
+            <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
               {([0.75, 1, 1.15] as const).map((rate) => (
                 <button
                   key={rate}
                   type="button"
                   onClick={() => handleSpeechPrefChange({ speechRate: rate })}
-                  className={`px-2 py-1 rounded-md font-mono font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`ios-tab-press min-h-[34px] px-2 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     learner.speechRate === rate
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#173B59] text-white'
+                      : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
                   }`}
                 >
                   {rate}x
@@ -484,67 +477,29 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
               ))}
             </div>
           </div>
-        </div>
+        }
+      />
 
-        {/* Navigation Tabs (WAI-ARIA Keyboard Accessible) */}
-        <div
-          role="tablist"
-          aria-label={isEnOnly ? 'English Faculty Sections' : 'بخش‌های دانشکده زبان'}
-          className="flex flex-wrap items-center gap-1 pt-3 border-t border-slate-100 dark:border-slate-800"
-          onKeyDown={(e) => {
-            const idx = tabs.findIndex((t) => t.id === activeTab);
-            if (idx < 0) return;
-            const isRtl = !isEnOnly;
-            let nextIdx: number | null = null;
-            if (e.key === 'ArrowRight') {
-              nextIdx = (idx + (isRtl ? -1 : 1) + tabs.length) % tabs.length;
-            } else if (e.key === 'ArrowLeft') {
-              nextIdx = (idx + (isRtl ? 1 : -1) + tabs.length) % tabs.length;
-            } else if (e.key === 'Home') {
-              nextIdx = 0;
-            } else if (e.key === 'End') {
-              nextIdx = tabs.length - 1;
-            }
-            if (nextIdx !== null) {
-              e.preventDefault();
-              const target = tabs[nextIdx];
-              setActiveTab(target.id);
-              const el = document.getElementById(`fac13-tab-${target.id}`);
-              el?.focus();
-            }
-          }}
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`fac13-tab-${tab.id}`}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                tabIndex={active ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42] ${
-                  active
-                    ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                    : 'bg-slate-100/80 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-                }`}
-              >
-                {tab.icon}
-                <span>{isEnOnly ? tab.en : tab.fa}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* Unified Single-Row Scrollable Navigation Tabs (WAI-ARIA Keyboard Accessible) */}
+      <UniversityTabBar
+        idPrefix="fac13-tab"
+        ariaLabel={isEnOnly ? 'English Faculty Sections' : 'بخش‌های دانشکده زبان'}
+        isRtl={!isEnOnly}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          icon: tab.icon,
+          label: isEnOnly ? tab.en : tab.fa,
+        }))}
+      />
 
       {/* ===================== TAB 1: DASHBOARD ===================== */}
       {activeTab === 'dashboard' && (
         <div className="space-y-6">
           {/* 4 Real Metric Cards (Zero Fabricated Numbers) */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
+            <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-1.5">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {isEnOnly ? 'Estimated CEFR Level' : 'سطح فعلی CEFR'}
               </div>
@@ -564,7 +519,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
+            <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-1.5">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {isEnOnly ? 'Meaningful XP & Daily Goal' : 'امتیاز یادگیری (XP) و هدف روزانه'}
               </div>
@@ -584,7 +539,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
+            <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-1.5">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-[#D49A42]" />
                 <span>{isEnOnly ? 'Active Study Streak' : 'استمرار روزانه (Streak)'}</span>
@@ -599,7 +554,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-1.5">
+            <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-1.5">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {isEnOnly ? 'Accuracy & Smart Review' : 'دقت واقعی و مرور هوشمند'}
               </div>
@@ -620,7 +575,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
 
           {/* Primary Action & Daily Quests Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 flex flex-col justify-between gap-5">
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
                   <Target className="w-4 h-4" />
@@ -693,7 +648,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
             </div>
 
             {/* Daily Quests */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+            <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#D49A42]" />
@@ -745,7 +700,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
           />
 
           {/* Achievements + Phased Rollout Transparency */}
-          <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#D49A42]" />
@@ -765,7 +720,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                     className={`rounded-xl border p-3.5 space-y-1 ${
                       isUnlocked
                         ? 'border-[#D49A42]/70 bg-[#FDF9F0] dark:bg-[#1A2D3F]'
-                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0D1C29] opacity-75'
+                        : 'border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0D1C29] opacity-75'
                     }`}
                   >
                     <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center justify-between gap-1">
@@ -784,7 +739,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
           </div>
 
           {/* All 7 Phases Complete Status Note */}
-          <div className="bg-slate-50 dark:bg-[#0D1C29] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-slate-50 dark:bg-[#0D1C29] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
               <BookOpen className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] mt-0.5 shrink-0" />
               <span>
@@ -915,6 +870,6 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
 
       {/* ===================== TAB 9: VERIFIED LIBRARY ===================== */}
       {activeTab === 'library' && <EnglishBibliographyView langMode={langMode} />}
-    </section>
+    </UniversityHubShell>
   );
 };

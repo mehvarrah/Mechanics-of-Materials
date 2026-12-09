@@ -15,6 +15,7 @@ import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
+import { solveDelayAndProlongation } from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionContractsTab =
   | 'con_delivery_tender'
@@ -271,6 +272,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
   const [nonCritDelay, setNonCritDelay] = useState<number>(12);
   const [nonCritFloat, setNonCritFloat] = useState<number>(20);
   const [dailyProlongRate, setDailyProlongRate] = useState<number>(12);
+  const [dailyLdRate, setDailyLdRate] = useState<number>(10);
 
   // Workshop 7 calculations
   const tenderEval = useMemo(() => {
@@ -310,7 +312,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
     return { noticeLimit, detailLimit, noticeOnTime, detailOnTime };
   }, [awareDay, noticeSentDay, detailSentDay]);
 
-  // Workshop 8 Concurrent Delay calculations
+  // Workshop 8 Concurrent Delay + Clause 50 Liquidated Damages (via pure SCL/4311 solver)
   const delayStats = useMemo(() => {
     const eS = Math.max(0, Math.min(empStart, empEnd));
     const eE = Math.max(eS, empEnd);
@@ -321,16 +323,19 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
     const conTotal = cE - cS;
     const overlapStart = Math.max(eS, cS);
     const overlapEnd = Math.min(eE, cE);
-    const concurrentDays = Math.max(0, overlapEnd - overlapStart);
 
-    const soleEmpDays = Math.max(0, empTotal - concurrentDays);
-    const soleConDays = Math.max(0, conTotal - concurrentDays);
-    const nonCritEot = Math.max(0, nonCritDelay - nonCritFloat);
-
-    const netEotDays = empTotal + Math.max(0, forceMajeureSole) + nonCritEot;
-    const revisedContractEnd = baseDuration + netEotDays;
-    const compensableDays = soleEmpDays + nonCritEot;
-    const prolongationAmount = compensableDays * Math.max(0, dailyProlongRate);
+    const solved = solveDelayAndProlongation({
+      baseDuration,
+      empStart: eS,
+      empDur: empTotal,
+      conStart: cS,
+      conDur: conTotal,
+      forceMajeureSole,
+      nonCritFloat,
+      nonCritEmployerDelay: nonCritDelay,
+      dailyOverhead: dailyProlongRate,
+      dailyLiquidatedDamages: dailyLdRate,
+    });
 
     return {
       eS,
@@ -341,14 +346,16 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
       conTotal,
       overlapStart,
       overlapEnd,
-      concurrentDays,
-      soleEmpDays,
-      soleConDays,
-      nonCritEot,
-      netEotDays,
-      revisedContractEnd,
-      compensableDays,
-      prolongationAmount,
+      concurrentDays: solved.concurrentDays,
+      soleEmpDays: solved.soleEmpDays,
+      soleConDays: solved.soleConDays,
+      nonCritEot: solved.nonCritEot,
+      netEotDays: solved.netEotDays,
+      revisedContractEnd: solved.revisedCompletion,
+      compensableDays: solved.compensableDays,
+      prolongationAmount: solved.prolongationCost,
+      liquidatedDamagesCost: solved.liquidatedDamagesCost,
+      netFinancialSettlement: solved.netFinancialSettlement,
     };
   }, [
     baseDuration,
@@ -360,6 +367,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
     nonCritDelay,
     nonCritFloat,
     dailyProlongRate,
+    dailyLdRate,
   ]);
 
   const updateBidder = (id: string, patch: Partial<TenderBidder>) => {
@@ -521,7 +529,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
               className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
             >
               <Calculator className="w-3.5 h-3.5" />
-              <span>{t('ابزار ۲۶', 'Tool #26')}</span>
+              <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
             </button>
           )}
         </div>
@@ -1124,7 +1132,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#4A6170] dark:text-[#94A8B6]">{t('تاخیر فعالیت غیربحرانی', 'Non-Critical Delay (d)')}</span>
+                <span className="font-semibold text-[#4A6170] dark:text-[#94A8B6]">{t('تاخیر کارفرما روی فعالیت غیربحرانی (d)', 'Employer Non-Critical Delay (d)')}</span>
                 <input
                   type="number"
                   min={0}
@@ -1141,6 +1149,19 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                   min={0}
                   value={nonCritFloat}
                   onChange={(e) => setNonCritFloat(Math.max(0, Number(e.target.value) || 0))}
+                  dir="ltr"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] font-mono-tabular"
+                />
+              </label>
+              <label className="space-y-1 sm:col-span-2 lg:col-span-3">
+                <span className="font-semibold text-[#4A6170] dark:text-[#94A8B6]">
+                  {t('نرخ خسارت تأخیر غیرمجاز روزانه (ماده ۵۰ نشریه ۴۳۱۱ / LD فرضی)', 'Daily Liquidated Damages Rate (Pub. 4311 Clause 50 / Hypothetical M-units)')}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={dailyLdRate}
+                  onChange={(e) => setDailyLdRate(Math.max(0, Number(e.target.value) || 0))}
                   dir="ltr"
                   className="w-full px-2.5 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] font-mono-tabular"
                 />
@@ -1222,9 +1243,10 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#173B59] dark:bg-[#1E476A] text-white p-3">
-                  <div className="text-[10px] text-white/80">{t('هزینه بالاسری قابل مطالبه', 'Prolongation Claim')}</div>
+                  <div className="text-[10px] text-white/80">{t('تراز مالی (بالاسری − جریمه ۵۰)', 'Net Settlement (Claim − LD)')}</div>
                   <div dir="ltr" className="text-lg font-black font-mono-tabular text-[#E1AE5F]">
-                    {delayStats.prolongationAmount.toLocaleString('en-US')} M
+                    {delayStats.netFinancialSettlement >= 0 ? '+' : ''}
+                    {delayStats.netFinancialSettlement.toLocaleString('en-US')} M
                   </div>
                 </div>
               </div>
@@ -1233,8 +1255,8 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <span>
                   {t(
-                    `پایان مجاز تمدیدشده: روز ${delayStats.revisedContractEnd}. فعالیت غیربحرانی با شناوری ${nonCritFloat} روز تنها ${delayStats.nonCritEot} روز EOT تولید کرد و ${delayStats.compensableDays} روز غیرهم‌زمان مشمول مطالبه مالی است.`,
-                    `Revised completion = Day ${delayStats.revisedContractEnd}. Non-critical delay generated ${delayStats.nonCritEot}d EOT after float absorption; ${delayStats.compensableDays} sole EC days carry prolongation cost.`
+                    `پایان مجاز تمدیدشده: روز ${delayStats.revisedContractEnd}. مطالبه بالاسری کارفرما (${delayStats.compensableDays} روز): +${delayStats.prolongationAmount.toLocaleString('en-US')} M | خسارت تأخیر غیرمجاز ماده ۵۰ (${delayStats.soleConDays} روز): −${delayStats.liquidatedDamagesCost.toLocaleString('en-US')} M.`,
+                    `Revised completion = Day ${delayStats.revisedContractEnd}. Employer Prolongation (${delayStats.compensableDays}d): +${delayStats.prolongationAmount.toLocaleString('en-US')} M | Contractor Clause 50 LD (${delayStats.soleConDays}d): −${delayStats.liquidatedDamagesCost.toLocaleString('en-US')} M.`
                   )}
                 </span>
               </div>

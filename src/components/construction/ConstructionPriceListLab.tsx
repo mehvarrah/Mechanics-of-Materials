@@ -152,19 +152,19 @@ const TRAINING_PRICE_ITEMS: TrainingScheduleTemplate[] = [
   {
     id: 'itm_earth_cut',
     disciplineId: 'abnieh_742948',
-    sampleRefCode: 'ABN-1404 · Ch.02 (Training)',
-    chapterFa: 'فصل ۰۲ · عملیات خاکی با ماشین',
-    chapterEn: 'Ch. 02 · Machine Earthwork',
+    sampleRefCode: 'ABN-1404 · Ch.03 (Training)',
+    chapterFa: 'فصل ۰۳ · عملیات خاکی با ماشین',
+    chapterEn: 'Ch. 03 · Machine Earthwork',
     titleFa: 'خاکبرداری پی و گودبرداری با ماشین در زمین معمولی (حجم درجا BCM)',
     titleEn: 'Machine foundation excavation in normal soil (Bank m³)',
     unit: 'm³',
     hypotheticalRateM: 0.28,
-    preambleRuleFa: 'ملاک اندازه‌گیری حجم هندسی درجا (`BCM`) با حریم کارگاهی مجاز مقدمه؛ تبدیل تورم برای حمل جداست.',
-    preambleRuleEn: 'Measured strictly in bank volume (`BCM`) inside allowable working clearance; haul beyond site limit priced separately.',
+    preambleRuleFa: 'ملاک اندازه‌گیری حجم هندسی درجا (`BCM`) با حریم کارگاهی مجاز مقدمه؛ تبدیل تورم برای حمل جداست (فصل ۰۲ مختص عملیات خاکی با دست است).',
+    preambleRuleEn: 'Measured strictly in bank volume (`BCM`) inside allowable working clearance; haul beyond site limit priced separately (Ch. 02 is manual earthwork).',
     deemedIncludedFa: 'ریگلاژ سطح، جمع‌آوری و بارگیری روی وسیله حمل کوتاه‌برد در محل کارگاه',
     deemedIncludedEn: 'Trimming, loosening, and on-site short-haul loading',
-    defaultCitationFa: 'مطابق بند مقدمه فصل ۰۲ ابنیه ۱۴۰۴ (حجم هندسی گود BCM)',
-    defaultCitationEn: 'Per 1404 Building Ch. 02 Preamble (net bank pit geometry)',
+    defaultCitationFa: 'مطابق بند مقدمه فصل ۰۳ ابنیه ۱۴۰۴ (عملیات خاکی با ماشین — حجم هندسی گود BCM)',
+    defaultCitationEn: 'Per 1404 Building Ch. 03 Preamble (machine earthwork — net bank pit geometry)',
   },
   {
     id: 'itm_conc_rc',
@@ -186,9 +186,9 @@ const TRAINING_PRICE_ITEMS: TrainingScheduleTemplate[] = [
   {
     id: 'itm_formwork',
     disciplineId: 'abnieh_742948',
-    sampleRefCode: 'ABN-1404 · Ch.06 (Training)',
-    chapterFa: 'فصل ۰۶ · قالب‌بندی',
-    chapterEn: 'Ch. 06 · Formwork',
+    sampleRefCode: 'ABN-1404 · Ch.05/06 (Training)',
+    chapterFa: 'فصل ۰۵ (چوبی) / ۰۶ (فلزی) · قالب‌بندی',
+    chapterEn: 'Ch. 05 (Timber) / Ch. 06 (Steel) · Formwork',
     titleFa: 'قالب‌بندی چوبی یا فلزی سطوح در تماس مستقیم با بتن (ستون، جان تیر، زیر دال)',
     titleEn: 'Contact formwork across wetted concrete faces (columns, hanging beam webs, slab soffits)',
     unit: 'm²',
@@ -197,8 +197,8 @@ const TRAINING_PRICE_ITEMS: TrainingScheduleTemplate[] = [
     preambleRuleEn: 'Measure strictly wetted contact concrete faces; open slab tops and blinding-supported footing bottoms excluded.',
     deemedIncludedFa: 'روغن قالب، سیم‌بندی، گوه، پشت‌بند و داربست پایه تا ارتفاع مجاز مقدمه',
     deemedIncludedEn: 'Form release oil, tie wires, wedges, props & standard-height shoring',
-    defaultCitationFa: 'مطابق مقدمه فصل ۰۶ ابنیه ۱۴۰۴ (سطح تماس خالص؛ روغن و مهاربند مشمول بهاست)',
-    defaultCitationEn: 'Per 1404 Building Ch. 06 Preamble (contact surface; ties/oil included)',
+    defaultCitationFa: 'مطابق مقدمه فصول ۰۵ و ۰۶ ابنیه ۱۴۰۴ (سطح تماس خالص؛ روغن و مهاربند مشمول بهاست)',
+    defaultCitationEn: 'Per 1404 Building Ch. 05 & 06 Preambles (contact surface; ties/oil included)',
   },
   {
     id: 'itm_rebar_light',
@@ -718,7 +718,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors"
             >
               <Calculator className="w-3.5 h-3.5" />
-              <span>{t('ابزار ۲۶', 'Tool #26')}</span>
+              <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
             </button>
           )}
         </div>

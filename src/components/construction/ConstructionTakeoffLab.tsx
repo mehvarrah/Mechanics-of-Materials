@@ -15,6 +15,12 @@ import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
+import {
+  solveBbsSchedule,
+  solveConcreteAndFormworkQto,
+  solveMasonryQtoWithThreshold,
+  type RebarHookType,
+} from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionTakeoffTab =
   | 'blueprint_grid'
@@ -141,11 +147,13 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
   const [soilSwellPct, setSoilSwellPct] = useState(25);
   const [soilShrinkPct, setSoilShrinkPct] = useState(12);
 
-  // BBS Quick Line Check
-  const [bbsDiaMm, setBbsDiaMm] = useState<12 | 16 | 20 | 25>(16);
+  // BBS Quick Line Check (including Φ8/Φ10 Ch.07 light stirrup band + ACI 318/Code 9 standard hooks)
+  const [bbsDiaMm, setBbsDiaMm] = useState<8 | 10 | 12 | 16 | 20 | 25>(16);
   const [bbsBarCount, setBbsBarCount] = useState(85);
   const [bbsCutLenM, setBbsCutLenM] = useState(6.4);
   const [bbsLapAddM, setBbsLapAddM] = useState(0.65);
+  const [bbsHookType, setBbsHookType] = useState<RebarHookType>('90_deg');
+  const [bbsHookEnds, setBbsHookEnds] = useState<0 | 1 | 2>(2);
 
   // Discrepancy audit interactive answers
   const [auditedCases, setAuditedCases] = useState<Record<string, 'flagged_error' | 'marked_ok'>>({});
@@ -166,6 +174,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
   const [openingW_M, setOpeningW_M] = useState(1.8);
   const [openingH_M, setOpeningH_M] = useState(1.5);
   const [deductOpenings, setDeductOpenings] = useState(true);
+  const [smallOpeningThresholdM2, setSmallOpeningThresholdM2] = useState(0.5);
   const [masonryWastePct, setMasonryWastePct] = useState(5);
 
   // Tab 4: Infrastructure & MEP Technical Office QTO
@@ -179,55 +188,76 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
   const [ductSheetKgM2, setDuctSheetKgM2] = useState(7.85);
   const [ductWastagePct, setDuctWastagePct] = useState(12);
 
-  // Concrete & Formwork Computations
+  // Concrete & Formwork Computations (via pure verified engineering solver)
   const concreteCalc = useMemo(() => {
-    const colW = colSideCm / 100;
-    const colVol = colCount * colW * colW * clearHeightM;
-    const colForm = colCount * (4 * colW) * clearHeightM;
+    const qto = solveConcreteAndFormworkQto({
+      colCount,
+      colWidthCm: colSideCm,
+      colHeightM: clearHeightM,
+      beamTotalLenM,
+      beamWidthCm,
+      beamTotalDepthCm,
+      slabAreaM2,
+      slabThickCm,
+      concreteWastePct,
+      deductJointOverlaps,
+    });
 
-    const bW = beamWidthCm / 100;
-    const bD_full = beamTotalDepthCm / 100;
-    const sT = slabThickCm / 100;
+    const grossQto = solveConcreteAndFormworkQto({
+      colCount,
+      colWidthCm: colSideCm,
+      colHeightM: clearHeightM,
+      beamTotalLenM,
+      beamWidthCm,
+      beamTotalDepthCm,
+      slabAreaM2,
+      slabThickCm,
+      concreteWastePct,
+      deductJointOverlaps: false,
+    });
 
-    // Clear beam hanging web depth below slab
-    const bD_eff = deductJointOverlaps ? Math.max(0.05, bD_full - sT) : bD_full;
-    const beamVol = beamTotalLenM * bW * bD_eff;
-    const beamForm = beamTotalLenM * (bW + 2 * bD_eff);
-
-    const slabVol = slabAreaM2 * sT;
-    const slabForm = Math.max(0, slabAreaM2 - (deductJointOverlaps ? beamTotalLenM * bW * 0.45 : 0));
-
-    const netTotalM3 = colVol + beamVol + slabVol;
-    const grossOverlapVolM3 =
-      colVol + beamTotalLenM * bW * bD_full + slabVol;
-    const overlapDiffM3 = Math.max(0, grossOverlapVolM3 - netTotalM3);
-    const orderTotalM3 = netTotalM3 * (1 + concreteWastePct / 100);
-    const totalFormworkM2 = colForm + beamForm + slabForm;
+    const overlapDiffM3 = Math.max(0, grossQto.totalConcreteM3 - qto.totalConcreteM3);
 
     // Earthwork conversions
     const lcmM3 = soilBankM3 * (1 + soilSwellPct / 100);
     const ccmM3 = soilBankM3 * Math.max(0.5, 1 - soilShrinkPct / 100);
 
-    // BBS math
-    const unitMassKgM = (bbsDiaMm * bbsDiaMm) / 162.2;
-    const effectiveCutM = bbsCutLenM + bbsLapAddM;
-    const bbsTotalKg = bbsBarCount * effectiveCutM * unitMassKgM;
-    const steelIntensityKgM3 = netTotalM3 > 0 ? bbsTotalKg / netTotalM3 : 0;
+    // BBS math with ACI 318 / Code 9 seismic hooks & Iranian Ch. 07 diameter band split
+    const bbs = solveBbsSchedule([
+      {
+        id: 'main_line',
+        labelFa: 'قلم آرماتور',
+        labelEn: 'Rebar Line',
+        diaMm: bbsDiaMm,
+        count: bbsBarCount,
+        netLengthM: bbsCutLenM,
+        hookType: bbsHookType,
+        hookEnds: bbsHookEnds,
+        extraLapM: bbsLapAddM,
+      },
+    ]);
+    const row = bbs.rows[0];
+    const steelIntensityKgM3 = qto.totalConcreteM3 > 0 ? bbs.totalWeightKg / qto.totalConcreteM3 : 0;
 
     return {
-      colVol,
-      beamVol,
-      slabVol,
-      netTotalM3,
-      grossOverlapVolM3,
+      colVol: qto.colVolM3,
+      beamVol: qto.beamVolM3,
+      slabVol: qto.slabVolM3,
+      netTotalM3: qto.totalConcreteM3,
+      grossOverlapVolM3: grossQto.totalConcreteM3,
       overlapDiffM3,
-      orderTotalM3,
-      totalFormworkM2,
+      orderTotalM3: qto.orderConcreteM3,
+      totalFormworkM2: qto.totalFormM2,
+      overlapDeductedM2: qto.overlapDeductedM2,
+      isHiddenOrFlatBeam: qto.isHiddenOrFlatBeam,
       lcmM3,
       ccmM3,
-      unitMassKgM,
-      effectiveCutM,
-      bbsTotalKg,
+      unitMassKgM: row.kgPerM,
+      hookAllowanceEachM: row.hookAllowanceEachM,
+      effectiveCutM: row.cutLengthM,
+      bbsTotalKg: bbs.totalWeightKg,
+      needsStockSplice: row.needsStockSplice,
+      chapter07Tier: row.chapter07Tier,
       steelIntensityKgM3,
     };
   }, [
@@ -248,6 +278,8 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
     bbsBarCount,
     bbsCutLenM,
     bbsLapAddM,
+    bbsHookType,
+    bbsHookEnds,
   ]);
 
   const steelArchCalc = useMemo(() => {
@@ -256,18 +288,25 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
     const totalPlateNetKg = singlePlateKg * plateCount;
     const totalPlateGrossKg = totalPlateNetKg * (1 + plateCutScrapPct / 100);
 
-    const grossWallM2 = wallLenM * wallHeightM;
-    const openingsM2 = openingCount * openingW_M * openingH_M;
-    const netWallM2 = deductOpenings ? Math.max(0, grossWallM2 - openingsM2) : grossWallM2;
-    const orderWallM2 = netWallM2 * (1 + masonryWastePct / 100);
+    const masonry = solveMasonryQtoWithThreshold({
+      wallLenM,
+      wallHeightM,
+      openingCount: deductOpenings ? openingCount : 0,
+      openingWidthM: openingW_M,
+      openingHeightM: openingH_M,
+      smallOpeningThresholdM2,
+    });
+    const orderWallM2 = masonry.netWallAreaM2 * (1 + masonryWastePct / 100);
 
     return {
       singlePlateKg,
       totalPlateNetKg,
       totalPlateGrossKg,
-      grossWallM2,
-      openingsM2,
-      netWallM2,
+      grossWallM2: masonry.grossAreaM2,
+      singleOpeningAreaM2: masonry.singleOpeningAreaM2,
+      openingsM2: masonry.deductedOpeningsAreaM2,
+      smallOpeningExempt: deductOpenings && masonry.smallOpeningExempt,
+      netWallM2: masonry.netWallAreaM2,
       orderWallM2,
     };
   }, [
@@ -282,6 +321,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
     openingW_M,
     openingH_M,
     deductOpenings,
+    smallOpeningThresholdM2,
     masonryWastePct,
   ]);
 
@@ -376,7 +416,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#D49A42]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('بازکردن مد ۳ ابزار ۲۶', 'Open Tool #26 Mode 3')}</span>
+              <span>{t('آزمایشگاه متره بتن و میلگرد', 'Open Take-Off Lab')}</span>
             </button>
           )}
           <button
@@ -948,7 +988,12 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                         <td className="py-2 ps-3 text-end font-bold">{concreteCalc.orderTotalM3.toFixed(2)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 pe-3 font-sans text-[#173B59] dark:text-white">{t('جمع سطح تماس قالب‌بندی', 'Total Contact Formwork Area')}</td>
+                        <td className="py-2 pe-3 font-sans text-[#173B59] dark:text-white">
+                          {t(
+                            `جمع سطح تماس قالب‌بندی (کسر دقیق همپوشانی: ${concreteCalc.overlapDeductedM2.toFixed(1)} m²)`,
+                            `Total Contact Formwork (Exact Overlap Deducted: ${concreteCalc.overlapDeductedM2.toFixed(1)} m²)`
+                          )}
+                        </td>
                         <td className="py-2 px-3 text-[#647783]">m²</td>
                         <td className="py-2 ps-3 text-end font-bold">{concreteCalc.totalFormworkM2.toFixed(1)}</td>
                       </tr>
@@ -957,28 +1002,33 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                 </div>
               </div>
 
-              {/* Bar Bending Schedule (BBS) Sandbox */}
+              {/* Bar Bending Schedule (BBS) Sandbox with ACI 318 / Code 9 Hooks & Ch.07 Split */}
               <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-[#173B59] dark:text-white">
-                    {t('لیست‌وفر آرماتور (BBS) و کنترل شاخص مصرف فولاد', 'Rebar BBS & Steel Intensity Sanity Audit (d²/162.2)')}
+                    {t('لیست‌وفر آرماتور (BBS) با قلاب مبحث ۹ و تفکیک فصل ۰۷', 'Rebar BBS with ACI 318 / Code 9 Hooks & Ch. 07 Split')}
                   </span>
                   <span className="text-xs font-mono-tabular text-[#986921] dark:text-[#E1AE5F] font-semibold">
-                    w = {concreteCalc.unitMassKgM.toFixed(3)} kg/m
+                    w = {concreteCalc.unitMassKgM.toFixed(3)} kg/m ·{' '}
+                    {concreteCalc.chapter07Tier === 'light_le10'
+                      ? t('فصل ۰۷ سایز سبک (≤10mm)', 'Ch. 07 Light (≤10mm)')
+                      : t('فصل ۰۷ سایز سنگین (≥12mm)', 'Ch. 07 Heavy (≥12mm)')}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                   <label className="space-y-1">
                     <span className="text-[#647783]">{t('قطر میلگرد (mm)', 'Bar Dia (mm)')}</span>
                     <select
                       value={bbsDiaMm}
-                      onChange={(e) => setBbsDiaMm(Number(e.target.value) as 12 | 16 | 20 | 25)}
+                      onChange={(e) => setBbsDiaMm(Number(e.target.value) as 8 | 10 | 12 | 16 | 20 | 25)}
                       className="w-full px-2 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#122333] font-mono-tabular"
                     >
-                      <option value={12}>Φ12</option>
-                      <option value={16}>Φ16</option>
-                      <option value={20}>Φ20</option>
-                      <option value={25}>Φ25</option>
+                      <option value={8}>Φ8 (خاموت ≤10)</option>
+                      <option value={10}>Φ10 (خاموت ≤10)</option>
+                      <option value={12}>Φ12 (اصلی ≥12)</option>
+                      <option value={16}>Φ16 (اصلی ≥12)</option>
+                      <option value={20}>Φ20 (اصلی ≥12)</option>
+                      <option value={25}>Φ25 (اصلی ≥12)</option>
                     </select>
                   </label>
                   <label className="space-y-1">
@@ -986,7 +1036,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                     <input
                       type="number"
                       min={1}
-                      max={500}
+                      max={1000}
                       value={bbsBarCount}
                       onChange={(e) => setBbsBarCount(Math.max(1, Number(e.target.value) || 1))}
                       className="w-full px-2 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#122333] font-mono-tabular"
@@ -996,16 +1046,41 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                     <span className="text-[#647783]">{t('طول خالص (m)', 'Base Cut (m)')}</span>
                     <input
                       type="number"
-                      min={0.5}
-                      max={12}
+                      min={0.3}
+                      max={15}
                       step={0.1}
                       value={bbsCutLenM}
-                      onChange={(e) => setBbsCutLenM(Math.max(0.5, Number(e.target.value) || 0.5))}
+                      onChange={(e) => setBbsCutLenM(Math.max(0.3, Number(e.target.value) || 0.3))}
                       className="w-full px-2 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#122333] font-mono-tabular"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[#647783]">{t('خم و وصله (m)', 'Hook + Lap (m)')}</span>
+                    <span className="text-[#647783]">{t('نوع قلاب استاندارد (مبحث ۹)', 'Standard Hook (ACI 318)')}</span>
+                    <select
+                      value={bbsHookType}
+                      onChange={(e) => setBbsHookType(e.target.value as RebarHookType)}
+                      className="w-full px-2 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#122333]"
+                    >
+                      <option value="none">{t('بدون قلاب (0)', 'None (0)')}</option>
+                      <option value="90_deg">{t('قلاب ۹۰° (12 d_b)', '90° Hook (12 d_b)')}</option>
+                      <option value="135_seismic">{t('قلاب لرزه‌ای ۱۳۵° (max 6d, 75mm)', '135° Seismic (max 6d, 75mm)')}</option>
+                      <option value="180_deg">{t('قلاب ۱۸۰° (max 4d, 65mm)', '180° Hook (max 4d, 65mm)')}</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[#647783]">{t('تعداد سر قلاب', 'Hook Ends')}</span>
+                    <select
+                      value={bbsHookEnds}
+                      onChange={(e) => setBbsHookEnds(Number(e.target.value) as 0 | 1 | 2)}
+                      className="w-full px-2 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#122333] font-mono-tabular"
+                    >
+                      <option value={0}>0</option>
+                      <option value={1}>1</option>
+                      <option value={2}>2</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[#647783]">{t('اضافه وصله (m)', 'Extra Lap (m)')}</span>
                     <input
                       type="number"
                       min={0}
@@ -1018,9 +1093,20 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   </label>
                 </div>
 
+                {concreteCalc.needsStockSplice && (
+                  <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
+                    {t(
+                      '▲ طول برش بیش از ۱۲ متر (شاخه استاندارد کارخانه) است؛ الزاماً طول وصله پوششی/کوپلر باید در ریزمتره و نقشه کارگاهی لحاظ شود.',
+                      '▲ Cut length exceeds 12.0 m standard stock bar; mandatory lap splice or mechanical coupler must be detailed.'
+                    )}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-3 gap-2 font-mono-tabular text-center pt-1">
                   <div className="p-2.5 rounded-lg bg-[#F4F6F8] dark:bg-[#122333]">
-                    <div className="text-[11px] text-[#647783]">{t('طول برش کل', 'Cut Len')}</div>
+                    <div className="text-[11px] text-[#647783]">
+                      {t(`طول برش (+قلاب ${(concreteCalc.hookAllowanceEachM * bbsHookEnds).toFixed(2)}m)`, `Cut Len (+Hooks ${(concreteCalc.hookAllowanceEachM * bbsHookEnds).toFixed(2)}m)`)}
+                    </div>
                     <div className="text-sm font-bold text-[#173B59] dark:text-white">
                       {concreteCalc.effectiveCutM.toFixed(2)} m
                     </div>
@@ -1290,17 +1376,43 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               </label>
             </div>
 
-            <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
-              <span className="font-semibold text-[#173B59] dark:text-white">
-                {t('اعمال کسورات بازشوها در ریزمتره', 'Apply Opening Deductions in BoQ')}
-              </span>
-              <input
-                type="checkbox"
-                checked={deductOpenings}
-                onChange={(e) => setDeductOpenings(e.target.checked)}
-                className="w-4 h-4 accent-[#173B59] dark:accent-[#D49A42]"
-              />
-            </label>
+            <div className="space-y-2">
+              <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
+                <span className="font-semibold text-[#173B59] dark:text-white">
+                  {t('اعمال کسورات بازشوها در ریزمتره', 'Apply Opening Deductions in BoQ')}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={deductOpenings}
+                  onChange={(e) => setDeductOpenings(e.target.checked)}
+                  className="w-4 h-4 accent-[#173B59] dark:accent-[#D49A42]"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-[#4A6170] dark:text-[#94A8B6]">
+                  {t('حد آستانه عدم کسر بازشوی کوچک (مقدمه فهرست‌بها، m²)', 'Small-Opening Exemption Threshold (m²)')}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={2}
+                  step={0.1}
+                  value={smallOpeningThresholdM2}
+                  onChange={(e) => setSmallOpeningThresholdM2(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-20 px-2 py-1 rounded border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] font-mono-tabular text-end"
+                />
+              </label>
+
+              {steelArchCalc.smallOpeningExempt && (
+                <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
+                  {t(
+                    `سطح هر بازشو (${steelArchCalc.singleOpeningAreaM2.toFixed(2)} m²) ≤ آستانه ${smallOpeningThresholdM2.toFixed(2)} m² است؛ مطابق مقدمه فهرست‌بها کسر نمی‌شود.`,
+                    `Each opening (${steelArchCalc.singleOpeningAreaM2.toFixed(2)} m²) ≤ ${smallOpeningThresholdM2.toFixed(2)} m² threshold; exempt from BoQ deduction per preamble.`
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="grid grid-cols-3 gap-2 font-mono-tabular text-center">
               <div className="p-2.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">

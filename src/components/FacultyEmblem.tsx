@@ -414,8 +414,20 @@ const SIZE_CLASSES: Record<FacultyEmblemSize, { box: string; svg: string }> = {
 };
 
 /**
+ * Zero-re-render pointer spotlight tracker for `.ios-entry-card` surfaces.
+ * Updates CSS custom properties directly on the DOM node only for fine pointers (mouse/trackpad).
+ */
+export const handleIosCardPointerMove = (e: React.PointerEvent<HTMLElement>): void => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty('--ios-mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+  el.style.setProperty('--ios-my', `${(e.clientY - rect.top).toFixed(1)}px`);
+};
+
+/**
  * Framed architectural blueprint medallion holding the faculty's bespoke emblem.
- * Responds to parent `.group` hover with crisp compositor-only lift, scale, and gold border illumination.
+ * Responds to parent `.group` hover/active with buoyant GPU-composited iOS spring lift & gold rim illumination.
  */
 export const FacultyEmblemBadge: React.FC<FacultyEmblemBadgeProps> = ({
   facultyId,
@@ -429,7 +441,7 @@ export const FacultyEmblemBadge: React.FC<FacultyEmblemBadgeProps> = ({
     <div
       className={`relative shrink-0 ${dim.box} flex items-center justify-center bg-[#F4F6F8] dark:bg-[#0D1C29] border border-[#647783]/22 dark:border-[#243B4E] text-[#173B59] dark:text-[#E6EDF3] overflow-hidden ${
         interactive
-          ? 'transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] group-hover:-translate-y-0.5 group-hover:border-[#D49A42]/80 dark:group-hover:border-[#E1AE5F]/75 group-hover:bg-[#FDF9F0] dark:group-hover:bg-[#152B3E] group-hover:shadow-[0_6px_16px_-6px_rgba(212,154,66,0.35)] motion-reduce:transform-none'
+          ? 'ios-emblem-spring group-hover:border-[#D49A42]/80 dark:group-hover:border-[#E1AE5F]/75 group-hover:bg-[#FDF9F0] dark:group-hover:bg-[#152B3E]'
           : ''
       } ${className}`}
       aria-hidden="true"
@@ -441,61 +453,53 @@ export const FacultyEmblemBadge: React.FC<FacultyEmblemBadgeProps> = ({
       />
       <FacultyEmblemSvg
         facultyId={facultyId}
-        className={`relative z-10 ${dim.svg} ${
-          interactive
-            ? 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] motion-reduce:transform-none'
-            : ''
-        }`}
+        className={`relative z-10 ${dim.svg} ${interactive ? 'ios-emblem-svg' : ''}`}
       />
     </div>
   );
 };
 
 /**
- * Subtle architectural chrome layer placed inside faculty entry cards:
- * - Top gold drafting line that draws smoothly across on hover
- * - Delicate diagonal light sheen sweep on hover (compositor-only transform + opacity)
- * - Soft radial warmth glow behind the emblem corner on hover
- * - Crisp CAD registration corner ticks fading in on hover
+ * Clipped architectural glass & chrome layer placed inside `.ios-entry-card` containers.
+ * Keeps `overflow-hidden` isolated to this inner layer so the card's GPU-composited `::after` elevation shadow never clips.
  */
 export const FacultyCardHoverChrome: React.FC<{ isRtl?: boolean }> = ({ isRtl = true }) => (
-  <>
+  <span
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+  >
     {/* Top architectural gold reveal hairline */}
     <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#173B59] via-[#D49A42] to-[#E1AE5F] scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#173B59] via-[#D49A42] to-[#E1AE5F] scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isRtl ? 'origin-right' : 'origin-left'
       } motion-reduce:transition-none`}
     />
 
-    {/* Soft localized warmth aura behind emblem zone on hover */}
+    {/* Pure radial-gradient localized warmth aura behind emblem zone (zero blur-pass overhead) */}
     <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute -top-10 ${
-        isRtl ? '-right-10' : '-left-10'
-      } w-36 h-36 rounded-full bg-[#D49A42]/[0.09] dark:bg-[#E1AE5F]/[0.11] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 motion-reduce:transition-none`}
+      className={`ios-card-emblem-aura pointer-events-none absolute -top-12 ${
+        isRtl ? '-right-12' : '-left-12'
+      } w-44 h-44 rounded-full`}
     />
 
-    {/* Diagonal architectural glass sheen sweep on hover */}
-    <span
-      aria-hidden="true"
-      className="faculty-card-sheen pointer-events-none absolute inset-0"
-    />
+    {/* Soft pointer-tracking Apple specular glass spotlight */}
+    <span className="ios-card-spotlight pointer-events-none absolute inset-0" />
+
+    {/* Liquid forward-only diagonal architectural glass sheen */}
+    <span className="faculty-card-sheen pointer-events-none absolute inset-0" />
 
     {/* Crisp CAD drafting corner registration brackets */}
     <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-2.5 ${
+      className={`ios-cad-tick pointer-events-none absolute top-2.5 ${
         isRtl ? 'left-2.5 border-t border-l' : 'right-2.5 border-t border-r'
-      } w-2.5 h-2.5 border-[#D49A42]/65 dark:border-[#E1AE5F]/65 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none`}
+      } w-2.5 h-2.5 border-[#D49A42]/65 dark:border-[#E1AE5F]/65`}
     />
     <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute bottom-2.5 ${
+      className={`ios-cad-tick pointer-events-none absolute bottom-2.5 ${
         isRtl ? 'right-2.5 border-b border-r' : 'left-2.5 border-b border-l'
-      } w-2.5 h-2.5 border-[#D49A42]/65 dark:border-[#E1AE5F]/65 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none`}
+      } w-2.5 h-2.5 border-[#D49A42]/65 dark:border-[#E1AE5F]/65`}
     />
-  </>
+  </span>
 );
 
 export const ALL_FACULTY_EMBLEM_IDS: readonly FacultyId[] = [

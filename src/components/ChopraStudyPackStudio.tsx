@@ -32,6 +32,7 @@ import {
   type QuestionDifficulty,
 } from '../data/chopra_study_pack';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { UniversityTabBar } from './UniversityUiPrimitives';
 
 type StudyTabId = 'notes' | 'flashcards' | 'chapter_quiz' | 'exam_bank';
 type FlashcardStatus = 'mastered' | 'review';
@@ -52,22 +53,22 @@ const CATEGORY_META: Record<FlashcardCategory, { fa: string; en: string; badge: 
   conceptual: {
     fa: 'مفهومی',
     en: 'Conceptual',
-    badge: 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+    badge: 'bg-[#F2F6FA] dark:bg-[#173B59]/40 text-[#173B59] dark:text-[#9AC0DC] border-[#173B59]/20 dark:border-[#9AC0DC]/30',
   },
   formula: {
     fa: 'فرمولی',
     en: 'Formula',
-    badge: 'bg-violet-50 dark:bg-violet-950/40 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+    badge: 'bg-[#FDF9F0] dark:bg-[#D49A42]/15 text-[#986921] dark:text-[#E1AE5F] border-[#D49A42]/35 dark:border-[#E1AE5F]/35',
   },
   definition: {
     fa: 'تعریفی',
     en: 'Definition',
-    badge: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    badge: 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#46555F] dark:text-[#CBD6DF] border-[#647783]/25 dark:border-[#243B4E]',
   },
   comparison: {
     fa: 'مقایسه‌ای',
     en: 'Comparison',
-    badge: 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    badge: 'bg-[#FAF0DC] dark:bg-[#D49A42]/15 text-[#714D17] dark:text-[#ECC789] border-[#D49A42]/35 dark:border-[#E1AE5F]/35',
   },
 };
 
@@ -334,80 +335,57 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
   return (
     <section
       aria-label={isEnOnly ? 'Chopra Study Pack and Exam Studio' : 'بسته یادگیری، فلش‌کارت و آزمون جامع چوپرا'}
-      className="bg-white dark:bg-[#10202f] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
+      className="uni-panel p-4 sm:p-6 space-y-6"
     >
-      {/* Top Studio Header */}
-      <div className="px-5 py-4 bg-gradient-to-l from-slate-900 via-[#122a40] to-teal-950 text-white border-b border-slate-800">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-teal-300">
-              <BookMarked className="w-3.5 h-3.5" />
-              <span>{isEnOnly ? 'Complete Study Pack & Exam Studio' : 'بسته یادگیری کامل و آمادگی امتحان — دانشکده عمران'}</span>
-              <span className="text-slate-400">·</span>
-              <span className="font-mono-tabular text-amber-300">
-                {pack.chapterLabelFa} ({pack.chapterLabelEn})
+      {/* Unified Studio Header */}
+      <div className="space-y-4 pb-5 border-b uni-divider">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5 min-w-0 max-w-3xl">
+            <div className="uni-kicker flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="uni-kicker-code" dir="ltr">{pack.chapterLabelEn}</span>
+              <span aria-hidden="true" className="opacity-50">·</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                <BookMarked className="w-3.5 h-3.5 text-[#D49A42]" />
+                <span>{isEnOnly ? 'Complete Study Pack & Exam Studio' : 'بسته یادگیری کامل و آمادگی امتحان'}</span>
               </span>
+              <span aria-hidden="true" className="opacity-50">·</span>
+              <span>{pack.chapterLabelFa}</span>
             </div>
-            <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+            <h3 className="uni-h2">
               {isEnOnly
                 ? 'Summary Notes, Smart Flashcards, Step Practice & Graded Exam Bank'
                 : 'جزوه جمع‌بندی، فلش‌کارت دسته‌بندی‌شده، تمرین مرحله‌ای و بانک آزمون جامع'}
             </h3>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
-            <div className="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 backdrop-blur-xs text-end">
-              <div className="text-[10px] text-slate-300">
-                {isEnOnly ? 'Book Flashcards Mastered' : 'تسلط کل فلش‌کارت‌ها'}
-              </div>
-              <div className="font-mono-tabular font-bold text-emerald-300">
-                {totalBookMasteredCount} / {ALL_CHOPRA_FLASHCARDS.length}
-              </div>
+          <div className="uni-kpi shrink-0 text-end">
+            <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
+              {isEnOnly ? 'Book Flashcards Mastered' : 'تسلط کل فلش‌کارت‌ها'}
+            </div>
+            <div className="font-mono-tabular text-sm font-bold text-[#173B59] dark:text-[#E1AE5F] mt-0.5" dir="ltr">
+              {totalBookMasteredCount} / {ALL_CHOPRA_FLASHCARDS.length}
             </div>
           </div>
         </div>
 
-        {/* 4-Tab Bar */}
-        <div
-          role="tablist"
-          className="mt-4 flex flex-wrap gap-1.5"
-        >
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                  isActive
-                    ? 'bg-white text-slate-900 border-white shadow-sm'
-                    : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/15 hover:text-white'
-                }`}
-              >
-                {tab.icon}
-                <span>{isEnOnly ? tab.labelEn : tab.labelFa}</span>
-                {tab.count && (
-                  <span
-                    className={`font-mono-tabular text-[10px] px-1.5 py-0.5 rounded-md ${
-                      isActive
-                        ? 'bg-teal-100 text-teal-900'
-                        : 'bg-white/10 text-teal-200'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {/* Unified 4-Tab Bar */}
+        <UniversityTabBar
+          tabs={tabs.map((tab) => ({
+            id: tab.id,
+            icon: tab.icon,
+            label: isEnOnly ? tab.labelEn : tab.labelFa,
+            badge: tab.count,
+          }))}
+          activeId={activeTab}
+          onChange={setActiveTab}
+          ariaLabel={isEnOnly ? 'Chopra Study Pack tabs' : 'بخش‌های بسته یادگیری چوپرا'}
+          isRtl={!isEnOnly}
+          idPrefix="chopra-pack-tab"
+        />
       </div>
 
       {/* Body Area */}
-      <div className="p-5 sm:p-6 space-y-6">
+      <div className="space-y-6">
         {/* ================= TAB 1: SUMMARY NOTES & TRAPS ================= */}
         {activeTab === 'notes' && (
           <div className="space-y-6">

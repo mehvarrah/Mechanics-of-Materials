@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import { UniversityTabBar } from './UniversityUiPrimitives';
 import {
   analyzeNumericalConditioning,
   inspectElementStiffnessTransform,
@@ -187,66 +188,56 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
   return (
     <section
       id="matrix-stiffness-lab"
-      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="uni-panel p-4 sm:p-6 space-y-5"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 px-2.5 py-0.5 rounded-md">
-            <Cpu className="w-3.5 h-3.5" />
-            <span>{t('آزمایشگاه مجازی ۱۰ ـ ماتریس سختی، تبدیل مختصات و مونتاژ [K]', 'Virtual Lab #10: Direct Stiffness Matrix & Global [K] Assembly')}</span>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
+        <div className="space-y-1.5 min-w-0">
+          <div className="uni-kicker flex flex-wrap items-center gap-x-2">
+            <span className="uni-kicker-code" dir="ltr">DSM · [K]</span>
+            <span aria-hidden="true" className="opacity-50">·</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+              <Cpu className="w-3.5 h-3.5 text-[#D49A42]" />
+              <span>{t('آزمایشگاه ماتریس سختی، تبدیل مختصات و مونتاژ [K]', 'Direct Stiffness Matrix & Global [K] Assembly Lab')}</span>
+            </span>
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            {t('بازرس گام‌به‌گام [k′] ← [T]ᵀ[k′][T] ← مونتاژ [K] و راستی‌آزمایی عددی با solveFrame2D', 'Step-by-Step [k′] → [T]ᵀ[k′][T] → Global [K] Inspector & Conditioning Lab')}
+          <h2 className="uni-h2">
+            {t('بازرس گام‌به‌گام [k′] ← [T]ᵀ[k′][T] ← مونتاژ [K] و راستی‌آزمایی عددی', 'Step-by-Step [k′] → [T]ᵀ[k′][T] → Global [K] Inspector & Conditioning Lab')}
           </h2>
         </div>
 
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+          className="uni-btn-secondary"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
           <span>{uiLang === 'fa' ? 'بازنشانی مقادیر' : 'Reset'}</span>
         </button>
       </div>
 
       {/* 3 Sub-Labs */}
-      <div className="flex flex-wrap gap-2">
-        {[
+      <UniversityTabBar
+        tabs={[
           {
             id: 'element_transform' as const,
-            fa: '۱. ماتریس سختی المان [k′] و تبدیل [T]ᵀ[k′][T]',
-            en: '1. Element Stiffness [k′] & Transform [T]ᵀ[k′][T]',
+            label: uiLang === 'fa' ? '۱. ماتریس سختی المان [k′] و تبدیل [T]ᵀ[k′][T]' : '1. Element Stiffness [k′] & Transform [T]ᵀ[k′][T]',
           },
           {
             id: 'global_assembly_solve' as const,
-            fa: '۲. مونتاژ [K]، فنر (+k_s)، تفکیک [K_ff] و بازیابی نیروها',
-            en: '2. Global [K] Assembly, Spring (+k_s), [K_ff] & Recovery',
+            label: uiLang === 'fa' ? '۲. مونتاژ [K]، فنر (+k_s)، تفکیک [K_ff] و بازیابی نیروها' : '2. Global [K] Assembly, Spring (+k_s), [K_ff] & Recovery',
           },
           {
             id: 'conditioning_ill_diag' as const,
-            fa: '۳. تجزیه چولسکی LDLᵀ و تشخیص بدشرطی κ([K])',
-            en: '3. Cholesky LDLᵀ Pivots & Ill-Conditioning κ([K])',
+            label: uiLang === 'fa' ? '۳. تجزیه چولسکی LDLᵀ و تشخیص بدشرطی κ([K])' : '3. Cholesky LDLᵀ Pivots & Ill-Conditioning κ([K])',
           },
-        ].map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                active
-                  ? 'bg-teal-700 text-white border-teal-700'
-                  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
-              }`}
-            >
-              {uiLang === 'fa' ? tab.fa : tab.en}
-            </button>
-          );
-        })}
-      </div>
+        ]}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel={uiLang === 'fa' ? 'بخش‌های آزمایشگاه ماتریس سختی' : 'Matrix stiffness lab tabs'}
+        isRtl={langMode !== 'en'}
+        idPrefix="matrix-lab-tab"
+      />
 
       {/* ===================================================================== */}
       {/* TAB 1: ELEMENT STIFFNESS [k'] & COORDINATE TRANSFORMATION [T]         */}
@@ -255,7 +246,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Controls */}
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3.5">
+            <div className="xl:col-span-5 uni-inset p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600" />

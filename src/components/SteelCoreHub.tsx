@@ -6,7 +6,6 @@ import {
   BookOpen,
   Bookmark,
   Calculator,
-  CalendarCheck,
   CheckCircle2,
   Compass,
   ExternalLink,
@@ -28,6 +27,11 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import {
+  UniversityHubHeader,
+  UniversityHubShell,
+  UniversityTabBar,
+} from './UniversityUiPrimitives';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
 import type { SteelModeId } from '../lib/steel_calculator';
@@ -307,125 +311,98 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
   };
 
   return (
-    <section
+    <UniversityHubShell
       id="fac06-core-hub"
-      className="min-w-0 bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-4 sm:p-6 lg:p-8 space-y-6 shadow-xs"
+      dir={isRtl ? 'rtl' : 'ltr'}
+      ariaLabel={t('هسته آموزشی دانشکده مهندسی فولاد', 'Structural Steel Academic Core')}
     >
       {/* Academic Header & Quick Resume / Lab Launch */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#647783]/20 dark:border-[#243B4E] pb-5">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
-              CE-600
-            </span>
-            <span aria-hidden="true" className="text-[#647783]/60">·</span>
-            <span>{uiLang === 'fa' ? 'چارچوب جامع دانشکده مهندسی فولاد' : 'Structural Steel Engineering Hub'}</span>
-            <span aria-hidden="true" className="text-[#647783]/60">·</span>
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarCheck className="w-3.5 h-3.5 text-[#D49A42]" />
-              <span>
-                {uiLang === 'fa' ? 'بازبینی علمی: ' : 'Reviewed: '}
-                <span dir="ltr" className="font-mono-tabular font-semibold text-[#173B59] dark:text-slate-200">
-                  {FAC06_LAST_SCIENTIFIC_REVIEW}
+      <UniversityHubHeader
+        code="CE-600"
+        kickerLabel={uiLang === 'fa' ? 'چارچوب جامع دانشکده مهندسی فولاد' : 'Structural Steel Engineering Hub'}
+        reviewDate={FAC06_LAST_SCIENTIFIC_REVIEW}
+        reviewLabel={uiLang === 'fa' ? 'بازبینی علمی' : 'Reviewed'}
+        metaSummary={
+          uiLang === 'fa'
+            ? '۱۹ واحد (۲۲۸ سرفصل) · ۲۳ آزمایشگاه · ۱۶ منبع'
+            : '19 Units (228 Topics) · 23 Labs · 16 Sources'
+        }
+        title={t(
+          'هسته آموزشی دانشکده مهندسی فولاد (از صفر تا طراحی اعضا، اتصالات، لرزه‌ای و اجرا)',
+          'Structural Steel Academic Core (Zero-Prerequisite to Members, Connections, Seismic & Erection)'
+        )}
+        description={t(
+          'از آشنایی با رفتار فولاد و ایستگاه جبرانی استاتیک و مقاطع شروع کنید، نقشه کامل ۲۲۸ سرفصل را دنبال کنید و طراحی LRFD/ASD اعضا و اتصالات را با آزمایشگاه فولاد و جداول مقاطع تمرین نمایید.',
+          'Begin with zero-prerequisite steel intuition and remedial refreshers, follow the 228-topic roadmap, and verify member and connection limit states in the Steel Lab.'
+        )}
+        actions={
+          <>
+            {lastLessonObj ? (
+              <button
+                type="button"
+                onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
+                className="uni-btn-gold"
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {uiLang === 'fa'
+                    ? `ادامه مطالعه: ${lastLessonObj.code}`
+                    : `Continue: ${lastLessonObj.code}`}
                 </span>
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-[#647783]/60">·</span>
-            <span className="font-mono-tabular">
-              {uiLang === 'fa'
-                ? '۱۹ واحد (۲۲۸ سرفصل) · ۲۳ آزمایشگاه · ۱۶ منبع'
-                : '19 Units (228 Topics) · 23 Labs · 16 Sources'}
-            </span>
-          </div>
+                {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+              </button>
+            ) : starterLesson ? (
+              <button
+                type="button"
+                onClick={() => onOpenLesson(starterLesson.subtopicId)}
+                className="uni-btn-gold"
+              >
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {uiLang === 'fa'
+                    ? `شروع از صفر (${starterLesson.code})`
+                    : `Start from Zero (${starterLesson.code})`}
+                </span>
+                {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+              </button>
+            ) : null}
 
-          <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white text-balance leading-snug">
-            {t(
-              'هسته آموزشی دانشکده مهندسی فولاد (از صفر تا طراحی اعضا، اتصالات، لرزه‌ای و اجرا)',
-              'Structural Steel Academic Core (Zero-Prerequisite to Members, Connections, Seismic & Erection)'
+            <button
+              type="button"
+              onClick={() => onOpenCalculatorMode('steel_lab', 'tension_member')}
+              className="uni-btn-primary"
+            >
+              <Calculator className="w-3.5 h-3.5 text-[#ECC789]" />
+              <span>{uiLang === 'fa' ? 'آزمایشگاه مهندسی فولاد' : 'Steel Engineering Lab'}</span>
+            </button>
+
+            {onNavigateAsset && (
+              <button
+                type="button"
+                onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'steel_shapes' })}
+                className="uni-btn-secondary"
+              >
+                <Table2 className="w-3.5 h-3.5 text-[#D49A42]" />
+                <span>{uiLang === 'fa' ? 'جدول مقاطع فولادی' : 'Steel Shapes Table'}</span>
+              </button>
             )}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6] max-w-3xl leading-relaxed">
-            {t(
-              'از آشنایی با رفتار فولاد و ایستگاه جبرانی استاتیک و مقاطع شروع کنید، نقشه کامل ۲۲۸ سرفصل را دنبال کنید و طراحی LRFD/ASD اعضا و اتصالات را با آزمایشگاه فولاد و جداول مقاطع تمرین نمایید.',
-              'Begin with zero-prerequisite steel intuition and remedial refreshers, follow the 228-topic roadmap, and verify member and connection limit states in the Steel Lab.'
-            )}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {lastLessonObj ? (
-            <button
-              type="button"
-              onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {uiLang === 'fa'
-                  ? `ادامه مطالعه: ${lastLessonObj.code}`
-                  : `Continue: ${lastLessonObj.code}`}
-              </span>
-              {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-            </button>
-          ) : starterLesson ? (
-            <button
-              type="button"
-              onClick={() => onOpenLesson(starterLesson.subtopicId)}
-              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {uiLang === 'fa'
-                  ? `شروع از صفر (${starterLesson.code})`
-                  : `Start from Zero (${starterLesson.code})`}
-              </span>
-              {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-            </button>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={() => onOpenCalculatorMode('steel_lab', 'tension_member')}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#173B59] hover:bg-[#12314B] text-white transition-colors cursor-pointer"
-          >
-            <Calculator className="w-3.5 h-3.5 text-[#E8BA6B]" />
-            <span>{uiLang === 'fa' ? 'آزمایشگاه فولاد (ابزار ۲۲)' : 'Steel Lab (Tool 22)'}</span>
-          </button>
-
-          {onNavigateAsset && (
-            <button
-              type="button"
-              onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'steel_shapes' })}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#647783]/30 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] transition-colors cursor-pointer"
-            >
-              <Table2 className="w-3.5 h-3.5 text-[#D49A42]" />
-              <span>{uiLang === 'fa' ? 'جدول مقاطع فولادی' : 'Steel Shapes Table'}</span>
-            </button>
-          )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Single-Row Functional Navigation Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 border-b border-[#647783]/20 dark:border-[#243B4E]">
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
-                active
-                  ? 'bg-[#173B59] border-[#173B59] text-white'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-slate-300 hover:border-[#D49A42]'
-              }`}
-            >
-              <span className={active ? 'text-[#E8BA6B]' : 'text-[#647783] dark:text-[#94A8B6]'}>{tab.icon}</span>
-              <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
-            </button>
-          );
-        })}
-      </div>
+      <UniversityTabBar
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: uiLang === 'fa' ? tab.fa : tab.en,
+          icon: tab.icon,
+        }))}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel={uiLang === 'fa' ? 'بخش‌های دانشکده فولاد' : 'Steel Faculty Sections'}
+        isRtl={isRtl}
+        idPrefix="fac06-tab"
+      />
 
       {/* =================================================================== */}
       {/* TAB 1: ZERO-PREREQ ORIENTATION, REMEDIAL BRIDGE & READINESS CHECK   */}
@@ -433,8 +410,8 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
       {activeTab === 'orientation' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
+            <article className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
+              <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
                 {t('۱. مهندسی فولاد چیست و چرا مهم است؟', '1. What Is Structural Steel Design?')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -444,8 +421,8 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-teal-800 dark:text-teal-300">
+            <article className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
+              <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
                 {t('۲. چرخه ۷ مرحله‌ای تحلیل تا بازرسی', '2. 7-Stage Analysis-to-Inspection Cycle')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -459,7 +436,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               </p>
             </article>
 
-            <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
+            <article className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300">
                 {t('۳. چه مسئله‌ای را حل می‌کند؟', '3. Real Engineering Problem Solved')}
               </h3>
@@ -476,7 +453,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-2.5">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-2.5">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۴. کاربردهای واقعی در پروژه‌های عمرانی', '4. Real-World Steel Applications')}</span>
@@ -493,7 +470,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-2.5">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-2.5">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                 <span>{t('۵. تشبیه‌های روزمره و ملموس', '5. Intuitive Everyday Analogies')}</span>
@@ -512,7 +489,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           </div>
 
           {/* Foundational Terms */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3">
+          <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3">
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
               {t('۶. پنج مفهوم کلیدی که از روز اول باید بشناسید', '6. Five Foundational Concepts From Day One')}
             </h3>
@@ -520,9 +497,9 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               {FAC06_CORE_ORIENTATION.foundationalTerms.map((term, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-3 space-y-1"
+                  className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1"
                 >
-                  <div className="text-xs font-bold text-teal-800 dark:text-teal-300">
+                  <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
                     <RichMathText text={langMode === 'en' ? term.termEn : term.termFa} />
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -535,7 +512,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
 
           {/* Connections & 4-Stage Path */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۷. پیوند با سایر دانشکده‌های عمران', '7. Integration Across Civil Faculties')}</span>
@@ -551,7 +528,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-4 space-y-2">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Wrench className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('۸. نقشه ۴ مرحله‌ای یادگیری فولاد', '8. 4-Stage Steel Learning Path')}</span>
@@ -572,7 +549,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           {/* Interactive Remedial Prerequisite Bridge (P1..P4) — Zero Mobile Overflow */}
           <div
             id="fac06-remedial-station"
-            className="min-w-0 overflow-x-clip rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 sm:p-5 space-y-4"
+            className="min-w-0 overflow-x-clip rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 sm:p-5 space-y-4"
           >
             <div className="space-y-0.5 min-w-0">
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
@@ -616,7 +593,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               })}
             </div>
 
-            <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-3">
+            <div className="min-w-0 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
                   <RichMathText text={langMode === 'en' ? activeRefresher.titleEn : activeRefresher.titleFa} />
@@ -639,7 +616,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               </ul>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                <div className="min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3 space-y-1.5">
+                <div className="min-w-0 rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50 dark:bg-[#0B1722] p-3 space-y-1.5">
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {t('رابطه کلیدی', 'Key Formula')}
                   </div>
@@ -651,7 +628,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1722] p-3 space-y-1.5">
+                <div className="min-w-0 rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50 dark:bg-[#0B1722] p-3 space-y-1.5">
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {t('مثال عددی سریع', 'Quick Numerical Check')}
                   </div>
@@ -671,7 +648,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateAsset(REMEDIAL_ASSET_TARGETS[activeRefresher.relatedAssetId!])}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/25 text-teal-800 dark:text-teal-300 hover:border-teal-500 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/25 text-[#173B59] dark:text-[#E1AE5F] hover:border-teal-500 transition-colors cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>{t('باز کردن ابزار مرتبط برای تمرین عمیق‌تر', 'Open Related Tool for Deeper Practice')}</span>
@@ -682,7 +659,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           </div>
 
           {/* Interactive 5-Question Readiness Diagnostic */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
@@ -704,7 +681,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuizChecked(true)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer"
                 >
                   {t('بررسی پاسخ‌ها', 'Check Answers')}
                 </button>
@@ -729,10 +706,10 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 return (
                   <div
                     key={q.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-3.5 space-y-2.5"
+                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-3.5 space-y-2.5"
                   >
                     <div className="text-xs font-bold text-slate-900 dark:text-white leading-relaxed">
-                      <span className="font-mono-tabular text-teal-700 dark:text-teal-400 me-1.5">
+                      <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F] me-1.5">
                         {qIdx + 1}.
                       </span>
                       <RichMathText text={langMode === 'en' ? q.qEn : q.qFa} />
@@ -754,7 +731,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                                   ? 'bg-rose-50 dark:bg-rose-950/35 border-rose-500 text-rose-900 dark:text-rose-200'
                                   : selected
                                     ? 'bg-teal-50 dark:bg-teal-950/35 border-teal-600 text-teal-900 dark:text-teal-200 font-semibold'
-                                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-400'
+                                    : 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-400'
                             }`}
                           >
                             <RichMathText text={opt} />
@@ -840,8 +817,8 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   onClick={() => setRoadmapStage(f.id)}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                     roadmapStage === f.id
-                      ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                      ? 'bg-[#173B59] border-[#173B59] text-white'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
                   }`}
                 >
                   {uiLang === 'fa' ? f.fa : f.en}
@@ -869,12 +846,12 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               return (
                 <article
                   key={mod.code}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3 flex flex-col justify-between"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono-tabular font-bold px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
+                        <span className="font-mono-tabular font-bold px-2 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#1B466A]/60 text-[#173B59] dark:text-[#E1AE5F]">
                           {mod.code}
                         </span>
                         <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -925,7 +902,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#647783]/22 dark:border-[#243B4E]">
                     {mod.existingLessonIds.map((lid) => {
                       const lesson = lessonsMap[lid];
                       if (!lesson) return null;
@@ -934,7 +911,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                           key={lid}
                           type="button"
                           onClick={() => onOpenLesson(lid)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>
@@ -992,8 +969,8 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   onClick={() => setLabFilter(f.id)}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                     labFilter === f.id
-                      ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                      ? 'bg-[#173B59] border-[#173B59] text-white'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
                   }`}
                 >
                   {uiLang === 'fa' ? f.fa : f.en}
@@ -1014,11 +991,11 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               return (
                 <article
                   key={lab.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2.5 flex flex-col justify-between"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2.5 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
+                      <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
                         LAB #{String(lab.labNum).padStart(2, '0')}
                       </span>
                       <span
@@ -1065,12 +1042,12 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#647783]/22 dark:border-[#243B4E]">
                     {lab.calcId && (
                       <button
                         type="button"
                         onClick={() => onOpenCalculatorMode(lab.calcId!, lab.steelMode)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer"
                       >
                         <FlaskConical className="w-3.5 h-3.5" />
                         <span>{uiLang === 'fa' ? 'اجرای آزمایشگاه' : 'Launch Lab'}</span>
@@ -1108,8 +1085,8 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   onClick={() => setGlossaryCategory(cat.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                     glossaryCategory === cat.id
-                      ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                      ? 'bg-[#173B59] border-[#173B59] text-white'
+                      : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
                   }`}
                 >
                   {uiLang === 'fa' ? cat.fa : cat.en}
@@ -1133,7 +1110,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             {filteredGlossary.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5"
+                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
@@ -1142,7 +1119,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   {item.symbol && (
                     <span
                       dir="ltr"
-                      className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 shrink-0"
+                      className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#1B466A]/60 text-[#173B59] dark:text-[#E1AE5F] shrink-0"
                     >
                       <RichMathText text={`$${item.symbol}$`} />
                     </span>
@@ -1177,16 +1154,16 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               {FAC06_STANDARDS_FAMILIES.map((fam) => (
                 <div
                   key={fam.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5"
                 >
-                  <div className="text-xs font-bold text-teal-800 dark:text-teal-300">{fam.codeFamily}</div>
+                  <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">{fam.codeFamily}</div>
                   <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                     {langMode === 'en' ? fam.jurisdictionEn : fam.jurisdictionFa}
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {langMode === 'en' ? fam.scopeEn : fam.scopeFa}
                   </p>
-                  <p className="text-[10.5px] text-amber-800 dark:text-amber-300 leading-relaxed pt-1 border-t border-slate-200 dark:border-slate-800">
+                  <p className="text-[10.5px] text-amber-800 dark:text-amber-300 leading-relaxed pt-1 border-t border-[#647783]/22 dark:border-[#243B4E]">
                     {langMode === 'en' ? fam.verificationNoteEn : fam.verificationNoteFa}
                   </p>
                 </div>
@@ -1212,8 +1189,8 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     onClick={() => setLibTypeFilter(f.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                       libTypeFilter === f.id
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                        ? 'bg-[#173B59] border-[#173B59] text-white'
+                        : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
                     }`}
                   >
                     {uiLang === 'fa' ? f.fa : f.en}
@@ -1238,11 +1215,11 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               {filteredLibrary.map((ref) => (
                 <article
                   key={ref.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1722] p-4 space-y-2 flex flex-col justify-between"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2 flex flex-col justify-between"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold text-teal-700 dark:text-teal-400">
+                      <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                         {ref.sourceType} · {ref.level}
                       </span>
                       <span
@@ -1276,7 +1253,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                       href={ref.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline"
                     >
                       <span>{uiLang === 'fa' ? 'وبگاه رسمی ناشر / سازمان' : 'Official Source Portal'}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -1288,7 +1265,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           </div>
 
           {/* 100-Point Quality Rubric Transparency */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
+          <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
               {t(
                 'معیار ارزیابی ۱۰۰ امتیازی کیفیت دانشکده فولاد (حدنصاب تکمیل: ۸۵ از ۱۰۰)',
@@ -1308,12 +1285,12 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               ].map((item, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-2.5 flex items-center justify-between gap-2"
+                  className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-2.5 flex items-center justify-between gap-2"
                 >
                   <span className="text-slate-700 dark:text-slate-300">
                     {uiLang === 'fa' ? item.fa : item.en}
                   </span>
-                  <span className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
                     {item.pts}
                   </span>
                 </div>
@@ -1329,23 +1306,23 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
       {activeTab === 'study' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-3.5">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {t('دروس تکمیل‌شده فولاد', 'Completed Steel Lessons')}
               </div>
-              <div className="font-mono-tabular text-lg font-bold text-teal-700 dark:text-teal-400 mt-0.5">
+              <div className="font-mono-tabular text-lg font-bold text-[#173B59] dark:text-[#E1AE5F] mt-0.5">
                 {completed.length} / {fac06Lessons.length}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-3.5">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {t('دروس نشانک‌شده', 'Bookmarked Lessons')}
               </div>
-              <div className="font-mono-tabular text-lg font-bold text-teal-700 dark:text-teal-400 mt-0.5">
+              <div className="font-mono-tabular text-lg font-bold text-[#173B59] dark:text-[#E1AE5F] mt-0.5">
                 {bookmarks.length}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-3.5">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {t('یادداشت‌های ذخیره‌شده', 'Saved Study Notes')}
               </div>
@@ -1364,11 +1341,11 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               return (
                 <div
                   key={lesson.subtopicId}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1722] p-3.5 space-y-2.5"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-3.5 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-400 me-2">
+                      <span className="font-mono-tabular text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] me-2">
                         {lesson.code}
                       </span>
                       <button
@@ -1399,7 +1376,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                         onClick={() => handleToggleBookmark(lesson.subtopicId)}
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
                           isBookmarked
-                            ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-500 text-teal-800 dark:text-teal-300'
+                            ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-500 text-[#173B59] dark:text-[#E1AE5F]'
                             : 'bg-slate-50 dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-500'
                         }`}
                       >
@@ -1448,7 +1425,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSaveInlineNote(lesson.subtopicId)}
-                          className="px-3 py-1 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+                          className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white cursor-pointer"
                         >
                           {t('ذخیره یادداشت', 'Save Note')}
                         </button>
@@ -1471,6 +1448,6 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
           </div>
         </div>
       )}
-    </section>
+    </UniversityHubShell>
   );
 };

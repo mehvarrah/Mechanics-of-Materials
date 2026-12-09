@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
+import { UniversityFilterStrip, UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
 import { Advanced3DViewer } from './Advanced3DViewer';
 import { Frame2DAnalyzer } from './Frame2DAnalyzer';
 import {
@@ -593,60 +594,48 @@ export const AdvancedTopicsView: React.FC<{
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-2.5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-mono-tabular font-bold text-[#D49A42]">
-            {uiLang === 'fa'
-              ? 'بخش جداگانه مباحث تکمیلی و پیشرفته (۱۸ مبحث دانشگاهی · خارج از ۱۶ فصل پایه)'
-              : 'Separate Advanced Curriculum Track (18 University Topics · Beyond Core Ch. 1–16)'}
-          </div>
-          <span className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
-            {uiLang === 'fa' ? `مبحث فعال: ${topic.num} از ۱۸` : `Active Topic: ${topic.num} / 18`}
+      {/* Unified Header & Category Filter Strip */}
+      <UniversityPageHeader
+        kicker={
+          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="uni-kicker-code" dir="ltr">M.SC. · {topic.num}/18</span>
+            <span aria-hidden="true" className="opacity-50">·</span>
+            <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+              {uiLang === 'fa'
+                ? 'مباحث تکمیلی و پیشرفته (۱۸ مبحث دانشگاهی)'
+                : 'Advanced Graduate Curriculum Track (18 University Topics)'}
+            </span>
           </span>
-        </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
-          {langMode === 'en'
+        }
+        title={
+          langMode === 'en'
             ? 'Advanced Mechanics of Materials, Structural Stability & Failure Criteria'
-            : 'مباحث پیشرفته مقاومت مصالح، پایداری سازه و معیارهای شکست'}
-        </h1>
-        <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6] max-w-3xl">
-          {langMode === 'en'
+            : 'مباحث پیشرفته مقاومت مصالح، پایداری سازه و معیارهای شکست'
+        }
+        description={
+          langMode === 'en'
             ? 'Eighteen comprehensive graduate & senior undergraduate topics spanning stability, inelastic/LTB/plate buckling, fracture, fatigue, failure envelopes, curved beams, Lamé cylinders, Winkler foundations, torsion/Hertz contact, and FEM — each paired with dedicated live animations and textbook guides.'
-            : 'هجده مبحث جامع دانشگاهی در مقاومت مصالح پیشرفته، پایداری سازه و معیارهای شکست؛ شامل کمانش اویلر و غیرالاستیک، کمانش جانبی–پیچشی و ورق، خستگی و مکانیک شکست، تیر منحنی، استوانه جدارضخیم، بستر الاستیک، پیچش برِدت–باتو، تماس هرتز و المان محدود — همراه با درسنامه کامل و شبیه‌ساز اختصاصی هر مبحث.'}
-        </p>
-
-        {/* Category filter bar */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1" role="tablist" aria-label={uiLang === 'fa' ? 'دسته‌بندی مباحث پیشرفته' : 'Advanced topic categories'}>
-          {CATEGORY_TABS.map((cat) => {
-            const active = activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] text-white'
-                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A5E6D] dark:text-slate-300 hover:bg-[#E7EEF3] dark:hover:bg-[#173B59]/50'
-                }`}
-              >
-                {uiLang === 'fa' ? cat.fa : cat.en}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+            : 'هجده مبحث جامع دانشگاهی در مقاومت مصالح پیشرفته، پایداری سازه و معیارهای شکست؛ شامل کمانش اویلر و غیرالاستیک، کمانش جانبی–پیچشی و ورق، خستگی و مکانیک شکست، تیر منحنی، استوانه جدارضخیم، بستر الاستیک، پیچش برِدت–باتو، تماس هرتز و المان محدود — همراه با درسنامه کامل و شبیه‌ساز اختصاصی هر مبحث.'
+        }
+      >
+        <UniversityFilterStrip
+          options={CATEGORY_TABS.map((cat) => ({
+            id: cat.id,
+            label: uiLang === 'fa' ? cat.fa : cat.en,
+          }))}
+          activeId={activeCategory}
+          onChange={setActiveCategory}
+          ariaLabel={uiLang === 'fa' ? 'دسته‌بندی مباحث پیشرفته' : 'Advanced topic categories'}
+        />
+      </UniversityPageHeader>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Sticky Scrollable Topic Index */}
         <aside
           aria-label={uiLang === 'fa' ? 'فهرست مباحث پیشرفته' : 'Advanced topics list'}
-          className="xl:col-span-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto overscroll-contain sidebar-scroll bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-3 space-y-1 shadow-xs"
+          className="xl:col-span-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto overscroll-contain sidebar-scroll uni-panel p-3 space-y-1"
         >
-          <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#647783] dark:text-[#94A8B6] flex items-center justify-between border-b border-slate-100 dark:border-slate-800 mb-1">
+          <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#647783] dark:text-[#94A8B6] flex items-center justify-between border-b uni-divider mb-1">
             <span className="flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>{uiLang === 'fa' ? 'فهرست مباحث پیشرفته' : 'Topics Directory'}</span>
@@ -660,15 +649,15 @@ export const AdvancedTopicsView: React.FC<{
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedId(item.id)}
-                className={`w-full text-start px-3 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
+                className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#173B59] text-white font-semibold'
-                    : 'text-[#1A242D] dark:text-slate-300 hover:bg-[#F4F6F8] dark:hover:bg-[#173B59]/40'
+                    ? 'bg-[#173B59] text-white font-semibold dark:bg-[#1B466A]'
+                    : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
                 }`}
               >
                 <span
                   className={`font-mono-tabular text-[11px] shrink-0 ${
-                    active ? 'text-[#E8BA6B]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'
+                    active ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'
                   }`}
                 >
                   {item.num}.
@@ -682,46 +671,46 @@ export const AdvancedTopicsView: React.FC<{
         </aside>
 
         {/* Main Topic Content + Interactive Lab */}
-        <div className="xl:col-span-8 space-y-5">
-          <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-6 space-y-5 shadow-xs">
-            <div className="space-y-1.5 border-b border-[#647783]/15 dark:border-[#243B4E] pb-4">
-              <div className="text-xs font-semibold text-[#647783] dark:text-[#94A8B6]">
+        <div className="xl:col-span-8 space-y-5 min-w-0">
+          <div className="uni-panel p-4 sm:p-6 space-y-5">
+            <div className="space-y-1.5 border-b uni-divider pb-4">
+              <div className="uni-kicker font-semibold">
                 <RichMathText text={uiLang === 'fa' ? `پیش‌نیاز: ${topic.prereqFa}` : `Prerequisites: ${topic.prereqEn}`} />
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
+              <h2 className="uni-h2">
                 <RichMathText text={langMode === 'en' ? topic.titleEn : topic.titleFa} />
               </h2>
               {langMode === 'bi' && (
-                <div className="text-xs text-[#647783] dark:text-[#94A8B6] font-medium" dir="ltr">
+                <div className="uni-kicker font-medium" dir="ltr">
                   <RichMathText text={topic.titleEn} />
                 </div>
               )}
             </div>
 
-            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            <p className="uni-body">
               <RichMathText text={langMode === 'en' ? topic.summaryEn : topic.summaryFa} />
             </p>
             {langMode === 'bi' && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" dir="ltr">
+              <p className="uni-muted" dir="ltr">
                 <RichMathText text={topic.summaryEn} />
               </p>
             )}
 
             {/* Assumptions Box */}
-            <div className="bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3.5 space-y-1">
-              <div className="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+            <div className="uni-callout-gold space-y-1">
+              <div className="text-xs font-bold text-[#986921] dark:text-[#E1AE5F] flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'محدوده اعتبار و فرضیات مدل' : 'Model Assumptions & Boundaries'}</span>
               </div>
-              <p className="text-xs text-slate-800 dark:text-slate-200">
+              <p className="text-xs text-[#1A242D] dark:text-[#E6EDF3] leading-relaxed">
                 <RichMathText text={langMode === 'en' ? topic.assumptionsEn : topic.assumptionsFa} />
               </p>
             </div>
 
             {/* Governing Equations */}
             <div className="space-y-2.5">
-              <div className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+              <div className="text-xs font-bold text-[#173B59] dark:text-[#E6EDF3] flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[#D49A42]" />
                 <span>{uiLang === 'fa' ? 'روابط و معادلات حاکم' : 'Governing Equations'}</span>
               </div>
               <div className="space-y-2">
@@ -729,7 +718,7 @@ export const AdvancedTopicsView: React.FC<{
                   <div
                     key={idx}
                     dir="ltr"
-                    className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
+                    className="uni-inset px-4 py-3 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#E1AE5F]"
                   >
                     <TextbookMath expr={eq} displayMode size="sm" />
                   </div>
@@ -739,52 +728,37 @@ export const AdvancedTopicsView: React.FC<{
 
             {/* Comprehensive 3-Tab Textbook Lesson & Worked Examples */}
             {richGuide && (
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+              <div className="pt-4 border-t uni-divider space-y-4">
+                <div className="space-y-3">
+                  <span className="uni-h3 block">
                     {uiLang === 'fa'
                       ? 'درسنامه جامع، تشریح پارامترها و مثال حل‌شده'
                       : 'Comprehensive Textbook Guide, Parameters & Worked Example'}
                   </span>
-                  <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
-                    {[
+                  <UniversityTabBar
+                    tabs={[
                       {
                         id: 'lesson' as const,
-                        fa: '۱. پارامترها و درسنامه جامع',
-                        en: '1. Parameters & Deep Lesson',
+                        label: uiLang === 'fa' ? '۱. پارامترها و درسنامه جامع' : '1. Parameters & Deep Lesson',
                         icon: <Sigma className="w-3.5 h-3.5 shrink-0" />,
                       },
                       {
                         id: 'example' as const,
-                        fa: '۲. روش حل و مثال عددی',
-                        en: '2. Solving & Worked Example',
+                        label: uiLang === 'fa' ? '۲. روش حل و مثال عددی' : '2. Solving & Worked Example',
                         icon: <Calculator className="w-3.5 h-3.5 shrink-0" />,
                       },
                       {
                         id: 'pitfalls' as const,
-                        fa: '۳. تله‌ها و کاربردها',
-                        en: '3. Pitfalls & Applications',
+                        label: uiLang === 'fa' ? '۳. تله‌ها و کاربردها' : '3. Pitfalls & Applications',
                         icon: <AlertTriangle className="w-3.5 h-3.5 shrink-0" />,
                       },
-                    ].map((tab) => {
-                      const activeTab = studyTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setStudyTab(tab.id)}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                            activeTab
-                              ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          {tab.icon}
-                          <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                    ]}
+                    activeId={studyTab}
+                    onChange={setStudyTab}
+                    ariaLabel={uiLang === 'fa' ? 'بخش‌های درسنامه مبحث پیشرفته' : 'Advanced topic guide tabs'}
+                    isRtl={langMode !== 'en'}
+                    idPrefix="adv-study-tab"
+                  />
                 </div>
 
                 {studyTab === 'lesson' && (

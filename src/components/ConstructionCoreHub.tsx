@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   Bookmark,
   BookOpen,
   Briefcase,
@@ -19,20 +20,89 @@ import {
   Search,
   ShieldCheck,
   Target,
+  X,
 } from 'lucide-react';
-import { ConstructionSkillTreePanel } from './construction/ConstructionSkillTreePanel';
-import { ConstructionTakeoffLab } from './construction/ConstructionTakeoffLab';
-import { ConstructionEstimatingLab } from './construction/ConstructionEstimatingLab';
-import { ConstructionPriceListLab } from './construction/ConstructionPriceListLab';
-import { ConstructionEscalationLab } from './construction/ConstructionEscalationLab';
-import { ConstructionBillingLab } from './construction/ConstructionBillingLab';
-import { ConstructionContractsLab } from './construction/ConstructionContractsLab';
-import { ConstructionPlanningControlLab } from './construction/ConstructionPlanningControlLab';
-import { ConstructionSiteExecutionLab } from './construction/ConstructionSiteExecutionLab';
-import { ConstructionBimInfoLab } from './construction/ConstructionBimInfoLab';
-import { ConstructionPortfolioStudio } from './construction/ConstructionPortfolioStudio';
-import { ConstructionOfflineAssistant } from './construction/ConstructionOfflineAssistant';
+const ConstructionSkillTreePanel = lazy(() =>
+  import('./construction/ConstructionSkillTreePanel').then((m) => ({
+    default: m.ConstructionSkillTreePanel,
+  }))
+);
+const ConstructionFoundationsLab = lazy(() =>
+  import('./construction/ConstructionFoundationsLab').then((m) => ({
+    default: m.ConstructionFoundationsLab,
+  }))
+);
+const ConstructionTakeoffLab = lazy(() =>
+  import('./construction/ConstructionTakeoffLab').then((m) => ({
+    default: m.ConstructionTakeoffLab,
+  }))
+);
+const ConstructionEstimatingLab = lazy(() =>
+  import('./construction/ConstructionEstimatingLab').then((m) => ({
+    default: m.ConstructionEstimatingLab,
+  }))
+);
+const ConstructionPriceListLab = lazy(() =>
+  import('./construction/ConstructionPriceListLab').then((m) => ({
+    default: m.ConstructionPriceListLab,
+  }))
+);
+const ConstructionEscalationLab = lazy(() =>
+  import('./construction/ConstructionEscalationLab').then((m) => ({
+    default: m.ConstructionEscalationLab,
+  }))
+);
+const ConstructionBillingLab = lazy(() =>
+  import('./construction/ConstructionBillingLab').then((m) => ({
+    default: m.ConstructionBillingLab,
+  }))
+);
+const ConstructionContractsLab = lazy(() =>
+  import('./construction/ConstructionContractsLab').then((m) => ({
+    default: m.ConstructionContractsLab,
+  }))
+);
+const ConstructionPlanningControlLab = lazy(() =>
+  import('./construction/ConstructionPlanningControlLab').then((m) => ({
+    default: m.ConstructionPlanningControlLab,
+  }))
+);
+const ConstructionSiteExecutionLab = lazy(() =>
+  import('./construction/ConstructionSiteExecutionLab').then((m) => ({
+    default: m.ConstructionSiteExecutionLab,
+  }))
+);
+const ConstructionCostRiskSafetyLab = lazy(() =>
+  import('./construction/ConstructionCostRiskSafetyLab').then((m) => ({
+    default: m.ConstructionCostRiskSafetyLab,
+  }))
+);
+const ConstructionBimInfoLab = lazy(() =>
+  import('./construction/ConstructionBimInfoLab').then((m) => ({
+    default: m.ConstructionBimInfoLab,
+  }))
+);
+const ConstructionPortfolioStudio = lazy(() =>
+  import('./construction/ConstructionPortfolioStudio').then((m) => ({
+    default: m.ConstructionPortfolioStudio,
+  }))
+);
+const ConstructionOfflineAssistant = lazy(() =>
+  import('./construction/ConstructionOfflineAssistant').then((m) => ({
+    default: m.ConstructionOfflineAssistant,
+  }))
+);
+const ConstructionAnalyticsStudio = lazy(() =>
+  import('./construction/ConstructionAnalyticsStudio').then((m) => ({
+    default: m.ConstructionAnalyticsStudio,
+  }))
+);
 import type { LangMode } from './ChapterSandbox';
+import {
+  UniversityHubHeader,
+  UniversityHubShell,
+  UniversityTabBar,
+} from './UniversityUiPrimitives';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { ConstructionModeId } from '../lib/construction_calculator';
 import {
@@ -72,7 +142,38 @@ type ConstructionHubTab =
   | 'careers'
   | 'workshops'
   | 'portfolio'
-  | 'assistant';
+  | 'assistant'
+  | 'analytics';
+
+type WorkshopLabKey =
+  | 'ws_01_qto'
+  | 'ws_02_estimate'
+  | 'ws_03_unit_rate'
+  | 'ws_04_escalation'
+  | 'ws_05_billing'
+  | 'ws_06_control'
+  | 'ws_07_tender'
+  | 'ws_08_claims'
+  | 'ws_09_site'
+  | 'ws_10_bim'
+  | 'lab_foundations'
+  | 'lab_cost_risk_hse';
+
+const HUB_TABS: {
+  id: ConstructionHubTab;
+  fa: string;
+  en: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'dashboard', fa: 'نمای کلی', en: 'Overview', icon: Compass },
+  { id: 'skills', fa: 'مهارت و SM-2', en: 'Skills & SM-2', icon: GitBranch },
+  { id: 'tracks', fa: '۳۴ درس (A–M)', en: '34 Courses', icon: Layers },
+  { id: 'careers', fa: '۱۰ مسیر شغلی', en: '10 Careers', icon: Briefcase },
+  { id: 'workshops', fa: 'کارگاه و اسناد', en: 'Workshops & Docs', icon: Library },
+  { id: 'portfolio', fa: 'پورتفولیو', en: 'Portfolio', icon: FolderKanban },
+  { id: 'assistant', fa: 'دستیار آفلاین', en: 'Offline AI', icon: Cpu },
+  { id: 'analytics', fa: 'تحلیل عملکرد', en: 'Analytics', icon: BarChart3 },
+];
 
 interface ConstructionCoreHubProps {
   langMode: LangMode;
@@ -157,29 +258,27 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
   // Filters for Verified Source Registry
   const [sourceRegion, setSourceRegion] = useState<'ALL' | 'IR' | 'INTL'>('ALL');
   const [sourceQuery, setSourceQuery] = useState<string>('');
-  const [openWorkshop1Lab, setOpenWorkshop1Lab] = useState<boolean>(false);
-  const [openWorkshop2Lab, setOpenWorkshop2Lab] = useState<boolean>(false);
-  const [openWorkshop3Lab, setOpenWorkshop3Lab] = useState<boolean>(false);
-  const [openWorkshop4Lab, setOpenWorkshop4Lab] = useState<boolean>(false);
-  const [openWorkshop5Lab, setOpenWorkshop5Lab] = useState<boolean>(false);
-  const [openWorkshop6Lab, setOpenWorkshop6Lab] = useState<boolean>(false);
-  const [openWorkshop7Lab, setOpenWorkshop7Lab] = useState<boolean>(false);
-  const [openWorkshop8Lab, setOpenWorkshop8Lab] = useState<boolean>(false);
-  const [openWorkshop9Lab, setOpenWorkshop9Lab] = useState<boolean>(false);
-  const [openWorkshop10Lab, setOpenWorkshop10Lab] = useState<boolean>(false);
+  const [activeLabKey, setActiveLabKey] = useState<WorkshopLabKey | null>(null);
+  const labContainerRef = useRef<HTMLDivElement | null>(null);
 
   const openWorkshopLauncher = (workshopId: string) => {
     setActiveTab('workshops');
-    setOpenWorkshop1Lab(workshopId === 'ws_01_qto');
-    setOpenWorkshop2Lab(workshopId === 'ws_02_estimate');
-    setOpenWorkshop3Lab(workshopId === 'ws_03_unit_rate');
-    setOpenWorkshop4Lab(workshopId === 'ws_04_escalation');
-    setOpenWorkshop5Lab(workshopId === 'ws_05_billing');
-    setOpenWorkshop6Lab(workshopId === 'ws_06_control');
-    setOpenWorkshop7Lab(workshopId === 'ws_07_tender');
-    setOpenWorkshop8Lab(workshopId === 'ws_08_claims');
-    setOpenWorkshop9Lab(workshopId === 'ws_09_site');
-    setOpenWorkshop10Lab(workshopId === 'ws_10_bim');
+    setActiveLabKey(workshopId as WorkshopLabKey);
+    setTimeout(() => {
+      labContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const toggleWorkshopLab = (key: WorkshopLabKey) => {
+    setActiveLabKey((prev) => {
+      const next = prev === key ? null : key;
+      if (next) {
+        setTimeout(() => {
+          labContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      }
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -246,74 +345,55 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
   const DirArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (
-    <section
+    <UniversityHubShell
+      id="fac10-core-hub"
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-7 shadow-xs"
+      ariaLabel={t('داشبورد یکپارچه دانشکده مدیریت ساخت و اجرا', 'Construction Engineering & Management Hub')}
     >
       {/* 1. Editorial Overview Header + Single Dominant Action */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#647783]/15 dark:border-[#243B4E]">
-        <div className="space-y-2.5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
-              {t('داشبورد یکپارچه دانشکده مدیریت ساخت و اجرا', 'Construction Engineering & Management Hub')}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-tabular">CE-950</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {t(
-                'مبنای فهرست‌بها: نسخه ابلاغی ۱۴۰۴',
-                'Verified Price List Base: 1404 SH'
-              )}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-tabular">
-              {t('آخرین راستی‌آزمایی', 'Verified')}: {FAC10_LAST_SCIENTIFIC_REVIEW}
-            </span>
-          </div>
-
-          <h2 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white leading-snug">
-            {t(
-              'از مبانی اجرا و متره تا فهرست‌بها، تعدیل، صورت‌وضعیت، قراردادها و BIM 4D/5D',
-              'From Field Execution & QTO to Price Lists, Escalation, Billing, Contracts & 4D/5D BIM'
-            )}
-          </h2>
-
-          <p className="text-sm text-[#4A6170] dark:text-[#B9C8D3] leading-relaxed">
-            {t(
-              'این داشبورد نقشه جامع ۳۴ درس (۱۳ محور A تا M)، ۶ خوشه شایستگی، ۱۰ مسیر شغلی و ۱۰ کارگاه عملی را به دروس فعال، ابزار ۲۶ و کتابخانه اسناد رسمی ایران و جهان متصل می‌کند.',
-              'Unified hub connecting 34 modular courses (Tracks A–M), 6 competencies, 10 career paths, and 10 practical workshops to verified regulations and Tool #26 engineering calculators.'
-            )}
-          </p>
-        </div>
-
-        <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
-          <button
-            type="button"
-            onClick={() => onOpenLesson(primaryLessonId)}
-            className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span>
-              {snapshot.lastFac10LessonId
-                ? t('ادامه مطالعه درس قبلی', 'Resume Last Lesson')
-                : t('شروع مسیر از درس CE-951', 'Start with CE-951')}
-            </span>
-            <DirArrow className="w-4 h-4 shrink-0" />
-          </button>
-          <div className="flex items-center justify-between lg:justify-end gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="truncate max-w-[200px]">{primaryLessonTitle}</span>
+      <UniversityHubHeader
+        code="CE-950"
+        kickerLabel={t('داشبورد یکپارچه دانشکده مدیریت ساخت و اجرا', 'Construction Engineering & Management Hub')}
+        reviewDate={FAC10_LAST_SCIENTIFIC_REVIEW}
+        reviewLabel={t('آخرین راستی‌آزمایی', 'Verified')}
+        metaSummary={t('مبنای فهرست‌بها: ۱۴۰۴', 'Price List Base: 1404 SH')}
+        title={t(
+          'از مبانی اجرا و متره تا فهرست‌بها، تعدیل، صورت‌وضعیت، قراردادها و BIM 4D/5D',
+          'From Field Execution & QTO to Price Lists, Escalation, Billing, Contracts & 4D/5D BIM'
+        )}
+        description={t(
+          'این داشبورد نقشه جامع ۳۴ درس (۱۳ محور A تا M)، ۶ خوشه شایستگی، ۱۰ مسیر شغلی و ۱۰ کارگاه عملی را به دروس فعال، آزمایشگاه محاسباتی ساخت و کتابخانه اسناد رسمی ایران و جهان متصل می‌کند.',
+          'Unified hub connecting 34 modular courses (Tracks A–M), 6 competencies, 10 career paths, and 10 practical workshops to verified regulations and Construction Lab engineering calculators.'
+        )}
+        sideSlot={
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
             <button
               type="button"
-              onClick={() => setActiveTab('assistant')}
-              className="inline-flex items-center gap-1 font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer whitespace-nowrap shrink-0"
+              onClick={() => onOpenLesson(primaryLessonId)}
+              className="uni-btn-gold"
             >
-              <Cpu className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('دستیار آفلاین', 'Offline Assistant')}</span>
+              <BookOpen className="w-4 h-4 shrink-0" />
+              <span>
+                {snapshot.lastFac10LessonId
+                  ? t('ادامه مطالعه درس قبلی', 'Resume Last Lesson')
+                  : t('شروع مسیر از درس CE-951', 'Start with CE-951')}
+              </span>
+              <DirArrow className="w-4 h-4 shrink-0" />
             </button>
+            <div className="flex items-center justify-between lg:justify-end gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
+              <span className="truncate max-w-[200px]">{primaryLessonTitle}</span>
+              <button
+                type="button"
+                onClick={() => setActiveTab('assistant')}
+                className="inline-flex items-center gap-1 font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Cpu className="w-3.5 h-3.5 shrink-0" />
+                <span>{t('دستیار آفلاین', 'Offline Assistant')}</span>
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* 2. Real Progress KPI Strip (Quiet Tabular Numbers, No Fake Scores) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -321,10 +401,15 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
             {t('دروس هسته‌ای تکمیل‌شده', 'Active Lessons Completed')}
           </div>
-          <div className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-white">
-            {snapshot.completedActiveModulesCount}{' '}
-            <span className="text-sm font-normal text-[#647783] dark:text-[#94A8B6]">
-              / {snapshot.activeModulesCount} ({snapshot.totalPlannedModulesCount} {t('کل نقشه', 'mapped')})
+          <div className="flex items-baseline gap-2">
+            <span dir="ltr" className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-white inline-block">
+              {snapshot.completedActiveModulesCount}/{snapshot.activeModulesCount}
+            </span>
+            <span dir="ltr" className="text-xs font-mono-tabular text-[#647783] dark:text-[#94A8B6] inline-block">
+              ({snapshot.activeModulesCount > 0
+                ? Math.round((snapshot.completedActiveModulesCount / snapshot.activeModulesCount) * 100)
+                : 0}
+              %)
             </span>
           </div>
         </div>
@@ -333,7 +418,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
             {t('آمادگی نقش شغلی منتخب', 'Selected Career Readiness')}
           </div>
-          <div className="text-2xl font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+          <div dir="ltr" className="text-2xl font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F] inline-block">
             {snapshot.roleReadinessPct}%
           </div>
           <div className="text-xs text-[#4A6170] dark:text-[#B9C8D3] truncate">
@@ -345,71 +430,58 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
             {t('اسناد مرجع راستی‌آزمایی‌شده', 'Verified Reference Docs')}
           </div>
-          <div className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-white">
-            {snapshot.reviewedSourceIds.length}{' '}
-            <span className="text-sm font-normal text-[#647783] dark:text-[#94A8B6]">
-              / {snapshot.totalVerifiedSources} {t('مطالعه‌شده', 'reviewed')}
+          <div className="flex items-baseline gap-1.5">
+            <span dir="ltr" className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-white inline-block">
+              {snapshot.reviewedSourceIds.length}/{snapshot.totalVerifiedSources}
+            </span>
+            <span className="text-xs text-[#647783] dark:text-[#94A8B6]">
+              {t('مطالعه‌شده', 'reviewed')}
             </span>
           </div>
         </div>
 
         <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/70 dark:bg-[#0B1722] p-4 space-y-1">
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
-            {t('کارگاه‌های عملی و آزمایشگاه‌ها', 'Workshops & Lab Modes')}
+            {t('کارگاه‌ها و آزمایشگاه‌ها', 'Workshops & Active Labs')}
           </div>
-          <div className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-white">
-            {snapshot.completedWorkshopIds.length}{' '}
-            <span className="text-sm font-normal text-[#647783] dark:text-[#94A8B6]">
-              / {FAC10_WORKSHOPS.length} ({TOOL26_MODES.length} {t('آزمایشگاه فعال', 'labs')})
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span dir="ltr" className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-white inline-block">
+              {snapshot.completedWorkshopIds.length}/{FAC10_WORKSHOPS.length}
+            </span>
+            <span className="text-xs text-[#647783] dark:text-[#94A8B6]">
+              · {TOOL26_MODES.length} {t('آزمایشگاه محاسباتی ساخت', 'Construction Lab modes')}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 3. Segmented Navigation Tabs (Clean Interactive Buttons) */}
-      <div
-        role="tablist"
-        aria-label={t('بخش‌های داشبورد دانشکده مدیریت ساخت', 'Construction Dashboard Sections')}
-        className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/15 dark:border-[#243B4E]"
-      >
-        {(
-          [
-            { id: 'dashboard', fa: 'نمای کلی، شایستگی‌ها و ابزارها', en: 'Overview, Competencies & Labs', icon: Compass },
-            { id: 'skills', fa: 'مسیر یادگیری، درخت مهارت و SM-2', en: 'Learning Paths, Skill Tree & SM-2', icon: GitBranch },
-            { id: 'tracks', fa: 'نقشه ۱۳ محور و ۳۴ درس (A–M)', en: '13-Track Map & 34 Courses', icon: Layers },
-            { id: 'careers', fa: 'مسیرهای ۱۰گانه شغلی', en: '10 Career Tracks', icon: Briefcase },
-            { id: 'workshops', fa: 'کارگاه‌های ۱۰گانه و اسناد مرجع', en: '10 Workshops & Verified Docs', icon: Library },
-            { id: 'portfolio', fa: 'پروژه‌های جامع و Portfolio', en: 'Capstones & Portfolio', icon: FolderKanban },
-            { id: 'assistant', fa: 'دستیار هوشمند آفلاین', en: 'Offline Smart Assistant', icon: Cpu },
-          ] as const
-        ).map((tab) => {
+      {/* 3. Single-Row Accessible Segmented Navigation Tabs (WAI-ARIA Roving Focus) */}
+      <UniversityTabBar
+        tabs={HUB_TABS.map((tab) => {
           const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              type="button"
-              aria-selected={isActive}
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                isActive
-                  ? 'bg-white dark:bg-[#173B59] text-[#173B59] dark:text-white shadow-xs'
-                  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
-            </button>
-          );
+          return {
+            id: tab.id,
+            label: uiLang === 'fa' ? tab.fa : tab.en,
+            icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
+          };
         })}
-      </div>
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel={t('بخش‌های داشبورد دانشکده مدیریت ساخت', 'Construction Dashboard Sections')}
+        isRtl={isRtl}
+        idPrefix="fac10-tab"
+      />
 
       {/* ===================================================================== */}
       {/* TAB 1: DASHBOARD OVERVIEW, COMPETENCIES & TOOL 26 QUICK LABS          */}
       {/* ===================================================================== */}
       {activeTab === 'dashboard' && (
-        <div className="space-y-7">
+        <div
+          id="fac10-panel-dashboard"
+          role="tabpanel"
+          aria-labelledby="fac10-tab-dashboard"
+          className="space-y-7"
+        >
           {/* Regulatory Transparency Notice */}
           <div className="rounded-xl border border-[#D49A42]/35 dark:border-[#D49A42]/30 bg-[#FDF9F1] dark:bg-[#182633] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -523,7 +595,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-[#D49A42]" />
-                <span>{t('آزمایشگاه‌های محاسباتی فعال (ابزار ۲۶ — ۵ مد تعاملی)', 'Active Engineering Calculators (Tool #26)')}</span>
+                <span>{t('آزمایشگاه‌های محاسباتی فعال مدیریت ساخت (۵ مد تعاملی)', 'Active Construction Calculators (5 Interactive Modes)')}</span>
               </h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -557,7 +629,12 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
       {/* TAB 2: 13 TRACKS (A-M) & 34-MODULE CURRICULUM MAP                     */}
       {/* ===================================================================== */}
       {activeTab === 'tracks' && (
-        <div className="space-y-5">
+        <div
+          id="fac10-panel-tracks"
+          role="tabpanel"
+          aria-labelledby="fac10-tab-tracks"
+          className="space-y-5"
+        >
           {/* Filters Toolbar */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
@@ -725,7 +802,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                           onClick={() => onOpenLesson(mod.existingLessonId!)}
                           className="inline-flex items-center justify-between gap-2 flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white cursor-pointer"
                         >
-                          <span>{t('ورود به درسنامه ۱۶بخشی', 'Open Lesson')}</span>
+                          <span>{t('ورود به درسنامه جامع', 'Open Lesson')}</span>
                           <DirArrow className="w-3.5 h-3.5 shrink-0" />
                         </button>
                         <button
@@ -783,7 +860,12 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
       {/* TAB 3: 10 CAREER ROLES & PORTFOLIO PATHS                              */}
       {/* ===================================================================== */}
       {activeTab === 'careers' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div
+          id="fac10-panel-careers"
+          role="tabpanel"
+          aria-labelledby="fac10-tab-careers"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-5"
+        >
           {/* Left Role Selector */}
           <div className="lg:col-span-4 space-y-2">
             <div className="text-xs font-semibold text-[#647783] dark:text-[#94A8B6] pb-1">
@@ -944,19 +1026,48 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
       {/* TAB 4: 10 WORKSHOPS & VERIFIED SOURCE REGISTRY                        */}
       {/* ===================================================================== */}
       {activeTab === 'workshops' && (
-        <div className="space-y-7">
-          {/* 10 Practical Workshops */}
+        <div
+          id="fac10-panel-workshops"
+          role="tabpanel"
+          aria-labelledby="fac10-tab-workshops"
+          className="space-y-7"
+        >
+          {/* 10 Practical Workshops + 2 Core Specialty Labs */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-[#D49A42]" />
-                <span>{t('۱۰ کارگاه عملی دانشکده (با تفکیک داده فرضی و رسمی)', '10 Practical Workshops')}</span>
+                <span>{t('۱۰ کارگاه عملی و آزمایشگاه‌های تخصصی دانشکده', '10 Practical Workshops & Specialty Labs')}</span>
               </h3>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
-                  {snapshot.completedWorkshopIds.length} / {FAC10_WORKSHOPS.length}{' '}
+                  <span dir="ltr" className="inline-block">
+                    {snapshot.completedWorkshopIds.length}/{FAC10_WORKSHOPS.length}
+                  </span>{' '}
                   {t('علامت‌گذاری‌شده', 'tracked')}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => toggleWorkshopLab('lab_foundations')}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                    activeLabKey === 'lab_foundations'
+                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
+                      : 'border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42]'
+                  }`}
+                >
+                  {t('آزمایشگاه مبانی و WBS/RACI', 'Foundations & WBS Lab')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleWorkshopLab('lab_cost_risk_hse')}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                    activeLabKey === 'lab_cost_risk_hse'
+                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
+                      : 'border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42]'
+                  }`}
+                >
+                  {t('آزمایشگاه هزینه، ریسک، کیفیت و HSE', 'Cost, Risk, QC & HSE Lab')}
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('portfolio')}
@@ -971,10 +1082,16 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {FAC10_WORKSHOPS.map((ws) => {
                 const isDone = snapshot.completedWorkshopIds.includes(ws.id);
+                const wsKey = ws.id as WorkshopLabKey;
+                const isOpen = activeLabKey === wsKey;
                 return (
                   <div
                     key={ws.id}
-                    className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                    className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                      isOpen
+                        ? 'border-[#173B59] dark:border-[#D49A42] bg-[#FDF9F1]/60 dark:bg-[#182633]'
+                        : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722]'
+                    }`}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
@@ -995,7 +1112,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#647783]/15 dark:border-[#243B4E]">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => toggleFac10WorkshopDone(ws.id)}
@@ -1005,129 +1122,28 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                               : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
                           }`}
                         >
-                          {isDone ? t('ثبت تکمیل کارگاه', 'Marked Done') : t('علامت‌گذاری تمرین', 'Mark Practiced')}
+                          {isDone ? t('تکمیل‌شده', 'Marked Done') : t('علامت‌گذاری تمرین', 'Mark Practiced')}
                         </button>
-                        {ws.id === 'ws_01_qto' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop1Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop1Lab
-                              ? t('بستن میز کار کارگاه ۱', 'Hide Workshop 1 Lab')
-                              : t('بازکردن کارگاه ۱ (ریزمتره و مغایرت)', 'Launch Workshop 1 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_02_estimate' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop2Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop2Lab
-                              ? t('بستن میز کار کارگاه ۲', 'Hide Workshop 2 Lab')
-                              : t('بازکردن کارگاه ۲ (برآورد فهرست ۱۴۰۴)', 'Launch Workshop 2 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_03_unit_rate' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop3Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop3Lab
-                              ? t('بستن میز کار کارگاه ۳', 'Hide Workshop 3 Lab')
-                              : t('بازکردن کارگاه ۳ (تجزیه‌بها و ۹۶/۱۲۳۲۵۷۹)', 'Launch Workshop 3 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_04_escalation' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop4Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop4Lab
-                              ? t('بستن میز کار کارگاه ۴', 'Hide Workshop 4 Lab')
-                              : t('بازکردن کارگاه ۴ (کاربرگ تعدیل ۱۰۱/۱۷۳۰۷۳)', 'Launch Workshop 4 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_05_billing' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop5Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop5Lab
-                              ? t('بستن میز کار کارگاه ۵', 'Hide Workshop 5 Lab')
-                              : t('بازکردن کارگاه ۵ (صورت‌وضعیت و کسورات)', 'Launch Workshop 5 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_06_control' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop6Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop6Lab
-                              ? t('بستن میز کار کارگاه ۶', 'Hide Workshop 6 Lab')
-                              : t('بازکردن کارگاه ۶ (CPM، منحنی S و EVM)', 'Launch Workshop 6 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_07_tender' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop7Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop7Lab
-                              ? t('بستن میز کار کارگاه ۷', 'Hide Workshop 7 Lab')
-                              : t('بازکردن کارگاه ۷ (مناقصه دوپاکتی)', 'Launch Workshop 7 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_08_claims' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop8Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop8Lab
-                              ? t('بستن میز کار کارگاه ۸', 'Hide Workshop 8 Lab')
-                              : t('بازکردن کارگاه ۸ (ادعا و تاخیر SCL)', 'Launch Workshop 8 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_09_site' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop9Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop9Lab
-                              ? t('بستن میز کار کارگاه ۹', 'Hide Workshop 9 Lab')
-                              : t('بازکردن کارگاه ۹ (کارگاه، Lean PPC و NCR)', 'Launch Workshop 9 Lab')}
-                          </button>
-                        )}
-                        {ws.id === 'ws_10_bim' && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenWorkshop10Lab((v) => !v)}
-                            className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                          >
-                            {openWorkshop10Lab
-                              ? t('بستن میز کار کارگاه ۱۰', 'Hide Workshop 10 Lab')
-                              : t('بازکردن کارگاه ۱۰ (BIM 4D/5D و آشتی مقادیر)', 'Launch Workshop 10 Lab')}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => toggleWorkshopLab(wsKey)}
+                          className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
+                        >
+                          {isOpen
+                            ? t(`بستن میز کار کارگاه ${ws.num}`, `Close Workshop ${ws.num}`)
+                            : t(`اجرای کارگاه ${ws.num}`, `Launch Workshop ${ws.num}`)}
+                        </button>
                         {ws.linkedConstructionMode && (
                           <button
                             type="button"
                             onClick={() => onOpenCalculatorMode(ws.linkedConstructionMode)}
                             className="px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
                           >
-                            {t('شبیه‌ساز ابزار ۲۶', 'Tool #26 Lab')}
+                            {t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}
                           </button>
                         )}
                       </div>
-                      <span className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
+                      <span dir="ltr" className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6] inline-block">
                         {ws.moduleCodes.join(' · ')}
                       </span>
                     </div>
@@ -1136,104 +1152,124 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
               })}
             </div>
 
-            {openWorkshop1Lab && (
-              <div className="pt-2">
-                <ConstructionTakeoffLab
-                  langMode={langMode}
-                  defaultTab="concrete_bbs_qto"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('takeoff_concrete')}
-                />
-              </div>
-            )}
-            {openWorkshop2Lab && (
-              <div className="pt-2">
-                <ConstructionPriceListLab
-                  langMode={langMode}
-                  defaultTab="pl_workshop2_boq"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('takeoff_concrete')}
-                />
-              </div>
-            )}
-            {openWorkshop3Lab && (
-              <div className="pt-2">
-                <ConstructionEstimatingLab
-                  langMode={langMode}
-                  defaultTab="unit_rate_96"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
-                />
-              </div>
-            )}
-            {openWorkshop4Lab && (
-              <div className="pt-2">
-                <ConstructionEscalationLab
-                  langMode={langMode}
-                  defaultTab="esc_workshop4_sheet"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
-                />
-              </div>
-            )}
-            {openWorkshop5Lab && (
-              <div className="pt-2">
-                <ConstructionBillingLab
-                  langMode={langMode}
-                  defaultTab="bill_workshop5_sheet"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
-                />
-              </div>
-            )}
-            {openWorkshop6Lab && (
-              <div className="pt-2">
-                <ConstructionPlanningControlLab
-                  langMode={langMode}
-                  defaultTab="plan_workshop6_evm"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'earned_value')}
-                />
-              </div>
-            )}
-            {openWorkshop7Lab && (
-              <div className="pt-2">
-                <ConstructionContractsLab
-                  langMode={langMode}
-                  defaultTab="con_delivery_tender"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
-                />
-              </div>
-            )}
-            {openWorkshop8Lab && (
-              <div className="pt-2">
-                <ConstructionContractsLab
-                  langMode={langMode}
-                  defaultTab="con_workshop8_claims"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={() => onOpenCalculatorMode('cpm_pert')}
-                />
-              </div>
-            )}
-            {openWorkshop9Lab && (
-              <div className="pt-2">
-                <ConstructionSiteExecutionLab
-                  langMode={langMode}
-                  defaultTab="site_workshop9_lean"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'equipment_prod')}
-                />
-              </div>
-            )}
-            {openWorkshop10Lab && (
-              <div className="pt-2">
-                <ConstructionBimInfoLab
-                  langMode={langMode}
-                  defaultTab="bim_5d_audit_ws10"
-                  embeddedInWorkshop
-                  onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'takeoff_concrete')}
-                />
+            {activeLabKey && (
+              <div
+                ref={labContainerRef}
+                className="pt-3 space-y-2 scroll-mt-24"
+              >
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#173B59]/8 dark:bg-[#182633] border border-[#173B59]/20 dark:border-[#D49A42]/30">
+                  <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    {t('میز کار تعاملی فعال', 'Active Interactive Workshop Sandbox')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveLabKey(null)}
+                    aria-label={t('بستن میز کار کارگاه', 'Close active workshop sandbox')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-white hover:border-[#D49A42] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>{t('بستن', 'Close')}</span>
+                  </button>
+                </div>
+
+                <Suspense
+                  fallback={
+                    <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                      {t('در حال بارگذاری محیط تعاملی کارگاه...', 'Loading interactive workshop environment...')}
+                    </div>
+                  }
+                >
+                  {activeLabKey === 'lab_foundations' && (
+                    <ConstructionFoundationsLab langMode={langMode} defaultTab="wbs_raci_studio" />
+                  )}
+                  {activeLabKey === 'lab_cost_risk_hse' && (
+                    <ConstructionCostRiskSafetyLab
+                      langMode={langMode}
+                      defaultTab="cost_cashflow_lcca"
+                      onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'safety_qc')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_01_qto' && (
+                    <ConstructionTakeoffLab
+                      langMode={langMode}
+                      defaultTab="concrete_bbs_qto"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('takeoff_concrete')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_02_estimate' && (
+                    <ConstructionPriceListLab
+                      langMode={langMode}
+                      defaultTab="pl_workshop2_boq"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('takeoff_concrete')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_03_unit_rate' && (
+                    <ConstructionEstimatingLab
+                      langMode={langMode}
+                      defaultTab="unit_rate_96"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_04_escalation' && (
+                    <ConstructionEscalationLab
+                      langMode={langMode}
+                      defaultTab="esc_workshop4_sheet"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_05_billing' && (
+                    <ConstructionBillingLab
+                      langMode={langMode}
+                      defaultTab="bill_workshop5_sheet"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_06_control' && (
+                    <ConstructionPlanningControlLab
+                      langMode={langMode}
+                      defaultTab="plan_workshop6_evm"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'earned_value')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_07_tender' && (
+                    <ConstructionContractsLab
+                      langMode={langMode}
+                      defaultTab="con_delivery_tender"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('earned_value')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_08_claims' && (
+                    <ConstructionContractsLab
+                      langMode={langMode}
+                      defaultTab="con_workshop8_claims"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={() => onOpenCalculatorMode('cpm_pert')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_09_site' && (
+                    <ConstructionSiteExecutionLab
+                      langMode={langMode}
+                      defaultTab="site_workshop9_lean"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'equipment_prod')}
+                    />
+                  )}
+                  {activeLabKey === 'ws_10_bim' && (
+                    <ConstructionBimInfoLab
+                      langMode={langMode}
+                      defaultTab="bim_5d_audit_ws10"
+                      embeddedInWorkshop
+                      onOpenCalculatorMode={(mode) => onOpenCalculatorMode(mode || 'takeoff_concrete')}
+                    />
+                  )}
+                </Suspense>
               </div>
             )}
           </div>
@@ -1250,6 +1286,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                   <Search className="w-3.5 h-3.5 text-[#647783] absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
                   <input
                     type="search"
+                    aria-label={t('جست‌وجوی بخشنامه یا استاندارد', 'Search verified code or standard')}
                     value={sourceQuery}
                     onChange={(e) => setSourceQuery(e.target.value)}
                     placeholder={t('جست‌وجوی بخشنامه یا استاندارد...', 'Search code or standard...')}
@@ -1300,8 +1337,12 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                       </div>
                       <p className="text-xs text-[#4A6170] dark:text-[#94A8B6] leading-relaxed">
                         {uiLang === 'fa' ? src.noteFa : src.noteEn}{' '}
-                        <span className="font-mono-tabular text-[#647783]">
-                          ({t('بررسی:', 'Verified:')} {src.verifiedDate})
+                        <span className="text-[#647783]">
+                          ({t('بررسی:', 'Verified:')}{' '}
+                          <span dir="ltr" className="inline-block font-mono-tabular">
+                            {src.verifiedDate}
+                          </span>
+                          )
                         </span>
                       </p>
                     </div>
@@ -1340,50 +1381,110 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
       {/* TAB 2 (EXEC PHASE 2): SKILL TREE, SM-2 ACTIVE RECALL & MISTAKES   */}
       {/* ================================================================= */}
       {activeTab === 'skills' && (
-        <ConstructionSkillTreePanel
-          langMode={langMode}
-          lessonsMap={lessonsMap}
-          learning={learning}
-          onOpenLesson={onOpenLesson}
-          onOpenCalculatorMode={onOpenCalculatorMode}
-          onOpenCrossFacultyLesson={onOpenCrossFacultyLesson}
-          onFocusModuleCode={(code) => {
-            setSelectedTrack('ALL');
-            setSelectedLevel('ALL');
-            setModuleQuery(code);
-            setActiveTab('tracks');
-          }}
-        />
+        <div id="fac10-panel-skills" role="tabpanel" aria-labelledby="fac10-tab-skills">
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                {t('در حال بارگذاری درخت مهارت و SM-2...', 'Loading Skill Tree & SM-2 Recall...')}
+              </div>
+            }
+          >
+            <ConstructionSkillTreePanel
+              langMode={langMode}
+              lessonsMap={lessonsMap}
+              learning={learning}
+              onOpenLesson={onOpenLesson}
+              onOpenCalculatorMode={onOpenCalculatorMode}
+              onOpenCrossFacultyLesson={onOpenCrossFacultyLesson}
+              onFocusModuleCode={(code) => {
+                setSelectedTrack('ALL');
+                setSelectedLevel('ALL');
+                setModuleQuery(code);
+                setActiveTab('tracks');
+              }}
+            />
+          </Suspense>
+        </div>
       )}
 
       {/* ================================================================= */}
       {/* TAB 6 (EXEC PHASE 14): PRACTICAL CAPSTONE PROJECTS & PORTFOLIO    */}
       {/* ================================================================= */}
       {activeTab === 'portfolio' && (
-        <ConstructionPortfolioStudio
-          langMode={langMode}
-          snapshot={snapshot}
-          lessonsMap={lessonsMap}
-          onOpenLesson={onOpenLesson}
-          onOpenWorkshop={openWorkshopLauncher}
-          onOpenCalculatorMode={onOpenCalculatorMode}
-        />
+        <div id="fac10-panel-portfolio" role="tabpanel" aria-labelledby="fac10-tab-portfolio">
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                {t('در حال بارگذاری استودیوی پروژه‌های جامع و پورتفولیو...', 'Loading Capstone Portfolio Studio...')}
+              </div>
+            }
+          >
+            <ConstructionPortfolioStudio
+              langMode={langMode}
+              snapshot={snapshot}
+              lessonsMap={lessonsMap}
+              onOpenLesson={onOpenLesson}
+              onOpenWorkshop={openWorkshopLauncher}
+              onOpenCalculatorMode={onOpenCalculatorMode}
+            />
+          </Suspense>
+        </div>
       )}
 
       {/* ================================================================= */}
       {/* TAB 7 (EXEC PHASE 15): 100% OFFLINE ZERO-API SMART ASSISTANT      */}
       {/* ================================================================= */}
       {activeTab === 'assistant' && (
-        <ConstructionOfflineAssistant
-          langMode={langMode}
-          lessonsMap={lessonsMap}
-          snapshot={snapshot}
-          learning={learning}
-          onOpenLesson={onOpenLesson}
-          onOpenWorkshop={openWorkshopLauncher}
-          onOpenCalculatorMode={onOpenCalculatorMode}
-        />
+        <div id="fac10-panel-assistant" role="tabpanel" aria-labelledby="fac10-tab-assistant">
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                {t('در حال بارگذاری دستیار هوشمند آفلاین...', 'Loading Offline Smart Assistant...')}
+              </div>
+            }
+          >
+            <ConstructionOfflineAssistant
+              langMode={langMode}
+              lessonsMap={lessonsMap}
+              snapshot={snapshot}
+              learning={learning}
+              onOpenLesson={onOpenLesson}
+              onOpenWorkshop={openWorkshopLauncher}
+              onOpenCalculatorMode={onOpenCalculatorMode}
+            />
+          </Suspense>
+        </div>
       )}
-    </section>
+
+      {/* ================================================================= */}
+      {/* TAB 8 (EXEC PHASE 16): PERFORMANCE ANALYTICS & CAREER READINESS   */}
+      {/* ================================================================= */}
+      {activeTab === 'analytics' && (
+        <div id="fac10-panel-analytics" role="tabpanel" aria-labelledby="fac10-tab-analytics">
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                {t('در حال بارگذاری استودیوی تحلیل عملکرد و مسیر شغلی...', 'Loading Performance Analytics Studio...')}
+              </div>
+            }
+          >
+            <ConstructionAnalyticsStudio
+              langMode={langMode}
+              snapshot={snapshot}
+              learning={learning}
+              onOpenLesson={onOpenLesson}
+              onFocusTrack={(trackId) => {
+                setSelectedTrack(trackId);
+                setSelectedLevel('ALL');
+                setModuleQuery('');
+                setActiveTab('tracks');
+              }}
+              onOpenPortfolio={() => setActiveTab('portfolio')}
+              onOpenSkills={() => setActiveTab('skills')}
+            />
+          </Suspense>
+        </div>
+      )}
+    </UniversityHubShell>
   );
 };

@@ -23,6 +23,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import {
+  UniversityHubHeader,
+  UniversityHubShell,
+  UniversityTabBar,
+} from './UniversityUiPrimitives';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
@@ -467,47 +472,35 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
   const ArrowNext = isRtl ? ArrowLeft : ArrowRight;
 
   return (
-    <section
+    <UniversityHubShell
       id="concrete-core-hub"
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 space-y-6"
+      ariaLabel={t('مرکز جامع آموزش دانشگاهی بتن', 'Concrete Academic Hub')}
     >
       {/* =================================================================== */}
       {/* HEADER & DUAL-TRACK OVERVIEW (TWO STRICTLY INDEPENDENT TRACKS)      */}
       {/* =================================================================== */}
-      <div className="space-y-5 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              <span>{t('دانشکده بتن (CE-500)', 'Concrete Faculty (CE-500)')}</span>
-              <span aria-hidden="true">·</span>
-              <span>{t('دو مسیر مستقل و هم‌پیوند', 'Two Independent Linked Tracks')}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                {t(`بازبینی علمی ${FAC05_LAST_SCIENTIFIC_REVIEW}`, `Reviewed ${FAC05_LAST_SCIENTIFIC_REVIEW}`)}
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white [text-wrap:balance]">
-              {t(
-                'مرکز جامع آموزش دانشگاهی بتن: تفکیک «تکنولوژی بتن» از «تحلیل و طراحی بتن‌آرمه»',
-                'Concrete Academic Hub: Separating Concrete Technology from RC Analysis & Design'
-              )}
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-[74ch]">
-              {t(
-                'این دو حوزه به‌هم‌پیوسته‌اند اما یک درس واحد نیستند: طراحی سازه جایگزین کنترل کیفیت مصالح و عمل‌آوری نیست، و آزمایش بتن نیز جایگزین تحلیل و طراحی سازه‌ای نمی‌شود. پیشرفت، دروس، آزمایشگاه‌ها و منابع هر مسیر مستقل دنبال می‌شود.',
-                'These two disciplines are coupled yet distinct: structural design never replaces material QC and curing, and lab testing never replaces structural analysis. Track lessons, labs, references, and progress independently.'
-              )}
-            </p>
-          </div>
-
-          {/* Resume / Quick Start Action */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+      <UniversityHubHeader
+        code="CE-500"
+        kickerLabel={t('دانشکده بتن · دو مسیر مستقل و هم‌پیوند', 'Concrete Faculty · Two Independent Linked Tracks')}
+        reviewDate={FAC05_LAST_SCIENTIFIC_REVIEW}
+        reviewLabel={t('بازبینی علمی', 'Reviewed')}
+        metaSummary={t('۴۵ سرفصل · ۱۹ آزمایشگاه', '45 Modules · 19 Labs')}
+        title={t(
+          'مرکز جامع آموزش دانشگاهی بتن: تفکیک «تکنولوژی بتن» از «تحلیل و طراحی بتن‌آرمه»',
+          'Concrete Academic Hub: Separating Concrete Technology from RC Analysis & Design'
+        )}
+        description={t(
+          'این دو حوزه به‌هم‌پیوسته‌اند اما یک درس واحد نیستند: طراحی سازه جایگزین کنترل کیفیت مصالح و عمل‌آوری نیست، و آزمایش بتن نیز جایگزین تحلیل و طراحی سازه‌ای نمی‌شود. پیشرفت، دروس، آزمایشگاه‌ها و منابع هر مسیر مستقل دنبال می‌شود.',
+          'These two disciplines are coupled yet distinct: structural design never replaces material QC and curing, and lab testing never replaces structural analysis. Track lessons, labs, references, and progress independently.'
+        )}
+        actions={
+          <>
             {lastLessonObj ? (
               <button
                 type="button"
                 onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                className="uni-btn-gold"
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
@@ -521,7 +514,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenLesson(nextRecommendedLesson.subtopicId)}
-                className="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                className="uni-btn-gold"
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
@@ -536,203 +529,189 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             <button
               type="button"
               onClick={() => onOpenCalculatorMode('concrete_lab', 'mix_design')}
-              className="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-800 dark:text-slate-100 hover:border-emerald-600 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+              className="uni-btn-primary"
             >
-              <Calculator className="w-4 h-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
-              <span>{uiLang === 'fa' ? 'آزمایشگاه ۲۱ (بتن)' : 'Tool #21 Concrete Lab'}</span>
+              <Calculator className="w-4 h-4 shrink-0 text-[#ECC789]" />
+              <span>{uiLang === 'fa' ? 'آزمایشگاه مهندسی بتن' : 'Concrete Engineering Lab'}</span>
             </button>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* TWO INDEPENDENT TRACK CARDS (EQUAL HEIGHT, SEPARATE PROGRESS BARS) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-          {/* TRACK A: CONCRETE TECHNOLOGY */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  {uiLang === 'fa' ? 'مسیر الف · علوم و فناوری مصالح' : 'Track A · Material Science'}
-                </span>
-                <span className="tabular-nums">
-                  {uiLang === 'fa' ? '۲۴ سرفصل · ۹ بخش · ۱۰ آزمایشگاه' : '24 Modules · 9 Parts · 10 Labs'}
-                </span>
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {langMode === 'en'
-                  ? FAC05_TRACKS.concrete_tech.titleEn
-                  : FAC05_TRACKS.concrete_tech.titleFa}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {langMode === 'en'
-                  ? FAC05_TRACKS.concrete_tech.missionEn
-                  : FAC05_TRACKS.concrete_tech.missionFa}
-              </p>
+      {/* TWO INDEPENDENT TRACK CARDS (EQUAL HEIGHT, SEPARATE PROGRESS BARS) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        {/* TRACK A: CONCRETE TECHNOLOGY */}
+        <div className="uni-inset p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 uni-kicker">
+              <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                {uiLang === 'fa' ? 'مسیر الف · علوم و فناوری مصالح' : 'Track A · Material Science'}
+              </span>
+              <span className="font-mono-tabular">
+                {uiLang === 'fa' ? '۲۴ سرفصل · ۹ بخش · ۱۰ آزمایشگاه' : '24 Modules · 9 Parts · 10 Labs'}
+              </span>
             </div>
-
-            <div className="space-y-3 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-300 font-medium">
-                    {uiLang === 'fa'
-                      ? 'پیشرفت دروس فعال تکنولوژی بتن'
-                      : 'Active Concrete Tech Progress'}
-                  </span>
-                  <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
-                    {dualProgress.concreteTech.completedCount} / {dualProgress.concreteTech.totalActiveLessons} ({dualProgress.concreteTech.percentActiveLessons}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
-                    style={{ width: `${dualProgress.concreteTech.percentActiveLessons}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRoadmapTrack('concrete_tech');
-                    setRoadmapQuery('');
-                    setActiveTab('roadmap');
-                  }}
-                  className="min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <span>{uiLang === 'fa' ? 'مسیر ۲۴ سرفصل تکنولوژی' : '24 Tech Modules'}</span>
-                  <ArrowNext className="w-3.5 h-3.5 shrink-0" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLabTrackFilter('concrete_tech');
-                    setActiveTab('labs');
-                  }}
-                  className="min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {uiLang === 'fa' ? '۱۰ آزمایشگاه تکنولوژی' : '10 Tech Labs'}
-                </button>
-                {lessonsMap.f5_cement_agg && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenLesson('f5_cement_agg')}
-                    className="min-h-[38px] px-3 py-2 rounded-lg text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {uiLang === 'fa' ? 'شروع درس CE-501' : 'Open CE-501'}
-                  </button>
-                )}
-              </div>
-            </div>
+            <h3 className="uni-h3">
+              {langMode === 'en'
+                ? FAC05_TRACKS.concrete_tech.titleEn
+                : FAC05_TRACKS.concrete_tech.titleFa}
+            </h3>
+            <p className="uni-body">
+              {langMode === 'en'
+                ? FAC05_TRACKS.concrete_tech.missionEn
+                : FAC05_TRACKS.concrete_tech.missionFa}
+            </p>
           </div>
 
-          {/* TRACK B: REINFORCED CONCRETE ANALYSIS & DESIGN */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-teal-700 dark:text-teal-400">
-                  {uiLang === 'fa' ? 'مسیر ب · مهندسی و طراحی سازه' : 'Track B · Structural Design'}
+          <div className="space-y-3 pt-3 border-t uni-divider">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="uni-muted font-medium">
+                  {uiLang === 'fa'
+                    ? 'پیشرفت دروس فعال تکنولوژی بتن'
+                    : 'Active Concrete Tech Progress'}
                 </span>
-                <span className="tabular-nums">
-                  {uiLang === 'fa' ? '۲۱ سرفصل · ۵ بخش · ۹ آزمایشگاه' : '21 Modules · 5 Stages · 9 Labs'}
+                <span dir="ltr" className="font-mono-tabular font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                  {dualProgress.concreteTech.completedCount} / {dualProgress.concreteTech.totalActiveLessons} ({dualProgress.concreteTech.percentActiveLessons}%)
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {langMode === 'en'
-                  ? FAC05_TRACKS.rc_design.titleEn
-                  : FAC05_TRACKS.rc_design.titleFa}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {langMode === 'en'
-                  ? FAC05_TRACKS.rc_design.missionEn
-                  : FAC05_TRACKS.rc_design.missionFa}
-              </p>
+              <div className="h-2 rounded-full bg-[#647783]/18 dark:bg-[#243B4E] overflow-hidden">
+                <div
+                  className="h-full bg-[#D49A42] transition-all duration-300"
+                  style={{ width: `${dualProgress.concreteTech.percentActiveLessons}%` }}
+                />
+              </div>
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-300 font-medium">
-                    {uiLang === 'fa'
-                      ? 'پیشرفت دروس فعال طراحی بتن‌آرمه'
-                      : 'Active RC Design Progress'}
-                  </span>
-                  <span className="font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
-                    {dualProgress.rcDesign.completedCount} / {dualProgress.rcDesign.totalActiveLessons} ({dualProgress.rcDesign.percentActiveLessons}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full bg-teal-600 dark:bg-teal-500 transition-all duration-300"
-                    style={{ width: `${dualProgress.rcDesign.percentActiveLessons}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRoadmapTrack('rc_design');
-                    setRoadmapQuery('');
-                    setActiveTab('roadmap');
-                  }}
-                  className="min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <span>{uiLang === 'fa' ? 'مسیر ۲۱ سرفصل بتن‌آرمه' : '21 RC Modules'}</span>
-                  <ArrowNext className="w-3.5 h-3.5 shrink-0" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLabTrackFilter('rc_design');
-                    setActiveTab('labs');
-                  }}
-                  className="min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 hover:border-teal-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {uiLang === 'fa' ? '۹ آزمایشگاه بتن‌آرمه' : '9 RC Labs'}
-                </button>
-                {lessonsMap.f5_rc_behavior && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenLesson('f5_rc_behavior')}
-                    className="min-h-[38px] px-3 py-2 rounded-lg text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {uiLang === 'fa' ? 'شروع درس CE-503' : 'Open CE-503'}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* SEGMENTED HUB NAVIGATION TABS */}
-        <div
-          role="tablist"
-          aria-label={uiLang === 'fa' ? 'بخش‌های دانشکده بتن' : 'Concrete Faculty Sections'}
-          className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1"
-        >
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                key={tab.id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800'
-                }`}
+                onClick={() => {
+                  setRoadmapTrack('concrete_tech');
+                  setRoadmapQuery('');
+                  setActiveTab('roadmap');
+                }}
+                className="uni-btn-primary"
               >
-                {tab.icon}
-                <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
+                <span>{uiLang === 'fa' ? 'مسیر ۲۴ سرفصل تکنولوژی' : '24 Tech Modules'}</span>
+                <ArrowNext className="w-3.5 h-3.5 shrink-0" />
               </button>
-            );
-          })}
+              <button
+                type="button"
+                onClick={() => {
+                  setLabTrackFilter('concrete_tech');
+                  setActiveTab('labs');
+                }}
+                className="uni-btn-secondary"
+              >
+                {uiLang === 'fa' ? '۱۰ آزمایشگاه تکنولوژی' : '10 Tech Labs'}
+              </button>
+              {lessonsMap.f5_cement_agg && (
+                <button
+                  type="button"
+                  onClick={() => onOpenLesson('f5_cement_agg')}
+                  className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {uiLang === 'fa' ? 'شروع درس CE-501' : 'Open CE-501'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* TRACK B: REINFORCED CONCRETE ANALYSIS & DESIGN */}
+        <div className="uni-inset p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 uni-kicker">
+              <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                {uiLang === 'fa' ? 'مسیر ب · مهندسی و طراحی سازه' : 'Track B · Structural Design'}
+              </span>
+              <span className="font-mono-tabular">
+                {uiLang === 'fa' ? '۲۱ سرفصل · ۵ بخش · ۹ آزمایشگاه' : '21 Modules · 5 Stages · 9 Labs'}
+              </span>
+            </div>
+            <h3 className="uni-h3">
+              {langMode === 'en'
+                ? FAC05_TRACKS.rc_design.titleEn
+                : FAC05_TRACKS.rc_design.titleFa}
+            </h3>
+            <p className="uni-body">
+              {langMode === 'en'
+                ? FAC05_TRACKS.rc_design.missionEn
+                : FAC05_TRACKS.rc_design.missionFa}
+            </p>
+          </div>
+
+          <div className="space-y-3 pt-3 border-t uni-divider">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="uni-muted font-medium">
+                  {uiLang === 'fa'
+                    ? 'پیشرفت دروس فعال طراحی بتن‌آرمه'
+                    : 'Active RC Design Progress'}
+                </span>
+                <span dir="ltr" className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                  {dualProgress.rcDesign.completedCount} / {dualProgress.rcDesign.totalActiveLessons} ({dualProgress.rcDesign.percentActiveLessons}%)
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-[#647783]/18 dark:bg-[#243B4E] overflow-hidden">
+                <div
+                  className="h-full bg-[#173B59] dark:bg-[#E1AE5F] transition-all duration-300"
+                  style={{ width: `${dualProgress.rcDesign.percentActiveLessons}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRoadmapTrack('rc_design');
+                  setRoadmapQuery('');
+                  setActiveTab('roadmap');
+                }}
+                className="uni-btn-primary"
+              >
+                <span>{uiLang === 'fa' ? 'مسیر ۲۱ سرفصل بتن‌آرمه' : '21 RC Modules'}</span>
+                <ArrowNext className="w-3.5 h-3.5 shrink-0" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLabTrackFilter('rc_design');
+                  setActiveTab('labs');
+                }}
+                className="uni-btn-secondary"
+              >
+                {uiLang === 'fa' ? '۹ آزمایشگاه بتن‌آرمه' : '9 RC Labs'}
+              </button>
+              {lessonsMap.f5_rc_behavior && (
+                <button
+                  type="button"
+                  onClick={() => onOpenLesson('f5_rc_behavior')}
+                  className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {uiLang === 'fa' ? 'شروع درس CE-503' : 'Open CE-503'}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* SEGMENTED HUB NAVIGATION TABS */}
+      <UniversityTabBar
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: uiLang === 'fa' ? tab.fa : tab.en,
+          icon: tab.icon,
+        }))}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel={uiLang === 'fa' ? 'بخش‌های دانشکده بتن' : 'Concrete Faculty Sections'}
+        isRtl={isRtl}
+        idPrefix="fac05-tab"
+      />
 
       {/* =================================================================== */}
       {/* TAB 1: ZERO-PREREQ ORIENTATION, REFRESHERS & DIAGNOSTIC QUIZ        */}
@@ -742,7 +721,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           {/* 1A. Core Beginner Narrative */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4 max-w-[74ch]">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-lg font-bold text-[#173B59] dark:text-white">
                 {t('شروع از صفر: بتن چیست و مهندس بتن چه می‌کند؟', 'Starting From Zero: What Is Concrete?')}
               </h3>
               <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9]">
@@ -765,7 +744,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </p>
 
               <div className="pt-2 space-y-2.5">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>{t('تشبیه‌های ملموس و پاسخ پرسش‌های پایه مبتدی', 'Everyday Analogies & Beginner Answers')}</span>
                 </h4>
@@ -787,14 +766,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
 
             {/* Side Column: Foundational Vocabulary & Real Applications */}
             <div className="space-y-5">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-3">
+                <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
                   {t('۶ مفهوم کلیدی پیش از شروع', '6 Foundational Terms')}
                 </h4>
                 <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
                   {FAC05_CORE_ORIENTATION.foundationalTerms.map((term, idx) => (
                     <div key={idx} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
-                      <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                      <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
                         <RichMathText text={langMode === 'en' ? term.termEn : term.termFa} />
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -805,8 +784,8 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
+                <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
                   {t('ارتباط با سایر دانشکده‌های عمران', 'Links Across Civil Engineering')}
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -823,10 +802,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 1B. Prerequisite Refreshers (P1..P4) */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                   {t(
                     'مرور سریع پیش‌نیازهای دبیرستان (شیمی، یکاهای SI، استاتیک و آمار)',
                     'High-School Prerequisite Refreshers (Chemistry, SI Units, Statics & Stats)'
@@ -847,7 +826,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     onClick={() => setActiveRefresherId(ref.id)}
                     className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       activeRefresher.id === ref.id
-                        ? 'bg-emerald-700 text-white'
+                        ? 'bg-[#173B59] text-white'
                         : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -857,7 +836,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
               <div className="space-y-3">
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   <span>{activeRefresher.num}</span>
@@ -868,7 +847,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       : activeRefresher.highSchoolSourceFa}
                   </span>
                 </div>
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                <h4 className="text-base font-bold text-[#173B59] dark:text-white">
                   {langMode === 'en' ? activeRefresher.titleEn : activeRefresher.titleFa}
                 </h4>
                 <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -889,8 +868,8 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </div>
 
               <div className="space-y-3">
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-2">
-                  <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-2">
+                  <div className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                     {t('رابطه کلیدی', 'Key Formula')}
                   </div>
                   <div dir="ltr" className="overflow-x-auto py-1 text-center text-slate-900 dark:text-slate-100">
@@ -903,7 +882,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-2">
+                <div className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-2">
                   <div className="text-xs font-semibold text-teal-700 dark:text-teal-400">
                     {t('مثال عددی سریع', 'Quick Worked Check')}
                   </div>
@@ -925,10 +904,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 1C. Interactive Readiness Quiz */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                   {t('آزمون کوتاه سنجش آمادگی ورود به دانشکده بتن', 'Diagnostic Readiness Check')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -940,7 +919,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 {quizChecked && (
-                  <span className="text-sm font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <span className="text-sm font-bold font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
                     {uiLang === 'fa'
                       ? `امتیاز: ${quizScore} از ${FAC05_CORE_ORIENTATION.readinessQuestions.length}`
                       : `Score: ${quizScore} / ${FAC05_CORE_ORIENTATION.readinessQuestions.length}`}
@@ -949,7 +928,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuizChecked(true)}
-                  className="min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {uiLang === 'fa' ? 'بررسی پاسخ‌ها' : 'Check Answers'}
                 </button>
@@ -977,11 +956,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 return (
                   <div
                     key={q.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3"
+                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
-                        <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 me-2">
+                      <div className="text-sm font-semibold text-[#173B59] dark:text-white leading-relaxed">
+                        <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F] me-2">
                           {String(qIdx + 1).padStart(2, '0')}.
                         </span>
                         <RichMathText text={langMode === 'en' ? q.qEn : q.qFa} />
@@ -990,7 +969,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         <span
                           className={`text-xs font-semibold inline-flex items-center gap-1 shrink-0 ${
                             isCorrect
-                              ? 'text-emerald-700 dark:text-emerald-400'
+                              ? 'text-[#173B59] dark:text-[#E1AE5F]'
                               : 'text-rose-700 dark:text-rose-400'
                           }`}
                         >
@@ -1027,8 +1006,8 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                                 : highlightWrong
                                 ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
                                 : selected
-                                ? 'border-emerald-600 bg-white dark:bg-[#122333] text-slate-900 dark:text-white font-semibold'
-                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                                ? 'border-emerald-600 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
+                                : 'border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-slate-400'
                             }`}
                           >
                             <RichMathText text={opt} />
@@ -1038,8 +1017,8 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     </div>
 
                     {quizChecked && (
-                      <div className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 leading-relaxed">
-                        <span className="font-semibold text-emerald-700 dark:text-emerald-400 me-1.5">
+                      <div className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3.5 py-2.5 leading-relaxed">
+                        <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F] me-1.5">
                           {uiLang === 'fa' ? 'توضیح علمی:' : 'Explanation:'}
                         </span>
                         <RichMathText
@@ -1076,7 +1055,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   onClick={() => setRoadmapTrack(f.id)}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     roadmapTrack === f.id
-                      ? 'bg-emerald-700 text-white'
+                      ? 'bg-[#173B59] text-white'
                       : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -1094,7 +1073,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     onClick={() => setRoadmapLevel(lvl)}
                     className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       roadmapLevel === lvl
-                        ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-sm'
+                        ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
@@ -1110,14 +1089,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   value={roadmapQuery}
                   onChange={(e) => setRoadmapQuery(e.target.value)}
                   placeholder={uiLang === 'fa' ? 'جست‌وجوی کد یا سرفصل...' : 'Search code or topic...'}
-                  className="min-h-[36px] ps-8 pe-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs text-slate-900 dark:text-white w-52 focus:outline-none focus:border-emerald-600"
+                  className="min-h-[36px] ps-8 pe-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs text-[#173B59] dark:text-white w-52 focus:outline-none focus:border-emerald-600"
                 />
               </div>
             </div>
           </div>
 
           {groupedParts.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2">
+            <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] p-8 text-center space-y-2">
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {uiLang === 'fa'
                   ? 'هیچ سرفصلی با فیلتر انتخاب‌شده مطابقت ندارد.'
@@ -1130,7 +1109,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   setRoadmapLevel('all');
                   setRoadmapQuery('');
                 }}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
               >
                 {uiLang === 'fa' ? 'نمایش همه ۴۵ سرفصل' : 'Show all 45 modules'}
               </button>
@@ -1139,14 +1118,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             <div className="space-y-6">
               {groupedParts.map(({ part, modules }) => (
                 <div key={part.id} className="space-y-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#647783]/22 dark:border-[#243B4E]">
                     <div className="space-y-0.5">
-                      <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                         {part.track === 'concrete_tech'
                           ? t('مسیر الف · تکنولوژی بتن', 'Track A · Concrete Technology')
                           : t('مسیر ب · تحلیل و طراحی بتن‌آرمه', 'Track B · RC Analysis & Design')}
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                         {langMode === 'en' ? part.titleEn : part.titleFa}
                       </h3>
                     </div>
@@ -1168,12 +1147,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       return (
                         <article
                           key={mod.code}
-                          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                          className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
                         >
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                               <div className="flex items-center gap-2 font-mono tabular-nums">
-                                <span className="font-bold text-slate-900 dark:text-white">
+                                <span className="font-bold text-[#173B59] dark:text-white">
                                   {mod.code}
                                 </span>
                                 <span aria-hidden="true">·</span>
@@ -1188,9 +1167,9 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                               <span
                                 className={`font-semibold ${
                                   isDone
-                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    ? 'text-[#173B59] dark:text-[#E1AE5F]'
                                     : mod.status === 'upgraded'
-                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    ? 'text-[#173B59] dark:text-[#E1AE5F]'
                                     : mod.status === 'existing_basic'
                                     ? 'text-teal-700 dark:text-teal-400'
                                     : 'text-slate-500 dark:text-slate-400'
@@ -1206,7 +1185,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                               </span>
                             </div>
 
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                            <h4 className="text-sm font-bold text-[#173B59] dark:text-white leading-snug">
                               <RichMathText text={langMode === 'en' ? mod.titleEn : mod.titleFa} />
                             </h4>
                             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -1233,7 +1212,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                                       key={code}
                                       type="button"
                                       onClick={() => jumpToModule(code)}
-                                      className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                                      className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                                     >
                                       {code}
                                     </button>
@@ -1251,7 +1230,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenLesson(primaryLessonId)}
-                                className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                                className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                               >
                                 <span>
                                   {uiLang === 'fa'
@@ -1285,7 +1264,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
       {activeTab === 'bridges' && (
         <div className="space-y-4">
           <div className="space-y-1 max-w-[74ch]">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-[#173B59] dark:text-white">
               {t(
                 '۶ پل علمی رسمی بین «تکنولوژی بتن» و «تحلیل و طراحی بتن‌آرمه»',
                 '6 Official Scientific Bridges Between Concrete Technology & RC Design'
@@ -1303,18 +1282,18 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             {FAC05_TRACK_BRIDGES.map((br) => (
               <div
                 key={br.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3"
+                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-3"
               >
                 <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-2.5">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
                       {langMode === 'en' ? br.parameterEn : br.parameterFa}
                     </h4>
                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => jumpToModule(br.fromTechCode)}
-                        className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                        className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                       >
                         {br.fromTechCode}
                       </button>
@@ -1328,14 +1307,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       </button>
                     </div>
                   </div>
-                  <div dir="ltr" className="text-emerald-800 dark:text-emerald-300 shrink-0">
+                  <div dir="ltr" className="text-[#173B59] dark:text-[#E1AE5F] shrink-0">
                     <TextbookMath expr={br.symbolLatex} size="sm" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
                   <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 p-3 space-y-1">
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    <div className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                       {t('در تکنولوژی بتن', 'In Concrete Technology')}
                     </div>
                     <p className="text-slate-700 dark:text-slate-300">
@@ -1383,7 +1362,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   onClick={() => setLabTrackFilter(f.id)}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     labTrackFilter === f.id
-                      ? 'bg-emerald-700 text-white'
+                      ? 'bg-[#173B59] text-white'
                       : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                   }`}
                 >
@@ -1406,7 +1385,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   onClick={() => setLabStatusFilter(s.id)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     labStatusFilter === s.id
-                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-sm'
+                      ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -1432,14 +1411,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               return (
                 <article
                   key={lab.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span
                         className={`font-semibold ${
                           lab.track === 'concrete_tech'
-                            ? 'text-emerald-700 dark:text-emerald-400'
+                            ? 'text-[#173B59] dark:text-[#E1AE5F]'
                             : 'text-teal-700 dark:text-teal-400'
                         }`}
                       >
@@ -1456,7 +1435,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       </span>
                     </div>
 
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
                       <RichMathText text={langMode === 'en' ? lab.titleEn : lab.titleFa} />
                     </h4>
 
@@ -1503,7 +1482,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                           key={c}
                           type="button"
                           onClick={() => jumpToModule(c)}
-                          className="text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                          className="text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                         >
                           {c}
                         </button>
@@ -1515,7 +1494,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenLesson(lab.hostLessonId!)}
-                          className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <FlaskConical className="w-3.5 h-3.5 shrink-0" />
                           <span>
@@ -1528,10 +1507,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                             onClick={() =>
                               onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
                             }
-                            className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-700/40 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                            className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#647783]/30 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <Calculator className="w-3.5 h-3.5 shrink-0" />
-                            <span>{uiLang === 'fa' ? 'ابزار ۲۱' : 'Tool 21'}</span>
+                            <span>{uiLang === 'fa' ? 'آزمایشگاه بتن' : 'Concrete Lab'}</span>
                           </button>
                         )}
                       </div>
@@ -1541,10 +1520,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         onClick={() =>
                           onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
                         }
-                        className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Calculator className="w-3.5 h-3.5 shrink-0" />
-                        <span>{uiLang === 'fa' ? 'اجرا در ابزار ۲۱' : 'Open in Tool 21'}</span>
+                        <span>{uiLang === 'fa' ? 'باز کردن در آزمایشگاه بتن' : 'Open in Concrete Lab'}</span>
                       </button>
                     ) : (
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1575,7 +1554,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   onClick={() => setGlossaryCategory(cat.id)}
                   className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     glossaryCategory === cat.id
-                      ? 'bg-emerald-700 text-white'
+                      ? 'bg-[#173B59] text-white'
                       : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                   }`}
                 >
@@ -1590,7 +1569,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 value={glossaryQuery}
                 onChange={(e) => setGlossaryQuery(e.target.value)}
                 placeholder={uiLang === 'fa' ? 'جست‌وجوی واژه فارسی یا انگلیسی...' : 'Search term...'}
-                className="min-h-[36px] ps-8 pe-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs text-slate-900 dark:text-white w-56 focus:outline-none focus:border-emerald-600"
+                className="min-h-[36px] ps-8 pe-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs text-[#173B59] dark:text-white w-56 focus:outline-none focus:border-emerald-600"
               />
             </div>
           </div>
@@ -1599,11 +1578,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             {filteredGlossary.map((term) => (
               <div
                 key={term.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
+                className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    <div className="text-sm font-bold text-[#173B59] dark:text-white">
                       {langMode === 'en' ? term.termEn : term.termFa}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400" dir="ltr">
@@ -1611,7 +1590,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     </div>
                   </div>
                   {term.symbol && (
-                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0" dir="ltr">
+                    <span className="font-mono text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] shrink-0" dir="ltr">
                       <RichMathText text={`$${term.symbol}$`} />
                     </span>
                   )}
@@ -1638,10 +1617,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
       {activeTab === 'library' && (
         <div className="space-y-8">
           {/* 6.0 Scientific Library Integrity & Coverage Strip */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
+          <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <Library className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-white">
+                <Library className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] shrink-0" />
                 <span>
                   {t(
                     'کتابخانه علمی و منابع درس‌به‌درس دانشکده بتن و بتن‌آرمه',
@@ -1660,9 +1639,9 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'مراجع علمی ممیزی‌شده' : 'Audited References'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white">
                   {FAC05_BIBLIOGRAPHY.length}
-                  <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 ms-1.5">
+                  <span className="text-xs font-normal text-[#173B59] dark:text-[#E1AE5F] ms-1.5">
                     ({libraryAuditSummary.citedBibCount}/{FAC05_BIBLIOGRAPHY.length}{' '}
                     {uiLang === 'fa' ? 'ارجاع‌شده' : 'cited'})
                   </span>
@@ -1672,7 +1651,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'خانواده‌های آیین‌نامه‌ای' : 'Standard Families'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white">
                   {FAC05_STANDARDS_FAMILIES.length}
                   <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ms-1.5">
                     ACI · ASTM · EN · fib · ایران
@@ -1683,7 +1662,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'پوشش منابع درس‌به‌درس' : 'Lesson-Level Mapping'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white">
                   {libraryAuditSummary.mappedLessonsCount}/{fac05Lessons.length}
                   <span className="text-xs font-normal text-teal-700 dark:text-teal-400 ms-1.5">
                     ({libraryAuditSummary.totalCitations}{' '}
@@ -1695,7 +1674,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'سیاست صداقت علمی' : 'Integrity Standard'}
                 </div>
-                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-1">
+                <div className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] pt-1">
                   {uiLang === 'fa'
                     ? 'صفر ISBN/URL ساختگی · درگاه رسمی'
                     : 'Zero Fabricated ISBNs/URLs'}
@@ -1707,7 +1686,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           {/* 6A. Standards & Codes Matrix */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                 {t(
                   'ماتریس استانداردها و آیین‌نامه‌ها (با مقایسه ضوابط ایران و وضعیت نسخه)',
                   'Standards & Building Codes Matrix (With Iranian Code Comparison)'
@@ -1728,7 +1707,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     onClick={() => setStdTrackFilter(st.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                       stdTrackFilter === st.id
-                        ? 'bg-emerald-700 text-white'
+                        ? 'bg-[#173B59] text-white'
                         : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -1742,17 +1721,17 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               {filteredStandards.map((std) => (
                 <div
                   key={std.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    <div className="text-sm font-bold text-[#173B59] dark:text-white">
                       {std.standardCode}
                     </div>
                     <a
                       href={std.officialUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1"
                     >
                       <span>{uiLang === 'fa' ? 'پایگاه رسمی' : 'Official Portal'}</span>
                       <ExternalLink className="w-3 h-3" />
@@ -1792,10 +1771,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 6B. Academic Bibliography (25 Curated References with Reverse Lesson Links) */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                   {t('کتابخانه علمی و مراجع دانشگاهی', 'Academic Textbooks, Journals & Official Portals')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1811,7 +1790,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   value={libQuery}
                   onChange={(e) => setLibQuery(e.target.value)}
                   placeholder={uiLang === 'fa' ? 'جستجوی نویسنده، کتاب یا موضوع...' : 'Search author, book, or topic...'}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] ps-8 pe-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] ps-8 pe-3 py-1.5 text-xs text-[#173B59] dark:text-white focus:outline-none focus:border-emerald-600"
                 />
               </div>
             </div>
@@ -1833,7 +1812,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     onClick={() => setLibTypeFilter(tOpt.id)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                       libTypeFilter === tOpt.id
-                        ? 'bg-emerald-700 text-white'
+                        ? 'bg-[#173B59] text-white'
                         : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -1896,18 +1875,18 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 return (
                   <div
                     key={entry.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-2.5"
+                    className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 flex flex-col justify-between gap-2.5"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                        <h4 className="text-sm font-bold text-[#173B59] dark:text-white leading-snug">
                           {entry.title}
                         </h4>
                         <a
                           href={entry.officialUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-emerald-700 dark:text-emerald-400 hover:underline shrink-0 inline-flex items-center gap-1 text-xs font-semibold"
+                          className="text-[#173B59] dark:text-[#E1AE5F] hover:underline shrink-0 inline-flex items-center gap-1 text-xs font-semibold"
                           aria-label={entry.title}
                         >
                           <span>{uiLang === 'fa' ? 'رسمی' : 'Portal'}</span>
@@ -1947,7 +1926,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                             type="button"
                             onClick={() => onOpenLesson(les.subtopicId)}
                             title={langMode === 'en' ? les.titleEn : les.titleFa}
-                            className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                            className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                           >
                             {les.code}
                           </button>
@@ -1961,11 +1940,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 6C. Lesson-by-Lesson Reference Matrix (All 30 Active Lessons) */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <BookMarked className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h3 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+                  <BookMarked className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] shrink-0" />
                   <span>
                     {t(
                       'ماتریس منابع درس‌به‌درس (تمام ۳۰ درس فعال دو مسیر)',
@@ -1995,7 +1974,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       onClick={() => setMatrixTrackFilter(mt.id)}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                         matrixTrackFilter === mt.id
-                          ? 'bg-emerald-700 text-white'
+                          ? 'bg-[#173B59] text-white'
                           : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                       }`}
                     >
@@ -2010,13 +1989,13 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     value={matrixQuery}
                     onChange={(e) => setMatrixQuery(e.target.value)}
                     placeholder={uiLang === 'fa' ? 'فیلتر درس یا مرجع...' : 'Filter lesson or ref...'}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] ps-8 pe-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] ps-8 pe-3 py-1.5 text-xs text-[#173B59] dark:text-white focus:outline-none focus:border-emerald-600"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] overflow-hidden">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/40 dark:bg-[#0B1722] overflow-hidden">
               {filteredLessonMatrix.map((lesson) => {
                 const isTech = dualProgress.concreteTech.lessonIds.includes(lesson.subtopicId);
                 const bibEntries = (lesson.academicExt?.bibliographyIds || [])
@@ -2027,14 +2006,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   <div key={lesson.subtopicId} className="p-3.5 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                        <span className="font-mono text-xs font-bold text-[#173B59] dark:text-white">
                           {lesson.code}
                         </span>
                         <span aria-hidden="true" className="text-slate-400">·</span>
                         <span
                           className={`text-[11px] font-semibold ${
                             isTech
-                              ? 'text-emerald-700 dark:text-emerald-400'
+                              ? 'text-[#173B59] dark:text-[#E1AE5F]'
                               : 'text-teal-700 dark:text-teal-400'
                           }`}
                         >
@@ -2046,7 +2025,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenLesson(lesson.subtopicId)}
-                          className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 text-start cursor-pointer"
+                          className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] text-start cursor-pointer"
                         >
                           {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
                         </button>
@@ -2065,7 +2044,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                             href={bib.officialUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline"
+                            className="hover:text-[#986921] dark:hover:text-[#E1AE5F] hover:underline"
                           >
                             {bib.title}
                           </a>
@@ -2079,10 +2058,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 6D. Engineering Software Ecosystem */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-3">
             <div className="space-y-0.5">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <h3 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] shrink-0" />
                 <span>{t('نرم‌افزارها و ابزارهای تخصصی بتن و بتن‌آرمه', 'Concrete & RC Software Ecosystem')}</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2097,15 +2076,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               {FAC05_SOFTWARE_ECOSYSTEM.map((sw) => (
                 <div
                   key={sw.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-1.5"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">{sw.name}</h4>
+                    <h4 className="text-sm font-bold text-[#173B59] dark:text-white">{sw.name}</h4>
                     <a
                       href={sw.officialUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                      className="text-xs text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1"
                     >
                       <span>{uiLang === 'fa' ? 'سایت رسمی' : 'Official'}</span>
                       <ExternalLink className="w-3 h-3" />
@@ -2136,7 +2115,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           {/* 7A. Active Lessons Progress, Bookmarks & Notes */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                 {t(
                   'پیگیری مطالعه، نشانک‌ها و یادداشت‌های شخصی در دانشکده بتن',
                   'Personal Progress, Bookmarks & Study Notes (fac05)'
@@ -2149,7 +2128,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] overflow-hidden">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/40 dark:bg-[#0B1722] overflow-hidden">
               {fac05Lessons.map((lesson) => {
                 const isDone = completed.includes(lesson.subtopicId);
                 const isMarked = bookmarks.includes(lesson.subtopicId);
@@ -2162,14 +2141,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-0.5 min-w-0">
                         <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-bold text-slate-900 dark:text-white">
+                          <span className="font-mono font-bold text-[#173B59] dark:text-white">
                             {lesson.code}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span
                             className={
                               isTech
-                                ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                                ? 'text-[#173B59] dark:text-[#E1AE5F] font-medium'
                                 : 'text-teal-700 dark:text-teal-400 font-medium'
                             }
                           >
@@ -2181,7 +2160,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenLesson(lesson.subtopicId)}
-                          className="text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 text-start cursor-pointer"
+                          className="text-sm font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] text-start cursor-pointer"
                         >
                           {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
                         </button>
@@ -2256,7 +2235,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                           value={editingNoteDraft}
                           onChange={(e) => setEditingNoteDraft(e.target.value)}
                           placeholder={uiLang === 'fa' ? 'یادداشت شخصی برای این درس...' : 'Personal note for this lesson...'}
-                          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600"
+                          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] p-2.5 text-xs text-[#173B59] dark:text-white focus:outline-none focus:border-emerald-600"
                         />
                         <div className="flex items-center gap-2">
                           <button
@@ -2292,10 +2271,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 7B. 10 Staged Practical Projects & Quality Rubric */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#173B59] dark:text-white">
                   {t('۱۰ پروژه عملی و مطالعه موردی مرحله‌ای', '10 Staged Practical Projects & Capstones')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2319,7 +2298,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     onClick={() => setProjectTrackFilter(pf.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                       projectTrackFilter === pf.id
-                        ? 'bg-emerald-700 text-white'
+                        ? 'bg-[#173B59] text-white'
                         : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -2333,10 +2312,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               {filteredProjects.map((proj) => (
                 <div
                   key={proj.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                       {proj.track === 'concrete_tech'
                         ? uiLang === 'fa' ? 'مسیر الف · تکنولوژی بتن' : 'Track A · Concrete Tech'
                         : uiLang === 'fa' ? 'تلفیقی دو مسیره' : 'Integrated Dual-Track'}
@@ -2345,7 +2324,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       {uiLang === 'fa' ? `فاز ${proj.targetPhase}` : `Phase ${proj.targetPhase}`}
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
                     <RichMathText text={langMode === 'en' ? proj.titleEn : proj.titleFa} />
                   </h4>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -2370,12 +2349,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
 
             {onNavigateAsset && (
               <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                <Compass className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <Compass className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] shrink-0" />
                 <span>{uiLang === 'fa' ? 'ابزارهای مشترک پیشنهادی:' : 'Shared cross-faculty tools:'}</span>
                 <button
                   type="button"
                   onClick={() => onNavigateAsset({ kind: 'chapter', chapterId: 'ch03' })}
-                  className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                 >
                   {uiLang === 'fa' ? 'آزمایشگاه تنش–کرنش (فصل ۳)' : 'Stress-Strain Lab (Ch.3)'}
                 </button>
@@ -2383,7 +2362,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'materials' })}
-                  className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                 >
                   {uiLang === 'fa' ? 'جدول مصالح (ضمیمه D)' : 'Materials Table (App. D)'}
                 </button>
@@ -2391,7 +2370,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateAsset({ kind: 'animation', sceneId: 'cantilever' })}
-                  className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
                 >
                   {uiLang === 'fa' ? 'استودیو سه‌بعدی خمش' : '3D Bending Studio'}
                 </button>
@@ -2400,11 +2379,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
 
           {/* 7C. Phase 12 Final Faculty Quality Audit & Scientific Safety Charter */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
+          <div className="pt-6 border-t border-[#647783]/22 dark:border-[#243B4E] space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <h3 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] shrink-0" />
                   <span>
                     {t(
                       'کارنامه نهایی ارزیابی کیفیت و منشور ایمنی مهندسی دانشکده بتن (فاز ۱۲/۱۲)',
@@ -2419,30 +2398,30 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   )}
                 </p>
               </div>
-              <span className="text-xs font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold" dir="ltr">
+              <span className="text-xs font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F] font-semibold" dir="ltr">
                 {FAC05_LAST_SCIENTIFIC_REVIEW}
               </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+              <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'ماژول‌ها و آزمایشگاه‌ها' : 'Modules & Virtual Labs'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white mt-0.5">
                   {facultyQualityAudit.upgradedModules}/{FAC05_CURRICULUM_MODULES.length}
-                  <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 ms-1.5">
+                  <span className="text-xs font-normal text-[#173B59] dark:text-[#E1AE5F] ms-1.5">
                     · {facultyQualityAudit.activeLabs}/{FAC05_VIRTUAL_LABS_PLAN.length}{' '}
                     {uiLang === 'fa' ? 'آزمایشگاه' : 'labs'}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+              <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'میانگین کیفیت روبرک (۳۰ درس)' : 'Rubric Average (30 Lessons)'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white mt-0.5">
                   {facultyQualityAudit.avgScore}/100
                   <span className="text-xs font-normal text-teal-700 dark:text-teal-400 ms-1.5">
                     ({facultyQualityAudit.minScore}–{facultyQualityAudit.maxScore})
@@ -2450,11 +2429,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+              <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'مثال‌های حل‌شده و تمرین‌ها' : 'Worked Examples & Practice'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white mt-0.5">
                   {facultyQualityAudit.workedExamplesCount}
                   <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ms-1.5">
                     · {facultyQualityAudit.practiceCount} {uiLang === 'fa' ? 'تمرین' : 'ex.'} ·{' '}
@@ -2463,13 +2442,13 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B1722] p-3">
+              <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {uiLang === 'fa' ? 'فرمول‌ها، مراجع و قبولی روبرک' : 'Formulas, Refs & Pass Rate'}
                 </div>
-                <div className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+                <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white mt-0.5">
                   {facultyQualityAudit.passingCount}/{fac05Lessons.length}
-                  <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 ms-1.5">
+                  <span className="text-xs font-normal text-[#173B59] dark:text-[#E1AE5F] ms-1.5">
                     · {facultyQualityAudit.formulasCount} {uiLang === 'fa' ? 'فرمول' : 'eq.'} ·{' '}
                     {FAC05_BIBLIOGRAPHY.length} {uiLang === 'fa' ? 'مرجع' : 'refs'}
                   </span>
@@ -2500,6 +2479,6 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           </div>
         </div>
       )}
-    </section>
+    </UniversityHubShell>
   );
 };

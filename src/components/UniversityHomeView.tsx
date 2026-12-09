@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -20,7 +20,11 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath } from './TextbookMath';
-import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
+import {
+  FacultyCardHoverChrome,
+  FacultyEmblemBadge,
+  handleIosCardPointerMove,
+} from './FacultyEmblem';
 import { readLastStudiedLesson } from '../lib/study_progress';
 import {
   UNIVERSITY_FACULTIES,
@@ -53,7 +57,7 @@ export interface HomeChapterSummary {
 
 interface UniversityHomeViewProps {
   langMode: LangMode;
-  heroAnimPhase: number;
+  heroAnimPhase?: number;
   chapters: HomeChapterSummary[];
   totalModulesCount: number;
   onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
@@ -131,9 +135,656 @@ function buildGaussianOverlapFill(
   return pts.join(' ');
 }
 
+interface LiveObservatoryProps {
+  langMode: LangMode;
+  onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
+  onOpenCalculators: UniversityHomeViewProps['onOpenCalculators'];
+}
+
+/**
+ * Self-contained Live Engineering Observatory.
+ * Owns its own requestAnimationFrame phase loop and pauses automatically when off-screen,
+ * hidden, paused, or under `prefers-reduced-motion: reduce` so the 13 faculty entry cards
+ * below never experience background React re-renders.
+ */
+const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
+  ({ langMode, onOpenFaculties, onOpenCalculators }) => {
+    const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
+    const isRtl = langMode !== 'en';
+
+    const t = (fa: string, en: string) => {
+      if (langMode === 'fa') return fa;
+      if (langMode === 'en') return en;
+      return `${fa} · ${en}`;
+    };
+
+    const [observatory, setObservatory] = useState<ObservatoryDiscipline>('structures');
+    const [loadFactor, setLoadFactor] = useState<number>(1.15);
+    const [isObsPaused, setIsObsPaused] = useState<boolean>(false);
+    const [animPhase, setAnimPhase] = useState<number>(0.25);
+    const sectionRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+      if (isObsPaused) return;
+      const motionQuery =
+        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+      if (motionQuery?.matches) return;
+
+      let rafId = 0;
+      let isInView = true;
+      let last = performance.now();
+
+      const stopLoop = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+
+      const startLoop = () => {
+        if (rafId || !isInView || document.visibilityState === 'hidden' || motionQuery?.matches) {
+          return;
+        }
+        last = performance.now();
+        const step = (now: number) => {
+          if (!isInView || document.visibilityState === 'hidden' || motionQuery?.matches) {
+            rafId = 0;
+            return;
+          }
+          const dt = Math.min(0.08, (now - last) / 1000);
+          last = now;
+          setAnimPhase((p) => {
+            const nxt = p + dt * 0.12;
+            return nxt > 1 ? nxt - 1 : nxt;
+          });
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+      };
+
+      let observer: IntersectionObserver | null = null;
+      if (typeof IntersectionObserver !== 'undefined' && sectionRef.current) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            isInView = entries.some((entry) => entry.isIntersecting);
+            if (isInView) startLoop();
+            else stopLoop();
+          },
+          { rootMargin: '80px 0px' }
+        );
+        observer.observe(sectionRef.current);
+      }
+
+      const onVisChange = () => {
+        if (document.visibilityState === 'hidden') stopLoop();
+        else startLoop();
+      };
+
+      const onMotionChange = (ev: MediaQueryListEvent) => {
+        if (ev.matches) stopLoop();
+        else startLoop();
+      };
+
+      startLoop();
+      document.addEventListener('visibilitychange', onVisChange);
+      motionQuery?.addEventListener('change', onMotionChange);
+
+      return () => {
+        stopLoop();
+        observer?.disconnect();
+        document.removeEventListener('visibilitychange', onVisChange);
+        motionQuery?.removeEventListener('change', onMotionChange);
+      };
+    }, [isObsPaused]);
+
+    const obsData = useMemo(() => {
+      const phase = isObsPaused ? 0.22 : animPhase;
+      const wave = Math.sin(phase * Math.PI * 2);
+      const sway = wave * 11 * loadFactor;
+
+      switch (observatory) {
+        case 'math': {
+          const muR = 260;
+          const muS = 115 * loadFactor;
+          const sigmaR = 26;
+          const sigmaS = 18 * loadFactor;
+          const beta = (muR - muS) / Math.sqrt(sigmaR * sigmaR + sigmaS * sigmaS);
+          const safe = beta >= 2.5;
+          return {
+            titleFa: 'آمار مهندسی، قابلیت اطمینان سازه (LRFD) و مونت‌کارلو',
+            titleEn: 'Engineering Statistics, Structural Reliability & Monte Carlo',
+            facCode: 'CE-000',
+            eq: '\\beta = \\dfrac{\\mu_R - \\mu_S}{\\sqrt{\\sigma_R^2 + \\sigma_S^2}} \\quad , \\quad P_f = \\Phi(-\\beta)',
+            sliderLabelFa: 'نسبت بار بهره‌برداری (S)',
+            sliderLabelEn: 'Demand Load Ratio (S)',
+            metric1LabelFa: 'شاخص ایمنی β',
+            metric1LabelEn: 'Reliability β',
+            metric1Value: beta.toFixed(2),
+            metric2LabelFa: 'وضعیت طرح',
+            metric2LabelEn: 'Design State',
+            metric2Value: safe
+              ? uiLang === 'fa'
+                ? 'ایمن (β ≥ 2.5)'
+                : 'Safe (β ≥ 2.5)'
+              : uiLang === 'fa'
+                ? 'هشدار ایمنی'
+                : 'Elevated Risk',
+            actionFa: 'ورود به دانشکده ریاضیات',
+            actionEn: 'Open Math Faculty',
+            labFa: 'آزمایشگاه قابلیت اطمینان',
+            labEn: 'Reliability & MC Lab',
+            onFaculty: () => onOpenFaculties('fac12'),
+            onLab: () => onOpenFaculties('fac12', 'f12_h6'),
+            sway,
+            muS,
+            beta,
+          };
+        }
+        case 'seismic': {
+          const sa = 0.38 * loadFactor;
+          const driftPct = 0.65 * loadFactor;
+          return {
+            titleFa: 'دینامیک سازه، طیف طرح و ایزولاسیون لرزه‌ای',
+            titleEn: 'Structural Dynamics, Response Spectra & Base Isolation',
+            facCode: 'CE-700',
+            eq: 'T_n = 2\\pi\\sqrt{\\dfrac{m}{k}} \\quad , \\quad V = \\dfrac{S_a(T_1)}{R/I}\\,W',
+            sliderLabelFa: 'شدت شتاب زلزله (PGA)',
+            sliderLabelEn: 'Ground Motion Intensity',
+            metric1LabelFa: 'شتاب طیفی Sa',
+            metric1LabelEn: 'Spectral Sa',
+            metric1Value: `${sa.toFixed(2)} g`,
+            metric2LabelFa: 'دریفت نسبی',
+            metric2LabelEn: 'Story Drift',
+            metric2Value: `${driftPct.toFixed(2)} %`,
+            actionFa: 'ورود به دانشکده زلزله',
+            actionEn: 'Open Seismic Faculty',
+            labFa: 'استودیوی دینامیک چوپرا',
+            labEn: 'Chopra Dynamics Studio',
+            onFaculty: () => onOpenFaculties('fac07'),
+            onLab: () => onOpenCalculators('chopra_dynamics'),
+            sway,
+            muS: 140,
+            beta: 3,
+          };
+        }
+        case 'infra': {
+          const depthM = 1.2 + 0.65 * loadFactor;
+          const discharge = 11.8 * Math.pow(loadFactor, 1.45);
+          return {
+            titleFa: 'ژئوتکنیک، هیدرولیک کانال باز و مهندسی راهسازی',
+            titleEn: 'Geotechnics, Open-Channel Hydraulics & Highway Design',
+            facCode: 'CE-300 · CE-400 · CE-800',
+            eq: 'q_u = cN_c + qN_q + \\tfrac{1}{2}\\gamma B N_\\gamma \\quad , \\quad Q = \\dfrac{1}{n}AR^{2/3}S_0^{1/2}',
+            sliderLabelFa: 'ضریب دبی سیلاب و فشار خاک',
+            sliderLabelEn: 'Flow & Earth Pressure Factor',
+            metric1LabelFa: 'عمق جریان y',
+            metric1LabelEn: 'Flow Depth y',
+            metric1Value: `${depthM.toFixed(2)} m`,
+            metric2LabelFa: 'دبی کانال Q',
+            metric2LabelEn: 'Discharge Q',
+            metric2Value: `${discharge.toFixed(1)} m³/s`,
+            actionFa: 'ورود به دانشکده آب',
+            actionEn: 'Open Water Faculty',
+            labFa: 'آزمایشگاه هیدرولیک',
+            labEn: 'Hydraulics Lab',
+            onFaculty: () => onOpenFaculties('fac08'),
+            onLab: () => onOpenCalculators('water_env_lab', { waterMode: 'open_channel' }),
+            sway,
+            muS: 140,
+            beta: 3,
+          };
+        }
+        case 'special': {
+          const momentMu = 2650 * loadFactor;
+          const cableTension = 1480 * loadFactor;
+          return {
+            titleFa: 'پل‌های کابلی دهانه بلند، تونل Q-System و برج‌ها',
+            titleEn: 'Long-Span Cable Bridges, Tunnels & Tall Structures',
+            facCode: 'CE-990',
+            eq: 'Q = \\dfrac{RQD}{J_n}\\cdot\\dfrac{J_r}{J_a}\\cdot\\dfrac{J_w}{SRF} \\quad , \\quad M_u = 1.25M_{DC} + 1.75M_{LL+IM}',
+            sliderLabelFa: 'ضریب بار زنده کامیون HL-93',
+            sliderLabelEn: 'HL-93 Live Load Factor',
+            metric1LabelFa: 'لنگر عرشه Mu',
+            metric1LabelEn: 'Deck Moment Mu',
+            metric1Value: `${momentMu.toFixed(0)} kN·m`,
+            metric2LabelFa: 'کشش کابل T',
+            metric2LabelEn: 'Stay Tension T',
+            metric2Value: `${cableTension.toFixed(0)} kN`,
+            actionFa: 'دانشکده سازه‌های خاص',
+            actionEn: 'Special Structures',
+            labFa: 'آزمایشگاه پل و تونل',
+            labEn: 'Bridge & Tunnel Lab',
+            onFaculty: () => onOpenFaculties('fac11'),
+            onLab: () => onOpenCalculators('special_structures_lab', { specialMode: 'bridge_girder' }),
+            sway,
+            muS: 140,
+            beta: 3,
+          };
+        }
+        default: {
+          const deltaMm = 7.4 * loadFactor;
+          const maxMoment = 142 * loadFactor;
+          return {
+            titleFa: 'تحلیل قاب FEM، استاتیک، بتن‌آرمه و فولاد',
+            titleEn: '2D Frame FEM, Statics, Concrete & Steel Design',
+            facCode: 'CE-100 · CE-200',
+            eq: '[K]\\{\\Delta\\} = \\{F\\} \\quad , \\quad \\sigma = \\dfrac{P}{A} \\pm \\dfrac{My}{I}',
+            sliderLabelFa: 'شدت بار گسترده و جانبی',
+            sliderLabelEn: 'Gravity & Lateral Load Factor',
+            metric1LabelFa: 'حداکثر تغییرمکان Δ',
+            metric1LabelEn: 'Max Deflection Δ',
+            metric1Value: `${deltaMm.toFixed(1)} mm`,
+            metric2LabelFa: 'لنگر بحرانی M',
+            metric2LabelEn: 'Peak Moment M',
+            metric2Value: `${maxMoment.toFixed(0)} kN·m`,
+            actionFa: 'ورود به تحلیل سازه',
+            actionEn: 'Structural Analysis',
+            labFa: 'تحلیلگر قاب دوبعدی',
+            labEn: '2D Frame Analyzer',
+            onFaculty: () => onOpenFaculties('fac02'),
+            onLab: () => onOpenCalculators('frame_2d'),
+            sway,
+            muS: 140,
+            beta: 3,
+          };
+        }
+      }
+    }, [observatory, animPhase, isObsPaused, loadFactor, uiLang, onOpenFaculties, onOpenCalculators]);
+
+    const mathSvg = useMemo(() => {
+      const sMeanPx = 82 + loadFactor * 52;
+      const rMeanPx = 266;
+      const sSigmaPx = 22 + loadFactor * 7;
+      const rSigmaPx = 28;
+      const baseY = 148;
+      return {
+        sMeanPx,
+        rMeanPx,
+        sCurve: buildGaussianPath(sMeanPx, sSigmaPx, 86, baseY, 24, 356),
+        rCurve: buildGaussianPath(rMeanPx, rSigmaPx, 92, baseY, 24, 356),
+        overlap: buildGaussianOverlapFill(sMeanPx, sSigmaPx, 86, rMeanPx, rSigmaPx, 92, baseY, 24, 356),
+      };
+    }, [loadFactor]);
+
+    return (
+      <section
+        ref={sectionRef}
+        id="live-observatory"
+        className="scroll-mt-20 rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-5 sm:p-6 lg:p-7 shadow-xs space-y-5"
+      >
+        {/* Top Observatory Header + 5-Discipline Switcher */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-[#D49A42] dark:text-[#E1AE5F] flex items-center gap-2">
+              <Compass className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('میز شبیه‌سازی زنده دانشگاه', 'Live Interactive Engineering Bench')}</span>
+              <span aria-hidden="true" className="text-[#647783]">
+                ·
+              </span>
+              <span className="font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
+                {obsData.facCode}
+              </span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
+              {uiLang === 'fa' ? obsData.titleFa : obsData.titleEn}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/18 dark:border-[#1E3549] overflow-x-auto no-scrollbar max-w-full">
+            {(
+              [
+                { id: 'structures', fa: 'سازه و FEM', en: 'Structures' },
+                { id: 'math', fa: 'آمار و ایمنی', en: 'Reliability' },
+                { id: 'seismic', fa: 'زلزله', en: 'Seismic' },
+                { id: 'infra', fa: 'خاک و آب', en: 'Infra' },
+                { id: 'special', fa: 'پل و خاص', en: 'Bridges' },
+              ] as const
+            ).map((tab) => {
+              const active = observatory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setObservatory(tab.id)}
+                  className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[#173B59] text-white shadow-xs'
+                      : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+                  }`}
+                >
+                  {uiLang === 'fa' ? tab.fa : tab.en}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Two-Zone Educational Simulation Split (Blueprint Stage + Interactive Control Deck) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
+          {/* Blueprint Simulation Canvas */}
+          <div className="lg:col-span-7 rounded-xl border border-[#243B4E] bg-[#0B1B2B] overflow-hidden relative flex flex-col justify-between">
+            <svg viewBox="0 0 380 185" className="w-full h-52 sm:h-60 select-none" aria-label={obsData.titleEn}>
+              <defs>
+                <pattern id="uni-obs-blueprint-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#6BA0C7" strokeOpacity="0.14" strokeWidth="0.7" />
+                </pattern>
+              </defs>
+              <rect width="380" height="185" fill="url(#uni-obs-blueprint-grid)" />
+
+              {/* Subtle Golden Drafting Registration Marks */}
+              <path d="M 10 24 L 10 10 L 24 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 370 24 L 370 10 L 356 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 10 161 L 10 175 L 24 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 370 161 L 370 175 L 356 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+
+              {observatory === 'structures' && (
+                <g>
+                  <line x1="40" y1="154" x2="340" y2="154" stroke="#6BA0C7" strokeOpacity="0.6" strokeWidth="2" />
+                  {[75, 190, 305].map((bx) => (
+                    <g key={bx}>
+                      <line x1={bx - 12} y1="154" x2={bx + 12} y2="154" stroke="#E1AE5F" strokeWidth="2.5" />
+                      <line x1={bx - 8} y1="154" x2={bx - 13} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
+                      <line x1={bx} y1="154" x2={bx - 5} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
+                      <line x1={bx + 8} y1="154" x2={bx + 3} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
+                    </g>
+                  ))}
+                  <path
+                    d="M 75 154 L 75 60 L 305 60 L 305 154 M 190 154 L 190 60"
+                    fill="none"
+                    stroke="#6BA0C7"
+                    strokeOpacity="0.24"
+                    strokeDasharray="3 3"
+                    strokeWidth="1.5"
+                  />
+                  <line x1="75" y1="154" x2={75 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line x1="190" y1="154" x2={190 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line x1="305" y1="154" x2={305 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line
+                    x1={75 + obsData.sway * 0.55}
+                    y1="60"
+                    x2={305 + obsData.sway * 0.55}
+                    y2="60"
+                    stroke="#E6EDF3"
+                    strokeWidth="4.2"
+                  />
+                  <path
+                    d={`M ${75 + obsData.sway * 0.55} 60 Q ${132 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${190 + obsData.sway * 0.55} 60 Q ${248 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${305 + obsData.sway * 0.55} 60`}
+                    fill="#72A8D1"
+                    fillOpacity="0.22"
+                    stroke="#72A8D1"
+                    strokeWidth="2"
+                  />
+                  {[95, 130, 165, 215, 250, 285].map((xPos) => {
+                    const arrowTop = Math.max(16, 46 - 14 * loadFactor);
+                    return (
+                      <g key={xPos} transform={`translate(${obsData.sway * 0.55}, 0)`}>
+                        <line x1={xPos} y1={arrowTop} x2={xPos} y2="51" stroke="#E1AE5F" strokeWidth="1.6" />
+                        <polygon points={`${xPos},55 ${xPos - 3.2},48 ${xPos + 3.2},48`} fill="#E1AE5F" />
+                      </g>
+                    );
+                  })}
+                  <text x="190" y="176" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    {uiLang === 'fa' ? 'تغییرمکان قاب و دیاگرام لنگر خمشی (FEM)' : '2D Portal Frame Drift & Bending Moment'}
+                  </text>
+                </g>
+              )}
+
+              {observatory === 'math' && (
+                <g>
+                  <line x1="26" y1="148" x2="354" y2="148" stroke="#6BA0C7" strokeWidth="1.4" />
+                  <line x1="26" y1="148" x2="26" y2="26" stroke="#6BA0C7" strokeWidth="1.2" opacity="0.65" />
+                  <path d={mathSvg.overlap} fill="#E05A47" fillOpacity="0.48" />
+                  <path d={mathSvg.sCurve} fill="none" stroke="#E6BA72" strokeWidth="2.4" />
+                  <path d={mathSvg.rCurve} fill="none" stroke="#72A8D1" strokeWidth="2.4" />
+                  <line
+                    x1={mathSvg.sMeanPx}
+                    y1="56"
+                    x2={mathSvg.sMeanPx}
+                    y2="148"
+                    stroke="#E6BA72"
+                    strokeDasharray="3 3"
+                    strokeWidth="1.1"
+                    opacity="0.8"
+                  />
+                  <line
+                    x1={mathSvg.rMeanPx}
+                    y1="50"
+                    x2={mathSvg.rMeanPx}
+                    y2="148"
+                    stroke="#72A8D1"
+                    strokeDasharray="3 3"
+                    strokeWidth="1.1"
+                    opacity="0.8"
+                  />
+                  <text x={mathSvg.sMeanPx} y="44" textAnchor="middle" fill="#ECC789" fontSize="10" fontWeight="700">
+                    S (Load)
+                  </text>
+                  <text x={mathSvg.rMeanPx} y="38" textAnchor="middle" fill="#9AC0DC" fontSize="10" fontWeight="700">
+                    R (Resistance)
+                  </text>
+                  <text x="190" y="173" textAnchor="middle" fill="#C6D5E1" fontSize="9.5">
+                    {uiLang === 'fa'
+                      ? 'ناحیه همپوشانی قرمز: احتمال گسیختگی Pf = P(R < S)'
+                      : 'Shaded Overlap Tail: Failure Probability Pf = P(R < S)'}
+                  </text>
+                </g>
+              )}
+
+              {observatory === 'seismic' && (
+                <g>
+                  <line x1="30" y1="156" x2="184" y2="156" stroke="#6BA0C7" strokeWidth="2" />
+                  <rect x="74" y="144" width="68" height="10" rx="2" fill="#D49A42" />
+                  <line x1="82" y1="144" x2={82 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1="134" y1="144" x2={134 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 0.45} y1="108" x2={138 + obsData.sway * 0.45} y2="108" stroke="#72A8D1" strokeWidth="4" />
+
+                  <line x1={82 + obsData.sway * 0.45} y1="108" x2={82 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={134 + obsData.sway * 0.45} y1="108" x2={134 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 0.92} y1="72" x2={138 + obsData.sway * 0.92} y2="72" stroke="#72A8D1" strokeWidth="4" />
+
+                  <line x1={82 + obsData.sway * 0.92} y1="72" x2={82 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={134 + obsData.sway * 0.92} y1="72" x2={134 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 1.3} y1="36" x2={138 + obsData.sway * 1.3} y2="36" stroke="#E6BA72" strokeWidth="4" />
+
+                  <line x1="208" y1="144" x2="354" y2="144" stroke="#6BA0C7" strokeWidth="1.4" />
+                  <line x1="208" y1="144" x2="208" y2="32" stroke="#6BA0C7" strokeWidth="1.4" />
+                  <path
+                    d={`M 208 ${120 - 10 * loadFactor} L 230 ${Math.max(38, 92 - 26 * loadFactor)} L 278 ${Math.max(38, 92 - 26 * loadFactor)} Q 308 ${105 - 12 * loadFactor} 350 132`}
+                    fill="none"
+                    stroke="#E6BA72"
+                    strokeWidth="2.4"
+                  />
+                  <circle
+                    cx={254 + obsData.sway * 0.65}
+                    cy={Math.max(38, 92 - 26 * loadFactor)}
+                    r="4.5"
+                    fill="#0B1B2B"
+                    stroke="#E6BA72"
+                    strokeWidth="2"
+                  />
+                  <text x="282" y="166" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    Sa(T) Design Spectrum
+                  </text>
+                </g>
+              )}
+
+              {observatory === 'infra' && (
+                <g>
+                  <path d="M 28 60 L 58 140 L 154 140 L 184 60" fill="none" stroke="#C6D5E1" strokeWidth="3.5" />
+                  <path
+                    d={`M ${48 - 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} L 58 140 L 154 140 L ${164 + 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} Z`}
+                    fill="#72A8D1"
+                    fillOpacity="0.34"
+                    stroke="#72A8D1"
+                    strokeWidth="2"
+                  />
+                  <path d="M 224 44 L 238 44 L 248 140 L 216 140 Z" fill="#94A8B6" />
+                  <line x1="204" y1="140" x2="356" y2="140" stroke="#6BA0C7" strokeWidth="2" />
+                  <polygon
+                    points={`248,140 ${248 + 34 * loadFactor},140 248,62`}
+                    fill="#D49A42"
+                    fillOpacity="0.28"
+                    stroke="#E6BA72"
+                    strokeWidth="1.8"
+                  />
+                  <line x1="248" y1="62" x2="354" y2="62" stroke="#E6BA72" strokeWidth="1.4" strokeDasharray="4 3" />
+                  <text x="106" y="168" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    {uiLang === 'fa' ? 'کانال هیدرولیکی' : 'Open Channel'}
+                  </text>
+                  <text x="292" y="168" textAnchor="middle" fill="#ECC789" fontSize="9.5">
+                    {uiLang === 'fa' ? 'فشار خاک رانکین' : 'Rankine Earth Pressure'}
+                  </text>
+                </g>
+              )}
+
+              {observatory === 'special' && (
+                <g>
+                  <line x1="108" y1="32" x2="108" y2="156" stroke="#C6D5E1" strokeWidth="4" />
+                  <line x1="272" y1="32" x2="272" y2="156" stroke="#C6D5E1" strokeWidth="4" />
+                  {[42, 72, 144, 174].map((x) => (
+                    <line key={`l-${x}`} x1="108" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
+                  ))}
+                  {[206, 236, 308, 338].map((x) => (
+                    <line key={`r-${x}`} x1="272" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
+                  ))}
+                  <path
+                    d={`M 20 120 L 108 120 Q 190 ${120 + 6.5 * loadFactor} 272 120 L 360 120`}
+                    fill="none"
+                    stroke="#72A8D1"
+                    strokeWidth="4"
+                  />
+                  <g transform={`translate(${182 + obsData.sway * 1.9}, ${105 + 2.2 * loadFactor})`}>
+                    <rect x="-18" y="0" width="36" height="11" rx="2" fill="#D49A42" />
+                    <circle cx="-11" cy="13" r="3" fill="#E6EDF3" />
+                    <circle cx="11" cy="13" r="3" fill="#E6EDF3" />
+                  </g>
+                  <text x="190" y="172" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                    {uiLang === 'fa' ? 'پل کابلی تحت بار متحرک HL-93' : 'Cable-Stayed Deck under Moving HL-93 Load'}
+                  </text>
+                </g>
+              )}
+            </svg>
+
+            {/* Live Tabular Numerical Readout Strip inside Blueprint Stage */}
+            <div className="bg-[#081522]/90 border-t border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <div>
+                  <span className="text-[#9AB1C2] me-1.5">
+                    {uiLang === 'fa' ? obsData.metric1LabelFa : obsData.metric1LabelEn}:
+                  </span>
+                  <span className="font-mono-tabular font-bold text-[#ECC789]" dir="ltr">
+                    {obsData.metric1Value}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#9AB1C2] me-1.5">
+                    {uiLang === 'fa' ? obsData.metric2LabelFa : obsData.metric2LabelEn}:
+                  </span>
+                  <span className="font-mono-tabular font-bold text-white" dir="ltr">
+                    {obsData.metric2Value}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsObsPaused((p) => !p)}
+                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/16 text-[#DCE6EE] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                {isObsPaused ? (
+                  <>
+                    <Play className="w-3 h-3 text-[#ECC789]" />
+                    <span>{uiLang === 'fa' ? 'پخش' : 'Play'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="w-3 h-3 text-[#ECC789]" />
+                    <span>{uiLang === 'fa' ? 'توقف' : 'Pause'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Control & Governing Equation Deck */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <label
+                    htmlFor="home-obs-load-slider"
+                    className="font-semibold text-[#173B59] dark:text-[#E6EDF3] inline-flex items-center gap-1.5"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#D49A42] shrink-0" />
+                    <span>{uiLang === 'fa' ? obsData.sliderLabelFa : obsData.sliderLabelEn}</span>
+                  </label>
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    {loadFactor.toFixed(2)}×
+                  </span>
+                </div>
+                <input
+                  id="home-obs-load-slider"
+                  type="range"
+                  min={0.45}
+                  max={1.95}
+                  step={0.05}
+                  value={loadFactor}
+                  onChange={(e) => setLoadFactor(Number(e.target.value))}
+                  className="w-full home-eng-slider"
+                />
+                <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
+                  <span>0.45×</span>
+                  <span>1.20×</span>
+                  <span>1.95×</span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold text-[#647783] dark:text-[#94A8B6]">
+                  {uiLang === 'fa' ? 'معادله حاکم بر مدل:' : 'Governing Engineering Equation:'}
+                </div>
+                <div
+                  dir="ltr"
+                  className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-3.5 py-3 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
+                >
+                  <TextbookMath expr={obsData.eq} displayMode={false} size="xs" />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={obsData.onFaculty}
+                className="min-h-[42px] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>{uiLang === 'fa' ? obsData.actionFa : obsData.actionEn}</span>
+                {isRtl ? (
+                  <ChevronLeft className="w-3.5 h-3.5 text-[#D49A42]" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={obsData.onLab}
+                className="ios-tab-press min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#173B59] hover:bg-[#102B42] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white cursor-pointer whitespace-nowrap"
+              >
+                {uiLang === 'fa' ? obsData.labFa : obsData.labEn}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+);
+
 export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   langMode,
-  heroAnimPhase,
   chapters,
   totalModulesCount,
   onOpenFaculties,
@@ -151,9 +802,6 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   const isRtl = langMode !== 'en';
 
   const [facultyCluster, setFacultyCluster] = useState<FacultyCluster>('all');
-  const [observatory, setObservatory] = useState<ObservatoryDiscipline>('structures');
-  const [loadFactor, setLoadFactor] = useState<number>(1.15);
-  const [isObsPaused, setIsObsPaused] = useState<boolean>(false);
 
   const [heroImgStage, setHeroImgStage] = useState<0 | 1 | 2>(0);
   const [labImgFailed, setLabImgFailed] = useState<boolean>(false);
@@ -214,178 +862,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     scrollToSection('faculties-directory');
   };
 
-  // Live Interactive Observatory Model
-  const obsData = useMemo(() => {
-    const phase = isObsPaused ? 0.22 : heroAnimPhase;
-    const wave = Math.sin(phase * Math.PI * 2);
-    const sway = wave * 11 * loadFactor;
-
-    switch (observatory) {
-      case 'math': {
-        const muR = 260;
-        const muS = 115 * loadFactor;
-        const sigmaR = 26;
-        const sigmaS = 18 * loadFactor;
-        const beta = (muR - muS) / Math.sqrt(sigmaR * sigmaR + sigmaS * sigmaS);
-        const safe = beta >= 2.5;
-        return {
-          titleFa: 'آمار مهندسی، قابلیت اطمینان سازه (LRFD) و مونت‌کارلو',
-          titleEn: 'Engineering Statistics, Structural Reliability & Monte Carlo',
-          facCode: 'CE-000',
-          eq: '\\beta = \\dfrac{\\mu_R - \\mu_S}{\\sqrt{\\sigma_R^2 + \\sigma_S^2}} \\quad , \\quad P_f = \\Phi(-\\beta)',
-          sliderLabelFa: 'نسبت بار بهره‌برداری (S)',
-          sliderLabelEn: 'Demand Load Ratio (S)',
-          metric1LabelFa: 'شاخص ایمنی β',
-          metric1LabelEn: 'Reliability β',
-          metric1Value: beta.toFixed(2),
-          metric2LabelFa: 'وضعیت طرح',
-          metric2LabelEn: 'Design State',
-          metric2Value: safe
-            ? uiLang === 'fa'
-              ? 'ایمن (β ≥ 2.5)'
-              : 'Safe (β ≥ 2.5)'
-            : uiLang === 'fa'
-              ? 'هشدار ایمنی'
-              : 'Elevated Risk',
-          actionFa: 'ورود به دانشکده ریاضیات',
-          actionEn: 'Open Math Faculty',
-          labFa: 'آزمایشگاه قابلیت اطمینان',
-          labEn: 'Reliability & MC Lab',
-          onFaculty: () => onOpenFaculties('fac12'),
-          onLab: () => onOpenFaculties('fac12', 'f12_h6'),
-          sway,
-          muS,
-          beta,
-        };
-      }
-      case 'seismic': {
-        const sa = 0.38 * loadFactor;
-        const driftPct = 0.65 * loadFactor;
-        return {
-          titleFa: 'دینامیک سازه، طیف طرح و ایزولاسیون لرزه‌ای',
-          titleEn: 'Structural Dynamics, Response Spectra & Base Isolation',
-          facCode: 'CE-700',
-          eq: 'T_n = 2\\pi\\sqrt{\\dfrac{m}{k}} \\quad , \\quad V = \\dfrac{S_a(T_1)}{R/I}\\,W',
-          sliderLabelFa: 'شدت شتاب زلزله (PGA)',
-          sliderLabelEn: 'Ground Motion Intensity',
-          metric1LabelFa: 'شتاب طیفی Sa',
-          metric1LabelEn: 'Spectral Sa',
-          metric1Value: `${sa.toFixed(2)} g`,
-          metric2LabelFa: 'دریفت نسبی',
-          metric2LabelEn: 'Story Drift',
-          metric2Value: `${driftPct.toFixed(2)} %`,
-          actionFa: 'ورود به دانشکده زلزله',
-          actionEn: 'Open Seismic Faculty',
-          labFa: 'استودیوی دینامیک چوپرا',
-          labEn: 'Chopra Dynamics Studio',
-          onFaculty: () => onOpenFaculties('fac07'),
-          onLab: () => onOpenCalculators('chopra_dynamics'),
-          sway,
-          muS: 140,
-          beta: 3,
-        };
-      }
-      case 'infra': {
-        const depthM = 1.2 + 0.65 * loadFactor;
-        const discharge = 11.8 * Math.pow(loadFactor, 1.45);
-        return {
-          titleFa: 'ژئوتکنیک، هیدرولیک کانال باز و مهندسی راهسازی',
-          titleEn: 'Geotechnics, Open-Channel Hydraulics & Highway Design',
-          facCode: 'CE-300 · CE-400 · CE-800',
-          eq: 'q_u = cN_c + qN_q + \\tfrac{1}{2}\\gamma B N_\\gamma \\quad , \\quad Q = \\dfrac{1}{n}AR^{2/3}S_0^{1/2}',
-          sliderLabelFa: 'ضریب دبی سیلاب و فشار خاک',
-          sliderLabelEn: 'Flow & Earth Pressure Factor',
-          metric1LabelFa: 'عمق جریان y',
-          metric1LabelEn: 'Flow Depth y',
-          metric1Value: `${depthM.toFixed(2)} m`,
-          metric2LabelFa: 'دبی کانال Q',
-          metric2LabelEn: 'Discharge Q',
-          metric2Value: `${discharge.toFixed(1)} m³/s`,
-          actionFa: 'ورود به دانشکده آب',
-          actionEn: 'Open Water Faculty',
-          labFa: 'آزمایشگاه هیدرولیک',
-          labEn: 'Hydraulics Lab',
-          onFaculty: () => onOpenFaculties('fac08'),
-          onLab: () => onOpenCalculators('water_env_lab', { waterMode: 'open_channel' }),
-          sway,
-          muS: 140,
-          beta: 3,
-        };
-      }
-      case 'special': {
-        const momentMu = 2650 * loadFactor;
-        const cableTension = 1480 * loadFactor;
-        return {
-          titleFa: 'پل‌های کابلی دهانه بلند، تونل Q-System و برج‌ها',
-          titleEn: 'Long-Span Cable Bridges, Tunnels & Tall Structures',
-          facCode: 'CE-990',
-          eq: 'Q = \\dfrac{RQD}{J_n}\\cdot\\dfrac{J_r}{J_a}\\cdot\\dfrac{J_w}{SRF} \\quad , \\quad M_u = 1.25M_{DC} + 1.75M_{LL+IM}',
-          sliderLabelFa: 'ضریب بار زنده کامیون HL-93',
-          sliderLabelEn: 'HL-93 Live Load Factor',
-          metric1LabelFa: 'لنگر عرشه Mu',
-          metric1LabelEn: 'Deck Moment Mu',
-          metric1Value: `${momentMu.toFixed(0)} kN·m`,
-          metric2LabelFa: 'کشش کابل T',
-          metric2LabelEn: 'Stay Tension T',
-          metric2Value: `${cableTension.toFixed(0)} kN`,
-          actionFa: 'دانشکده سازه‌های خاص',
-          actionEn: 'Special Structures',
-          labFa: 'آزمایشگاه پل و تونل',
-          labEn: 'Bridge & Tunnel Lab',
-          onFaculty: () => onOpenFaculties('fac11'),
-          onLab: () => onOpenCalculators('special_structures_lab', { specialMode: 'bridge_girder' }),
-          sway,
-          muS: 140,
-          beta: 3,
-        };
-      }
-      default: {
-        const deltaMm = 7.4 * loadFactor;
-        const maxMoment = 142 * loadFactor;
-        return {
-          titleFa: 'تحلیل قاب FEM، استاتیک، بتن‌آرمه و فولاد',
-          titleEn: '2D Frame FEM, Statics, Concrete & Steel Design',
-          facCode: 'CE-100 · CE-200',
-          eq: '[K]\\{\\Delta\\} = \\{F\\} \\quad , \\quad \\sigma = \\dfrac{P}{A} \\pm \\dfrac{My}{I}',
-          sliderLabelFa: 'شدت بار گسترده و جانبی',
-          sliderLabelEn: 'Gravity & Lateral Load Factor',
-          metric1LabelFa: 'حداکثر تغییرمکان Δ',
-          metric1LabelEn: 'Max Deflection Δ',
-          metric1Value: `${deltaMm.toFixed(1)} mm`,
-          metric2LabelFa: 'لنگر بحرانی M',
-          metric2LabelEn: 'Peak Moment M',
-          metric2Value: `${maxMoment.toFixed(0)} kN·m`,
-          actionFa: 'ورود به تحلیل سازه',
-          actionEn: 'Structural Analysis',
-          labFa: 'تحلیلگر قاب دوبعدی',
-          labEn: '2D Frame Analyzer',
-          onFaculty: () => onOpenFaculties('fac02'),
-          onLab: () => onOpenCalculators('frame_2d'),
-          sway,
-          muS: 140,
-          beta: 3,
-        };
-      }
-    }
-  }, [observatory, heroAnimPhase, isObsPaused, loadFactor, uiLang, onOpenFaculties, onOpenCalculators]);
-
   const heroSrc = heroImgStage === 0 ? heroCampusImg : '/images/civil_campus_panorama.jpg';
-
-  // SVG paths for the Math / Reliability mode
-  const mathSvg = useMemo(() => {
-    const sMeanPx = 82 + loadFactor * 52; // shifts rightward toward resistance as load grows
-    const rMeanPx = 266;
-    const sSigmaPx = 22 + loadFactor * 7;
-    const rSigmaPx = 28;
-    const baseY = 148;
-    return {
-      sMeanPx,
-      rMeanPx,
-      sCurve: buildGaussianPath(sMeanPx, sSigmaPx, 86, baseY, 24, 356),
-      rCurve: buildGaussianPath(rMeanPx, rSigmaPx, 92, baseY, 24, 356),
-      overlap: buildGaussianOverlapFill(sMeanPx, sSigmaPx, 86, rMeanPx, rSigmaPx, 92, baseY, 24, 356),
-    };
-  }, [loadFactor]);
 
   const roadmapStages = useMemo(
     () =>
@@ -719,7 +1196,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                       </div>
                       <div className="text-xs text-[#C6D5E1] leading-relaxed">
                         {uiLang === 'fa'
-                          ? `${fac12ActiveLessons} درس ۱۶بخشی · ${activeMathLabsCount} آزمایشگاه تعاملی (حسابان، ماتریس، فوریه، مونت‌کارلو)`
+                          ? `${fac12ActiveLessons} درسنامه جامع · ${activeMathLabsCount} آزمایشگاه تعاملی (حسابان، ماتریس، فوریه، مونت‌کارلو)`
                           : `${fac12ActiveLessons} full lessons · ${activeMathLabsCount} interactive labs (Calculus, Matrices, Fourier, Monte Carlo)`}
                       </div>
                     </div>
@@ -770,7 +1247,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 {stats.totalSubtopics}
               </div>
               <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
-                {t('سرفصل درسی ۱۶بخشی', '16-Section Curriculum Topics')}
+                {t('سرفصل و درسنامه تخصصی', 'University Curriculum Topics')}
               </div>
             </button>
 
@@ -809,396 +1286,11 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       {/* =================================================================== */}
       {/* 2. INTERACTIVE ENGINEERING OBSERVATORY (LIVE BLUEPRINT BENCH)       */}
       {/* =================================================================== */}
-      <section
-        id="live-observatory"
-        className="scroll-mt-20 rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-5 sm:p-6 lg:p-7 shadow-xs space-y-5"
-      >
-        {/* Top Observatory Header + 5-Discipline Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-[#D49A42] dark:text-[#E1AE5F] flex items-center gap-2">
-              <Compass className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('میز شبیه‌سازی زنده دانشگاه', 'Live Interactive Engineering Bench')}</span>
-              <span aria-hidden="true" className="text-[#647783]">
-                ·
-              </span>
-              <span className="font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
-                {obsData.facCode}
-              </span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#173B59] dark:text-white">
-              {uiLang === 'fa' ? obsData.titleFa : obsData.titleEn}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/18 dark:border-[#1E3549] overflow-x-auto no-scrollbar max-w-full">
-            {(
-              [
-                { id: 'structures', fa: 'سازه و FEM', en: 'Structures' },
-                { id: 'math', fa: 'آمار و ایمنی', en: 'Reliability' },
-                { id: 'seismic', fa: 'زلزله', en: 'Seismic' },
-                { id: 'infra', fa: 'خاک و آب', en: 'Infra' },
-                { id: 'special', fa: 'پل و خاص', en: 'Bridges' },
-              ] as const
-            ).map((tab) => {
-              const active = observatory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setObservatory(tab.id)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[#173B59] text-white shadow-xs'
-                      : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                  }`}
-                >
-                  {uiLang === 'fa' ? tab.fa : tab.en}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Two-Zone Educational Simulation Split (Blueprint Stage + Interactive Control Deck) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
-          {/* Blueprint Simulation Canvas (Architectural Deep Navy Drafting Surface for High Precision Contrast) */}
-          <div className="lg:col-span-7 rounded-xl border border-[#243B4E] bg-[#0B1B2B] overflow-hidden relative flex flex-col justify-between">
-            <svg viewBox="0 0 380 185" className="w-full h-52 sm:h-60 select-none" aria-label={obsData.titleEn}>
-              <defs>
-                <pattern id="uni-obs-blueprint-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#6BA0C7" strokeOpacity="0.14" strokeWidth="0.7" />
-                </pattern>
-              </defs>
-              <rect width="380" height="185" fill="url(#uni-obs-blueprint-grid)" />
-
-              {/* Subtle Golden Drafting Registration Marks */}
-              <path d="M 10 24 L 10 10 L 24 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-              <path d="M 370 24 L 370 10 L 356 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-              <path d="M 10 161 L 10 175 L 24 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-              <path d="M 370 161 L 370 175 L 356 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-
-              {observatory === 'structures' && (
-                <g>
-                  <line x1="40" y1="154" x2="340" y2="154" stroke="#6BA0C7" strokeOpacity="0.6" strokeWidth="2" />
-                  {/* Fixed support hatching */}
-                  {[75, 190, 305].map((bx) => (
-                    <g key={bx}>
-                      <line x1={bx - 12} y1="154" x2={bx + 12} y2="154" stroke="#E1AE5F" strokeWidth="2.5" />
-                      <line x1={bx - 8} y1="154" x2={bx - 13} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
-                      <line x1={bx} y1="154" x2={bx - 5} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
-                      <line x1={bx + 8} y1="154" x2={bx + 3} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
-                    </g>
-                  ))}
-                  {/* Undeformed ghost outline */}
-                  <path
-                    d="M 75 154 L 75 60 L 305 60 L 305 154 M 190 154 L 190 60"
-                    fill="none"
-                    stroke="#6BA0C7"
-                    strokeOpacity="0.24"
-                    strokeDasharray="3 3"
-                    strokeWidth="1.5"
-                  />
-                  {/* Deformed columns & beam */}
-                  <line x1="75" y1="154" x2={75 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
-                  <line x1="190" y1="154" x2={190 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
-                  <line x1="305" y1="154" x2={305 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
-                  <line
-                    x1={75 + obsData.sway * 0.55}
-                    y1="60"
-                    x2={305 + obsData.sway * 0.55}
-                    y2="60"
-                    stroke="#E6EDF3"
-                    strokeWidth="4.2"
-                  />
-                  {/* Bending Moment Diagram */}
-                  <path
-                    d={`M ${75 + obsData.sway * 0.55} 60 Q ${132 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${190 + obsData.sway * 0.55} 60 Q ${248 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${305 + obsData.sway * 0.55} 60`}
-                    fill="#72A8D1"
-                    fillOpacity="0.22"
-                    stroke="#72A8D1"
-                    strokeWidth="2"
-                  />
-                  {/* Gravity Load Arrows */}
-                  {[95, 130, 165, 215, 250, 285].map((xPos) => {
-                    const arrowTop = Math.max(16, 46 - 14 * loadFactor);
-                    return (
-                      <g key={xPos} transform={`translate(${obsData.sway * 0.55}, 0)`}>
-                        <line x1={xPos} y1={arrowTop} x2={xPos} y2="51" stroke="#E1AE5F" strokeWidth="1.6" />
-                        <polygon points={`${xPos},55 ${xPos - 3.2},48 ${xPos + 3.2},48`} fill="#E1AE5F" />
-                      </g>
-                    );
-                  })}
-                  <text x="190" y="176" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
-                    {uiLang === 'fa' ? 'تغییرمکان قاب و دیاگرام لنگر خمشی (FEM)' : '2D Portal Frame Drift & Bending Moment'}
-                  </text>
-                </g>
-              )}
-
-              {observatory === 'math' && (
-                <g>
-                  {/* Coordinate Axis */}
-                  <line x1="26" y1="148" x2="354" y2="148" stroke="#6BA0C7" strokeWidth="1.4" />
-                  <line x1="26" y1="148" x2="26" y2="26" stroke="#6BA0C7" strokeWidth="1.2" opacity="0.65" />
-                  {/* Failure Overlap Region (S > R) */}
-                  <path d={mathSvg.overlap} fill="#E05A47" fillOpacity="0.48" />
-                  {/* Load Demand Curve S */}
-                  <path d={mathSvg.sCurve} fill="none" stroke="#E6BA72" strokeWidth="2.4" />
-                  {/* Resistance Curve R */}
-                  <path d={mathSvg.rCurve} fill="none" stroke="#72A8D1" strokeWidth="2.4" />
-                  {/* Mean vertical markers */}
-                  <line
-                    x1={mathSvg.sMeanPx}
-                    y1="56"
-                    x2={mathSvg.sMeanPx}
-                    y2="148"
-                    stroke="#E6BA72"
-                    strokeDasharray="3 3"
-                    strokeWidth="1.1"
-                    opacity="0.8"
-                  />
-                  <line
-                    x1={mathSvg.rMeanPx}
-                    y1="50"
-                    x2={mathSvg.rMeanPx}
-                    y2="148"
-                    stroke="#72A8D1"
-                    strokeDasharray="3 3"
-                    strokeWidth="1.1"
-                    opacity="0.8"
-                  />
-                  <text x={mathSvg.sMeanPx} y="44" textAnchor="middle" fill="#ECC789" fontSize="10" fontWeight="700">
-                    S (Load)
-                  </text>
-                  <text x={mathSvg.rMeanPx} y="38" textAnchor="middle" fill="#9AC0DC" fontSize="10" fontWeight="700">
-                    R (Resistance)
-                  </text>
-                  <text x="190" y="173" textAnchor="middle" fill="#C6D5E1" fontSize="9.5">
-                    {uiLang === 'fa'
-                      ? 'ناحیه همپوشانی قرمز: احتمال گسیختگی Pf = P(R < S)'
-                      : 'Shaded Overlap Tail: Failure Probability Pf = P(R < S)'}
-                  </text>
-                </g>
-              )}
-
-              {observatory === 'seismic' && (
-                <g>
-                  <line x1="30" y1="156" x2="184" y2="156" stroke="#6BA0C7" strokeWidth="2" />
-                  {/* Base Isolator Pad */}
-                  <rect x="74" y="144" width="68" height="10" rx="2" fill="#D49A42" />
-                  {/* 3-Story Frame */}
-                  <line x1="82" y1="144" x2={82 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1="134" y1="144" x2={134 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={78 + obsData.sway * 0.45} y1="108" x2={138 + obsData.sway * 0.45} y2="108" stroke="#72A8D1" strokeWidth="4" />
-
-                  <line x1={82 + obsData.sway * 0.45} y1="108" x2={82 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={134 + obsData.sway * 0.45} y1="108" x2={134 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={78 + obsData.sway * 0.92} y1="72" x2={138 + obsData.sway * 0.92} y2="72" stroke="#72A8D1" strokeWidth="4" />
-
-                  <line x1={82 + obsData.sway * 0.92} y1="72" x2={82 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={134 + obsData.sway * 0.92} y1="72" x2={134 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={78 + obsData.sway * 1.3} y1="36" x2={138 + obsData.sway * 1.3} y2="36" stroke="#E6BA72" strokeWidth="4" />
-
-                  {/* Response Spectrum Chart */}
-                  <line x1="208" y1="144" x2="354" y2="144" stroke="#6BA0C7" strokeWidth="1.4" />
-                  <line x1="208" y1="144" x2="208" y2="32" stroke="#6BA0C7" strokeWidth="1.4" />
-                  <path
-                    d={`M 208 ${120 - 10 * loadFactor} L 230 ${Math.max(38, 92 - 26 * loadFactor)} L 278 ${Math.max(38, 92 - 26 * loadFactor)} Q 308 ${105 - 12 * loadFactor} 350 132`}
-                    fill="none"
-                    stroke="#E6BA72"
-                    strokeWidth="2.4"
-                  />
-                  <circle
-                    cx={254 + obsData.sway * 0.65}
-                    cy={Math.max(38, 92 - 26 * loadFactor)}
-                    r="4.5"
-                    fill="#0B1B2B"
-                    stroke="#E6BA72"
-                    strokeWidth="2"
-                  />
-                  <text x="282" y="166" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
-                    Sa(T) Design Spectrum
-                  </text>
-                </g>
-              )}
-
-              {observatory === 'infra' && (
-                <g>
-                  {/* Open Channel Cross Section */}
-                  <path d="M 28 60 L 58 140 L 154 140 L 184 60" fill="none" stroke="#C6D5E1" strokeWidth="3.5" />
-                  <path
-                    d={`M ${48 - 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} L 58 140 L 154 140 L ${164 + 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} Z`}
-                    fill="#72A8D1"
-                    fillOpacity="0.34"
-                    stroke="#72A8D1"
-                    strokeWidth="2"
-                  />
-                  {/* Gravity Retaining Wall & Active Earth Pressure Wedge */}
-                  <path d="M 224 44 L 238 44 L 248 140 L 216 140 Z" fill="#94A8B6" />
-                  <line x1="204" y1="140" x2="356" y2="140" stroke="#6BA0C7" strokeWidth="2" />
-                  <polygon
-                    points={`248,140 ${248 + 34 * loadFactor},140 248,62`}
-                    fill="#D49A42"
-                    fillOpacity="0.28"
-                    stroke="#E6BA72"
-                    strokeWidth="1.8"
-                  />
-                  <line x1="248" y1="62" x2="354" y2="62" stroke="#E6BA72" strokeWidth="1.4" strokeDasharray="4 3" />
-                  <text x="106" y="168" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
-                    {uiLang === 'fa' ? 'کانال هیدرولیکی' : 'Open Channel'}
-                  </text>
-                  <text x="292" y="168" textAnchor="middle" fill="#ECC789" fontSize="9.5">
-                    {uiLang === 'fa' ? 'فشار خاک رانکین' : 'Rankine Earth Pressure'}
-                  </text>
-                </g>
-              )}
-
-              {observatory === 'special' && (
-                <g>
-                  {/* Twin Pylons */}
-                  <line x1="108" y1="32" x2="108" y2="156" stroke="#C6D5E1" strokeWidth="4" />
-                  <line x1="272" y1="32" x2="272" y2="156" stroke="#C6D5E1" strokeWidth="4" />
-                  {/* Stay Cables */}
-                  {[42, 72, 144, 174].map((x) => (
-                    <line key={`l-${x}`} x1="108" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
-                  ))}
-                  {[206, 236, 308, 338].map((x) => (
-                    <line key={`r-${x}`} x1="272" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
-                  ))}
-                  {/* Deflecting Deck */}
-                  <path
-                    d={`M 20 120 L 108 120 Q 190 ${120 + 6.5 * loadFactor} 272 120 L 360 120`}
-                    fill="none"
-                    stroke="#72A8D1"
-                    strokeWidth="4"
-                  />
-                  {/* Moving HL-93 Truck */}
-                  <g transform={`translate(${182 + obsData.sway * 1.9}, ${105 + 2.2 * loadFactor})`}>
-                    <rect x="-18" y="0" width="36" height="11" rx="2" fill="#D49A42" />
-                    <circle cx="-11" cy="13" r="3" fill="#E6EDF3" />
-                    <circle cx="11" cy="13" r="3" fill="#E6EDF3" />
-                  </g>
-                  <text x="190" y="172" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
-                    {uiLang === 'fa' ? 'پل کابلی تحت بار متحرک HL-93' : 'Cable-Stayed Deck under Moving HL-93 Load'}
-                  </text>
-                </g>
-              )}
-            </svg>
-
-            {/* Live Tabular Numerical Readout Strip inside Blueprint Stage */}
-            <div className="bg-[#081522]/90 border-t border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-                <div>
-                  <span className="text-[#9AB1C2] me-1.5">
-                    {uiLang === 'fa' ? obsData.metric1LabelFa : obsData.metric1LabelEn}:
-                  </span>
-                  <span className="font-mono-tabular font-bold text-[#ECC789]" dir="ltr">
-                    {obsData.metric1Value}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[#9AB1C2] me-1.5">
-                    {uiLang === 'fa' ? obsData.metric2LabelFa : obsData.metric2LabelEn}:
-                  </span>
-                  <span className="font-mono-tabular font-bold text-white" dir="ltr">
-                    {obsData.metric2Value}
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsObsPaused((p) => !p)}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/16 text-[#DCE6EE] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                {isObsPaused ? (
-                  <>
-                    <Play className="w-3 h-3 text-[#ECC789]" />
-                    <span>{uiLang === 'fa' ? 'پخش' : 'Play'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="w-3 h-3 text-[#ECC789]" />
-                    <span>{uiLang === 'fa' ? 'توقف' : 'Pause'}</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive Control & Governing Equation Deck */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-            <div className="space-y-4">
-              {/* Interactive Load / Parameter Slider (Real-Time Student Manipulation on Landing!) */}
-              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] p-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <label
-                    htmlFor="home-obs-load-slider"
-                    className="font-semibold text-[#173B59] dark:text-[#E6EDF3] inline-flex items-center gap-1.5"
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#D49A42] shrink-0" />
-                    <span>{uiLang === 'fa' ? obsData.sliderLabelFa : obsData.sliderLabelEn}</span>
-                  </label>
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
-                    {loadFactor.toFixed(2)}×
-                  </span>
-                </div>
-                <input
-                  id="home-obs-load-slider"
-                  type="range"
-                  min={0.45}
-                  max={1.95}
-                  step={0.05}
-                  value={loadFactor}
-                  onChange={(e) => setLoadFactor(Number(e.target.value))}
-                  className="w-full home-eng-slider"
-                />
-                <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]" dir="ltr">
-                  <span>0.45×</span>
-                  <span>1.20×</span>
-                  <span>1.95×</span>
-                </div>
-              </div>
-
-              {/* Governing Mathematical Equation */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[#647783] dark:text-[#94A8B6]">
-                  {uiLang === 'fa' ? 'معادله حاکم بر مدل:' : 'Governing Engineering Equation:'}
-                </div>
-                <div
-                  dir="ltr"
-                  className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-3.5 py-3 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
-                >
-                  <TextbookMath expr={obsData.eq} displayMode={false} size="xs" />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
-                onClick={obsData.onFaculty}
-                className="min-h-[42px] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <span>{uiLang === 'fa' ? obsData.actionFa : obsData.actionEn}</span>
-                {isRtl ? (
-                  <ChevronLeft className="w-3.5 h-3.5 text-[#D49A42]" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={obsData.onLab}
-                className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#173B59] hover:bg-[#102B42] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                {uiLang === 'fa' ? obsData.labFa : obsData.labEn}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <LiveEngineeringObservatory
+        langMode={langMode}
+        onOpenFaculties={onOpenFaculties}
+        onOpenCalculators={onOpenCalculators}
+      />
 
       {/* =================================================================== */}
       {/* 3. GUIDED 4-STAGE ACADEMIC ROADMAP (WHERE TO START)                 */}
@@ -1233,16 +1325,23 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   key={stage.num}
                   type="button"
                   onClick={() => handleSelectRoadmapCluster(stage.cluster)}
-                  className={`group relative text-start rounded-2xl p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 ${
+                  onPointerMove={handleIosCardPointerMove}
+                  className={`ios-entry-card group text-start rounded-2xl p-5 border cursor-pointer flex flex-col justify-between gap-3 ${
                     isSelected
                       ? 'bg-[#173B59] text-white border-[#173B59] shadow-md'
-                      : 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/70 hover:-translate-y-0.5 shadow-xs'
+                      : 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/70 shadow-xs'
                   }`}
                 >
-                  <div className="space-y-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+                  >
+                    <span className="ios-card-spotlight pointer-events-none absolute inset-0" />
+                  </span>
+                  <div className="relative z-10 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`w-9 h-9 rounded-xl font-mono-tabular text-sm font-bold flex items-center justify-center border transition-colors ${
+                        className={`ios-emblem-spring w-9 h-9 rounded-xl font-mono-tabular text-sm font-bold flex items-center justify-center border ${
                           isSelected
                             ? 'bg-[#D49A42] text-[#0B1C2C] border-[#D49A42]'
                             : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#ECC789] border-[#647783]/20 dark:border-[#243B4E] group-hover:border-[#D49A42]/60'
@@ -1294,8 +1393,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </h2>
             <p className="text-xs sm:text-sm text-[#647783] dark:text-[#94A8B6]">
               {t(
-                'هر دانشکده شامل درسنامه‌های استاندارد ۱۶بخشی، نمودارهای فنی و آزمایشگاه تعاملی است.',
-                'Each faculty includes 16-section university lessons, technical diagrams, and interactive labs.'
+                'هر دانشکده شامل درسنامه‌های جامع دانشگاهی، نمودارهای فنی و آزمایشگاه تعاملی است.',
+                'Each faculty includes comprehensive university lessons, technical diagrams, and interactive labs.'
               )}
             </p>
           </div>
@@ -1315,7 +1414,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 key={btn.id}
                 type="button"
                 onClick={() => setFacultyCluster(btn.id)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`ios-tab-press min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                   facultyCluster === btn.id
                     ? 'bg-[#173B59] text-white shadow-xs'
                     : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
@@ -1329,17 +1428,20 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
         {/* Architectural Civil Engineering Faculty Entry Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-          {visibleFaculties.map((fac) => {
+          {visibleFaculties.map((fac, idx) => {
             const activeLessons = fac.subtopics.filter((s) => s.status !== 'upcoming').length;
             const totalLessons = fac.subtopics.length;
             const readinessRatio = totalLessons > 0 ? Math.round((activeLessons / totalLessons) * 100) : 0;
+            const enterDelayMs = Math.min(idx * 24, 192);
 
             return (
               <button
-                key={fac.id}
+                key={`${facultyCluster}-${fac.id}`}
                 type="button"
                 onClick={() => onOpenFaculties(fac.id)}
-                className={`group relative overflow-hidden text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] ${UNIFIED_FACULTY_HOVER} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(15,39,59,0.2)] dark:hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.55)] cursor-pointer shadow-xs motion-reduce:transform-none`}
+                onPointerMove={handleIosCardPointerMove}
+                style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
+                className={`ios-entry-card ios-card-enter group text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] ${UNIFIED_FACULTY_HOVER} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer shadow-xs`}
               >
                 <FacultyCardHoverChrome isRtl={isRtl} />
 
@@ -1361,7 +1463,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <h3 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors leading-snug">
+                    <h3 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors duration-200 leading-snug">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </h3>
                     {langMode === 'bi' && (
@@ -1389,19 +1491,19 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                       y="0"
                       width={Math.max(readinessRatio, 12)}
                       height="2"
-                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-200"
+                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </svg>
 
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-                    <span className="transition-colors group-hover:text-[#0F273B] dark:group-hover:text-[#ECC789]">
+                    <span className="transition-colors duration-200 group-hover:text-[#0F273B] dark:group-hover:text-[#ECC789]">
                       {uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}
                     </span>
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#F4F6F8] dark:bg-[#0D1C29] border border-[#647783]/18 dark:border-[#243B4E] group-hover:bg-[#173B59] group-hover:border-[#173B59] dark:group-hover:bg-[#D49A42] dark:group-hover:border-[#D49A42] transition-colors duration-200">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#F4F6F8] dark:bg-[#0D1C29] border border-[#647783]/18 dark:border-[#243B4E] group-hover:bg-[#173B59] group-hover:border-[#173B59] dark:group-hover:bg-[#D49A42] dark:group-hover:border-[#D49A42] transition-colors duration-250">
                       {isRtl ? (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] ios-arrow-glide-rtl" />
                       ) : (
-                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] ios-arrow-glide-ltr" />
                       )}
                     </span>
                   </div>
@@ -1434,29 +1536,33 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenCalculators()}
-            className="lg:col-span-7 group relative overflow-hidden rounded-2xl border border-[#243B4E] bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
+            onPointerMove={handleIosCardPointerMove}
+            className="ios-entry-card lg:col-span-7 group rounded-2xl border border-[#243B4E] hover:border-[#D49A42]/75 bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
           >
-            {!labImgFailed ? (
-              <img
-                src={studioStructuralLabImg}
-                alt={
-                  uiLang === 'fa'
-                    ? 'تالار آزمایشگاه سازه و بارگذاری تیر بتنی با جک هیدرولیک'
-                    : 'Modern structural engineering testing hall with hydraulic portal load frame'
-                }
-                referrerPolicy="no-referrer"
-                onError={() => setLabImgFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
-              />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
-            )}
-
-            {/* Measured Scrim for WCAG AA Contrast */}
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18"
+            <span
               aria-hidden="true"
-            />
+              className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+            >
+              {!labImgFailed ? (
+                <img
+                  src={studioStructuralLabImg}
+                  alt={
+                    uiLang === 'fa'
+                      ? 'تالار آزمایشگاه سازه و بارگذاری تیر بتنی با جک هیدرولیک'
+                      : 'Modern structural engineering testing hall with hydraulic portal load frame'
+                  }
+                  referrerPolicy="no-referrer"
+                  onError={() => setLabImgFailed(true)}
+                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+              )}
+
+              {/* Measured Scrim for WCAG AA Contrast */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18" />
+              <span className="ios-card-spotlight pointer-events-none absolute inset-0" />
+            </span>
 
             <div className="relative z-10 space-y-2.5 max-w-lg">
               <div className="text-xs font-semibold text-[#ECC789] flex items-center gap-2">
@@ -1476,12 +1582,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   'Run 2D frame FEM, concrete & steel member checks, soil consolidation, seismic spectra, and open-channel flow.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'ورود به آزمایشگاه‌ها' : 'Open Engineering Labs'}</span>
                 {isRtl ? (
-                  <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+                  <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
                 ) : (
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-3.5 h-3.5 ios-arrow-glide-ltr" />
                 )}
               </div>
             </div>
@@ -1491,28 +1597,32 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenAnimations('tension_comp')}
-            className="lg:col-span-5 group relative overflow-hidden rounded-2xl border border-[#243B4E] bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
+            onPointerMove={handleIosCardPointerMove}
+            className="ios-entry-card lg:col-span-5 group rounded-2xl border border-[#243B4E] hover:border-[#D49A42]/75 bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
           >
-            {!bridgeImgFailed ? (
-              <img
-                src={studioBridgeViaductImg}
-                alt={
-                  uiLang === 'fa'
-                    ? 'پل کابلی دهانه بلند بر فراز دره در گرگ‌ومیش با نورپردازی طلایی'
-                    : 'Modern cable-stayed concrete and steel bridge viaduct spanning a misty gorge at twilight'
-                }
-                referrerPolicy="no-referrer"
-                onError={() => setBridgeImgFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
-              />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
-            )}
-
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18"
+            <span
               aria-hidden="true"
-            />
+              className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+            >
+              {!bridgeImgFailed ? (
+                <img
+                  src={studioBridgeViaductImg}
+                  alt={
+                    uiLang === 'fa'
+                      ? 'پل کابلی دهانه بلند بر فراز دره در گرگ‌ومیش با نورپردازی طلایی'
+                      : 'Modern cable-stayed concrete and steel bridge viaduct spanning a misty gorge at twilight'
+                  }
+                  referrerPolicy="no-referrer"
+                  onError={() => setBridgeImgFailed(true)}
+                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+              )}
+
+              <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18" />
+              <span className="ios-card-spotlight pointer-events-none absolute inset-0" />
+            </span>
 
             <div className="relative z-10 space-y-2.5">
               <div className="text-xs font-semibold text-[#ECC789] flex items-center gap-2">
@@ -1528,12 +1638,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   'Explore steel necking, cantilever shear cracks, Euler column buckling, and 3D stress prisms.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'اجرای استودیو ۳بعدی' : 'Launch 3D Studio'}</span>
                 {isRtl ? (
-                  <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+                  <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
                 ) : (
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-3.5 h-3.5 ios-arrow-glide-ltr" />
                 )}
               </div>
             </div>

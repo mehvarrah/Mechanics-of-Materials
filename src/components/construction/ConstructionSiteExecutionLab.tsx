@@ -18,6 +18,10 @@ import {
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
 import type { ConstructionModeId } from '../../lib/construction_calculator';
+import {
+  solveConcretePourPhysics,
+  solveFleetBalance,
+} from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionSiteTab =
   | 'site_layout_fleet'
@@ -282,42 +286,46 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
   const [truckHourlyCost, setTruckHourlyCost] = useState<number>(45);
 
   const fleetModel = useMemo(() => {
-    const eFrac = effMin / 60;
-    const swell = swellPct / 100;
-    const bucketLoad = bucketCb * fillFactor;
-    const qLcm = bucketLoad * ((60 * eFrac) / (cycleSec / 60));
-    const qBcm = qLcm / (1 + swell);
-    const passesPerTruck = Math.max(1, Math.round(truckVolLcm / Math.max(0.1, bucketLoad)));
-    const loadMin = (passesPerTruck * cycleSec) / 60;
-    const nStar = (loadMin + haulRoundMin) / Math.max(0.2, loadMin);
-    const utilizationRatio = Math.min(1, dispatchedTrucks / Math.max(0.1, nStar));
-    const fleetOutputBcm = qBcm * utilizationRatio;
+    const res = solveFleetBalance({
+      bucketHeapedM3: bucketCb,
+      fillFactor,
+      cycleSec,
+      effMinPerHr: effMin,
+      swellFactor: swellPct / 100,
+      truckVolLcm,
+      haulRoundMin,
+      dispatchedTrucks,
+      excHourlyRate: excHourlyCost,
+      truckHourlyRate: truckHourlyCost,
+    });
+    const qLcm = res.qLoaderBcmHr * (1 + swellPct / 100);
+    const utilizationRatio = res.qLoaderBcmHr > 0 ? res.fleetOutputBcmHr / res.qLoaderBcmHr : 0;
     const totalHourlyCost = excHourlyCost + dispatchedTrucks * truckHourlyCost;
-    const unitCostPerBcm = totalHourlyCost / Math.max(1, fleetOutputBcm);
     const bottleneck: 'truck' | 'loader' | 'matched' =
-      Math.abs(dispatchedTrucks - nStar) < 0.15
+      res.governingResource === 'balanced'
         ? 'matched'
-        : dispatchedTrucks < nStar
+        : res.governingResource === 'haulers'
         ? 'truck'
         : 'loader';
 
-    const nFloor = Math.max(1, Math.floor(nStar));
-    const nCeil = Math.max(1, Math.ceil(nStar));
-    const qFloor = qBcm * Math.min(1, nFloor / nStar);
-    const costFloor = (excHourlyCost + nFloor * truckHourlyCost) / Math.max(1, qFloor);
-    const qCeil = qBcm * Math.min(1, nCeil / nStar);
-    const costCeil = (excHourlyCost + nCeil * truckHourlyCost) / Math.max(1, qCeil);
+    const nFloor = Math.max(1, Math.floor(res.nStar));
+    const nCeil = Math.max(1, Math.ceil(res.nStar));
+    const qFloor = Math.min(res.qLoaderBcmHr, nFloor * res.singleTruckBcmHr);
+    const costFloor = (excHourlyCost + nFloor * truckHourlyCost) / Math.max(0.1, qFloor);
+    const qCeil = Math.min(res.qLoaderBcmHr, nCeil * res.singleTruckBcmHr);
+    const costCeil = (excHourlyCost + nCeil * truckHourlyCost) / Math.max(0.1, qCeil);
 
     return {
       qLcm,
-      qBcm,
-      passesPerTruck,
-      loadMin,
-      nStar,
+      qBcm: res.qLoaderBcmHr,
+      passesPerTruck: res.passesPerTruck,
+      actualTruckPayloadLcm: res.actualTruckPayloadLcm,
+      loadMin: res.loadMin,
+      nStar: res.nStar,
       utilizationRatio,
-      fleetOutputBcm,
+      fleetOutputBcm: res.fleetOutputBcmHr,
       totalHourlyCost,
-      unitCostPerBcm,
+      unitCostPerBcm: res.unitCostPerBcm,
       bottleneck,
       nFloor,
       nCeil,
@@ -328,7 +336,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
     };
   }, [bucketCb, fillFactor, cycleSec, effMin, swellPct, truckVolLcm, haulRoundMin, dispatchedTrucks, excHourlyCost, truckHourlyCost]);
 
-  // Tab 2: Pub. 55 Rev. 3 methods & stripping readiness
+  // Tab 2: Pub. 55 Rev. 3 methods & stripping readiness + ACI 347R formwork lateral pressure
   const [activeTrade, setActiveTrade] = useState<Pub55Trade>('concrete');
   const [checkedHps, setCheckedHps] = useState<Record<string, boolean>>({
     hp_earth_1: true,
@@ -347,7 +355,24 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
     const ready = fieldStrengthPct >= reqPct;
     const windowHr = ambientTempC >= 28 ? 0.75 : 1.0; // training safe set threshold
     const maxSafeFrontArea = (pumpRateM3Hr * windowHr) / Math.max(0.1, slabThickCm / 100);
-    return { reqPct, coldWarning, ready, windowHr, maxSafeFrontArea };
+    // Estimate vertical wall pour height (3.2 m typical story) & rise rate from pump flow over 12 m² wall cross-section
+    const riseRateMPerHr = Math.min(4.5, Math.max(0.4, pumpRateM3Hr / 12));
+    const pourPhysics = solveConcretePourPhysics({
+      pourHeightM: 3.2,
+      riseRateMPerHr,
+      concreteTempC: ambientTempC,
+    });
+    return {
+      reqPct,
+      coldWarning,
+      ready,
+      windowHr,
+      maxSafeFrontArea,
+      riseRateMPerHr,
+      aci347PressureKpa: pourPhysics.aci347MaxPressureKpa,
+      hydrostaticKpa: pourPhysics.hydrostaticKpa,
+      weatherAlert: pourPhysics.weatherAlert,
+    };
   }, [stripMember, fieldStrengthPct, ambientTempC, pumpRateM3Hr, slabThickCm]);
 
   // Tab 3: Workshop 9 Lean PPC & NCR tracker
@@ -521,7 +546,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('ابزار ۲۶ ماشین‌آلات', 'Tool #26 Fleet Calc')}</span>
+              <span>{t('آزمایشگاه ناوگان ماشین‌آلات', 'Fleet Productivity Lab')}</span>
             </button>
           )}
         </div>
@@ -997,10 +1022,21 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                       {t('هشدار هوای سرد (<10°C): کندی هیدراتاسیون؛ معیار روزشمار تقویمی نامعتبر است!', 'Cold Weather (<10°C): Fixed-day calendar rules invalid; require cured cylinder break!')}
                     </div>
                   )}
+                  {strippingEval.weatherAlert === 'hot_evap' && (
+                    <div className="text-rose-700 dark:text-rose-300 font-semibold">
+                      {t('هشدار هوای گرم ACI 305 (≥32°C): خطر افت اسلامپ، گیرش سریع و ترک جمع‌شدگی پلاستیک — خنک‌سازی مصالح و مه‌پاشی فوری!', 'Hot Weather ACI 305 (≥32°C): Rapid slump loss & plastic shrinkage risk — chill mix & fog-cure immediately!')}
+                    </div>
+                  )}
                   <div className="text-[#4A6170] dark:text-[#B9C8D3] font-mono-tabular">
                     {t(
                       `بیشینه سطح جبهه پیشروی برای پرهیز از درز سرد: ${strippingEval.maxSafeFrontArea.toFixed(1)} m²`,
                       `Max active wet pour front before initial set: ${strippingEval.maxSafeFrontArea.toFixed(1)} m²`
+                    )}
+                  </div>
+                  <div className="text-[#173B59] dark:text-[#E1AE5F] font-mono-tabular pt-1 border-t border-[#647783]/15 dark:border-[#243B4E]">
+                    {t(
+                      `فشار جانبی قالب دیوار (ACI 347R · H=3.2m، R=${strippingEval.riseRateMPerHr.toFixed(1)} m/hr): ${strippingEval.aci347PressureKpa.toFixed(1)} kPa (سقف هیدرواستاتیک ${strippingEval.hydrostaticKpa.toFixed(1)} kPa)`,
+                      `ACI 347R Wall Formwork Pressure (H=3.2m, R=${strippingEval.riseRateMPerHr.toFixed(1)} m/hr): ${strippingEval.aci347PressureKpa.toFixed(1)} kPa (Hydrostatic cap ${strippingEval.hydrostaticKpa.toFixed(1)} kPa)`
                     )}
                   </div>
                 </div>

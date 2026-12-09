@@ -156,21 +156,21 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <div className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onBackHome} className="hover:text-teal-700 cursor-pointer">
+      <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="uni-kicker flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
             {isFa ? 'خانه' : 'Home'}
           </button>
           {onOpenFaculty1 && (
             <>
               <span aria-hidden="true">/</span>
-              <button type="button" onClick={onOpenFaculty1} className="hover:text-teal-700 cursor-pointer">
+              <button type="button" onClick={onOpenFaculty1} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
                 {isFa ? 'دانشکده ۱ (استاتیک و مصالح)' : 'Faculty 1 (Statics & Mechanics)'}
               </button>
             </>
           )}
           <span aria-hidden="true">/</span>
-          <span className="text-slate-800 dark:text-slate-200 font-medium">
+          <span className="text-[#173B59] dark:text-[#E6EDF3] font-semibold">
             {t('فصل ۰: اصلاً مقاومت مصالح چیست؟', 'Chapter 0: What Is Mechanics of Materials?')}
           </span>
         </div>
@@ -178,42 +178,42 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenChapter('ch01')}
-          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="uni-btn-primary"
         >
           <span>{t('ورود به فصل ۱ (تنش)', 'Start Chapter 1 (Stress)')}</span>
-          {isFa ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+          {isFa ? <ArrowLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ArrowRight className="w-3.5 h-3.5 text-[#ECC789]" />}
         </button>
       </div>
 
       {/* Hero: Clear Definition & Real-World Intuition + Laboratory Photo */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <section className="uni-panel p-5 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
-              <BookOpen className="w-4 h-4" />
+            <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <BookOpen className="w-4 h-4 text-[#D49A42]" />
               <span>{t('فصل صفر · پیش‌نیاز و شهود مهندسی', 'Chapter 0 · Engineering Intuition & Foundations')}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight [text-wrap:balance]">
+            <h1 className="uni-h1 sm:text-3xl">
               {langMode === 'en'
                 ? 'What Is Mechanics of Materials — And Why Do Engineers Need It?'
                 : 'مقاومت مصالح دقیقاً چیست و چرا پایه تمام طراحی‌های مهندسی است؟'}
             </h1>
 
             {langMode === 'bi' && (
-              <p className="text-sm font-medium text-teal-700 dark:text-teal-400" dir="ltr">
+              <p className="text-sm font-semibold text-[#173B59] dark:text-[#E1AE5F]" dir="ltr">
                 What Is Mechanics of Materials? Understanding Internal Forces, Stress, Strain & Safe Design
               </p>
             )}
 
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="uni-body">
               {langMode === 'en'
                 ? 'In Statics, we pretend objects are perfectly rigid—they never stretch, bend, twist, or break. In the real world, every beam, cable, shaft, and bone deforms under load. Mechanics of Materials (Strength of Materials) bridges forces and geometry with real material behavior to tell us two vital things: (1) Will it break? and (2) How much will it deform?'
                 : 'در درس استاتیک فرض می‌کردیم اجسام کاملاً صلب هستند؛ یعنی هر چقدر نیرو به یک تیر یا میله وارد شود، نه کش می‌آید، نه خم می‌شود و نه می‌شکند! اما در دنیای واقعی هر جسمی زیر بار تغییر شکل می‌دهد و ظرفیت مشخصی دارد. علم «مقاومت مصالح» (Mechanics of Materials) رفتار درونی اجسام واقعی را بررسی می‌کند تا پیش از ساخت پل، ساختمان، خودرو یا هواپیما به دو سؤال حیاتی پاسخ دهد: ۱) آیا قطعه زیر بار می‌شکند؟ ۲) چقدر کش می‌آید، خم می‌شود یا می‌پیچد؟'}
             </p>
           </div>
 
-          <figure className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1722] overflow-hidden">
+          <figure className="lg:col-span-5 uni-inset overflow-hidden">
             <div className="aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
               {!heroImgFailed ? (
                 <img

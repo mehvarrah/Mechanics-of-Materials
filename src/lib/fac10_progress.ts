@@ -36,9 +36,88 @@ export const FAC10_STORAGE_KEYS = {
   completedWorkshops: 'daneshkade_fac10_completed_workshops_v1',
   portfolioState: 'daneshkade_fac10_portfolio_v1',
   assistantHistory: 'daneshkade_fac10_assistant_v1',
+  softwareProficiency: 'daneshkade_fac10_software_proficiency_v1',
 } as const;
 
 export const FAC10_PROGRESS_EVENT = 'daneshkade-fac10-updated';
+
+export type SoftwareProficiencyLevel = 0 | 1 | 2 | 3; // 0: Not started, 1: Familiar, 2: Working, 3: Production-ready
+
+export interface Fac10SoftwareToolMeta {
+  id: string;
+  nameFa: string;
+  nameEn: string;
+  categoryFa: string;
+  categoryEn: string;
+  freeAltFa: string;
+  freeAltEn: string;
+  linkedRoleIds: string[];
+}
+
+export const FAC10_SOFTWARE_TOOLS: Fac10SoftwareToolMeta[] = [
+  {
+    id: 'sw_spreadsheets',
+    nameFa: 'اکسل مهندسی (Excel / VBA / جداول ریزمتره و تعدیل)',
+    nameEn: 'Engineering Spreadsheets (Excel / QTO & Escalation Templates)',
+    categoryFa: 'متره، برآورد و صورت‌وضعیت',
+    categoryEn: 'QTO, Estimating & Billing',
+    freeAltFa: 'LibreOffice Calc (رایگان و متن‌باز)',
+    freeAltEn: 'LibreOffice Calc (Free & Open-Source)',
+    linkedRoleIds: ['role_tech_office', 'role_qto_estimator', 'role_unit_rate', 'role_billing_esc', 'role_cost_control'],
+  },
+  {
+    id: 'sw_cad',
+    nameFa: 'اتوکد ۲بعدی و نقشه‌خوانی اجرایی (AutoCAD)',
+    nameEn: '2D CAD & Shop Drawing Review (AutoCAD)',
+    categoryFa: 'نقشه‌خوانی و دفتر فنی',
+    categoryEn: 'Drawings & Technical Office',
+    freeAltFa: 'LibreCAD / QCAD / FreeCAD (رایگان)',
+    freeAltEn: 'LibreCAD / QCAD / FreeCAD (Free)',
+    linkedRoleIds: ['role_tech_office', 'role_qto_estimator', 'role_site_super', 'role_bim_4d5d'],
+  },
+  {
+    id: 'sw_scheduling',
+    nameFa: 'برنامه‌ریزی و کنترل پروژه (Primavera P6 / MS Project)',
+    nameEn: 'CPM Scheduling & Baseline Control (Primavera P6 / MS Project)',
+    categoryFa: 'برنامه‌ریزی، EVM و تأخیرات',
+    categoryEn: 'Scheduling, EVM & Delay Analysis',
+    freeAltFa: 'ProjectLibre / GanttProject (رایگان)',
+    freeAltEn: 'ProjectLibre / GanttProject (Free)',
+    linkedRoleIds: ['role_planner_control', 'role_contracts_claims', 'role_pm', 'role_bim_4d5d'],
+  },
+  {
+    id: 'sw_iran_boq',
+    nameFa: 'نرم‌افزارهای فهرست‌بها و تعدیل ایران (تدکار / تکسا / راهبرد)',
+    nameEn: 'Iranian Price-List & Escalation Suites (Tadkar / Taksa / Rahbord)',
+    categoryFa: 'فهرست‌بها، صورت‌وضعیت و تعدیل',
+    categoryEn: 'Iranian BoQ, Billing & Escalation',
+    freeAltFa: 'کاربرگ‌های اکسل/Calc استاندارد مبتنی بر ابلاغیه ۱۴۰۴ و ۱۰۱/۱۷۳۰۷۳',
+    freeAltEn: 'Auditable Calc/Excel sheets locked to 1404 & 101/173073 circulars',
+    linkedRoleIds: ['role_tech_office', 'role_qto_estimator', 'role_unit_rate', 'role_billing_esc'],
+  },
+  {
+    id: 'sw_bim_authoring',
+    nameFa: 'مدل‌سازی و استخراج مقادیر BIM (Revit / Navisworks 4D/5D)',
+    nameEn: 'BIM Authoring, Clash & 4D/5D (Revit / Navisworks)',
+    categoryFa: 'BIM و مدیریت اطلاعات',
+    categoryEn: 'BIM & Information Management',
+    freeAltFa: 'Blender + Bonsai (BlenderBIM) / IfcOpenShell (رایگان و OpenBIM)',
+    freeAltEn: 'Blender + Bonsai (BlenderBIM) / IfcOpenShell (Free OpenBIM)',
+    linkedRoleIds: ['role_bim_4d5d', 'role_qto_estimator', 'role_tech_office', 'role_pm'],
+  },
+  {
+    id: 'sw_bi_dashboard',
+    nameFa: 'گزارش‌دهی مدیریتی و کنترل هزینه (Power BI / داشبورد EVM)',
+    nameEn: 'Cost Dashboards & Executive Reporting (Power BI / EVM Analytics)',
+    categoryFa: 'کنترل هزینه و مدیریت پروژه',
+    categoryEn: 'Cost Control & Executive Reporting',
+    freeAltFa: 'Looker Studio / Metabase / Python + Calc (رایگان)',
+    freeAltEn: 'Looker Studio / Metabase / Python + Calc (Free)',
+    linkedRoleIds: ['role_cost_control', 'role_planner_control', 'role_pm', 'role_contracts_claims'],
+  },
+];
+
+const SOFTWARE_TOOL_IDS = new Set(FAC10_SOFTWARE_TOOLS.map((s) => s.id));
 
 const ROLE_IDS = FAC10_CAREER_ROLES.map((r) => r.id);
 const VALID_CAPSTONE_STEP_IDS = new Set(
@@ -316,6 +395,99 @@ export function toggleFac10WorkshopDone(workshopId: string): string[] {
   return next;
 }
 
+export function readFac10SoftwareProficiency(): Record<string, SoftwareProficiencyLevel> {
+  const out: Record<string, SoftwareProficiencyLevel> = {};
+  for (const tool of FAC10_SOFTWARE_TOOLS) {
+    out[tool.id] = 0;
+  }
+  const raw = getSafe(FAC10_STORAGE_KEYS.softwareProficiency);
+  if (!raw) return out;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return out;
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (SOFTWARE_TOOL_IDS.has(k) && (v === 0 || v === 1 || v === 2 || v === 3)) {
+        out[k] = v;
+      }
+    }
+    return out;
+  } catch {
+    return out;
+  }
+}
+
+export function setFac10SoftwareProficiency(
+  toolId: string,
+  level: SoftwareProficiencyLevel
+): Record<string, SoftwareProficiencyLevel> {
+  const current = readFac10SoftwareProficiency();
+  if (!SOFTWARE_TOOL_IDS.has(toolId)) return current;
+  const clamped = (Math.max(0, Math.min(3, Math.round(level))) as SoftwareProficiencyLevel);
+  const next = { ...current, [toolId]: clamped };
+  saveValidatedJson(FAC10_STORAGE_KEYS.softwareProficiency, next);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(FAC10_PROGRESS_EVENT));
+  }
+  return next;
+}
+
+export interface RoleReadinessSummary {
+  roleId: string;
+  coursesDone: number;
+  coursesTotal: number;
+  coursesPct: number;
+  softwareScorePct: number;
+  portfolioReady: boolean;
+  overallReadinessPct: number;
+  nextMissingLessonId: string | null;
+  nextMissingModuleCode: string | null;
+}
+
+export function computeAllRoleReadiness(
+  completedLessonIds: string[],
+  softwareProficiency: Record<string, SoftwareProficiencyLevel>,
+  portfolio: Fac10PortfolioState
+): RoleReadinessSummary[] {
+  const completedSet = new Set(completedLessonIds);
+  return FAC10_CAREER_ROLES.map((role) => {
+    const roleModules = FAC10_MODULES.filter((m) => role.requiredModuleCodes.includes(m.code));
+    const doneModules = roleModules.filter(
+      (m) => Boolean(m.existingLessonId && completedSet.has(m.existingLessonId))
+    );
+    const missingModule = roleModules.find(
+      (m) => Boolean(m.existingLessonId && !completedSet.has(m.existingLessonId))
+    );
+    const coursesTotal = roleModules.length;
+    const coursesDone = doneModules.length;
+    const coursesPct = coursesTotal > 0 ? Math.round((coursesDone / coursesTotal) * 100) : 0;
+
+    const linkedTools = FAC10_SOFTWARE_TOOLS.filter((t) => t.linkedRoleIds.includes(role.id));
+    const maxSw = linkedTools.length * 3;
+    const sumSw = linkedTools.reduce((acc, t) => acc + (softwareProficiency[t.id] ?? 0), 0);
+    const softwareScorePct = maxSw > 0 ? Math.round((sumSw / maxSw) * 100) : 0;
+
+    const art = portfolio.roleArtifacts[role.id];
+    const portfolioReady = Boolean(art && art.readyForReview && art.summaryNote.trim().length > 0);
+
+    // Weighted readiness: 65% real completed courses + 20% software proficiency + 15% portfolio artifact
+    const overallReadinessPct = Math.round(
+      coursesPct * 0.65 + softwareScorePct * 0.2 + (portfolioReady ? 15 : 0)
+    );
+
+    return {
+      roleId: role.id,
+      coursesDone,
+      coursesTotal,
+      coursesPct,
+      softwareScorePct,
+      portfolioReady,
+      overallReadinessPct,
+      nextMissingLessonId: missingModule?.existingLessonId ?? null,
+      nextMissingModuleCode: missingModule?.code ?? null,
+    };
+  });
+}
+
 export interface Fac10DashboardSnapshot {
   completedLessonIds: string[];
   bookmarkedIds: string[];
@@ -329,6 +501,8 @@ export interface Fac10DashboardSnapshot {
   trackProgress: Record<Fac10TrackId, { total: number; activeNow: number; done: number }>;
   competencyProgress: Record<Fac10CompetencyId, { total: number; done: number; pct: number }>;
   roleReadinessPct: number;
+  allRoleReadiness: RoleReadinessSummary[];
+  softwareProficiency: Record<string, SoftwareProficiencyLevel>;
   totalVerifiedSources: number;
   completedCapstoneStepCount: number;
   totalCapstoneStepCount: number;
@@ -343,6 +517,7 @@ export function computeFac10DashboardSnapshot(): Fac10DashboardSnapshot {
   const completedWorkshopIds = readFac10CompletedWorkshopIds();
   const activeRoleId = readFac10ActiveRoleId();
   const portfolio = readFac10PortfolioState();
+  const softwareProficiency = readFac10SoftwareProficiency();
   const lastStudied = readLastStudiedLesson();
   const lastFac10LessonId =
     lastStudied && lastStudied.facultyId === 'fac10' ? lastStudied.lessonId : null;
@@ -376,14 +551,10 @@ export function computeFac10DashboardSnapshot(): Fac10DashboardSnapshot {
     };
   }
 
-  const activeRole =
-    FAC10_CAREER_ROLES.find((r) => r.id === activeRoleId) || FAC10_CAREER_ROLES[0];
-  const roleModules = FAC10_MODULES.filter((m) =>
-    activeRole.requiredModuleCodes.includes(m.code)
-  );
-  const roleDone = roleModules.filter(isModuleDone).length;
-  const roleReadinessPct =
-    roleModules.length > 0 ? Math.round((roleDone / roleModules.length) * 100) : 0;
+  const allRoleReadiness = computeAllRoleReadiness(completedLessonIds, softwareProficiency, portfolio);
+  const activeRoleSummary =
+    allRoleReadiness.find((r) => r.roleId === activeRoleId) || allRoleReadiness[0];
+  const roleReadinessPct = activeRoleSummary ? activeRoleSummary.coursesPct : 0;
 
   const totalCapstoneStepCount = FAC10_PORTFOLIO_CAPSTONES.reduce(
     (sum, cap) => sum + cap.steps.length,
@@ -406,6 +577,8 @@ export function computeFac10DashboardSnapshot(): Fac10DashboardSnapshot {
     trackProgress,
     competencyProgress,
     roleReadinessPct,
+    allRoleReadiness,
+    softwareProficiency,
     totalVerifiedSources: FAC10_VERIFIED_SOURCES.length,
     completedCapstoneStepCount: portfolio.completedCapstoneStepIds.length,
     totalCapstoneStepCount,

@@ -18,6 +18,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
+import { UniversityTabBar } from '../UniversityUiPrimitives';
 import type { ConstructionModeId } from '../../lib/construction_calculator';
 import {
   computeFac10DashboardSnapshot,
@@ -268,8 +269,8 @@ const IFC_SCHEMA_NODES = [
     id: 'ifc_project',
     entity: 'IfcProject / IfcSite / IfcBuilding',
     wbs: 'WBS 00 · Master Facility',
-    priceChapterFa: 'کلیات و تجهیز کارگاه (فصل ۱ ابنیه ۱۴۰۴)',
-    priceChapterEn: 'Site Mobilization & Shared Survey Coordinates',
+    priceChapterFa: 'کلیات و پیوست تجهیز کارگاه ابنیه ۱۴۰۴ (فصل ۰۱ تخریب است)',
+    priceChapterEn: 'Site Mobilization Appendix & Shared Survey Coordinates',
     lodFa: 'نقطه مبنای مشترک (`Survey Point`) و کد پروژه `ISO 19650`',
     lodEn: 'Locks Project Base & Shared Survey Coordinates across all trades',
     pyHint: 'site = model.by_type("IfcSite")[0]; ref_lat = site.RefLatitude',
@@ -278,8 +279,8 @@ const IFC_SCHEMA_NODES = [
     id: 'ifc_beam',
     entity: 'IfcBeam / IfcColumn / IfcSlab',
     wbs: 'WBS 02.3 · Superstructure Frame',
-    priceChapterFa: 'فصل ۷ و ۸ ابنیه ۱۴۰۴ (بتن درجا و قالب‌بندی)',
-    priceChapterEn: '1404 Building Ch. 7–8 (In-Situ Concrete & Formwork)',
+    priceChapterFa: 'فصول ۰۵/۰۶ (قالب‌بندی) و ۰۸ (بتن درجا) ابنیه ۱۴۰۴ (فصل ۰۷ آرماتور است)',
+    priceChapterEn: '1404 Building Ch. 05/06 (Formwork) & Ch. 08 (In-Situ Concrete)',
     lodFa: 'کلاس `C30` در `Pset_BeamCommon`؛ نیازمند بررسی `Join` گره‌ها پیش از `5D`',
     lodEn: 'Carries `LoadBearing=True`; audit beam-slab join priority before `5D`',
     pyHint: 'beams = [b for b in model.by_type("IfcBeam") if get_pset(b,"Pset_BeamCommon")]',
@@ -526,7 +527,7 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'fac13_ws10_bim_5d_reconciliation.csv';
+    a.download = 'fac10_ws10_bim_5d_reconciliation.csv';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -560,20 +561,25 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-5 sm:p-6 space-y-6">
-      {/* Header + Segmented Navigation */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+    <div
+      dir={langMode === 'en' ? 'ltr' : 'rtl'}
+      className="uni-panel text-[#1A242D] dark:text-[#E6EDF3] p-4 sm:p-6 space-y-6"
+    >
+      {/* Header + Unified Segmented Navigation */}
+      <div className="space-y-4 border-b uni-divider pb-5">
+        <div className="space-y-1.5">
+          <div className="uni-kicker flex flex-wrap items-center gap-x-2">
+            <span className="uni-kicker-code" dir="ltr">ISO 19650 · 4D/5D</span>
+            <span aria-hidden="true" className="opacity-50">·</span>
+            <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
               {embeddedInWorkshop
                 ? t('میز کار کارگاه ۱۰ · BIM 4D/5D و آشتی مقادیر', 'Workshop 10 Workbench · 4D/5D BIM & QTO Audit')
-                : t('آزمایشگاه BIM و مدیریت اطلاعات (فاز ۱۳)', 'BIM & Information Management Lab (Phase 13)')}
+                : t('آزمایشگاه BIM و مدیریت اطلاعات', 'BIM & Information Management Lab')}
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="opacity-50">·</span>
             <span>{t('داده‌های آموزشی و فرضی کارگاه ۱۰', 'Hypothetical Workshop 10 Dataset')}</span>
           </div>
-          <h4 className="text-base sm:text-lg font-bold">
+          <h4 className="uni-h2">
             {t(
               'محیط داده مشترک ISO 19650، تداخل‌سنجی 4D و آشتی مقادیر 5D',
               'ISO 19650 CDE Gatekeeper, 4D Clash Coordination & 5D QTO Auditor'
@@ -581,25 +587,17 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
           </h4>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-lg">
-          {tabs.map((tb) => {
-            const isActive = activeTab === tb.id;
-            return (
-              <button
-                key={tb.id}
-                type="button"
-                onClick={() => setActiveTab(tb.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {t(tb.labelFa, tb.labelEn)}
-              </button>
-            );
-          })}
-        </div>
+        <UniversityTabBar
+          tabs={tabs.map((tb) => ({
+            id: tb.id,
+            label: t(tb.labelFa, tb.labelEn),
+          }))}
+          activeId={activeTab}
+          onChange={setActiveTab}
+          ariaLabel={t('بخش‌های آزمایشگاه BIM', 'BIM lab sections')}
+          isRtl={langMode !== 'en'}
+          idPrefix="fac10-bim-tab"
+        />
       </div>
 
       {/* ==================================================================== */}
@@ -609,13 +607,13 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* Left: CDE Gates Controller */}
-            <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-4 space-y-4">
+            <div className="lg:col-span-7 uni-inset p-4 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-bold">
-                  <FolderGit2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-white">
+                  <FolderGit2 className="w-4 h-4 text-[#D49A42]" />
                   <span>{t('دروازه‌های کانتینر ISO 19650 CDE', 'ISO 19650 CDE Container Lifecycle')}</span>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-xs text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
                   {cdeList.filter((c) => c.gate === 'Published').length} / {cdeList.length}{' '}
                   {t('منتشرشده', 'Published')}
                 </span>
@@ -1262,7 +1260,7 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-300 dark:border-indigo-700 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 cursor-pointer whitespace-nowrap"
                 >
                   <Calculator className="w-3.5 h-3.5" />
-                  <span>{t('متره ابزار ۲۶', 'Tool #26 QTO')}</span>
+                  <span>{t('آزمایشگاه متره ساخت', 'Take-Off Lab')}</span>
                 </button>
               )}
               <button
@@ -1458,8 +1456,8 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
           <span className="text-xs text-slate-500 dark:text-slate-400">
             {t(
-              'برای متره دقیق بتن و آرماتور اسکلت جهت راستی‌آزمایی کارگاه ۱۰ به ماشین‌حساب ابزار ۲۶ بروید.',
-              'Launch Tool #26 Concrete & Rebar calculator to double-check manual Workshop 10 take-offs.'
+              'برای متره دقیق بتن و آرماتور اسکلت جهت راستی‌آزمایی کارگاه ۱۰ به آزمایشگاه محاسباتی ساخت بروید.',
+              'Launch the Construction Concrete & Rebar calculator to double-check manual Workshop 10 take-offs.'
             )}
           </span>
           <button
@@ -1468,7 +1466,7 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Calculator className="w-3.5 h-3.5" />
-            <span>{t('بازکردن ابزار ۲۶ (متره بتن و BBS)', 'Open Tool #26 (Take-Off Lab)')}</span>
+            <span>{t('بازکردن آزمایشگاه متره بتن و میلگرد', 'Open Take-Off Lab')}</span>
           </button>
         </div>
       )}

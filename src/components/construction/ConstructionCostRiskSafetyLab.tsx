@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
 import type { ConstructionModeId } from '../../lib/construction_calculator';
+import { solveAci214ConcreteQc } from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionCostRiskSafetyTab =
   | 'cost_cashflow_lcca'
@@ -164,6 +165,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
   onOpenCalculatorMode,
 }) => {
   const [activeTab, setActiveTab] = useState<ConstructionCostRiskSafetyTab>(defaultTab);
+  const isRtl = langMode !== 'en';
   const t = (fa: string, en: string) => {
     if (langMode === 'fa') return fa;
     if (langMode === 'en') return en;
@@ -349,14 +351,16 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'fac12_risk_register_montecarlo.csv';
+    a.download = 'fac10_risk_register_montecarlo.csv';
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  // ---------------- TAB 3: ISO 9001, ACI 214 Concrete QC & PAF ----------------
+  // ---------------- TAB 3: ISO 9001, ACI 318 / ACI 214 Concrete QC & PAF ----------------
   const [fcDesign, setFcDesign] = useState<number>(30);
-  const [cylRaw, setCylRaw] = useState<string>('33.5, 36.2, 34.8, 38.0, 35.1, 32.9, 37.4, 34.0, 36.8, 35.5, 33.8, 37.1');
+  const [cylRaw, setCylRaw] = useState<string>(
+    '33.5, 36.2, 34.8, 38.0, 35.1, 32.9, 37.4, 34.0, 36.8, 35.5, 33.8, 37.1, 35.9, 34.6, 36.4'
+  );
   const [preventionSpend, setPreventionSpend] = useState<number>(25);
 
   const qcStats = useMemo(() => {
@@ -364,27 +368,39 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
       .split(/[,;\s]+/)
       .map((s) => Number(s.trim()))
       .filter((v) => Number.isFinite(v) && v > 5 && v < 120);
-    const n = vals.length;
-    const mean = n > 0 ? vals.reduce((a, b) => a + b, 0) / n : 0;
-    const variance = n > 1 ? vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1) : 0;
-    const std = Math.sqrt(variance);
-    const cov = mean > 0 ? (std / mean) * 100 : 0;
-    // ACI 318 f'cr formula (<= 35 MPa)
-    const fcr1 = fcDesign + 1.34 * std;
-    const fcr2 = fcDesign + 2.33 * std - 3.5;
-    const fcr = Math.max(fcr1, fcr2);
-    const margin = mean - fcr;
-    const minIndiv = n > 0 ? Math.min(...vals) : 0;
-    const indivFloor = fcDesign - 3.5;
-    const indivPass = minIndiv >= indivFloor;
-    const plantPass = n >= 3 && margin >= 0 && indivPass;
+
+    const aci = solveAci214ConcreteQc(vals, fcDesign);
+    const margin = aci.mean - aci.fcrRequired;
+    const indivPass = aci.belowMinCount === 0;
+    const plantPass = aci.n >= 3 && aci.overallPass;
 
     // PAF model (educational simulation)
     const failureCost = Math.max(10, Math.round(280 * Math.exp(-0.048 * preventionSpend)));
     const appraisalCost = 18;
     const totalQualityCost = preventionSpend + appraisalCost + failureCost;
 
-    return { vals, n, mean, std, cov, fcr, margin, minIndiv, indivFloor, indivPass, plantPass, failureCost, appraisalCost, totalQualityCost };
+    return {
+      vals,
+      n: aci.n,
+      mean: aci.mean,
+      std: aci.sd,
+      stdAdjusted: aci.sdAdjusted,
+      sampleSizeFactor: aci.sampleSizeFactor,
+      usesFixedTableMargin: aci.usesFixedTableMargin,
+      cov: aci.covPct,
+      fcr: aci.fcrRequired,
+      margin,
+      minIndiv: aci.minSpecimenObserved,
+      indivFloor: aci.minSpecimenAllowed,
+      indivPass,
+      minThreeConsecAvg: aci.minThreeConsecAvg,
+      failedThreeConsecCount: aci.failedThreeConsecCount,
+      aci214Rating: aci.aci214Rating,
+      plantPass,
+      failureCost,
+      appraisalCost,
+      totalQualityCost,
+    };
   }, [cylRaw, fcDesign, preventionSpend]);
 
   // ---------------- TAB 4: Code 12 (Rev. 5) & OSHA TRIR / LTIFR ----------------
@@ -417,7 +433,10 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
   ];
 
   return (
-    <section className="rounded-2xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-5 space-y-5 shadow-sm">
+    <section
+      dir={isRtl ? 'rtl' : 'ltr'}
+      className="rounded-2xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-5 space-y-5 shadow-sm"
+    >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
@@ -437,7 +456,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#F2F5F7] dark:hover:bg-[#0B1722] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Calculator className="w-3.5 h-3.5" />
-            <span>{t('بازکردن ابزار ۲۶ (EVM / QC / HSE)', 'Open Tool #26 (EVM / QC)')}</span>
+            <span>{t('آزمایشگاه ساخت (EVM / QC / HSE)', 'Construction Lab (EVM / QC)')}</span>
           </button>
         )}
       </div>
@@ -585,8 +604,14 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                   <input type="range" min={0} max={3} step={1} value={paymentLagMonths} onChange={(e) => setPaymentLagMonths(Number(e.target.value))} className="w-full" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#647783] dark:text-[#94A8B6]">{t('سپرده + حاشیه سود:', 'Ret. / Margin:')}{' '}
-                    <strong className="font-mono tabular-nums text-[#173B59] dark:text-white">{retentionPct}% / {marginPct}%</strong>
+                  <span className="text-[#647783] dark:text-[#94A8B6]">{t('سپرده حسن انجام کار (%):', 'Retention (%):')}{' '}
+                    <strong className="font-mono tabular-nums text-[#173B59] dark:text-white">{retentionPct}%</strong>
+                  </span>
+                  <input type="range" min={0} max={15} step={1} value={retentionPct} onChange={(e) => setRetentionPct(Number(e.target.value))} className="w-full" />
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-[#647783] dark:text-[#94A8B6]">{t('حاشیه سود ناخالص پیمانکار (%):', 'Contractor Gross Margin (%):')}{' '}
+                    <strong className="font-mono tabular-nums text-[#173B59] dark:text-white">{marginPct}%</strong>
                   </span>
                   <input type="range" min={5} max={20} step={1} value={marginPct} onChange={(e) => setMarginPct(Number(e.target.value))} className="w-full" />
                 </label>
@@ -962,26 +987,50 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                 </svg>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 text-xs pt-2 border-t border-[#647783]/15 dark:border-[#243B4E] font-mono tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2 border-t border-[#647783]/15 dark:border-[#243B4E] font-mono tabular-nums">
                 <div>
                   <div className="text-[#647783]">Mean (n={qcStats.n})</div>
                   <div className="font-bold">{qcStats.mean.toFixed(2)} MPa</div>
                 </div>
                 <div>
-                  <div className="text-[#647783]">Std Dev s / COV</div>
-                  <div className="font-bold">{qcStats.std.toFixed(2)} / {qcStats.cov.toFixed(1)}%</div>
+                  <div className="text-[#647783]">
+                    {qcStats.usesFixedTableMargin
+                      ? 's / n<15 Table'
+                      : `s×${qcStats.sampleSizeFactor.toFixed(2)} / COV`}
+                  </div>
+                  <div className="font-bold">
+                    {qcStats.std.toFixed(2)} ({qcStats.stdAdjusted.toFixed(2)}) / {qcStats.cov.toFixed(1)}%
+                  </div>
                 </div>
                 <div>
-                  <div className="text-[#647783]">ACI f&apos;cr Target</div>
+                  <div className="text-[#647783]">
+                    ACI 318 f&apos;cr ({fcDesign > 35 ? '>35' : '≤35'})
+                  </div>
                   <div className="font-bold text-amber-700 dark:text-amber-300">{qcStats.fcr.toFixed(2)} MPa</div>
                 </div>
                 <div>
-                  <div className="text-[#647783]">Margin / Min</div>
-                  <div className={`font-bold ${qcStats.margin >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {qcStats.margin >= 0 ? '+' : ''}{qcStats.margin.toFixed(2)} / {qcStats.minIndiv.toFixed(1)}
+                  <div className="text-[#647783]">Min / 3-Avg</div>
+                  <div className={`font-bold ${qcStats.indivPass && qcStats.failedThreeConsecCount === 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {qcStats.minIndiv.toFixed(1)} / {qcStats.minThreeConsecAvg !== null ? qcStats.minThreeConsecAvg.toFixed(1) : '—'}
                   </div>
                 </div>
               </div>
+              {qcStats.usesFixedTableMargin && (
+                <div className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
+                  {t(
+                    'تعداد نمونه‌ها کمتر از ۱۵ سری است (n < 15): مطابق جدول ۵-۳-۲-۲ ACI 318 حاشیه ثابت استاندارد به جای انحراف معیار کارگاهی اعمال شد.',
+                    'Fewer than 15 test records (n < 15): per ACI 318 Table 5.3.2.2, fixed overdesign margin governs instead of sample std dev.'
+                  )}
+                </div>
+              )}
+              {qcStats.failedThreeConsecCount > 0 && (
+                <div className="text-[11px] font-semibold text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/30 border border-rose-300/60 dark:border-rose-800/50 rounded-lg px-2.5 py-1.5">
+                  {t(
+                    `رد معیار میانگین ۳ آزمون متوالی (ACI 318 §26.12.3.1): ${qcStats.failedThreeConsecCount} پنجره زیر f'c=${fcDesign} MPa افتاد!`,
+                    `Failed 3-consecutive running average check (ACI 318 §26.12.3.1): ${qcStats.failedThreeConsecCount} window(s) below f'c=${fcDesign} MPa!`
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3">
@@ -991,22 +1040,24 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
                   type="button"
-                  onClick={() => setCylRaw('34.5, 36.0, 35.2, 37.1, 35.8, 34.9, 36.5, 35.4, 34.8, 36.2')}
+                  onClick={() => setCylRaw('34.5, 36.0, 35.2, 37.1, 35.8, 34.9, 36.5, 35.4, 34.8, 36.2, 35.7, 35.1, 36.3, 34.9, 35.6')}
                   className="px-2.5 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25 cursor-pointer"
                 >
-                  {t('بچینگ کنترل‌شده (s≈0.9–2)', 'Tight Plant')}
+                  {t('بچینگ کنترل‌شده (n=15)', 'Tight Plant (n=15)')}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCylRaw('31.0, 38.5, 29.2, 41.0, 34.5, 27.8, 39.2, 33.4, 42.1, 30.5')}
+                  onClick={() => setCylRaw('31.0, 38.5, 29.2, 41.0, 34.5, 27.8, 39.2, 33.4, 42.1, 30.5, 28.9, 29.4, 29.8, 36.0, 35.2')}
                   className="px-2.5 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25 cursor-pointer"
                 >
                   {t('بچینگ پرنوسان (Erratic)', 'Erratic Plant')}
                 </button>
               </div>
               <label className="block text-xs space-y-1">
-                <span className="text-[#647783] dark:text-[#94A8B6]">f&apos;c Design (MPa): {fcDesign} MPa</span>
-                <input type="range" min={20} max={35} step={5} value={fcDesign} onChange={(e) => setFcDesign(Number(e.target.value))} className="w-full" />
+                <span className="text-[#647783] dark:text-[#94A8B6]">
+                  f&apos;c Design (MPa): {fcDesign} MPa ({fcDesign > 35 ? 'High-Strength >35 MPa' : 'Standard ≤35 MPa'})
+                </span>
+                <input type="range" min={20} max={55} step={5} value={fcDesign} onChange={(e) => setFcDesign(Number(e.target.value))} className="w-full" />
               </label>
               <label className="block text-xs space-y-1">
                 <span className="text-[#647783] dark:text-[#94A8B6]">{t('نمونه‌های ۲۸ روزه (MPa، با کاما جدا شوند):', '28-day Cylinder Strengths (MPa):')}</span>

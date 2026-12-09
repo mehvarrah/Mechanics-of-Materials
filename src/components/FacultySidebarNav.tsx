@@ -129,9 +129,9 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
               type="button"
               onClick={onCloseMobile}
               aria-label={uiLang === 'fa' ? 'بستن فهرست' : 'Close menu'}
-              className="p-1 rounded-md text-[#647783] hover:text-[#173B59] dark:hover:text-white cursor-pointer"
+              className="ios-tab-press min-h-[44px] min-w-[44px] -me-2 flex items-center justify-center rounded-xl text-[#647783] hover:text-[#173B59] dark:hover:text-white hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           )}
         </div>
@@ -140,7 +140,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           <button
             type="button"
             onClick={() => setFacultyDropdownOpen((o) => !o)}
-            className="w-full px-3 py-2 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#D49A42] text-start flex items-center justify-between gap-2 cursor-pointer transition-colors"
+            className="ios-tab-press w-full min-h-[46px] px-3 py-2 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#D49A42] text-start flex items-center justify-between gap-2 cursor-pointer transition-colors"
           >
             <div className="min-w-0">
               <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">

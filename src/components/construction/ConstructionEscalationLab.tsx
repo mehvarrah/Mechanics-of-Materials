@@ -15,6 +15,7 @@ import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
+import { solveEscalationLine } from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionEscalationTab =
   | 'esc_rules_scope'
@@ -154,24 +155,24 @@ interface WorksheetChapterRow {
 
 const DEFAULT_WORKSHEET_ROWS: WorksheetChapterRow[] = [
   {
-    id: 'ws_ch04',
-    chapterCode: 'Ch. 04',
-    titleFa: 'عملیات خاکی و گودبرداری (ابنیه)',
-    titleEn: 'Earthwork & Foundation Excavation',
+    id: 'ws_ch03',
+    chapterCode: 'Ch. 03',
+    titleFa: 'عملیات خاکی با ماشین و گودبرداری (فصل ۰۳ ابنیه)',
+    titleEn: 'Machine Earthwork & Foundation Excavation (Ch. 03)',
     eligible: true,
     cumQ1: 2200,
     cumQ2: 3000,
     baseIdx: 210.0,
     q1Idx: 231.0,
     q2Idx: 245.7,
-    noteFa: 'مشمول کامل در حدود مدت مجاز پیمان',
-    noteEn: 'Fully eligible within authorized duration',
+    noteFa: 'مشمول کامل در حدود مدت مجاز پیمان (فصل ۰۴ بنایی با سنگ است)',
+    noteEn: 'Fully eligible within authorized duration (Ch. 03 = Machine Earthwork)',
   },
   {
     id: 'ws_ch08',
     chapterCode: 'Ch. 08',
-    titleFa: 'بتن‌ریزی درجا و قالب‌بندی (ابنیه)',
-    titleEn: 'Cast-in-Place Concrete & Formwork',
+    titleFa: 'بتن‌ریزی درجا (فصل ۰۸ ابنیه)',
+    titleEn: 'Cast-in-Place Concrete (Ch. 08)',
     eligible: true,
     cumQ1: 1800,
     cumQ2: 4900,
@@ -184,30 +185,30 @@ const DEFAULT_WORKSHEET_ROWS: WorksheetChapterRow[] = [
   {
     id: 'ws_ch07',
     chapterCode: 'Ch. 07',
-    titleFa: 'آرماتوربندی و فولاد مصرفی (ابنیه)',
-    titleEn: 'Reinforcing Steel & Bar Bending',
+    titleFa: 'آرماتوربندی و فولاد مصرفی (فصل ۰۷ ابنیه)',
+    titleEn: 'Reinforcing Steel & Bar Bending (Ch. 07)',
     eligible: true,
     cumQ1: 1500,
     cumQ2: 3200,
     baseIdx: 250.0,
     q1Idx: 280.0,
     q2Idx: 242.5,
-    noteFa: 'توجه به شاخص آموزشی افت قیمت در دوره ۲ (منفی)',
-    noteEn: 'Illustrates negative index drop in Q2 (< base 250)',
+    noteFa: 'تعدیل منفی دوره ۲ (I < I₀): طبق ۱۰۱/۱۷۳۰۷۳ ضریب ۰٫۹۵ تخفیف اعمال نمی‌شود (ضریب ۱٫۰۰)',
+    noteEn: 'Negative Q2 deflation (I < I₀): per 101/173073 full 1.00 applies (no 0.95 reduction)',
   },
   {
     id: 'ws_mob_excl',
-    chapterCode: 'Ch. 01 / *',
-    titleFa: 'تجهیز کارگاه + ردیف ستاره‌دار به نرخ روز اجرا',
-    titleEn: 'Mobilization + Current-Spot Starred Work',
+    chapterCode: 'App. / *',
+    titleFa: 'پیوست تجهیز کارگاه + ردیف ستاره‌دار به نرخ روز اجرا',
+    titleEn: 'Mobilization Appendix + Current-Spot Starred Work',
     eligible: false,
     cumQ1: 650,
     cumQ2: 950,
     baseIdx: 200.0,
     q1Idx: 224.0,
     q2Idx: 244.0,
-    noteFa: 'غیرمشمول تعدیل طبق ساختار پیمان (خروج از جمع)',
-    noteEn: 'Non-eligible scope — strictly zeroed out',
+    noteFa: 'غیرمشمول تعدیل طبق ساختار پیمان (فصل ۰۱ ابنیه مختص تخریب است)',
+    noteEn: 'Non-eligible scope — strictly zeroed out (Ch. 01 is Demolition)',
   },
 ];
 
@@ -391,10 +392,28 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
     const lineResults = rows.map((row) => {
       const dq1 = row.cumQ1;
       const dq2 = row.cumQ2 - row.cumQ1;
-      const f1 = row.baseIdx > 0 ? (row.q1Idx / row.baseIdx - 1) * reductionC : 0;
-      const f2 = row.baseIdx > 0 ? (row.q2Idx / row.baseIdx - 1) * reductionC : 0;
-      const e1 = row.eligible ? dq1 * contractK * f1 : 0;
-      const e2 = row.eligible ? dq2 * contractK * f2 : 0;
+      const q1Res = solveEscalationLine({
+        netWork: dq1,
+        baseIdx: row.baseIdx,
+        periodIdx: row.q1Idx,
+        kFactor: contractK,
+        policyFactor: reductionC,
+        eligible: row.eligible,
+        fullDeflationRule: true,
+      });
+      const q2Res = solveEscalationLine({
+        netWork: dq2,
+        baseIdx: row.baseIdx,
+        periodIdx: row.q2Idx,
+        kFactor: contractK,
+        policyFactor: reductionC,
+        eligible: row.eligible,
+        fullDeflationRule: true,
+      });
+      const f1 = q1Res.netEscFactor;
+      const f2 = q2Res.netEscFactor;
+      const e1 = q1Res.escalationAmount;
+      const e2 = q2Res.escalationAmount;
       if (row.eligible) {
         totalQ1Work += dq1;
         totalQ2Work += dq2;
@@ -498,14 +517,42 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
   };
 
   const reconCalc = useMemo(() => {
-    const effectiveFinalIdx = simDelayState === 'authorized' ? simIFinal : Math.min(simIFinal, simIDelayCap);
-    const eProv = simBaseWork * contractK * (simIProv / simI0 - 1) * reductionC;
-    const eFinalRaw = simBaseWork * contractK * (simIFinal / simI0 - 1) * reductionC;
-    const eFinalAllowed = simBaseWork * contractK * (effectiveFinalIdx / simI0 - 1) * reductionC;
+    const provRes = solveEscalationLine({
+      netWork: simBaseWork,
+      baseIdx: simI0,
+      periodIdx: simIProv,
+      kFactor: contractK,
+      policyFactor: reductionC,
+      eligible: true,
+      fullDeflationRule: true,
+    });
+    const finalRawRes = solveEscalationLine({
+      netWork: simBaseWork,
+      baseIdx: simI0,
+      periodIdx: simIFinal,
+      kFactor: contractK,
+      policyFactor: reductionC,
+      eligible: true,
+      fullDeflationRule: true,
+    });
+    const finalAllowedRes = solveEscalationLine({
+      netWork: simBaseWork,
+      baseIdx: simI0,
+      periodIdx: simIFinal,
+      kFactor: contractK,
+      policyFactor: reductionC,
+      eligible: true,
+      isUnexcusedDelay: simDelayState !== 'authorized',
+      delayCapIdx: simIDelayCap,
+      fullDeflationRule: true,
+    });
+    const eProv = provRes.escalationAmount;
+    const eFinalRaw = finalRawRes.escalationAmount;
+    const eFinalAllowed = finalAllowedRes.escalationAmount;
     const settlementDelta = eFinalAllowed - eProv;
     const delayWithheld = eFinalRaw - eFinalAllowed;
     return {
-      effectiveFinalIdx,
+      effectiveFinalIdx: finalAllowedRes.effectiveIdx,
       eProv,
       eFinalRaw,
       eFinalAllowed,
@@ -574,7 +621,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 bg-[#F4F6F8]/70 dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Calculator className="w-3.5 h-3.5" />
-              <span>{t('تحلیل هزینه EVM در ابزار ۲۶', 'EVM Cost Tool #26')}</span>
+              <span>{t('آزمایشگاه کنترل هزینه EVM', 'EVM Cost Lab')}</span>
             </button>
           )}
         </div>

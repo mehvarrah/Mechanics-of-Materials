@@ -104,18 +104,18 @@ export function setFac10DailyGoalTarget(target: number): void {
 }
 
 /**
- * Standard SM-2 spacing update + automated Mistake Notebook logging on recall failure (quality < 3).
+ * Pure, deterministic SM-2 spacing transition for unit testing and runtime reuse.
+ * - quality < 3 (Again): resets repetitions to 0, interval = 1 day.
+ * - repetitions === 0 (New card): Hard (3) -> 1d, Good (4) -> 2d, Easy (5) -> 4d.
+ * - repetitions === 1: Hard -> 4d, Good -> 6d, Easy -> 8d.
+ * - repetitions >= 2: scaled by updated ease factor (min 1.30).
  */
-export function recordFac10RecallReview(
+export function computeNextSm2Card(
+  prev: Sm2CardRecord | undefined,
   cardId: string,
-  quality: 1 | 3 | 4 | 5
-): Fac10LearningStore {
-  const validCard = FAC10_RECALL_CARDS.some((c) => c.id === cardId);
-  const store = readLearningStore();
-  if (!validCard) return store;
-
-  const today = todayIsoDate();
-  const prev = store.sm2[cardId];
+  quality: 1 | 3 | 4 | 5,
+  todayIso: string
+): Sm2CardRecord {
   let repetitions = prev?.repetitions ?? 0;
   let intervalDays = prev?.intervalDays ?? 0;
   let easeFactor = prev?.easeFactor ?? 2.5;
@@ -123,6 +123,51 @@ export function recordFac10RecallReview(
   if (quality < 3) {
     repetitions = 0;
     intervalDays = 1;
+    easeFactor = Math.max(1.3, Number((easeFactor - 0.2).toFixed(2)));
+  } else {
+    easeFactor = Math.max(
+      1.3,
+      Number((easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2))
+    );
+
+    if (repetitions === 0) {
+      intervalDays = quality === 5 ? 4 : quality === 4 ? 2 : 1;
+    } else if (repetitions === 1) {
+      intervalDays = quality === 5 ? 8 : quality === 4 ? 6 : 4;
+    } else {
+      const mult = quality === 5 ? easeFactor * 1.15 : quality === 3 ? Math.max(1.2, easeFactor * 0.85) : easeFactor;
+      intervalDays = Math.max(1, Math.round(intervalDays * mult));
+    }
+    repetitions += 1;
+  }
+
+  return {
+    cardId,
+    repetitions,
+    intervalDays,
+    easeFactor,
+    nextDueDate: addDaysIso(todayIso, intervalDays),
+    lastReviewedDate: todayIso,
+    lastQuality: quality,
+  };
+}
+
+/**
+ * Standard SM-2 spacing update + automated Mistake Notebook logging on recall failure (quality < 3).
+ */
+export function recordFac10RecallReview(
+  cardId: string,
+  quality: 1 | 3 | 4 | 5,
+  overrideTodayIso?: string
+): Fac10LearningStore {
+  const validCard = FAC10_RECALL_CARDS.some((c) => c.id === cardId);
+  const store = readLearningStore();
+  if (!validCard) return store;
+
+  const today = overrideTodayIso || todayIsoDate();
+  const nextRecord = computeNextSm2Card(store.sm2[cardId], cardId, quality, today);
+
+  if (quality < 3) {
     const prevMistake = store.mistakes[cardId];
     store.mistakes[cardId] = {
       cardId,
@@ -130,35 +175,12 @@ export function recordFac10RecallReview(
       missCount: (prevMistake?.missCount ?? 0) + 1,
       resolved: false,
     };
-  } else {
-    if (repetitions === 0) {
-      intervalDays = 1;
-    } else if (repetitions === 1) {
-      intervalDays = 6;
-    } else {
-      intervalDays = Math.round(intervalDays * easeFactor);
-    }
-    repetitions += 1;
-    easeFactor = Math.max(
-      1.3,
-      Number((easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2))
-    );
-
-    if (store.mistakes[cardId] && !store.mistakes[cardId].resolved) {
-      store.mistakes[cardId].resolved = true;
-      store.resolvedMistakesTotal += 1;
-    }
+  } else if (store.mistakes[cardId] && !store.mistakes[cardId].resolved) {
+    store.mistakes[cardId].resolved = true;
+    store.resolvedMistakesTotal += 1;
   }
 
-  store.sm2[cardId] = {
-    cardId,
-    repetitions,
-    intervalDays,
-    easeFactor,
-    nextDueDate: addDaysIso(today, intervalDays),
-    lastReviewedDate: today,
-    lastQuality: quality,
-  };
+  store.sm2[cardId] = nextRecord;
 
   // Increment real verified daily learning action count
   store.dailyLogs[today] = (store.dailyLogs[today] ?? 0) + 1;
@@ -185,14 +207,22 @@ export function incrementFac10VerifiedDailyAction(): void {
   persistLearningStore(store);
 }
 
+export interface DailyActivityPoint {
+  dateIso: string;
+  actions: number;
+}
+
 export interface Fac10LearningSnapshot {
   earnedXp: number;
   dailyGoalTarget: number;
   todayActions: number;
   weeklyActions: number;
+  dailySeries: DailyActivityPoint[];
   dueCardsCount: number;
   dueCardIds: string[];
+  reviewedCardsCount: number;
   successfulRecallCount: number;
+  recallAccuracyPct: number | null;
   sm2Records: Record<string, Sm2CardRecord>;
   openMistakes: MistakeEntry[];
   resolvedMistakesTotal: number;
@@ -202,10 +232,10 @@ export interface Fac10LearningSnapshot {
   unlockedAchievements: string[];
 }
 
-export function computeFac10LearningSnapshot(): Fac10LearningSnapshot {
+export function computeFac10LearningSnapshot(overrideTodayIso?: string): Fac10LearningSnapshot {
   const dash = computeFac10DashboardSnapshot();
   const store = readLearningStore();
-  const today = todayIsoDate();
+  const today = overrideTodayIso || todayIsoDate();
   const completedSet = new Set(dash.completedLessonIds);
 
   // Skill node mastery: node is mastered if at least its active core modules are completed
@@ -246,19 +276,27 @@ export function computeFac10LearningSnapshot(): Fac10LearningSnapshot {
     return rec.nextDueDate <= today;
   }).map((c) => c.id);
 
-  const successfulRecallCount = Object.values(store.sm2).filter(
+  const reviewedRecords = Object.values(store.sm2);
+  const reviewedCardsCount = reviewedRecords.length;
+  const successfulRecallCount = reviewedRecords.filter(
     (r) => r.repetitions > 0 && r.lastQuality >= 3
   ).length;
+  const recallAccuracyPct =
+    reviewedCardsCount > 0 ? Math.round((successfulRecallCount / reviewedCardsCount) * 100) : null;
 
   const openMistakes = Object.values(store.mistakes).filter((m) => !m.resolved);
 
-  // Weekly actions (last 7 UTC days)
+  // Weekly actions (last 7 UTC days, oldest to newest)
+  const dailySeries: DailyActivityPoint[] = [];
   let weeklyActions = 0;
-  for (let offset = 0; offset < 7; offset += 1) {
-    const d = new Date();
+  const baseUtc = new Date(`${today}T00:00:00.000Z`);
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const d = new Date(baseUtc.getTime());
     d.setUTCDate(d.getUTCDate() - offset);
     const iso = d.toISOString().slice(0, 10);
-    weeklyActions += store.dailyLogs[iso] ?? 0;
+    const actions = store.dailyLogs[iso] ?? 0;
+    dailySeries.push({ dateIso: iso, actions });
+    weeklyActions += actions;
   }
   const todayActions = store.dailyLogs[today] ?? 0;
 
@@ -283,9 +321,12 @@ export function computeFac10LearningSnapshot(): Fac10LearningSnapshot {
     dailyGoalTarget: store.dailyGoalTarget,
     todayActions,
     weeklyActions,
+    dailySeries,
     dueCardsCount: dueCardIds.length,
     dueCardIds,
+    reviewedCardsCount,
     successfulRecallCount,
+    recallAccuracyPct,
     sm2Records: store.sm2,
     openMistakes,
     resolvedMistakesTotal: store.resolvedMistakesTotal,

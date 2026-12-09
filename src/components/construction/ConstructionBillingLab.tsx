@@ -16,6 +16,7 @@ import {
   computeFac10DashboardSnapshot,
   toggleFac10WorkshopDone,
 } from '../../lib/fac10_progress';
+import { solveClause29Compliance } from '../../lib/fac10_engineering_solvers';
 
 export type ConstructionBillingTab =
   | 'bill_ipc_audit'
@@ -92,12 +93,12 @@ interface BoqBillLine {
 const DEFAULT_BILL_LINES: BoqBillLine[] = [
   {
     id: 'line_excav',
-    code: '040201',
-    titleFa: 'گودبرداری، خاک‌برداری و اجرای پی (فصل ۴ ابنیه · دارای صورت‌جلسه)',
-    titleEn: 'Foundation Excavation & Earthwork (Ch. 04 · Minuted)',
+    code: '030201',
+    titleFa: 'گودبرداری و عملیات خاکی پی با ماشین (فصل ۳ ابنیه · دارای صورت‌جلسه)',
+    titleEn: 'Machine Foundation Excavation & Earthwork (Ch. 03 · Minuted)',
     cumAmountBase: 6400,
-    noteFa: 'داده آموزشی فرضی · تجمعی از شروع',
-    noteEn: 'Hypothetical training figure · Cumulative',
+    noteFa: 'داده آموزشی فرضی · تجمعی از شروع (فصل ۰۴ بنایی با سنگ است)',
+    noteEn: 'Hypothetical training figure · Cumulative (Ch. 03 = Machine Earthwork)',
   },
   {
     id: 'line_conc',
@@ -344,25 +345,16 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
     [checkedDocs]
   );
 
-  const clause29Metrics = useMemo(() => {
-    const safeC0 = Math.max(1, c0Amount);
-    const netQtyDelta = qtyAdd - qtyRed;
-    const netQtyPct = (netQtyDelta / safeC0) * 100;
-    const grossAddPct = (qtyAdd / safeC0) * 100;
-    const newWorksPct = (newWorksStarred / safeC0) * 100;
-    const withinNet25 = netQtyPct >= -25 && netQtyPct <= 25;
-    const withinAdd25 = grossAddPct <= 25;
-    const withinNew10 = newWorksPct <= 10;
-    return {
-      netQtyDelta,
-      netQtyPct,
-      grossAddPct,
-      newWorksPct,
-      withinNet25,
-      withinAdd25,
-      withinNew10,
-    };
-  }, [c0Amount, qtyAdd, qtyRed, newWorksStarred]);
+  const clause29Metrics = useMemo(
+    () =>
+      solveClause29Compliance({
+        initialContractC0: c0Amount,
+        qtyAdditions: qtyAdd,
+        qtyReductions: qtyRed,
+        newWorksStarred,
+      }),
+    [c0Amount, qtyAdd, qtyRed, newWorksStarred]
+  );
 
   // Tab 2 Workshop 5 Financial Cover Sheet calculations
   const ws5Summary = useMemo(() => {
@@ -571,7 +563,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
             >
               <Calculator className="w-3.5 h-3.5" />
-              <span>{t('ماشین‌حساب ابزار ۲۶', 'Tool #26 Lab')}</span>
+              <span>{t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}</span>
             </button>
           )}
         </div>
@@ -744,47 +736,63 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                   </label>
                 </div>
 
-                {/* Live gauge cards */}
+                {/* Live 4-Bound Statutory Clause 29 Gauge Cards (Pub. 4311) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div
                     className={`rounded-xl border p-3 space-y-1 ${
-                      clause29Metrics.withinNet25 && clause29Metrics.withinAdd25
+                      clause29Metrics.withinAdd25 && clause29Metrics.withinRed25
                         ? 'border-emerald-500/35 bg-emerald-500/10'
                         : 'border-rose-500/40 bg-rose-500/10'
                     }`}
                   >
                     <div className="text-[11px] font-semibold text-[#4A6170] dark:text-[#B9C8D3]">
-                      {t('تغییر خالص مقادیر (حد ±۲۵٪)', 'Net Qty Variation (±25% Cap)')}
+                      {t('تغییر مقادیر بند الف/ب (افزایش ≤۲۵٪ و کاهش ≤۲۵٪ مجزا)', 'Clause 29a/b Qty Bounds (+≤25% & −≤25% Independently)')}
                     </div>
-                    <div dir="ltr" className="text-lg font-extrabold font-mono-tabular text-[#173B59] dark:text-white">
-                      {clause29Metrics.netQtyPct >= 0 ? '+' : ''}
-                      {clause29Metrics.netQtyPct.toFixed(1)}%
+                    <div dir="ltr" className="text-base font-extrabold font-mono-tabular text-[#173B59] dark:text-white flex items-center gap-2 flex-wrap">
+                      <span className={clause29Metrics.withinAdd25 ? '' : 'text-rose-700 dark:text-rose-300'}>
+                        +{clause29Metrics.addPct.toFixed(1)}%
+                      </span>
+                      <span className="text-[#647783]">/</span>
+                      <span className={clause29Metrics.withinRed25 ? '' : 'text-rose-700 dark:text-rose-300'}>
+                        −{clause29Metrics.redPct.toFixed(1)}%
+                      </span>
                     </div>
                     <div className="text-[11px] text-[#4A6170] dark:text-[#94A8B6]">
-                      {t('جمع مثبت:', 'Gross +:')}{' '}
+                      {t('تغییر خالص کل (با ستاره‌دار):', 'Net Incl. New Works:')}{' '}
                       <span dir="ltr" className="font-mono-tabular font-bold">
-                        +{clause29Metrics.grossAddPct.toFixed(1)}%
+                        {clause29Metrics.netPct >= 0 ? '+' : ''}
+                        {clause29Metrics.netPct.toFixed(1)}%
                       </span>
                     </div>
                   </div>
 
                   <div
                     className={`rounded-xl border p-3 space-y-1 ${
-                      clause29Metrics.withinNew10
+                      clause29Metrics.withinNew10 && clause29Metrics.withinCombined25
                         ? 'border-emerald-500/35 bg-emerald-500/10'
                         : 'border-rose-500/40 bg-rose-500/10'
                     }`}
                   >
                     <div className="text-[11px] font-semibold text-[#4A6170] dark:text-[#B9C8D3]">
-                      {t('سهم کارهای جدید بند ج (حد ۱۰٪)', 'Clause 29c New Works (10% Cap)')}
+                      {t('کارهای جدید بند ج (≤۱۰٪) + جمع افزایش و جدید (≤۲۵٪)', 'Clause 29c New Works (≤10%) & Combined (+ΔC+New ≤25%)')}
                     </div>
-                    <div dir="ltr" className="text-lg font-extrabold font-mono-tabular text-[#173B59] dark:text-white">
-                      {clause29Metrics.newWorksPct.toFixed(1)}%
+                    <div dir="ltr" className="text-base font-extrabold font-mono-tabular text-[#173B59] dark:text-white flex items-center gap-2 flex-wrap">
+                      <span className={clause29Metrics.withinNew10 ? '' : 'text-rose-700 dark:text-rose-300'}>
+                        {clause29Metrics.newPct.toFixed(1)}%
+                      </span>
+                      <span className="text-xs text-[#647783]">|</span>
+                      <span className={clause29Metrics.withinCombined25 ? '' : 'text-rose-700 dark:text-rose-300'}>
+                        Σ={clause29Metrics.combinedAddAndNewPct.toFixed(1)}%
+                      </span>
                     </div>
                     <div className="text-[11px] font-semibold text-[#4A6170] dark:text-[#94A8B6]">
-                      {clause29Metrics.withinNew10
-                        ? t('در محدوده مجاز بند ج', 'Within 10% Clause 29c bound')
-                        : t('عبور از ۱۰٪ — نیاز به مجوز خاص/الحاقیه', 'Exceeds 10% — requires addendum')}
+                      {clause29Metrics.overallCompliant
+                        ? t('تمام ۴ سقف قانونی ماده ۲۹ رعایت شده است', 'All 4 statutory Clause 29 bounds compliant')
+                        : !clause29Metrics.withinRed25
+                        ? t('عبور کاهش مقادیر از ۲۵٪ (حق فسخ/تجدیدنظر بند ب)!', 'Reductions exceed 25% (Clause 29b breach)!')
+                        : !clause29Metrics.withinNew10
+                        ? t('عبور کار جدید از ۱۰٪ — نیاز به مجوز/الحاقیه!', 'New works exceed 10% — requires addendum!')
+                        : t('عبور مجموع افزایش و کار جدید از سقف ۲۵٪!', 'Combined additions + new works exceed 25% cap!')}
                     </div>
                   </div>
                 </div>

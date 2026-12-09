@@ -18,6 +18,12 @@ import {
   Target,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import {
+  UniversityFilterStrip,
+  UniversityHubHeader,
+  UniversityHubShell,
+  UniversityTabBar,
+} from './UniversityUiPrimitives';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { MathCalculusLab, type MathCalculusLabTab } from './MathCalculusLab';
 import { MathLinearAlgebraLab, type MathLinearAlgebraLabTab } from './MathLinearAlgebraLab';
@@ -193,78 +199,65 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
   };
 
   return (
-    <section
-      dir={isRtl ? 'rtl' : 'ltr'}
-      className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-6 shadow-xs"
-    >
-      {/* Top Academic Header */}
-      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
-        <div className="space-y-2 max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
-            <Sigma className="w-4 h-4 text-[#D49A42]" />
-            <span>
-              {t(
-                'مرکز مرجع ریاضیات دانشگاه عمران · ۱۱ مسیر (A تا K) · ۱۱۷ سرفصل',
-                'Central Mathematics Hub · 11 Tracks (A–K) · 117 Topics'
-              )}
-            </span>
+    <UniversityHubShell id="fac12-core-hub" dir={isRtl ? 'rtl' : 'ltr'}>
+      {/* Unified Academic Header */}
+      <UniversityHubHeader
+        code="MATH-000"
+        kickerLabel={t(
+          'مرکز مرجع ریاضیات دانشگاه عمران · ۱۱ مسیر (A تا K) · ۱۱۷ سرفصل',
+          'Central Mathematics Hub · 11 Tracks (A–K) · 117 Topics'
+        )}
+        title={t(
+          'دانشکده ریاضیات و محاسبات مهندسی عمران',
+          'Faculty of Mathematics & Computational Civil Engineering'
+        )}
+        description={t(
+          'آموزش از سطح کاملاً مبتدی تا مقطع کارشناسی ارشد عمران با اصل محوری «هر مفهوم ریاضی دقیقاً کجای مهندسی عمران به کار می‌رود؟» و پیوند مستقیم به تمام ۱۱ دانشکده تخصصی بدون تکرار محتوا.',
+          'From zero-prerequisite foundations to graduate computational civil engineering, connecting every mathematical concept directly to real civil engineering disciplines without duplicating content.'
+        )}
+        sideSlot={
+          <div className="uni-inset p-4 w-full lg:min-w-[260px] space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#173B59] dark:text-[#E6EDF3]">
+              <span>{t('پیشرفت دانشکده', 'Faculty Progress')}</span>
+              <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
+                {completedMathCount} / {FAC12_COURSES.length} ({progressPercent}%)
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[#E8EEF2] dark:bg-[#1E3549] overflow-hidden">
+              <div
+                className="h-full bg-[#D49A42] transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[#647783] dark:text-[#94A8B6]">
+              <span>
+                {t(`دروس منتشرشده: ${publishedMathCount}`, `Published lessons: ${publishedMathCount}`)}
+              </span>
+              <span>
+                {t(
+                  `${FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length} از ۱۵ آزمایشگاه فعال`,
+                  `${FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length} / 15 Labs Active`
+                )}
+              </span>
+            </div>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#173B59] dark:text-white leading-snug">
-            {t(
-              'دانشکده ریاضیات و محاسبات مهندسی عمران',
-              'Faculty of Mathematics & Computational Civil Engineering'
-            )}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            {t(
-              'آموزش از سطح کاملاً مبتدی تا مقطع کارشناسی ارشد عمران با اصل محوری «هر مفهوم ریاضی دقیقاً کجای مهندسی عمران به کار می‌رود؟» و پیوند مستقیم به تمام ۱۱ دانشکده تخصصی بدون تکرار محتوا.',
-              'From zero-prerequisite foundations to graduate computational civil engineering, connecting every mathematical concept directly to real civil engineering disciplines without duplicating content.'
-            )}
-          </p>
-        </div>
-
-        {/* Live Progress & Status Summary */}
-        <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800 p-4 min-w-[240px] space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <span>{t('پیشرفت دانشکده', 'Faculty Progress')}</span>
-            <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
-              {completedMathCount} / {FAC12_COURSES.length} ({progressPercent}%)
-            </span>
-          </div>
-          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>
-              {t(`دروس منتشرشده: ${publishedMathCount}`, `Published lessons: ${publishedMathCount}`)}
-            </span>
-            <span>
-              {t(
-                `${FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length} از ۱۵ آزمایشگاه فعال`,
-                `${FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length} / 15 Labs Active`
-              )}
-            </span>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Recommended Next Course Banner */}
-      <div className="rounded-xl bg-[#173B59]/[0.04] dark:bg-[#173B59]/25 border border-[#173B59]/15 dark:border-[#E1AE5F]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] border border-[#173B59]/18 dark:border-[#243B4E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
             <Target className="w-3.5 h-3.5 text-[#D49A42]" />
             <span>{t('پیشنهاد هوشمند درس بعدی شما', 'Recommended Next Step')}</span>
           </div>
-          <div className="text-sm font-bold text-slate-900 dark:text-white">
+          <div className="text-sm font-bold text-[#173B59] dark:text-white">
             <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F] me-2">
               {recommendedNext.code}
             </span>
             {uiLang === 'fa' ? recommendedNext.titleFa : recommendedNext.titleEn}
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
+          <p className="uni-muted">
             {mastery.recommendedTrackId
               ? t(
                   `بر اساس آزمون تعیین سطح شما (مسیر پیشنهادی: ${mastery.recommendedTrackId}).`,
@@ -282,10 +275,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             <button
               type="button"
               onClick={() => onOpenLesson(recommendedNext.id)}
-              className="min-h-[38px] px-4 py-2 rounded-xl text-xs font-bold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="uni-btn-primary"
             >
               <span>{t('شروع درس', 'Start Lesson')}</span>
-              {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+              {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ArrowRight className="w-3.5 h-3.5 text-[#ECC789]" />}
             </button>
           ) : (
             <button
@@ -294,66 +287,51 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                 setActiveTab('roadmap');
                 setSelectedTrack(recommendedNext.trackId);
               }}
-              className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#0B1722] border border-[#173B59]/25 dark:border-[#E1AE5F]/35 text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+              className="uni-btn-secondary"
             >
-              {t(`مشاهده مسیر ${recommendedNext.trackId} (تولید در فاز ${recommendedNext.targetPhase})`, `View Track ${recommendedNext.trackId} (Phase ${recommendedNext.targetPhase})`)}
+              {t(`مشاهده مسیر ${recommendedNext.trackId} (فاز ${recommendedNext.targetPhase})`, `View Track ${recommendedNext.trackId} (Phase ${recommendedNext.targetPhase})`)}
             </button>
           )}
           <button
             type="button"
             onClick={() => setActiveTab('placement')}
-            className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#D49A42]/15 hover:bg-[#D49A42]/25 text-[#8A5D12] dark:text-[#E1AE5F] border border-[#D49A42]/30 cursor-pointer"
+            className="uni-btn-gold"
           >
             {t('آزمون تعیین سطح', 'Placement Quiz')}
           </button>
         </div>
       </div>
 
-      {/* Unified Search + Navigation Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+      {/* Unified Search + Single-Row Scrollable Navigation Tabs */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="relative flex-1 lg:max-w-sm">
+          <Search className="w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t(
-              'جست‌وجوی درس، فصل، فرمول، نماد یا کاربرد عمران (مثلاً فوریه، ماتریس، تحکیم)...',
-              'Search courses, formulas, symbols, or civil applications (e.g., Fourier, stiffness)...'
+              'جست‌وجوی درس، فرمول، نماد یا کاربرد عمران...',
+              'Search courses, formulas, symbols, or civil apps...'
             )}
-            className="w-full min-h-[40px] ps-9 pe-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#173B59] dark:focus:border-[#E1AE5F]"
+            className="w-full min-h-[44px] ps-9 pe-3 py-2 rounded-xl text-xs sm:text-sm bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/25 dark:border-[#243B4E] text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none focus:border-[#D49A42]"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800 overflow-x-auto no-scrollbar">
-          {(
-            [
-              { id: 'roadmap', fa: 'نقشه راه (۱۱ مسیر)', en: '11 Tracks', icon: Layers },
-              { id: 'placement', fa: 'آزمون ورودی', en: 'Placement', icon: GraduationCap },
-              { id: 'reference', fa: 'نمادها و فرمول‌نامه', en: 'Symbols & Formulas', icon: Sigma },
-              { id: 'labs', fa: '۱۵ آزمایشگاه مجازی', en: '15 Virtual Labs', icon: FlaskConical },
-              { id: 'bibliography', fa: 'منابع مرجع', en: 'Bibliography', icon: Library },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
-              </button>
-            );
-          })}
-        </div>
+        <UniversityTabBar
+          idPrefix="fac12-tab"
+          ariaLabel={t('بخش‌های دانشکده ریاضیات', 'Mathematics Faculty Sections')}
+          isRtl={isRtl}
+          activeId={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { id: 'roadmap', label: uiLang === 'fa' ? 'نقشه راه (۱۱ مسیر)' : '11 Tracks', icon: <Layers className="w-4 h-4 shrink-0" /> },
+            { id: 'placement', label: uiLang === 'fa' ? 'آزمون ورودی' : 'Placement', icon: <GraduationCap className="w-4 h-4 shrink-0" /> },
+            { id: 'reference', label: uiLang === 'fa' ? 'نمادها و فرمول‌نامه' : 'Symbols & Formulas', icon: <Sigma className="w-4 h-4 shrink-0" /> },
+            { id: 'labs', label: uiLang === 'fa' ? '۱۵ آزمایشگاه مجازی' : '15 Virtual Labs', icon: <FlaskConical className="w-4 h-4 shrink-0" /> },
+            { id: 'bibliography', label: uiLang === 'fa' ? 'منابع مرجع' : 'Bibliography', icon: <Library className="w-4 h-4 shrink-0" /> },
+          ]}
+        />
       </div>
 
       {/* ================================================================= */}
@@ -361,38 +339,22 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
       {/* ================================================================= */}
       {activeTab === 'roadmap' && (
         <div className="space-y-5">
-          {/* Track Filter Bar */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setSelectedTrack('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                selectedTrack === 'ALL'
-                  ? 'bg-[#173B59] text-white border-[#173B59]'
-                  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-              }`}
-            >
-              {t(`همه مسیرها (${FAC12_COURSES.length} درس)`, `All Tracks (${FAC12_COURSES.length})`)}
-            </button>
-            {FAC12_TRACKS.map((tr) => (
-              <button
-                key={tr.id}
-                type="button"
-                onClick={() => setSelectedTrack(tr.id)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  selectedTrack === tr.id
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                }`}
-              >
-                {uiLang === 'fa' ? `مسیر ${tr.id}` : `Track ${tr.id}`}
-              </button>
-            ))}
-          </div>
+          {/* Single-Row Scrollable Track Filter Bar */}
+          <UniversityFilterStrip
+            activeId={selectedTrack}
+            onChange={(id) => setSelectedTrack(id as typeof selectedTrack)}
+            options={[
+              { id: 'ALL', label: t(`همه مسیرها (${FAC12_COURSES.length} درس)`, `All Tracks (${FAC12_COURSES.length})`) },
+              ...FAC12_TRACKS.map((tr) => ({
+                id: tr.id,
+                label: uiLang === 'fa' ? `مسیر ${tr.id}` : `Track ${tr.id}`,
+              })),
+            ]}
+          />
 
           {/* Active Track Summary Banner */}
           {selectedTrack !== 'ALL' && (
-            <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+            <div className="uni-inset p-4 space-y-1.5">
               {(() => {
                 const tr = FAC12_TRACKS.find((x) => x.id === selectedTrack);
                 if (!tr) return null;
@@ -453,7 +415,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                         </span>
                       </div>
 
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      <h4 className="text-sm font-bold text-[#173B59] dark:text-white leading-snug">
                         {uiLang === 'fa' ? course.titleFa : course.titleEn}
                       </h4>
 
@@ -569,7 +531,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
       {/* ================================================================= */}
       {activeTab === 'placement' && (
         <div className="space-y-5">
-          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-[#647783]/22 dark:border-[#243B4E] p-4 space-y-1.5">
             <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-[#D49A42]" />
               <span>
@@ -593,14 +555,14 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               return (
                 <div
                   key={q.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-white dark:bg-[#0E1D2B]"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] p-4 space-y-3 bg-white dark:bg-[#0E1D2B]"
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                     <span>
                       {t(`سؤال ${qIdx + 1} · ${q.skillAreaFa}`, `Q${qIdx + 1} · ${q.skillAreaEn}`)}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
+                  <p className="text-xs sm:text-sm font-semibold text-[#173B59] dark:text-white leading-relaxed">
                     <RichMathText text={uiLang === 'fa' ? q.questionFa : q.questionEn} />
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -721,7 +683,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               {searchResult.symbols.map((sym) => (
                 <div
                   key={sym.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700">
@@ -731,7 +693,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                       {t(`واحد: ${sym.siUnit} · مسیر ${sym.trackId}`, `Unit: ${sym.siUnit} · Track ${sym.trackId}`)}
                     </span>
                   </div>
-                  <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  <div className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
                     {uiLang === 'fa' ? sym.nameFa : sym.nameEn}
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -755,10 +717,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               {searchResult.formulas.map((fm) => (
                 <div
                   key={fm.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1722] p-4 space-y-2.5"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
                       {uiLang === 'fa' ? fm.titleFa : fm.titleEn}
                     </h4>
                     <span className="text-[11px] font-mono-tabular px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#173B59] dark:text-[#E1AE5F]">
@@ -791,7 +753,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
       {/* ================================================================= */}
       {activeTab === 'labs' && (
         <div className="space-y-5">
-          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-[#647783]/22 dark:border-[#243B4E] p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             {t(
               'هر ۱۵ آزمایشگاه مجازی دانشکده ریاضیات و محاسبات مهندسی عمران (۱۵ از ۱۵ فعال: حسابان، جبر خطی و مودال، ODE و فوریه، حل عددی اویلر/RK4، خطای برش/بدشرطی، توزیع‌های آماری و فاصله اطمینان، مونت‌کارلو و قابلیت اعتماد β، رگرسیون OLS، بهینه‌سازی گرادیان مقید/KKT و برنامه‌ریزی خطی LP، و آزمایشگاه مدل‌سازی جامع تیر/کانال/تحکیم) هم‌اکنون به‌طور کامل فعال هستند و در همین صفحه و درون تمام ۵۸ درس مسیرهای A تا K قابل اجرا می‌باشند.',
               'All 15 of 15 virtual laboratories of the Faculty of Civil Mathematics & Scientific Computing (Calculus, Linear Algebra/Modal, ODE/Fourier, Numerical Euler/RK4, Error/Conditioning, Probability & CI, Monte Carlo Reliability β, OLS Regression, Constrained Gradient/KKT & LP Optimization, and Integrated Civil Modeling of Beam/Channel/Consolidation) are now 100% active here and embedded across all 58 lessons in Tracks A–K.'
@@ -856,7 +818,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                   className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                     isSelected
                       ? 'border-[#173B59] dark:border-[#E1AE5F] bg-white dark:bg-[#0E1D2B] shadow-sm'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722]'
+                      : 'border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722]'
                   }`}
                 >
                   <div className="space-y-2">
@@ -876,7 +838,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                           : t(`فاز ${lab.targetPhase}`, `Phase ${lab.targetPhase}`)}
                       </span>
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    <h4 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white leading-snug">
                       {uiLang === 'fa' ? lab.titleFa : lab.titleEn}
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -916,7 +878,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                 'Free open educational resources are clearly separated from commercial textbooks.'
               )}
             </p>
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1722] border border-[#647783]/22 dark:border-[#243B4E]">
               {(
                 [
                   { id: 'all', fa: `همه (${FAC12_BIBLIOGRAPHY.length})`, en: `All (${FAC12_BIBLIOGRAPHY.length})` },
@@ -946,10 +908,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
               return (
                 <div
                   key={bib.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
+                  className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug" dir="ltr">
+                    <h4 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white leading-snug" dir="ltr">
                       {bib.title}
                     </h4>
                     <span
@@ -989,6 +951,6 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
           </div>
         </div>
       )}
-    </section>
+    </UniversityHubShell>
   );
 };

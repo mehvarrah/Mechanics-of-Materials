@@ -950,9 +950,24 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = ({ t
     <span className={className}>
       {segments.map((seg, idx) => {
         if (seg.kind === 'bold') {
+          const innerParts = splitMarkdownProse(seg.val);
           return (
             <strong key={`b-${idx}`} className="font-bold text-slate-900 dark:text-white">
-              {renderMathAndVars(seg.val, `b-${idx}`)}
+              {innerParts.map((part, pIdx) =>
+                part.kind === 'code' ? (
+                  <code
+                    key={`b-${idx}-c-${pIdx}`}
+                    dir="ltr"
+                    className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 dark:bg-slate-800 text-teal-800 dark:text-teal-300 font-mono text-[0.88em] font-semibold"
+                  >
+                    {part.val}
+                  </code>
+                ) : (
+                  <React.Fragment key={`b-${idx}-t-${pIdx}`}>
+                    {renderMathAndVars(part.val, `b-${idx}-${pIdx}`)}
+                  </React.Fragment>
+                )
+              )}
             </strong>
           );
         }

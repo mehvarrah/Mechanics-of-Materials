@@ -23,6 +23,7 @@ import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { Mechanics3DViewer, mapDiagramTo3DMode } from './Mechanics3DViewer';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { UniversityFilterStrip } from './UniversityUiPrimitives';
 import { loadValidatedStringArray, saveValidatedJson } from '../lib/safe_storage';
 
 interface SolvedProblemsBankProps {
@@ -162,19 +163,19 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Filter & Progress Bar */}
-      <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+      <section className="uni-panel p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-400">
-              <BookOpenCheck className="w-4 h-4" />
+            <div className="uni-kicker flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <BookOpenCheck className="w-4 h-4 text-[#D49A42]" />
               <span>
                 {t(
-                  'بانک مسائل حل‌شده استاندارد مقاومت مصالح (Engineer4Free)',
+                  'بانک مسائل حل‌شده استاندارد مقاومت مصالح',
                   'Standard Mechanics of Materials Solved Problems Bank'
                 )}
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="uni-h2">
               {t(
                 '۳۴ مسئله طبقه‌بندی‌شده با حل تشریحی گام‌به‌گام و تغییر زنده پارامترها',
                 '34 Interactive Solved Problems with Live Step-by-Step Solutions'
@@ -183,18 +184,18 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <div className="min-w-[160px] space-y-1">
+            <div className="min-w-[170px] space-y-1.5">
               <div className="flex items-center justify-between text-xs font-mono-tabular">
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-[#647783] dark:text-[#94A8B6]">
                   {uiLang === 'fa' ? 'پیشرفت حل' : 'Solved'}
                 </span>
-                <span className="font-bold text-teal-700 dark:text-teal-400" dir="ltr">
+                <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]" dir="ltr">
                   {completedProblems.length} / {SOLVED_PROBLEMS_BANK.length} ({progressPct}%)
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div className="h-2 rounded-full bg-[#E8EEF2] dark:bg-[#182C3F] overflow-hidden">
                 <div
-                  className="h-full bg-teal-600 transition-all duration-300"
+                  className="h-full bg-[#D49A42] transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -202,46 +203,26 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
           </div>
         </div>
 
-        {/* Category Filter Pills + Search */}
+        {/* Category Filter Strip + Search */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {SOLVED_CATEGORIES.map((cat) => {
-              const active = categoryFilter === cat.id;
-              const cnt = categoryCounts[cat.id] || 0;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-teal-700 text-white shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  <span>{langMode === 'en' ? cat.en : cat.fa}</span>
-                  <span
-                    className={`font-mono-tabular text-[11px] px-1.5 py-0.5 rounded-md ${
-                      active
-                        ? 'bg-teal-800/80 text-teal-100'
-                        : 'bg-white/80 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {cnt}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <UniversityFilterStrip
+            options={SOLVED_CATEGORIES.map((cat) => ({
+              id: cat.id,
+              label: `${langMode === 'en' ? cat.en : cat.fa} (${categoryCounts[cat.id] || 0})`,
+            }))}
+            activeId={categoryFilter}
+            onChange={setCategoryFilter}
+            ariaLabel={uiLang === 'fa' ? 'دسته‌بندی مسائل حل‌شده' : 'Solved problems categories'}
+          />
 
           <div className="relative w-full md:w-64 shrink-0">
-            <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('جستجو (مثلاً 2.9 یا پیچش)...', 'Search (e.g. 2.9, beam)...')}
-              className="w-full ps-9 pe-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
+              className="uni-input ps-9"
             />
           </div>
         </div>

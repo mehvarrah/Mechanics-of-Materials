@@ -572,19 +572,19 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
       )}
 
       {/* ================================================================= */}
-      {/* 1. WORKSTATION HEADER BAR (Matches Frame2DAnalyzer CAD Aesthetic) */}
+      {/* 1. WORKSTATION HEADER BAR (Unified University Architectural Shell) */}
       {/* ================================================================= */}
-      <div className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-xs">
+      <div className="uni-panel p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#173B59] dark:bg-[#1F4E75] border border-[#D49A42]/50 flex items-center justify-center shrink-0">
               <Activity className="w-5 h-5 text-[#E8BA6B]" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white truncate">
+              <h2 className="uni-h2 text-base sm:text-lg truncate">
                 {t('استودیوی جامع دینامیک سازه‌های چوپرا (فصول ۱ تا ۲۳)', 'Chopra Structural Dynamics Studio (Ch. 1–23)')}
               </h2>
-              <p className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate">
+              <p className="uni-kicker truncate">
                 {t(
                   'آزمایشگاه تعاملی SDOF، طیف زلزله، هیسترزیس، ساختمان MDOF، تحلیل مودال، RHA/CQC، پوش‌آور، جداسازی پایه و SSI',
                   'Interactive SDOF, Spectra, Hysteresis, MDOF Eigenanalysis, RHA vs. CQC/SRSS, Pushover, Base Isolation & SSI'
@@ -601,11 +601,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                 setShowPresets((v) => !v);
                 setShowChallenges(false);
               }}
-              className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                showPresets
-                  ? 'bg-[#173B59] text-white border-[#173B59]'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42]'
-              }`}
+              className={`${showPresets ? 'uni-btn-primary' : 'uni-btn-secondary'} min-h-[38px] px-3 py-1.5`}
             >
               <BookOpen className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>{t('مثال‌های کتاب چوپرا (۱۰)', 'Chopra Presets (10)')}</span>
@@ -617,13 +613,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                 setShowChallenges((v) => !v);
                 setShowPresets(false);
               }}
-              className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                showChallenges
-                  ? 'bg-emerald-700 text-white border-emerald-700'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-[#173B59] dark:text-slate-200 hover:border-emerald-500'
-              }`}
+              className={`${showChallenges ? 'uni-btn-gold' : 'uni-btn-secondary'} min-h-[38px] px-3 py-1.5`}
             >
-              <Award className="w-3.5 h-3.5 text-emerald-500" />
+              <Award className={`w-3.5 h-3.5 ${showChallenges ? 'text-[#0F273B]' : 'text-[#D49A42]'}`} />
               <span>
                 {t('چالش‌های تسلط', 'Mastery Labs')} ({solvedChallengesCount}/{CHOPRA_MASTERY_CHALLENGES.length})
               </span>

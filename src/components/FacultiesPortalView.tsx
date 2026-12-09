@@ -32,13 +32,19 @@ import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
 import { SeismicCoreHub } from './SeismicCoreHub';
 import { MathCoreHub } from './MathCoreHub';
-import { ConstructionCoreHub } from './ConstructionCoreHub';
+const ConstructionCoreHub = lazy(() =>
+  import('./ConstructionCoreHub').then((m) => ({ default: m.ConstructionCoreHub }))
+);
 import type { EnglishExternalNavRequest, EnglishHubTab } from './EnglishCoreHub';
 const EnglishCoreHub = lazy(() =>
   import('./EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
 );
 import { FacultySidebarNav } from './FacultySidebarNav';
-import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
+import {
+  FacultyCardHoverChrome,
+  FacultyEmblemBadge,
+  handleIosCardPointerMove,
+} from './FacultyEmblem';
 import {
   STUDY_PROGRESS_EVENT,
   buildFacultyCurriculum,
@@ -101,6 +107,61 @@ function assetIcon(target: FacultyAssetTarget) {
       return <Sparkles className="w-4 h-4 text-[#D49A42] shrink-0" />;
     default:
       return <BookOpen className="w-4 h-4 text-[#173B59] dark:text-[#7DB4DD] shrink-0" />;
+  }
+}
+
+const CALC_BADGE_LABELS: Record<string, { fa: string; en: string }> = {
+  statics_lab: { fa: 'آزمایشگاه استاتیک', en: 'Statics Lab' },
+  structural_lab: { fa: 'آزمایشگاه تحلیل سازه', en: 'Structural Lab' },
+  geotech_lab: { fa: 'آزمایشگاه مکانیک خاک', en: 'Geotech Lab' },
+  highway_lab: { fa: 'آزمایشگاه راهسازی', en: 'Highway Lab' },
+  concrete_lab: { fa: 'آزمایشگاه بتن', en: 'Concrete Lab' },
+  steel_lab: { fa: 'آزمایشگاه فولاد', en: 'Steel Lab' },
+  seismic_lab: { fa: 'آزمایشگاه زلزله', en: 'Seismic Lab' },
+  water_env_lab: { fa: 'آزمایشگاه آب و محیط‌زیست', en: 'Water & Env Lab' },
+  surveying_lab: { fa: 'آزمایشگاه نقشه‌برداری', en: 'Surveying Lab' },
+  construction_lab: { fa: 'آزمایشگاه مدیریت ساخت', en: 'Construction Lab' },
+  special_structures_lab: { fa: 'آزمایشگاه سازه‌های خاص', en: 'Special Structures Lab' },
+  frame_2d: { fa: 'تحلیلگر قاب FEM', en: '2D Frame FEM' },
+  chopra_dynamics: { fa: 'استودیو دینامیک چوپرا', en: 'Chopra Dynamics' },
+  stress_transform: { fa: 'دایره مور و تنش', en: 'Mohr & Stress' },
+  pressure_vessel: { fa: 'مخازن تحت فشار', en: 'Pressure Vessel' },
+  column_buckling: { fa: 'کمانش ستون', en: 'Column Buckling' },
+  axial_stress: { fa: 'تنش محوری و برشی', en: 'Axial & Shear' },
+  beam_deflection: { fa: 'خیز تیرها', en: 'Beam Deflection' },
+  bending_stress: { fa: 'تنش خمشی', en: 'Bending Stress' },
+  torsion_shaft: { fa: 'پیچش شفت', en: 'Torsion Solver' },
+  section_props: { fa: 'خواص مقطع', en: 'Section Props' },
+};
+
+function formatAssetBadge(asset: FacultyAssetLink, uiLang: 'fa' | 'en'): string {
+  const { target } = asset;
+  switch (target.kind) {
+    case 'calculator': {
+      const mapped = CALC_BADGE_LABELS[target.calcId];
+      if (mapped) return uiLang === 'fa' ? mapped.fa : mapped.en;
+      return uiLang === 'fa' ? 'ماشین‌حساب مهندسی' : 'SI Solver';
+    }
+    case 'chapter': {
+      const chMatch = target.chapterId.match(/^ch(\d+)$/);
+      if (chMatch) {
+        const num = Number(chMatch[1]);
+        return uiLang === 'fa' ? `فصل ${num}` : `Ch. ${num}`;
+      }
+      return uiLang === 'fa' ? 'فصل درسی' : 'Chapter';
+    }
+    case 'animation':
+      return uiLang === 'fa' ? 'استودیو ۳بعدی' : '3D Studio';
+    case 'appendix':
+      return uiLang === 'fa' ? 'جداول و ضمائم' : 'Reference Tables';
+    case 'advanced':
+      return uiLang === 'fa' ? 'مبحث تکمیلی' : 'Advanced Topic';
+    case 'assignments':
+      return uiLang === 'fa' ? 'تمرین و آزمون' : 'Practice & Exams';
+    case 'english_lab':
+      return asset.badge;
+    default:
+      return asset.badge;
   }
 }
 
@@ -417,8 +478,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
 
         <div className="flex-1 min-w-0 w-full space-y-6">
           {/* Top Breadcrumb + Quick Curriculum Controls */}
-          <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div className="text-xs text-[#647783] dark:text-[#94A8B6] flex flex-wrap items-center gap-1.5 min-w-0">
+          <div className="uni-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="uni-kicker flex flex-wrap items-center gap-1.5 min-w-0">
               {onOpenHome && (
                 <>
                   <button type="button" onClick={onOpenHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
@@ -440,11 +501,11 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full">
               <button
                 type="button"
                 onClick={() => setMobileOutlineOpen(true)}
-                className="lg:hidden min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F4F6F8] dark:bg-[#182C3F] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E6EDF3] cursor-pointer"
+                className="lg:hidden uni-btn-secondary"
               >
                 <Menu className="w-4 h-4 text-[#D49A42]" />
                 <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
@@ -453,7 +514,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectCurriculumNode(firstLessonNode)}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] cursor-pointer shadow-xs"
+                  className="uni-btn-gold"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'شروع درس اول' : 'Start Lesson 1'}</span>
@@ -463,34 +524,35 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectFaculty(prevFac.id)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-[#0B1722] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer"
+                  className="uni-btn-secondary"
                 >
-                  {uiLang === 'fa' ? `قبلی` : `Prev`}
+                  {uiLang === 'fa' ? 'قبلی' : 'Prev'}
                 </button>
               )}
               {nextFac && (
                 <button
                   type="button"
                   onClick={() => onSelectFaculty(nextFac.id)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-[#0B1722] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer"
+                  className="uni-btn-secondary"
                 >
-                  {uiLang === 'fa' ? `بعدی` : `Next`}
+                  {uiLang === 'fa' ? 'بعدی' : 'Next'}
                 </button>
               )}
             </div>
           </div>
 
-        {/* Faculty Header Card + Calm Jump Strip */}
-        <section className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-5 shadow-xs">
+        {/* Faculty Header Card + Unified Mobile-First Jump Strip */}
+        <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-            <div className="flex items-start gap-4 max-w-3xl">
-              <FacultyEmblemBadge facultyId={activeFaculty.id} size="lg" interactive={false} className="mt-0.5 hidden sm:flex" />
-              <div className="space-y-2.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <div className="flex items-start gap-3.5 sm:gap-4 max-w-3xl">
+              <FacultyEmblemBadge facultyId={activeFaculty.id} size="sm" interactive={false} className="mt-0.5 flex sm:hidden shrink-0" />
+              <FacultyEmblemBadge facultyId={activeFaculty.id} size="lg" interactive={false} className="mt-0.5 hidden sm:flex shrink-0" />
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 uni-kicker">
+                  <span className="uni-kicker-code">
                     {uiLang === 'fa' ? `دانشکده ${activeFaculty.num}` : `Faculty ${activeFaculty.num}`} · {activeFaculty.code}
                   </span>
-                  <span aria-hidden="true">·</span>
+                  <span aria-hidden="true" className="opacity-50">·</span>
                   <span>
                     {activeFaculty.readiness === 'active'
                       ? uiLang === 'fa' ? 'دانشکده فعال' : 'Core Active'
@@ -500,7 +562,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                   </span>
                 </div>
 
-                <h1 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white leading-[1.35]">
+                <h1 className="uni-h1">
                   {langMode === 'en' ? activeFaculty.titleEn : activeFaculty.titleFa}
                 </h1>
                 {langMode === 'bi' && (
@@ -508,49 +570,49 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                     {activeFaculty.titleEn}
                   </div>
                 )}
-                <p className="text-[15px] text-[#1A242D]/85 dark:text-[#CBD6DF] leading-[1.85] max-w-[68ch]">
+                <p className="uni-lead">
                   {langMode === 'en' ? activeFaculty.summaryEn : activeFaculty.summaryFa}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 lg:grid-cols-1 gap-3 lg:min-w-[180px] pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-s border-[#647783]/20 dark:border-[#243B4E] lg:ps-5 text-xs">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-1">
+            <div className="grid grid-cols-3 lg:grid-cols-1 gap-3 lg:min-w-[184px] pt-3.5 lg:pt-0 border-t lg:border-t-0 lg:border-s uni-divider lg:ps-5 text-xs">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-0.5">
                 <span className="text-[#647783] dark:text-[#94A8B6]">{uiLang === 'fa' ? 'فصل تئوری' : 'Theory'}</span>
                 <span className="font-mono-tabular font-bold text-[#173B59] dark:text-white">{foundation.theorySections.length}</span>
               </div>
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-1">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-0.5">
                 <span className="text-[#647783] dark:text-[#94A8B6]">{uiLang === 'fa' ? 'سرفصل درس' : 'Syllabus'}</span>
                 <span className="font-mono-tabular font-bold text-[#173B59] dark:text-white">{activeCount}/{activeFaculty.subtopics.length}</span>
               </div>
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-1">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-0.5">
                 <span className="text-[#647783] dark:text-[#94A8B6]">{uiLang === 'fa' ? 'آزمایشگاه' : 'Labs'}</span>
                 <span className="font-mono-tabular font-bold text-[#D49A42]">{activeFaculty.canonicalAssets.length}</span>
               </div>
             </div>
           </div>
 
-          {/* Reading Order Bar: Horizontally Scrollable on Mobile */}
-          <div className="pt-4 border-t border-[#647783]/15 dark:border-[#243B4E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-0.5">
+          {/* Reading Order Bar: 3 Crisp Equal Columns on Mobile, Inline Segmented Strip on Desktop */}
+          <div className="pt-4 border-t uni-divider flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-2xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] w-full sm:w-fit">
               <button
                 type="button"
                 onClick={() => scrollToSection('faculty-textbook-section')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#173B59] text-white hover:bg-[#102B42] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="uni-tab-btn uni-tab-btn-active !px-2 sm:!px-3.5 text-[11px] sm:text-xs justify-center"
               >
                 {uiLang === 'fa' ? '۱. درسنامه ساده' : '1. Textbook'}
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('faculty-syllabus-section')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="uni-tab-btn uni-tab-btn-idle !px-2 sm:!px-3.5 text-[11px] sm:text-xs justify-center"
               >
                 {uiLang === 'fa' ? '۲. سرفصل دروس' : '2. Syllabus'}
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('faculty-tools-section')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="uni-tab-btn uni-tab-btn-idle !px-2 sm:!px-3.5 text-[11px] sm:text-xs justify-center"
               >
                 {uiLang === 'fa' ? '۳. آزمایشگاه‌ها' : '3. Labs'}
               </button>
@@ -560,7 +622,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCivilIntro}
-                className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+                className="min-h-[38px] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1.5 shrink-0"
               >
                 <GraduationCap className="w-4 h-4 text-[#D49A42]" />
                 <span>{uiLang === 'fa' ? 'پیش‌فصل ۰: شروع از پایه' : 'Pre-Ch. 0: Start From Zero'}</span>
@@ -691,24 +753,34 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {/* CONSTRUCTION ENGINEERING & MANAGEMENT HUB — FACULTY 10 (fac10)   */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac10' && (
-          <ConstructionCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCalculatorMode={(constructionMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId: 'construction_lab',
-                constructionMode,
-              })
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                {langMode === 'en'
+                  ? 'Loading Construction Engineering & Management Hub...'
+                  : 'در حال بارگذاری داشبورد دانشکده مدیریت ساخت و اجرا...'}
+              </div>
             }
-            onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
-              onSelectFaculty(targetFacultyId, targetLessonId);
-              if (typeof window !== 'undefined') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+          >
+            <ConstructionCoreHub
+              langMode={langMode}
+              lessonsMap={ALL_UNIVERSITY_LESSONS}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(constructionMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId: 'construction_lab',
+                  constructionMode,
+                })
               }
-            }}
-          />
+              onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+                onSelectFaculty(targetFacultyId, targetLessonId);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
@@ -759,17 +831,17 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {/* ================================================================= */}
         <section
           id="faculty-textbook-section"
-          className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-8 space-y-6"
+          className="uni-panel p-4 sm:p-6 lg:p-7 space-y-6"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-400">
-                <BookOpen className="w-4 h-4" />
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                <BookOpen className="w-4 h-4 text-[#D49A42]" />
                 <span>
                   {t('گام ۱ · درسنامه تئوری به زبان ساده', 'Step 1 · Plain-Language Textbook')}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="uni-h2">
                 {t(
                   `مبانی و تئوری: ${activeFaculty.titleFa}`,
                   `Theory Foundations: ${activeFaculty.titleEn}`
@@ -781,29 +853,29 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenMechanicsIntro}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:border-amber-500 cursor-pointer inline-flex items-center gap-1.5"
+                className="uni-btn-secondary"
               >
                 <span>{uiLang === 'fa' ? 'آزمایشگاه حسی فصل ۰' : 'Ch. 0 Sandbox'}</span>
-                {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-[#D49A42]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />}
               </button>
             )}
           </div>
 
           {/* High-School Bridge */}
-          <div className="rounded-xl bg-slate-50/90 dark:bg-[#0B1722]/90 p-5 space-y-2.5 max-w-[74ch]">
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+          <div className="uni-inset p-4 sm:p-5 space-y-2.5 max-w-[74ch]">
+            <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-[#D49A42] shrink-0" />
               <span>{t('پل از دروس دبیرستان به این دانشکده', 'High-School Physics & Math Bridge')}</span>
             </div>
             {(langMode === 'en' ? foundation.highSchoolBridgeEn : foundation.highSchoolBridgeFa).map((para, pIdx) => (
-              <p key={pIdx} className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9]">
+              <p key={pIdx} className="uni-body">
                 <RichMathText text={para} />
               </p>
             ))}
             {langMode === 'bi' && (
-              <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-1.5" dir="ltr">
+              <div className="pt-2 border-t uni-divider space-y-1.5" dir="ltr">
                 {foundation.highSchoolBridgeEn.map((para, pIdx) => (
-                  <p key={pIdx} className="text-xs text-slate-500 dark:text-slate-400 leading-[1.7]">
+                  <p key={pIdx} className="uni-muted">
                     <RichMathText text={para} />
                   </p>
                 ))}
@@ -812,23 +884,23 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           </div>
 
           {/* Physical Everyday Analogy */}
-          <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/15 p-5 space-y-2 max-w-[74ch]">
-            <div className="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div className="rounded-xl border border-[#D49A42]/30 dark:border-[#D49A42]/25 bg-[#FDF9F1] dark:bg-[#162737] p-4 sm:p-5 space-y-2 max-w-[74ch]">
+            <div className="text-sm font-bold text-[#986921] dark:text-[#E1AE5F] flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-[#D49A42] shrink-0" />
               <span>{langMode === 'en' ? foundation.analogyTitleEn : foundation.analogyTitleFa}</span>
             </div>
-            <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9]">
+            <p className="uni-body">
               <RichMathText text={langMode === 'en' ? foundation.analogyTextEn : foundation.analogyTextFa} />
             </p>
             {langMode === 'bi' && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-[1.7] pt-1" dir="ltr">
+              <p className="uni-muted pt-1" dir="ltr">
                 <RichMathText text={foundation.analogyTextEn} />
               </p>
             )}
           </div>
 
           {/* Descriptive Textbook Chapters */}
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="divide-y divide-[#647783]/15 dark:divide-[#243B4E]">
             {foundation.theorySections.map((sec) => (
               <article
                 key={sec.num}
@@ -836,16 +908,16 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-tabular text-xs font-bold text-teal-700 dark:text-teal-400">
+                    <span className="uni-kicker-code text-xs">
                       {uiLang === 'fa' ? `درس ${sec.num}` : `Unit ${sec.num}`}
                     </span>
-                    <span aria-hidden="true" className="text-slate-400">·</span>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+                    <span aria-hidden="true" className="text-[#647783]/60">·</span>
+                    <h3 className="uni-h3">
                       {langMode === 'en' ? sec.titleEn : sec.titleFa}
                     </h3>
                   </div>
                   {langMode === 'bi' && (
-                    <div className="text-xs font-medium text-teal-700 dark:text-teal-400" dir="ltr">
+                    <div className="text-xs font-medium text-[#647783] dark:text-[#94A8B6]" dir="ltr">
                       {sec.titleEn}
                     </div>
                   )}
@@ -853,14 +925,14 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
 
                 <div className="space-y-3">
                   {(langMode === 'en' ? sec.paragraphsEn : sec.paragraphsFa).map((para, idx) => (
-                    <p key={idx} className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.9]">
+                    <p key={idx} className="uni-body">
                       <RichMathText text={para} />
                     </p>
                   ))}
                   {langMode === 'bi' && (
-                    <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-1.5" dir="ltr">
+                    <div className="pt-2 border-t uni-divider space-y-1.5" dir="ltr">
                       {sec.paragraphsEn.map((para, idx) => (
-                        <p key={idx} className="text-xs text-slate-500 dark:text-slate-400 leading-[1.7]">
+                        <p key={idx} className="uni-muted">
                           <RichMathText text={para} />
                         </p>
                       ))}
@@ -869,7 +941,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 </div>
 
                 {(sec.everydayExampleFa || sec.everydayExampleEn) && (
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] px-4 py-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <div className="uni-inset px-4 py-3 text-xs sm:text-[13px] text-[#1A242D]/85 dark:text-[#CBD6DF] leading-[1.8]">
                     <RichMathText
                       text={
                         langMode === 'en'
@@ -881,12 +953,12 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 )}
 
                 {sec.formulaLatex && (
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] p-4 space-y-2">
-                    <div dir="ltr" className="text-center text-teal-800 dark:text-teal-300 overflow-x-auto py-1">
+                  <div className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2">
+                    <div dir="ltr" className="text-center text-[#173B59] dark:text-[#E1AE5F] overflow-x-auto py-1">
                       <TextbookMath expr={sec.formulaLatex} displayMode size="sm" />
                     </div>
                     {(sec.formulaMeaningFa || sec.formulaMeaningEn) && (
-                      <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <div className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed pt-2 border-t uni-divider">
                         <RichMathText
                           text={
                             langMode === 'en'
@@ -899,8 +971,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                   </div>
                 )}
 
-                <div className="rounded-lg bg-teal-50/70 dark:bg-teal-950/25 border border-teal-200 dark:border-teal-900/50 px-4 py-2.5 text-xs text-teal-900 dark:text-teal-200 leading-relaxed">
-                  <strong className="font-bold">
+                <div className="rounded-xl bg-[#F2F6FA] dark:bg-[#16293B] border border-[#173B59]/18 dark:border-[#243B4E] px-4 py-3 text-xs sm:text-[13px] text-[#173B59] dark:text-[#E6EDF3] leading-[1.8]">
+                  <strong className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
                     {uiLang === 'fa' ? 'نکته کلیدی: ' : 'Key Takeaway: '}
                   </strong>
                   <RichMathText text={langMode === 'en' ? sec.keyIdeaEn : sec.keyIdeaFa} />
@@ -909,34 +981,34 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             ))}
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t uni-divider">
+            <span className="uni-muted">
               {t(
-                'پس از تسلط بر مبانی تئوری بالا، سرفصل‌های ۱۶بخشی تخصصی و سپس آزمایشگاه‌های محاسباتی در پایین آماده است.',
-                'Now that the physical theory is clear, explore the 16-section syllabus and live calculators below.'
+                'پس از تسلط بر مبانی تئوری بالا، سرفصل‌های تخصصی و سپس آزمایشگاه‌های محاسباتی در پایین آماده است.',
+                'Now that the physical theory is clear, explore the specialized syllabus and live calculators below.'
               )}
             </span>
             <button
               type="button"
               onClick={() => scrollToSection('faculty-syllabus-section')}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+              className="uni-btn-primary"
             >
-              {uiLang === 'fa' ? 'رفتن به سرفصل‌های ۱۶بخشی ↓' : 'Continue to 16-Section Syllabus ↓'}
+              {uiLang === 'fa' ? 'رفتن به سرفصل‌های درسی ↓' : 'Continue to Faculty Syllabus ↓'}
             </button>
           </div>
         </section>
 
         {/* ================================================================= */}
-        {/* SECTION 2 (SECOND): APPROVED SYLLABUS & 16-SECTION LESSONS GRID   */}
+        {/* SECTION 2 (SECOND): APPROVED SYLLABUS & UNIVERSITY LESSONS GRID   */}
         {/* ================================================================= */}
         <section
           id="faculty-syllabus-section"
-          className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-6 space-y-4 shadow-xs"
+          className="uni-panel p-4 sm:p-6 lg:p-7 space-y-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#D49A42]" />
-              <span>{t('گام ۲ · سرفصل‌ها و درسنامه‌های تخصصی ۱۶بخشی دانشکده', 'Step 2 · Faculty Syllabus & 16-Section Lessons')}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b uni-divider">
+            <h2 className="uni-h2 flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#D49A42] shrink-0" />
+              <span>{t('گام ۲ · سرفصل‌ها و درسنامه‌های تخصصی دانشکده', 'Step 2 · Faculty Syllabus & University Lessons')}</span>
             </h2>
             <span className="text-xs font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
               {activeFaculty.subtopics.length} {uiLang === 'fa' ? 'زیرموضوع' : 'Topics'}
@@ -993,7 +1065,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                           const label = trackLabels[sub.track];
                           if (!label) return null;
                           return (
-                            <span className="font-sans font-medium text-emerald-700 dark:text-emerald-400 ms-1.5">
+                            <span className="font-sans font-medium text-[#173B59] dark:text-[#E1AE5F] ms-1.5">
                               · {uiLang === 'fa' ? label.fa : label.en}
                             </span>
                           );
@@ -1039,7 +1111,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                         onClick={() => onSelectFaculty(activeFaculty.id, lessonKey)}
                         className="inline-flex items-center justify-between gap-2 flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white cursor-pointer"
                       >
-                        <span className="truncate">{uiLang === 'fa' ? 'درسنامه ۱۶بخشی' : '16-Sec Lesson'}</span>
+                        <span className="truncate">{uiLang === 'fa' ? 'درسنامه جامع' : 'Full Lesson'}</span>
                         {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] shrink-0" />}
                       </button>
                     )}
@@ -1067,14 +1139,14 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                         onClick={() => onNavigateAsset(linked.target)}
                         className="inline-flex items-center justify-between gap-2 flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
                       >
-                        <span className="truncate">{linked.badge} · {uiLang === 'fa' ? 'ابزار / منبع' : 'Open Tool'}</span>
+                        <span className="truncate">{formatAssetBadge(linked, uiLang)}</span>
                         {isRtl ? <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
                       </button>
                     ) : !sub.hasLesson ? (
                       <div className="text-[11px] text-[#647783] pt-0.5">
                         {uiLang === 'fa'
-                          ? `درسنامه ۱۶بخشی در فاز ${sub.targetPhase} تکمیل می‌شود`
-                          : `16-section syllabus scheduled in Phase ${sub.targetPhase}`}
+                          ? `درسنامه جامع در فاز ${sub.targetPhase} تکمیل می‌شود`
+                          : `Comprehensive lesson scheduled in Phase ${sub.targetPhase}`}
                       </div>
                     ) : null}
                   </div>
@@ -1151,11 +1223,11 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {/* ================================================================= */}
         <section
           id="faculty-tools-section"
-          className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-6 space-y-4 shadow-xs"
+          className="uni-panel p-4 sm:p-6 lg:p-7 space-y-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-[#D49A42]" />
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b uni-divider">
+            <h2 className="uni-h2 flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-[#D49A42] shrink-0" />
               <span>
                 {activeFaculty.id === 'fac13'
                   ? t(
@@ -1180,8 +1252,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               <Clock className="w-4 h-4 text-[#D49A42] shrink-0" />
               <span>
                 {t(
-                  `ابزارهای اختصاصی و دروس ۱۶بخشی این دانشکده طبق نقشه راه در فاز ${activeFaculty.targetPhase} به پروژه اضافه می‌شوند.`,
-                  `Dedicated 16-section lessons and calculators for this faculty are scheduled for Phase ${activeFaculty.targetPhase}.`
+                  `ابزارهای اختصاصی و درسنامه‌های جامع این دانشکده طبق نقشه راه در فاز ${activeFaculty.targetPhase} به پروژه اضافه می‌شوند.`,
+                  `Dedicated comprehensive lessons and calculators for this faculty are scheduled for Phase ${activeFaculty.targetPhase}.`
                 )}
               </span>
             </div>
@@ -1213,10 +1285,10 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                       )}
                       <div className="flex items-center gap-1.5 pt-0.5">
                         <span
-                          dir="ltr"
-                          className="inline-block px-1.5 py-0.5 rounded bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] font-mono-tabular text-[10px] font-semibold text-[#173B59] dark:text-[#E1AE5F]"
+                          dir={uiLang === 'en' ? 'ltr' : 'rtl'}
+                          className="inline-block px-1.5 py-0.5 rounded bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] text-[10px] font-semibold text-[#173B59] dark:text-[#E1AE5F]"
                         >
-                          {asset.badge}
+                          {formatAssetBadge(asset, uiLang)}
                         </span>
                         <span className="text-[10px] text-[#647783] dark:text-[#94A8B6]">
                           {asset.isPrimaryHome
@@ -1251,16 +1323,16 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Calm University Faculties Header */}
-      <section className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-5 sm:p-7 space-y-5 shadow-xs">
+      <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#173B59] dark:text-white">
+            <h1 className="uni-h1">
               {t(`${stats.totalFaculties} دانشکده تخصصی دانشگاه عمران`, `${stats.totalFaculties} Civil Engineering Faculties`)}
             </h1>
-            <p className="text-sm sm:text-[15px] text-[#1A242D]/80 dark:text-[#CBD6DF] leading-[1.85]">
+            <p className="uni-lead">
               {t(
-                `تمامی درسنامه‌ها، سرفصل‌های ۱۶بخشی، ۱۶۴ ماژول تعاملی و آزمایشگاه‌های محاسباتی در ${stats.totalFaculties} دانشکده منظم سازماندهی شده‌اند.`,
-                `All descriptive textbooks, 16-section lessons, 164 interactive modules, and engineering solvers organized across ${stats.totalFaculties} faculties.`
+                `تمامی درسنامه‌های جامع دانشگاهی، ۱۶۴ ماژول تعاملی و آزمایشگاه‌های محاسباتی در ${stats.totalFaculties} دانشکده منظم سازماندهی شده‌اند.`,
+                `All comprehensive university lessons, 164 interactive modules, and engineering solvers organized across ${stats.totalFaculties} faculties.`
               )}
             </p>
           </div>
@@ -1329,7 +1401,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                 key={btn.id}
                 type="button"
                 onClick={() => setReadinessFilter(btn.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
                   readinessFilter === btn.id
                     ? 'bg-[#173B59] border-[#173B59] text-white'
                     : 'bg-white dark:bg-[#0B1722] border-[#647783]/25 dark:border-[#243B4E] text-[#647783] dark:text-[#CBD6DF] hover:border-[#D49A42]'
@@ -1342,7 +1414,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             <button
               type="button"
               onClick={onOpenAllChapters}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#182C3F] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#182C3F] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Compass className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>{uiLang === 'fa' ? '۱۶ فصل مقاومت' : '16 Chapters'}</span>
@@ -1358,17 +1430,20 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-          {filteredFaculties.map((fac) => {
+          {filteredFaculties.map((fac, idx) => {
             const connectedCount = fac.subtopics.filter((s) => s.status !== 'upcoming').length;
             const totalLessons = fac.subtopics.length;
             const coveragePct = totalLessons > 0 ? Math.round((connectedCount / totalLessons) * 100) : 0;
+            const enterDelayMs = Math.min(idx * 24, 192);
 
             return (
               <button
-                key={fac.id}
+                key={`${readinessFilter}-${fac.id}`}
                 type="button"
                 onClick={() => onSelectFaculty(fac.id)}
-                className="group relative overflow-hidden text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgba(15,39,59,0.2)] dark:hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.55)] cursor-pointer shadow-xs motion-reduce:transform-none"
+                onPointerMove={handleIosCardPointerMove}
+                style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
+                className="ios-entry-card ios-card-enter group text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer shadow-xs"
               >
                 <FacultyCardHoverChrome isRtl={isRtl} />
 
@@ -1397,7 +1472,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
 
                   {/* Title, Subtitle & Description */}
                   <div className="space-y-1">
-                    <h2 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors leading-snug">
+                    <h2 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors duration-200 leading-snug">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </h2>
                     {langMode === 'bi' && (
@@ -1438,7 +1513,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                       y="0"
                       width={Math.max(coveragePct, 12)}
                       height="2"
-                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-200"
+                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </svg>
 
@@ -1446,12 +1521,12 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                     <span className="text-xs text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
                       {fac.canonicalAssets.length} {uiLang === 'fa' ? 'آزمایشگاه و منبع' : 'labs & assets'}
                     </span>
-                    <span className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#173B59] group-hover:bg-[#0F273B] dark:bg-[#1B4263] dark:group-hover:bg-[#D49A42] text-white dark:group-hover:text-[#0F273B] transition-colors duration-200 whitespace-nowrap shadow-xs">
+                    <span className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#173B59] group-hover:bg-[#0F273B] dark:bg-[#1B4263] dark:group-hover:bg-[#D49A42] text-white dark:group-hover:text-[#0F273B] transition-colors duration-250 whitespace-nowrap shadow-xs">
                       <span>{uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}</span>
                       {isRtl ? (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] dark:group-hover:text-[#0F273B] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] dark:group-hover:text-[#0F273B] ios-arrow-glide-rtl" />
                       ) : (
-                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] dark:group-hover:text-[#0F273B] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] dark:group-hover:text-[#0F273B] ios-arrow-glide-ltr" />
                       )}
                     </span>
                   </div>
