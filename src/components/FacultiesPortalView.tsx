@@ -32,6 +32,7 @@ import { ConcreteCoreHub } from './ConcreteCoreHub';
 import { SteelCoreHub } from './SteelCoreHub';
 import { SeismicCoreHub } from './SeismicCoreHub';
 import { MathCoreHub } from './MathCoreHub';
+import { ConstructionCoreHub } from './ConstructionCoreHub';
 import type { EnglishExternalNavRequest, EnglishHubTab } from './EnglishCoreHub';
 const EnglishCoreHub = lazy(() =>
   import('./EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
@@ -683,6 +684,30 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
               })
             }
             onNavigateAsset={onNavigateAsset}
+          />
+        )}
+
+        {/* ================================================================= */}
+        {/* CONSTRUCTION ENGINEERING & MANAGEMENT HUB — FACULTY 10 (fac10)   */}
+        {/* ================================================================= */}
+        {activeFaculty.id === 'fac10' && (
+          <ConstructionCoreHub
+            langMode={langMode}
+            lessonsMap={ALL_UNIVERSITY_LESSONS}
+            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+            onOpenCalculatorMode={(constructionMode) =>
+              onNavigateAsset({
+                kind: 'calculator',
+                calcId: 'construction_lab',
+                constructionMode,
+              })
+            }
+            onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+              onSelectFaculty(targetFacultyId, targetLessonId);
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
           />
         )}
 

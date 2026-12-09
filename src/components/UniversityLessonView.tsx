@@ -99,6 +99,17 @@ import { MathNumericalLab } from './MathNumericalLab';
 import { MathStatsLab } from './MathStatsLab';
 import { MathOptimizationLab } from './MathOptimizationLab';
 import { MathCivilModelingLab } from './MathCivilModelingLab';
+import { ConstructionFoundationsLab } from './construction/ConstructionFoundationsLab';
+import { ConstructionTakeoffLab } from './construction/ConstructionTakeoffLab';
+import { ConstructionEstimatingLab } from './construction/ConstructionEstimatingLab';
+import { ConstructionPriceListLab } from './construction/ConstructionPriceListLab';
+import { ConstructionEscalationLab } from './construction/ConstructionEscalationLab';
+import { ConstructionBillingLab } from './construction/ConstructionBillingLab';
+import { ConstructionContractsLab } from './construction/ConstructionContractsLab';
+import { ConstructionPlanningControlLab } from './construction/ConstructionPlanningControlLab';
+import { ConstructionSiteExecutionLab } from './construction/ConstructionSiteExecutionLab';
+import { ConstructionCostRiskSafetyLab } from './construction/ConstructionCostRiskSafetyLab';
+import { ConstructionBimInfoLab } from './construction/ConstructionBimInfoLab';
 import type { CalculatorId } from './EngineeringCalculatorsView';
 import type { StaticsModeId } from '../lib/statics_calculator';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
@@ -1413,6 +1424,317 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             ext.interactiveSandboxDefaultTab === 'consolidation_modeling'
               ? ext.interactiveSandboxDefaultTab
               : 'beam_modeling'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_foundations_lab' && (
+        <ConstructionFoundationsLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'wbs_raci_studio' ||
+            ext.interactiveSandboxDefaultTab === 'site_docs_typology'
+              ? ext.interactiveSandboxDefaultTab
+              : 'lifecycle_actors'
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_takeoff_lab' && (
+        <ConstructionTakeoffLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'concrete_bbs_qto' ||
+            ext.interactiveSandboxDefaultTab === 'steel_arch_deductions' ||
+            ext.interactiveSandboxDefaultTab === 'infra_mep_qto'
+              ? ext.interactiveSandboxDefaultTab
+              : 'blueprint_grid'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'takeoff_concrete'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_estimating_lab' && (
+        <ConstructionEstimatingLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'unit_rate_96' ||
+            ext.interactiveSandboxDefaultTab === 'overhead_cap' ||
+            ext.interactiveSandboxDefaultTab === 'sensitivity_tornado'
+              ? ext.interactiveSandboxDefaultTab
+              : 'aace_classes'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    lesson.recommendedConstructionMode || 'earned_value'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_pricelist_lab' && (
+        <ConstructionPriceListLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'pl_workshop2_boq' ||
+            ext.interactiveSandboxDefaultTab === 'pl_mismatch_audit' ||
+            ext.interactiveSandboxDefaultTab === 'pl_version_diff'
+              ? ext.interactiveSandboxDefaultTab
+              : 'pl_explorer_1404'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    lesson.recommendedConstructionMode || 'takeoff_concrete'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_escalation_lab' && (
+        <ConstructionEscalationLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'esc_workshop4_sheet' ||
+            ext.interactiveSandboxDefaultTab === 'esc_audit_traps' ||
+            ext.interactiveSandboxDefaultTab === 'esc_provisional_final'
+              ? ext.interactiveSandboxDefaultTab
+              : 'esc_rules_scope'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    lesson.recommendedConstructionMode || 'earned_value'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_billing_lab' && (
+        <ConstructionBillingLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'bill_workshop5_sheet' ||
+            ext.interactiveSandboxDefaultTab === 'bill_materials_retention' ||
+            ext.interactiveSandboxDefaultTab === 'bill_error_hunt'
+              ? ext.interactiveSandboxDefaultTab
+              : 'bill_ipc_audit'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    lesson.recommendedConstructionMode || 'earned_value'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_contracts_lab' && (
+        <ConstructionContractsLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'con_4311_epc' ||
+            ext.interactiveSandboxDefaultTab === 'con_fidic_notices' ||
+            ext.interactiveSandboxDefaultTab === 'con_workshop8_claims'
+              ? ext.interactiveSandboxDefaultTab
+              : 'con_delivery_tender'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? () =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    lesson.recommendedConstructionMode || 'earned_value'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_planning_control_lab' && (
+        <ConstructionPlanningControlLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'plan_baseline_level' ||
+            ext.interactiveSandboxDefaultTab === 'plan_workshop6_evm' ||
+            ext.interactiveSandboxDefaultTab === 'plan_audit_traps'
+              ? ext.interactiveSandboxDefaultTab
+              : 'plan_cpm_pert'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? (mode) =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    mode || lesson.recommendedConstructionMode || 'cpm_pert'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_site_execution_lab' && (
+        <ConstructionSiteExecutionLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'site_methods_pub55' ||
+            ext.interactiveSandboxDefaultTab === 'site_workshop9_lean' ||
+            ext.interactiveSandboxDefaultTab === 'site_commissioning_handover'
+              ? ext.interactiveSandboxDefaultTab
+              : 'site_layout_fleet'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? (mode) =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    mode || lesson.recommendedConstructionMode || 'equipment_prod'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_cost_risk_safety_lab' && (
+        <ConstructionCostRiskSafetyLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'risk_iso31000_mc' ||
+            ext.interactiveSandboxDefaultTab === 'quality_iso9001_aci214' ||
+            ext.interactiveSandboxDefaultTab === 'hse_code12_osha'
+              ? ext.interactiveSandboxDefaultTab
+              : 'cost_cashflow_lcca'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? (mode) =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    mode || lesson.recommendedConstructionMode || 'safety_qc'
+                  )
+              : undefined
+          }
+        />
+      )}
+      {ext?.interactiveSandboxType === 'construction_bim_info_lab' && (
+        <ConstructionBimInfoLab
+          langMode={langMode}
+          defaultTab={
+            ext.interactiveSandboxDefaultTab === 'bim_clash_4d' ||
+            ext.interactiveSandboxDefaultTab === 'bim_5d_audit_ws10' ||
+            ext.interactiveSandboxDefaultTab === 'bim_tools_matrix'
+              ? ext.interactiveSandboxDefaultTab
+              : 'bim_cde_iso19650'
+          }
+          onOpenCalculatorMode={
+            onOpenCalculator
+              ? (mode) =>
+                  onOpenCalculator(
+                    'construction_lab',
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    mode || lesson.recommendedConstructionMode || 'takeoff_concrete'
+                  )
+              : undefined
           }
         />
       )}
