@@ -590,6 +590,19 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   'Interactive SDOF, Spectra, Hysteresis, MDOF Eigenanalysis, RHA vs. CQC/SRSS, Pushover, Base Isolation & SSI'
                 )}
               </p>
+              <div dir="ltr" className="mt-1 inline-flex items-center text-[11px] text-teal-800 dark:text-teal-300">
+                <TextbookMath
+                  expr={
+                    state.workbench === 'sdof_free_harmonic' ||
+                    state.workbench === 'sdof_pulse_num' ||
+                    state.workbench === 'eq_spectra' ||
+                    state.workbench === 'inelastic_sdof'
+                      ? 'm\\ddot{u} + c\\dot{u} + ku = -m\\ddot{u}_g(t)'
+                      : '\\mathbf{M}\\ddot{\\mathbf{u}} + \\mathbf{C}\\dot{\\mathbf{u}} + \\mathbf{K}\\mathbf{u} = -\\mathbf{M}\\boldsymbol{\\iota}\\ddot{u}_g(t)'
+                  }
+                  size="sm"
+                />
+              </div>
             </div>
           </div>
 
@@ -718,7 +731,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   patchState({ workbench: wb.id });
                   setTimeIdx(0);
                 }}
-                className={`text-start px-2.5 py-2 rounded-xl border transition-all cursor-pointer flex flex-col gap-0.5 ${
+                className={`text-start px-2.5 py-2 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col gap-0.5 ${
                   active
                     ? 'bg-[#173B59] border-[#173B59] text-white shadow-xs'
                     : 'bg-[#F8FAFC] dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-700 dark:text-slate-200 hover:border-[#D49A42]'

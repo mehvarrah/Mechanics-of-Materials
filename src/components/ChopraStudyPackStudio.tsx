@@ -572,7 +572,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
             {/* Progress Bar */}
             <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full bg-emerald-500 transition-all duration-300"
+                className="h-full bg-emerald-500 transition-[width] duration-300"
                 style={{
                   width: `${activeDeck.length > 0 ? Math.round((deckMasteredCount / activeDeck.length) * 100) : 0}%`,
                 }}
@@ -828,7 +828,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                               onClick={() =>
                                 setChapterAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                               }
-                              className={`min-h-[44px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-all flex items-start gap-2.5 ${
+                              className={`min-h-[44px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-[background-color,border-color,color,box-shadow] flex items-start gap-2.5 ${
                                 isAnswered ? 'cursor-default' : 'cursor-pointer'
                               } ${optionCls}`}
                             >
@@ -1028,7 +1028,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                     key={card.id}
                     type="button"
                     onClick={() => handleSelectExam(card.id)}
-                    className={`text-start p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                    className={`text-start p-3.5 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col justify-between gap-2 ${
                       isSelected
                         ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/35 ring-1 ring-teal-500'
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0e1c2a] hover:border-teal-400'
@@ -1223,7 +1223,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                               onClick={() =>
                                 setExamSelections((prev) => ({ ...prev, [q.id]: optIdx }))
                               }
-                              className={`min-h-[42px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-all flex items-start gap-2 ${
+                              className={`min-h-[42px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-[background-color,border-color,color,box-shadow] flex items-start gap-2 ${
                                 examSubmitted ? 'cursor-default' : 'cursor-pointer'
                               } ${cls}`}
                             >

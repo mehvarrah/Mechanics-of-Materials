@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   BookOpenCheck,
   Box,
@@ -21,7 +21,10 @@ import {
 import { FA_CHAPTERS } from '../data/translations_fa';
 import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
-import { Mechanics3DViewer, mapDiagramTo3DMode } from './Mechanics3DViewer';
+import { mapDiagramTo3DMode } from '../lib/mechanics_3d_mode';
+const Mechanics3DViewer = lazy(() =>
+  import('./Mechanics3DViewer').then((m) => ({ default: m.Mechanics3DViewer }))
+);
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { UniversityFilterStrip } from './UniversityUiPrimitives';
 import { loadValidatedStringArray, saveValidatedJson } from '../lib/safe_storage';
@@ -195,7 +198,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
               </div>
               <div className="h-2 rounded-full bg-[#E8EEF2] dark:bg-[#182C3F] overflow-hidden">
                 <div
-                  className="h-full bg-[#D49A42] transition-all duration-300"
+                  className="h-full bg-[#D49A42] transition-[width] duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -425,14 +428,22 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 </div>
               ) : (
                 <div className="h-[360px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                  <Mechanics3DViewer
-                    mode={mode3D}
-                    diagram={selectedProblem.diagram}
-                    modKey={selectedProblem.modKey}
-                    params={paramValues}
-                    langMode={langMode}
-                    isDarkTheme={theme === 'dark'}
-                  />
+                  <Suspense
+                    fallback={
+                      <div className="h-full bg-slate-100/80 dark:bg-slate-900/60 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                        {langMode === 'en' ? 'Loading 3D model...' : 'در حال بارگذاری مدل سه‌بعدی...'}
+                      </div>
+                    }
+                  >
+                    <Mechanics3DViewer
+                      mode={mode3D}
+                      diagram={selectedProblem.diagram}
+                      modKey={selectedProblem.modKey}
+                      params={paramValues}
+                      langMode={langMode}
+                      isDarkTheme={theme === 'dark'}
+                    />
+                  </Suspense>
                 </div>
               )}
             </div>

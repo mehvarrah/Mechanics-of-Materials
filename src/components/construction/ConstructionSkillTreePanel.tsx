@@ -170,7 +170,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           </div>
           <div className="h-1.5 w-full rounded-full bg-[#E6ECF0] dark:bg-[#1B2F42] overflow-hidden">
             <div
-              className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-all"
+              className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-[width]"
               style={{ width: `${dailyPct}%` }}
             />
           </div>

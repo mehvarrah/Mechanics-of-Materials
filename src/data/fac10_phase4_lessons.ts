@@ -584,7 +584,7 @@ export const FAC10_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
       'Reinforced concrete basics (Faculty 5) & earthwork volumes (Faculty 9)',
     ],
     learningObjectivesFa: [
-      'تفکیک دقیق سه حالت حجم خاک (**درجا `BCM`**، **سست `LCM`** و **کوبیده `CCM`**) در متره گودبرداری، بارگیری کامیون و خاکریزی متراکم.',
+      'تفکیک دقیق سه حالت حجم خاک (**درجا `BCM`**، **سست `LCM`** و **کوبیده `CCM`**) در متره گودبرداری، بارگیری کامیون و خاک‌ریزی متراکم.',
       'اجرای ریزمتره **بتن مگر (نظافت)** و **بتن سازه‌ای** پی، ستون، تیر و دال با حذف کامل همپوشانی گره‌های اتصال (`No Double-Counting`) و محاسبه مقدار سفارش کارخانه.',
       'محاسبه سطح تماس **قالب‌بندی** (`m²`) فقط در وجوه مرطوب بتن تازه، و تنظیم جدول **لیست‌وفر آرماتور (`BBS`)** شامل وزن واحد `d²/162.2`، خم قلاب‌ها و وصله همپوشانی.',
     ],
@@ -1124,7 +1124,7 @@ export const FAC10_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
           lessonId: 'f9_earthwork',
           labelFa: 'دانشکده ۹ · احجام خاکی و تورم/انقباض',
           labelEn: 'Faculty 9 · Earthwork Volumes & Shrink/Swell',
-          relationFa: 'تکمیل فرمول منشوری خاکبرداری با تبدیل BCM/LCM/CCM در کارگاه.',
+          relationFa: 'تکمیل فرمول منشوری خاک‌برداری با تبدیل BCM/LCM/CCM در کارگاه.',
           relationEn: 'Connects prismoidal surveying cuts directly to site haulage conversions.',
           direction: 'bidirectional',
         },
@@ -1735,7 +1735,7 @@ export const FAC10_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
     introductionEn:
       'Technical office engineers frequently take off beyond building superstructures—covering access roadways, utility trenches, and building MEP systems. Highway take-off tracks station chainages, water/sewer trenches depend on DN pipe diameters and depth tiers, and HVAC/electrical QTO converts perimeter ductwork and vertical cable drops into purchasable tonnage and coil lengths.',
     conceptualExplanationFa: [
-      'در **متره پروژه‌های خطی راهسازی**، حجم خاکبرداری و خاکریزی میان دو پروفیل عرضی متوالی به فاصله $L$ در برآوردهای دفتر فنی با روش **میانگین مساحت دو سر (`Average End Area`)** برابر $V = L\\cdot(A_1 + A_2)/2$ محاسبه و در قوس‌های تند با **فرمول منشوری (`Prismoidal`)** تصحیح می‌شود. لایه‌های روسازی (`Subbase`، `Base`) بر حسب مترمکعب کوبیده و **آسفالت گرم** در بسیاری از فهارس بر حسب **تن** (`مساحت × ضخامت × چگالی`) صورت‌وضعیت می‌گردد.',
+      'در **متره پروژه‌های خطی راهسازی**، حجم خاک‌برداری و خاک‌ریزی میان دو پروفیل عرضی متوالی به فاصله $L$ در برآوردهای دفتر فنی با روش **میانگین مساحت دو سر (`Average End Area`)** برابر $V = L\\cdot(A_1 + A_2)/2$ محاسبه و در قوس‌های تند با **فرمول منشوری (`Prismoidal`)** تصحیح می‌شود. لایه‌های روسازی (`Subbase`، `Base`) بر حسب مترمکعب کوبیده و **آسفالت گرم** در بسیاری از فهارس بر حسب **تن** (`مساحت × ضخامت × چگالی`) صورت‌وضعیت می‌گردد.',
       'در **ترانشه‌کشی آب و فاضلاب**، پیمانکار نمی‌تواند عرض ترانشه را دلخواه گشاد کند و صورت‌وضعیت بگیرد؛ در فهارس بهای خطوط انتقال و شبکه توزیع آب، حداکثر **عرض مجاز گودبرداری ترانشه** بر حسب قطر اسمی لوله (`DN`) و نیاز به مهاربندی (`شمع‌کوبی و سپرکوبی`) تعریف شده است. همچنین آدم‌روها (`Manhole`) بر حسب قطر و بازه عمقی طبقه‌بندی می‌شوند.',
       'در **متره تأسیسات مکانیکی (لوله‌کشی و کانال هوا)**، لوله با متراژ طولی به تفکیک جنس و قطر و زانو/سه‌راهی اندازه‌گیری می‌شود؛ اما **کانال‌های چهارگوش گالوانیزه** در دفتر فنی ابتدا بر حسب **مساحت ورق (`محیط مقطع 2(W+H) × طول`)** استخراج و سپس در جرم واحد ورق (`kg/m²` متناسب با شماره گِیج ورق) به اضافه پرت درز و فلنج (معمولاً ۱۰٪ تا ۱۵٪) به **کیلوگرم** تبدیل می‌گردند.',
       'در **متره تأسیسات برقی** (`فصل‌های کابل، سیم و سینی کابل`)، خطای پرتکرار خواندن طول افقی روی پلان دو‌بعدی و **فراموش‌کردن سقوط‌های عمودی (`Vertical Drops`)** تا ارتفاع کلیدها (`+1.20 m`)، پریزها (`+0.30 m`)، تابلوها و طول سربندی داخل تابلو است!',
@@ -1844,7 +1844,7 @@ export const FAC10_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
     exercises: [
       {
         id: 'f10_qto4_ex1',
-        questionFa: 'دو مقطع عرضی خاکبرداری راه به فاصله `25 m` دارای مساحت‌های `A_1 = 18.4 m²` و `A_2 = 26.8 m²` هستند. حجم خاکبرداری درجا بین دو ایستگاه با روش میانگین دو سر چند `BCM` است؟',
+        questionFa: 'دو مقطع عرضی خاک‌برداری راه به فاصله `25 m` دارای مساحت‌های `A_1 = 18.4 m²` و `A_2 = 26.8 m²` هستند. حجم خاک‌برداری درجا بین دو ایستگاه با روش میانگین دو سر چند `BCM` است؟',
         questionEn: 'Two consecutive roadway cut cross-sections spaced `25 m` apart have areas `18.4 m²` and `26.8 m²`. Compute bank excavation volume (`BCM`) using Average End Area.',
         solutionFa: 'میانگین مساحت برابر $(18.4 + 26.8)/2 = 22.6\\;\\text{m}^2$ و حجم برابر $22.6 \\times 25 = 565.0\\;\\text{BCM}$.',
         solutionEn: 'Mean area is $(18.4 + 26.8)/2 = 22.6\\;\\text{m}^2$, yielding $22.6 \\times 25 = 565.0\\;\\text{BCM}$.',
@@ -2069,7 +2069,7 @@ export const FAC10_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
           contextEn: 'Hypothetical municipal water-main utility trench billing audit',
           isHypothetical: true,
           standardBasis: 'مقدمه فصل حفاری ترانشه فهرست‌بهای آب و فاضلاب ۱۴۰۴',
-          problemFa: 'پیمانکار لوله‌گذاری با باکت پهن‌تر از استاندارد (`1.50 m` به‌جای عرض قراردادی `1.10 m`) حفاری کرده و درخواست پرداخت خاکبرداری و شن پرکننده متناسب با `1.50 m` داشت.',
+          problemFa: 'پیمانکار لوله‌گذاری با باکت پهن‌تر از استاندارد (`1.50 m` به‌جای عرض قراردادی `1.10 m`) حفاری کرده و درخواست پرداخت خاک‌برداری و شن پرکننده متناسب با `1.50 m` داشت.',
           problemEn: 'A utility subcontractor excavated `1.50 m` wide instead of the contractual `1.10 m` width cap and billed extra trench excavation and granular backfill accordingly.',
           solutionSummaryFa: 'ارجاع به جدول عرض مجاز حفاری ترانشه در مقدمه فصل فهرست‌بها و تعدیل احجام صورت‌وضعیت به عرض قراردادی `1.10 m`.',
           solutionSummaryEn: 'Enforced published contractual trench width tables in the billing audit, resetting payable excavation and bedding widths to `1.10 m`.',

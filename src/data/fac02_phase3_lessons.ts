@@ -143,7 +143,7 @@ export const FAC02_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Hierarchical structural load path (Slab → Beam → Column → Footing → Soil) paired with global coordinate and bending sign conventions.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'نمای پل و سازه مهندسی با ترکیب سیستم‌های باربر (عرشه، تیر و پایه)',
         titleEn: 'Bridge & Civil Structural System Showing Deck, Girder & Pier Load Transfer',
         captionFa: 'تصویر واقعی زیرساخت عمرانی جهت شهود مسیر انتقال بار از عرشه به شاه‌تیرها و پایه‌ها.',
@@ -151,7 +151,7 @@ export const FAC02_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'مدل آزمایشگاهی خمش تیر و بررسی تغییرشکل تحت بار متمرکز',
         titleEn: 'Laboratory Beam Bending Setup Demonstrating Support Restraints & Deflection',
         captionFa: 'نمایش واقعی اثر نوع تکیه‌گاه و بار متمرکز روی خمش تیر که در تحلیل سازه مدل‌سازی می‌شود.',
@@ -825,7 +825,7 @@ export const FAC02_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Integrated prerequisites chain: vector decomposition, Free-Body Diagram, and load-shear-moment-deflection ODEs.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_tensile_utm_specimen.jpg',
+        src: '/images/mechanics/mech_tensile_utm_specimen.webp',
         titleFa: 'دستگاه آزمایش کشش برای اندازه‌گیری قانون هوک، تنش تسلیم و مدول الاستیسیته $E$',
         titleEn: 'Universal Testing Machine Measuring Hooke Law & Young Modulus $E$',
         captionFa: 'خروجی شیب نمودار خطی همین آزمایش ($E = \\sigma/\\varepsilon$) مستقیماً در سختی اعضا ($EA, EI$) استفاده می‌شود.',
@@ -1013,7 +1013,7 @@ export const FAC02_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
           id: 'cs_sa102_units',
           titleFa: 'درس‌آموخته خطای مقیاس واحد در مدل‌های تحلیلی و عددی',
           titleEn: 'Case Lesson: Unit Mismatch Pitfalls in Structural Calculation',
-          contextFa: 'مرور مهندسی (درس‌آموخته عمومی خطاهای مدلسازی)',
+          contextFa: 'مرور مهندسی (درس‌آموخته عمومی خطاهای مدل‌سازی)',
           contextEn: 'General Engineering Verification Lesson',
           isHypothetical: true,
           standardBasis: 'کنترل مستقل دستی در برابر خروجی نرم‌افزار',

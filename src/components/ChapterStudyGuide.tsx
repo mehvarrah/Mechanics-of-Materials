@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -21,6 +21,7 @@ import { MECHANICS_CHAPTER_VISUALS } from '../data/mechanics_chapter_visuals';
 import type { LangMode } from './ChapterSandbox';
 import { MechanicsChapterDiagram } from './MechanicsChapterDiagram';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
 
 interface ChapterStudyGuideProps {
   chapterMeta: ChapterRichMeta;
@@ -30,7 +31,7 @@ interface ChapterStudyGuideProps {
 
 type StudyTab = 'concepts' | 'method' | 'pitfalls' | 'conventions';
 
-export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
+export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
   chapterMeta,
   langMode,
   compactHeader = false,
@@ -169,8 +170,8 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                           <img
                             src={visualPack.photo.src}
                             alt={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                            {...getImageDeliveryAttrs('below_fold_figure', 'engineering_4_3')}
                             referrerPolicy="no-referrer"
-                            loading="eager"
                             onError={() =>
                               setFailedImages((prev) => ({ ...prev, [visualPack.photo.src]: true }))
                             }
@@ -517,7 +518,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
                           dir="ltr"
                           className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                         >
-                          <TextbookMath expr={sec.formula} displayMode size="sm" />
+                          <TextbookMath expr={sec.formula} displayMode size="sm" defer />
                         </div>
                       )}
 
@@ -826,6 +827,7 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
               <img
                 src={visualPack.photo.src}
                 alt={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
+                {...getImageDeliveryAttrs('lightbox', 'engineering_4_3')}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
@@ -840,4 +842,5 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = ({
       )}
     </section>
   );
-};
+});
+ChapterStudyGuide.displayName = 'ChapterStudyGuide';

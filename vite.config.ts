@@ -1,11 +1,28 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { optimizeKatexCss } from './src/lib/katex_css_optimizer';
+
+function katexFontOptimizerPlugin(): Plugin {
+  return {
+    name: 'katex-font-optimizer',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id.includes('katex') && id.endsWith('.css')) {
+        return {
+          code: optimizeKatexCss(code),
+          map: null,
+        };
+      }
+      return null;
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [katexFontOptimizerPlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

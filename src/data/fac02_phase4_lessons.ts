@@ -134,7 +134,7 @@ export const FAC02_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Vertically aligned loading, SFD $V(x)$, BMD $M(x)$ (bottom tension $+$), and elastic curve $y(x)$ with end slope $\\theta_A$.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'آزمایشگاه خمش تیر تحت بار نقطه‌ای و سنجش تغییرشکل',
         titleEn: 'Laboratory Flexural Beam Test Rig Showing Load & Elastic Curvature',
         captionFa: 'مشاهده فیزیکی خمش لبخندی ($+M$) و تراز خیز وسط دهانه در مقایسه با محور بدون بار اولیه.',
@@ -699,7 +699,7 @@ export const FAC02_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Method of Joints (2 eqns), Ritter section cut ($\\le 3$ unknowns), zero-force bar detection, and explicit Tension/Compression callouts.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_axial_clevis_test.jpg',
+        src: '/images/mechanics/mech_axial_clevis_test.webp',
         titleFa: 'آزمایشگاه اتصال مفصلی دوصله‌ای و محور انتقال نیروی کششی/فشاری',
         titleEn: 'Pinned Clevis & Axial Bar Test Rig Demonstrating Two-Force Member Action',
         captionFa: 'اتصال پین ایده‌آل اجازه دوران می‌دهد تا نیرو تنها در راستای محور میله (کشش یا فشار خالص) منتقل شود.',
@@ -1169,7 +1169,7 @@ export const FAC02_PHASE4_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Determinate 3-hinged portal frame vs. 3-hinged arch ($r=4,c=1 \\Rightarrow D_s=0$) illustrating crown hinge $M_C=0$ and horizontal thrust $H$.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'سازه پل و اعضای ترکیبی قاب-قوس تحت فشار محوری و خمش',
         titleEn: 'Real Civil Bridge Structure Combining Frame & Arch Axial-Flexural Members',
         captionFa: 'در پل‌های واقعی، انتقال هم‌زمان نیروی محوری، برش و لنگر در گره‌ها و پایه‌های رانش‌گیر طراحی مقطع را تعیین می‌کند.',

@@ -132,7 +132,7 @@ export function normalizeEngineeringText(raw: string): string {
 const STOPWORDS = new Set<string>([
   // Persian high-frequency function words & question markers
   'در', 'از', 'با', 'به', 'که', 'را', 'این', 'ان', 'است', 'هست', 'نیست', 'بود', 'شد', 'شود',
-  'می', 'میشود', 'میشه', 'باید', 'نباید', 'برای', 'یک', 'یا', 'تا', 'بر', 'هم', 'اما', 'ولی',
+  'می', 'می‌شود', 'میشه', 'باید', 'نباید', 'برای', 'یک', 'یا', 'تا', 'بر', 'هم', 'اما', 'ولی',
   'اگر', 'چون', 'پس', 'هر', 'همه', 'هیچ', 'فقط', 'تنها', 'بین', 'روی', 'زیر', 'پیش', 'بعد',
   'چیست', 'چطور', 'چگونه', 'چقدر', 'چقدره', 'چند', 'چنده', 'کدام', 'کجا', 'چرا', 'ایا', 'آیا',
   'من', 'تو', 'ما', 'شما', 'انها', 'خود', 'دارد', 'دارند', 'دارم', 'کنم', 'کنید', 'کنند', 'بشم',
@@ -186,7 +186,7 @@ const PRECISION_SYNONYM_GROUPS: string[][] = [
   ['4311', 'epc', '5490', '1403/370309', '370309', 'fidic', 'پیمان', 'قرارداد', 'مناقصه', 'دوپاکتی'],
   ['تاخیر', 'ادعا', 'تمدید مدت', 'eot', 'scl', 'claim', 'concurrent', 'هم زمان', 'ماده 30', 'ماده 50', 'خسارت تاخیر'],
   ['متره', 'ریزمتره', 'میلگرد', 'ارماتور', 'لیست وفر', 'bbs', 'qto', '162.2', 'قالب', 'قالب بندی', 'بتن', 'خاکی', 'bcm', 'lcm', 'ccm'],
-  ['cpm', 'pdm', 'aon', 'pert', 'مسیر بحرانی', 'شناوری', 'شناوری ازاد', 'شناوری کل', 'گانت', 'زمانبندی', 'تسطیح منابع', 'smoothing', 'leveling'],
+  ['cpm', 'pdm', 'aon', 'pert', 'مسیر بحرانی', 'شناوری', 'شناوری ازاد', 'شناوری کل', 'گانت', 'زمان‌بندی', 'تسطیح منابع', 'smoothing', 'leveling'],
   ['evm', 'ارزش کسب شده', 'cpi', 'spi', 'eac', 'tcpi', 'bac', 'منحنی s', 'انحراف هزینه'],
   ['نشریه 55', 'تجدیدنظر سوم', '1403/569450', '569450', '1383', 'روش اجرا', 'نقاط توقف', 'itp', 'ncr'],
   ['مبحث 12', 'ایمنی', 'hse', 'trir', 'ltifr', 'osha', 'ویرایش پنجم', '1392', 'گودبرداری', 'حفاظت'],
@@ -618,13 +618,13 @@ function trySolveNaturalLanguageQuery(nq: string): InlineSolverOutcome | null {
     }
   }
 
-  // 6) BCM / LCM / CCM Earthwork volume conversion (e.g. "خاکبرداری 300 متر مکعب درجا با تورم 25 درصد")
+  // 6) BCM / LCM / CCM Earthwork volume conversion (e.g. "خاک‌برداری 300 متر مکعب درجا با تورم 25 درصد")
   if (
-    (nq.includes('خاکبرداری') || nq.includes('خاکریزی') || nq.includes('bcm') || nq.includes('lcm') || nq.includes('تورم')) &&
+    (nq.includes('خاک‌برداری') || nq.includes('خاک‌ریزی') || nq.includes('bcm') || nq.includes('lcm') || nq.includes('تورم')) &&
     /\d/.test(nq)
   ) {
     const bcm =
-      extractLabeledNumber(nq, ['خاکبرداری', 'درجا', 'حجم', 'bcm']) ??
+      extractLabeledNumber(nq, ['خاک‌برداری', 'درجا', 'حجم', 'bcm']) ??
       parseNumMatch(nq.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:متر\s*مکعب|m3|bcm)/)?.[1]);
     if (bcm !== null && bcm > 0) {
       const swellPct = extractLabeledNumber(nq, ['تورم', 'پوک', 'swell']) ?? 25;
@@ -638,7 +638,7 @@ function trySolveNaturalLanguageQuery(nq: string): InlineSolverOutcome | null {
         answerFa: `برای ${bcm} مترمکعب خاک درجا (BCM) با ضریب تورم ${swellPct}% و انقباض ${shrinkPct}%، حجم سست جهت حمل (LCM) برابر ${lcm.toFixed(1)} مترمکعب (حدود ${truckTrips12} سرویس کامیون ۱۲مترمکعبی) و حجم کوبیده‌شده (CCM) برابر ${ccm.toFixed(1)} مترمکعب است.`,
         answerEn: `For ${bcm} BCM with ${swellPct}% swell and ${shrinkPct}% shrinkage: Loose volume for haulage is ${lcm.toFixed(1)} LCM (~${truckTrips12} × 12 m³ truck loads) and compacted fill volume is ${ccm.toFixed(1)} CCM.`,
         bulletPointsFa: [
-          `مبنای صورت‌وضعیت فهرست‌بها (فصل ۰۳ ابنیه — خاکبرداری ماشینی): حجم هندسی درجا ($BCM = ${bcm}\\text{ m}^3$)، نه حجم کامیون!`,
+          `مبنای صورت‌وضعیت فهرست‌بها (فصل ۰۳ ابنیه — خاک‌برداری ماشینی): حجم هندسی درجا ($BCM = ${bcm}\\text{ m}^3$)، نه حجم کامیون!`,
           `مبنای برآورد ناوگان حمل و کمپرسی: حجم سست ($LCM = ${lcm.toFixed(1)}\\text{ m}^3$).`,
         ],
         bulletPointsEn: [
@@ -655,7 +655,7 @@ function trySolveNaturalLanguageQuery(nq: string): InlineSolverOutcome | null {
             { labelFa: 'سرویس کامیون ۱۲m³', labelEn: '12m³ Truck Loads', value: `${truckTrips12}`, status: 'warn' },
           ],
         },
-        trapAlertFa: 'دام متره: صورت‌وضعیت کردن خاکبرداری بر اساس تعداد سرویس کامیون (LCM) به جای پروفیل برداشت نقشه‌برداری (BCM) باعث خطای ۲۵ تا ۳۵ درصدی اضافه پرداخت می‌شود.',
+        trapAlertFa: 'دام متره: صورت‌وضعیت کردن خاک‌برداری بر اساس تعداد سرویس کامیون (LCM) به جای پروفیل برداشت نقشه‌برداری (BCM) باعث خطای ۲۵ تا ۳۵ درصدی اضافه پرداخت می‌شود.',
         trapAlertEn: 'QTO Trap: Paying excavation by truck-count (LCM) instead of surveyed bank cross-sections (BCM) overbills by 25–35%.',
         recommendedCalculatorMode: 'takeoff_concrete',
         preferLessonIds: ['f10_takeoff', 'f10_pricelist_1404'],
@@ -821,7 +821,7 @@ const VERIFIED_GUARDRAILS: GuardrailRule[] = [
       'Within the verified offline registry, the latest complete authoritative base unit price lists are the 1404 SH editions (issued 1403/12/29; Building 1403/742948 plus 7 sibling trades). Because full 1405 issuance experienced approval delay, this assistant never invents unverified 1405 circular numbers or unit rates.',
     bulletPointsFa: [
       'کدهای معتبر فعلی ۱۴۰۴: ابنیه ۱۴۰۳/۷۴۲۹۴۸، راه ۷۴۴۴۶۱، مکانیک ۷۴۳۵۹۳، برق ۷۴۳۷۱۶، خطوط آب ۷۴۴۰۷۰، توزیع ۷۴۳۲۴۴، فاضلاب ۷۴۴۱۵۰، آبیاری ۷۴۳۱۶۹.',
-      'چیدمان فصل‌های کلیدی ابنیه ۱۴۰۴: فصل ۰۱ تخریب، فصل ۰۲ خاکبرداری دستی، فصل ۰۳ خاکبرداری ماشینی، فصل ۰۵/۰۶ قالب‌بندی چوبی و فلزی، فصل ۰۷ آرماتوربندی (تفکیک ≤۱۰ و ≥۱۲mm)، فصل ۰۸ بتن درجا و پیوست تجهیز کارگاه.',
+      'چیدمان فصل‌های کلیدی ابنیه ۱۴۰۴: فصل ۰۱ تخریب، فصل ۰۲ خاک‌برداری دستی، فصل ۰۳ خاک‌برداری ماشینی، فصل ۰۵/۰۶ قالب‌بندی چوبی و فلزی، فصل ۰۷ آرماتوربندی (تفکیک ≤۱۰ و ≥۱۲mm)، فصل ۰۸ بتن درجا و پیوست تجهیز کارگاه.',
       'برای استعلام آخرین ابلاغ‌های بعدی پس از تاریخ بازبینی، صرفاً به درگاه رسمی nezamfanni.ir مراجعه شود.',
     ],
     bulletPointsEn: [

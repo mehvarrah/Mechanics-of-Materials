@@ -1090,7 +1090,7 @@ export const FAC12_TRACK_B_LESSONS: Record<string, StandardUniversityLesson> = {
       'Compare Riemann, Trapezoidal, and Simpson 1/3 numerical integration inside the interactive Integral Lab.',
     ],
     introductionFa:
-      'تقریباً هر کمیت «کلی یا تجمعی» در مهندسی عمران، یک انتگرال معین است: وقتی فشار آب پشت سد با عمق خطی زیاد می‌شود ($p = \\gamma y$)، نیروی کل روی بدنه سد جمع نیروهای بی‌نهایت نوار افقی نازک است ($F = \\int_0^H \\gamma y b\\,dy$). حجم کل آب سیلاب که از یک رودخانه می‌گذرد مساحت زیر هیدروگراف دبی-زمان است ($V = \\int Q(t)\\,dt$). حجم خاکبرداری راه، مرکز سطح مقاطع، ممان اینرسی $I = \\int y^2\\,dA$ و انرژی کرنشی تیر همگی جلوه‌های مهندسی همین درس هستند.',
+      'تقریباً هر کمیت «کلی یا تجمعی» در مهندسی عمران، یک انتگرال معین است: وقتی فشار آب پشت سد با عمق خطی زیاد می‌شود ($p = \\gamma y$)، نیروی کل روی بدنه سد جمع نیروهای بی‌نهایت نوار افقی نازک است ($F = \\int_0^H \\gamma y b\\,dy$). حجم کل آب سیلاب که از یک رودخانه می‌گذرد مساحت زیر هیدروگراف دبی-زمان است ($V = \\int Q(t)\\,dt$). حجم خاک‌برداری راه، مرکز سطح مقاطع، ممان اینرسی $I = \\int y^2\\,dA$ و انرژی کرنشی تیر همگی جلوه‌های مهندسی همین درس هستند.',
     introductionEn:
       'Nearly every cumulative quantity in civil engineering is a definite integral: hydrostatic dam thrust sums horizontal pressure strips ($\\int_0^H \\gamma y b\\,dy$), flood runoff sums discharge over time ($\\int Q(t)\\,dt$), and section inertia sums $y^2\\,dA$. Explore exact vs. numerical sums directly in the Integral Lab below.',
     conceptualExplanationFa: [
@@ -1318,7 +1318,7 @@ export const FAC12_TRACK_B_LESSONS: Record<string, StandardUniversityLesson> = {
           lessonId: 'f9_volumes',
           labelFa: 'محاسبه مساحت و حجم عملیات خاکی (fac09)',
           labelEn: 'Earthwork Areas & Volumes (fac09)',
-          relationFa: 'کاربرد قواعد ذوزنقه‌ای و سیمپسون در احجام خاکبرداری/خاکریزی.',
+          relationFa: 'کاربرد قواعد ذوزنقه‌ای و سیمپسون در احجام خاک‌برداری/خاک‌ریزی.',
           relationEn: 'Trapezoidal and Simpson prismoidal earthwork volume formulas.',
           direction: 'application',
         },

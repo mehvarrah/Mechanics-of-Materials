@@ -446,7 +446,7 @@ export const FAC12_TRACK_G_LESSONS: Record<string, StandardUniversityLesson> = {
       'Apply and compare Trapezoid, Simpson $1/3$, and Gauss-Legendre quadrature for earthwork volumes and FEM stiffness matrices.',
     ],
     introductionFa:
-      'در پروژه‌های واقعی عمران، داده‌ها به شکل فرمول تحلیلی نیستند بلکه به شکل **جدول اعداد گسسته** در اختیار ما هستند: مساحت مقاطع عرضی جاده در کیلومتراژهای ۲۰متری، شتاب‌نگاشت زلزله هر $0.005$ ثانیه، یا مقادیر ضرایب آیین‌نامه‌ای! درون‌یابی، مشتق‌گیری عددی و انتگرال‌گیری عددی (به‌ویژه انتگرال‌گیری گاوس در المان‌های اجزای محدود) ابزار تبدیل این جداول به حجم خاکبرداری، طیف سرعت/جابه‌جایی و ماتریس سختی المان هستند.',
+      'در پروژه‌های واقعی عمران، داده‌ها به شکل فرمول تحلیلی نیستند بلکه به شکل **جدول اعداد گسسته** در اختیار ما هستند: مساحت مقاطع عرضی جاده در کیلومتراژهای ۲۰متری، شتاب‌نگاشت زلزله هر $0.005$ ثانیه، یا مقادیر ضرایب آیین‌نامه‌ای! درون‌یابی، مشتق‌گیری عددی و انتگرال‌گیری عددی (به‌ویژه انتگرال‌گیری گاوس در المان‌های اجزای محدود) ابزار تبدیل این جداول به حجم خاک‌برداری، طیف سرعت/جابه‌جایی و ماتریس سختی المان هستند.',
     introductionEn:
       'Civil engineers constantly work with discrete tables—highway cross-section areas every 20 m, seismic accelerograms every 0.005 s, and FEM element integrands. Interpolation, finite differences, and numerical quadrature (Trapezoid, Simpson, Gauss-Legendre) turn discrete data into volumes, velocities, and element stiffness matrices.',
     conceptualExplanationFa: [
@@ -496,9 +496,9 @@ export const FAC12_TRACK_G_LESSONS: Record<string, StandardUniversityLesson> = {
       { quantityFa: 'مختصات طبیعی المان FEM', quantityEn: 'FEM Natural Coordinate', siUnit: 'dimensionless', noteFa: 'نماد: $\\xi \\in [-1, 1]$', noteEn: 'Symbol: $\\xi \\in [-1, 1]$' },
     ],
     workedExample: {
-      titleFa: 'مثال (داده آموزشی فرضی): مقایسه ذوزنقه‌ای و سیمپسون در حجم خاکبرداری راه',
+      titleFa: 'مثال (داده آموزشی فرضی): مقایسه ذوزنقه‌ای و سیمپسون در حجم خاک‌برداری راه',
       titleEn: 'Worked Example (Hypothetical): Trapezoid vs. Simpson for Highway Earthwork Volume',
-      givenFa: 'مساحت مقاطع خاکبرداری یک قطعه ۸۰متری راه در فواصل $h = 20\\,\\text{m}$ (داده آموزشی فرضی) برابر $A = [12, 26, 34, 24, 14]\\,\\text{m}^2$ اندازه‌گیری شده است. حجم خاکبرداری را با هر دو روش ذوزنقه‌ای و سیمپسون ۱/۳ حساب کنید.',
+      givenFa: 'مساحت مقاطع خاک‌برداری یک قطعه ۸۰متری راه در فواصل $h = 20\\,\\text{m}$ (داده آموزشی فرضی) برابر $A = [12, 26, 34, 24, 14]\\,\\text{m}^2$ اندازه‌گیری شده است. حجم خاک‌برداری را با هر دو روش ذوزنقه‌ای و سیمپسون ۱/۳ حساب کنید.',
       givenEn: 'Cut cross-section areas along an 80 m road every $h = 20\\,\\text{m}$ are $A = [12, 26, 34, 24, 14]\\,\\text{m}^2$ (hypothetical). Compute volume via Trapezoid and Simpson 1/3.',
       steps: [
         {
@@ -593,7 +593,7 @@ export const FAC12_TRACK_G_LESSONS: Record<string, StandardUniversityLesson> = {
           lessonId: 'f9_volumes',
           labelFa: 'روش ذوزنقه‌ای و سیمپسون در احجام خاکی (fac09)',
           labelEn: 'Earthwork Volumes by Trapezoid & Simpson (fac09)',
-          relationFa: 'محاسبه دقیق حجم خاکبرداری و خاکریزی از مقاطع عرضی جاده',
+          relationFa: 'محاسبه دقیق حجم خاک‌برداری و خاک‌ریزی از مقاطع عرضی جاده',
           relationEn: 'Computing cut-and-fill earthwork volumes from roadway cross-sections',
           direction: 'application',
         },

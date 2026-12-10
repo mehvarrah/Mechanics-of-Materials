@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RotateCcw, Box } from 'lucide-react';
 import {
   ChopraScenarioId,
@@ -15,6 +14,14 @@ import {
   solveHarmonicAndPulse,
   syntheticGroundAccelG,
 } from '../lib/chopra_sim_engine';
+import {
+  createStudioEnvironment,
+  createViewportVisibilityController,
+  createWebGLFrameScheduler,
+  detectSoftwareWebGL,
+  disposeThreeTree,
+  getAdaptivePixelRatio,
+} from '../lib/webgl_lifecycle';
 
 interface Chopra3DViewportProps {
   scenarioId: ChopraScenarioId;
@@ -22,22 +29,6 @@ interface Chopra3DViewportProps {
   isPlaying: boolean;
   simTimeRef: React.MutableRefObject<number>;
   isPersian: boolean;
-}
-
-/** Detect software WebGL rasterizers (SwiftShader / llvmpipe / Mesa) to guard frame rate */
-function detectSoftwareWebGL(): boolean {
-  try {
-    const testCanvas = document.createElement('canvas');
-    const gl =
-      (testCanvas.getContext('webgl2') as WebGLRenderingContext | null) ||
-      (testCanvas.getContext('webgl') as WebGLRenderingContext | null);
-    if (!gl) return true;
-    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-    const rendererStr = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
-    return /swiftshader|llvmpipe|software|mesa|basic render/i.test(rendererStr);
-  } catch {
-    return true;
-  }
 }
 
 /** Build a clean reusable architectural studio floor + grid pedestal */
@@ -102,7 +93,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
     const width = Math.max(300, container.clientWidth);
     const height = Math.max(300, container.clientHeight);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -114,10 +105,9 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
     scene.background = new THREE.Color(isDark ? 0x0f172a : 0xf1f5f9);
     scene.fog = new THREE.Fog(isDark ? 0x0f172a : 0xf1f5f9, 15, 34);
 
-    // Studio IBL environment
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
+    // Studio IBL environment (immediately disposes RoomEnvironment & PMREM)
+    const studioEnv = createStudioEnvironment(renderer, 0.04);
+    scene.environment = studioEnv.texture;
 
     // Warm key + cool hemisphere lighting
     const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.95);
@@ -159,7 +149,7 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
     camera.position.copy(defaultPos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.07;
     controls.minDistance = 4.2;
     controls.maxDistance = 20;
@@ -796,39 +786,26 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
         const h = Math.max(260, entry.contentRect.height);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
         renderer.setSize(w, h);
       }
     });
     ro.observe(container);
 
-    // WebGL context loss guard
-    const handleContextLost = (e: Event) => {
-      e.preventDefault();
-      setWebglFailed(true);
-    };
-    const handleContextRestored = () => {
-      setWebglFailed(false);
-    };
-    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
-    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
-
-    // Zero-GC animation loop with software-WebGL pacing
-    let rafId = 0;
+    // Zero-GC animation loop with software-WebGL fenceSync pacing & visibility pause
     let disposed = false;
+    let contextLost = false;
     let lastNow = performance.now();
-
-    const scheduleNext = (fn: () => void) => {
-      if (isSoftwareGl) {
-        rafId = requestAnimationFrame(() => {
-          if (!disposed) rafId = requestAnimationFrame(fn);
-        });
-      } else {
-        rafId = requestAnimationFrame(fn);
-      }
-    };
+    const scheduler = createWebGLFrameScheduler(renderer, isSoftwareGl);
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || contextLost) return;
+      if (!visibility.isVisible()) {
+        container.dataset.webglActive = 'paused';
+        return;
+      }
+      container.dataset.webglActive = 'true';
+
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastNow) / 1000);
       lastNow = now;
@@ -838,33 +815,63 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
       updateScene(simTimeRef.current, paramsRef.current);
       controls.update();
       renderer.render(scene, camera);
-      scheduleNext(tick);
+
+      if (!disposed && !contextLost && visibility.isVisible()) {
+        scheduler.schedule(tick);
+      }
     };
 
+    const visibility = createViewportVisibilityController(container, (visible) => {
+      if (disposed || contextLost) return;
+      if (visible) {
+        container.dataset.webglActive = 'true';
+        lastNow = performance.now();
+        scheduler.schedule(tick);
+      } else {
+        container.dataset.webglActive = 'paused';
+        scheduler.cancel();
+      }
+    });
+
+    // WebGL context loss guard
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      container.dataset.webglActive = 'lost';
+      scheduler.cancel();
+      setWebglFailed(true);
+    };
+    const handleContextRestored = () => {
+      contextLost = false;
+      setWebglFailed(false);
+      if (!disposed && visibility.isVisible()) {
+        lastNow = performance.now();
+        scheduler.schedule(tick);
+      }
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
+
+    if (!isSoftwareGl) renderer.compile(scene, camera);
     updateScene(simTimeRef.current, paramsRef.current);
-    renderer.render(scene, camera);
-    scheduleNext(tick);
+    if (visibility.isVisible()) {
+      container.dataset.webglActive = 'true';
+      renderer.render(scene, camera);
+      scheduler.schedule(tick);
+    } else {
+      container.dataset.webglActive = 'paused';
+    }
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(rafId);
+      visibility.dispose();
+      scheduler.cancel();
       ro.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       controls.dispose();
-      envTex.dispose();
-      pmrem.dispose();
-      scene.traverse((obj) => {
-        if ((obj as THREE.Mesh).isMesh) {
-          const mesh = obj as THREE.Mesh;
-          mesh.geometry?.dispose();
-          if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((m) => m.dispose());
-          } else {
-            mesh.material?.dispose();
-          }
-        }
-      });
+      disposeThreeTree(scene, { includeShared: true });
+      studioEnv.dispose();
       renderer.dispose();
     };
   }, [scenarioId, simTimeRef]);

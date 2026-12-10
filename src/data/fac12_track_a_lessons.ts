@@ -500,7 +500,7 @@ export const FAC12_TRACK_A_LESSONS: Record<string, StandardUniversityLesson> = {
       'Use lines, distances, circles, and parabolas in analytic geometry for highway curves, Mohr circle geometry, and parabolic cables.',
     ],
     introductionFa:
-      'مهندسی عمران سراسر هندسه، زاویه و نامعادله است. طراحی ایمن یک سازه تقریباً همیشه به شکل یک «نامعادله» بیان می‌شود: تقاضا باید کوچکتر یا مساوی ظرفیت باشد ($D \\le C$). از سوی دیگر، هیچ عضو مایل در خرپا، شیروانی، شیب خاکریزی یا قوس جاده بدون مثلثات و هندسه تحلیلی قابل محاسبه نیست. این درس ارتباط مستقیم میان معادله درجه دوم، دایره، سهمی و نسبت‌های مثلثاتی را با استاتیک، راهسازی و نقشه‌برداری برقرار می‌کند.',
+      'مهندسی عمران سراسر هندسه، زاویه و نامعادله است. طراحی ایمن یک سازه تقریباً همیشه به شکل یک «نامعادله» بیان می‌شود: تقاضا باید کوچکتر یا مساوی ظرفیت باشد ($D \\le C$). از سوی دیگر، هیچ عضو مایل در خرپا، شیروانی، شیب خاک‌ریزی یا قوس جاده بدون مثلثات و هندسه تحلیلی قابل محاسبه نیست. این درس ارتباط مستقیم میان معادله درجه دوم، دایره، سهمی و نسبت‌های مثلثاتی را با استاتیک، راهسازی و نقشه‌برداری برقرار می‌کند.',
     introductionEn:
       'Civil engineering is built on geometry, angles, and inequalities. Safe structural design is always an inequality (Demand $\\le$ Capacity), and every inclined brace, slope, or highway curve depends on trigonometry and analytic geometry. This lesson links quadratics, lines, circles, parabolas, and trigonometric laws directly to statics, highways, and surveying.',
     conceptualExplanationFa: [

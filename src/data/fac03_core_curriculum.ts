@@ -1086,7 +1086,7 @@ export const FAC03_GLOSSARY: GeotechGlossaryTerm[] = [
     termEn: 'Negative Skin Friction (Downdrag)',
     symbol: 'Q_{nf}',
     unit: 'kN',
-    defFa: 'وقتی خاک نرم اطراف شمع بر اثر خاکریزی یا افت آب بیشتر از خود شمع نشست کند، به جای کمک به حمل بار، شمع را به پایین می‌کشد.',
+    defFa: 'وقتی خاک نرم اطراف شمع بر اثر خاک‌ریزی یا افت آب بیشتر از خود شمع نشست کند، به جای کمک به حمل بار، شمع را به پایین می‌کشد.',
     defEn: 'Downward drag exerted on a pile shaft when surrounding compressible soil settles faster than the pile itself.',
     usageExampleFa: 'در طراحی شمع‌های عبوری از خاک رس نرم تحکیم‌نیافته باید بار کشش رو به پایین کنترل شود.',
     usageExampleEn: 'Downdrag must be checked wherever piles penetrate newly filled or consolidating soft clays.',

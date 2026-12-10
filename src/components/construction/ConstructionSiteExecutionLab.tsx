@@ -122,7 +122,7 @@ const PUB55_HOLD_POINTS: HoldPointItem[] = [
     id: 'hp_earth_2',
     trade: 'earth',
     gateType: 'Hold',
-    titleFa: 'کنترل ضخامت لایه (`<= 25 cm`) و تراکم نسبی (`RC`) در هر لایه خاکریزی',
+    titleFa: 'کنترل ضخامت لایه (`<= 25 cm`) و تراکم نسبی (`RC`) در هر لایه خاک‌ریزی',
     titleEn: 'Compacted Lift Thickness (`<= 25 cm`) & Relative Density Test Per Lift',
     clauseNoteFa: 'پیش از ریختن لایه بعدی باید نتیجه پروکتور/مخروط ماسه همان لایه تایید شود تا نشست پنهان رخ ندهد.',
     clauseNoteEn: 'Requires passing field density testing before placing subsequent lifts.',

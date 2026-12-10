@@ -1,5 +1,6 @@
 import React from 'react';
 import type { FacultyId } from '../data/university_faculties';
+import { scheduleIosCardSpotlight } from '../lib/motion_preferences';
 
 export type FacultyEmblemSize = 'sm' | 'md' | 'lg';
 
@@ -414,15 +415,12 @@ const SIZE_CLASSES: Record<FacultyEmblemSize, { box: string; svg: string }> = {
 };
 
 /**
- * Zero-re-render pointer spotlight tracker for `.ios-entry-card` surfaces.
- * Updates CSS custom properties directly on the DOM node only for fine pointers (mouse/trackpad).
+ * Zero-re-render, RAF-coalesced pointer spotlight tracker for `.ios-entry-card` surfaces.
+ * Updates CSS custom properties at most once per animation frame only for fine pointers
+ * (mouse/trackpad) and skips work completely under `prefers-reduced-motion: reduce`.
  */
 export const handleIosCardPointerMove = (e: React.PointerEvent<HTMLElement>): void => {
-  if (e.pointerType !== 'mouse') return;
-  const el = e.currentTarget;
-  const rect = el.getBoundingClientRect();
-  el.style.setProperty('--ios-mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-  el.style.setProperty('--ios-my', `${(e.clientY - rect.top).toFixed(1)}px`);
+  scheduleIosCardSpotlight(e);
 };
 
 /**

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   Activity,
   ChevronDown,
@@ -19,7 +18,16 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath } from './TextbookMath';
 import { CantileverVideoReplica } from './CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from './TopicAnimationPlayer';
-import { detectSoftwareWebGL } from '../lib/webgl_detect';
+import {
+  createStudioEnvironment,
+  createUiProgressThrottler,
+  createViewportVisibilityController,
+  createWebGLFrameScheduler,
+  detectSoftwareWebGL,
+  disposeThreeTree,
+  getAdaptivePixelRatio,
+  markSharedMaterials,
+} from '../lib/webgl_lifecycle';
 
 export type AnimationSceneId = 'tension_comp' | 'cantilever' | 'cross_section' | 'material_lab';
 export type LabSubMode = 'dual_utm' | 'rc_flow';
@@ -257,21 +265,6 @@ function createBasePlinth(
   return g;
 }
 
-function disposeGroup(root: THREE.Object3D) {
-  const geos = new Set<THREE.BufferGeometry>();
-  const mats = new Set<THREE.Material>();
-  root.traverse((obj) => {
-    const mObj = obj as THREE.Mesh | THREE.Line | THREE.Points;
-    if (mObj.geometry) geos.add(mObj.geometry);
-    if (mObj.material) {
-      const arr = Array.isArray(mObj.material) ? mObj.material : [mObj.material];
-      arr.forEach((m) => m && mats.add(m));
-    }
-  });
-  geos.forEach((g) => g.dispose());
-  mats.forEach((m) => m.dispose());
-}
-
 const SCENE_TABS: Array<{
   id: AnimationSceneId;
   fa: string;
@@ -335,6 +328,8 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
 
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const camResetTickRef = useRef<number>(0);
+  const lastEmittedProgressRef = useRef<number>(Number.NaN);
+  const syncExternalLoopRef = useRef<(() => void) | null>(null);
 
   const stateRef = useRef({
     activeScene,
@@ -354,15 +349,22 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     stateRef.current.activeScene = activeScene;
     stateRef.current.labSubMode = labSubMode;
     stateRef.current.isPlaying = isPlaying;
-    stateRef.current.progress = progress;
+    if (Math.abs(progress - lastEmittedProgressRef.current) > 1e-6) {
+      stateRef.current.progress = progress;
+    }
     stateRef.current.speed = speed;
     stateRef.current.loadPosition = loadPosition;
     stateRef.current.momentLevel = momentLevel;
     stateRef.current.shearLevel = shearLevel;
-    stateRef.current.isExternalReplicaActive = Boolean(selectedChapterAnim || activeScene === 'cantilever');
+    const nextExternal = Boolean(selectedChapterAnim || activeScene === 'cantilever');
+    const externalChanged = stateRef.current.isExternalReplicaActive !== nextExternal;
+    stateRef.current.isExternalReplicaActive = nextExternal;
     stateRef.current.isDark = theme
       ? theme === 'dark'
       : typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+    if (externalChanged) {
+      syncExternalLoopRef.current?.();
+    }
   }, [activeScene, labSubMode, isPlaying, progress, speed, loadPosition, momentLevel, shearLevel, theme, selectedChapterAnim]);
 
   const handleResetCamera = () => {
@@ -435,7 +437,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -455,11 +457,9 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     let lastDark = stateRef.current.isDark;
     applyBackground(lastDark);
 
-    // Mandatory studio environment reflections
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
+    // Mandatory studio environment reflections (disposes RoomEnvironment + PMREM immediately)
+    const studioEnv = createStudioEnvironment(renderer, 0.04);
+    scene.environment = studioEnv.texture;
 
     const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.1, 80);
     const initPreset = CAMERA_PRESETS[stateRef.current.activeScene];
@@ -578,6 +578,19 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     const sparkMat = new THREE.MeshBasicMaterial({
       color: 0xfdba74,
     });
+    const sharedTextures = new Set<unknown>([steelTex, concreteTex, gridTex]);
+    markSharedMaterials(
+      floorMat,
+      darkFrameMat,
+      brushedGripMat,
+      concreteMat,
+      boltMat,
+      tensionArrowMat,
+      compArrowMat,
+      loadArrowMat,
+      rebarMat,
+      sparkMat
+    );
 
     const stageRoot = new THREE.Group();
     scene.add(stageRoot);
@@ -589,7 +602,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     // SCENE BUILDER
     // =======================================================================
     const buildActiveStage = (sceneId: AnimationSceneId, subMode: LabSubMode) => {
-      disposeGroup(stageRoot);
+      disposeThreeTree(stageRoot, { includeShared: false, excludeTextures: sharedTextures });
       stageRoot.clear();
 
       // ---------------------------------------------------------------------
@@ -1304,9 +1317,12 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
     let builtKey = '';
     let lastResetCounter = 0;
     let simElapsed = 0;
-    let frameId = 0;
     let disposed = false;
+    let contextLost = false;
     let lastTime = performance.now();
+
+    const scheduler = createWebGLFrameScheduler(renderer, isSoftwareGl);
+    const progressThrottler = createUiProgressThrottler(66, 0.04);
 
     const syncStageIfChanged = () => {
       const key = `${stateRef.current.activeScene}|${stateRef.current.labSubMode}`;
@@ -1317,36 +1333,19 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
         camGoalPos.set(...preset.pos);
         camGoalTarget.set(...preset.target);
         camTransitionActive = true;
+        progressThrottler.reset();
       }
     };
     syncStageIfChanged();
 
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
-      if (!sync) {
-        frameId = window.setTimeout(cb, 80);
+    const tick = () => {
+      if (disposed || contextLost) return;
+      if (!visibility.isVisible() || stateRef.current.isExternalReplicaActive) {
+        container.dataset.webglActive = 'paused';
         return;
       }
-      gl.flush();
-      const poll = () => {
-        if (disposed) {
-          gl.deleteSync(sync);
-          return;
-        }
-        const status = gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (status === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
-        }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
+      container.dataset.webglActive = 'true';
 
-    const tick = () => {
-      if (disposed) return;
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -1378,32 +1377,67 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
         }
       }
 
-      if (!stateRef.current.isExternalReplicaActive) {
-        if (stateRef.current.isPlaying) {
-          simElapsed += dt * stateRef.current.speed;
-          const nextP = (simElapsed * 0.18) % 1;
-          stateRef.current.progress = nextP;
+      if (stateRef.current.isPlaying) {
+        simElapsed += dt * stateRef.current.speed;
+        const nextP = (simElapsed * 0.18) % 1;
+        stateRef.current.progress = nextP;
+        if (progressThrottler.shouldEmit(nextP, now)) {
+          lastEmittedProgressRef.current = nextP;
           setProgress(nextP);
-        } else {
-          simElapsed += dt * 0.4;
         }
-
-        activeUpdater(stateRef.current.progress, dt, simElapsed);
-        controls.update();
-        renderer.render(scene, camera);
+      } else {
+        simElapsed += dt * 0.4;
       }
 
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = requestAnimationFrame(tick);
+      activeUpdater(stateRef.current.progress, dt, simElapsed);
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (!disposed && !contextLost && visibility.isVisible() && !stateRef.current.isExternalReplicaActive) {
+        scheduler.schedule(tick);
       }
     };
+
+    const syncLoopState = () => {
+      if (disposed || contextLost) return;
+      if (visibility.isVisible() && !stateRef.current.isExternalReplicaActive) {
+        container.dataset.webglActive = 'true';
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      } else {
+        container.dataset.webglActive = 'paused';
+        scheduler.cancel();
+      }
+    };
+    syncExternalLoopRef.current = syncLoopState;
+
+    const visibility = createViewportVisibilityController(container, () => {
+      syncLoopState();
+    });
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      container.dataset.webglActive = 'lost';
+      scheduler.cancel();
+      setWebglUnavailable(true);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglUnavailable(false);
+      syncLoopState();
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
-    tick();
+    if (visibility.isVisible() && !stateRef.current.isExternalReplicaActive) {
+      tick();
+    } else {
+      container.dataset.webglActive = 'paused';
+    }
 
     const onResize = () => {
       if (!container || disposed) return;
@@ -1411,23 +1445,34 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
       const h = Math.max(260, container.clientHeight || 390);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
 
     return () => {
       disposed = true;
+      syncExternalLoopRef.current = null;
       window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      visibility.dispose();
+      scheduler.cancel();
       controls.dispose();
-      disposeGroup(stageRoot);
-      floorMesh.geometry.dispose();
-      floorMat.dispose();
+      disposeThreeTree(scene, { includeShared: true, excludeTextures: sharedTextures });
+      darkFrameMat.dispose();
+      brushedGripMat.dispose();
+      concreteMat.dispose();
+      boltMat.dispose();
+      tensionArrowMat.dispose();
+      compArrowMat.dispose();
+      loadArrowMat.dispose();
+      rebarMat.dispose();
+      sparkMat.dispose();
       steelTex.dispose();
       concreteTex.dispose();
       gridTex.dispose();
-      envTex.dispose();
+      studioEnv.dispose();
       renderer.dispose();
     };
   }, []);

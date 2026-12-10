@@ -135,7 +135,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Two-bay steel skeleton (moment bay + CBF braced bay) tracing gravity and lateral load paths to footings.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_frame_erection.jpg',
+        src: '/images/lessons/steel_frame_erection.webp',
         titleFa: 'نمای واقعی نصب اسکلت فولادی چندطبقه در کارگاه',
         titleEn: 'Multi-Story Structural Steel Skeleton Under Site Erection',
         captionFa: 'اجزای کلیدی اسکلت فولادی در کارگاه واقعی: ستون‌های H، تیرهای اصلی و فرعی، مهاربندهای قطری، عرشه فلزی سقف و اتصالات پیچی تیر به ستون.',
@@ -818,7 +818,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Left: Fire strength/stiffness reduction factors (EN 1993-1-2) · Right: Charpy V-Notch ductile-to-brittle transition ($DBTT$).',
     visualFigures: [
       {
-        src: '/images/lessons/steel_tensile_coupon_lab.jpg',
+        src: '/images/lessons/steel_tensile_coupon_lab.webp',
         titleFa: 'آزمایشگاه مکانیک مصالح: آزمون کشش نمونه استاندارد فولاد با اکستنسومتر',
         titleEn: 'Materials Lab: Uniaxial Tensile Coupon Test with Clip-On Extensometer',
         captionFa: 'ثبت دقیق تنش تسلیم ($F_y$)، فلات تسلیم، تنش نهایی ($F_u$) و ازدیاد طول گسیختگی ($\\varepsilon_f$) توسط دستگاه یونیورسال کشش برای صدور گواهی مصالح ($MTC$).',
@@ -1369,7 +1369,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'I-section dimensions, elastic ($M_y$) to plastic ($M_p$) stress progression, and AISC Table B4.1b compactness regimes.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_profiles_yard.jpg',
+        src: '/images/lessons/steel_profiles_yard.webp',
         titleFa: 'خانواده‌های استاندارد پروفیل‌های فولادی در انبار کارخانه ساخت',
         titleEn: 'Standard Structural Steel Cross-Section Families in a Fabrication Yard',
         captionFa: 'مقایسه بصری پروفیل‌های IPE، ستون‌های بال‌پهن HEB، قوطی‌های بسته HSS، ناودانی و نبشی کنار یکدیگر پیش از برش و ساخت.',
@@ -2320,7 +2320,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Gross area, net bolt-hole deduction, and block-shear failure perimeter on a bolted tension plate.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_gusset_bracing_joint.jpg',
+        src: '/images/lessons/steel_gusset_bracing_joint.webp',
         titleFa: 'اتصال پیچی واقعی مهاربند کششی فولادی به ورق گره (Gusset Plate)',
         titleEn: 'Field Bolted Steel Diagonal Tension Brace Connected to a Gusset Plate',
         captionFa: 'دو ردیف پیچ پرمقاومت در انتهای مهاربند قطری؛ در این ناحیه باید هم‌زمان گسیختگی مقطع خالص، تأخیر برش $U$ و گسیختگی برش بلوکی ورق گره و عضو کنترل شوند.',
@@ -2743,7 +2743,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Comparison of ideal Euler hyperbola and AISC E3 inelastic-to-elastic column buckling curve.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_beam_column_frame.jpg',
+        src: '/images/lessons/steel_beam_column_frame.webp',
         titleFa: 'ستون‌های بال‌پهن (H-Columns) و مهارهای جانبی طبقه در اسکلت فولادی چندطبقه',
         titleEn: 'Wide-Flange Steel Columns and Floor Framing Bracing in a Multi-Story Frame',
         captionFa: 'مهارهای تیر در دو امتداد اصلی، طول مهارنشده $L_x$ و $L_y$ ستون را تعیین می‌کنند؛ در صورت نبود تیر در یک جهت، محور ضعیف با طول دوطبقه بحرانی می‌شود.',
@@ -3192,7 +3192,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Nominal flexural capacity $M_n$ across Plastic, Inelastic LTB, and Elastic LTB zones with $C_b$ uplift.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_beam_column_frame.jpg',
+        src: '/images/lessons/steel_beam_column_frame.webp',
         titleFa: 'نمای اجرایی تیرهای اصلی و فرعی فولادی در قاب ساختمانی',
         titleEn: 'Steel Primary Girders, Secondary Beams & Floor Decking During Erection',
         captionFa: 'تیرهای فرعی متصل به بال بالایی تیر اصلی (و دال عرشه فولادی با برشگیر) طول مهارنشده جانبی $L_b$ را محدود کرده و تیر را از کمانش جانبی–پیچشی محافظت می‌کنند.',
@@ -3619,7 +3619,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'AISC H1-1a/b bilinear P–M interaction envelope alongside member $P\\text{–}\\delta$ ($B_1$) and story $P\\text{–}\\Delta$ ($B_2$) effects.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_beam_column_frame.jpg',
+        src: '/images/lessons/steel_beam_column_frame.webp',
         titleFa: 'ستون‌ها و تیرهای قاب خمشی فولادی تحت ترکیب نیروی محوری و لنگر',
         titleEn: 'Multi-Story Steel Moment-Frame Beam-Columns Under Combined Gravity & Lateral Loads',
         captionFa: 'در گره‌های صلب قاب خمشی، لنگر تیرها مستقیماً به ستون منتقل می‌شود؛ بنابراین ستون‌های داخلی و به‌ویژه ستون‌های گوشه همواره به‌عنوان «تیرستون دومحوره» طراحی می‌شوند.',
@@ -4147,7 +4147,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Left: Tapered industrial portal-frame shed with knee haunches, purlins, wind uplift, and overhead crane; Right: Stiffened plate girder with diagonal Tension Field Action bands and locked end panel.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_industrial_shed_crane.jpg',
+        src: '/images/lessons/steel_industrial_shed_crane.webp',
         titleFa: 'نمای واقعی سالن صنعتی فولادی با قاب متغیرالمقطع، لاپه‌ها، مهاربند سقفی و جرثقیل سقفی',
         titleEn: 'Industrial Steel Shed with Tapered Portal Frames, Purlins, Roof Bracing & Overhead Crane',
         captionFa: 'تطبیق عمق رفتر و ستون با دیاگرام لنگر (ماهیچه کنج)، استقرار تیر حمال جرثقیل روی کنسول ستون‌ها و سیستم مهاربندی ضربدری سقف برای انتقال نیروهای باد و ترمز جرثقیل.',
@@ -4155,7 +4155,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/lessons/steel_plate_girder_bridge.jpg',
+        src: '/images/lessons/steel_plate_girder_bridge.webp',
         titleFa: 'پل فولادی تیرورقی با سخت‌کننده‌های عرضی، دیافراگم‌های ضربدری و تکیه‌گاه‌ها',
         titleEn: 'Welded Steel Plate-Girder Bridge with Transverse Stiffeners & Cross-Frames',
         captionFa: 'سخت‌کننده‌های عرضی عمودی برای افزایش $k_v$ و فعال‌سازی میدان کششی (TFA)، سخت‌کننده‌های باربر روی تکیه‌گاه و قاب‌های عرضی (Cross-Frames) برای جلوگیری از کمانش جانبی و توزیع بار ترافیکی.',
@@ -4849,7 +4849,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Double-shear high-strength bolted splice transferring force through shear planes ($m=2$) and plate bearing.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_bolted_splice_joint.jpg',
+        src: '/images/lessons/steel_bolted_splice_joint.webp',
         titleFa: 'اتصال پیچی پرمقاومت در وصله تیر و ورق اتصال (گاست پلیت) فولادی',
         titleEn: 'High-Strength Structural Bolted Beam Splice & Gusset Connection',
         captionFa: 'آرایش منظم پیچ‌های پرمقاومت با واشر سخت‌شده و رعایت فواصل استاندارد گام ($s \\ge 3d$) و فاصله از لبه برای جلوگیری از پارگی ورق و تداخل آچار نصب.',
@@ -5308,7 +5308,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: '45° equal-leg fillet weld geometry defining effective shear throat $t_e = 0.707 w$ and weld orientation.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_moment_panel_zone.jpg',
+        src: '/images/lessons/steel_moment_panel_zone.webp',
         titleFa: 'اجرای جوش‌های سازه‌ای در گره تیر به ستون و ورق‌های پیوستگی',
         titleEn: 'Structural Welded Beam-to-Column Flange & Continuity Plate Joint',
         captionFa: 'جوش‌های نفوذ کامل بال (CJP) همراه با جوش‌های گوشه ورق‌های پیوستگی و مضاعف تحت کنترل کیفیت ابعادی و غیرمخرب (VT/UT).',
@@ -5809,7 +5809,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Structural comparison of ductile seismic fuses (SMF RBS, Chevron SCBF with buckling & $P_{\\text{unb}}$, EBF shear link) and cyclic hysteresis loops.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_seismic_braced_frame.jpg',
+        src: '/images/lessons/steel_seismic_braced_frame.webp',
         titleFa: 'اجرای واقعی قاب مهاربندی همگرای ویژه شورون (SCBF) با ورق‌های اتصال سنگین',
         titleEn: 'Field Construction of a Multi-Story Special Concentrically Braced Frame (SCBF)',
         captionFa: 'مهاربندهای قطری هشتی (Chevron) متصل به ورق‌های اتصال (Gusset Plates) و تیرهای جمع‌کننده؛ در طراحی لرزه‌ای SCBF، تیر میانی باید نیروی قائم نامتعادل ناشی از کمانش مهاربند فشاری را بدون شکست تحمل کند.',
@@ -5817,7 +5817,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/lessons/steel_ebf_link_brb_frame.jpg',
+        src: '/images/lessons/steel_ebf_link_brb_frame.webp',
         titleFa: 'تیر پیوند برشی کوتاه با سخت‌کننده‌های جان در قاب مهاربندی واگرا (EBF)',
         titleEn: 'Stiffened Short Ductile Shear Link in an Eccentrically Braced Frame (EBF)',
         captionFa: 'فاصله کنترل‌شده $e$ بین سر دو مهاربند قطری و وجود سخت‌کننده‌های قائم متراکم جان باعث می‌شود تمام استهلاک انرژی زلزله در این فیوز شکل‌پذیر متمرکز شده و مهاربندها و ستون‌ها الاستیک بمانند.',
@@ -6448,7 +6448,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Beam-to-column moment joint load path ($T/C$ flange couple, panel-zone shear $V_{pz}$, continuity & doubler plates) alongside $M\\text{–}\\theta$ classification.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_moment_panel_zone.jpg',
+        src: '/images/lessons/steel_moment_panel_zone.webp',
         titleFa: 'اتصال خمشی تیر به ستون با ورق پیوستگی و چشمه اتصال تقویت‌شده',
         titleEn: 'Moment-Resisting Beam-to-Column Joint With Continuity & Doubler Plates',
         captionFa: 'نمای واقعی گره خمشی فولادی نشان‌دهنده هم‌ترازی دقیق ورق‌های پیوستگی با بال‌های تیر و مهار برش چشمه اتصال.',
@@ -6456,7 +6456,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/lessons/steel_bolted_splice_joint.jpg',
+        src: '/images/lessons/steel_bolted_splice_joint.webp',
         titleFa: 'جزئیات اجرایی اتصال پیچی با رعایت فواصل استاندارد و فضای نصب',
         titleEn: 'Bolted Connection Detailing With Standard Clearances',
         captionFa: 'رعایت فواصل لبه، گام پیچ‌ها و دسترسی آچار در اتصالات کارگاهی برای اجراپذیری بی‌نقص.',
@@ -6978,7 +6978,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Left: Staged steel erection with temporary wire-rope guy bracing and $\\pm H/500$ plumb envelope; Right: Corroded I-section loss, fire $k_{y,\\theta}$ decay & AWS D1.1 NDT methods.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_erection_bracing_ndt.jpg',
+        src: '/images/lessons/steel_erection_bracing_ndt.webp',
         titleFa: 'نصب مرحله‌ای اسکلت فولادی با مهاربندهای موقت سیم‌بکسلی و کنترل شاقولی ستون‌ها',
         titleEn: 'Staged Structural Steel Erection With Temporary Guy Bracing & Plumb Verification',
         captionFa: 'نصب دهانه مهاربنددار با کابل‌های موقت ضربدری پیش از رهاکردن قلاب جرثقیل و کنترل هم‌زمان شاقولی ستون‌ها پیش از سفت‌کاری/جوش نهایی.',
@@ -6986,7 +6986,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/lessons/steel_corrosion_fire_ndt.jpg',
+        src: '/images/lessons/steel_corrosion_fire_ndt.webp',
         titleFa: 'پوشش ضدخوردگی اپوکسی، لایه ضدحریق پاششی معدنی و بازرسی غیرمخرب فراصوت (UT) جوش',
         titleEn: 'Zinc-Rich Corrosion Coating, Sprayed Fireproofing & Ultrasonic (UT) Weld Inspection',
         captionFa: 'سمت چپ: حفاظت دوگانه خوردگی و حریق روی تیرورق؛ سمت راست: بازرسی حجمی جوش وصله بال با دستگاه فراصوت (UT) جهت کشف ترک‌های زیرسطحی و کنترل ضخامت.',
@@ -7608,7 +7608,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Comparison of LA, LBA, GNA & full GMNIA stability curves (left) alongside Connection FEM mesh convergence and sharp-corner stress singularity (right)',
     visualFigures: [
       {
-        src: '/images/lessons/steel_pdelta_nonlinear_frame.jpg',
+        src: '/images/lessons/steel_pdelta_nonlinear_frame.webp',
         titleFa: 'آزمایش بارافزون و چرخه‌ای قاب خمشی فولادی (مفصل پلاستیک)',
         titleEn: 'Full-Scale Steel Moment Frame Nonlinear Actuator Test',
         captionFa: 'شکل ۱۰-۱: آزمایش تمام‌مقیاس قاب خمشی فولادی تحت بارگذاری جانبی غیرخطی — پوسته‌شدن دوغاب آهک در دو سر تیر تشکیل واقعی مفاصل پلاستیک و تغییرشکل بزرگ را آشکار می‌کند.',
@@ -7616,7 +7616,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/lessons/steel_connection_fem_mesh.jpg',
+        src: '/images/lessons/steel_connection_fem_mesh.webp',
         titleFa: 'مدل اجزای محدود سه‌بعدی (FEM/CBFEM) اتصال ورق انتهایی پیچی',
         titleEn: '3D Connection FEM/CBFEM Mesh & Von Mises Stress Contours',
         captionFa: 'شکل ۱۰-۲: مدل‌سازی اجزای محدود (FEM/CBFEM) اتصال ورق انتهایی پیچی تیر به ستون — تمرکز تنش در اطراف پیچ‌های کششی، ورق پیوستگی و پنجه جوش نیازمند مش همگرا و کنترل کرنش پلاستیک ۵٪ است.',
@@ -8128,7 +8128,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Five-stage digital steel workflow pipeline (pre-model QA through BIM & hand audit) paired with catching a false-pass $L_b = 0$ modeling error.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_bim_workflow_workstation.jpg',
+        src: '/images/lessons/steel_bim_workflow_workstation.webp',
         titleFa: 'ایستگاه کاری مهندس سازه: هم‌نشینی مدل سه‌بعدی تحلیلی، اتصال و دفترچه کنترل دستی',
         titleEn: 'Structural Engineer Workstation: 3D Frame Model, Connection View & Red-Pen Hand Audit Sheets',
         captionFa: 'گردش کار حرفه‌ای فولاد شامل کنترل هم‌زمان نمودار لنگر مدل سه‌بعدی، جزئیات اتصال و راستی‌آزمایی دستی با خودکار قرمز پیش از تأیید نهایی است.',
@@ -8136,7 +8136,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/lessons/steel_tekla_shop_fabrication.jpg',
+        src: '/images/lessons/steel_tekla_shop_fabrication.webp',
         titleFa: 'تطبیق مدل کارگاهی BIM (LOD 400) با قطعه ساخته‌شده و نقشه‌های شاپ‌دراوینگ در کارخانه',
         titleEn: 'BIM LOD 400 Fabrication Model Matched Against Shop Drawings and Finished Bolted Assembly',
         captionFa: 'انتقال دقیق اطلاعات از مدل جزئیات (Tekla/IFC) به کارخانه ساخت برای کنترل ابعاد، چیدمان پیچ‌ها و سایز جوش‌های اتصال ورق انتهایی.',
@@ -8663,7 +8663,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: '14-project steel capstone synthesis pyramid (ST-19) from members and connections to multi-story buildings & reports alongside the multi-limit-state DCR envelope and 5% audit gate.',
     visualFigures: [
       {
-        src: '/images/lessons/steel_capstone_multistory_frame.jpg',
+        src: '/images/lessons/steel_capstone_multistory_frame.webp',
         titleFa: 'سازه فولادی چندطبقه در حال نصب — یکپارچگی قاب خمشی، مهاربند شورون و عرشه مرکب',
         titleEn: 'Multi-Story Steel Building Under Erection — Integrated Moment Bay, Chevron Bracing & Composite Deck',
         captionFa: 'پروژه جامع ۱۱: هماهنگی هم‌زمان مسیر بار ثقلی عرشه، اتصالات گیردار، مهاربندی هم‌محور و پایداری موقت حین نصب در اسکلت چندطبقه.',
@@ -8671,7 +8671,7 @@ export const FAC06_STEEL_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/lessons/steel_capstone_shed_blueprint.jpg',
+        src: '/images/lessons/steel_capstone_shed_blueprint.webp',
         titleFa: 'بسته مهندسی پروژه جامع سوله صنعتی، تیر حمال جرثقیل و دفترچه محاسبات ساختارمند',
         titleEn: 'Industrial Portal Shed Blueprint, Crane Runway Elevation & Structured Steel Calculation Binder',
         captionFa: 'پروژه‌های جامع ۱۰ و ۱۴: هم‌راستایی نقشه‌های اجرایی قاب شیب‌دار و تیر حمال جرثقیل با دفترچه محاسبات ممیزی‌شده و جداول DCR حالات حدی.',

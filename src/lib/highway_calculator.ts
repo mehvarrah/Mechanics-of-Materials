@@ -749,8 +749,8 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
       ok: true,
       warningsFa: [
         netBalance >= 0
-          ? `حجم خاکبرداری پس از اعمال ضریب تبدیل تراکم (${f_shrink.toFixed(2)}) دارای مازاد ${netBalance.toFixed(1)} m³ است (انتقال به دپو یا بازه خاکریزی مجاور).`
-          : `در این بازه کسری خاک به میزان ${Math.abs(netBalance).toFixed(1)} m³ وجود دارد (نیاز به قرضه یا حمل از بازه خاکبرداری).`,
+          ? `حجم خاک‌برداری پس از اعمال ضریب تبدیل تراکم (${f_shrink.toFixed(2)}) دارای مازاد ${netBalance.toFixed(1)} m³ است (انتقال به دپو یا بازه خاک‌ریزی مجاور).`
+          : `در این بازه کسری خاک به میزان ${Math.abs(netBalance).toFixed(1)} m³ وجود دارد (نیاز به قرضه یا حمل از بازه خاک‌برداری).`,
       ],
       warningsEn: [
         netBalance >= 0
@@ -758,15 +758,15 @@ export function calcHighwayLab(mode: HighwayModeId, raw: HighwayLabInputs): Calc
           : `Section experiences a fill deficit of ${Math.abs(netBalance).toFixed(1)} m³ (borrow or haul required).`,
       ],
       results: [
-        { id: 'V_cut', labelFa: 'حجم خاکبرداری طبیعی (V_cut)', labelEn: 'Bank Cut Volume V_cut', value: V_cut, unit: 'm³', decimals: 1 },
-        { id: 'V_fill', labelFa: 'حجم خاکریزی متراکم (V_fill)', labelEn: 'Compacted Fill Volume V_fill', value: V_fill, unit: 'm³', decimals: 1 },
+        { id: 'V_cut', labelFa: 'حجم خاک‌برداری طبیعی (V_cut)', labelEn: 'Bank Cut Volume V_cut', value: V_cut, unit: 'm³', decimals: 1 },
+        { id: 'V_fill', labelFa: 'حجم خاک‌ریزی متراکم (V_fill)', labelEn: 'Compacted Fill Volume V_fill', value: V_fill, unit: 'm³', decimals: 1 },
         { id: 'netBalance', labelFa: 'تراز خالص دیاگرام جرم (ΔM)', labelEn: 'Net Mass-Haul Balance ΔM', value: netBalance, unit: 'm³', decimals: 1, highlight: true },
         { id: 'Q_runoff', labelFa: 'دبی اوج رواناب طراحی (روش منطقی Q)', labelEn: 'Rational Peak Runoff Q', value: Q_runoff, unit: 'm³/s', decimals: 3, highlight: true },
         { id: 'Q_lps', labelFa: 'دبی رواناب بر حسب لیتر بر ثانیه', labelEn: 'Peak Runoff (L/s)', value: Q_lps, unit: 'L/s', decimals: 1 },
       ],
       steps: [
         {
-          labelFa: '۱. محاسبه حجم خاکبرداری و خاکریزی به روش میانگین سطوح انتهایی و تراز جرم',
+          labelFa: '۱. محاسبه حجم خاک‌برداری و خاک‌ریزی به روش میانگین سطوح انتهایی و تراز جرم',
           labelEn: '1. Average End-Area Earthwork Volumes & Shrinkage-Adjusted Balance',
           eqLatex: `V_{\\text{cut}} = \\frac{${Ac1}+${Ac2}}{2}\\times ${L_st} = ${V_cut.toFixed(1)}\\;\\text{m}^3,\\quad \\Delta M = ${f_shrink.toFixed(2)}\\,V_{\\text{cut}} - V_{\\text{fill}} = ${netBalance.toFixed(1)}\\;\\text{m}^3`,
         },

@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, memo, useState, useEffect } from 'react';
 import { RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { RichMathText, SvgSymText } from './TextbookMath';
-import { StressStrainLab } from './StressStrainLab';
+
+const StressStrainLab = lazy(() =>
+  import('./StressStrainLab').then((m) => ({ default: m.StressStrainLab }))
+);
 
 export type LangMode = 'bi' | 'fa' | 'en';
 
@@ -91,7 +94,7 @@ function MetricRow({ labelFa, labelEn, value, langMode, highlight }: MetricRowPr
   );
 }
 
-export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langMode }) => {
+export const ChapterSandbox: React.FC<ChapterSandboxProps> = memo(({ chapterId, langMode }) => {
   // General parameters reused cleanly with chapter-appropriate defaults
   const [p1, setP1] = useState<number>(60);
   const [p2, setP2] = useState<number>(500);
@@ -809,9 +812,12 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = ({ chapterId, langM
 
       {chapterId === 'ch03' && (
         <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
-          <StressStrainLab langMode={langMode} />
+          <Suspense fallback={<div className="h-40 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+            <StressStrainLab langMode={langMode} />
+          </Suspense>
         </div>
       )}
     </div>
   );
-};
+});
+ChapterSandbox.displayName = 'ChapterSandbox';

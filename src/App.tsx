@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, useState, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useCallback, useDeferredValue, useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import mecmoviesDataRaw from './data/mecmovies.json';
 import {
@@ -12,9 +12,7 @@ import {
   translateCategory,
 } from './data/translations_fa';
 import { CHAPTERS_RICH } from './data/chapters_rich';
-import { ChapterSandbox, LangMode } from './components/ChapterSandbox';
-import { ChapterStudyGuide } from './components/ChapterStudyGuide';
-import { EngineeringDiagram } from './components/EngineeringDiagram';
+import type { LangMode } from './components/ChapterSandbox';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TOPIC_ANIM_META, type TopicAnimId } from './data/topic_anim_meta';
 import type { AssignmentTab } from './components/NativeAssignmentsView';
@@ -29,8 +27,9 @@ import {
   readCompletedLessonIds,
   type FacultyCurriculumNode,
 } from './lib/study_progress';
-import { FAC01_STATICS_LESSONS } from './data/fac01_statics_lessons';
-import { FAC02_STRUCTURAL_LESSONS } from './data/fac02_structural_lessons';
+import { useFacultyLessons } from './lib/faculty_lessons_loader';
+import { parseHashRoute, type ActiveView } from './lib/hash_route';
+import { prefetchFacultyRoute, prefetchOnce } from './lib/route_prefetch';
 import type { StaticsModeId } from './lib/statics_calculator';
 import type { StructuralLabModeId } from './lib/structural_analysis_calculator';
 import type { GeotechModeId } from './lib/geotech_calculator';
@@ -153,6 +152,15 @@ const importTopicAnimationPlayer = () =>
 const importFacultiesPortalView = () =>
   import('./components/FacultiesPortalView').then((m) => ({ default: m.FacultiesPortalView }));
 
+const importChapterSandbox = () =>
+  import('./components/ChapterSandbox').then((m) => ({ default: m.ChapterSandbox }));
+const importChapterStudyGuide = () =>
+  import('./components/ChapterStudyGuide').then((m) => ({ default: m.ChapterStudyGuide }));
+const importEngineeringDiagram = () =>
+  import('./components/EngineeringDiagram').then((m) => ({ default: m.EngineeringDiagram }));
+const importGlobalSearchModal = () =>
+  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }));
+
 const NativeModulePlayer = lazyWithRetry(importNativeModulePlayer);
 const NativeAssignmentsView = lazyWithRetry(importNativeAssignmentsView);
 const AppendicesReference = lazyWithRetry(importAppendicesReference);
@@ -163,40 +171,30 @@ const AdvancedTopicsView = lazyWithRetry(importAdvancedTopicsView);
 const StructuralAnimationStudio = lazyWithRetry(importStructuralAnimationStudio);
 const TopicAnimationPlayer = lazyWithRetry(importTopicAnimationPlayer);
 const FacultiesPortalView = lazyWithRetry(importFacultiesPortalView);
+const ChapterSandbox = lazyWithRetry(importChapterSandbox);
+const ChapterStudyGuide = lazyWithRetry(importChapterStudyGuide);
+const EngineeringDiagram = lazyWithRetry(importEngineeringDiagram);
+const GlobalSearchModal = lazyWithRetry(importGlobalSearchModal);
 
-// Warm the lazy view chunks in the background (idle time) so navigating to any
-// view is instant instead of waiting for the chunk download on first click.
-// Ordered by how likely each view is to be opened from the home screen.
-const PREFETCH_IMPORTS: (() => Promise<unknown>)[] = [
-  importFacultiesPortalView,
-  importEngineeringCalculatorsView,
-  importNativeModulePlayer,
-  importNativeAssignmentsView,
-  importCivilIntroView,
-  importMechanicsIntroView,
-  importAppendicesReference,
-  importAdvancedTopicsView,
-  importStructuralAnimationStudio,
-  importTopicAnimationPlayer,
-];
-
-function prefetchLazyViews() {
-  if (typeof window === 'undefined') return;
-  const schedule = (cb: () => void) => {
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
-    if (typeof ric === 'function') ric(cb, { timeout: 3000 });
-    else window.setTimeout(cb, 1200);
-  };
-  schedule(() => {
-    PREFETCH_IMPORTS.forEach((imp, i) => {
-      window.setTimeout(() => {
-        imp().catch(() => {
-          // Prefetch failures are non-fatal; lazyWithRetry handles real navigation errors.
-        });
-      }, i * 400);
+/** Defers heavy non-critical subtrees (e.g. WebGL 3D preview inside chapter view) until after first paint so LCP & main thread stay responsive. */
+const DeferredMount: React.FC<{ delayMs?: number; fallback: React.ReactNode; children: React.ReactNode }> = ({
+  delayMs = 180,
+  fallback,
+  children,
+}) => {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let timerId: number | undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => setReady(true), delayMs);
     });
-  });
-}
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [delayMs]);
+  return ready ? <>{children}</> : <>{fallback}</>;
+};
 
 export interface Movie {
   file: string;
@@ -221,7 +219,6 @@ export interface AssignmentItem {
 }
 
 type Theme = 'light' | 'dark';
-type ActiveView = 'home' | 'faculties' | 'civil_intro' | 'intro' | 'chapters' | 'chapter' | 'appendices' | 'assignments' | 'calculators' | 'advanced' | 'animations' | 'saved' | 'player';
 
 const STORAGE_COMPLETED = 'mecmovies_completed_v1';
 const STORAGE_SAVED = 'mecmovies_saved_v1';
@@ -230,6 +227,10 @@ const STORAGE_THEME = 'mecmovies_theme_v1';
 
 export default function App() {
   const data = mecmoviesDataRaw as { chapters: Chapter[]; assignments: AssignmentItem[] };
+  const initialRoute = useMemo(
+    () => parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '', data.chapters),
+    [data.chapters]
+  );
 
   const storageAvailable = useMemo(() => isStorageAvailable(), []);
 
@@ -241,8 +242,8 @@ export default function App() {
     loadValidatedEnum(STORAGE_THEME, ['light', 'dark'] as const, 'light')
   );
 
-  const [activeView, setActiveView] = useState<ActiveView>('home');
-  const [selectedChapterId, setSelectedChapterId] = useState<string>('ch01');
+  const [activeView, setActiveView] = useState<ActiveView>(() => initialRoute.activeView);
+  const [selectedChapterId, setSelectedChapterId] = useState<string>(() => initialRoute.selectedChapterId);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [allChaptersSearch, setAllChaptersSearch] = useState<string>('');
@@ -255,9 +256,10 @@ export default function App() {
   const [showChapterAnim, setShowChapterAnim] = useState<boolean>(true);
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => readCompletedLessonIds());
 
-  // Command search palette
+  // Command search palette (query state is isolated inside GlobalSearchModal so typing never re-renders App)
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [globalQuery, setGlobalQuery] = useState<string>('');
+  const deferredChapterSearch = useDeferredValue(chapterSearch);
+  const deferredAllChaptersSearch = useDeferredValue(allChaptersSearch);
 
   // Progress & Bookmarks (validated via safe_storage)
   const [completedIds, setCompletedIds] = useState<string[]>(() =>
@@ -271,15 +273,15 @@ export default function App() {
   const [importFeedback, setImportFeedback] = useState<{ ok: boolean; fa: string; en: string } | null>(null);
 
   // Native Module Player & Assignments State
-  const [activeMovie, setActiveMovie] = useState<Movie | null>(null);
-  const [activeMovieIdx, setActiveMovieIdx] = useState<number | undefined>(undefined);
+  const [activeMovie, setActiveMovie] = useState<Movie | null>(() => initialRoute.activeMovie);
+  const [activeMovieIdx, setActiveMovieIdx] = useState<number | undefined>(() => initialRoute.activeMovieIdx);
   const [playerInitialScene, setPlayerInitialScene] = useState<number | undefined>(undefined);
   const [playerInitialPracticeTab, setPlayerInitialPracticeTab] = useState<'tryone' | 'checkpoint' | 'game' | undefined>(undefined);
-  const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>('calendar');
+  const [activeAssignmentTab, setActiveAssignmentTab] = useState<AssignmentTab>(() => initialRoute.activeAssignmentTab);
   const [animInitialScene, setAnimInitialScene] = useState<AnimationSceneId>('tension_comp');
-  const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(null);
-  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
-  const [calcInitialId, setCalcInitialId] = useState<CalculatorId>('axial_stress');
+  const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(() => initialRoute.selectedFacultyId);
+  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(() => initialRoute.selectedLessonId);
+  const [calcInitialId, setCalcInitialId] = useState<CalculatorId>(() => initialRoute.calcInitialId ?? 'axial_stress');
   const [staticsInitialMode, setStaticsInitialMode] = useState<StaticsModeId | undefined>(undefined);
   const [structuralInitialMode, setStructuralInitialMode] = useState<StructuralLabModeId | undefined>(undefined);
   const [geotechInitialMode, setGeotechInitialMode] = useState<GeotechModeId | undefined>(undefined);
@@ -294,7 +296,14 @@ export default function App() {
   const [advancedInitialTopicId, setAdvancedInitialTopicId] = useState<string>('buckling_columns');
   const [appendixInitialTab, setAppendixInitialTab] = useState<AppendixTabId>('deflections');
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  // Parallel-prefetch deep-linked faculty lessons on initial mount so the portal chunk
+  // and its faculty lesson chunk download concurrently rather than in a 2-step waterfall.
+  useEffect(() => {
+    if (initialRoute.activeView === 'faculties' && initialRoute.selectedFacultyId) {
+      prefetchFacultyRoute(initialRoute.selectedFacultyId, importFacultiesPortalView);
+    }
+  }, [initialRoute.activeView, initialRoute.selectedFacultyId]);
+
   const formulasSectionRef = useRef<HTMLDivElement>(null);
   const importFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -328,24 +337,21 @@ export default function App() {
 
   const ownerFacultyId = getOwnerFacultyForChapter(currentChapter.id);
   const ownerFaculty = getFacultyById(ownerFacultyId) || UNIVERSITY_FACULTIES[0];
+  const { lessons: ownerFacultyLessons } = useFacultyLessons(
+    activeView === 'chapter' ? ownerFaculty.id : null
+  );
   const ownerFacultyNodes = useMemo(
     () =>
-      buildFacultyCurriculum(ownerFaculty.id, {
-        ...FAC01_STATICS_LESSONS,
-        ...FAC02_STRUCTURAL_LESSONS,
-      }),
-    [ownerFaculty.id]
+      activeView === 'chapter'
+        ? buildFacultyCurriculum(ownerFaculty.id, ownerFacultyLessons)
+        : [],
+    [activeView, ownerFaculty.id, ownerFacultyLessons]
   );
 
   useEffect(() => {
     const syncLessons = () => setCompletedLessonIds(readCompletedLessonIds());
     window.addEventListener(STUDY_PROGRESS_EVENT, syncLessons);
     return () => window.removeEventListener(STUDY_PROGRESS_EVENT, syncLessons);
-  }, []);
-
-  // Prefetch lazy view chunks during idle time after the first paint.
-  useEffect(() => {
-    prefetchLazyViews();
   }, []);
 
   // Bilingual text helper
@@ -398,58 +404,17 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  useEffect(() => {
-    if (isSearchOpen) {
-      setTimeout(() => searchInputRef.current?.focus(), 60);
-    }
-  }, [isSearchOpen]);
-
   // Sync URL hash + Back/Forward popstate including shareable #player/<chId>/<file>
   useEffect(() => {
     const syncFromHash = () => {
-      const rawHash = window.location.hash.replace(/^#/, '');
-      const [hashPath, queryPart] = rawHash.split('?');
-
-      if (hashPath.startsWith('player/')) {
-        const parts = hashPath.split('/');
-        const chId = parts[1];
-        const rawFile = parts.slice(2).join('/');
-        let decodedFile = rawFile;
-        try {
-          decodedFile = decodeURIComponent(rawFile);
-        } catch {
-          decodedFile = rawFile;
-        }
-        const matchedChapter = data.chapters.find((c) => c.id === chId);
-        if (matchedChapter) {
-          const params = new URLSearchParams(queryPart || '');
-          const idxStr = params.get('idx');
-          const parsedIdx = idxStr !== null && /^\d+$/.test(idxStr) ? Number(idxStr) : undefined;
-          let movieIdx = -1;
-          if (
-            parsedIdx !== undefined &&
-            parsedIdx >= 0 &&
-            parsedIdx < matchedChapter.movies.length &&
-            matchedChapter.movies[parsedIdx].file === decodedFile
-          ) {
-            movieIdx = parsedIdx;
-          } else {
-            movieIdx = matchedChapter.movies.findIndex((m) => m.file === decodedFile);
-          }
-
-          if (movieIdx >= 0) {
-            setSelectedChapterId(matchedChapter.id);
-            setActiveMovie(matchedChapter.movies[movieIdx]);
-            setActiveMovieIdx(movieIdx);
-            setPlayerInitialScene(undefined);
-            setPlayerInitialPracticeTab(undefined);
-            setActiveView('player');
-            return;
-          }
-        }
-        setActiveMovie(null);
-        setActiveMovieIdx(undefined);
-        setActiveView('home');
+      const parsed = parseHashRoute(window.location.hash, data.chapters);
+      if (parsed.activeView === 'player') {
+        setSelectedChapterId(parsed.selectedChapterId);
+        setActiveMovie(parsed.activeMovie);
+        setActiveMovieIdx(parsed.activeMovieIdx);
+        setPlayerInitialScene(undefined);
+        setPlayerInitialPracticeTab(undefined);
+        setActiveView('player');
         return;
       }
 
@@ -457,49 +422,19 @@ export default function App() {
       setActiveMovieIdx(undefined);
       setPlayerInitialScene(undefined);
 
-      if (!hashPath || hashPath === 'home') {
-        setActiveView('home');
-      } else if (hashPath === 'faculties') {
-        setSelectedFacultyId(null);
-        setSelectedLessonId(null);
-        setActiveView('faculties');
-      } else if (hashPath.startsWith('faculty/')) {
-        const facId = hashPath.slice('faculty/'.length);
-        const matchedFac = UNIVERSITY_FACULTIES.find((f) => f.id === facId);
-        const params = new URLSearchParams(queryPart || '');
-        const lessonParam = params.get('lesson');
-        setSelectedFacultyId(matchedFac ? matchedFac.id : null);
-        setSelectedLessonId(matchedFac && lessonParam ? lessonParam : null);
-        setActiveView('faculties');
-      } else if (hashPath === 'civil-intro' || hashPath === 'prechapter') {
-        setActiveView('civil_intro');
-      } else if (hashPath === 'intro') {
-        setActiveView('intro');
-      } else if (hashPath === 'chapters') {
-        setActiveView('chapters');
-      } else if (hashPath === 'appendices') {
-        setActiveView('appendices');
-      } else if (hashPath === 'calculators') {
-        setActiveView('calculators');
-      } else if (hashPath === 'advanced') {
-        setActiveView('advanced');
-      } else if (hashPath === 'animations') {
-        setActiveView('animations');
-      } else if (hashPath === 'assignments') {
-        setActiveView('assignments');
-      } else if (hashPath === 'solved') {
-        setActiveAssignmentTab('solved');
-        setActiveView('assignments');
-      } else if (hashPath === 'saved') {
-        setActiveView('saved');
-      } else if (data.chapters.some((c) => c.id === hashPath)) {
-        setSelectedChapterId(hashPath);
-        setActiveView('chapter');
-      } else {
-        setActiveView('home');
+      if (parsed.activeView === 'faculties') {
+        setSelectedFacultyId(parsed.selectedFacultyId);
+        setSelectedLessonId(parsed.selectedLessonId);
+      } else if (parsed.activeView === 'chapter') {
+        setSelectedChapterId(parsed.selectedChapterId);
+      } else if (parsed.activeView === 'assignments') {
+        setActiveAssignmentTab(parsed.activeAssignmentTab);
+      } else if (parsed.activeView === 'calculators' && parsed.calcInitialId) {
+        setCalcInitialId(parsed.calcInitialId);
       }
+
+      setActiveView(parsed.activeView);
     };
-    syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener('popstate', syncFromHash);
     return () => {
@@ -629,27 +564,53 @@ export default function App() {
   // Live Observatory animation is self-contained inside UniversityHomeView (paused off-screen)
   // so the homepage entry cards and App shell never re-render at 60Hz.
 
-  const getChapterProgress = (ch: Chapter) => {
-    const done = ch.movies.filter((m, idx) => completedIds.includes(getModuleKey(ch.id, m.file, idx))).length;
-    return { done, total: ch.movies.length };
-  };
+  const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
+  const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
 
-  const toggleCompleted = (key: string, e?: React.MouseEvent) => {
+  const getChapterProgress = useCallback((ch: Chapter) => {
+    let done = 0;
+    for (let idx = 0; idx < ch.movies.length; idx++) {
+      if (completedSet.has(getModuleKey(ch.id, ch.movies[idx].file, idx))) {
+        done += 1;
+      }
+    }
+    return { done, total: ch.movies.length };
+  }, [completedSet]);
+
+  const homeChapters = useMemo(() => {
+    return data.chapters.map((ch) => {
+      const { done, total } = getChapterProgress(ch);
+      const faShort = FA_CHAPTERS[ch.id] || ch.title;
+      const rich = CHAPTERS_RICH[ch.id];
+      return {
+        id: ch.id,
+        num: ch.num,
+        faShort,
+        enShort: ch.title,
+        subtitleFa: rich?.subtitleFa,
+        subtitleEn: rich?.subtitleEn,
+        done,
+        total,
+      };
+    });
+  }, [data.chapters, getChapterProgress]);
+
+  const toggleCompleted = useCallback((key: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setCompletedIds((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
-  };
+  }, []);
 
-  const toggleSaved = (key: string, e?: React.MouseEvent) => {
+  const toggleSaved = useCallback((key: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setSavedIds((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
-  };
+  }, []);
 
   const handleLangModeChange = (newMode: LangMode) => {
     document.cookie = `mec_lang=${newMode}; path=/; max-age=31536000`;
     setLangMode(newMode);
   };
 
-  const openHome = () => {
+  const openHome = useCallback(() => {
     setActiveView('home');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -657,9 +618,9 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openCivilIntro = () => {
+  const openCivilIntro = useCallback(() => {
     setActiveView('civil_intro');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -667,9 +628,9 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#civil-intro');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openIntro = () => {
+  const openIntro = useCallback(() => {
     setActiveView('intro');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -677,9 +638,9 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#intro');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openChaptersOverview = () => {
+  const openChaptersOverview = useCallback(() => {
     setActiveView('chapters');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -687,9 +648,9 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#chapters');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openChapter = (chId: string) => {
+  const openChapter = useCallback((chId: string) => {
     setSelectedChapterId(chId);
     setCategoryFilter('all');
     setChapterSearch('');
@@ -701,9 +662,10 @@ export default function App() {
     setIsChapterSwitcherOpen(false);
     window.history.pushState(null, '', `#${chId}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openFaculties = (facId: string | null = null, lessonId: string | null = null) => {
+  const openFaculties = useCallback((facId: string | null = null, lessonId: string | null = null) => {
+    prefetchFacultyRoute(facId, importFacultiesPortalView);
     setSelectedFacultyId(facId);
     setSelectedLessonId(facId ? lessonId : null);
     setActiveView('faculties');
@@ -718,9 +680,13 @@ export default function App() {
       : '#faculties';
     window.history.pushState(null, '', nextHash);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openAppendicesTo = (tab?: AppendixTabId) => {
+  const handlePrefetchFaculty = useCallback((facId: string) => {
+    prefetchFacultyRoute(facId, importFacultiesPortalView);
+  }, []);
+
+  const openAppendicesTo = useCallback((tab?: AppendixTabId) => {
     if (tab) setAppendixInitialTab(tab);
     setActiveView('appendices');
     setActiveMovie(null);
@@ -729,10 +695,10 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#appendices');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  const openAppendices = () => openAppendicesTo();
+  }, []);
+  const openAppendices = useCallback(() => openAppendicesTo(), [openAppendicesTo]);
 
-  const openAssignments = (tab?: AssignmentTab) => {
+  const openAssignments = useCallback((tab?: AssignmentTab) => {
     if (tab) setActiveAssignmentTab(tab);
     setActiveView('assignments');
     setActiveMovie(null);
@@ -741,9 +707,9 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', tab === 'solved' ? '#solved' : '#assignments');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openSaved = () => {
+  const openSaved = useCallback(() => {
     setActiveView('saved');
     setActiveMovie(null);
     setActiveMovieIdx(undefined);
@@ -751,9 +717,9 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#saved');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openCalculatorsTo = (
+  const openCalculatorsTo = useCallback((
     calcId?: CalculatorId,
     staticsMode?: StaticsModeId,
     structuralMode?: StructuralLabModeId,
@@ -786,10 +752,36 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#calculators');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  const openCalculators = () => openCalculatorsTo();
+  }, []);
+  const openCalculators = useCallback(() => openCalculatorsTo(), [openCalculatorsTo]);
 
-  const openAdvancedTo = (topicId?: string) => {
+  const openHomeCalculators = useCallback(
+    (
+      calcId?: CalculatorId,
+      opts?: {
+        seismicMode?: SeismicModeId;
+        waterMode?: WaterEnvModeId;
+        specialMode?: SpecialStructuresModeId;
+      }
+    ) =>
+      openCalculatorsTo(
+        calcId,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        opts?.seismicMode,
+        opts?.waterMode,
+        undefined,
+        undefined,
+        opts?.specialMode
+      ),
+    [openCalculatorsTo]
+  );
+
+  const openAdvancedTo = useCallback((topicId?: string) => {
     if (topicId) setAdvancedInitialTopicId(topicId);
     setActiveView('advanced');
     setActiveMovie(null);
@@ -798,10 +790,10 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#advanced');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  const openAdvanced = () => openAdvancedTo();
+  }, []);
+  const openAdvanced = useCallback(() => openAdvancedTo(), [openAdvancedTo]);
 
-  const openAnimations = (scene: AnimationSceneId = 'tension_comp') => {
+  const openAnimations = useCallback((scene: AnimationSceneId = 'tension_comp') => {
     setAnimInitialScene(scene);
     setActiveView('animations');
     setActiveMovie(null);
@@ -810,7 +802,7 @@ export default function App() {
     setIsMobileNavOpen(false);
     window.history.pushState(null, '', '#animations');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
   const navigateFacultyAsset = (target: FacultyAssetTarget) => {
     switch (target.kind) {
@@ -931,7 +923,7 @@ export default function App() {
 
   // Filtered chapters for All Chapters Overview
   const filteredChaptersOverview = useMemo(() => {
-    const q = allChaptersSearch.toLowerCase().trim();
+    const q = deferredAllChaptersSearch.toLowerCase().trim();
     if (!q) return data.chapters;
     return data.chapters.filter((ch) => {
       const rich = CHAPTERS_RICH[ch.id];
@@ -946,7 +938,7 @@ export default function App() {
             rich.topics.some((tp) => tp.fa.toLowerCase().includes(q) || tp.en.toLowerCase().includes(q))))
       );
     });
-  }, [allChaptersSearch, data.chapters]);
+  }, [deferredAllChaptersSearch, data.chapters]);
 
   // Category counts for the selected chapter filter pills
   const categoryCounts = useMemo(() => {
@@ -992,9 +984,9 @@ export default function App() {
               catLower.includes('illustration')));
 
         if (!matchesCat) return false;
-        if (!chapterSearch.trim()) return true;
+        if (!deferredChapterSearch.trim()) return true;
 
-        const q = chapterSearch.toLowerCase().trim();
+        const q = deferredChapterSearch.toLowerCase().trim();
         const disp = getMovieDisplay(currentChapter.id, movie, idx);
         return (
           disp.enTitle.toLowerCase().includes(q) ||
@@ -1003,106 +995,22 @@ export default function App() {
           disp.faComment.toLowerCase().includes(q)
         );
       });
-  }, [currentChapter, categoryFilter, chapterSearch]);
+  }, [currentChapter, categoryFilter, deferredChapterSearch]);
 
-  // Global bilingual search across all 164 modules, 11 faculties/168 subtopics, and 27 calculators
-  const globalFacultyResults = useMemo(() => {
-    const q = globalQuery.toLowerCase().trim();
-    if (!q) return [];
-    const hits: {
-      facultyId: string;
-      facultyCode: string;
-      facultyFa: string;
-      facultyEn: string;
-      subtopicId?: string;
-      titleFa: string;
-      titleEn: string;
-      hasLesson?: boolean;
-    }[] = [];
-    UNIVERSITY_FACULTIES.forEach((fac) => {
-      const facHit =
-        fac.titleFa.toLowerCase().includes(q) ||
-        fac.titleEn.toLowerCase().includes(q) ||
-        fac.code.toLowerCase().includes(q) ||
-        fac.summaryFa.toLowerCase().includes(q) ||
-        fac.summaryEn.toLowerCase().includes(q);
-      if (facHit) {
-        hits.push({
-          facultyId: fac.id,
-          facultyCode: fac.code,
-          facultyFa: fac.titleFa,
-          facultyEn: fac.titleEn,
-          titleFa: fac.titleFa,
-          titleEn: fac.titleEn,
-        });
-      }
-      fac.subtopics.forEach((st) => {
-        if (st.titleFa.toLowerCase().includes(q) || st.titleEn.toLowerCase().includes(q)) {
-          hits.push({
-            facultyId: fac.id,
-            facultyCode: fac.code,
-            facultyFa: fac.titleFa,
-            facultyEn: fac.titleEn,
-            subtopicId: st.hasLesson ? (st.lessonId || st.id) : undefined,
-            titleFa: st.titleFa,
-            titleEn: st.titleEn,
-            hasLesson: st.hasLesson,
-          });
-        }
-      });
-    });
-    return hits;
-  }, [globalQuery]);
-
-  const globalCalcResults = useMemo(() => {
-    const q = globalQuery.toLowerCase().trim();
-    if (!q) return [];
-    return CALCULATORS.filter(
-      (c) =>
-        c.fa.toLowerCase().includes(q) ||
-        c.en.toLowerCase().includes(q) ||
-        c.chapterRef.toLowerCase().includes(q) ||
-        c.num.includes(q)
-    );
-  }, [globalQuery]);
-
-  const globalResults = useMemo(() => {
-    const q = globalQuery.toLowerCase().trim();
-    if (!q) return [];
-    const results: { chapter: Chapter; movie: Movie; idx: number }[] = [];
-    data.chapters.forEach((ch) => {
-      const chFa = (FA_CHAPTERS[ch.id] || '').toLowerCase();
-      ch.movies.forEach((m, idx) => {
-        const disp = getMovieDisplay(ch.id, m, idx);
-        const hit =
-          disp.enTitle.toLowerCase().includes(q) ||
-          disp.enComment.toLowerCase().includes(q) ||
-          m.category.toLowerCase().includes(q) ||
-          ch.title.toLowerCase().includes(q) ||
-          chFa.includes(q) ||
-          disp.faTitle.toLowerCase().includes(q) ||
-          disp.faComment.toLowerCase().includes(q);
-        if (hit) {
-          results.push({ chapter: ch, movie: m, idx });
-        }
-      });
-    });
-    return results;
-  }, [globalQuery, data.chapters]);
-
-  // Saved modules list
+  // Saved modules list (O(1) Set lookup)
   const savedModules = useMemo(() => {
+    if (savedSet.size === 0) return [];
     const list: { chapter: Chapter; movie: Movie; key: string; idx: number }[] = [];
     data.chapters.forEach((ch) => {
       ch.movies.forEach((m, idx) => {
         const key = getModuleKey(ch.id, m.file, idx);
-        if (savedIds.includes(key)) {
+        if (savedSet.has(key)) {
           list.push({ chapter: ch, movie: m, key, idx });
         }
       });
     });
     return list;
-  }, [savedIds, data.chapters]);
+  }, [savedSet, data.chapters]);
 
   const viewLoadingFallback = (
     <div className="uni-panel p-10 text-center space-y-2 animate-pulse">
@@ -1144,10 +1052,10 @@ export default function App() {
               categoryEn={disp.enCategory}
               langMode={langMode}
               onLangModeChange={handleLangModeChange}
-              isCompleted={completedIds.includes(activeKey)}
+              isCompleted={completedSet.has(activeKey)}
               onToggleCompleted={() => toggleCompleted(activeKey)}
               onMarkCompleted={() => markCompletedOnce(activeKey)}
-              isSaved={savedIds.includes(activeKey)}
+              isSaved={savedSet.has(activeKey)}
               onToggleSaved={() => toggleSaved(activeKey)}
               onBackToChapter={() => openChapter(selectedChapterId)}
               onOpenChapters={openChaptersOverview}
@@ -1197,7 +1105,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200">
       {/* Top Bar Contract: Deep Petroleum Navy (#173B59) Academic Header — Compact on Mobile (56px), Spacious on Desktop (64px) */}
       <header className="sticky top-0 z-30 border-b border-[#244D70] dark:border-[#1E3B56] bg-[#173B59] dark:bg-[#0F273B] text-white shadow-xs">
-        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-3 lg:gap-6`}>
+        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 lg:gap-6`}>
           {/* Zone 1: Clean Brand Wordmark with Engineering Gold Structural Accent */}
           <button
             type="button"
@@ -1209,7 +1117,7 @@ export default function App() {
           </button>
 
           {/* Zone 2: Calm Desktop Navigation on Petroleum Navy */}
-          <nav className="hidden md:flex items-center gap-4 lg:gap-7 text-[13px] lg:text-sm font-medium text-white/80">
+          <nav className="hidden md:flex items-center gap-2.5 lg:gap-7 text-xs lg:text-sm font-medium text-white/80">
             <button
               type="button"
               onClick={() => {
@@ -1226,8 +1134,8 @@ export default function App() {
             </button>
             <button
               type="button"
-              onMouseEnter={() => importFacultiesPortalView().catch(() => {})}
-              onTouchStart={() => importFacultiesPortalView().catch(() => {})}
+              onPointerEnter={() => prefetchOnce('view:faculties', importFacultiesPortalView)}
+              onFocus={() => prefetchOnce('view:faculties', importFacultiesPortalView)}
               onClick={() => {
                 setIsResourcesOpen(false);
                 openFaculties(null);
@@ -1242,8 +1150,8 @@ export default function App() {
             </button>
             <button
               type="button"
-              onMouseEnter={() => importEngineeringCalculatorsView().catch(() => {})}
-              onTouchStart={() => importEngineeringCalculatorsView().catch(() => {})}
+              onPointerEnter={() => prefetchOnce('view:calculators', importEngineeringCalculatorsView)}
+              onFocus={() => prefetchOnce('view:calculators', importEngineeringCalculatorsView)}
               onClick={() => {
                 setIsResourcesOpen(false);
                 openCalculators();
@@ -1258,8 +1166,8 @@ export default function App() {
             </button>
             <button
               type="button"
-              onMouseEnter={() => importStructuralAnimationStudio().catch(() => {})}
-              onTouchStart={() => importStructuralAnimationStudio().catch(() => {})}
+              onPointerEnter={() => prefetchOnce('view:animations', importStructuralAnimationStudio)}
+              onFocus={() => prefetchOnce('view:animations', importStructuralAnimationStudio)}
               onClick={() => {
                 setIsResourcesOpen(false);
                 openAnimations('tension_comp');
@@ -1303,7 +1211,8 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onMouseEnter={() => importCivilIntroView().catch(() => {})}
+                      onPointerEnter={() => prefetchOnce('view:civil_intro', importCivilIntroView)}
+                      onFocus={() => prefetchOnce('view:civil_intro', importCivilIntroView)}
                       onClick={() => {
                         setIsResourcesOpen(false);
                         openCivilIntro();
@@ -1318,7 +1227,8 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onMouseEnter={() => importAppendicesReference().catch(() => {})}
+                      onPointerEnter={() => prefetchOnce('view:appendices', importAppendicesReference)}
+                      onFocus={() => prefetchOnce('view:appendices', importAppendicesReference)}
                       onClick={() => {
                         setIsResourcesOpen(false);
                         openAppendices();
@@ -1333,6 +1243,8 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      onPointerEnter={() => prefetchOnce('view:assignments', importNativeAssignmentsView)}
+                      onFocus={() => prefetchOnce('view:assignments', importNativeAssignmentsView)}
                       onClick={() => {
                         setIsResourcesOpen(false);
                         openAssignments('solved');
@@ -1347,6 +1259,8 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      onPointerEnter={() => prefetchOnce('view:advanced', importAdvancedTopicsView)}
+                      onFocus={() => prefetchOnce('view:advanced', importAdvancedTopicsView)}
                       onClick={() => {
                         setIsResourcesOpen(false);
                         openAdvanced();
@@ -1427,10 +1341,10 @@ export default function App() {
                 setIsSearchOpen(true);
               }}
               aria-label={uiLang === 'fa' ? 'جستجو' : 'Search'}
-              className="min-h-[40px] min-w-[40px] sm:min-h-[36px] px-2.5 sm:px-3.5 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+              className="min-h-[40px] min-w-[40px] sm:min-h-[36px] px-2.5 lg:px-3.5 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
-              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              <span className="hidden sm:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
+              <Search className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+              <span className="hidden lg:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
             </button>
           </div>
         </div>
@@ -1465,43 +1379,15 @@ export default function App() {
               >
                 <UniversityHomeView
                   langMode={langMode}
-                  chapters={data.chapters.map((ch) => {
-                    const { done, total } = getChapterProgress(ch);
-                    const disp = getChapterDisplay(ch);
-                    const rich = CHAPTERS_RICH[ch.id];
-                    return {
-                      id: ch.id,
-                      num: ch.num,
-                      faShort: disp.faShort,
-                      enShort: disp.enShort,
-                      subtitleFa: rich?.subtitleFa,
-                      subtitleEn: rich?.subtitleEn,
-                      done,
-                      total,
-                    };
-                  })}
+                  chapters={homeChapters}
                   totalModulesCount={totalModulesCount}
-                  onOpenFaculties={(facId = null, lessonId = null) => openFaculties(facId, lessonId)}
+                  onOpenFaculties={openFaculties}
+                  onPrefetchFaculty={handlePrefetchFaculty}
                   onOpenCivilIntro={openCivilIntro}
                   onOpenIntro={openIntro}
                   onOpenChaptersOverview={openChaptersOverview}
                   onOpenChapter={openChapter}
-                  onOpenCalculators={(calcId, opts) =>
-                    openCalculatorsTo(
-                      calcId,
-                      undefined,
-                      undefined,
-                      undefined,
-                      undefined,
-                      undefined,
-                      undefined,
-                      opts?.seismicMode,
-                      opts?.waterMode,
-                      undefined,
-                      undefined,
-                      opts?.specialMode
-                    )
-                  }
+                  onOpenCalculators={openHomeCalculators}
                   onOpenAnimations={openAnimations}
                   onOpenAppendices={openAppendices}
                   onOpenAssignments={openAssignments}
@@ -1986,13 +1872,28 @@ export default function App() {
                       </button>
                     </div>
                     {showChapterAnim && (
-                      <Suspense fallback={viewLoadingFallback}>
-                        <TopicAnimationPlayer
-                          topicId={currentChapter.id as TopicAnimId}
-                          langMode={langMode}
-                          compact
-                        />
-                      </Suspense>
+                      <DeferredMount
+                        delayMs={180}
+                        fallback={
+                          <div className="min-h-[340px] rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+                            {uiLang === 'fa' ? 'در حال آماده‌سازی انیمیشن سه‌بعدی فصل...' : 'Preparing chapter 3D animation...'}
+                          </div>
+                        }
+                      >
+                        <Suspense
+                          fallback={
+                            <div className="min-h-[340px] rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+                              {uiLang === 'fa' ? 'در حال بارگذاری انیمیشن سه‌بعدی فصل...' : 'Loading chapter 3D animation...'}
+                            </div>
+                          }
+                        >
+                          <TopicAnimationPlayer
+                            topicId={currentChapter.id as TopicAnimId}
+                            langMode={langMode}
+                            compact
+                          />
+                        </Suspense>
+                      </DeferredMount>
                     )}
                   </section>
                 )}
@@ -2022,8 +1923,8 @@ export default function App() {
                       const disp = getMovieDisplay(currentChapter.id, movie, idx);
                       const modKey = getModuleKey(currentChapter.id, movie.file, idx);
                       const modSpec = getModuleSpec(modKey);
-                      const isDone = completedIds.includes(modKey);
-                      const isSaved = savedIds.includes(modKey);
+                      const isDone = completedSet.has(modKey);
+                      const isSaved = savedSet.has(modKey);
                       const targetScene =
                         categoryFilter === 'tryone' || categoryFilter === 'checkpoint'
                           ? 2
@@ -2052,12 +1953,14 @@ export default function App() {
                             className="block w-full aspect-[380/220] bg-slate-50 dark:bg-[#0C161A] border-b border-slate-100 dark:border-slate-800 overflow-hidden relative group cursor-pointer"
                           >
                             <div className="w-full h-full group-hover:scale-[1.02] transition-transform duration-300">
-                              <EngineeringDiagram
-                                diagram={modSpec.diagram}
-                                modKey={modKey}
-                                mode="thumb"
-                                langMode={langMode}
-                              />
+                              <Suspense fallback={<div className="w-full h-full bg-slate-100/70 dark:bg-slate-800/40" />}>
+                                <EngineeringDiagram
+                                  diagram={modSpec.diagram}
+                                  modKey={modKey}
+                                  mode="thumb"
+                                  langMode={langMode}
+                                />
+                              </Suspense>
                             </div>
                           </button>
 
@@ -2164,10 +2067,12 @@ export default function App() {
                 {/* Chapter Textbook Study Guide + Bilingual Equations + Interactive Two-Zone Sandbox */}
                 {showFormulas && CHAPTERS_RICH[currentChapter.id] && (
                   <div ref={formulasSectionRef} className="space-y-5 pt-2">
-                    <ChapterStudyGuide
-                      chapterMeta={CHAPTERS_RICH[currentChapter.id]}
-                      langMode={langMode}
-                    />
+                    <Suspense fallback={<div className="h-32 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+                      <ChapterStudyGuide
+                        chapterMeta={CHAPTERS_RICH[currentChapter.id]}
+                        langMode={langMode}
+                      />
+                    </Suspense>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {CHAPTERS_RICH[currentChapter.id].formulas.map((f, idx) => (
@@ -2192,7 +2097,7 @@ export default function App() {
                             dir="ltr"
                             className="bg-slate-50 dark:bg-[#0D171B] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-center justify-center text-teal-800 dark:text-teal-300 overflow-x-auto"
                           >
-                            <TextbookMath expr={f.eq} displayMode size="md" />
+                            <TextbookMath expr={f.eq} displayMode size="md" defer />
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                             <RichMathText text={langMode === 'en' ? f.varsEn : f.varsFa} />
@@ -2201,7 +2106,9 @@ export default function App() {
                       ))}
                     </div>
 
-                    <ChapterSandbox chapterId={currentChapter.id} langMode={langMode} />
+                    <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+                      <ChapterSandbox chapterId={currentChapter.id} langMode={langMode} />
+                    </Suspense>
                   </div>
                 )}
 
@@ -2583,7 +2490,9 @@ export default function App() {
                           className="bg-white dark:bg-[#111D22] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center gap-4"
                         >
                           <div className="w-28 aspect-[380/220] rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
-                            <EngineeringDiagram diagram={getModuleSpec(key).diagram} modKey={key} mode="thumb" langMode={langMode} />
+                            <Suspense fallback={<div className="w-full h-full bg-slate-100/70 dark:bg-slate-800/40" />}>
+                              <EngineeringDiagram diagram={getModuleSpec(key).diagram} modKey={key} mode="thumb" langMode={langMode} />
+                            </Suspense>
                           </div>
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -2857,166 +2766,19 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Command Search Palette Modal */}
+      {/* Command Search Palette Modal (Isolated state & lazy-loaded on demand) */}
       <AnimatePresence>
         {isSearchOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            className="fixed inset-0 z-50 bg-[#0C2133]/60 backdrop-blur-xs flex items-start justify-center pt-6 sm:pt-16 px-3 sm:px-4"
-            onClick={() => setIsSearchOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: -8 }}
-              transition={{ duration: 0.14 }}
-              className="w-full max-w-2xl bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl shadow-2xl overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="px-4 py-3 border-b border-[#647783]/20 dark:border-[#243B4E] flex items-center gap-3">
-                <Search className="w-4 h-4 text-[#D49A42] shrink-0" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={globalQuery}
-                  onChange={(e) => setGlobalQuery(e.target.value)}
-                  placeholder={
-                    uiLang === 'fa'
-                      ? 'جستجو در دانشکده‌ها، آزمایشگاه‌ها و دروس (مثلاً زلزله، بتن، پل)...'
-                      : 'Search faculties, solvers & modules (e.g. seismic, bridge, Mohr)...'
-                  }
-                  className="flex-1 bg-transparent text-base sm:text-sm text-[#1A242D] dark:text-white focus:outline-none placeholder:text-[#647783] min-h-[40px]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsSearchOpen(false)}
-                  aria-label={uiLang === 'fa' ? 'بستن پنجره جستجو' : 'Close search'}
-                  className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#647783] hover:text-[#173B59] dark:hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="max-h-[70vh] sm:max-h-96 overflow-y-auto p-2.5 space-y-2">
-                {!globalQuery.trim() ? (
-                  <div className="p-8 text-center text-xs text-[#647783] dark:text-[#94A8B6]">
-                    {uiLang === 'fa'
-                      ? 'نام دانشکده، سرفصل درسی، آزمایشگاه محاسباتی (۰۱ تا ۲۸) یا کد ماژول (M1.1) را تایپ کنید.'
-                      : 'Type a faculty, subtopic, engineering solver (01–28), or module code (e.g. M1.1).'}
-                  </div>
-                ) : globalFacultyResults.length === 0 && globalCalcResults.length === 0 && globalResults.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#647783] dark:text-[#94A8B6]">
-                    {uiLang === 'fa' ? 'نتیجه‌ای یافت نشد.' : 'No matching items found.'}
-                  </div>
-                ) : (
-                  <>
-                    {globalFacultyResults.length > 0 && (
-                      <div className="space-y-1">
-                        <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                          {uiLang === 'fa' ? 'دانشکده‌ها و دروس تخصصی' : 'Faculties & Academic Subtopics'}
-                        </div>
-                        {globalFacultyResults.slice(0, 8).map((hit, idx) => (
-                          <button
-                            key={`${hit.facultyId}-${hit.subtopicId || 'fac'}-${idx}`}
-                            type="button"
-                            onClick={() => {
-                              setIsSearchOpen(false);
-                              openFaculties(hit.facultyId, hit.subtopicId || null);
-                            }}
-                            className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
-                          >
-                            <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0">
-                              <Building2 className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F]" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-bold text-[#1A242D] dark:text-white truncate">
-                                {langMode === 'en' ? hit.titleEn : hit.titleFa}
-                              </div>
-                              <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate">
-                                {hit.facultyCode} · {langMode === 'en' ? hit.facultyEn : hit.facultyFa}
-                              </div>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {globalCalcResults.length > 0 && (
-                      <div className="space-y-1">
-                        <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                          {uiLang === 'fa' ? 'آزمایشگاه‌ها و ماشین‌حساب‌ها (۲۸)' : 'Engineering Calculators (28)'}
-                        </div>
-                        {globalCalcResults.slice(0, 6).map((calc) => (
-                          <button
-                            key={calc.id}
-                            type="button"
-                            onClick={() => {
-                              setIsSearchOpen(false);
-                              openCalculatorsTo(calc.id);
-                            }}
-                            className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
-                          >
-                            <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0 font-mono-tabular text-xs font-bold text-[#D49A42]">
-                              {calc.num}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-bold text-[#1A242D] dark:text-white truncate">
-                                {langMode === 'en' ? calc.en : calc.fa}
-                              </div>
-                              <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate font-mono-tabular">
-                                {calc.chapterRef}
-                              </div>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {globalResults.length > 0 && (
-                      <div className="space-y-1">
-                        <div className="px-2.5 pt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                          {uiLang === 'fa' ? 'ماژول‌های پایه (۱۶۴)' : 'Core Foundation Modules (164)'}
-                        </div>
-                        {globalResults.slice(0, 12).map(({ chapter, movie, idx }) => {
-                          const disp = getMovieDisplay(chapter.id, movie, idx);
-                          const chDisp = getChapterDisplay(chapter);
-                          const modKey = getModuleKey(chapter.id, movie.file, idx);
-                          return (
-                            <button
-                              key={`${chapter.id}-${movie.file}-${idx}`}
-                              type="button"
-                              onClick={() => openMoviePlayer(chapter.id, movie, idx)}
-                              className="w-full text-start p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-3 cursor-pointer"
-                            >
-                              <div className="w-16 aspect-[380/220] rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
-                                <EngineeringDiagram diagram={getModuleSpec(modKey).diagram} modKey={modKey} mode="thumb" langMode={langMode} />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                                  {disp.primaryTitle}
-                                </div>
-                                {disp.secondaryTitle && (
-                                  <div className="text-[11px] text-teal-700 dark:text-teal-400 truncate" dir="ltr">
-                                    {disp.secondaryTitle}
-                                  </div>
-                                )}
-                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                  {langMode === 'en' ? chDisp.enShort : chDisp.faShort} · {disp.primaryCategory}
-                                </div>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
+          <Suspense fallback={null}>
+            <GlobalSearchModal
+              langMode={langMode}
+              chapters={data.chapters}
+              onClose={() => setIsSearchOpen(false)}
+              onSelectFaculty={openFaculties}
+              onSelectCalculator={(calcId) => openCalculatorsTo(calcId)}
+              onOpenMoviePlayer={openMoviePlayer}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
     </div>

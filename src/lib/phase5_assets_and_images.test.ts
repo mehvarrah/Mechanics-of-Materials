@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  getImageDeliveryAttrs,
+  IMAGE_INTRINSIC_DIMS,
+  isOptimizedImageFormat,
+} from './image_asset_policy';
+
+test('getImageDeliveryAttrs returns high-priority eager hero and lazy below-fold policies with intrinsic dimensions', () => {
+  const hero = getImageDeliveryAttrs('hero', 'panorama_16_9');
+  assert.equal(hero.loading, 'eager');
+  assert.equal(hero.decoding, 'async');
+  assert.equal(hero.fetchPriority, 'high');
+  assert.equal(hero.width, IMAGE_INTRINSIC_DIMS.panorama_16_9.width);
+  assert.equal(hero.height, IMAGE_INTRINSIC_DIMS.panorama_16_9.height);
+
+  const card = getImageDeliveryAttrs('card', 'panorama_16_9');
+  assert.equal(card.loading, 'lazy');
+  assert.equal(card.fetchPriority, 'low');
+  assert.equal(card.decoding, 'async');
+
+  const belowFig = getImageDeliveryAttrs('below_fold_figure', 'engineering_4_3');
+  assert.equal(belowFig.loading, 'lazy');
+  assert.equal(belowFig.width, 1200);
+  assert.equal(belowFig.height, 896);
+});
+
+test('isOptimizedImageFormat identifies modern WebP/AVIF/SVG assets cleanly', () => {
+  assert.equal(isOptimizedImageFormat('/images/lessons/steel_frame_erection.webp'), true);
+  assert.equal(isOptimizedImageFormat('/assets/hero.avif?v=1'), true);
+  assert.equal(isOptimizedImageFormat('/images/legacy.jpg'), false);
+});
+
+test('all active public/images and src/assets/images raster files are valid WebP and public/fonts only ships WOFF2', () => {
+  const checkWebpTree = (dir: string) => {
+    let webpCount = 0;
+    const walk = (d: string) => {
+      for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+          continue;
+        }
+        const lower = entry.name.toLowerCase();
+        assert.ok(
+          !lower.endsWith('.jpg') && !lower.endsWith('.jpeg'),
+          `Unexpected legacy JPEG left in ${full}`
+        );
+        if (lower.endsWith('.webp')) {
+          const header = fs.readFileSync(full).subarray(0, 12);
+          assert.equal(header.subarray(0, 4).toString('ascii'), 'RIFF', `Invalid RIFF header in ${full}`);
+          assert.equal(header.subarray(8, 12).toString('ascii'), 'WEBP', `Invalid WEBP signature in ${full}`);
+          webpCount++;
+        }
+      }
+    };
+    walk(dir);
+    return webpCount;
+  };
+
+  const pubWebpCount = checkWebpTree(path.resolve(process.cwd(), 'public/images'));
+  const srcWebpCount = checkWebpTree(path.resolve(process.cwd(), 'src/assets/images'));
+  assert.equal(pubWebpCount, 35, 'Expected 35 optimized WebP files in public/images');
+  assert.equal(srcWebpCount, 13, 'Expected 13 active optimized WebP files in src/assets/images');
+
+  const fontFiles = fs.readdirSync(path.resolve(process.cwd(), 'public/fonts'));
+  assert.deepEqual(fontFiles, ['Vazirmatn-Variable.woff2']);
+});

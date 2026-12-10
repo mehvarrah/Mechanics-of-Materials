@@ -61,7 +61,7 @@ const DISCIPLINES_1404: DisciplineMeta[] = [
     issueDate: '۱۴۰۳/۱۲/۲۹',
     titleFa: 'ابنیه ۱۴۰۴',
     titleEn: 'Building 1404',
-    scopeFa: 'خاکبرداری ساختمانی، بتن، قالب، آرماتور، اسکلت فلزی، عایق، دیوار و نازک‌کاری',
+    scopeFa: 'خاک‌برداری ساختمانی، بتن، قالب، آرماتور، اسکلت فلزی، عایق، دیوار و نازک‌کاری',
     scopeEn: 'Building earthwork, RC concrete, formwork, steel, masonry, insulation & finishes',
   },
   {
@@ -155,7 +155,7 @@ const TRAINING_PRICE_ITEMS: TrainingScheduleTemplate[] = [
     sampleRefCode: 'ABN-1404 · Ch.03 (Training)',
     chapterFa: 'فصل ۰۳ · عملیات خاکی با ماشین',
     chapterEn: 'Ch. 03 · Machine Earthwork',
-    titleFa: 'خاکبرداری پی و گودبرداری با ماشین در زمین معمولی (حجم درجا BCM)',
+    titleFa: 'خاک‌برداری پی و گودبرداری با ماشین در زمین معمولی (حجم درجا BCM)',
     titleEn: 'Machine foundation excavation in normal soil (Bank m³)',
     unit: 'm³',
     hypotheticalRateM: 0.28,

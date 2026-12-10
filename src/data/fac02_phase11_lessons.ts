@@ -141,7 +141,7 @@ export const FAC02_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Hermite cubic beam shape functions on an N-element mesh alongside monotonic h-refinement error decay.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_software_fem_mesh.jpg',
+        src: '/images/lessons/geo_software_fem_mesh.webp',
         titleFa: 'گسسته‌سازی پیوسته و تراکم مش در نواحی تمرکز تنش',
         titleEn: 'Continuum Mesh Discretization & Local Refinement Around Stress Concentrations',
         captionFa: 'در نواحی با گرادیان شدید تنش (کنار تکیه‌گاه‌ها، بازشوها و محل بار متمرکز)، کوچک‌سازی اندازه المان h همگرایی سریع‌تر ایجاد می‌کند.',
@@ -149,7 +149,7 @@ export const FAC02_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'cross_section',
       },
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'رفتار خمشی تیر آزمایشگاهی و تطبیق با مدل المان هرمیت',
         titleEn: 'Laboratory Flexural Beam Deflection & Hermite Element Calibration',
         captionFa: 'مقایسه خط کشسان پیوسته با چندجمله‌ای‌های تکه‌ای هرمیت در آزمایشگاه ۲۱ب به‌وضوح اثر بار سازگار و متمرکز را نشان می‌دهد.',
@@ -623,7 +623,7 @@ export const FAC02_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'End-to-end engineering QA workflow: conceptual hand bounds -> targeted solver selection -> equilibrium & error triage audit.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_software_fem_mesh.jpg',
+        src: '/images/lessons/geo_software_fem_mesh.webp',
         titleFa: 'بازبینی بصری مش، اتصال گره‌ها و هم‌محوری المان‌ها پیش از گزارش‌گیری',
         titleEn: 'Visual Mesh Continuity & Element Connectivity Inspection Before Reporting',
         captionFa: 'بررسی گرافیکی شکل تغییرشکل‌یافته بزرگ‌نمایی‌شده سریع‌ترین راه کشف گره‌های آزاد یا آزادسازی اشتباه تکیه‌گاه است.',
@@ -631,7 +631,7 @@ export const FAC02_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'cross_section',
       },
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'تطبیق فرضیات مدل سه‌بعدی پل و قاب با واقعیت اجرایی مقاطع مرکب',
         titleEn: 'Aligning 3D Frame & Shell Software Assumptions with Real Composite Sections',
         captionFa: 'فواصل برون‌مرکزی دال و تیر و شرایط تکیه‌گاهی نئوپرن باید آگاهانه در مدل نرم‌افزاری بازتاب یابند.',
@@ -699,7 +699,7 @@ export const FAC02_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
         whatAndWhyEn:
           'What separates a software button-pusher from a structural analyst is knowing how to verify whether computer output makes physical sense.',
         whatEngineerDoesFa:
-          'پیش از مدلسازی تخمین دستی می‌زند، سیستم واحد یکتا تنظیم می‌کند، لاگ خطاها را می‌خواند و در پایان تعادل و مقادیر کلیدی را با حل دستی چک می‌کند.',
+          'پیش از مدل‌سازی تخمین دستی می‌زند، سیستم واحد یکتا تنظیم می‌کند، لاگ خطاها را می‌خواند و در پایان تعادل و مقادیر کلیدی را با حل دستی چک می‌کند.',
         whatEngineerDoesEn:
           'Engineers run hand estimates first, enforce consistent units, inspect solver warning logs, and audit final equilibrium and drift.',
         humanProblemSolvedFa:

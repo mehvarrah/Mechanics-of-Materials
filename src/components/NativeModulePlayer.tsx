@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,7 +23,10 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { EngineeringDiagram } from './EngineeringDiagram';
 import { AnimatedLessonCanvas } from './AnimatedLessonCanvas';
-import { Mechanics3DViewer, mapDiagramTo3DMode } from './Mechanics3DViewer';
+import { mapDiagramTo3DMode } from '../lib/mechanics_3d_mode';
+const Mechanics3DViewer = lazy(() =>
+  import('./Mechanics3DViewer').then((m) => ({ default: m.Mechanics3DViewer }))
+);
 import { ChapterStudyGuide } from './ChapterStudyGuide';
 import { StressStrainLab } from './StressStrainLab';
 import { Beam48Explorer } from './Beam48Explorer';
@@ -625,15 +628,23 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       langMode={langMode}
                     />
                   ) : (
-                    <Mechanics3DViewer
-                      mode={mapDiagramTo3DMode(spec.diagram, modKey)}
-                      diagram={spec.diagram}
-                      modKey={modKey}
-                      params={simParams}
-                      langMode={langMode}
-                      externalPhase={slideProgress}
-                      isDarkTheme={theme === 'dark'}
-                    />
+                    <Suspense
+                      fallback={
+                        <div className="h-[360px] rounded-xl bg-slate-100/80 dark:bg-slate-900/60 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                          {langMode === 'en' ? 'Loading 3D interactive model...' : 'در حال بارگذاری مدل سه‌بعدی...'}
+                        </div>
+                      }
+                    >
+                      <Mechanics3DViewer
+                        mode={mapDiagramTo3DMode(spec.diagram, modKey)}
+                        diagram={spec.diagram}
+                        modKey={modKey}
+                        params={simParams}
+                        langMode={langMode}
+                        externalPhase={slideProgress}
+                        isDarkTheme={theme === 'dark'}
+                      />
+                    </Suspense>
                   )}
                 </div>
 
@@ -908,7 +919,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full bg-teal-600 dark:bg-teal-400 transition-all duration-200"
+                          className="h-full bg-teal-600 dark:bg-teal-400 transition-[width] duration-200"
                           style={{ width: `${item.pct}%` }}
                         />
                       </div>

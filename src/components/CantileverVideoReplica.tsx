@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   ChevronDown,
   ChevronUp,
@@ -13,7 +12,15 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import { detectSoftwareWebGL } from '../lib/webgl_detect';
+import {
+  createStudioEnvironment,
+  createUiProgressThrottler,
+  createViewportVisibilityController,
+  createWebGLFrameScheduler,
+  detectSoftwareWebGL,
+  disposeThreeTree,
+  getAdaptivePixelRatio,
+} from '../lib/webgl_lifecycle';
 
 interface CantileverVideoReplicaProps {
   langMode: LangMode;
@@ -146,6 +153,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const resetCamRef = useRef<number>(0);
+  const lastEmittedProgressRef = useRef<number>(Number.NaN);
 
   const stateRef = useRef({
     progress,
@@ -155,7 +163,9 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
   });
 
   useEffect(() => {
-    stateRef.current.progress = progress;
+    if (Math.abs(progress - lastEmittedProgressRef.current) > 1e-6) {
+      stateRef.current.progress = progress;
+    }
     stateRef.current.isPlaying = isPlaying;
     stateRef.current.speed = speed;
   }, [progress, isPlaying, speed]);
@@ -191,7 +201,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -206,10 +216,8 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     scene.background = new THREE.Color(0x091117);
     scene.fog = new THREE.Fog(0x091117, 11, 26);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
+    const studioEnv = createStudioEnvironment(renderer, 0.04);
+    scene.environment = studioEnv.texture;
 
     const camera = new THREE.PerspectiveCamera(36, initW / initH, 0.1, 60);
     camera.position.set(0.55, 0.72, 4.9);
@@ -413,38 +421,23 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     const camGoal = new THREE.Vector3(0.55, 0.72, 4.9);
     const targetGoal = new THREE.Vector3(0.05, 0.02, 0);
 
-    let frameId = 0;
     let disposed = false;
+    let contextLost = false;
     let elapsed = 0;
     let lastTime = performance.now();
     let lastReset = 0;
 
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
-      if (!sync) {
-        frameId = window.setTimeout(cb, 80);
-        return;
-      }
-      gl.flush();
-      const poll = () => {
-        if (disposed) {
-          gl.deleteSync(sync);
-          return;
-        }
-        const st = gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (st === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
-        }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
+    const scheduler = createWebGLFrameScheduler(renderer, isSoftwareGl);
+    const progressThrottler = createUiProgressThrottler(66, 0.04);
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || contextLost) return;
+      if (!visibility.isVisible()) {
+        container.dataset.webglActive = 'paused';
+        return;
+      }
+      container.dataset.webglActive = 'true';
+
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -458,7 +451,10 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
         elapsed += dt * stateRef.current.speed;
         const nextP = (elapsed * 0.095) % 1;
         stateRef.current.progress = nextP;
-        setProgress(nextP);
+        if (progressThrottler.shouldEmit(nextP, now)) {
+          lastEmittedProgressRef.current = nextP;
+          setProgress(nextP);
+        }
       } else {
         elapsed += dt * 0.3;
       }
@@ -613,15 +609,47 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
       controls.update();
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = requestAnimationFrame(tick);
+      if (!disposed && !contextLost && visibility.isVisible()) {
+        scheduler.schedule(tick);
       }
     };
 
+    const visibility = createViewportVisibilityController(container, (visible) => {
+      if (disposed || contextLost) return;
+      if (visible) {
+        container.dataset.webglActive = 'true';
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      } else {
+        container.dataset.webglActive = 'paused';
+        scheduler.cancel();
+      }
+    });
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      container.dataset.webglActive = 'lost';
+      scheduler.cancel();
+      setWebglError(true);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglError(false);
+      if (!disposed && visibility.isVisible()) {
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      }
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
     if (!isSoftwareGl) renderer.compile(scene, camera);
-    tick();
+    if (visibility.isVisible()) {
+      tick();
+    } else {
+      container.dataset.webglActive = 'paused';
+    }
 
     const onResize = () => {
       if (!container || disposed) return;
@@ -629,6 +657,7 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
       const h = Math.max(200, container.clientHeight || 260);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
@@ -636,14 +665,14 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
     return () => {
       disposed = true;
       window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      visibility.dispose();
+      scheduler.cancel();
       controls.dispose();
-      beamGeo.dispose();
-      beamMat.dispose();
-      naGeo.dispose();
+      disposeThreeTree(scene, { includeShared: true, excludeTextures: new Set([steelTex]) });
       steelTex.dispose();
-      envTex.dispose();
+      studioEnv.dispose();
       renderer.dispose();
     };
   }, []);

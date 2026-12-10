@@ -139,7 +139,7 @@ export const FAC02_PHASE10_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'SDOF oscillator and harmonic DAF curves (left) paired with 3-story MDOF mode shapes and Rayleigh damping (right).',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'ارتباط مستقیم سختی خمشی عضو k با فرکانس ارتعاش طبیعی سازه',
         titleEn: 'Flexural Stiffness k Governing Structural Natural Period Tn',
         captionFa: 'هرگونه تغییر در ممان اینرسی مقطع یا طول دهانه مستقیماً سختی k و در نتیجه دوره تناوب Tn = 2π√(m/k) را جابه‌جا می‌کند.',
@@ -147,7 +147,7 @@ export const FAC02_PHASE10_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_tensile_utm_specimen.jpg',
+        src: '/images/mechanics/mech_tensile_utm_specimen.webp',
         titleFa: 'منشأ استهلاک انرژی و میرایی داخلی مصالح در چرخه‌های بارگذاری',
         titleEn: 'Internal Material Hysteresis & Energy Dissipation Mechanisms',
         captionFa: 'در تحلیل دینامیکی خطی، استهلاک انرژی اصطکاکی و غیرکشسان جزئی به صورت میرایی ویسکوز معادل ζ مدل‌سازی می‌شود.',
@@ -577,7 +577,7 @@ export const FAC02_PHASE10_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Time-history response u(t) under ground motion ü_g(t) (left) mapped into elastic acceleration response spectra Sa(T) (right).',
     visualFigures: [
       {
-        src: '/images/lessons/geo_seismic_liquefaction_stone_col.jpg',
+        src: '/images/lessons/geo_seismic_liquefaction_stone_col.webp',
         titleFa: 'تاثیر شرایط خاک ساختگاه و اندرکنش خاک–سازه (SSI) بر طیف زلزله',
         titleEn: 'Site Soil Conditions & Soil–Structure Interaction Effects',
         captionFa: 'نوع خاک زیر پی محتوای فرکانسی امواج ورودی به پی را تغییر داده و نرم‌بودن خاک دوره تناوب مؤثر سازه را افزایش می‌دهد.',
@@ -585,7 +585,7 @@ export const FAC02_PHASE10_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'رابطه سختی اجزای مقاوم جانبی با برون‌مرکزی پیچشی در پلان',
         titleEn: 'Lateral Frame Stiffness Distribution & Plan Torsional Eccentricity',
         captionFa: 'اختلاف سختی در دو سمت پلان مرکز سختی CR را از مرکز جرم CM دور کرده و تقاضای برشی ستون‌های کناری را تشدید می‌کند.',

@@ -285,7 +285,7 @@ const SAMPLE_WBS: WbsBranch[] = [
     weightPct: 18,
     packages: [
       { code: '1.1.1', titleFa: 'تجهیز، حصارکشی و جانمایی HSE', titleEn: 'Site Setup & HSE Fencing', weightPct: 4 },
-      { code: '1.1.2', titleFa: 'خاکبرداری و پایدارسازی دیواره گود', titleEn: 'Excavation & Shoring', weightPct: 7 },
+      { code: '1.1.2', titleFa: 'خاک‌برداری و پایدارسازی دیواره گود', titleEn: 'Excavation & Shoring', weightPct: 7 },
       { code: '1.1.3', titleFa: 'بتن مگر، عایق و پی گسترده', titleEn: 'Blinding, Waterproofing & Raft Footing', weightPct: 7 },
     ],
   },

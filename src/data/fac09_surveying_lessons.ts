@@ -266,7 +266,7 @@ export const FAC09_SURVEYING_LESSONS: Record<string, StandardUniversityLesson> =
     conceptualExplanationFa: [
       'نکته حیاتی کیلومتراژ در قوس‌های راه آن است که کیلومتر پایانی قوس $PT$ برابر $PC + L_c$ (طول کمان) است و **هرگز** از $PI + T$ به دست نمی‌آید؛ زیرا طول مسیر از روی منحنی کوتاه‌تر از دو ضلع مماس $2T$ است ($PT < PI + T$).',
       'هنگام پیاده‌سازی قوس با ایستگاه‌گذاری در $PC$، زاویه محیطی بین مماس ورودی و وتر به طول $l$ دقیقاً نصف زاویه مرکزی آن کمان است ($\\delta = \\frac{180}{2} \\cdot \\frac{l}{\\pi R} = \\frac{90 l}{\\pi R}$ درجه).',
-      'در نقشه‌برداری ساختمانی، آکس‌بندی اولیه روی شمع‌کوبی چوبی/فلزی بیرون از گود (Batter Boards) تثبیت می‌شود تا در اثر خاکبرداری یا بتن‌ریزی از بین نروند و در طبقات بالا شاقولی ستون‌ها با لیزر یا دو دوربین عمود بر هم کنترل می‌شود.',
+      'در نقشه‌برداری ساختمانی، آکس‌بندی اولیه روی شمع‌کوبی چوبی/فلزی بیرون از گود (Batter Boards) تثبیت می‌شود تا در اثر خاک‌برداری یا بتن‌ریزی از بین نروند و در طبقات بالا شاقولی ستون‌ها با لیزر یا دو دوربین عمود بر هم کنترل می‌شود.',
     ],
     conceptualExplanationEn: [
       'True centerline stationing advances around the arc ($PT = PC + L_c$), never via $PI + T$, reducing forward station length.',
@@ -460,7 +460,7 @@ export const FAC09_SURVEYING_LESSONS: Record<string, StandardUniversityLesson> =
     diagramType: 'surv_photogram_gnss',
     diagramCaptionFa: 'مخروط دید دوربین هوایی در ارتفاع $H$ و جابه‌جایی شعاعی ارتفاعی $\\Delta r$.',
     diagramCaptionEn: 'Aerial camera perspective rays illustrating height $H$ and relief offset $\\Delta r$.',
-    commonMistakesFa: ['برداشتن احجام خاکبرداری از روی مدل $DSM$ حاوی درختان و ماشین‌آلات به جای فیلتر کردن به زمین لخت $DEM$.', 'پرواز بدون نقاط کنترل زمینی $GCP$ یا دوربین $RTK$ که خطای مقیاس و گنبدی‌شدن ارتفاعی ایجاد می‌کند.'],
+    commonMistakesFa: ['برداشتن احجام خاک‌برداری از روی مدل $DSM$ حاوی درختان و ماشین‌آلات به جای فیلتر کردن به زمین لخت $DEM$.', 'پرواز بدون نقاط کنترل زمینی $GCP$ یا دوربین $RTK$ که خطای مقیاس و گنبدی‌شدن ارتفاعی ایجاد می‌کند.'],
     commonMistakesEn: ['Computing earthwork volumes from raw vegetation/equipment-filled $DSM$ rather than filtered $DEM$.', 'Omitting GCPs or RTK tags, causing vertical bowl-effect distortion across corridors.'],
     practicalNotesFa: ['برای تحلیل همزمان ارتفاع پرواز، $\\text{GSD}$ و $\\Delta r$ از مد پنجم ابزار ۲۵ (`gnss_photogram`) استفاده کنید.'],
     practicalNotesEn: ['Explore drone altitude vs. GSD tradeoffs interactively in Tool #25 Mode 5 (`gnss_photogram`).'],
@@ -500,11 +500,11 @@ export const FAC09_SURVEYING_LESSONS: Record<string, StandardUniversityLesson> =
       'Convert Bank Cubic Meters (BCM) to Loose hauled (LCM) and Compacted fill (CCM) pay quantities.',
     ],
     introductionFa:
-      'دقیق‌ترین متره مالی پروژه‌های راهسازی، سدهای خاکی و گودبرداری، محاسبه مساحت زمین و حجم خاکبرداری/خاکریزی است. تفاوت میان روش تقریبی میانگین دو مقطع و فرمول دقیق منشوری و لحاظ نکردن ضرایب تورم، می‌تواند صدها هزار مترمکعب خطا در صورت‌وضعیت ایجاد کند.',
+      'دقیق‌ترین متره مالی پروژه‌های راهسازی، سدهای خاکی و گودبرداری، محاسبه مساحت زمین و حجم خاک‌برداری/خاک‌ریزی است. تفاوت میان روش تقریبی میانگین دو مقطع و فرمول دقیق منشوری و لحاظ نکردن ضرایب تورم، می‌تواند صدها هزار مترمکعب خطا در صورت‌وضعیت ایجاد کند.',
     introductionEn:
       'Earthwork volumes drive major civil pay quantities; distinguishing approximate end-area volumes from prismoidal formulas and bank/loose/compacted conversions avoids costly billing disputes.',
     conceptualExplanationFa: [
-      'هرگاه سطح مقطع یک خاکبرداری به سرعت تغییر کند (مثل عبور از گود به ترانشه یا پیچ‌وخوش)، فرمول رایج **میانگین دو سطح مقطع** ($V_e = \\frac{A_1 + A_2}{2} L$) حجم را **بیش از مقدار واقعی** برآورد می‌کند؛ زیرا در یک هرم ناقص یا منشوروار، مقطع میانی $A_m$ کوچکتر از میانگین $\\frac{A_1+A_2}{2}$ است.',
+      'هرگاه سطح مقطع یک خاک‌برداری به سرعت تغییر کند (مثل عبور از گود به ترانشه یا پیچ‌وخوش)، فرمول رایج **میانگین دو سطح مقطع** ($V_e = \\frac{A_1 + A_2}{2} L$) حجم را **بیش از مقدار واقعی** برآورد می‌کند؛ زیرا در یک هرم ناقص یا منشوروار، مقطع میانی $A_m$ کوچکتر از میانگین $\\frac{A_1+A_2}{2}$ است.',
       '**فرمول منشوری ($V_p$)** با بهره‌گیری از سطح مقطع میانی $A_m$ (در فاصله $L/2$) حجم دقیق هر منشوروار از درجه دوم یا سوم را می‌دهد. در پروژه‌های پیمانکاری یا باید تصحیح منشوری $C_p = V_e - V_p$ کسر شود یا فاصله مقاطع عرضی کوتاه‌تر (۱۰ تا ۲۰ متر) انتخاب گردد.',
       'در عملیات اجرایی باید دقت کرد: حجم برداشته‌شده از معدن/ترانشه **درجا ($BCM$)** است، هنگام بارگیری در کمپرسی متورم شده به **سست ($LCM = BCM(1+S)$)** تبدیل می‌شود و پس از آب‌پاشی و غلطک به **کوبیده ($CCM$)** متراکم می‌گردد.',
     ],
@@ -522,13 +522,13 @@ export const FAC09_SURVEYING_LESSONS: Record<string, StandardUniversityLesson> =
       { nameFa: 'روابط تبدیل حجم خاکی درجا، سست و کوبیده‌شده', nameEn: 'Bank (BCM), Loose (LCM) & Compacted (CCM) Conversions', latex: 'V_{\\text{LCM}} = V_{\\text{BCM}}(1 + s_{\\text{swell}}),\\qquad V_{\\text{CCM}} = V_{\\text{BCM}}(1 - s_{\\text{shrink}})', symbolsFa: '$s_{\\text{swell}}$: ضریب تورم (حدود ۰.۱۵ تا ۰.۳۵)، $s_{\\text{shrink}}$: ضریب کاهش تراکم (حدود ۰.۰۸ تا ۰.۲۰).', symbolsEn: '$s_{\\text{swell}}$: swell ratio, $s_{\\text{shrink}}$: shrinkage factor from bank state.' },
     ],
     units: [
-      { quantityFa: 'حجم درجا / سست / کوبیده', quantityEn: 'BCM / LCM / CCM Volumes', siUnit: 'm³', noteFa: 'در متره راه معمولاً خاکبرداری با BCM و حمل با LCM سنجیده می‌شود', noteEn: 'Excavation paid per BCM; haul fleet sized per LCM' },
+      { quantityFa: 'حجم درجا / سست / کوبیده', quantityEn: 'BCM / LCM / CCM Volumes', siUnit: 'm³', noteFa: 'در متره راه معمولاً خاک‌برداری با BCM و حمل با LCM سنجیده می‌شود', noteEn: 'Excavation paid per BCM; haul fleet sized per LCM' },
       { quantityFa: 'فاصله ایستگاه مقاطع ($L$)', quantityEn: 'Cross-Section Spacing $L$', siUnit: 'm', noteFa: 'به ازای $L=20\\text{–}50\\;\\text{m}$ برداشت می‌شود', noteEn: 'Standard $20\\text{–}50\\;\\text{m}$ intervals' },
     ],
     workedExample: {
       titleFa: 'محاسبه حجم منشوری برش خاکی، تصحیح $C_p$ و حجم کامیون و خاکریز حاصل',
       titleEn: 'Prismoidal Volume, Correction Cp & Bank-to-Loose/Compacted Earthwork Conversions',
-      givenFa: 'در یک قطعه راهسازی به طول $L = 40\\;\\text{m}$، مساحت خاکبرداری مقاطع $A_1 = 48\\;\\text{m}^2$، $A_2 = 92\\;\\text{m}^2$ و مقطع میانی $A_m = 67\\;\\text{m}^2$ با درصد تورم ۲۲٪ و جمع‌شدگی ۱۲٪ برداشت شده است. $V_{\\text{end}}$، $V_{\\text{prism}}$، $V_{\\text{LCM}}$ و $V_{\\text{CCM}}$ را بیابید.',
+      givenFa: 'در یک قطعه راهسازی به طول $L = 40\\;\\text{m}$، مساحت خاک‌برداری مقاطع $A_1 = 48\\;\\text{m}^2$، $A_2 = 92\\;\\text{m}^2$ و مقطع میانی $A_m = 67\\;\\text{m}^2$ با درصد تورم ۲۲٪ و جمع‌شدگی ۱۲٪ برداشت شده است. $V_{\\text{end}}$، $V_{\\text{prism}}$، $V_{\\text{LCM}}$ و $V_{\\text{CCM}}$ را بیابید.',
       givenEn: 'Along $L=40\\;\\text{m}$, cut sections measure $A_1=48, A_m=67, A_2=92\\;\\text{m}^2$ (swell 22%, shrink 12%). Find $V_{\\text{end}}, V_{\\text{prism}}, V_{\\text{LCM}},$ and $V_{\\text{CCM}}$.',
       steps: [
         { fa: 'حجم میانگین دو انتها، حجم منشوری و تصحیح $C_p$:', en: 'End-area vs. prismoidal volumes:', latex: 'V_{\\text{end}} = \\frac{48+92}{2}(40) = 2800.0\\;\\text{m}^3,\\qquad V_{\\text{prism}} = \\frac{40}{6}\\left(48 + 4(67) + 92\\right) = 2720.0\\;\\text{m}^3,\\qquad C_p = 80.0\\;\\text{m}^3' },

@@ -583,7 +583,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                 key={fac.id}
                 type="button"
                 onClick={() => onOpenFaculty(fac.id)}
-                className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
+                className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
               >
                 <FacultyCardHoverChrome isRtl={isRtlCard} />
 

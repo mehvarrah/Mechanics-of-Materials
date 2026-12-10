@@ -3,6 +3,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Box, Pause, Play, RotateCcw } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
+import {
+  createViewportVisibilityController,
+  createWebGLFrameScheduler,
+  detectSoftwareWebGL,
+  disposeThreeTree,
+  getAdaptivePixelRatio,
+} from '../lib/webgl_lifecycle';
 
 import { evaluateBucklingModeShape } from '../utils/advancedMechanicsMath';
 export { evaluateBucklingModeShape };
@@ -15,21 +22,6 @@ interface Advanced3DViewerProps {
   crackRatio?: number; // K_I / K_Ic (0.15..1.5)
   ltbSlenderness?: number; // 0.3..1.5 normalized L_b / L_r
   theme?: 'light' | 'dark';
-}
-
-function disposeObjectTree(root: THREE.Object3D) {
-  const geos = new Set<THREE.BufferGeometry>();
-  const mats = new Set<THREE.Material>();
-  root.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (mesh.geometry) geos.add(mesh.geometry);
-    if (mesh.material) {
-      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      list.forEach((m) => m && mats.add(m));
-    }
-  });
-  geos.forEach((g) => g.dispose());
-  mats.forEach((m) => m.dispose());
 }
 
 function createLoadArrow(color: number, len = 0.55): THREE.Group {
@@ -87,29 +79,24 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
     const host = mountRef.current;
     if (!host || typeof window === 'undefined') return;
 
+    const isSoftwareGl = detectSoftwareWebGL();
+
     let renderer: THREE.WebGLRenderer | null = null;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: true,
+        powerPreference: 'default',
+      });
     } catch {
       setWebglUnavailable(true);
       return;
     }
 
-    // Detect software WebGL (SwiftShader/llvmpipe) to throttle CPU frame budget gracefully
-    let isSoftwareGl = false;
-    try {
-      const gl = renderer.getContext();
-      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      const rName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
-      isSoftwareGl = /SwiftShader|llvmpipe|Software|Mesa/i.test(rName);
-    } catch {
-      isSoftwareGl = false;
-    }
-
     const width = Math.max(260, host.clientWidth || 380);
     const height = Math.max(210, host.clientHeight || 240);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     host.innerHTML = '';
     host.appendChild(renderer.domElement);
     renderer.domElement.style.cursor = 'grab';
@@ -124,7 +111,7 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
     controls.minDistance = 2.0;
     controls.maxDistance = 10.0;
@@ -306,18 +293,21 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       dynamicGroup.add(midArr);
     }
 
-    let rafId = 0;
+    let disposed = false;
+    let contextLost = false;
     let phase = 0;
     let last = performance.now();
-    let lastRender = 0;
-    const minFrameMs = isSoftwareGl ? 90 : 0;
+    const scheduler = createWebGLFrameScheduler(renderer, isSoftwareGl, 90);
 
-    const animate = (now: number) => {
-      rafId = requestAnimationFrame(animate);
-      if (minFrameMs > 0 && lastRender > 0 && now - lastRender < minFrameMs) {
+    const tick = () => {
+      if (disposed || contextLost || !renderer) return;
+      if (!visibility.isVisible()) {
+        host.dataset.webglActive = 'paused';
         return;
       }
-      lastRender = now;
+      host.dataset.webglActive = 'true';
+
+      const now = performance.now();
       const dt = Math.min(0.08, (now - last) / 1000);
       last = now;
       const p = paramsRef.current;
@@ -434,26 +424,73 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
       }
 
       controls.update();
-      renderer!.render(scene, camera);
+      renderer.render(scene, camera);
+
+      if (!disposed && !contextLost && visibility.isVisible()) {
+        scheduler.schedule(tick);
+      }
     };
 
-    rafId = requestAnimationFrame(animate);
+    const visibility = createViewportVisibilityController(host, (visible) => {
+      if (disposed || contextLost) return;
+      if (visible) {
+        host.dataset.webglActive = 'true';
+        last = performance.now();
+        scheduler.schedule(tick);
+      } else {
+        host.dataset.webglActive = 'paused';
+        scheduler.cancel();
+      }
+    });
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      host.dataset.webglActive = 'lost';
+      scheduler.cancel();
+      setWebglUnavailable(true);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglUnavailable(false);
+      if (!disposed && visibility.isVisible()) {
+        last = performance.now();
+        scheduler.schedule(tick);
+      }
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    if (!isSoftwareGl) renderer.compile(scene, camera);
+    if (visibility.isVisible()) {
+      tick();
+    } else {
+      host.dataset.webglActive = 'paused';
+    }
 
     const onResize = () => {
-      if (!host || !renderer) return;
+      if (!host || !renderer || disposed) return;
       const w = Math.max(260, host.clientWidth || 380);
       const h = Math.max(210, host.clientHeight || 240);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
 
     return () => {
+      disposed = true;
       window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(rafId);
+      renderer?.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer?.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      visibility.dispose();
+      scheduler.cancel();
       controls.dispose();
-      disposeObjectTree(scene);
+      disposeThreeTree(scene, { includeShared: true });
+      baseMat.dispose();
+      steelMat.dispose();
+      warnMat.dispose();
       renderer?.dispose();
     };
   }, [mode, theme]);

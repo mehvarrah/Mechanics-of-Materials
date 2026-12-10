@@ -693,7 +693,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               <li>{t('ماده ۲۹: «ماده ۲۹ پیمان ۱۰۰۰ افزایش ۲۰۰ کاهش ۱۰۰ کار جدید ۱۲۰»', 'Clause 29: "Clause 29 contract 1000 add 200 new 120"')}</li>
               <li>{t('ارزش کسب‌شده: «EV=850 AC=1000 PV=950 BAC=3000»', 'EVM: "EV=850 AC=1000 PV=950 BAC=3000"')}</li>
               <li>{t('بتن ACI: «مقاومت هدف بتن fc=40 و s=3.5 با 20 نمونه»', 'ACI 214: "ACI fc=40 s=3.5 n=20"')}</li>
-              <li>{t('خاکبرداری: «خاکبرداری ۳۰۰ متر مکعب درجا تورم ۲۵»', 'Earthwork: "Excavation 300 BCM swell 25"')}</li>
+              <li>{t('خاک‌برداری: «خاک‌برداری ۳۰۰ متر مکعب درجا تورم ۲۵»', 'Earthwork: "Excavation 300 BCM swell 25"')}</li>
             </ul>
           </div>
 

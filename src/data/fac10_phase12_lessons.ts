@@ -155,7 +155,7 @@ export const FAC10_PHASE12_LESSONS: Record<string, StandardUniversityLesson> = {
         id: 'f10_ex_cost1',
         questionFa: 'چگونه «توزیع متوازن هزینه‌های تجهیز یا کارهای ابتدای کار (`Front-End Loading`)» به جریان نقدی کمک می‌کند و چرا کارفرما باید در ارزیابی پیشنهاد مناقصه حدود غیرمجاز آن را کنترل کند؟',
         questionEn: 'How does Front-End Loading improve contractor cash flow, and why must employers screen extreme bid unbalancing during tender evaluation?',
-        solutionFa: 'قیمت‌گذاری بالاتر برای اقلام اولیه (تجهیز، خاکبرداری، پی) نقدینگی ماه‌های اول پیمانکار را مثبت نگه می‌دارد؛ اما افراط در آن ریسک ترک کار پس از دریافت اقلام ابتدایی یا جهش هزینه هنگام افزایش مقادیر ماده ۲۹ برای کارفرما ایجاد می‌کند.',
+        solutionFa: 'قیمت‌گذاری بالاتر برای اقلام اولیه (تجهیز، خاک‌برداری، پی) نقدینگی ماه‌های اول پیمانکار را مثبت نگه می‌دارد؛ اما افراط در آن ریسک ترک کار پس از دریافت اقلام ابتدایی یا جهش هزینه هنگام افزایش مقادیر ماده ۲۹ برای کارفرما ایجاد می‌کند.',
         solutionEn: 'Higher early-item unit prices speed cash recovery in early months, yet excessive unbalancing exposes employers to contractor abandonment risks and windfall Clause 29 quantity overruns.',
         solutionLatex: '\\text{Early Cash-In} \\uparrow \\implies \\text{Peak Overdraft} \\downarrow',
       },

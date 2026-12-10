@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Activity,
@@ -33,7 +33,9 @@ import {
   getChopraMultimediaConfig,
   resolveSimParams,
 } from '../data/chopra_multimedia_catalog';
-import { Chopra3DViewport } from './Chopra3DViewport';
+const Chopra3DViewport = lazy(() =>
+  import('./Chopra3DViewport').then((m) => ({ default: m.Chopra3DViewport }))
+);
 
 interface ChopraMultimediaStudioProps {
   lessonId: string;
@@ -814,6 +816,10 @@ const StudioPlateCard: React.FC<{
           <img
             src={plate.src}
             alt={isPersian ? plate.altFa : plate.altEn}
+            width={1376}
+            height={768}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgErr(true)}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
@@ -954,7 +960,7 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-[background-color,color,box-shadow] ${
                   active
                     ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -990,13 +996,21 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
         {/* Stage Canvas / Charts / Visual Gallery */}
         <div className="xl:col-span-8 space-y-4">
           {activeTab === '3d' && (
-            <Chopra3DViewport
-              scenarioId={config.scenarioId}
-              params={simParams}
-              isPlaying={isPlaying}
-              simTimeRef={simTimeRef}
-              isPersian={isPersian}
-            />
+            <Suspense
+              fallback={
+                <div className="h-[360px] rounded-xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                  {isPersian ? 'در حال بارگذاری صحنه سه‌بعدی...' : 'Loading 3D viewport...'}
+                </div>
+              }
+            >
+              <Chopra3DViewport
+                scenarioId={config.scenarioId}
+                params={simParams}
+                isPlaying={isPlaying}
+                simTimeRef={simTimeRef}
+                isPersian={isPersian}
+              />
+            </Suspense>
           )}
 
           {activeTab === '2d' && (
@@ -1145,6 +1159,10 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
                 <img
                   src={config.primaryPlate.src}
                   alt={isPersian ? config.primaryPlate.altFa : config.primaryPlate.altEn}
+                  width={1376}
+                  height={768}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 />
@@ -1192,6 +1210,9 @@ export const ChopraMultimediaStudio: React.FC<ChopraMultimediaStudioProps> = ({
               <img
                 src={lightboxPlate.src}
                 alt={isPersian ? lightboxPlate.altFa : lightboxPlate.altEn}
+                width={1376}
+                height={768}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-auto max-h-[65vh] object-contain"
               />

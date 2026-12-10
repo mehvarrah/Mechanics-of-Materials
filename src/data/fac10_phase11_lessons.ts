@@ -112,7 +112,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       },
     ],
     workedExample: {
-      titleFa: 'انتخاب بهینه ناوگان ۴ یا ۵ کمپرسی بر مبنای حداقل هزینه هر مترمکعب خاکبرداری (داده آموزشی)',
+      titleFa: 'انتخاب بهینه ناوگان ۴ یا ۵ کمپرسی بر مبنای حداقل هزینه هر مترمکعب خاک‌برداری (داده آموزشی)',
       titleEn: 'Economic Selection Between 4 vs. 5 Dump Trucks by Unit Cost per $BCM$ (Hypothetical)',
       givenFa:
         'داده‌های فرضی/آموزشی: یک بیل مکانیکی با کرایه ساعتی `180` واحد، ظرفیت باکت `1.5 m^3`، ضریب پرشدگی `0.90`، سیکل `24 s` و راندمان `50 min/hr` در خاکی با تورم `25%` (`s = 0.25`) کار می‌کند. هر کامیون `16.2 LCM` ظرفیت دارد (`n_p = 12` باکت)، زمان رفت‌وبرگشت آن `16.8 min` و کرایه هر کامیون `45` واحد/ساعت است. میان **۴ یا ۵ کامیون** کدام اقتصادی‌تر است؟',
@@ -415,7 +415,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       bibliographyIds: ['src_ir_fh_abnieh_1404', 'src_ir_code12_v5'],
       crossFacultyLinks: [
         { facultyId: 'fac03', lessonId: 'f3_excavation', labelFa: 'دانشکده ۳ · گودبرداری و پایدارسازی شهری', labelEn: 'Fac. 3 · Deep Excavations & Shoring', relationFa: 'تأمین پایداری دیواره گود پیش از استقرار رمپ و ماشین‌آلات', relationEn: 'Governs excavation stability before deploying haul ramps', direction: 'prerequisite' },
-        { facultyId: 'fac10', lessonId: 'f10_execution_methods', labelFa: 'CM-902 · روش‌های اجرا (نشریه ۵۵ ویرایش ۳)', labelEn: 'CM-902 · Field Methods (Pub. 55 Rev. 3)', relationFa: 'انتقال از استقرار تجهیز و خاکبرداری به اجرای فنی خاک، بتن و فولاد', relationEn: 'Transitions site setup into Pub. 55 field execution controls', direction: 'application' },
+        { facultyId: 'fac10', lessonId: 'f10_execution_methods', labelFa: 'CM-902 · روش‌های اجرا (نشریه ۵۵ ویرایش ۳)', labelEn: 'CM-902 · Field Methods (Pub. 55 Rev. 3)', relationFa: 'انتقال از استقرار تجهیز و خاک‌برداری به اجرای فنی خاک، بتن و فولاد', relationEn: 'Transitions site setup into Pub. 55 field execution controls', direction: 'application' },
       ],
       qualityRubric: { depth25: 25, fromZero20: 20, examples15: 15, practical15: 15, refs10: 10, practice10: 10, ux5: 5 },
     },
@@ -454,7 +454,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       'Once drawings reach the field, execution quality and technical acceptance in Iranian building contracts are governed by **Publication 55**. Relying on the superseded 1383 edition in post-1404 contracts is a critical compliance trap—**Publication 55 Revision 3 (`1403/569450`, 10 volumes)** now defines the modern baseline alongside Allen & Iano field standards.',
     conceptualExplanationFa: [
       '**ساختار ۱۰ جلدی نشریه ۵۵ تجدیدنظر سوم (`۱۴۰۳/۵۶۹۴۵۰`، ابلاغ `۱۴۰۳/۱۱/۰۳`) و نشریه ۱۰۱ آرا (`۳۴۸۷۰۱/۱۴۰۴`)**: ویرایش سوم نشریه ۵۵ که از `۱۴۰۴/۰۴/۰۱` جایگزین کامل نسخه ۱۳۸۳ (`۱۰۱/۶۶۲۴۱`) شد، شامل ۱۰ جلد تخصصی از مدیریت کیفیت/مستندات، عملیات خاکی و زیرسازی، سازه‌های بتنی، سازه‌های فولادی، بنایی و نازک‌کاری تا تأسیسات مکانیکی و برقی است. البته هر پروژه تابع نسخه مندرج در موافقت‌نامه خود است و تغییر ناگهانی مشخصات فنی پیمان جاری مجاز نیست.',
-      '**اجرای مهندسی خاک و بتن (کنترل قبل، حین و بعد از عملیات)**: در **خاکریزی مهندسی**، لایه‌ها باید در ضخامت کنترل‌شده (معمولاً `۱۵ تا ۳۰ cm` پیش از کوبش بسته به کمپکتور) با رطوبت بهینه پهن و توسط آزمایش تراکم درجا کنترل شوند (`RC >= 95%` یا حسب مشخصات پی). در **بتن‌ریزی سازه**، سه نقطه توقف حیاتی داریم: (الف) **پیش از بتن‌ریزی (`Pre-Pour Hold Point`)**: کنترل تمیزی قالب، رهاساز، اسپیسر پوشش بتن، طول هم‌پوشانی (`Lap Splice`) و مهاربندی قالب‌ها؛ (ب) **حین بتن‌ریزی**: حداکثر ارتفاع سقوط آزاد کنترل‌شده برای جلوگیری از جداشدگی، ویبره عمودی با هم‌پوشانی و کنترل درز سرد؛ و (ج) **پس از بتن‌ریزی**: عمل‌آوری پیوسته (`Curing`) و عدم باربرداری زودهنگام جک‌ها و قالب‌های زیر تیر و طره تا رسیدن مقاومت مطمئن نمونه‌های عمل‌آوری‌شده در کارگاه.',
+      '**اجرای مهندسی خاک و بتن (کنترل قبل، حین و بعد از عملیات)**: در **خاک‌ریزی مهندسی**، لایه‌ها باید در ضخامت کنترل‌شده (معمولاً `۱۵ تا ۳۰ cm` پیش از کوبش بسته به کمپکتور) با رطوبت بهینه پهن و توسط آزمایش تراکم درجا کنترل شوند (`RC >= 95%` یا حسب مشخصات پی). در **بتن‌ریزی سازه**، سه نقطه توقف حیاتی داریم: (الف) **پیش از بتن‌ریزی (`Pre-Pour Hold Point`)**: کنترل تمیزی قالب، رهاساز، اسپیسر پوشش بتن، طول هم‌پوشانی (`Lap Splice`) و مهاربندی قالب‌ها؛ (ب) **حین بتن‌ریزی**: حداکثر ارتفاع سقوط آزاد کنترل‌شده برای جلوگیری از جداشدگی، ویبره عمودی با هم‌پوشانی و کنترل درز سرد؛ و (ج) **پس از بتن‌ریزی**: عمل‌آوری پیوسته (`Curing`) و عدم باربرداری زودهنگام جک‌ها و قالب‌های زیر تیر و طره تا رسیدن مقاومت مطمئن نمونه‌های عمل‌آوری‌شده در کارگاه.',
       '**اجرای اسکلت فلزی (شاقول‌کاری، پیچ پرمقاومت و جوشکاری)**: نصب ستون‌ها و تیرها باید با مهارهای موقت (`Temporary Bracing`) تا تکمیل اتصالات دائمی ایمن شود. در اتصالات پیچی اصطکاکی (`Slip-Critical`) پیش‌تنیدگی کنترل‌شده با آچار کالیبره/روش پیچش مهره و کنترل سطوح تماس (`Faying Surfaces`) الزامی است؛ و در اتصالات جوشی، توالی جوش متقارن برای کنترل پیچیدگی حرارتی، آزمایش چشمی (`VT`) صددرصد و تست‌های غیرمخرب (`PT/MT/UT/RT`) بر اساس طرح بازرسی (`ITP`) پیش از رنگ‌آمیزی نهایی انجام می‌شود.',
     ],
     conceptualExplanationEn: [
@@ -484,10 +484,10 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
     ],
     formulas: [
       {
-        nameFa: 'نرخ پیشرفت و تعداد لایه خاکریزی کوبیده‌شده',
+        nameFa: 'نرخ پیشرفت و تعداد لایه خاک‌ریزی کوبیده‌شده',
         nameEn: 'Compacted Embankment Lift Thickness & Moisture Deviation',
         latex: 'N_{\\text{lifts}} = \\left\\lceil\\frac{H_{\\text{fill}}}{h_{\\text{comp}}}\\right\\rceil,\\qquad \\text{RC} = \\frac{\\gamma_{d,\\text{field}}}{\\gamma_{d,\\max}}\\times 100\\%',
-        symbolsFa: '$H_{\\text{fill}}$: ارتفاع کل خاکریزی، $h_{\\text{comp}}$: ضخامت هر لایه پس از تراکم، $\\text{RC}$: درصد تراکم نسبی صحرایی نسبت به پروکتور آزمایشگاهی.',
+        symbolsFa: '$H_{\\text{fill}}$: ارتفاع کل خاک‌ریزی، $h_{\\text{comp}}$: ضخامت هر لایه پس از تراکم، $\\text{RC}$: درصد تراکم نسبی صحرایی نسبت به پروکتور آزمایشگاهی.',
         symbolsEn: '$H_{\\text{fill}}$: fill height, $h_{\\text{comp}}$: compacted lift thickness, $\\text{RC}$: relative compaction percentage vs. laboratory Proctor $\\gamma_{d,\\max}$.',
       },
       {
@@ -539,7 +539,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
         'Supply delivers `18 m^3` per 45-minute window; pouring full width risks a cold joint. Divide execution into sequential strips keeping active wet face $\\le 72\\;\\text{m}^2$.',
     },
     diagramType: 'const_qc_hse_bell',
-    diagramCaptionFa: 'نقاط توقف اجرایی (`Hold Points`) نشریه ۵۵ تجدیدنظر سوم در زنجیره خاکبرداری، آرماتوربندی، بتن‌ریزی و نصب اسکلت فلزی.',
+    diagramCaptionFa: 'نقاط توقف اجرایی (`Hold Points`) نشریه ۵۵ تجدیدنظر سوم در زنجیره خاک‌برداری، آرماتوربندی، بتن‌ریزی و نصب اسکلت فلزی.',
     diagramCaptionEn: 'Execution hold-point chain across earthworks compaction, concrete placement/stripping, and steel erection.',
     commonMistakesFa: [
       'استناد پیمانکار به جدول‌های نسخه منسوخ ۱۳۸۳ نشریه ۵۵ در مناقصات جدید پس از ۱۴۰۴/۰۴/۰۱.',
@@ -560,7 +560,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
     exercises: [
       {
         id: 'f10_ex_cm902_1',
-        questionFa: 'اگر ضخامت کل یک خاکریزی مهندسی `1.35 m` و ضخامت مجاز هر لایه کوبیده‌شده `22 cm` باشد، حداقل چند لایه مستقل باید پهن و آزمایش تراکم شود؟',
+        questionFa: 'اگر ضخامت کل یک خاک‌ریزی مهندسی `1.35 m` و ضخامت مجاز هر لایه کوبیده‌شده `22 cm` باشد، حداقل چند لایه مستقل باید پهن و آزمایش تراکم شود؟',
         questionEn: 'A `1.35 m` engineered embankment has a max `22 cm` compacted lift limit. How many compacted lifts are required?',
         solutionFa: '$N = \\lceil 135 / 22 \\rceil = \\lceil 6.14 \\rceil = 7$ لایه با کنترل تراکم جداگانه برای هر لایه.',
         solutionEn: '$\\lceil 135 / 22 \\rceil = 7$ separate compacted & tested lifts.',
@@ -599,9 +599,9 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
       beginnerOrientation: {
         whatAndWhyFa: 'در این درس با دفترچه فنی اصلی مهندسان اجرا در ایران (نشریه ۵۵ ویرایش جدید ۱۴۰۳) و نحوه صدور مجوز شروع هر فعالیت حساس کارگاهی آشنا می‌شوید.',
         whatAndWhyEn: 'Master the technical execution rulebook (Publication 55 Rev. 3) and pre-work inspection Hold Points for earthworks, concrete, and steel.',
-        whatEngineerDoesFa: 'مهندس کارگاه چک‌لیست نقاط توقف خاکریزی، آرماتوربندی، بتن‌ریزی و تست جوش را می‌بندد و اجازه عبور به لایه بعدی را تنها پس از پاس شدن آزمون می‌دهد.',
+        whatEngineerDoesFa: 'مهندس کارگاه چک‌لیست نقاط توقف خاک‌ریزی، آرماتوربندی، بتن‌ریزی و تست جوش را می‌بندد و اجازه عبور به لایه بعدی را تنها پس از پاس شدن آزمون می‌دهد.',
         whatEngineerDoesEn: 'Completes Hold-Point sign-offs before pouring concrete, burying compaction layers, or closing structural steel connections.',
-        humanProblemSolvedFa: 'جلوگیری از شکست لایه‌های خاکریزی زیر کف، کرموشدگی بتن ستون یا ترک جوش در اسکلت فلزی.',
+        humanProblemSolvedFa: 'جلوگیری از شکست لایه‌های خاک‌ریزی زیر کف، کرموشدگی بتن ستون یا ترک جوش در اسکلت فلزی.',
         humanProblemSolvedEn: 'Prevents differential fill settlement, honeycombed concrete columns, and cracked structural welds.',
         realProjectAppsFa: ['ممیزی قبل از بتن‌ریزی (`Pre-Pour Sign-off`)', 'کنترل آزمایش تراکم خاک و پیچ‌های پرمقاومت اسکلت'],
         realProjectAppsEn: ['Pre-pour slab inspections', 'Field compaction lift audits and bolt torque verification'],
@@ -649,7 +649,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
           formulaIndex: 0,
           derivationFa: 'نسبت چگالی خشک صحرایی اندازه‌گیری‌شده به بیشینه چگالی خشک آزمایشگاه پروکتور درصد تراکم را تعیین می‌کند.',
           derivationEn: 'Ratio of measured dry field unit weight to laboratory Proctor maximum density defines relative compaction.',
-          assumptionsFa: ['نوع مصالح خاکریزی با نمونه آزمایشگاه پروکتور مرجع یکسان باشد'],
+          assumptionsFa: ['نوع مصالح خاک‌ریزی با نمونه آزمایشگاه پروکتور مرجع یکسان باشد'],
           assumptionsEn: ['Field borrow material matches the reference Proctor curve sample.'],
           limitationsFa: ['تغییر بافت خاک از رسی به دانه‌ای نیازمند منحنی پروکتور جدید است.'],
           limitationsEn: ['Borrow-pit soil shifts require running fresh reference Proctor curves.'],
@@ -1473,7 +1473,7 @@ export const FAC10_PHASE11_LESSONS: Record<string, StandardUniversityLesson> = {
             'تست تعامل هم‌زمان چند سیستم هنگام وقوع سناریوهای بحرانی واقعی (مثل قطع برق + اعلام حریق + فن دود)',
             'بازرسی بصری رنگ‌آمیزی لوله‌ها در موتورخانه',
             'شمارش تعداد پیچ و مهره‌های انبار',
-            'تایید ریزمتره خاکبرداری فونداسیون',
+            'تایید ریزمتره خاک‌برداری فونداسیون',
           ],
           optionsEn: [
             'Verifying cross-system automated interlocks under simulated emergency events (blackout + fire alarm + smoke fans)',

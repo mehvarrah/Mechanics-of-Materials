@@ -147,7 +147,7 @@ export const FAC02_PHASE7_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Local-to-global element rotation $[k]=[T]^T[k\'][T]$ and scatter-add overlap at shared joints in global $[K]$.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_axial_clevis_test.jpg',
+        src: '/images/mechanics/mech_axial_clevis_test.webp',
         titleFa: 'اتصال مفصلی انتهای عضو خرپا و انتقال نیروی محوری خالص در راستای محور عضو',
         titleEn: 'Pinned Clevis Truss Joint Demonstrating Pure Axial Load Path Along Member Axis',
         captionFa:
@@ -157,7 +157,7 @@ export const FAC02_PHASE7_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'اعضای مرکب و جهت‌گیری متفاوت اعضا در پل‌ها و خرپاهای سازه‌ای',
         titleEn: 'Multi-Oriented Structural Bridge Members Requiring Global Coordinate Transformation',
         captionFa:
@@ -716,7 +716,7 @@ export const FAC02_PHASE7_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Block partitioning $[K_{ff}]$, diagonal spring contribution ($+k_s$), and precision-loss growth with stiffness contrast $\\kappa([K])$.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'آزمایشگاه تیر چنددهانه و کنترل هم‌زمان تغییرمکان گره‌ها با بردار بار معادل',
         titleEn: 'Multi-Span Beam Bending Setup Illustrating Coupled Nodal DOFs and Equivalent Loads',
         captionFa:
@@ -726,7 +726,7 @@ export const FAC02_PHASE7_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_torsion_drive_shaft.jpg',
+        src: '/images/mechanics/mech_torsion_drive_shaft.webp',
         titleFa: 'پیچش سن‌ونان عضو سازه‌ای و مدل‌سازی سختی پیچشی GJ/L در شبکه‌های مسطح',
         titleEn: 'Structural Torsion Demonstrating Saint-Venant GJ/L Rigidity in Planar Grid Matrices',
         captionFa:
@@ -1106,7 +1106,7 @@ export const FAC02_PHASE7_LESSONS: Record<string, StandardUniversityLesson> = {
           category: 'quiz',
           categoryFa: 'آزمون ۴ گزینه‌ای',
           categoryEn: 'Multiple Choice',
-          questionFa: 'در خروجی یک نرم‌افزار ماتریسی سازه، کدام وضعیت نشانه قطعی خطای مدلسازی یا ناپایداری هندسی (مکانیسم) سازه است؟',
+          questionFa: 'در خروجی یک نرم‌افزار ماتریسی سازه، کدام وضعیت نشانه قطعی خطای مدل‌سازی یا ناپایداری هندسی (مکانیسم) سازه است؟',
           questionEn: 'Which solver diagnostic definitively signals geometric instability (a mechanism) or missing support restraints?',
           optionsFa: [
             'صفر یا منفی شدن پیوت تجزیه چولسکی $D_i \\le 0$ روی قطر ماتریس $[K_{ff}]$',

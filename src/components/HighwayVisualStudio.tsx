@@ -764,7 +764,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                   </div>
                   <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                     <div
-                      className={`h-full transition-all ${compactionPct >= 95 ? 'bg-emerald-600' : 'bg-amber-500'}`}
+                      className={`h-full transition-[width,background-color] ${compactionPct >= 95 ? 'bg-emerald-600' : 'bg-amber-500'}`}
                       style={{ width: `${Math.min(100, compactionPct)}%` }}
                     />
                   </div>

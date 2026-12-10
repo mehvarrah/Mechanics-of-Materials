@@ -145,7 +145,7 @@ export const FAC02_PHASE8_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Moving load train across a bridge span with live influence line ordinates and resulting moment envelope.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'عرشه پل و مقاطع تیرهای باربر تحت عبور بارهای متحرک',
         titleEn: 'Bridge Girder Cross-Sections Under Moving Highway Live Loads',
         captionFa: 'در تیرهای عرشه پل، حرکت کامیون‌های متوالی سبب تغییر مداوم لنگر و برش می‌شود؛ تعیین موقعیت بحرانی با خط تأثیر مبنای پوش طراحی است.',
@@ -153,7 +153,7 @@ export const FAC02_PHASE8_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'field_photo',
       },
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'مدل آزمایشگاهی تیر تحت بار متحرک نقطه‌ای',
         titleEn: 'Laboratory Beam Apparatus Demonstrating Point-Load Influence',
         captionFa: 'جای‌گذاری بار نقطه‌ای متحرک در موقعیت‌های مختلف دهانه برای ثبت واکنش تکیه‌گاهی و خیز متناظر.',
@@ -684,7 +684,7 @@ export const FAC02_PHASE8_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Side-by-side parabolic arch thrust vs. suspension cable tension and tall-building wall ($H^4$), frame ($H^2$), and dual drift profiles.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_torsion_drive_shaft.jpg',
+        src: '/images/mechanics/mech_torsion_drive_shaft.webp',
         titleFa: 'اثر پیچش در اعضای سه‌بعدی و شبکه‌های مسطح',
         titleEn: 'Torsional Stiffness Rig Illustrating 3D Frame GJ/L Behavior',
         captionFa: 'در قاب‌های سه‌بعدی و شبکه‌های مسطح ($6$ درجه آزادی گرهی)، دوران پیچشی حول محور عضو مستقیماً توسط سختی پیچشی $GJ/L$ کنترل می‌شود.',
@@ -692,7 +692,7 @@ export const FAC02_PHASE8_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_axial_clevis_test.jpg',
+        src: '/images/mechanics/mech_axial_clevis_test.webp',
         titleFa: 'رفتار مفصل پینی و انتقال نیروی محوری خالص در قوس و کابل',
         titleEn: 'Pin-Clevis Joint Transmitting Pure Axial Tension and Compression',
         captionFa: 'در قوس‌های سه‌مفصلی، کابل‌های پل معلق و اتصالات سوله‌های مفصلی، مفصل دقیق با پین فولادی نیروی محوری را بدون انتقال لنگر خمشی منتقل می‌کند.',

@@ -683,7 +683,7 @@ export const ConcreteDurabilitySpecialLab: React.FC<Props> = ({
                 </div>
                 <div className="w-full h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all"
+                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-[width]"
                     style={{
                       width: `${Math.min(100, (specRes.embodiedCo2_kg_m3 / Math.max(1, specRes.opcBaselineCo2_kg_m3)) * 100).toFixed(1)}%`,
                     }}

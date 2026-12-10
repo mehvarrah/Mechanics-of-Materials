@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { memo, useId } from 'react';
 import { DiagramType } from '../data/module_specs';
 import type { LangMode } from './ChapterSandbox';
 import { SvgSymText } from './TextbookMath';
@@ -242,7 +242,7 @@ const DEFAULT_PARAMS: Record<string, number> = {
   hw: 120,
 };
 
-export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
+export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = memo(({
   diagram,
   modKey,
   params = {},
@@ -1396,4 +1396,5 @@ export const EngineeringDiagram: React.FC<EngineeringDiagramProps> = ({
       {renderContent()}
     </svg>
   );
-};
+});
+EngineeringDiagram.displayName = 'EngineeringDiagram';

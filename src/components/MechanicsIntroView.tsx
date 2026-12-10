@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,9 +14,11 @@ import {
   Table2,
   Wrench,
 } from 'lucide-react';
-import { LangMode } from './ChapterSandbox';
+import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
-import { StructuralAnimationStudio } from './StructuralAnimationStudio';
+const StructuralAnimationStudio = lazy(() =>
+  import('./StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
+);
 
 interface MechanicsIntroViewProps {
   langMode: LangMode;
@@ -217,14 +219,18 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             <div className="aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
               {!heroImgFailed ? (
                 <img
-                  src="/images/mechanics/mech_tensile_utm_specimen.jpg"
+                  src="/images/mechanics/mech_tensile_utm_specimen.webp"
                   alt={
                     langMode === 'en'
                       ? 'Universal Testing Machine pulling a ductile steel specimen'
                       : 'آزمایش کشش نمونه فولادی در دستگاه یونیورسال مقاومت مصالح'
                   }
+                  width={1200}
+                  height={896}
                   referrerPolicy="no-referrer"
                   loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   onError={() => setHeroImgFailed(true)}
                   className="w-full h-full object-cover"
                 />
@@ -860,7 +866,15 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       </section>
 
       {/* Section 3.5: Interactive 3D FEM Animations Studio */}
-      <StructuralAnimationStudio langMode={langMode} initialScene="tension_comp" compact />
+      <Suspense
+        fallback={
+          <div className="h-64 rounded-2xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+            {langMode === 'en' ? 'Loading 3D FEM Studio...' : 'در حال بارگذاری استودیو سه‌بعدی...'}
+          </div>
+        }
+      >
+        <StructuralAnimationStudio langMode={langMode} initialScene="tension_comp" compact />
+      </Suspense>
 
       {/* Section 4: Roadmap of the 4 Main Loadings -> Chapters */}
       <section className="bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">

@@ -12,7 +12,7 @@ export const FAC02_PHASE5_UPGRADES: Record<
   f2_force_method: {
     visualFigures: [
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'آزمایشگاه خمش تیر نامعین و مقایسه آزادسازی تکیه‌گاه اضافی',
         titleEn: 'Laboratory Flexural Rig Comparing Primary vs. Redundant Restraints',
         captionFa:
@@ -403,7 +403,7 @@ export const FAC02_PHASE5_UPGRADES: Record<
   f2_disp_method: {
     visualFigures: [
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'اثر نسبت سختی تیر به ستون (Ib/Ic) در قاب‌های نامعین',
         titleEn: 'Girder-to-Column Stiffness Ratio (Ib/Ic) in Indeterminate Frames',
         captionFa:
@@ -691,7 +691,7 @@ export const FAC02_PHASE5_UPGRADES: Record<
   f2_slope_deflection: {
     visualFigures: [
       {
-        src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+        src: '/images/mechanics/mech_combined_bridge_sections.webp',
         titleFa: 'تغییر خط وتر عضو (ψ = Δ/L) در قاب با جابه‌جایی جانبی و نشست پی',
         titleEn: 'Chord Rotation (ψ = Δ/L) in Sway Frames & Settling Supports',
         captionFa:
@@ -993,7 +993,7 @@ export const FAC02_PHASE5_UPGRADES: Record<
   f2_moment_dist: {
     visualFigures: [
       {
-        src: '/images/mechanics/mech_axial_clevis_test.jpg',
+        src: '/images/mechanics/mech_axial_clevis_test.webp',
         titleFa: 'بازتوزیع لنگر بر حسب سختی اعضا و کنترل چرخه‌ای هاردی کراس',
         titleEn: 'Stiffness-Proportional Moment Distribution & Convergence Verification',
         captionFa:

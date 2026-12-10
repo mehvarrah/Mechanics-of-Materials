@@ -1,5 +1,31 @@
-import React, { useMemo } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
+import { BoundedCache } from '../lib/math_cache';
+import { observeOnceNearViewport } from '../lib/viewport_observer';
+
+const latexCache = new BoundedCache<string>(4000);
+const katexHtmlCache = new BoundedCache<string>(4000);
+const formulaClausesCache = new BoundedCache<string[]>(2000);
+
+function getCachedKatexHtml(tex: string, displayMode: boolean): string | undefined {
+  return katexHtmlCache.get(`${displayMode ? 'D' : 'I'}:${tex}`);
+}
+
+function renderKatexCached(tex: string, displayMode: boolean): string {
+  const key = `${displayMode ? 'D' : 'I'}:${tex}`;
+  const cached = katexHtmlCache.get(key);
+  if (cached !== undefined) return cached;
+  const html = katex.renderToString(tex, {
+    displayMode,
+    throwOnError: false,
+    strict: false,
+    trust: false,
+    maxSize: 500,
+    maxExpand: 200,
+  });
+  katexHtmlCache.set(key, html);
+  return html;
+}
 
 // -----------------------------------------------------------------------------
 // Printed-Textbook Mathematical Typesetting Engine (KaTeX + Recursive Parser)
@@ -693,27 +719,51 @@ const LATEX_CMD_RE = /\\[A-Za-z]+/;
 export function expressionToLatex(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
+  const cached = latexCache.get(trimmed);
+  if (cached !== undefined) return cached;
   const hasDelimiters =
     (trimmed.startsWith('$$') && trimmed.endsWith('$$')) ||
     (trimmed.startsWith('$') && trimmed.endsWith('$')) ||
     (trimmed.startsWith('\\(') && trimmed.endsWith('\\)')) ||
     (trimmed.startsWith('\\[') && trimmed.endsWith('\\]'));
   const cleaned = preNormalize(trimmed);
+  let result: string;
   if (cleaned.startsWith('\\') || (hasDelimiters && cleaned.includes('\\')) || LATEX_CMD_RE.test(trimmed)) {
-    return hasDelimiters ? trimmed.replace(/^\$\$?|^\\\(|^\\\[|\$\$?$|\\\)$|\\\]$/g, '').trim() : trimmed;
+    result = hasDelimiters ? trimmed.replace(/^\$\$?|^\\\(|^\\\[|\$\$?$|\\\)$|\\\]$/g, '').trim() : trimmed;
+  } else {
+    const tokens = tokenize(cleaned);
+    if (!tokens.length) {
+      result = cleaned;
+    } else {
+      const parser = new Parser(tokens);
+      const ast = parser.parse(false);
+      result = astToLatex(ast);
+    }
   }
-  const tokens = tokenize(cleaned);
-  if (!tokens.length) return cleaned;
-  const parser = new Parser(tokens);
-  const ast = parser.parse(false);
-  return astToLatex(ast);
+  latexCache.set(trimmed, result);
+  return result;
 }
 
 export function splitFormulaClauses(expr: string): string[] {
-  return expr
+  const cached = formulaClausesCache.get(expr);
+  if (cached !== undefined) return cached;
+  const clauses = expr
     .split(/\s+,\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
+  formulaClausesCache.set(expr, clauses);
+  return clauses;
+}
+
+function isFormulaAlreadyCached(expr: string, displayMode: boolean): boolean {
+  const clauses = splitFormulaClauses(expr);
+  if (clauses.length === 0) return true;
+  for (const clause of clauses) {
+    const tex = latexCache.get(clause.trim());
+    if (tex === undefined) return false;
+    if (getCachedKatexHtml(tex, displayMode) === undefined) return false;
+  }
+  return true;
 }
 
 // -----------------------------------------------------------------------------
@@ -724,28 +774,45 @@ interface TextbookMathProps {
   displayMode?: boolean;
   className?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
+  /** Defer KaTeX typesetting until near viewport (bypasses instantly on cache hit) */
+  defer?: boolean;
 }
 
-export const TextbookMath: React.FC<TextbookMathProps> = ({
+export const TextbookMath: React.FC<TextbookMathProps> = memo(({
   expr,
   displayMode = true,
   className = '',
   size = 'md',
+  defer = false,
 }) => {
+  const hostRef = useRef<HTMLSpanElement | null>(null);
+  const [ready, setReady] = useState<boolean>(
+    () => !defer || isFormulaAlreadyCached(expr, displayMode)
+  );
+
+  useEffect(() => {
+    if (!defer) {
+      setReady(true);
+      return;
+    }
+    if (isFormulaAlreadyCached(expr, displayMode)) {
+      setReady(true);
+      return;
+    }
+    if (ready) return;
+    const el = hostRef.current;
+    if (!el) return;
+    return observeOnceNearViewport(el, () => setReady(true), '350px 0px');
+  }, [defer, expr, displayMode, ready]);
+
   const renderedClauses = useMemo(() => {
+    if (!ready) return null;
     const clauses = splitFormulaClauses(expr);
     return clauses.map((clause) => {
       const tex = expressionToLatex(clause);
-      return katex.renderToString(tex, {
-        displayMode,
-        throwOnError: false,
-        strict: false,
-        trust: false,
-        maxSize: 500,
-        maxExpand: 200,
-      });
+      return renderKatexCached(tex, displayMode);
     });
-  }, [expr, displayMode]);
+  }, [expr, displayMode, ready]);
 
   const sizeClass =
     size === 'xs'
@@ -756,9 +823,23 @@ export const TextbookMath: React.FC<TextbookMathProps> = ({
       ? 'text-base sm:text-lg'
       : 'text-sm sm:text-base';
 
+  if (!renderedClauses) {
+    return (
+      <span
+        ref={hostRef}
+        dir="ltr"
+        data-katex-deferred="true"
+        className={`katex-textbook inline-block align-middle font-mono-tabular opacity-75 min-h-[1.5em] select-text ${sizeClass} ${className}`}
+      >
+        {expr}
+      </span>
+    );
+  }
+
   if (renderedClauses.length <= 1) {
     return (
       <span
+        ref={hostRef}
         dir="ltr"
         className={`katex-textbook inline-block align-middle select-text ${sizeClass} ${className}`}
         dangerouslySetInnerHTML={{ __html: renderedClauses[0] || '' }}
@@ -781,7 +862,8 @@ export const TextbookMath: React.FC<TextbookMathProps> = ({
       ))}
     </div>
   );
-};
+});
+TextbookMath.displayName = 'TextbookMath';
 
 // -----------------------------------------------------------------------------
 // <RichMathText /> — Parses markdown **bold** and `code` outside math, explicit
@@ -899,61 +981,111 @@ function splitMarkdownProse(src: string): ProseSegment[] {
   return out;
 }
 
-function renderMathAndVars(fragment: string, keyPrefix: string): React.ReactNode[] {
-  const nodes: React.ReactNode[] = [];
+type MathPart =
+  | { kind: 'plain'; val: string }
+  | { kind: 'math'; html: string; isDisplay: boolean };
+
+function tokenizeMathAndVars(fragment: string): MathPart[] {
+  const parts: MathPart[] = [];
   let last = 0;
   const re = new RegExp(DELIMITER_OR_SYM_RE.source, 'g');
   let m: RegExpExecArray | null;
-  let k = 0;
 
   while ((m = re.exec(fragment)) !== null) {
     if (m.index > last) {
-      nodes.push(<React.Fragment key={`${keyPrefix}-t-${k++}`}>{fragment.slice(last, m.index)}</React.Fragment>);
+      parts.push({ kind: 'plain', val: fragment.slice(last, m.index) });
     }
     const tok = m[0];
     const isDisplay = tok.startsWith('$$') || tok.startsWith('\\[');
     const tex = expressionToLatex(tok);
-    const html = katex.renderToString(tex, {
-      displayMode: isDisplay,
-      throwOnError: false,
-      strict: false,
-      trust: false,
-      maxSize: 500,
-      maxExpand: 200,
-    });
-    nodes.push(
-      <span
-        key={`${keyPrefix}-m-${k++}`}
-        dir="ltr"
-        className={
-          isDisplay
-            ? 'katex-textbook block my-2 text-center'
-            : 'katex-textbook inline-block align-baseline mx-0.5 text-[0.95em]'
-        }
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    );
+    const html = renderKatexCached(tex, isDisplay);
+    parts.push({ kind: 'math', html, isDisplay });
     last = m.index + tok.length;
   }
 
   if (last < fragment.length) {
-    nodes.push(<React.Fragment key={`${keyPrefix}-t-${k++}`}>{fragment.slice(last)}</React.Fragment>);
+    parts.push({ kind: 'plain', val: fragment.slice(last) });
   }
-  return nodes;
+  return parts;
 }
 
-export const RichMathText: React.FC<{ text: string; className?: string }> = ({ text, className = '' }) => {
+type CompiledRichSegment =
+  | { kind: 'code'; val: string }
+  | { kind: 'plain'; parts: MathPart[] }
+  | { kind: 'bold'; children: ({ kind: 'code'; val: string } | { kind: 'plain'; parts: MathPart[] })[] };
+
+const RICH_SYNTAX_FAST_RE = /[$\\_`₀₁₂₃₄₅₆₇₈₉\u0304\u0303]|\*\*/;
+
+export function hasRichMathSyntax(src: string): boolean {
+  return RICH_SYNTAX_FAST_RE.test(src);
+}
+
+const richMathTextCache = new BoundedCache<CompiledRichSegment[]>(3000);
+
+function compileRichMathText(src: string): CompiledRichSegment[] {
+  if (!hasRichMathSyntax(src)) {
+    return [{ kind: 'plain', parts: [{ kind: 'plain', val: src }] }];
+  }
+  const cached = richMathTextCache.get(src);
+  if (cached !== undefined) return cached;
+
+  const segments = splitMarkdownProse(src);
+  const compiled: CompiledRichSegment[] = segments.map((seg) => {
+    if (seg.kind === 'code') {
+      return { kind: 'code', val: seg.val };
+    }
+    if (seg.kind === 'bold') {
+      const innerParts = splitMarkdownProse(seg.val).map((part) =>
+        part.kind === 'code'
+          ? { kind: 'code' as const, val: part.val }
+          : { kind: 'plain' as const, parts: tokenizeMathAndVars(part.val) }
+      );
+      return { kind: 'bold', children: innerParts };
+    }
+    return { kind: 'plain', parts: tokenizeMathAndVars(seg.val) };
+  });
+  richMathTextCache.set(src, compiled);
+  return compiled;
+}
+
+function renderCompiledParts(parts: MathPart[], keyPrefix: string): React.ReactNode[] {
+  return parts.map((p, k) =>
+    p.kind === 'plain' ? (
+      <React.Fragment key={`${keyPrefix}-t-${k}`}>{p.val}</React.Fragment>
+    ) : (
+      <span
+        key={`${keyPrefix}-m-${k}`}
+        dir="ltr"
+        className={
+          p.isDisplay
+            ? 'katex-textbook block my-2 text-center'
+            : 'katex-textbook inline-block align-baseline mx-0.5 text-[0.95em]'
+        }
+        dangerouslySetInnerHTML={{ __html: p.html }}
+      />
+    )
+  );
+}
+
+export const RichMathText: React.FC<{ text: string; className?: string }> = memo(({ text, className = '' }) => {
   const safeText = typeof text === 'string' ? text : String(text ?? '');
-  const segments = useMemo(() => splitMarkdownProse(safeText), [safeText]);
+  const isPlain = !hasRichMathSyntax(safeText);
+  const compiled = useMemo(
+    () => (isPlain ? null : compileRichMathText(safeText)),
+    [isPlain, safeText]
+  );
+
+  if (isPlain || !compiled) {
+    return <span className={className}>{safeText}</span>;
+  }
 
   return (
     <span className={className}>
-      {segments.map((seg, idx) => {
+      {compiled.map((seg, idx) => {
         if (seg.kind === 'bold') {
-          const innerParts = splitMarkdownProse(seg.val);
           return (
             <strong key={`b-${idx}`} className="font-bold text-slate-900 dark:text-white">
-              {innerParts.map((part, pIdx) =>
+              {seg.children.map((part, pIdx) =>
                 part.kind === 'code' ? (
                   <code
                     key={`b-${idx}-c-${pIdx}`}
@@ -964,7 +1096,7 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = ({ t
                   </code>
                 ) : (
                   <React.Fragment key={`b-${idx}-t-${pIdx}`}>
-                    {renderMathAndVars(part.val, `b-${idx}-${pIdx}`)}
+                    {renderCompiledParts(part.parts, `b-${idx}-${pIdx}`)}
                   </React.Fragment>
                 )
               )}
@@ -982,11 +1114,12 @@ export const RichMathText: React.FC<{ text: string; className?: string }> = ({ t
             </code>
           );
         }
-        return <React.Fragment key={`p-${idx}`}>{renderMathAndVars(seg.val, `p-${idx}`)}</React.Fragment>;
+        return <React.Fragment key={`p-${idx}`}>{renderCompiledParts(seg.parts, `p-${idx}`)}</React.Fragment>;
       })}
     </span>
   );
-};
+});
+RichMathText.displayName = 'RichMathText';
 
 // -----------------------------------------------------------------------------
 // <SvgSymText /> — Renders SVG text with clean typographic <tspan> subscripts
@@ -999,64 +1132,69 @@ interface SvgSymTextProps {
   text: string;
 }
 
-export const SvgSymText: React.FC<SvgSymTextProps> = ({ text }) => {
-  const runs: React.ReactNode[] = [];
-  let last = 0;
-  const re = new RegExp(SVG_TOKEN_RE.source, 'g');
-  let m: RegExpExecArray | null;
-  let k = 0;
+export const SvgSymText: React.FC<SvgSymTextProps> = memo(({ text }) => {
+  const runs = useMemo(() => {
+    const out: React.ReactNode[] = [];
+    let last = 0;
+    const re = new RegExp(SVG_TOKEN_RE.source, 'g');
+    let m: RegExpExecArray | null;
+    let k = 0;
 
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) {
-      runs.push(<React.Fragment key={k++}>{text.slice(last, m.index)}</React.Fragment>);
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) {
+        out.push(<React.Fragment key={k++}>{text.slice(last, m.index)}</React.Fragment>);
+      }
+      const tok = m[0];
+      if (tok.includes('_')) {
+        const [base, sub] = tok.split('_');
+        out.push(
+          <React.Fragment key={k++}>
+            {base}
+            <tspan dy="3" fontSize="0.72em">
+              {sub}
+            </tspan>
+            <tspan dy="-3">{''}</tspan>
+          </React.Fragment>
+        );
+      } else if (tok[0] in SUB_MAP) {
+        const subAscii = tok
+          .split('')
+          .map((c) => SUB_MAP[c] ?? c)
+          .join('');
+        out.push(
+          <React.Fragment key={k++}>
+            <tspan dy="3" fontSize="0.72em">
+              {subAscii}
+            </tspan>
+            <tspan dy="-3">{''}</tspan>
+          </React.Fragment>
+        );
+      } else if (tok[0] in SUPER_MAP) {
+        const supAscii = tok
+          .split('')
+          .map((c) => SUPER_MAP[c] ?? c)
+          .join('');
+        out.push(
+          <React.Fragment key={k++}>
+            <tspan dy="-4" fontSize="0.72em">
+              {supAscii}
+            </tspan>
+            <tspan dy="4">{''}</tspan>
+          </React.Fragment>
+        );
+      } else {
+        out.push(<React.Fragment key={k++}>{tok}</React.Fragment>);
+      }
+      last = m.index + tok.length;
     }
-    const tok = m[0];
-    if (tok.includes('_')) {
-      const [base, sub] = tok.split('_');
-      runs.push(
-        <React.Fragment key={k++}>
-          {base}
-          <tspan dy="3" fontSize="0.72em">
-            {sub}
-          </tspan>
-          <tspan dy="-3">{''}</tspan>
-        </React.Fragment>
-      );
-    } else if (tok[0] in SUB_MAP) {
-      const subAscii = tok
-        .split('')
-        .map((c) => SUB_MAP[c] ?? c)
-        .join('');
-      runs.push(
-        <React.Fragment key={k++}>
-          <tspan dy="3" fontSize="0.72em">
-            {subAscii}
-          </tspan>
-          <tspan dy="-3">{''}</tspan>
-        </React.Fragment>
-      );
-    } else if (tok[0] in SUPER_MAP) {
-      const supAscii = tok
-        .split('')
-        .map((c) => SUPER_MAP[c] ?? c)
-        .join('');
-      runs.push(
-        <React.Fragment key={k++}>
-          <tspan dy="-4" fontSize="0.72em">
-            {supAscii}
-          </tspan>
-          <tspan dy="4">{''}</tspan>
-        </React.Fragment>
-      );
-    } else {
-      runs.push(<React.Fragment key={k++}>{tok}</React.Fragment>);
-    }
-    last = m.index + tok.length;
-  }
 
-  if (last < text.length) {
-    runs.push(<React.Fragment key={k++}>{text.slice(last)}</React.Fragment>);
-  }
+    if (last < text.length) {
+      out.push(<React.Fragment key={k++}>{text.slice(last)}</React.Fragment>);
+    }
+
+    return out;
+  }, [text]);
 
   return <>{runs}</>;
-};
+});
+SvgSymText.displayName = 'SvgSymText';

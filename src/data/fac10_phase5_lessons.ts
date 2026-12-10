@@ -478,7 +478,7 @@ export const FAC10_PHASE5_LESSONS: Record<string, StandardUniversityLesson> = {
       'Justify Starred (non-schedule) BoQ items through transparent engineering price breakdowns.',
     ],
     introductionFa:
-      'وقتی آیتمی در فهرست‌بهای رسمی وجود ندارد (یا در مناقصات EPC و پیمان‌های با «تجزیه‌بهای پیشنهادی» شرکت می‌کنیم)، پیمانکار و مشاور باید پشت تک‌تک ریال‌های یک مترمکعب بتن یا یک کیلومتر خاکبرداری را روی کاغذ ثابت کنند. در نظام فنی و اجرایی ایران، **بخشنامه `96/1232579`** ستون فقرات رسمی این تجزیه‌بها از طریق **جداول ۱ تا ۶** است و در مقیاس بین‌المللی روش‌های بهره‌وری ماشین‌آلات **Peurifoy** منطق تولید ساعتی آن را پشتیبانی می‌کنند.',
+      'وقتی آیتمی در فهرست‌بهای رسمی وجود ندارد (یا در مناقصات EPC و پیمان‌های با «تجزیه‌بهای پیشنهادی» شرکت می‌کنیم)، پیمانکار و مشاور باید پشت تک‌تک ریال‌های یک مترمکعب بتن یا یک کیلومتر خاک‌برداری را روی کاغذ ثابت کنند. در نظام فنی و اجرایی ایران، **بخشنامه `96/1232579`** ستون فقرات رسمی این تجزیه‌بها از طریق **جداول ۱ تا ۶** است و در مقیاس بین‌المللی روش‌های بهره‌وری ماشین‌آلات **Peurifoy** منطق تولید ساعتی آن را پشتیبانی می‌کنند.',
     introductionEn:
       'Whenever an item is absent from base price lists (starred items) or tendered with resource breakdowns, contractors and consultants must substantiate every component of the unit rate. In Iran, PBO Circular 96/1232579 Tables 1–6 establish the formal template, reinforced internationally by Peurifoy’s crew and equipment production equations.',
     conceptualExplanationFa: [
@@ -534,7 +534,7 @@ export const FAC10_PHASE5_LESSONS: Record<string, StandardUniversityLesson> = {
         quantityFa: 'تولید ساعتی اکیپ یا دستگاه (`Q_hr`)',
         quantityEn: 'Hourly Production Output',
         siUnit: 'unit / hr',
-        noteFa: 'برای خاکبرداری m³/hr (درجا BCM)، برای قالب m²/hr و برای بتن m³/hr',
+        noteFa: 'برای خاک‌برداری m³/hr (درجا BCM)، برای قالب m²/hr و برای بتن m³/hr',
         noteEn: 'E.g. BCM/hr for excavation, m²/hr for formwork, m³/hr for concrete',
       },
       {
@@ -669,7 +669,7 @@ export const FAC10_PHASE5_LESSONS: Record<string, StandardUniversityLesson> = {
       },
       physicalInterpretationFa: 'تجزیه‌بهای واحد مثل کالبدشکافی مکانیکی یک فعالیت ساختمانی است: مصالح حجم ثابت کار را می‌سازند (کمتر تحت تأثیر سرعت اکیپ، مگر پرت زیاد)، اما کارگر و ماشین‌آلات مستقیماً تابع زمان چرخه و گلوگاه‌های کارگاهی هستند.',
       physicalInterpretationEn: 'Unit-rate breakdown dissects physical construction into fixed-volume materials versus time-sensitive labor and machine spreads whose unit share spikes whenever production slows.',
-      methodComparisonFa: 'در کارهای استاندارد با تکرار بالا، استفاده مستقیم از فهرست‌بهای ابلاغی سریع‌ترین راه است؛ اما هرجا عمق خاکبرداری، تراکم آرماتور یا نوع دستگاه از فرض فهرست‌بها دور شود یا ردیف ستاره‌دار داشته باشیم، تنها راه قابل دفاع تجزیه‌بهای جدول ۱–۵ است.',
+      methodComparisonFa: 'در کارهای استاندارد با تکرار بالا، استفاده مستقیم از فهرست‌بهای ابلاغی سریع‌ترین راه است؛ اما هرجا عمق خاک‌برداری، تراکم آرماتور یا نوع دستگاه از فرض فهرست‌بها دور شود یا ردیف ستاره‌دار داشته باشیم، تنها راه قابل دفاع تجزیه‌بهای جدول ۱–۵ است.',
       methodComparisonEn: 'Standard repetitive items rely directly on Base Price Lists, whereas custom methods, site constraints, or Starred Items require bottom-up Circular 96/1232579 Table 1–5 substantiation.',
       formulaDetails: [
         {
@@ -705,11 +705,11 @@ export const FAC10_PHASE5_LESSONS: Record<string, StandardUniversityLesson> = {
         },
         {
           level: 'intermediate',
-          levelFa: 'سطح ۲ (متوسط) · خاکبرداری و حمل به دپو با بیل و کمپرسی (BCM vs LCM)',
+          levelFa: 'سطح ۲ (متوسط) · خاک‌برداری و حمل به دپو با بیل و کمپرسی (BCM vs LCM)',
           levelEn: 'Intermediate · Excavation & Haulage Breakdown Using BCM/LCM States',
           standardBasisFa: 'بخشنامه ۹۶/۱۲۳۲۵۷۹ (جدول ۲ و ۴) + Peurifoy',
           standardBasisEn: 'Circular 96/1232579 (Tables 2 & 4) + Peurifoy',
-          titleFa: 'تجزیه‌بهای ۱ مترمکعب درجا (`BCM`) خاکبرداری با بارگیری و حمل ۸ کیلومتر',
+          titleFa: 'تجزیه‌بهای ۱ مترمکعب درجا (`BCM`) خاک‌برداری با بارگیری و حمل ۸ کیلومتر',
           titleEn: 'Unit Rate per Bank m³ (BCM) Excavation & 8 km Haul',
           givenFa:
             'داده‌های فرضی: تولید واقعی بیل مکانیکی با راندمان ۵۰ دقیقه‌ای برابر `65 BCM/hr` است. کرایه + سوخت + اپراتور بیل برابر `26 M-IRR/hr`، ۱ سرکارگر و راه‌پاک‌کن مجموعاً `6.5 M-IRR/hr`. چگالی خاک درجا `1.85 ton/BCM` و نرخ حمل کارشناسی هر تن‌کیلومتر `0.28 M-IRR/ton·km` در مسافت `8 km` تا محل تخلیه مجاز است. نرخ مستقیم هر BCM چقدر است؟',

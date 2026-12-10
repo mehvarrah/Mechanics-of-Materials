@@ -718,7 +718,7 @@ export const FAC12_TRACK_C_LESSONS: Record<string, StandardUniversityLesson> = {
     prerequisitesFa: ['مشتق جزئی و گرادیان (درس MATH-C2)'],
     prerequisitesEn: ['Partial Derivatives & Gradient (MATH-C2)'],
     learningObjectivesFa: [
-      'تنظیم و محاسبه انتگرال‌های دوگانه (حجم خاکبرداری زیر یک سطح $z(x,y)$، ممان اینرسی و حاصل‌ضرب اینرسی $I_{xy}$) و سه‌گانه (جرم و مرکز جرم جسم ناهمگن).',
+      'تنظیم و محاسبه انتگرال‌های دوگانه (حجم خاک‌برداری زیر یک سطح $z(x,y)$، ممان اینرسی و حاصل‌ضرب اینرسی $I_{xy}$) و سه‌گانه (جرم و مرکز جرم جسم ناهمگن).',
       'کاربرد قضیه فوبینی برای تغییر ترتیب انتگرال‌گیری و انتخاب مختصات قطبی ($dA = r\\,dr\\,d\\theta$)، استوانه‌ای و کروی.',
       'درک عمیق دترمینان ژاکوبین $|J| = |\\partial(x,y)/\\partial(\\xi,\\eta)|$ و نقش حیاتی آن در نگاشت المان‌های ایزوپارامتریک روش اجزای محدود (FEM).',
     ],
@@ -732,7 +732,7 @@ export const FAC12_TRACK_C_LESSONS: Record<string, StandardUniversityLesson> = {
     introductionEn:
       'Whenever FEM software (ETABS, SAP2000, PLAXIS) integrates stiffness matrices over skewed quadrilateral elements, it maps each distorted element onto a reference square $[-1,1]^2$ using the Jacobian determinant $|\\det \\mathbf{J}|$. Double and triple integrals also compute 3D earthwork volumes, footing self-weight, and unsymmetric section properties.',
     conceptualExplanationFa: [
-      '۱. انتگرال دوگانه به عنوان حجم زیر رویه: $\\iint_R z(x,y)\\,dA$ مجموع حجم بی‌نهایت ستون باریک با سطح مقطع $dA = dx\\,dy$ و ارتفاع $z(x,y)$ است (دقیقاً منطق محاسبه حجم خاکبرداری روی شبکه مش‌بندی نقشه‌برداری).',
+      '۱. انتگرال دوگانه به عنوان حجم زیر رویه: $\\iint_R z(x,y)\\,dA$ مجموع حجم بی‌نهایت ستون باریک با سطح مقطع $dA = dx\\,dy$ و ارتفاع $z(x,y)$ است (دقیقاً منطق محاسبه حجم خاک‌برداری روی شبکه مش‌بندی نقشه‌برداری).',
       '۲. قضیه فوبینی و انتگرال مکرر: روی یک مستطیل، ترتیب انتگرال‌گیری ($dx\\,dy$ یا $dy\\,dx$) نتیجه یکسانی دارد؛ روی نواحی غیرمستطیلی، انتخاب ترتیب درست می‌تواند یک انتگرال غیرممکن را به یک انتگرال دوخطی ساده تبدیل کند!',
       '۳. تغییر متغیر و دترمینان ژاکوبین: هنگام تغییر مختصات از $(x,y)$ به $(u,v)$، مساحت المان ممکن است کشیده یا فشرده شود. نسبت مساحت جدید به قدیم دقیقاً قدرمطلق دترمینان ماتریس ژاکوبین است: $dA = |\\det\\mathbf{J}|\\,du\\,dv$. برای مختصات قطبی، $\\det\\mathbf{J} = r(\\cos^2\\theta + \\sin^2\\theta) = r$؛ به همین دلیل همیشه می‌نویسیم $dA = r\\,dr\\,d\\theta$!',
       '۴. هشدار ژاکوبین منفی در FEM: اگر هنگام مش‌بندی در نرم‌افزار اجزای محدود، گره‌های یک المان را بیش از حد کج کنید به طوری که $\\det\\mathbf{J} \\le 0$ شود، نرم‌افزار خطای "Negative/Zero Jacobian" می‌دهد؛ یعنی المان از نظر ریاضی «پشت‌ورو» شده و انتگرال‌گیری نامعتبر است!',
@@ -778,15 +778,15 @@ export const FAC12_TRACK_C_LESSONS: Record<string, StandardUniversityLesson> = {
         quantityFa: 'انتگرال دوگانه ارتفاع روی مساحت ($\\iint z\\,dA$)',
         quantityEn: 'Double integral of elevation',
         siUnit: 'm³',
-        noteFa: 'حجم خاکبرداری/خاکریزی یا حجم بتن فونداسیون.',
+        noteFa: 'حجم خاک‌برداری/خاک‌ریزی یا حجم بتن فونداسیون.',
         noteEn: 'Earthwork or concrete footing volume.',
       },
     ],
     workedExample: {
-      titleFa: 'محاسبه حجم خاکبرداری یک قطعه زمین با عمق متغیر توسط انتگرال دوگانه (داده آموزشی فرضی)',
+      titleFa: 'محاسبه حجم خاک‌برداری یک قطعه زمین با عمق متغیر توسط انتگرال دوگانه (داده آموزشی فرضی)',
       titleEn: '3D Earthwork Cut Volume via Double Integral (Hypothetical Data)',
       givenFa:
-        'در یک کارگاه راه‌سازی، عمق خاکبرداری روی قطعه مستطیلی $0 \\le x \\le 20\\,\\text{m}$ و $0 \\le y \\le 10\\,\\text{m}$ با سطح $z(x,y) = 2 + 0.05x + 0.1y$ (بر حسب متر، داده آموزشی فرضی) مدل شده است. حجم کل خاکبرداری $V = \\iint_R z(x,y)\\,dA$ را حساب کنید.',
+        'در یک کارگاه راه‌سازی، عمق خاک‌برداری روی قطعه مستطیلی $0 \\le x \\le 20\\,\\text{m}$ و $0 \\le y \\le 10\\,\\text{m}$ با سطح $z(x,y) = 2 + 0.05x + 0.1y$ (بر حسب متر، داده آموزشی فرضی) مدل شده است. حجم کل خاک‌برداری $V = \\iint_R z(x,y)\\,dA$ را حساب کنید.',
       givenEn:
         'Excavation depth over $0 \\le x \\le 20\\,\\text{m}$, $0 \\le y \\le 10\\,\\text{m}$ is $z(x,y) = 2 + 0.05x + 0.1y$ (m, hypothetical). Compute total cut volume.',
       steps: [
@@ -806,7 +806,7 @@ export const FAC12_TRACK_C_LESSONS: Record<string, StandardUniversityLesson> = {
           latex: 'V = \\int_0^{10} (50 + 2y)\\,dy = \\left[50y + y^2\\right]_0^{10} = 500 + 100 = 600\\,\\text{m}^3',
         },
       ],
-      answerFa: 'حجم کل خاکبرداری برابر $V = 600\\,\\text{m}^3$ است (بررسی سرانگشتی: عمق در مرکز $(10,5)$ برابر $2+0.5+0.5=3\\,\\text{m}$ و $3 \\times 200 = 600\\,\\text{m}^3$ ✓).',
+      answerFa: 'حجم کل خاک‌برداری برابر $V = 600\\,\\text{m}^3$ است (بررسی سرانگشتی: عمق در مرکز $(10,5)$ برابر $2+0.5+0.5=3\\,\\text{m}$ و $3 \\times 200 = 600\\,\\text{m}^3$ ✓).',
       answerEn: 'Total excavation volume is $V = 600\\,\\text{m}^3$ (verified via centroidal depth $3\\,\\text{m} \\times 200\\,\\text{m}^2 = 600\\,\\text{m}^3$ ✓).',
     },
     diagramType: 'math_c_multiple_flux',
@@ -922,7 +922,7 @@ export const FAC12_TRACK_C_LESSONS: Record<string, StandardUniversityLesson> = {
           lessonId: 'f9_volumes',
           labelFa: 'حجم عملیات خاکی روی شبکه نقاط (fac09)',
           labelEn: '3D Earthwork Volumes (fac09)',
-          relationFa: 'تعبیر حجمی انتگرال دوگانه در محاسبه خاکبرداری و خاکریزی.',
+          relationFa: 'تعبیر حجمی انتگرال دوگانه در محاسبه خاک‌برداری و خاک‌ریزی.',
           relationEn: 'Volume interpretation of double integrals in earthworks.',
           direction: 'application',
         },

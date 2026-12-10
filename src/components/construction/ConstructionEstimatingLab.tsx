@@ -161,7 +161,7 @@ const UNIT_RATE_AUDIT_CASES: UnitRateAuditCase[] = [
     titleFa: 'وزن حمل یک مترمکعب درجا خاک در جدول ۴ (`1.85 ton/BCM`)',
     titleEn: 'Table 4 Soil Haulage Tonnage Basis (`1.85 ton/BCM`)',
     submittedFa:
-      'برای خاکبرداری با ۲۵٪ تورم (`LCM`)، تعداد سرویس کامیون از روی حجم سست `1.25 m³` حساب شده ولی برای هزینه حمل تن‌کیلومتر جدول ۴ جرم همان `1.85 ton` در نظر گرفته شده است.',
+      'برای خاک‌برداری با ۲۵٪ تورم (`LCM`)، تعداد سرویس کامیون از روی حجم سست `1.25 m³` حساب شده ولی برای هزینه حمل تن‌کیلومتر جدول ۴ جرم همان `1.85 ton` در نظر گرفته شده است.',
     submittedEn:
       'With 25% soil swell, truck trip count uses expanded loose `1.25 m³` volume, while Table 4 ton·km haul cost bills the constant `1.85 ton` bank mass.',
     hasError: false,
@@ -730,7 +730,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                     : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
                 }`}
               >
-                {t('قالب کارگاه ۳: خاکبرداری و حمل (BCM)', 'WS 3 Case: Excavation & Haul (BCM)')}
+                {t('قالب کارگاه ۳: خاک‌برداری و حمل (BCM)', 'WS 3 Case: Excavation & Haul (BCM)')}
               </button>
             </div>
             <span className="text-xs text-[#647783] dark:text-[#94A8B6]">
@@ -754,22 +754,22 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
               <div className="h-6 w-full rounded-lg overflow-hidden flex border border-[#647783]/20 dark:border-[#243B4E]">
                 <div
                   style={{ width: `${unitRateRes.shares.labor}%` }}
-                  className="bg-sky-600 transition-all"
+                  className="bg-sky-600 transition-[width]"
                   title="Table 1 Labor"
                 />
                 <div
                   style={{ width: `${unitRateRes.shares.equip}%` }}
-                  className="bg-amber-500 transition-all"
+                  className="bg-amber-500 transition-[width]"
                   title="Table 2 Equipment"
                 />
                 <div
                   style={{ width: `${unitRateRes.shares.mat}%` }}
-                  className="bg-[#173B59] transition-all"
+                  className="bg-[#173B59] transition-[width]"
                   title="Table 3 Material"
                 />
                 <div
                   style={{ width: `${unitRateRes.shares.haul}%` }}
-                  className="bg-emerald-600 transition-all"
+                  className="bg-emerald-600 transition-[width]"
                   title="Table 4 Haul"
                 />
               </div>

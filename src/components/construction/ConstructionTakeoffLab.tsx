@@ -685,7 +685,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   )}
                 {selectedClashPoint === 'footing_pad' &&
                   t(
-                    'ستون طبقه همکف در متره دقیق از «تراز روی پی (TOF)» تا «تراز زیر دال/تیر» محاسبه می‌شود؛ همچنین زیر پی به عمق حدود ۱۰ سانتی‌متر بتن مگر و خاکبرداری فراتر از لبه پی برای فضای کار قالب‌بندی لحاظ می‌گردد.',
+                    'ستون طبقه همکف در متره دقیق از «تراز روی پی (TOF)» تا «تراز زیر دال/تیر» محاسبه می‌شود؛ همچنین زیر پی به عمق حدود ۱۰ سانتی‌متر بتن مگر و خاک‌برداری فراتر از لبه پی برای فضای کار قالب‌بندی لحاظ می‌گردد.',
                     'Ground columns measure strictly from Top-of-Footing (TOF) to soffit of slab/beam; pit excavation extends beyond footing edges for formwork working clearance and 10 cm blinding concrete.'
                   )}
               </p>

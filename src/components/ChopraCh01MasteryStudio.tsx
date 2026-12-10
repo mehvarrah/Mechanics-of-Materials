@@ -23,7 +23,7 @@ export const CH01_BESPOKE_PLATES = [
   {
     id: 'idealization',
     secTag: 'Sec. 1.1 – 1.2 & 1.6',
-    src: new URL('../assets/images/ch01_sdof_idealization_1796384733338.jpg', import.meta.url).href,
+    src: new URL('../assets/images/ch01_sdof_idealization_1796384733338.webp', import.meta.url).href,
     titleFa: 'نگاره ۱.۱ · ایده‌آل‌سازی سازه‌های واقعی (سوله و برج آب) به مدل جرم–فنر–میراگر (SDOF)',
     titleEn: 'Plate 1.1 · Idealizing Real Civil Structures (Portal Frame & Water Tower) to an SDOF System',
     captionFa:
@@ -44,7 +44,7 @@ export const CH01_BESPOKE_PLATES = [
   {
     id: 'dalembert',
     secTag: 'Sec. 1.3 – 1.5',
-    src: new URL('../assets/images/ch01_dalembert_equilibrium_1796384734317.jpg', import.meta.url).href,
+    src: new URL('../assets/images/ch01_dalembert_equilibrium_1796384734317.webp', import.meta.url).href,
     titleFa: 'نگاره ۱.۲ · تعادل دینامیکی دالامبر، سختی خمشی و میراگر ویسکوز تحت جک دینامیکی',
     titleEn: 'Plate 1.2 · d’Alembert Dynamic Equilibrium, Column Double-Curvature & Hydraulic Dashpot',
     captionFa:
@@ -65,7 +65,7 @@ export const CH01_BESPOKE_PLATES = [
   {
     id: 'earthquake_peff',
     secTag: 'Sec. 1.7',
-    src: new URL('../assets/images/ch01_earthquake_effective_force_1796384735676.jpg', import.meta.url).href,
+    src: new URL('../assets/images/ch01_earthquake_effective_force_1796384735676.webp', import.meta.url).href,
     titleFa: 'نگاره ۱.۳ · تحریک زلزله روی میز لرزه، جابه‌جایی نسبی u(t) و نیروی زلزله مؤثر p_eff(t)',
     titleEn: 'Plate 1.3 · Shake-Table Earthquake Excitation, Relative Drift u(t) & Effective Force p_eff(t)',
     captionFa:
@@ -86,7 +86,7 @@ export const CH01_BESPOKE_PLATES = [
   {
     id: 'appendix1_stiffness',
     secTag: 'Sec. 1.8 & Appendix 1',
-    src: new URL('../assets/images/ch01_flexural_stiffness_app1_1796384739344.jpg', import.meta.url).href,
+    src: new URL('../assets/images/ch01_flexural_stiffness_app1_1796384739344.webp', import.meta.url).href,
     titleFa: 'نگاره ۱.۴ · مقایسه آزمایشگاهی ضرایب سختی خمشی ضمیمه ۱ (پای گیردار، مفصلی و تیر انعطاف‌پذیر)',
     titleEn: 'Plate 1.4 · Appendix 1 Flexural Stiffness Comparison: Fixed Base, Pinned Base & Flexible Girder',
     captionFa:
@@ -368,7 +368,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 key={sc.id}
                 type="button"
                 onClick={() => setActiveScene(sc.id)}
-                className={`text-start px-3 py-2 rounded-xl border transition-all cursor-pointer flex flex-col gap-0.5 ${
+                className={`text-start px-3 py-2 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col gap-0.5 ${
                   active
                     ? 'bg-white text-[#173B59] border-white shadow-sm'
                     : 'bg-white/8 hover:bg-white/14 text-white border-white/15'
@@ -1266,7 +1266,10 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 <img
                   src={plate.src}
                   alt={uiLang === 'fa' ? plate.titleFa : plate.titleEn}
+                  width={1376}
+                  height={768}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <div className="absolute top-2.5 start-2.5 px-2.5 py-1 rounded-md bg-[#0F273B]/85 backdrop-blur-xs border border-[#D49A42]/50 text-[10px] font-mono font-bold text-[#E8BA6B]" dir="ltr">
@@ -1325,6 +1328,9 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
             <img
               src={activeZoomPlate.src}
               alt={uiLang === 'fa' ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+              width={1376}
+              height={768}
+              decoding="async"
               className="w-full max-h-[70vh] object-contain bg-[#091521]"
             />
             <div className="p-4 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">

@@ -1,0 +1,411 @@
+import { useEffect, useState } from 'react';
+import type { StandardUniversityLesson } from '../data/university_lessons_types';
+
+export type FacultyLessonsMap = Record<string, StandardUniversityLesson>;
+
+/**
+ * Lightweight constant matching FAC12_VIRTUAL_LABS.filter(l => l.status === 'active').length.
+ * Verified by unit test so UniversityHomeView never pulls the 1.1 MB fac12 chunk on initial load.
+ */
+export const FAC12_ACTIVE_VIRTUAL_LABS_COUNT = 15;
+
+type ChunkLoader = () => Promise<FacultyLessonsMap>;
+
+/**
+ * Modular chunk loaders for the two largest faculty lesson banks (`fac04` and `fac10`).
+ * Each sub-module emits its own Vite chunk (~85–415 KB raw / ~20–75 KB Brotli) instead
+ * of a single monolithic 1.5 MB JS file, enabling:
+ *  1) Priority single-chunk loading when deep-linking straight into a specific lesson.
+ *  2) Parallel HTTP/2 fetching and smaller JS parse units when opening the faculty hub.
+ */
+const FAC04_CHUNK_LOADERS: Record<string, ChunkLoader> = {
+  part1: () => import('../data/fac04_part1_geometric_lessons').then((m) => m.FAC04_PART1_GEOMETRIC_LESSONS),
+  part2: () => import('../data/fac04_part2_pavement_lessons').then((m) => m.FAC04_PART2_PAVEMENT_LESSONS),
+  part3: () => import('../data/fac04_part3_traffic_lessons').then((m) => m.FAC04_PART3_TRAFFIC_LESSONS),
+  part4: () =>
+    import('../data/fac04_part4_drainage_earthwork_lessons').then((m) => m.FAC04_PART4_DRAINAGE_EARTHWORK_LESSONS),
+  part5: () =>
+    import('../data/fac04_part5_transit_capstone_lessons').then((m) => m.FAC04_PART5_TRANSIT_CAPSTONE_LESSONS),
+};
+
+const FAC04_LESSON_TO_CHUNK: Record<string, keyof typeof FAC04_CHUNK_LOADERS> = {
+  f4_intro: 'part1',
+  f4_geometric: 'part1',
+  f4_curves: 'part1',
+  f4_sight: 'part1',
+  f4_intersections: 'part1',
+  f4_flex_pave: 'part2',
+  f4_rigid_pave: 'part2',
+  f4_pave_eval: 'part2',
+  f4_materials: 'part2',
+  f4_mix_lab: 'part2',
+  f4_traffic: 'part3',
+  f4_capacity: 'part3',
+  f4_signals: 'part3',
+  f4_planning: 'part3',
+  f4_sustainable_plan: 'part3',
+  f4_safety: 'part3',
+  f4_roadside_rsa: 'part3',
+  f4_drainage: 'part4',
+  f4_culvert_hydrology: 'part4',
+  f4_earthwork: 'part4',
+  f4_machinery: 'part4',
+  f4_maintenance: 'part4',
+  f4_transit_brt: 'part5',
+  f4_railway_eng: 'part5',
+  f4_its_smart: 'part5',
+  f4_econ_cba: 'part5',
+  f4_env_green: 'part5',
+  f4_software_bim: 'part5',
+  f4_capstone_labs: 'part5',
+};
+
+const FAC10_CHUNK_LOADERS: Record<string, ChunkLoader> = {
+  phase3: () => import('../data/fac10_phase3_lessons').then((m) => m.FAC10_PHASE3_LESSONS),
+  phase4: () => import('../data/fac10_phase4_lessons').then((m) => m.FAC10_PHASE4_LESSONS),
+  phase5: () => import('../data/fac10_phase5_lessons').then((m) => m.FAC10_PHASE5_LESSONS),
+  phase6: () => import('../data/fac10_phase6_lessons').then((m) => m.FAC10_PHASE6_LESSONS),
+  phase7: () => import('../data/fac10_phase7_lessons').then((m) => m.FAC10_PHASE7_LESSONS),
+  phase8: () => import('../data/fac10_phase8_lessons').then((m) => m.FAC10_PHASE8_LESSONS),
+  phase9: () => import('../data/fac10_phase9_lessons').then((m) => m.FAC10_PHASE9_LESSONS),
+  phase10: () => import('../data/fac10_phase10_lessons').then((m) => m.FAC10_PHASE10_LESSONS),
+  phase11: () => import('../data/fac10_phase11_lessons').then((m) => m.FAC10_PHASE11_LESSONS),
+  phase12: () => import('../data/fac10_phase12_lessons').then((m) => m.FAC10_PHASE12_LESSONS),
+  phase13: () => import('../data/fac10_phase13_lessons').then((m) => m.FAC10_PHASE13_LESSONS),
+};
+
+const FAC10_LESSON_TO_CHUNK: Record<string, keyof typeof FAC10_CHUNK_LOADERS> = {
+  f10_execution: 'phase3',
+  f10_pm: 'phase3',
+  f10_blueprints: 'phase4',
+  f10_takeoff: 'phase4',
+  f10_qto_steel: 'phase4',
+  f10_qto_infra: 'phase4',
+  f10_est_types: 'phase5',
+  f10_unit_rate: 'phase5',
+  f10_overhead_risk: 'phase5',
+  f10_pricelist_core: 'phase6',
+  f10_pricelist_1404: 'phase6',
+  f10_pricelist_water: 'phase6',
+  f10_escalation_core: 'phase7',
+  f10_escalation_worksheet: 'phase7',
+  f10_billing: 'phase8',
+  f10_billing_final: 'phase8',
+  f10_tender_delivery: 'phase9',
+  f10_contracts_4311: 'phase9',
+  f10_fidic_claims: 'phase9',
+  f10_planning: 'phase10',
+  f10_scheduling_baseline: 'phase10',
+  f10_control: 'phase10',
+  f10_resources: 'phase11',
+  f10_execution_methods: 'phase11',
+  f10_equipment: 'phase11',
+  f10_commissioning: 'phase11',
+  f10_handover_dl: 'phase11',
+  f10_cost: 'phase12',
+  f10_value_lcca: 'phase12',
+  f10_risk_mgmt: 'phase12',
+  f10_qc: 'phase12',
+  f10_hse: 'phase12',
+  f10_modern: 'phase13',
+  f10_bim_4d5d: 'phase13',
+};
+
+const CHUNKED_FACULTIES: Record<
+  string,
+  {
+    chunks: Record<string, ChunkLoader>;
+    lessonToChunk: Record<string, string>;
+  }
+> = {
+  fac04: { chunks: FAC04_CHUNK_LOADERS, lessonToChunk: FAC04_LESSON_TO_CHUNK },
+  fac10: { chunks: FAC10_CHUNK_LOADERS, lessonToChunk: FAC10_LESSON_TO_CHUNK },
+};
+
+const chunkCache = new Map<string, FacultyLessonsMap>();
+const inflightChunks = new Map<string, Promise<FacultyLessonsMap>>();
+
+function loadSingleChunk(facultyId: string, chunkKey: string): Promise<FacultyLessonsMap> {
+  const spec = CHUNKED_FACULTIES[facultyId];
+  const loader = spec?.chunks[chunkKey];
+  if (!loader) return Promise.resolve(EMPTY_LESSONS);
+
+  const cacheId = `${facultyId}:${chunkKey}`;
+  const cached = chunkCache.get(cacheId);
+  if (cached) return Promise.resolve(cached);
+
+  const existing = inflightChunks.get(cacheId);
+  if (existing) return existing;
+
+  const promise = loader()
+    .then((map) => {
+      chunkCache.set(cacheId, map);
+      inflightChunks.delete(cacheId);
+      return map;
+    })
+    .catch((err) => {
+      inflightChunks.delete(cacheId);
+      throw err;
+    });
+
+  inflightChunks.set(cacheId, promise);
+  return promise;
+}
+
+function loadChunkedFacultyParallel(facultyId: string): Promise<FacultyLessonsMap> {
+  const spec = CHUNKED_FACULTIES[facultyId];
+  if (!spec) return Promise.resolve(EMPTY_LESSONS);
+  const chunkKeys = Object.keys(spec.chunks);
+  return Promise.all(chunkKeys.map((key) => loadSingleChunk(facultyId, key))).then((parts) => {
+    const merged: FacultyLessonsMap = {};
+    for (const part of parts) {
+      Object.assign(merged, part);
+    }
+    return merged;
+  });
+}
+
+const FACULTY_LESSON_LOADERS: Record<string, () => Promise<FacultyLessonsMap>> = {
+  fac01: () => import('../data/fac01_statics_lessons').then((m) => m.FAC01_STATICS_LESSONS),
+  fac02: () => import('../data/fac02_structural_lessons').then((m) => m.FAC02_STRUCTURAL_LESSONS),
+  fac03: () => import('../data/fac03_geotech_lessons').then((m) => m.FAC03_GEOTECH_LESSONS),
+  fac04: () => loadChunkedFacultyParallel('fac04'),
+  fac05: () => import('../data/fac05_concrete_lessons').then((m) => m.FAC05_CONCRETE_LESSONS),
+  fac06: () => import('../data/fac06_steel_lessons').then((m) => m.FAC06_STEEL_LESSONS),
+  fac07: () => import('../data/fac07_seismic_lessons').then((m) => m.FAC07_SEISMIC_LESSONS),
+  fac08: () => import('../data/fac08_water_lessons').then((m) => m.FAC08_WATER_LESSONS),
+  fac09: () => import('../data/fac09_surveying_lessons').then((m) => m.FAC09_SURVEYING_LESSONS),
+  fac10: () => loadChunkedFacultyParallel('fac10'),
+  fac11: () => import('../data/fac11_special_lessons').then((m) => m.FAC11_SPECIAL_LESSONS),
+  fac12: () => import('../data/fac12_math_lessons').then((m) => m.FAC12_MATH_LESSONS),
+};
+
+const EMPTY_LESSONS: FacultyLessonsMap = {};
+const lessonsCache = new Map<string, FacultyLessonsMap>();
+const inflightLoads = new Map<string, Promise<FacultyLessonsMap>>();
+
+export function hasFacultyLessonsLoader(facultyId: string | null | undefined): boolean {
+  return Boolean(facultyId && facultyId in FACULTY_LESSON_LOADERS);
+}
+
+export function resolveLessonChunkKey(
+  facultyId: string | null | undefined,
+  lessonId: string | null | undefined
+): string | null {
+  if (!facultyId || !lessonId) return null;
+  const spec = CHUNKED_FACULTIES[facultyId];
+  if (!spec) return null;
+  return spec.lessonToChunk[lessonId] ?? null;
+}
+
+/**
+ * Loads ONLY the sub-chunk containing `lessonId` when the faculty is chunk-split
+ * (`fac04`, `fac10`), allowing immediate rendering of deep-linked lessons without
+ * waiting for the remaining sub-chunks. Falls back to `loadFacultyLessons` otherwise.
+ */
+export function loadFacultyLessonChunk(
+  facultyId: string | null | undefined,
+  lessonId: string | null | undefined
+): Promise<FacultyLessonsMap> {
+  if (!facultyId) return Promise.resolve(EMPTY_LESSONS);
+  const fullCached = lessonsCache.get(facultyId);
+  if (fullCached) return Promise.resolve(fullCached);
+
+  const chunkKey = resolveLessonChunkKey(facultyId, lessonId);
+  if (chunkKey) {
+    return loadSingleChunk(facultyId, chunkKey);
+  }
+  return loadFacultyLessons(facultyId);
+}
+
+export function getCachedFacultyLessons(facultyId: string | null | undefined): FacultyLessonsMap | null {
+  if (!facultyId) return null;
+  return lessonsCache.get(facultyId) ?? null;
+}
+
+function getPartialCachedFacultyLessons(facultyId: string | null | undefined): FacultyLessonsMap | null {
+  if (!facultyId) return null;
+  const full = lessonsCache.get(facultyId);
+  if (full) return full;
+  const spec = CHUNKED_FACULTIES[facultyId];
+  if (!spec) return null;
+  let found = false;
+  const partial: FacultyLessonsMap = {};
+  for (const key of Object.keys(spec.chunks)) {
+    const chunk = chunkCache.get(`${facultyId}:${key}`);
+    if (chunk) {
+      found = true;
+      Object.assign(partial, chunk);
+    }
+  }
+  return found ? partial : null;
+}
+
+export function getMergedCachedLessons(): FacultyLessonsMap {
+  if (lessonsCache.size === 0 && chunkCache.size === 0) return EMPTY_LESSONS;
+  const merged: FacultyLessonsMap = {};
+  for (const chunk of chunkCache.values()) {
+    Object.assign(merged, chunk);
+  }
+  for (const map of lessonsCache.values()) {
+    Object.assign(merged, map);
+  }
+  return merged;
+}
+
+export function loadFacultyLessons(facultyId: string | null | undefined): Promise<FacultyLessonsMap> {
+  if (!facultyId) return Promise.resolve(EMPTY_LESSONS);
+  const cached = lessonsCache.get(facultyId);
+  if (cached) return Promise.resolve(cached);
+
+  const loader = FACULTY_LESSON_LOADERS[facultyId];
+  if (!loader) return Promise.resolve(EMPTY_LESSONS);
+
+  const existing = inflightLoads.get(facultyId);
+  if (existing) return existing;
+
+  const promise = loader()
+    .then((map) => {
+      lessonsCache.set(facultyId, map);
+      inflightLoads.delete(facultyId);
+      return map;
+    })
+    .catch((err) => {
+      inflightLoads.delete(facultyId);
+      throw err;
+    });
+
+  inflightLoads.set(facultyId, promise);
+  return promise;
+}
+
+export function prefetchFacultyLessons(facultyId: string | null | undefined): void {
+  if (!facultyId || !hasFacultyLessonsLoader(facultyId) || lessonsCache.has(facultyId)) return;
+  loadFacultyLessons(facultyId).catch(() => {
+    // Non-fatal hover/intent prefetch failure
+  });
+}
+
+export function useFacultyLessons(
+  facultyId: string | null | undefined,
+  priorityLessonId?: string | null
+): {
+  lessons: FacultyLessonsMap;
+  allCachedLessons: FacultyLessonsMap;
+  loading: boolean;
+} {
+  const needsLoad = Boolean(facultyId && hasFacultyLessonsLoader(facultyId));
+  const [state, setState] = useState<{
+    loadedFor: string | null;
+    lessons: FacultyLessonsMap;
+    allCachedLessons: FacultyLessonsMap;
+    isComplete: boolean;
+  }>(() => {
+    const cached = getCachedFacultyLessons(facultyId);
+    if (cached && facultyId) {
+      return {
+        loadedFor: facultyId,
+        lessons: cached,
+        allCachedLessons: getMergedCachedLessons(),
+        isComplete: true,
+      };
+    }
+    const partial = getPartialCachedFacultyLessons(facultyId);
+    return {
+      loadedFor: partial && facultyId ? facultyId : null,
+      lessons: partial ?? EMPTY_LESSONS,
+      allCachedLessons: partial ? getMergedCachedLessons() : EMPTY_LESSONS,
+      isComplete: false,
+    };
+  });
+
+  useEffect(() => {
+    if (!facultyId || !hasFacultyLessonsLoader(facultyId)) {
+      return;
+    }
+
+    const cached = getCachedFacultyLessons(facultyId);
+    if (cached) {
+      setState({
+        loadedFor: facultyId,
+        lessons: cached,
+        allCachedLessons: getMergedCachedLessons(),
+        isComplete: true,
+      });
+      return;
+    }
+
+    let cancelled = false;
+    const priorityChunkKey = resolveLessonChunkKey(facultyId, priorityLessonId);
+
+    const hydrateFullFaculty = () => {
+      loadFacultyLessons(facultyId)
+        .then((map) => {
+          if (cancelled) return;
+          setState({
+            loadedFor: facultyId,
+            lessons: map,
+            allCachedLessons: getMergedCachedLessons(),
+            isComplete: true,
+          });
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setState((prev) =>
+            prev.loadedFor === facultyId
+              ? { ...prev, isComplete: true }
+              : {
+                  loadedFor: facultyId,
+                  lessons: EMPTY_LESSONS,
+                  allCachedLessons: getMergedCachedLessons(),
+                  isComplete: true,
+                }
+          );
+        });
+    };
+
+    if (priorityChunkKey) {
+      // Load the requested lesson's small chunk first so deep-linked lessons paint immediately,
+      // then hydrate the remaining sub-chunks in parallel for sidebar & hub search.
+      loadSingleChunk(facultyId, priorityChunkKey)
+        .then(() => {
+          if (cancelled) return;
+          const partial = getPartialCachedFacultyLessons(facultyId) ?? EMPTY_LESSONS;
+          setState({
+            loadedFor: facultyId,
+            lessons: partial,
+            allCachedLessons: getMergedCachedLessons(),
+            isComplete: Boolean(getCachedFacultyLessons(facultyId)),
+          });
+          hydrateFullFaculty();
+        })
+        .catch(() => {
+          if (!cancelled) hydrateFullFaculty();
+        });
+    } else {
+      hydrateFullFaculty();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [facultyId, priorityLessonId]);
+
+  const cachedSync = getCachedFacultyLessons(facultyId);
+  if (cachedSync) {
+    return {
+      lessons: cachedSync,
+      allCachedLessons: state.loadedFor === facultyId ? state.allCachedLessons : getMergedCachedLessons(),
+      loading: false,
+    };
+  }
+
+  const activeLessons = state.loadedFor === facultyId ? state.lessons : EMPTY_LESSONS;
+  const hasPriorityLessonReady = Boolean(priorityLessonId && activeLessons[priorityLessonId]);
+
+  return {
+    lessons: activeLessons,
+    allCachedLessons: state.loadedFor === facultyId ? state.allCachedLessons : EMPTY_LESSONS,
+    loading: needsLoad && !hasPriorityLessonReady && !(state.loadedFor === facultyId && state.isComplete),
+  };
+}

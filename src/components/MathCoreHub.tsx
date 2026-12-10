@@ -225,7 +225,7 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
             </div>
             <div className="h-2 rounded-full bg-[#E8EEF2] dark:bg-[#1E3549] overflow-hidden">
               <div
-                className="h-full bg-[#D49A42] transition-all duration-300"
+                className="h-full bg-[#D49A42] transition-[width] duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>

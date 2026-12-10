@@ -1,111 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DiagramType } from '../data/module_specs';
 import type { LangMode } from './ChapterSandbox';
 import { DiagramSubVariant, resolveSubVariant } from './EngineeringDiagram';
 import { Eye, EyeOff, Grid, Layers, Pause, Play, RotateCcw, X } from 'lucide-react';
-import { detectSoftwareWebGL } from '../lib/webgl_detect';
+import {
+  createStudioEnvironment,
+  createViewportVisibilityController,
+  createWebGLFrameScheduler,
+  detectSoftwareWebGL,
+  disposeThreeTree,
+  getAdaptivePixelRatio,
+} from '../lib/webgl_lifecycle';
+import { mapDiagramTo3DMode, type Mode3D } from '../lib/mechanics_3d_mode';
 
-export type Mode3D =
-  | 'beam'
-  | 'torsion'
-  | 'axial'
-  | 'vessel'
-  | 'stress_cube'
-  | 'pin_clevis'
-  | 'punch_shear'
-  | 'shear_key'
-  | 'inclined_cut'
-  | 'truss'
-  | 'lever_rods'
-  | 'gear_train'
-  | 'eccentric_frame'
-  | 'combined_3d';
-
-export function mapDiagramTo3DMode(diagram: DiagramType, modKey?: string): Mode3D {
-  const sv = resolveSubVariant(diagram, modKey);
-  if (sv === 'pin_single' || sv === 'pin_double' || sv === 'bolted_flange' || sv === 'bolted_splice') {
-    return 'pin_clevis';
-  }
-  if (sv === 'punch_shear') return 'punch_shear';
-  if (sv === 'shear_key_gear') return 'shear_key';
-  if (sv === 'inclined_plane') return 'inclined_cut';
-  if (
-    sv === 'two_bar_truss' ||
-    sv === 'three_bar_truss' ||
-    sv === 'beam_strut_fs' ||
-    sv === 'strain_truss' ||
-    sv === 'strain_bars' ||
-    sv === 'rotating_mechanism'
-  ) {
-    return 'truss';
-  }
-  if (sv === 'rigid_bar_rods' || sv === 'rigid_bar_opposing' || sv === 'right_angle_bar') {
-    return 'lever_rods';
-  }
-  if (sv === 'gear_train_2' || sv === 'gear_train_3') return 'gear_train';
-  if (
-    sv === 'torsion_solid' ||
-    sv === 'pipe_torsion' ||
-    sv === 'compound_torsion' ||
-    sv === 'power_shaft' ||
-    sv === 'coaxial_torsion'
-  ) {
-    return 'torsion';
-  }
-  if (sv === 'c_clamp' || sv === 'corbel_bracket' || sv === 'tree_bending' || sv === 'jib_crane') {
-    return 'eccentric_frame';
-  }
-  if (
-    sv === 'beam_diagrams' ||
-    sv === 'centroid_t' ||
-    sv === 'centroid_u' ||
-    sv === 'beam_flexure_rect' ||
-    sv === 'beam_flexure_w' ||
-    sv === 'composite_beam' ||
-    sv === 'transverse_shear_rect' ||
-    sv === 'transverse_shear_tee' ||
-    sv === 'box_beam_nails' ||
-    sv === 'u_beam_nails' ||
-    sv === 'back_channels' ||
-    sv === 'cantilever_deflection' ||
-    sv === 'overhang_deflection' ||
-    sv === 'simple_deflection' ||
-    sv === 'indeterminate_beam'
-  ) {
-    return 'beam';
-  }
-  if (
-    sv === 'spherical_vessel' ||
-    sv === 'cylindrical_vessel' ||
-    sv === 'helical_weld' ||
-    sv === 'tank_strain_gage'
-  ) {
-    return 'vessel';
-  }
-  if (
-    sv === 'stress_element' ||
-    sv === 'mohr_circle' ||
-    sv === 'strain_rosette_arms' ||
-    sv === 'strain_mohr' ||
-    sv === 'shear_strain_plate' ||
-    sv === 'inertia_mohr'
-  ) {
-    return 'stress_cube';
-  }
-  if (
-    sv === 'combined_cyl_shaft' ||
-    sv === 'combined_t_beam' ||
-    sv === 'combined_rect_tube' ||
-    sv === 'combined_w_beam' ||
-    sv === 'combined_periscope'
-  ) {
-    return 'combined_3d';
-  }
-  return 'axial';
-}
+export { mapDiagramTo3DMode, type Mode3D };
 
 interface Mechanics3DViewerProps {
   mode: Mode3D;
@@ -176,25 +86,7 @@ function stressColorInto(normSigned: number, out: THREE.Color): THREE.Color {
 }
 
 function disposeObjectTree(root: THREE.Object3D, includeShared = false) {
-  const geos = new Set<THREE.BufferGeometry>();
-  const mats = new Set<THREE.Material>();
-  root.traverse((obj) => {
-    const meshLike = obj as THREE.Mesh | THREE.Line | THREE.LineSegments;
-    if (meshLike.geometry && (includeShared || !meshLike.geometry.userData?.shared)) {
-      geos.add(meshLike.geometry);
-    }
-    const rawMat = meshLike.material;
-    if (rawMat) {
-      const list = Array.isArray(rawMat) ? rawMat : [rawMat];
-      list.forEach((m) => {
-        if (m && (includeShared || !m.userData?.shared)) {
-          mats.add(m);
-        }
-      });
-    }
-  });
-  geos.forEach((g) => g.dispose());
-  mats.forEach((m) => m.dispose());
+  disposeThreeTree(root, { includeShared });
 }
 
 function prepStressGeometry(geo: THREE.BufferGeometry): Float32Array {
@@ -637,7 +529,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -654,10 +546,8 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     scene.background = new THREE.Color(initBg);
     scene.fog = new THREE.Fog(initBg, 14, 34);
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmremGenerator.dispose();
+    const studioEnv = createStudioEnvironment(renderer, 0.04);
+    scene.environment = studioEnv.texture;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(5.2, 3.1, 5.8);
@@ -4100,20 +3990,11 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       const h = Math.max(200, container.clientHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
     };
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
-
-    const onContextLost = (e: Event) => {
-      e.preventDefault();
-      setWebglError(true);
-    };
-    const onContextRestored = () => {
-      setWebglError(false);
-    };
-    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
-    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -4122,36 +4003,21 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
     // -------------------------------------------------------------------------
     // ANIMATION TICK LOOP
     // -------------------------------------------------------------------------
-    let frameId = 0;
     let disposed = false;
+    let contextLost = false;
     let lastTime = performance.now();
     let simClock = 0;
+    const scheduler = createWebGLFrameScheduler(renderer, isSoftwareGl);
 
-    function afterDraw(cb: () => void) {
-      if (disposed) return;
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
+    const tick = () => {
+      if (disposed || contextLost) return;
+      if (!visibility.isVisible()) {
+        container.dataset.webglActive = 'paused';
         return;
       }
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (disposed) return;
-        const status = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (status === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
-        }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
+      container.dataset.webglActive = 'true';
 
-    function tick(now?: number) {
-      if (disposed) return;
-      const tNow = typeof now === 'number' ? now : performance.now();
+      const tNow = performance.now();
       const dt = Math.min(0.08, (tNow - lastTime) / 1000);
       lastTime = tNow;
 
@@ -4231,17 +4097,52 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
       controls.update();
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) afterDraw(() => tick());
-      else frameId = requestAnimationFrame(tick);
-    }
+      if (!disposed && !contextLost && visibility.isVisible()) {
+        scheduler.schedule(tick);
+      }
+    };
 
-    tick();
+    const visibility = createViewportVisibilityController(container, (visible) => {
+      if (disposed || contextLost) return;
+      if (visible) {
+        container.dataset.webglActive = 'true';
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      } else {
+        container.dataset.webglActive = 'paused';
+        scheduler.cancel();
+      }
+    });
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      container.dataset.webglActive = 'lost';
+      scheduler.cancel();
+      setWebglError(true);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglError(false);
+      if (!disposed && visibility.isVisible()) {
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      }
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    if (visibility.isVisible()) {
+      tick();
+    } else {
+      container.dataset.webglActive = 'paused';
+    }
 
     return () => {
       disposed = true;
       rebuildFnRef.current = null;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      visibility.dispose();
+      scheduler.cancel();
       ro.disconnect();
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
@@ -4252,7 +4153,7 @@ export const Mechanics3DViewer: React.FC<Mechanics3DViewerProps> = ({
 
       activeAssembly?.disposeFns.forEach((fn) => fn());
       disposeObjectTree(scene, true);
-      envTex.dispose();
+      studioEnv.dispose();
       renderer.dispose();
     };
   }, []);

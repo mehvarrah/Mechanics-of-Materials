@@ -155,6 +155,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Prevent desktop horizontal layout shift when modals/drawers open or view heights change */
+  @media (min-width: 1024px) {
+    html {
+      scrollbar-gutter: stable;
+    }
+  }
+
   html[lang="en"],
   [dir="ltr"] {
     font-family: 'Plus Jakarta Sans', 'Vazirmatn', system-ui, -apple-system, sans-serif;
@@ -221,14 +228,6 @@
     background: rgba(23, 59, 89, 0.55);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
   /* Keep Cartesian SVG coordinates LTR so text-anchor="start" never clips in RTL pages,
      while plaintext bidi preserves natural RTL order for Persian SVG labels and LTR for math symbols (+X, +Y, +M). */
   svg {
@@ -263,6 +262,12 @@
 .katex-textbook .katex {
   font-size: 1.05em;
   line-height: 1.45;
+}
+
+/* Progressive below-the-fold educational content paint/layout skipping */
+.uni-deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
 }
 
 /* Hide horizontal scrollbar on clean mobile filter/tab strips */
@@ -685,16 +690,13 @@
 
 /* ==========================================================================
    iOS-Grade Butter-Smooth GPU-Composited Entry Card Motion System
-   Zero main-thread box-shadow repaints, true spring deceleration & tactile press
+   Zero idle GPU layer over-allocation: browser promotes layers on active
+   hover/press transitions only, with zero main-thread box-shadow repaints.
    ========================================================================== */
 .ios-entry-card {
   position: relative;
   isolation: isolate;
-  transform: translate3d(0, 0, 0) scale(1);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   -webkit-tap-highlight-color: transparent;
-  will-change: transform;
   transition:
     transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -715,7 +717,6 @@
     0 8px 18px -8px rgba(15, 39, 59, 0.11),
     0 0 0 1px rgba(212, 154, 66, 0.22);
   transition: opacity 440ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
 }
 
 .dark .ios-entry-card::after {
@@ -759,7 +760,7 @@
   transition: opacity 115ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Soft interactive cursor-following Apple specular spotlight (CSS vars updated with zero React re-renders) */
+/* Soft interactive cursor-following Apple specular spotlight (RAF-coalesced CSS vars, zero React re-renders) */
 .ios-card-spotlight {
   background: radial-gradient(
     280px circle at var(--ios-mx, 50%) var(--ios-my, 15%),
@@ -769,7 +770,6 @@
   );
   opacity: 0;
   transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
 }
 
 .dark .ios-card-spotlight {
@@ -797,7 +797,6 @@
   );
   opacity: 0;
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
 }
 
 .dark .ios-card-emblem-aura {
@@ -825,7 +824,6 @@
   );
   transform: translate3d(-120%, 0, 0);
   opacity: 0;
-  will-change: transform, opacity;
   transition:
     opacity 180ms ease-out,
     transform 0ms linear 200ms;
@@ -854,8 +852,6 @@
 
 /* Buoyant iOS spring lift for Faculty Emblem Medallions (compositor-only, zero shadow repaint) */
 .ios-emblem-spring {
-  transform: translate3d(0, 0, 0) scale(1);
-  will-change: transform;
   transition:
     transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
     border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -873,7 +869,6 @@
 }
 
 .ios-emblem-svg {
-  transform: translate3d(0, 0, 0) scale(1);
   transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -884,7 +879,6 @@
 /* Spring-guided arrow glide inside entry cards */
 .ios-arrow-glide-rtl,
 .ios-arrow-glide-ltr {
-  transform: translate3d(0, 0, 0);
   transition:
     transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1),
     color 220ms ease;
@@ -911,7 +905,7 @@
 /* Compositor-only CAD drafting corner brackets */
 .ios-cad-tick {
   opacity: 0;
-  transform: translate3d(0, 0, 0) scale(0.84);
+  transform: scale(0.84);
   transition:
     transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -919,7 +913,7 @@
 
 .group:hover .ios-cad-tick {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: scale(1);
 }
 
 /* Silky staggered spring entrance when switching faculty clusters (`backwards` avoids overriding hover transforms) */
@@ -940,7 +934,6 @@
 
 /* Tactile iOS press feedback for segmented filter tabs & action chips */
 .ios-tab-press {
-  transform: translate3d(0, 0, 0) scale(1);
   -webkit-tap-highlight-color: transparent;
   transition:
     transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -950,33 +943,9 @@
 }
 
 .ios-tab-press:active {
-  transform: translate3d(0, 0, 0) scale(0.96);
+  transform: scale(0.96);
   transition-duration: 100ms;
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ios-entry-card,
-  .ios-entry-card::after,
-  .ios-emblem-spring,
-  .ios-emblem-svg,
-  .ios-arrow-glide-rtl,
-  .ios-arrow-glide-ltr,
-  .ios-cad-tick,
-  .ios-tab-press,
-  .studio-card-photo {
-    transition: none !important;
-    transform: none !important;
-  }
-
-  .ios-card-enter {
-    animation: none !important;
-  }
-
-  .faculty-card-sheen,
-  .ios-card-spotlight {
-    display: none !important;
-  }
 }
 
 /* Slow compositor-only atmospheric breathing drift for the University Campus Hero panorama */
@@ -1010,17 +979,15 @@
 
 /* Smooth architectural photo zoom on studio showcase cards */
 .studio-card-photo {
-  transform: translate3d(0, 0, 0) scale(1.001);
-  will-change: transform;
   transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .group:hover .studio-card-photo {
-  transform: translate3d(0, 0, 0) scale(1.052);
+  transform: scale(1.052);
 }
 
 .group:active .studio-card-photo {
-  transform: translate3d(0, 0, 0) scale(1.022);
+  transform: scale(1.022);
   transition-duration: 140ms;
 }
 
@@ -1062,13 +1029,59 @@
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
 }
 
+/* Unified, authoritative reduced-motion override across base, cards, hero & controls */
 @media (prefers-reduced-motion: reduce) {
-  .hero-cinematic-drift,
-  .hero-cinematic-drift-flip {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ios-card-enter {
     animation: none !important;
   }
-  .group:hover .studio-card-photo {
-    transform: none;
+
+  .hero-cinematic-drift {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  /* Preserve horizontal architectural mirroring in LTR mode when motion is reduced */
+  .hero-cinematic-drift-flip {
+    animation: none !important;
+    transform: scaleX(-1) !important;
+    will-change: auto !important;
+  }
+
+  .ios-entry-card,
+  .ios-entry-card::after,
+  .ios-emblem-spring,
+  .ios-emblem-svg,
+  .ios-arrow-glide-rtl,
+  .ios-arrow-glide-ltr,
+  .ios-cad-tick,
+  .ios-tab-press,
+  .studio-card-photo,
+  .group:hover .studio-card-photo,
+  .group:active .studio-card-photo,
+  .uni-tab-btn:active,
+  .uni-btn-primary:active,
+  .uni-btn-gold:active,
+  .uni-btn-secondary:active {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .faculty-card-sheen,
+  .ios-card-spotlight,
+  .ios-card-emblem-aura {
+    display: none !important;
   }
 }
 

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { Suspense, createContext, lazy, memo, useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calculator,
@@ -24,19 +24,45 @@ import {
   type LabCategoryId,
 } from '../lib/calc_input_utils';
 import { EngineeringDiagram } from './EngineeringDiagram';
-import { Frame2DAnalyzer } from './Frame2DAnalyzer';
-import { ChopraDynamicsStudio } from './ChopraDynamicsStudio';
-import { StaticsLessonDiagram } from './StaticsLessonDiagram';
-import { StructuralDiagram } from './StructuralDiagram';
-import { GeotechDiagram } from './GeotechDiagram';
-import { HighwayDiagram } from './HighwayDiagram';
-import { ConcreteDiagram } from './ConcreteDiagram';
-import { SteelDiagram } from './SteelDiagram';
-import { SeismicDiagram } from './SeismicDiagram';
-import { WaterEnvDiagram } from './WaterEnvDiagram';
-import { SurveyingDiagram } from './SurveyingDiagram';
-import { ConstructionDiagram } from './ConstructionDiagram';
-import { SpecialStructuresDiagram } from './SpecialStructuresDiagram';
+const Frame2DAnalyzer = lazy(() =>
+  import('./Frame2DAnalyzer').then((m) => ({ default: m.Frame2DAnalyzer }))
+);
+const ChopraDynamicsStudio = lazy(() =>
+  import('./ChopraDynamicsStudio').then((m) => ({ default: m.ChopraDynamicsStudio }))
+);
+const StaticsLessonDiagram = lazy(() =>
+  import('./StaticsLessonDiagram').then((m) => ({ default: m.StaticsLessonDiagram }))
+);
+const StructuralDiagram = lazy(() =>
+  import('./StructuralDiagram').then((m) => ({ default: m.StructuralDiagram }))
+);
+const GeotechDiagram = lazy(() =>
+  import('./GeotechDiagram').then((m) => ({ default: m.GeotechDiagram }))
+);
+const HighwayDiagram = lazy(() =>
+  import('./HighwayDiagram').then((m) => ({ default: m.HighwayDiagram }))
+);
+const ConcreteDiagram = lazy(() =>
+  import('./ConcreteDiagram').then((m) => ({ default: m.ConcreteDiagram }))
+);
+const SteelDiagram = lazy(() =>
+  import('./SteelDiagram').then((m) => ({ default: m.SteelDiagram }))
+);
+const SeismicDiagram = lazy(() =>
+  import('./SeismicDiagram').then((m) => ({ default: m.SeismicDiagram }))
+);
+const WaterEnvDiagram = lazy(() =>
+  import('./WaterEnvDiagram').then((m) => ({ default: m.WaterEnvDiagram }))
+);
+const SurveyingDiagram = lazy(() =>
+  import('./SurveyingDiagram').then((m) => ({ default: m.SurveyingDiagram }))
+);
+const ConstructionDiagram = lazy(() =>
+  import('./ConstructionDiagram').then((m) => ({ default: m.ConstructionDiagram }))
+);
+const SpecialStructuresDiagram = lazy(() =>
+  import('./SpecialStructuresDiagram').then((m) => ({ default: m.SpecialStructuresDiagram }))
+);
 import { calcStaticsLab, type StaticsModeId } from '../lib/statics_calculator';
 import { calcStructuralLab, type StructuralLabModeId } from '../lib/structural_analysis_calculator';
 import { calcGeotechLab, type GeotechModeId } from '../lib/geotech_calculator';
@@ -151,7 +177,7 @@ interface EngineeringCalculatorsViewProps {
   initialSpecialMode?: SpecialStructuresModeId;
 }
 
-export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProps> = ({
+export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProps> = memo(({
   langMode,
   initialCalcId = 'axial_stress',
   initialStaticsMode,
@@ -242,9 +268,11 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
   const fieldCtx = useMemo(() => ({ inputs, uiLang, setVal }), [inputs, uiLang, setVal]);
 
+  const deferredLabSearch = useDeferredValue(labSearch);
+
   const filteredCalcs = useMemo(
-    () => filterCalculators(CALCULATORS, labCategory, labSearch),
-    [labCategory, labSearch]
+    () => filterCalculators(CALCULATORS, labCategory, deferredLabSearch),
+    [labCategory, deferredLabSearch]
   );
 
   const categoryCounts = useMemo(() => {
@@ -1021,9 +1049,31 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
         {/* Active Calculator Stage */}
         <div className="min-w-0 space-y-5">
           {activeId === 'frame_2d' ? (
-            <Frame2DAnalyzer langMode={langMode} />
+            <Suspense
+              fallback={
+                <div className="uni-panel p-10 text-center space-y-3">
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#D49A42] animate-spin" />
+                  <p className="text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                    {uiLang === 'fa' ? 'در حال بارگذاری تحلیلگر قاب دوبعدی (FEM)...' : 'Loading 2D Frame FEM Analyzer...'}
+                  </p>
+                </div>
+              }
+            >
+              <Frame2DAnalyzer langMode={langMode} />
+            </Suspense>
           ) : activeId === 'chopra_dynamics' ? (
-            <ChopraDynamicsStudio langMode={langMode} />
+            <Suspense
+              fallback={
+                <div className="uni-panel p-10 text-center space-y-3">
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#D49A42] animate-spin" />
+                  <p className="text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                    {uiLang === 'fa' ? 'در حال بارگذاری استودیو دینامیک چوپرا...' : 'Loading Chopra Dynamics Studio...'}
+                  </p>
+                </div>
+              }
+            >
+              <ChopraDynamicsStudio langMode={langMode} />
+            </Suspense>
           ) : (
           <div className="uni-panel p-4 sm:p-6 space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
@@ -1700,12 +1750,12 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
                   {str('highwayMode') === 'earthwork_drainage' && (
                     <>
-                      <NumberField k="Ac1_m2" fa="سطح خاکبرداری ایستگاه ۱ (Ac₁)" en="Cut Area Station 1" unit="m²" />
-                      <NumberField k="Ac2_m2" fa="سطح خاکبرداری ایستگاه ۲ (Ac₂)" en="Cut Area Station 2" unit="m²" />
-                      <NumberField k="Af1_m2" fa="سطح خاکریزی ایستگاه ۱ (Af₁)" en="Fill Area Station 1" unit="m²" />
-                      <NumberField k="Af2_m2" fa="سطح خاکریزی ایستگاه ۲ (Af₂)" en="Fill Area Station 2" unit="m²" />
+                      <NumberField k="Ac1_m2" fa="سطح خاک‌برداری ایستگاه ۱ (Ac₁)" en="Cut Area Station 1" unit="m²" />
+                      <NumberField k="Ac2_m2" fa="سطح خاک‌برداری ایستگاه ۲ (Ac₂)" en="Cut Area Station 2" unit="m²" />
+                      <NumberField k="Af1_m2" fa="سطح خاک‌ریزی ایستگاه ۱ (Af₁)" en="Fill Area Station 1" unit="m²" />
+                      <NumberField k="Af2_m2" fa="سطح خاک‌ریزی ایستگاه ۲ (Af₂)" en="Fill Area Station 2" unit="m²" />
                       <NumberField k="L_st_m" fa="فاصله بین دو ایستگاه L_st" en="Station Spacing L_st" unit="m" step={5} />
-                      <NumberField k="f_shrink" fa="ضریب تبدیل تراکم خاکبرداری f_c" en="Compaction Shrink Factor f_c" unit="" step={0.02} />
+                      <NumberField k="f_shrink" fa="ضریب تبدیل تراکم خاک‌برداری f_c" en="Compaction Shrink Factor f_c" unit="" step={0.02} />
                       <NumberField k="C_runoff" fa="ضریب رواناب حوضه C" en="Rational Runoff Coeff C" unit="" step={0.02} />
                       <NumberField k="I_mmhr" fa="شدت بارش طراحی I" en="Rainfall Intensity I" unit="mm/h" step={5} />
                       <NumberField k="A_ha" fa="مساحت حوضه آبریز A" en="Catchment Area A" unit="ha" step={0.25} />
@@ -1778,10 +1828,10 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
                   {str('highwayMode') === 'construction_maintenance' && (
                     <>
-                      <NumberField k="con_Ac1_m2" fa="مساحت خاکبرداری مقطع ۱ (Ac₁)" en="Cut Area Section 1 (Ac₁)" unit="m²" step={2} />
-                      <NumberField k="con_Ac2_m2" fa="مساحت خاکبرداری مقطع ۲ (Ac₂)" en="Cut Area Section 2 (Ac₂)" unit="m²" step={2} />
-                      <NumberField k="con_Af1_m2" fa="مساحت خاکریزی مقطع ۱ (Af₁)" en="Fill Area Section 1 (Af₁)" unit="m²" step={2} />
-                      <NumberField k="con_Af2_m2" fa="مساحت خاکریزی مقطع ۲ (Af₂)" en="Fill Area Section 2 (Af₂)" unit="m²" step={2} />
+                      <NumberField k="con_Ac1_m2" fa="مساحت خاک‌برداری مقطع ۱ (Ac₁)" en="Cut Area Section 1 (Ac₁)" unit="m²" step={2} />
+                      <NumberField k="con_Ac2_m2" fa="مساحت خاک‌برداری مقطع ۲ (Ac₂)" en="Cut Area Section 2 (Ac₂)" unit="m²" step={2} />
+                      <NumberField k="con_Af1_m2" fa="مساحت خاک‌ریزی مقطع ۱ (Af₁)" en="Fill Area Section 1 (Af₁)" unit="m²" step={2} />
+                      <NumberField k="con_Af2_m2" fa="مساحت خاک‌ریزی مقطع ۲ (Af₂)" en="Fill Area Section 2 (Af₂)" unit="m²" step={2} />
                       <NumberField k="con_L_st_m" fa="طول بازه عملیات خاکی L_st" en="Station Spacing L_st" unit="m" step={10} />
                       <NumberField k="con_swell_pct" fa="درصد تورم برداشت خاک (Swell)" en="Bank-to-Loose Swell %" unit="%" step={1} />
                       <NumberField k="con_shrink_pct" fa="درصد انقباض تراکم (Shrinkage)" en="Bank-to-Compacted Shrinkage %" unit="%" step={1} />
@@ -2475,6 +2525,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                     {uiLang === 'fa' ? 'نمای شماتیک هم‌زمان با ورودی‌ها' : 'Live Parameterized Schematic'}
                   </div>
                   <div className="max-w-md mx-auto">
+                    <Suspense fallback={<div className="h-44 rounded-lg bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
                     {activeId === 'statics_lab' ? (
                       <StaticsLessonDiagram
                         type={
@@ -2890,6 +2941,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                         />
                       );
                     })()}
+                    </Suspense>
                   </div>
                 </div>
 
@@ -2918,4 +2970,5 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
       </div>
     </div>
   );
-};
+});
+EngineeringCalculatorsView.displayName = 'EngineeringCalculatorsView';

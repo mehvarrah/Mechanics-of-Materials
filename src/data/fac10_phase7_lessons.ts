@@ -294,7 +294,7 @@ export const FAC10_PHASE7_LESSONS: Record<string, StandardUniversityLesson> = {
           titleFa: 'طبقه‌بندی حقوقی-مالی چهار تغییر در یک صورت‌وضعیت فصلی',
           titleEn: 'Financial Classification of 4 Line-Item Events in One Quarterly Bill',
           givenFa:
-            'داده‌های آموزشی فرضی: در یک فصل اجرا (شاخص `I_e = 260`, مبنا `I_0 = 200`, `C_adj = 0.95`, `K = 1.00`): (الف) افزایش ۱۸٪ حجم خاکبرداری به مبلغ `1,000 M-IRR` پایه؛ (ب) اقلام جدید ستاره‌دار با استعلام روز که به نرخ مبنا همسان شده به مبلغ پایه `600 M-IRR`؛ (پ) مابه‌التفاوت مصوب قیر کارفرمایی `450 M-IRR`؛ (ت) بتن‌ریزی اضافه در دوره تأخیر غیرمجاز پیمانکار با فرض توقف شاخص روی فصل خاتمه مجاز `I_limit = 230`. تعدیل کل را بیابید.',
+            'داده‌های آموزشی فرضی: در یک فصل اجرا (شاخص `I_e = 260`, مبنا `I_0 = 200`, `C_adj = 0.95`, `K = 1.00`): (الف) افزایش ۱۸٪ حجم خاک‌برداری به مبلغ `1,000 M-IRR` پایه؛ (ب) اقلام جدید ستاره‌دار با استعلام روز که به نرخ مبنا همسان شده به مبلغ پایه `600 M-IRR`؛ (پ) مابه‌التفاوت مصوب قیر کارفرمایی `450 M-IRR`؛ (ت) بتن‌ریزی اضافه در دوره تأخیر غیرمجاز پیمانکار با فرض توقف شاخص روی فصل خاتمه مجاز `I_limit = 230`. تعدیل کل را بیابید.',
           givenEn:
             'Hypothetical: `I_e = 260`, `I_0 = 200`, `C_adj = 0.95`, `K = 1.00`. Lines: (A) +18% earthwork quantity variation `1,000` at base rates; (B) base-deflated starred item `600`; (C) approved special bitumen differential `450`; (D) work during unexcused contractor delay capped at `I_limit = 230` (`800` base). Find total escalation.',
           assumptionsFa: ['در پیمان نمونه، در دوره تأخیر غیرمجاز شاخص روی فصل اتمام مجاز قفل می‌شود (تابع حکم دستورالعمل حاکم).'],

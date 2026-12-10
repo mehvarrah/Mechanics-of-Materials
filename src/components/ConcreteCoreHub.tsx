@@ -577,7 +577,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </div>
               <div className="h-2 rounded-full bg-[#647783]/18 dark:bg-[#243B4E] overflow-hidden">
                 <div
-                  className="h-full bg-[#D49A42] transition-all duration-300"
+                  className="h-full bg-[#D49A42] transition-[width] duration-300"
                   style={{ width: `${dualProgress.concreteTech.percentActiveLessons}%` }}
                 />
               </div>
@@ -656,7 +656,7 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </div>
               <div className="h-2 rounded-full bg-[#647783]/18 dark:bg-[#243B4E] overflow-hidden">
                 <div
-                  className="h-full bg-[#173B59] dark:bg-[#E1AE5F] transition-all duration-300"
+                  className="h-full bg-[#173B59] dark:bg-[#E1AE5F] transition-[width] duration-300"
                   style={{ width: `${dualProgress.rcDesign.percentActiveLessons}%` }}
                 />
               </div>

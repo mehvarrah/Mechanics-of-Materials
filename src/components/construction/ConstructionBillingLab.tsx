@@ -55,7 +55,7 @@ const IPC_GATE_DOCS: IpcGateDoc[] = [
     id: 'doc_hidden_minutes',
     titleFa: '۲. صورت‌جلسه کارهای پوشیده (امضا پیش از بتن‌ریزی/دفن)',
     titleEn: '2. Hidden-Work Site Minutes (Signed Prior to Casting/Backfill)',
-    criticalRuleFa: 'عمق واقعی شفته/پی، وزن میلگرد مدفون، لوله دفنی و بستر خاکریزی پیش از پوشانده‌شدن باید با ناظر مقیم صورت‌جلسه شود.',
+    criticalRuleFa: 'عمق واقعی شفته/پی، وزن میلگرد مدفون، لوله دفنی و بستر خاک‌ریزی پیش از پوشانده‌شدن باید با ناظر مقیم صورت‌جلسه شود.',
     criticalRuleEn: 'Trench depth, buried rebar, blinding, and underground conduits require signed field minutes before concealment.',
     rejectionRiskFa: 'پاس‌نشدن در رسیدگی دیوان محاسبات و حذف اضافه‌عمق/آرماتور مدفون در صورت‌وضعیت قطعی.',
     rejectionRiskEn: 'Post-burying claims routinely face disallowance during final account & statutory audit.',

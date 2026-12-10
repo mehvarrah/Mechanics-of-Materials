@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -15,9 +15,14 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
+import { ViewportSection } from './ViewportSection';
 import { UniversityFilterStrip, UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
-import { Advanced3DViewer } from './Advanced3DViewer';
-import { Frame2DAnalyzer } from './Frame2DAnalyzer';
+const Advanced3DViewer = lazy(() =>
+  import('./Advanced3DViewer').then((m) => ({ default: m.Advanced3DViewer }))
+);
+const Frame2DAnalyzer = lazy(() =>
+  import('./Frame2DAnalyzer').then((m) => ({ default: m.Frame2DAnalyzer }))
+);
 import {
   CastiglianoEnergyAnimator,
   CompositeAnisotropyAnimator,
@@ -824,6 +829,7 @@ export const AdvancedTopicsView: React.FC<{
                     </div>
 
                     {/* Multi-section Deep Textbook Explanations */}
+                    <ViewportSection resetKey={`${topic.id}:deep-lesson`} minHeight={300}>
                     <div className="space-y-3">
                       {richGuide.lessonSections.map((sec, sIdx) => (
                         <div
@@ -862,12 +868,13 @@ export const AdvancedTopicsView: React.FC<{
                               dir="ltr"
                               className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300"
                             >
-                              <TextbookMath expr={sec.formula} displayMode size="sm" />
+                              <TextbookMath expr={sec.formula} displayMode size="sm" defer />
                             </div>
                           )}
                         </div>
                       ))}
                     </div>
+                    </ViewportSection>
                   </div>
                 )}
 
@@ -910,7 +917,7 @@ export const AdvancedTopicsView: React.FC<{
                               <RichMathText text={langMode === 'en' ? exStep.labelEn : exStep.labelFa} />
                             </div>
                             <div dir="ltr" className="overflow-x-auto flex justify-center text-teal-800 dark:text-teal-300">
-                              <TextbookMath expr={exStep.latex} displayMode size="sm" />
+                              <TextbookMath expr={exStep.latex} displayMode size="sm" defer />
                             </div>
                           </div>
                         ))}
@@ -968,6 +975,7 @@ export const AdvancedTopicsView: React.FC<{
             {/* ============================================================== */}
             {/* INTERACTIVE PHYSICS LABS & TOPIC-MATCHED ANIMATIONS            */}
             {/* ============================================================== */}
+            <ViewportSection resetKey={`${topic.id}:interactive-lab`} minHeight={420}>
 
             {/* TOPICS 01 & 12: EULER–JOHNSON BUCKLING & ECCENTRIC SECANT LAB */}
             {topic.interactiveKind === 'buckling' && (
@@ -1011,13 +1019,15 @@ export const AdvancedTopicsView: React.FC<{
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                   <div className="lg:col-span-7 space-y-3">
                     {bucklingView === '3d' ? (
-                      <Advanced3DViewer
-                        mode="buckling"
-                        langMode={langMode}
-                        colK={colK}
-                        eccRatio={selectedId === 'elastic_stability' ? secantEcc_mm / 60 : 0}
-                        theme={theme}
-                      />
+                      <Suspense fallback={<div className="h-[260px] rounded-xl bg-slate-100/80 dark:bg-slate-900/60 animate-pulse" />}>
+                        <Advanced3DViewer
+                          mode="buckling"
+                          langMode={langMode}
+                          colK={colK}
+                          eccRatio={selectedId === 'elastic_stability' ? secantEcc_mm / 60 : 0}
+                          theme={theme}
+                        />
+                      </Suspense>
                     ) : (
                       <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                         <svg viewBox="0 0 320 205" className="sm:col-span-8 w-full h-auto select-none">
@@ -1376,12 +1386,14 @@ export const AdvancedTopicsView: React.FC<{
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                   <div className="lg:col-span-6">
                     {fractureView === '3d' ? (
-                      <Advanced3DViewer
-                        mode="fracture"
-                        langMode={langMode}
-                        crackRatio={Math.min(1.5, Math.max(0.15, fractureCalc.ratio))}
-                        theme={theme}
-                      />
+                      <Suspense fallback={<div className="h-[240px] rounded-xl bg-slate-100/80 dark:bg-slate-900/60 animate-pulse" />}>
+                        <Advanced3DViewer
+                          mode="fracture"
+                          langMode={langMode}
+                          crackRatio={Math.min(1.5, Math.max(0.15, fractureCalc.ratio))}
+                          theme={theme}
+                        />
+                      </Suspense>
                     ) : (
                       <div className="bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                         <svg viewBox="0 0 280 140" className="w-full h-40 select-none">
@@ -1758,7 +1770,9 @@ export const AdvancedTopicsView: React.FC<{
                     </div>
                   </div>
                   {femMode === '2d_frame' ? (
-                    <Frame2DAnalyzer langMode={langMode} compact />
+                    <Suspense fallback={<div className="h-64 rounded-xl bg-slate-100/80 dark:bg-slate-900/60 animate-pulse" />}>
+                      <Frame2DAnalyzer langMode={langMode} compact />
+                    </Suspense>
                   ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                       <div className="lg:col-span-6 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
@@ -1858,12 +1872,14 @@ export const AdvancedTopicsView: React.FC<{
                   </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                     <div className="lg:col-span-7">
-                      <Advanced3DViewer
-                        mode="ltb"
-                        langMode={langMode}
-                        ltbSlenderness={ltbCalc.ltbSlenderness}
-                        theme={theme}
-                      />
+                      <Suspense fallback={<div className="h-[260px] rounded-xl bg-slate-100/80 dark:bg-slate-900/60 animate-pulse" />}>
+                        <Advanced3DViewer
+                          mode="ltb"
+                          langMode={langMode}
+                          ltbSlenderness={ltbCalc.ltbSlenderness}
+                          theme={theme}
+                        />
+                      </Suspense>
                     </div>
                     <div className="lg:col-span-5 space-y-3 text-xs">
                       <div className="space-y-1">
@@ -1923,6 +1939,7 @@ export const AdvancedTopicsView: React.FC<{
 
             {/* TOPIC 18: NONCIRCULAR BREDT-BATHO TORSION & HERTZIAN CONTACT */}
             {topic.interactiveKind === 'torsion_contact' && <TorsionContactExplorer langMode={langMode} />}
+            </ViewportSection>
 
             {/* References Footer */}
             <div className="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3 font-mono-tabular" dir="ltr">

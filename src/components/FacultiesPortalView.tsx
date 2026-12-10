@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,14 +24,30 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
-import { UniversityLessonView } from './UniversityLessonView';
-import { HighwayCoreHub } from './HighwayCoreHub';
-import { GeotechCoreHub } from './GeotechCoreHub';
-import { StructuralCoreHub } from './StructuralCoreHub';
-import { ConcreteCoreHub } from './ConcreteCoreHub';
-import { SteelCoreHub } from './SteelCoreHub';
-import { SeismicCoreHub } from './SeismicCoreHub';
-import { MathCoreHub } from './MathCoreHub';
+const UniversityLessonView = lazy(() =>
+  import('./UniversityLessonView').then((m) => ({ default: m.UniversityLessonView }))
+);
+const HighwayCoreHub = lazy(() =>
+  import('./HighwayCoreHub').then((m) => ({ default: m.HighwayCoreHub }))
+);
+const GeotechCoreHub = lazy(() =>
+  import('./GeotechCoreHub').then((m) => ({ default: m.GeotechCoreHub }))
+);
+const StructuralCoreHub = lazy(() =>
+  import('./StructuralCoreHub').then((m) => ({ default: m.StructuralCoreHub }))
+);
+const ConcreteCoreHub = lazy(() =>
+  import('./ConcreteCoreHub').then((m) => ({ default: m.ConcreteCoreHub }))
+);
+const SteelCoreHub = lazy(() =>
+  import('./SteelCoreHub').then((m) => ({ default: m.SteelCoreHub }))
+);
+const SeismicCoreHub = lazy(() =>
+  import('./SeismicCoreHub').then((m) => ({ default: m.SeismicCoreHub }))
+);
+const MathCoreHub = lazy(() =>
+  import('./MathCoreHub').then((m) => ({ default: m.MathCoreHub }))
+);
 const ConstructionCoreHub = lazy(() =>
   import('./ConstructionCoreHub').then((m) => ({ default: m.ConstructionCoreHub }))
 );
@@ -56,18 +72,10 @@ import {
 } from '../lib/study_progress';
 import { readEnglishLearnerState } from '../lib/english_progress';
 import { FACULTY_FOUNDATIONS } from '../data/faculty_foundations';
-import { FAC01_STATICS_LESSONS } from '../data/fac01_statics_lessons';
-import { FAC02_STRUCTURAL_LESSONS } from '../data/fac02_structural_lessons';
-import { FAC03_GEOTECH_LESSONS } from '../data/fac03_geotech_lessons';
-import { FAC04_HIGHWAY_LESSONS } from '../data/fac04_highway_lessons';
-import { FAC05_CONCRETE_LESSONS } from '../data/fac05_concrete_lessons';
-import { FAC06_STEEL_LESSONS } from '../data/fac06_steel_lessons';
-import { FAC07_SEISMIC_LESSONS } from '../data/fac07_seismic_lessons';
-import { FAC08_WATER_LESSONS } from '../data/fac08_water_lessons';
-import { FAC09_SURVEYING_LESSONS } from '../data/fac09_surveying_lessons';
-import { FAC10_CONSTRUCTION_LESSONS } from '../data/fac10_construction_lessons';
-import { FAC11_SPECIAL_LESSONS } from '../data/fac11_special_lessons';
-import { FAC12_MATH_LESSONS } from '../data/fac12_math_lessons';
+import {
+  prefetchFacultyLessons,
+  useFacultyLessons,
+} from '../lib/faculty_lessons_loader';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import {
   UNIVERSITY_FACULTIES,
@@ -168,20 +176,7 @@ function formatAssetBadge(asset: FacultyAssetLink, uiLang: 'fa' | 'en'): string 
   }
 }
 
-const ALL_UNIVERSITY_LESSONS: Record<string, StandardUniversityLesson> = {
-  ...FAC01_STATICS_LESSONS,
-  ...FAC02_STRUCTURAL_LESSONS,
-  ...FAC03_GEOTECH_LESSONS,
-  ...FAC04_HIGHWAY_LESSONS,
-  ...FAC05_CONCRETE_LESSONS,
-  ...FAC06_STEEL_LESSONS,
-  ...FAC07_SEISMIC_LESSONS,
-  ...FAC08_WATER_LESSONS,
-  ...FAC09_SURVEYING_LESSONS,
-  ...FAC10_CONSTRUCTION_LESSONS,
-  ...FAC11_SPECIAL_LESSONS,
-  ...FAC12_MATH_LESSONS,
-};
+// Per-faculty lesson maps are loaded on demand via useFacultyLessons() in ../lib/faculty_lessons_loader.ts.
 
 const FAC13_SUBTOPIC_ROUTE_MAP: Record<
   string,
@@ -242,7 +237,7 @@ const FAC13_SUBTOPIC_ROUTE_MAP: Record<
   },
 };
 
-export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
+export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   langMode,
   selectedFacultyId,
   selectedLessonId = null,
@@ -260,6 +255,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
   const isRtl = langMode !== 'en';
   const [query, setQuery] = useState<string>('');
+  const deferredQuery = useDeferredValue(query);
   const [readinessFilter, setReadinessFilter] = useState<'all' | FacultyReadiness>('all');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState<boolean>(false);
@@ -340,7 +336,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   const stats = useMemo(() => getFacultyStats(), []);
 
   const filteredFaculties = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return UNIVERSITY_FACULTIES.filter((fac) => {
       if (readinessFilter !== 'all' && fac.readiness !== readinessFilter) return false;
       if (!q) return true;
@@ -356,23 +352,29 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         (st) => st.titleFa.toLowerCase().includes(q) || st.titleEn.toLowerCase().includes(q)
       );
     });
-  }, [query, readinessFilter]);
+  }, [deferredQuery, readinessFilter]);
 
   const activeFaculty = useMemo(
     () => (selectedFacultyId ? getFacultyById(selectedFacultyId) : null),
     [selectedFacultyId]
   );
 
+  const {
+    lessons: activeFacultyLessons,
+    allCachedLessons,
+    loading: lessonsLoading,
+  } = useFacultyLessons(activeFaculty?.id ?? null, selectedLessonId);
+
   const resolvedLessonKey = selectedLessonId
-    ? ALL_UNIVERSITY_LESSONS[selectedLessonId]
+    ? activeFacultyLessons[selectedLessonId]
       ? selectedLessonId
       : activeFaculty?.subtopics.find((s) => s.id === selectedLessonId)?.lessonId || selectedLessonId
     : null;
-  const activeLesson = resolvedLessonKey ? ALL_UNIVERSITY_LESSONS[resolvedLessonKey] || null : null;
+  const activeLesson = resolvedLessonKey ? activeFacultyLessons[resolvedLessonKey] || null : null;
 
   const curriculumNodes = useMemo(
-    () => (activeFaculty ? buildFacultyCurriculum(activeFaculty.id, ALL_UNIVERSITY_LESSONS) : []),
-    [activeFaculty]
+    () => (activeFaculty ? buildFacultyCurriculum(activeFaculty.id, activeFacultyLessons) : []),
+    [activeFaculty, activeFacultyLessons]
   );
 
   const handleSelectCurriculumNode = (node: FacultyCurriculumNode) => {
@@ -409,6 +411,19 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
   // =========================================================================
   // WORKSPACE FOR ONE FACULTY (Lesson OR Overview + Persistent Curriculum Sidebar)
   // =========================================================================
+  if (activeFaculty && selectedLessonId && !activeLesson && lessonsLoading) {
+    return (
+      <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-10 text-center space-y-3">
+        <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#D49A42] animate-spin" />
+        <p className="text-sm font-medium text-[#4A6170] dark:text-[#B9C8D3]">
+          {langMode === 'en'
+            ? `Loading ${activeFaculty.titleEn} lesson...`
+            : `در حال بارگذاری درسنامه ${activeFaculty.titleFa}...`}
+        </p>
+      </div>
+    );
+  }
+
   if (activeFaculty && activeLesson) {
     const activeNodeKey = `lesson:${activeLesson.subtopicId}`;
     const nodeIdx = curriculumNodes.findIndex((n) => n.key === activeNodeKey);
@@ -442,28 +457,39 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         />
 
         <div className="flex-1 min-w-0 w-full">
-          <UniversityLessonView
-            lesson={activeLesson}
-            langMode={langMode}
-            facultyTitleFa={activeFaculty.titleFa}
-            facultyTitleEn={activeFaculty.titleEn}
-            curriculumPositionLabel={posLabel}
-            prevNode={prevNode}
-            nextNode={nextNode}
-            onNavigateNode={handleSelectCurriculumNode}
-            onOpenMobileOutline={() => setMobileOutlineOpen(true)}
-            onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
-            onNavigateCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
-              onSelectFaculty(targetFacultyId, targetLessonId);
-              if (typeof window !== 'undefined') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-            allLessonsMeta={ALL_UNIVERSITY_LESSONS}
-            onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
-              onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
+          <Suspense
+            fallback={
+              <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-10 text-center space-y-3">
+                <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#D49A42] animate-spin" />
+                <p className="text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                  {langMode === 'en' ? 'Loading lesson workspace...' : 'در حال آماده‌سازی محیط درسنامه...'}
+                </p>
+              </div>
             }
-          />
+          >
+            <UniversityLessonView
+              lesson={activeLesson}
+              langMode={langMode}
+              facultyTitleFa={activeFaculty.titleFa}
+              facultyTitleEn={activeFaculty.titleEn}
+              curriculumPositionLabel={posLabel}
+              prevNode={prevNode}
+              nextNode={nextNode}
+              onNavigateNode={handleSelectCurriculumNode}
+              onOpenMobileOutline={() => setMobileOutlineOpen(true)}
+              onBackToFaculty={() => onSelectFaculty(activeFaculty.id, null)}
+              onNavigateCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+                onSelectFaculty(targetFacultyId, targetLessonId);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              allLessonsMeta={allCachedLessons}
+              onOpenCalculator={(calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode) =>
+                onNavigateAsset({ kind: 'calculator', calcId, staticsMode, structuralMode, geotechMode, highwayMode, concreteMode, steelMode, seismicMode, waterMode, surveyingMode, constructionMode, specialMode })
+              }
+            />
+          </Suspense>
         </div>
       </div>
     );
@@ -675,118 +701,166 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 2 (fac02)                 */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac02' && (
-          <StructuralCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCalculatorMode={(calcId, structuralMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId,
-                structuralMode,
-              })
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Structural Engineering Hub...' : 'در حال بارگذاری داشبورد دانشکده سازه...'}
+              </div>
             }
-            onNavigateAsset={onNavigateAsset}
-          />
+          >
+            <StructuralCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(calcId, structuralMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId,
+                  structuralMode,
+                })
+              }
+              onNavigateAsset={onNavigateAsset}
+            />
+          </Suspense>
         )}
 
           {/* ================================================================= */}
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 3 (fac03)                 */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac03' && (
-          <GeotechCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCalculatorMode={(geotechMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId: 'geotech_lab',
-                geotechMode,
-              })
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Geotechnical Engineering Hub...' : 'در حال بارگذاری داشبورد دانشکده ژئوتکنیک...'}
+              </div>
             }
-          />
+          >
+            <GeotechCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(geotechMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId: 'geotech_lab',
+                  geotechMode,
+                })
+              }
+            />
+          </Suspense>
         )}
 
           {/* ================================================================= */}
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 4 ONLY (fac04)            */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac04' && (
-          <HighwayCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCalculatorMode={(highwayMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId: 'highway_lab',
-                highwayMode,
-              })
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Highway & Pavement Hub...' : 'در حال بارگذاری داشبورد دانشکده راه و ترابری...'}
+              </div>
             }
-          />
+          >
+            <HighwayCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(highwayMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId: 'highway_lab',
+                  highwayMode,
+                })
+              }
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
         {/* PHASE 2 DUAL-TRACK EDUCATIONAL CORE HUB — FACULTY 5 (fac05)      */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac05' && (
-          <ConcreteCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCalculatorMode={(calcId, concreteMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId,
-                concreteMode,
-              })
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Concrete Engineering Hub...' : 'در حال بارگذاری داشبورد دانشکده بتن...'}
+              </div>
             }
-            onNavigateAsset={onNavigateAsset}
-          />
+          >
+            <ConcreteCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(calcId, concreteMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId,
+                  concreteMode,
+                })
+              }
+              onNavigateAsset={onNavigateAsset}
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
         {/* STAGE 1 EDUCATIONAL CORE HUB — FACULTY 6 (fac06 · Steel Design)   */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac06' && (
-          <SteelCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCalculatorMode={(calcId, steelMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId,
-                steelMode,
-              })
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Steel Structures Hub...' : 'در حال بارگذاری داشبورد دانشکده سازه‌های فولادی...'}
+              </div>
             }
-            onNavigateAsset={onNavigateAsset}
-          />
+          >
+            <SteelCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCalculatorMode={(calcId, steelMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId,
+                  steelMode,
+                })
+              }
+              onNavigateAsset={onNavigateAsset}
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
         {/* CHOPRA STRUCTURAL DYNAMICS INTEGRATED HUB — FACULTY 7 (fac07)     */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac07' && (
-          <SeismicCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
-              onSelectFaculty(targetFacultyId, targetLessonId);
-              if (typeof window !== 'undefined') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-            onOpenCalculatorMode={(calcId, seismicMode) =>
-              onNavigateAsset({
-                kind: 'calculator',
-                calcId,
-                seismicMode,
-              })
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Seismic & Dynamics Hub...' : 'در حال بارگذاری داشبورد دانشکده زلزله و دینامیک...'}
+              </div>
             }
-            onNavigateAsset={onNavigateAsset}
-          />
+          >
+            <SeismicCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+                onSelectFaculty(targetFacultyId, targetLessonId);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              onOpenCalculatorMode={(calcId, seismicMode) =>
+                onNavigateAsset({
+                  kind: 'calculator',
+                  calcId,
+                  seismicMode,
+                })
+              }
+              onNavigateAsset={onNavigateAsset}
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
@@ -795,7 +869,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {activeFaculty.id === 'fac10' && (
           <Suspense
             fallback={
-              <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
                 {langMode === 'en'
                   ? 'Loading Construction Engineering & Management Hub...'
                   : 'در حال بارگذاری داشبورد دانشکده مدیریت ساخت و اجرا...'}
@@ -804,7 +878,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
           >
             <ConstructionCoreHub
               langMode={langMode}
-              lessonsMap={ALL_UNIVERSITY_LESSONS}
+              lessonsMap={activeFacultyLessons}
               onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
               onOpenCalculatorMode={(constructionMode) =>
                 onNavigateAsset({
@@ -827,17 +901,25 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         {/* MATHEMATICS & COMPUTATIONAL CIVIL ENG. HUB — FACULTY 12 (fac12)  */}
         {/* ================================================================= */}
         {activeFaculty.id === 'fac12' && (
-          <MathCoreHub
-            langMode={langMode}
-            lessonsMap={ALL_UNIVERSITY_LESSONS}
-            onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
-            onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
-              onSelectFaculty(targetFacultyId, targetLessonId);
-              if (typeof window !== 'undefined') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[480px] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3] animate-pulse">
+                {langMode === 'en' ? 'Loading Engineering Mathematics Hub...' : 'در حال بارگذاری داشبورد دانشکده ریاضیات مهندسی...'}
+              </div>
+            }
+          >
+            <MathCoreHub
+              langMode={langMode}
+              lessonsMap={activeFacultyLessons}
+              onOpenLesson={(lessonId) => onSelectFaculty(activeFaculty.id, lessonId)}
+              onOpenCrossFacultyLesson={(targetFacultyId, targetLessonId) => {
+                onSelectFaculty(targetFacultyId, targetLessonId);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+            />
+          </Suspense>
         )}
 
         {/* ================================================================= */}
@@ -1146,7 +1228,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {sub.hasLesson && ALL_UNIVERSITY_LESSONS[lessonKey] && (
+                    {sub.hasLesson && (lessonsLoading || Boolean(activeFacultyLessons[lessonKey])) && (
                       <button
                         type="button"
                         onClick={() => onSelectFaculty(activeFaculty.id, lessonKey)}
@@ -1372,7 +1454,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
             </h1>
             <p className="uni-lead">
               {t(
-                `تمامی درسنامه‌های جامع دانشگاهی، ۱۶۴ ماژول تعاملی و آزمایشگاه‌های محاسباتی در ${stats.totalFaculties} دانشکده منظم سازماندهی شده‌اند.`,
+                `تمامی درسنامه‌های جامع دانشگاهی، ۱۶۴ ماژول تعاملی و آزمایشگاه‌های محاسباتی در ${stats.totalFaculties} دانشکده منظم سازمان‌دهی شده‌اند.`,
                 `All comprehensive university lessons, 164 interactive modules, and engineering solvers organized across ${stats.totalFaculties} faculties.`
               )}
             </p>
@@ -1386,10 +1468,16 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
         </div>
 
         {/* Resume Last Studied Lesson Strip */}
-        {lastStudied && ALL_UNIVERSITY_LESSONS[lastStudied.lessonId] && (() => {
+        {lastStudied && (() => {
           const rFac = getFacultyById(lastStudied.facultyId);
-          const rLesson = ALL_UNIVERSITY_LESSONS[lastStudied.lessonId];
-          if (!rFac || !rLesson) return null;
+          if (!rFac) return null;
+          const rLesson = allCachedLessons[lastStudied.lessonId];
+          const rSub = rFac.subtopics.find(
+            (s) => s.lessonId === lastStudied.lessonId || s.id === lastStudied.lessonId
+          );
+          const resumeTitleFa = rLesson?.titleFa || rSub?.titleFa || rFac.titleFa;
+          const resumeTitleEn = rLesson?.titleEn || rSub?.titleEn || rFac.titleEn;
+          const resumeTargetId = rLesson?.subtopicId || rSub?.lessonId || lastStudied.lessonId;
           return (
             <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
@@ -1397,12 +1485,12 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
                   {t('ادامه آخرین مطالعه', 'Continue Reading')} · <span className="font-mono-tabular">{rFac.code}</span>
                 </div>
                 <div className="text-sm font-bold text-[#1A242D] dark:text-white truncate">
-                  {langMode === 'en' ? rLesson.titleEn : rLesson.titleFa}
+                  {langMode === 'en' ? resumeTitleEn : resumeTitleFa}
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => onSelectFaculty(rFac.id, rLesson.subtopicId)}
+                onClick={() => onSelectFaculty(rFac.id, resumeTargetId)}
                 className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-xs"
               >
                 <Play className="w-3.5 h-3.5" />
@@ -1579,4 +1667,5 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = ({
       )}
     </div>
   );
-};
+});
+FacultiesPortalView.displayName = 'FacultiesPortalView';

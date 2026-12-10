@@ -7,7 +7,9 @@
  */
 
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { Writable } from 'node:stream';
+import { renderToPipeableStream, renderToStaticMarkup } from 'react-dom/server';
+import { loadFacultyLessons } from '../src/lib/faculty_lessons_loader';
 import data from '../src/data/mecmovies.json';
 import { CHAPTERS_RICH } from '../src/data/chapters_rich';
 import { FA_CHAPTERS, FA_MOVIES } from '../src/data/translations_fa';
@@ -62,43 +64,94 @@ import { RichMathText, TextbookMath } from '../src/components/TextbookMath';
 let passed = 0;
 let failed = 0;
 
+function renderSuspendedToHtml(element: React.ReactElement): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    const writable = new Writable({
+      write(chunk, _encoding, callback) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        callback();
+      },
+    });
+    writable.on('finish', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    writable.on('error', reject);
+
+    const { pipe } = renderToPipeableStream(element, {
+      onAllReady() {
+        pipe(writable);
+      },
+      onShellError(err) {
+        reject(err);
+      },
+      onError(err) {
+        reject(err);
+      },
+    });
+  });
+}
+
+const pendingAsyncChecks: Promise<void>[] = [];
+
+function evaluateHtml(label: string, html: string, requireKatex: boolean) {
+  if (!html || html.length < 40) {
+    failed++;
+    console.error(`❌ FAIL: ${label} produced empty markup`);
+    return;
+  }
+  if (/\bNaN\b/.test(html) || /\bundefined\b/.test(html)) {
+    failed++;
+    console.error(`❌ FAIL: ${label} leaked NaN or undefined in markup`);
+    return;
+  }
+  const cleaned = html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<annotation[\s\S]*?<\/annotation>/gi, '');
+  if (/\$\\[a-zA-Z]+/.test(cleaned) || /\$[A-Za-z0-9_]+\s*=/.test(cleaned)) {
+    failed++;
+    console.error(`❌ FAIL: ${label} has unrendered raw KaTeX $...$ math string`);
+    return;
+  }
+  if (html.includes('katex-error')) {
+    failed++;
+    console.error(`❌ FAIL: ${label} produced a KaTeX parse error (.katex-error)`);
+    return;
+  }
+  if (requireKatex && !html.includes('katex')) {
+    failed++;
+    console.error(`❌ FAIL: ${label} missing expected KaTeX output`);
+    return;
+  }
+  passed++;
+}
+
 function checkRender(label: string, element: React.ReactElement, requireKatex = false) {
   try {
     const html = renderToStaticMarkup(element);
-    if (!html || html.length < 40) {
-      failed++;
-      console.error(`❌ FAIL: ${label} produced empty markup`);
-      return;
-    }
-    if (/\bNaN\b/.test(html) || /\bundefined\b/.test(html)) {
-      failed++;
-      console.error(`❌ FAIL: ${label} leaked NaN or undefined in markup`);
-      return;
-    }
-    const cleaned = html
-      .replace(/<style[\s\S]*?<\/style>/gi, '')
-      .replace(/<annotation[\s\S]*?<\/annotation>/gi, '');
-    if (/\$\\[a-zA-Z]+/.test(cleaned) || /\$[A-Za-z0-9_]+\s*=/.test(cleaned)) {
-      failed++;
-      console.error(`❌ FAIL: ${label} has unrendered raw KaTeX $...$ math string`);
-      return;
-    }
-    if (html.includes('katex-error')) {
-      failed++;
-      console.error(`❌ FAIL: ${label} produced a KaTeX parse error (.katex-error)`);
-      return;
-    }
+    // If synchronous static markup hit a React.lazy Suspense fallback (spinner or pulse skeleton),
+    // resolve all lazy boundaries via renderToPipeableStream (onAllReady) so views like
+    // Frame2DAnalyzer, ChopraDynamicsStudio, and UniversityLessonView are verified in full.
     if (requireKatex && !html.includes('katex')) {
-      failed++;
-      console.error(`❌ FAIL: ${label} missing expected KaTeX output`);
+      pendingAsyncChecks.push(
+        renderSuspendedToHtml(element)
+          .then((resolvedHtml) => evaluateHtml(label, resolvedHtml, requireKatex))
+          .catch((err) => {
+            failed++;
+            console.error(`❌ FAIL: ${label} threw async SSR exception:`, err);
+          })
+      );
       return;
     }
-    passed++;
+    evaluateHtml(label, html, requireKatex);
   } catch (err) {
     failed++;
     console.error(`❌ FAIL: ${label} threw exception:`, err);
   }
 }
+
+// Pre-warm async faculty lesson loaders so synchronous renderToStaticMarkup renders full
+// faculty lessons inside FacultiesPortalView (matching hydrated browser state).
+await Promise.all(['fac01', 'fac02', 'fac03', 'fac04', 'fac05'].map((id) => loadFacultyLessons(id)));
 
 const noop = () => {};
 const chapters = (data as any).chapters as {
@@ -1030,6 +1083,10 @@ for (const tab of ['orientation', 'roadmap', 'bridges', 'labs', 'glossary', 'lib
       requireKatex
     );
   }
+}
+
+if (pendingAsyncChecks.length > 0) {
+  await Promise.all(pendingAsyncChecks);
 }
 
 console.log(`\nREACT DOM/SSR VERIFICATION SUMMARY: ${passed} passed, ${failed} failed (total ${passed + failed} views)`);

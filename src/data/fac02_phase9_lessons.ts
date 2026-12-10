@@ -139,7 +139,7 @@ export const FAC02_PHASE9_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Ideal Euler bifurcation vs. imperfect column response alongside global $P\\text{-}\\Delta$ and local $P\\text{-}\\delta$ mechanisms.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_axial_clevis_test.jpg',
+        src: '/images/mechanics/mech_axial_clevis_test.webp',
         titleFa: 'ستون و اتصال دو سر تحت نیروی محوری و حساسیت به شرط تکیه‌گاهی',
         titleEn: 'Compression Member & Pin End Restraint Sensitivity',
         captionFa: 'نحوه چرخش یا قیدگیری دو سر عضو مستقیماً ضریب طول مؤثر K و ظرفیت کمانش اویلری را تا ۴ برابر جابه‌جا می‌کند.',
@@ -147,7 +147,7 @@ export const FAC02_PHASE9_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'تداخل خمش ثانویه در عضو لاغر تحت بارگذاری ترکیبی',
         titleEn: 'Bending Curvature Amplification Under Axial-Flexural Interaction',
         captionFa: 'وجود کوچک‌ترین خروج از محور یا بار عرضی سبب ایجاد خیز δ و لنگر اضافی P·δ در طول عضو فشاری می‌شود.',
@@ -583,7 +583,7 @@ export const FAC02_PHASE9_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Sequential 4-hinge collapse mechanism on a portal frame and comparison of elastic vs. elastoplastic Pushover curves.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_tensile_utm_specimen.jpg',
+        src: '/images/mechanics/mech_tensile_utm_specimen.webp',
         titleFa: 'منبع غیرخطی مصالح: تسلیم، جریان پلاستیک و سخت‌شوندگی در آزمایش کشش',
         titleEn: 'Source of Material Nonlinearity: Yield Plateau & Strain Hardening',
         captionFa: 'خروج رفتار مقطع از قانون خطی هوک پس از تنش تسلیم f_y مبنای شکل‌گیری مفصل پلاستیک M_p و جذب انرژی است.',
@@ -591,7 +591,7 @@ export const FAC02_PHASE9_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'تشکیل ناحیه تسلیم خمشی و چرخش موضعی در مقطع بحرانی تیر',
         titleEn: 'Flexural Yield Zone Development at Maximum Bending Location',
         captionFa: 'در تیرهای نامعین پس از پلاستیک شدن اولین مقطع، لنگرهای اضافی به تکیه‌گاه‌ها یا وسط دهانه بازتوزیع می‌شوند.',

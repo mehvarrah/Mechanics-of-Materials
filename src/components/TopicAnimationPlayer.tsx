@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   ChevronDown,
   ChevronUp,
@@ -13,7 +12,16 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { CantileverVideoReplica } from './CantileverVideoReplica';
-import { detectSoftwareWebGL } from '../lib/webgl_detect';
+import {
+  createStudioEnvironment,
+  createUiProgressThrottler,
+  createViewportVisibilityController,
+  createWebGLFrameScheduler,
+  detectSoftwareWebGL,
+  disposeThreeTree,
+  getAdaptivePixelRatio,
+  markSharedMaterials,
+} from '../lib/webgl_lifecycle';
 
 import { TOPIC_ANIM_META, type TopicAnimId } from '../data/topic_anim_meta';
 export { TOPIC_ANIM_META, type TopicAnimId };
@@ -112,21 +120,6 @@ function makeArrow(mat: THREE.Material, shaftLen = 0.45, headR = 0.1, headH = 0.
   return g;
 }
 
-function disposeTree(root: THREE.Object3D) {
-  const geos = new Set<THREE.BufferGeometry>();
-  const mats = new Set<THREE.Material>();
-  root.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (m.geometry) geos.add(m.geometry);
-    if (m.material) {
-      const list = Array.isArray(m.material) ? m.material : [m.material];
-      list.forEach((x) => x && mats.add(x));
-    }
-  });
-  geos.forEach((g) => g.dispose());
-  mats.forEach((m) => m.dispose());
-}
-
 export const TopicAnimationPlayer: React.FC<TopicAnimationPlayerProps> = ({
   topicId,
   langMode,
@@ -159,6 +152,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const resetCamTick = useRef<number>(0);
+  const lastEmittedProgressRef = useRef<number>(Number.NaN);
 
   const stateRef = useRef({
     topicId,
@@ -169,12 +163,15 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
   });
 
   useEffect(() => {
+    lastEmittedProgressRef.current = Number.NaN;
     setProgress(0.36);
   }, [topicId]);
 
   useEffect(() => {
     stateRef.current.topicId = topicId;
-    stateRef.current.progress = progress;
+    if (Math.abs(progress - lastEmittedProgressRef.current) > 1e-6) {
+      stateRef.current.progress = progress;
+    }
     stateRef.current.isPlaying = isPlaying;
     stateRef.current.speed = speed;
   }, [topicId, progress, isPlaying, speed]);
@@ -199,7 +196,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
     renderer.shadowMap.enabled = !isSoftwareGl;
 
     const w0 = Math.max(320, container.clientWidth || 720);
@@ -213,10 +210,8 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     scene.background = new THREE.Color(0x091117);
     scene.fog = new THREE.Fog(0x091117, 11, 28);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
+    const studioEnv = createStudioEnvironment(renderer, 0.04);
+    scene.environment = studioEnv.texture;
 
     const camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 60);
     camera.position.set(1.6, 1.45, 5.2);
@@ -256,11 +251,12 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.5, roughness: 0.28 });
     const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.55, roughness: 0.28 });
     const violetMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.45, roughness: 0.3 });
+    markSharedMaterials(steelMat, darkMat, cyanMat, orangeMat, redMat, violetMat);
 
     let updater: (p: number, elapsed: number) => void = () => {};
 
     const buildTopicStage = (tid: TopicAnimId) => {
-      disposeTree(stage);
+      disposeThreeTree(stage, { includeShared: false });
       stage.clear();
 
       if (tid === 'ch01' || tid === 'ch04') {
@@ -839,38 +835,23 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     };
 
     let builtId: TopicAnimId | '' = '';
-    let frameId = 0;
     let disposed = false;
+    let contextLost = false;
     let elapsed = 0;
     let lastTime = performance.now();
     let lastReset = 0;
 
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
-      if (!sync) {
-        frameId = window.setTimeout(cb, 80);
-        return;
-      }
-      gl.flush();
-      const poll = () => {
-        if (disposed) {
-          gl.deleteSync(sync);
-          return;
-        }
-        const st = gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (st === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
-        }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
+    const scheduler = createWebGLFrameScheduler(renderer, isSoftwareGl);
+    const progressThrottler = createUiProgressThrottler(66, 0.04);
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || contextLost) return;
+      if (!visibility.isVisible()) {
+        container.dataset.webglActive = 'paused';
+        return;
+      }
+      container.dataset.webglActive = 'true';
+
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -879,6 +860,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
         builtId = stateRef.current.topicId;
         buildTopicStage(builtId);
         camAuto = true;
+        progressThrottler.reset();
       }
 
       if (stateRef.current.resetTick !== lastReset) {
@@ -897,7 +879,10 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
         elapsed += dt * stateRef.current.speed;
         const np = (elapsed * 0.16) % 1;
         stateRef.current.progress = np;
-        setProgress(np);
+        if (progressThrottler.shouldEmit(np, now)) {
+          lastEmittedProgressRef.current = np;
+          setProgress(np);
+        }
       } else {
         elapsed += dt * 0.35;
       }
@@ -906,12 +891,51 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       controls.update();
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) afterDraw(tick);
-      else frameId = requestAnimationFrame(tick);
+      if (!disposed && !contextLost && visibility.isVisible()) {
+        scheduler.schedule(tick);
+      }
     };
 
+    const visibility = createViewportVisibilityController(container, (visible) => {
+      if (disposed || contextLost) return;
+      if (visible) {
+        container.dataset.webglActive = 'true';
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      } else {
+        container.dataset.webglActive = 'paused';
+        scheduler.cancel();
+      }
+    });
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      container.dataset.webglActive = 'lost';
+      scheduler.cancel();
+      setWebglError(true);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglError(false);
+      if (!disposed && visibility.isVisible()) {
+        lastTime = performance.now();
+        scheduler.schedule(tick);
+      }
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    // Ensure initial topic stage is built before first compile/render
+    builtId = stateRef.current.topicId;
+    buildTopicStage(builtId);
     if (!isSoftwareGl) renderer.compile(scene, camera);
-    tick();
+
+    if (visibility.isVisible()) {
+      tick();
+    } else {
+      container.dataset.webglActive = 'paused';
+    }
 
     const onResize = () => {
       if (!container || disposed) return;
@@ -919,6 +943,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       const h = Math.max(200, container.clientHeight || 270);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getAdaptivePixelRatio(isSoftwareGl));
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
@@ -926,11 +951,19 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     return () => {
       disposed = true;
       window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      visibility.dispose();
+      scheduler.cancel();
       controls.dispose();
-      disposeTree(stage);
-      envTex.dispose();
+      disposeThreeTree(scene, { includeShared: true });
+      steelMat.dispose();
+      darkMat.dispose();
+      cyanMat.dispose();
+      orangeMat.dispose();
+      redMat.dispose();
+      violetMat.dispose();
+      studioEnv.dispose();
       renderer.dispose();
     };
   }, []);

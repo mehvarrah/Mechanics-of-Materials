@@ -293,7 +293,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                   </span>
                   <div className="w-full max-w-[36px] flex-1 flex items-end bg-[#F4F6F8] dark:bg-[#122333] rounded-t-md overflow-hidden">
                     <div
-                      className={`w-full rounded-t-md transition-all ${
+                      className={`w-full rounded-t-md transition-[height,background-color] ${
                         metGoal
                           ? 'bg-emerald-600 dark:bg-emerald-400'
                           : pt.actions > 0
@@ -510,7 +510,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
 
                 <div className="h-1.5 w-full rounded-full bg-[#E6ECF0] dark:bg-[#1B2F42] overflow-hidden">
                   <div
-                    className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-all"
+                    className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-[width]"
                     style={{ width: `${summary.overallReadinessPct}%` }}
                   />
                 </div>
@@ -599,7 +599,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-[#E6ECF0] dark:bg-[#1B2F42] overflow-hidden">
                   <div
-                    className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-all"
+                    className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-[width]"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, memo, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -27,11 +27,16 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { HighwayVisualStudio, type VisualStudioTabId } from './HighwayVisualStudio';
+import type { VisualStudioTabId } from './HighwayVisualStudio';
+const HighwayVisualStudio = lazy(() =>
+  import('./HighwayVisualStudio').then((m) => ({ default: m.HighwayVisualStudio }))
+);
 import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
 import { getBidirectionalLinksForLesson } from '../data/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
+import { ViewportSection } from './ViewportSection';
+import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
 import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
 import { FAC03_BIBLIOGRAPHY } from '../data/fac03_core_curriculum';
 import { FAC04_BIBLIOGRAPHY } from '../data/fac04_core_curriculum';
@@ -48,57 +53,158 @@ import {
   writeLastStudiedLesson,
   type FacultyCurriculumNode,
 } from '../lib/study_progress';
-import { StaticsLessonDiagram } from './StaticsLessonDiagram';
-import { StructuralDiagram } from './StructuralDiagram';
-import { StructuralIntroSandbox } from './StructuralIntroSandbox';
-import { DeterminateStructuresLab } from './DeterminateStructuresLab';
-import { IndeterminateStructuresLab } from './IndeterminateStructuresLab';
-import { EnergyMethodsLab } from './EnergyMethodsLab';
-import { MatrixStiffnessLab } from './MatrixStiffnessLab';
-import { MovingLoadSpecialLab } from './MovingLoadSpecialLab';
-import { StabilityNonlinearLab } from './StabilityNonlinearLab';
-import { DynamicsSeismicLab } from './DynamicsSeismicLab';
-import { FemSoftwareLab } from './FemSoftwareLab';
-import { ChopraMultimediaStudio } from './ChopraMultimediaStudio';
-import { ChopraCh01MasteryStudio } from './ChopraCh01MasteryStudio';
-import { ChopraStudyPackStudio } from './ChopraStudyPackStudio';
-import { CapstoneProjectsLab } from './CapstoneProjectsLab';
-import { SteelMaterialsIntroLab } from './SteelMaterialsIntroLab';
-import { SteelSectionsDesignLab } from './SteelSectionsDesignLab';
-import { SteelConnectionsDesignLab } from './SteelConnectionsDesignLab';
-import { SteelMembersDesignLab } from './SteelMembersDesignLab';
-import { SteelSeismicFramesLab } from './SteelSeismicFramesLab';
-import { SteelIndustrialStructuresLab } from './SteelIndustrialStructuresLab';
-import { SteelFabricationDurabilityLab } from './SteelFabricationDurabilityLab';
-import { SteelAdvancedAnalysisLab } from './SteelAdvancedAnalysisLab';
-import { SteelSoftwareWorkflowLab } from './SteelSoftwareWorkflowLab';
-import { SteelCapstoneProjectsLab } from './SteelCapstoneProjectsLab';
-import { ConcreteMaterialsLab } from './ConcreteMaterialsLab';
-import { ConcreteMixFreshLab } from './ConcreteMixFreshLab';
-import { ConcreteHardenedLab } from './ConcreteHardenedLab';
-import { ConcreteExecutionQcLab } from './ConcreteExecutionQcLab';
-import { ConcreteDurabilitySpecialLab } from './ConcreteDurabilitySpecialLab';
-import { ConcreteRcMembersLab } from './ConcreteRcMembersLab';
-import { ConcreteRcAdvancedLab } from './ConcreteRcAdvancedLab';
-import { ConcretePhase10Studio } from './ConcretePhase10Studio';
+const StaticsLessonDiagram = lazy(() =>
+  import('./StaticsLessonDiagram').then((m) => ({ default: m.StaticsLessonDiagram }))
+);
+const StructuralDiagram = lazy(() =>
+  import('./StructuralDiagram').then((m) => ({ default: m.StructuralDiagram }))
+);
+const StructuralIntroSandbox = lazy(() =>
+  import('./StructuralIntroSandbox').then((m) => ({ default: m.StructuralIntroSandbox }))
+);
+const DeterminateStructuresLab = lazy(() =>
+  import('./DeterminateStructuresLab').then((m) => ({ default: m.DeterminateStructuresLab }))
+);
+const IndeterminateStructuresLab = lazy(() =>
+  import('./IndeterminateStructuresLab').then((m) => ({ default: m.IndeterminateStructuresLab }))
+);
+const EnergyMethodsLab = lazy(() =>
+  import('./EnergyMethodsLab').then((m) => ({ default: m.EnergyMethodsLab }))
+);
+const MatrixStiffnessLab = lazy(() =>
+  import('./MatrixStiffnessLab').then((m) => ({ default: m.MatrixStiffnessLab }))
+);
+const MovingLoadSpecialLab = lazy(() =>
+  import('./MovingLoadSpecialLab').then((m) => ({ default: m.MovingLoadSpecialLab }))
+);
+const StabilityNonlinearLab = lazy(() =>
+  import('./StabilityNonlinearLab').then((m) => ({ default: m.StabilityNonlinearLab }))
+);
+const DynamicsSeismicLab = lazy(() =>
+  import('./DynamicsSeismicLab').then((m) => ({ default: m.DynamicsSeismicLab }))
+);
+const FemSoftwareLab = lazy(() =>
+  import('./FemSoftwareLab').then((m) => ({ default: m.FemSoftwareLab }))
+);
+const ChopraMultimediaStudio = lazy(() =>
+  import('./ChopraMultimediaStudio').then((m) => ({ default: m.ChopraMultimediaStudio }))
+);
+const ChopraCh01MasteryStudio = lazy(() =>
+  import('./ChopraCh01MasteryStudio').then((m) => ({ default: m.ChopraCh01MasteryStudio }))
+);
+const ChopraStudyPackStudio = lazy(() =>
+  import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
+);
+const CapstoneProjectsLab = lazy(() =>
+  import('./CapstoneProjectsLab').then((m) => ({ default: m.CapstoneProjectsLab }))
+);
+const SteelMaterialsIntroLab = lazy(() =>
+  import('./SteelMaterialsIntroLab').then((m) => ({ default: m.SteelMaterialsIntroLab }))
+);
+const SteelSectionsDesignLab = lazy(() =>
+  import('./SteelSectionsDesignLab').then((m) => ({ default: m.SteelSectionsDesignLab }))
+);
+const SteelConnectionsDesignLab = lazy(() =>
+  import('./SteelConnectionsDesignLab').then((m) => ({ default: m.SteelConnectionsDesignLab }))
+);
+const SteelMembersDesignLab = lazy(() =>
+  import('./SteelMembersDesignLab').then((m) => ({ default: m.SteelMembersDesignLab }))
+);
+const SteelSeismicFramesLab = lazy(() =>
+  import('./SteelSeismicFramesLab').then((m) => ({ default: m.SteelSeismicFramesLab }))
+);
+const SteelIndustrialStructuresLab = lazy(() =>
+  import('./SteelIndustrialStructuresLab').then((m) => ({ default: m.SteelIndustrialStructuresLab }))
+);
+const SteelFabricationDurabilityLab = lazy(() =>
+  import('./SteelFabricationDurabilityLab').then((m) => ({ default: m.SteelFabricationDurabilityLab }))
+);
+const SteelAdvancedAnalysisLab = lazy(() =>
+  import('./SteelAdvancedAnalysisLab').then((m) => ({ default: m.SteelAdvancedAnalysisLab }))
+);
+const SteelSoftwareWorkflowLab = lazy(() =>
+  import('./SteelSoftwareWorkflowLab').then((m) => ({ default: m.SteelSoftwareWorkflowLab }))
+);
+const SteelCapstoneProjectsLab = lazy(() =>
+  import('./SteelCapstoneProjectsLab').then((m) => ({ default: m.SteelCapstoneProjectsLab }))
+);
+const ConcreteMaterialsLab = lazy(() =>
+  import('./ConcreteMaterialsLab').then((m) => ({ default: m.ConcreteMaterialsLab }))
+);
+const ConcreteMixFreshLab = lazy(() =>
+  import('./ConcreteMixFreshLab').then((m) => ({ default: m.ConcreteMixFreshLab }))
+);
+const ConcreteHardenedLab = lazy(() =>
+  import('./ConcreteHardenedLab').then((m) => ({ default: m.ConcreteHardenedLab }))
+);
+const ConcreteExecutionQcLab = lazy(() =>
+  import('./ConcreteExecutionQcLab').then((m) => ({ default: m.ConcreteExecutionQcLab }))
+);
+const ConcreteDurabilitySpecialLab = lazy(() =>
+  import('./ConcreteDurabilitySpecialLab').then((m) => ({ default: m.ConcreteDurabilitySpecialLab }))
+);
+const ConcreteRcMembersLab = lazy(() =>
+  import('./ConcreteRcMembersLab').then((m) => ({ default: m.ConcreteRcMembersLab }))
+);
+const ConcreteRcAdvancedLab = lazy(() =>
+  import('./ConcreteRcAdvancedLab').then((m) => ({ default: m.ConcreteRcAdvancedLab }))
+);
+const ConcretePhase10Studio = lazy(() =>
+  import('./ConcretePhase10Studio').then((m) => ({ default: m.ConcretePhase10Studio }))
+);
 import { BeforeYouStartDiagnostics, InteractiveStepTutor } from './InteractiveStepTutor';
-import { GeotechDiagram } from './GeotechDiagram';
-import { HighwayDiagram } from './HighwayDiagram';
-import { ConcreteDiagram } from './ConcreteDiagram';
-import { SteelDiagram } from './SteelDiagram';
-import { SeismicDiagram } from './SeismicDiagram';
-import { WaterEnvDiagram } from './WaterEnvDiagram';
-import { SurveyingDiagram } from './SurveyingDiagram';
-import { ConstructionDiagram } from './ConstructionDiagram';
-import { SpecialStructuresDiagram } from './SpecialStructuresDiagram';
-import { MathLessonDiagram, type MathDiagramType } from './MathLessonDiagram';
-import { MathCalculusLab } from './MathCalculusLab';
-import { MathLinearAlgebraLab } from './MathLinearAlgebraLab';
-import { MathOdeFourierLab } from './MathOdeFourierLab';
-import { MathNumericalLab } from './MathNumericalLab';
-import { MathStatsLab } from './MathStatsLab';
-import { MathOptimizationLab } from './MathOptimizationLab';
-import { MathCivilModelingLab } from './MathCivilModelingLab';
+const GeotechDiagram = lazy(() =>
+  import('./GeotechDiagram').then((m) => ({ default: m.GeotechDiagram }))
+);
+const HighwayDiagram = lazy(() =>
+  import('./HighwayDiagram').then((m) => ({ default: m.HighwayDiagram }))
+);
+const ConcreteDiagram = lazy(() =>
+  import('./ConcreteDiagram').then((m) => ({ default: m.ConcreteDiagram }))
+);
+const SteelDiagram = lazy(() =>
+  import('./SteelDiagram').then((m) => ({ default: m.SteelDiagram }))
+);
+const SeismicDiagram = lazy(() =>
+  import('./SeismicDiagram').then((m) => ({ default: m.SeismicDiagram }))
+);
+const WaterEnvDiagram = lazy(() =>
+  import('./WaterEnvDiagram').then((m) => ({ default: m.WaterEnvDiagram }))
+);
+const SurveyingDiagram = lazy(() =>
+  import('./SurveyingDiagram').then((m) => ({ default: m.SurveyingDiagram }))
+);
+const ConstructionDiagram = lazy(() =>
+  import('./ConstructionDiagram').then((m) => ({ default: m.ConstructionDiagram }))
+);
+const SpecialStructuresDiagram = lazy(() =>
+  import('./SpecialStructuresDiagram').then((m) => ({ default: m.SpecialStructuresDiagram }))
+);
+import type { MathDiagramType } from './MathLessonDiagram';
+const MathLessonDiagram = lazy(() =>
+  import('./MathLessonDiagram').then((m) => ({ default: m.MathLessonDiagram }))
+);
+const MathCalculusLab = lazy(() =>
+  import('./MathCalculusLab').then((m) => ({ default: m.MathCalculusLab }))
+);
+const MathLinearAlgebraLab = lazy(() =>
+  import('./MathLinearAlgebraLab').then((m) => ({ default: m.MathLinearAlgebraLab }))
+);
+const MathOdeFourierLab = lazy(() =>
+  import('./MathOdeFourierLab').then((m) => ({ default: m.MathOdeFourierLab }))
+);
+const MathNumericalLab = lazy(() =>
+  import('./MathNumericalLab').then((m) => ({ default: m.MathNumericalLab }))
+);
+const MathStatsLab = lazy(() =>
+  import('./MathStatsLab').then((m) => ({ default: m.MathStatsLab }))
+);
+const MathOptimizationLab = lazy(() =>
+  import('./MathOptimizationLab').then((m) => ({ default: m.MathOptimizationLab }))
+);
+const MathCivilModelingLab = lazy(() =>
+  import('./MathCivilModelingLab').then((m) => ({ default: m.MathCivilModelingLab }))
+);
 const ConstructionFoundationsLab = lazy(() =>
   import('./construction/ConstructionFoundationsLab').then((m) => ({ default: m.ConstructionFoundationsLab }))
 );
@@ -174,7 +280,7 @@ interface UniversityLessonViewProps {
   ) => void;
 }
 
-export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
+export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
   lesson,
   langMode,
   onBackToFaculty,
@@ -699,8 +805,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                         <img
                           src={primaryFig.src}
                           alt={langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa}
+                          {...getImageDeliveryAttrs('above_fold_figure', 'engineering_4_3')}
                           referrerPolicy="no-referrer"
-                          loading="eager"
                           onError={() => setFailedImages((p) => ({ ...p, [primaryFig.src]: true }))}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                         />
@@ -769,16 +875,24 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
           {lesson.facultyId === 'fac04' && showVisualStudio && (
             <div className="pt-3">
-              <HighwayVisualStudio
-                langMode={langMode}
-                initialTab={defaultVisualTab ?? 'machinery'}
-                compactMode
-                onOpenCalculatorMode={
-                  onOpenCalculator
-                    ? (m) => onOpenCalculator('highway_lab', undefined, undefined, undefined, m)
-                    : undefined
+              <Suspense
+                fallback={
+                  <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+                    {langMode === 'en' ? 'Loading highway visual studio...' : 'در حال بارگذاری کارگاه انیمیشن راهسازی...'}
+                  </div>
                 }
-              />
+              >
+                <HighwayVisualStudio
+                  langMode={langMode}
+                  initialTab={defaultVisualTab ?? 'machinery'}
+                  compactMode
+                  onOpenCalculatorMode={
+                    onOpenCalculator
+                      ? (m) => onOpenCalculator('highway_lab', undefined, undefined, undefined, m)
+                      : undefined
+                  }
+                />
+              </Suspense>
             </div>
           )}
         </div>
@@ -803,10 +917,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       </section>
 
       {/* Dedicated Ultra-Professional Chapter 1 Bespoke Animations & Studio Plates */}
-      {lesson.subtopicId === 'f7_ch01' && <ChopraCh01MasteryStudio langMode={langMode} />}
+      {lesson.subtopicId === 'f7_ch01' && (
+        <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+          <ChopraCh01MasteryStudio langMode={langMode} />
+        </Suspense>
+      )}
 
-      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (All 26 Chapters & Appendices) */}
-      <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
+      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 Seismic & Dynamics only) */}
+      {(lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+        <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+          <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
+        </Suspense>
+      )}
 
       {/* 7. فرمول‌ها و تعریف نمادها + 8. واحدهای اندازه‌گیری */}
       <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
@@ -824,7 +946,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     <RichMathText text={langMode === 'en' ? f.nameEn : f.nameFa} />
                   </div>
                   <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
-                    <TextbookMath expr={f.latex} displayMode size="sm" />
+                    <TextbookMath expr={f.latex} displayMode size="sm" defer />
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
                     <RichMathText text={langMode === 'en' ? f.symbolsEn : f.symbolsFa} />
@@ -892,6 +1014,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       </section>
 
       {/* 9. مثال حل‌شده مرحله‌به‌مرحله + 10. شکل و نمودار آموزشی */}
+      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9`} minHeight={360}>
       <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-7 space-y-3">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
@@ -912,7 +1035,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                 </div>
                 {st.latex && (
                   <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-lg px-3 py-2 flex justify-center overflow-x-auto text-teal-800 dark:text-teal-300">
-                    <TextbookMath expr={st.latex} displayMode size="sm" />
+                    <TextbookMath expr={st.latex} displayMode size="sm" defer />
                   </div>
                 )}
               </div>
@@ -927,31 +1050,33 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
             {t('۱۰. شکل و نمودار آموزشی', '10. Educational Engineering Diagram')}
           </h2>
-          {lesson.diagramType.startsWith('struct_') ? (
-            <StructuralDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('geo_') ? (
-            <GeotechDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('hwy_') ? (
-            <HighwayDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('conc_') ? (
-            <ConcreteDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('steel_') ? (
-            <SteelDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('seis_') ? (
-            <SeismicDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('water_') ? (
-            <WaterEnvDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('surv_') ? (
-            <SurveyingDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('const_') ? (
-            <ConstructionDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('spec_') ? (
-            <SpecialStructuresDiagram type={lesson.diagramType} lang={uiLang} />
-          ) : lesson.diagramType.startsWith('math_') ? (
-            <MathLessonDiagram type={lesson.diagramType as MathDiagramType} lang={uiLang} />
-          ) : (
-            <StaticsLessonDiagram type={lesson.diagramType} lang={uiLang} />
-          )}
+          <Suspense fallback={<div className="h-56 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+            {lesson.diagramType.startsWith('struct_') ? (
+              <StructuralDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('geo_') ? (
+              <GeotechDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('hwy_') ? (
+              <HighwayDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('conc_') ? (
+              <ConcreteDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('steel_') ? (
+              <SteelDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('seis_') ? (
+              <SeismicDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('water_') ? (
+              <WaterEnvDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('surv_') ? (
+              <SurveyingDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('const_') ? (
+              <ConstructionDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('spec_') ? (
+              <SpecialStructuresDiagram type={lesson.diagramType} lang={uiLang} />
+            ) : lesson.diagramType.startsWith('math_') ? (
+              <MathLessonDiagram type={lesson.diagramType as MathDiagramType} lang={uiLang} />
+            ) : (
+              <StaticsLessonDiagram type={lesson.diagramType} lang={uiLang} />
+            )}
+          </Suspense>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             <RichMathText text={langMode === 'en' ? lesson.diagramCaptionEn : lesson.diagramCaptionFa} />
           </p>
@@ -974,8 +1099,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                           <img
                             src={fig.src}
                             alt={langMode === 'en' ? fig.titleEn : fig.titleFa}
+                            {...getImageDeliveryAttrs('below_fold_figure', 'engineering_4_3')}
                             referrerPolicy="no-referrer"
-                            loading="eager"
                             onError={() => setFailedImages((p) => ({ ...p, [fig.src]: true }))}
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                           />
@@ -1001,8 +1126,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </div>
       </section>
+      </ViewportSection>
 
       {/* 11. اشتباهات رایج + 12. نکات کاربردی */}
+      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s11`} minHeight={220} className="space-y-5">
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-[#122333] border border-rose-200 dark:border-rose-900/50 rounded-2xl p-5 space-y-2.5">
           <h2 className="text-sm sm:text-base font-bold text-rose-800 dark:text-rose-300 flex items-center gap-2">
@@ -1054,8 +1181,21 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </section>
       )}
+      </ViewportSection>
 
       {/* Embedded Phase 3 / 4 / 5 Interactive Lab Sandboxes */}
+      {ext?.interactiveSandboxType && (
+        <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:lab`} minHeight={360}>
+      {ext?.interactiveSandboxType && !ext.interactiveSandboxType.startsWith('construction_') && (
+        <Suspense
+          fallback={
+            <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-6 text-center text-sm text-[#4A6170] dark:text-[#B9C8D3]">
+              {langMode === 'en'
+                ? 'Loading interactive engineering lab...'
+                : 'در حال بارگذاری آزمایشگاه تعاملی مهندسی...'}
+            </div>
+          }
+        >
       {ext?.interactiveSandboxType === 'support_dof_load' && (
         <StructuralIntroSandbox langMode={langMode} />
       )}
@@ -1449,6 +1589,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           }
         />
       )}
+        </Suspense>
+      )}
       {ext?.interactiveSandboxType?.startsWith('construction_') && (
         <Suspense
           fallback={
@@ -1772,9 +1914,12 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           )}
         </Suspense>
       )}
+        </ViewportSection>
+      )}
 
       {/* Tiered Worked Examples (Basic -> Intermediate -> Advanced) + Case Studies */}
       {ext && (ext.tieredExamples?.length || ext.caseStudies?.length) ? (
+        <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s9b`} minHeight={340}>
         <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-5">
           {ext.tieredExamples && ext.tieredExamples.length > 0 && (
             <div className="space-y-4">
@@ -1813,7 +1958,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                           </div>
                           {st.latex && (
                             <div dir="ltr" className="overflow-x-auto flex justify-center text-teal-800 dark:text-teal-300">
-                              <TextbookMath expr={st.latex} displayMode size="sm" />
+                              <TextbookMath expr={st.latex} displayMode size="sm" defer />
                             </div>
                           )}
                         </div>
@@ -1869,14 +2014,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
             </div>
           )}
         </section>
+        </ViewportSection>
       ) : null}
 
       {/* Interactive Step-by-Step Tutor (Solve-First vs Walkthrough + Misconception Feedback) */}
       {ext?.interactiveWalkthroughs && ext.interactiveWalkthroughs.length > 0 && (
-        <InteractiveStepTutor problems={ext.interactiveWalkthroughs} langMode={langMode} />
+        <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:tutor`} minHeight={260}>
+          <InteractiveStepTutor problems={ext.interactiveWalkthroughs} langMode={langMode} />
+        </ViewportSection>
       )}
 
       {/* 13. تمرین‌های آموزشی + 14. پاسخ تشریحی */}
+      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s13`} minHeight={300}>
       <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-teal-600" />
@@ -2015,8 +2164,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
           </div>
         )}
       </section>
+      </ViewportSection>
 
       {/* 15. خلاصه درس + 16. منابع معتبر */}
+      <ViewportSection resetKey={`${lesson.facultyId}:${lesson.subtopicId}:s15`} minHeight={280} className="space-y-5">
       <section className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">
@@ -2176,7 +2327,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
                     onClick={() =>
                       onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
                     }
-                    className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                    className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${
                       onNavigateCrossFacultyLesson
                         ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
                         : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
@@ -2218,8 +2369,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
         );
       })()}
 
-      {/* Phase 8 Complete Study Pack & Exam Studio (all 26 Chopra chapters & appendices) */}
-      <ChopraStudyPackStudio lessonId={lesson.subtopicId} langMode={langMode} />
+      {/* Phase 8 Complete Study Pack & Exam Studio (Fac07 Seismic & Dynamics only) */}
+      {(lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+        <Suspense fallback={<div className="h-36 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
+          <ChopraStudyPackStudio lessonId={lesson.subtopicId} langMode={langMode} />
+        </Suspense>
+      )}
+      </ViewportSection>
 
       {/* Bottom Lesson Progression & Prev/Next Bar */}
       <nav
@@ -2362,6 +2518,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
               <img
                 src={lightboxFigure.src}
                 alt={langMode === 'en' ? lightboxFigure.titleEn : lightboxFigure.titleFa}
+                {...getImageDeliveryAttrs('lightbox', 'engineering_4_3')}
                 referrerPolicy="no-referrer"
                 className="max-h-[75vh] w-auto object-contain"
               />
@@ -2374,4 +2531,5 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = ({
       )}
     </div>
   );
-};
+});
+UniversityLessonView.displayName = 'UniversityLessonView';

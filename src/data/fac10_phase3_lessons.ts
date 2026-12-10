@@ -824,7 +824,7 @@ export const FAC10_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
         realProjectAppsFa: [
           'ساختار کدینگ WBS در پروژه‌های عمرانی و ابنیه برای اتصال متره به زمان‌بندی',
           'کنترل فرآیند تأیید نقشه‌های کارگاهی (Shop Drawings) و نقاط توقف (Hold Points)',
-          'سازماندهی سیستم نامه‌نگاری و مستندسازی کارگاه در پیمان‌های EPC و فهرست‌بها',
+          'سازمان‌دهی سیستم نامه‌نگاری و مستندسازی کارگاه در پیمان‌های EPC و فهرست‌بها',
         ],
         realProjectAppsEn: [
           'Coding building/civil WBS hierarchies linking BoQ items to CPM tasks',
@@ -988,7 +988,7 @@ export const FAC10_PHASE3_LESSONS: Record<string, StandardUniversityLesson> = {
           contextEn: 'Hypothetical Educational Case · Civil Infrastructure Excavation',
           isHypothetical: true,
           standardBasis: 'انضباط صورت‌جلسه و گزارش روزانه کارگاه',
-          problemFa: 'پیمانکار به دلیل ریزش موضعی دیواره، ترانشه را ۸۰ سانتی‌متر عریض‌تر و عمیق‌تر خاکبرداری و سپس بلافاصله لوله‌گذاری و خاکریزی کرد بدون آنکه با ناظر مقیم صورت‌جلسه ابعاد پنهان‌شونده امضا کند. هنگام رسیدگی صورت‌وضعیت، حجم اضافه بدون مدرک مثبته رد شد.',
+          problemFa: 'پیمانکار به دلیل ریزش موضعی دیواره، ترانشه را ۸۰ سانتی‌متر عریض‌تر و عمیق‌تر خاک‌برداری و سپس بلافاصله لوله‌گذاری و خاک‌ریزی کرد بدون آنکه با ناظر مقیم صورت‌جلسه ابعاد پنهان‌شونده امضا کند. هنگام رسیدگی صورت‌وضعیت، حجم اضافه بدون مدرک مثبته رد شد.',
           problemEn: 'Due to local trench sloughing, a contractor excavated 80 cm deeper/wider and immediately backfilled pipe zones without signing joint concealed-work minutes with Resident Supervision. During billing, the extra earthwork claim lacked verifiable proof.',
           solutionSummaryFa: 'الزام به تنظیم «صورت‌جلسه ابعاد پنهان‌شونده» با کروکی مهندسی، کد WBS، ترازهای نقشه‌برداری و عکس تاریخ‌دار پیش از هرگونه پرکردن گود یا بتن‌ریزی.',
           solutionSummaryEn: 'Enforced pre-backfill concealed-work Site Minutes attaching surveyed elevations, WBS codes, dimensioned sketches, and dated site photos.',

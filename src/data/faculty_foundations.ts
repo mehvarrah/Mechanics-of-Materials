@@ -648,11 +648,11 @@ export const FACULTY_FOUNDATIONS: Record<FacultyId, FacultyFoundationGuide> = {
       },
       {
         num: '۰۲',
-        titleFa: 'بخش دوم: پیمایش مختصاتی، پیاده‌سازی قوس و حجم خاکبرداری',
+        titleFa: 'بخش دوم: پیمایش مختصاتی، پیاده‌سازی قوس و حجم خاک‌برداری',
         titleEn: 'Part 2: Traversing, Curve Stakeout & Earthwork Volumes',
         paragraphsFa: [
           'وقتی می‌خواهیم نقشه افقی زمین را بکشیم یا موقعیت دقیق ستون‌ها را بزنیم، با دستگاه **توتال‌استیشن** طول و زاویه افقی (آزیموت) بین ایستگاه‌ها را می‌خوانیم و با مثلثات ساده دبیرستان ($\\Delta N = D\\cos\\alpha$ و $\\Delta E = D\\sin\\alpha$) مختصات تمام گوشه‌ها را به دست می‌آوریم (**پیمایش و روش باودیچ**).',
-          'علاوه بر این، نقشه‌بردار قوس‌های جاده را روی زمین میخ‌کوبی می‌کند و با مقاطع عرضی اول و دوم، حجم دقیق **خاکبرداری و خاکریزی** پیمانکار را برای محاسبه هزینه پروژه به دست می‌آورد.',
+          'علاوه بر این، نقشه‌بردار قوس‌های جاده را روی زمین میخ‌کوبی می‌کند و با مقاطع عرضی اول و دوم، حجم دقیق **خاک‌برداری و خاک‌ریزی** پیمانکار را برای محاسبه هزینه پروژه به دست می‌آورد.',
         ],
         paragraphsEn: [
           'Traversing turns horizontal angles and distances measured by Total Station into exact North/East coordinates using trigonometry, adjusted via the Bowditch rule.',

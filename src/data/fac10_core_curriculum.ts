@@ -175,7 +175,7 @@ export const FAC10_LEVELS: Fac10LevelDef[] = [
 export const FAC10_COMPETENCIES: Fac10CompetencyDef[] = [
   {
     id: 'COMP-1',
-    titleFa: 'سازماندهی و راهبری ساخت',
+    titleFa: 'سازمان‌دهی و راهبری ساخت',
     titleEn: 'Construction Governance & Delivery',
     tracks: ['A', 'M'],
     summaryFa: 'چرخه عمر، RACI، WBS، نظام فنی و اجرایی، راه‌اندازی و تحویل پروژه',

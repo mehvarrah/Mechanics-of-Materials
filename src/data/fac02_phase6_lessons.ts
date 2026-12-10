@@ -149,7 +149,7 @@ export const FAC02_PHASE6_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Paired real moment $M(x)$, virtual unit-load moment $m(x)$, and the real work-energy triangle $W_e = U = \\frac{1}{2}P\\Delta$.',
     visualFigures: [
       {
-        src: '/images/mechanics/mech_beam_bending_rig.jpg',
+        src: '/images/mechanics/mech_beam_bending_rig.webp',
         titleFa: 'آزمایشگاه خمش تیر و سنجش تغییرمکان الاستیک تحت بار متمرکز',
         titleEn: 'Flexural Beam Rig Measuring Elastic Deflection Under Point Loading',
         captionFa:
@@ -159,7 +159,7 @@ export const FAC02_PHASE6_LESSONS: Record<string, StandardUniversityLesson> = {
         kind: 'lab_setup',
       },
       {
-        src: '/images/mechanics/mech_tensile_utm_specimen.jpg',
+        src: '/images/mechanics/mech_tensile_utm_specimen.webp',
         titleFa: 'دستگاه آزمایش کشش تک‌محوری و ناحیه انرژی کرنشی کشسان زیر نمودار نیرو–تغییرطول',
         titleEn: 'Uniaxial Tensile Rig Showing Elastic Strain Energy Triangle Below Load-Elongation Curve',
         captionFa:

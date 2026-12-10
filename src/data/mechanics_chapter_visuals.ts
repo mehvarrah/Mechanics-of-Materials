@@ -46,7 +46,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch01: {
     chapterId: 'ch01',
     photo: {
-      src: '/images/mechanics/mech_axial_clevis_test.jpg',
+      src: '/images/mechanics/mech_axial_clevis_test.webp',
       titleFa: 'آزمایشگاه واقعی اتصال چنگکی دوبرشی و ورق سوراخ‌دار',
       titleEn: 'Laboratory View: Double-Shear Clevis Pin & Perforated Tension Bar',
       captionFa:
@@ -103,7 +103,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch02: {
     chapterId: 'ch02',
     photo: {
-      src: '/images/mechanics/mech_axial_clevis_test.jpg',
+      src: '/images/mechanics/mech_axial_clevis_test.webp',
       titleFa: 'سنجش تغییرشکل محوری و جابجایی گرهی در اتصال کششی',
       titleEn: 'Visual Context: Measuring Elongation & Joint Displacement',
       captionFa:
@@ -154,7 +154,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch03: {
     chapterId: 'ch03',
     photo: {
-      src: '/images/mechanics/mech_tensile_utm_specimen.jpg',
+      src: '/images/mechanics/mech_tensile_utm_specimen.webp',
       titleFa: 'آزمایش کشش استاندارد در دستگاه یونیورسال (UTM) با کرنش‌سنج',
       titleEn: 'Universal Testing Machine (UTM): Necking & Extensometer',
       captionFa:
@@ -208,7 +208,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch04: {
     chapterId: 'ch04',
     photo: {
-      src: '/images/mechanics/mech_tensile_utm_specimen.jpg',
+      src: '/images/mechanics/mech_tensile_utm_specimen.webp',
       titleFa: 'مرز ایمنی در طراحی: از تنش تسلیم آزمایشگاهی تا تنش مجاز',
       titleEn: 'Design Margin: Scaling Lab Yield Strength to Allowable Stress',
       captionFa:
@@ -259,7 +259,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch05: {
     chapterId: 'ch05',
     photo: {
-      src: '/images/mechanics/mech_axial_clevis_test.jpg',
+      src: '/images/mechanics/mech_axial_clevis_test.webp',
       titleFa: 'میله محوری مهارشده در فک‌های صلب دستگاه آزمون',
       titleEn: 'Axially Loaded Member Clamped in Rigid Hydraulic Grips',
       captionFa:
@@ -309,7 +309,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch06: {
     chapterId: 'ch06',
     photo: {
-      src: '/images/mechanics/mech_torsion_drive_shaft.jpg',
+      src: '/images/mechanics/mech_torsion_drive_shaft.webp',
       titleFa: 'شفت انتقال توان با کوپلینگ فلنجی پیچ‌شده و چرخ‌دنده‌ها',
       titleEn: 'Power Transmission Drive Shaft, Bolted Flange & Meshed Gears',
       captionFa:
@@ -360,7 +360,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch07: {
     chapterId: 'ch07',
     photo: {
-      src: '/images/mechanics/mech_beam_bending_rig.jpg',
+      src: '/images/mechanics/mech_beam_bending_rig.webp',
       titleFa: 'آزمایش خمش چهارنقطه‌ای تیر فولادی I-شکل روی جک‌های متقارن',
       titleEn: 'Four-Point Bending Test Frame on Structural Wide-Flange I-Beam',
       captionFa:
@@ -415,7 +415,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch08: {
     chapterId: 'ch08',
     photo: {
-      src: '/images/mechanics/mech_beam_bending_rig.jpg',
+      src: '/images/mechanics/mech_beam_bending_rig.webp',
       titleFa: 'تیر بال‌پهن (W-Shape) تحت خمش: نقش کلیدی بال‌های بالا و پایین',
       titleEn: 'Wide-Flange Steel I-Beam Under Flexure: Flange Dominance',
       captionFa:
@@ -466,7 +466,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch09: {
     chapterId: 'ch09',
     photo: {
-      src: '/images/mechanics/mech_beam_bending_rig.jpg',
+      src: '/images/mechanics/mech_beam_bending_rig.webp',
       titleFa: 'ناحیه برشی جان تیرآهن و اتصال بال به جان در دهانه کناری',
       titleEn: 'Beam Shear Span: Web Shear Resistance & Flange-Web Junction',
       captionFa:
@@ -517,7 +517,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch10: {
     chapterId: 'ch10',
     photo: {
-      src: '/images/mechanics/mech_beam_bending_rig.jpg',
+      src: '/images/mechanics/mech_beam_bending_rig.webp',
       titleFa: 'اندازه‌گیری خیز واقعی تیر با ساعت اندیکاتور در وسط دهانه',
       titleEn: 'Midspan Beam Deflection Measurement via Precision Dial Gauge',
       captionFa:
@@ -572,7 +572,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch11: {
     chapterId: 'ch11',
     photo: {
-      src: '/images/mechanics/mech_beam_bending_rig.jpg',
+      src: '/images/mechanics/mech_beam_bending_rig.webp',
       titleFa: 'افزودن تکیه‌گاه میانی برای تبدیل تیر ساده به تیر نامعین استاتیکی',
       titleEn: 'Adding an Intermediate Prop Support: Redundant Beam Action',
       captionFa:
@@ -623,7 +623,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch12: {
     chapterId: 'ch12',
     photo: {
-      src: '/images/mechanics/mech_pressure_vessel_rosette.jpg',
+      src: '/images/mechanics/mech_pressure_vessel_rosette.webp',
       titleFa: 'تحلیل تنش در جهت خط جوش مایل یا اصلی روی دیواره واقعی سازه',
       titleEn: 'Stress Transformation Along Oblique Welds & Principal Material Axes',
       captionFa:
@@ -674,7 +674,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch13: {
     chapterId: 'ch13',
     photo: {
-      src: '/images/mechanics/mech_pressure_vessel_rosette.jpg',
+      src: '/images/mechanics/mech_pressure_vessel_rosette.webp',
       titleFa: 'رزت کرنش‌سنج الکتریکی ۳بازویی نصب‌شده روی پوسته فلزی',
       titleEn: 'Bonded 3-Element Electrical Strain Gage Rosette on Metal Shell',
       captionFa:
@@ -725,7 +725,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch14: {
     chapterId: 'ch14',
     photo: {
-      src: '/images/mechanics/mech_pressure_vessel_rosette.jpg',
+      src: '/images/mechanics/mech_pressure_vessel_rosette.webp',
       titleFa: 'مخزن تحت فشار استوانه‌ای با کلاهک کروی و خط جوش محیطی',
       titleEn: 'Thin-Walled Cylindrical Pressure Vessel with Hemispherical Dome & Seam',
       captionFa:
@@ -780,7 +780,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch15: {
     chapterId: 'ch15',
     photo: {
-      src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+      src: '/images/mechanics/mech_combined_bridge_sections.webp',
       titleFa: 'بازوی طره‌ای L-شکل و مقاطع سازه‌ای تحت بارگذاری مرکب سه‌بعدی',
       titleEn: 'Cantilevered L-Frame & Structural Sections Under Combined Loading',
       captionFa:
@@ -831,7 +831,7 @@ export const MECHANICS_CHAPTER_VISUALS: Record<string, MechanicsChapterVisualPac
   ch16: {
     chapterId: 'ch16',
     photo: {
-      src: '/images/mechanics/mech_combined_bridge_sections.jpg',
+      src: '/images/mechanics/mech_combined_bridge_sections.webp',
       titleFa: 'پروفیل‌های استاندارد فولادی (W, C, HSS) و ضمائم مهندسی A تا E',
       titleEn: 'Standard Rolled Structural Steel Shapes (W, C, HSS) & Appendices A–E',
       captionFa:

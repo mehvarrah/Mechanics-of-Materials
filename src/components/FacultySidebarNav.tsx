@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Building2,
@@ -34,7 +34,7 @@ interface FacultySidebarNavProps {
   onCloseMobile?: () => void;
 }
 
-export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
+export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
   langMode,
   activeFaculty,
   nodes,
@@ -106,20 +106,23 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
     return groups;
   }, [nodes]);
 
+  const completedLessonSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
+  const completedModuleSet = useMemo(() => new Set(completedModuleKeys), [completedModuleKeys]);
+
   const isNodeDone = (node: FacultyCurriculumNode): boolean => {
     if (node.kind === 'lesson' || node.kind === 'english_studio') {
-      return completedLessonIds.includes(node.targetId);
+      return completedLessonSet.has(node.targetId);
     }
     if (node.kind === 'chapter') {
       const keys = chapterModuleKeysMap[node.targetId] || [];
-      return keys.length > 0 && keys.every((k) => completedModuleKeys.includes(k));
+      return keys.length > 0 && keys.every((k) => completedModuleSet.has(k));
     }
     return false;
   };
 
   const doneCount = useMemo(
     () => nodes.filter((n) => isNodeDone(n)).length,
-    [nodes, completedLessonIds, completedModuleKeys, chapterModuleKeysMap]
+    [nodes, completedLessonSet, completedModuleSet, chapterModuleKeysMap]
   );
 
   const pct = nodes.length > 0 ? Math.round((doneCount / nodes.length) * 100) : 0;
@@ -217,7 +220,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
           </div>
           <div className="w-full h-1.5 rounded-full bg-[#E8EEF2] dark:bg-[#1E3549] overflow-hidden">
             <div
-              className="h-full bg-[#D49A42] transition-all duration-300"
+              className="h-full bg-[#D49A42] transition-[width] duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -354,4 +357,5 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = ({
       )}
     </>
   );
-};
+});
+FacultySidebarNav.displayName = 'FacultySidebarNav';

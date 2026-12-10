@@ -708,7 +708,7 @@ export const FAC10_RECALL_CARDS: Fac10RecallCard[] = [
     id: 'rc_32_site_layout_fleet_match',
     skillNodeId: 'sk_fleet_methods',
     trackId: 'I',
-    promptFa: 'در بالانس ناوگان خاکبرداری (`Loader–Hauler`) اگر نسبت تئوری $N^* = 4.46$ کامیون باشد، آیا همیشه انتخاب ۵ کامیون به‌جای ۴ کامیون از نظر مالی بهینه‌تر است؟ معیار تصمیم چیست؟',
+    promptFa: 'در بالانس ناوگان خاک‌برداری (`Loader–Hauler`) اگر نسبت تئوری $N^* = 4.46$ کامیون باشد، آیا همیشه انتخاب ۵ کامیون به‌جای ۴ کامیون از نظر مالی بهینه‌تر است؟ معیار تصمیم چیست؟',
     promptEn: 'When the theoretical excavator–truck balance is $N^* = 4.46$, is selecting 5 trucks always cheaper than 4 trucks? What metric decides?',
     answerFa: 'خیر! انتخاب ۴ کامیون حالت **گلوگاه حمل (`Truck-Limited`)** و انتخاب ۵ کامیون حالت **گلوگاه بارگیری (`Loader-Limited`)** می‌سازد. معیار مهندسی مقایسه **کل هزینه ساعتی ناوگان تقسیم بر تولید واقعی درجا ($\\text{Cost/BCM}$)** در هر دو حالت است.',
     answerEn: 'Not always! Four trucks yield a `Truck-Limited` loop while five create a `Loader-Limited` queue. The optimal integer fleet minimizes unit cost ($\\text{Hourly Fleet Cost} / Q_{\\text{BCM,fleet}}$).',

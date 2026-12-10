@@ -19,7 +19,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
       'شناخت منشأ تشکیل خاک‌های درجا و انتقالی (آبرفتی، بادی، دریاچه‌ای، یخچالی) و تمایز ساختاری ماسه/شن با کانی‌های رسی (کائولینیت، ایلیت، مونت‌موریلونیت).',
       'تسلط کامل بر دیاگرام بلوکی سه‌فازی جامد–آب–هوا با فرض نرمال‌سازی حجم جامد ($V_s = 1$) و استخراج تمام روابط وزنی–حجمی بدون حفظ‌کردن طوطی‌وار.',
       'محاسبه دقیق نسبت پوکی $e$، تخلخل $n$، رطوبت $w$، درجه اشباع $S_r$، وزن مخصوص خشک $\\gamma_d$، مرطوب $\\gamma$، اشباع $\\gamma_{\\text{sat}}$، غوطه‌ور $\\gamma\'$ و تراکم نسبی $D_r$.',
-      'به‌کارگیری اصل بقای جرم جامد برای برآورد حجم قرضه خاکی در پروژه‌های خاکریزی و پی.',
+      'به‌کارگیری اصل بقای جرم جامد برای برآورد حجم قرضه خاکی در پروژه‌های خاک‌ریزی و پی.',
     ],
     learningObjectivesEn: [
       'Distinguish residual vs. transported soils and explain clay mineral sheets (kaolinite, illite, montmorillonite) vs. granular friction.',
@@ -98,7 +98,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         symbolsEn: '$e_{\\max}$: void ratio in loosest state, $e_{\\min}$: void ratio in densest state (ASTM D4253/D4254).',
       },
       {
-        nameFa: 'معادله بقای جرم جامد در عملیات خاکبرداری و خاکریزی',
+        nameFa: 'معادله بقای جرم جامد در عملیات خاک‌برداری و خاک‌ریزی',
         nameEn: 'Solid-Mass Conservation Between Borrow Pit and Fill',
         latex: 'W_s = \\gamma_{d,\\text{borrow}} V_{\\text{borrow}} = \\gamma_{d,\\text{fill}} V_{\\text{fill}} \\implies V_{\\text{borrow}} = V_{\\text{fill}} \\frac{1 + e_{\\text{borrow}}}{1 + e_{\\text{fill}}}',
         symbolsFa: 'حجم و پوکی تغییر می‌کنند، اما وزن دانه‌های جامد ($W_s$) هنگام حمل و کوبیدن ثابت می‌ماند.',
@@ -136,7 +136,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Three-phase soil block illustrating normalized solid volume $V_s = 1$ and void volume $V_v = e$.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_soil_lab_triaxial.jpg',
+        src: '/images/lessons/geo_soil_lab_triaxial.webp',
         kind: 'lab_setup',
         titleFa: 'آزمایشگاه مکانیک خاک: سلول محفظه‌دار، حلقه ادومتر و سری الک‌ها',
         titleEn: 'Geotechnical Laboratory Apparatus: Triaxial Cell, Consolidation Ring & Sieve Stack',
@@ -207,7 +207,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         whatEngineerDoesEn:
           'Converts simple oven-dry and pycnometer measurements into design unit weights and calculates exact borrow-pit excavation volumes for compacted earthwork.',
         humanProblemSolvedFa:
-          'جلوگیری از خطای پیمانکاران در برآورد حجم خاکبرداری/خاکریزی و جلوگیری از محاسبه اشتباه فشار آب و وزن خاک زیر پی ساختمان‌ها.',
+          'جلوگیری از خطای پیمانکاران در برآورد حجم خاک‌برداری/خاک‌ریزی و جلوگیری از محاسبه اشتباه فشار آب و وزن خاک زیر پی ساختمان‌ها.',
         humanProblemSolvedEn:
           'Prevents costly borrow-volume estimation errors in earthwork contracts and avoids wrong overburden weight calculations below foundations.',
         realProjectAppsFa: [
@@ -253,7 +253,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         lessonRoadmapFa: [
           'گام ۱: شناخت منشأ خاک، کانی‌های رس و بلوک سه‌فازی ($V_s=1$).',
           'گام ۲: حل ۳ مثال از پایه (نمونه استوانه) تا میانی (قرضه خاکی) و پیشرفته (تراکم نسبی و سیلاب).',
-          'گام ۳: مطالعه موردی پیمان خاکریزی و آزمون ۴رده پایان فصل.',
+          'گام ۳: مطالعه موردی پیمان خاک‌ریزی و آزمون ۴رده پایان فصل.',
         ],
         lessonRoadmapEn: [
           'Step 1: Soil origin, clay minerals, and unit-solid block ($V_s=1$).',
@@ -263,7 +263,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         readinessQuestions: [
           {
             id: 'gt301_rq1',
-            qFa: 'چرا در کنترل خاکریزی به جای وزن مخصوص کل ($\\gamma$)، همیشه وزن مخصوص خشک ($\\gamma_d$) را ملاک می‌گیرند؟',
+            qFa: 'چرا در کنترل خاک‌ریزی به جای وزن مخصوص کل ($\\gamma$)، همیشه وزن مخصوص خشک ($\\gamma_d$) را ملاک می‌گیرند؟',
             qEn: 'Why do compaction specs check dry unit weight $\\gamma_d$ rather than bulk moist unit weight $\\gamma$?',
             optionsFa: [
               'زیرا پاشیدن آب وزن $\\gamma$ را بالا می‌برد بدون آنکه دانه‌های جامد فشرده‌تر شوند',
@@ -599,7 +599,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Casagrande Plasticity Chart showing A-line boundary and `CL`/`CH`/`ML`/`MH` classification zones.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_soil_lab_triaxial.jpg',
+        src: '/images/lessons/geo_soil_lab_triaxial.webp',
         kind: 'lab_setup',
         titleFa: 'الک‌های استاندارد ASTM و تجهیزات تعیین دانه‌بندی و آزمایش نمونه خاک',
         titleEn: 'Standard ASTM Sieve Stack & Soil Classification Laboratory Bench',
@@ -1062,7 +1062,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Air-void compression during compaction: $V_a$ and void ratio $e$ shrink while solid weight $W_s$ stays constant.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_soil_lab_triaxial.jpg',
+        src: '/images/lessons/geo_soil_lab_triaxial.webp',
         kind: 'lab_setup',
         titleFa: 'تجهیزات کنترل کیفیت آزمایشگاهی خاک برای تعیین چگالی و رطوبت بهینه',
         titleEn: 'Laboratory Soil Preparation & Moisture-Density Control Setup',
@@ -1119,7 +1119,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     academicExt: {
       lastReviewedDate: '2026-11-26',
       standardDisclaimerFa:
-        'روش‌های آزمایشگاهی و کارگاهی بر مبنای استانداردهای `ASTM D698 / D1557 / D1556` و منابع دانشگاهی `Das & Sobhan (2022)` و `Holtz et al. (2011)` تدوین شده و کنترل کیفیت خاکریزی در ایران تابع مبحث هفتم و نشریات راهسازی است.',
+        'روش‌های آزمایشگاهی و کارگاهی بر مبنای استانداردهای `ASTM D698 / D1557 / D1556` و منابع دانشگاهی `Das & Sobhan (2022)` و `Holtz et al. (2011)` تدوین شده و کنترل کیفیت خاک‌ریزی در ایران تابع مبحث هفتم و نشریات راهسازی است.',
       standardDisclaimerEn:
         'Laboratory and QA/QC specifications follow `ASTM D698 / D1557 / D1556` alongside `Das & Sobhan (2022)` and `Holtz et al. (2011)`.',
       beginnerOrientation: {
@@ -1132,7 +1132,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         whatEngineerDoesEn:
           'Runs Proctor tests to establish $OMC$ and $\\gamma_{d,\\max}$, specifies lift thickness and roller type, and performs field sand-cone checks to accept or reject earthwork lifts.',
         humanProblemSolvedFa:
-          'جلوگیری از فرونشست آسفالت بزرگراه‌ها، ترک‌خوردگی پی سوله‌های روی خاکریزی و نشت آب از بدنه سدهای خاکی.',
+          'جلوگیری از فرونشست آسفالت بزرگراه‌ها، ترک‌خوردگی پی سوله‌های روی خاک‌ریزی و نشت آب از بدنه سدهای خاکی.',
         humanProblemSolvedEn:
           'Prevents highway pavement rutting, warehouse slab cracking on engineered fills, and embankment dam seepage failures.',
         realProjectAppsFa: [
@@ -1239,7 +1239,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         },
         {
           formulaIndex: 2,
-          derivationFa: 'در آزمایش مخروط ماسه (`ASTM D1556`) حجم چاله نامنظم خاکبرداری‌شده را با پرکردن کامل آن توسط ماسه یکنواخت کالیبره‌شده (با چگالی ثابت $\\rho_{\\text{sand}}$) اندازه می‌گیرند. پس از کسر وزن ماسه محبوس در قیف و سینی پایه، وزن خالص ماسه درون چاله تقسیم بر $\\rho_{\\text{sand}}$ حجم دقیق چاله را می‌دهد.',
+          derivationFa: 'در آزمایش مخروط ماسه (`ASTM D1556`) حجم چاله نامنظم خاک‌برداری‌شده را با پرکردن کامل آن توسط ماسه یکنواخت کالیبره‌شده (با چگالی ثابت $\\rho_{\\text{sand}}$) اندازه می‌گیرند. پس از کسر وزن ماسه محبوس در قیف و سینی پایه، وزن خالص ماسه درون چاله تقسیم بر $\\rho_{\\text{sand}}$ حجم دقیق چاله را می‌دهد.',
           derivationEn: 'Because field excavation holes have irregular walls, calibrated uniform Ottawa sand fills the cavity; subtracting funnel/plate tare yields exact hole volume $V_{\\text{hole}}$.',
           assumptionsFa: ['عدم لرزش و ارتعاش تجهیزات مجاور (مثل عبور بیل مکانیکی) حین ریزش ماسه کالیبره در چاله.'],
           assumptionsEn: ['Zero nearby roller or heavy machinery vibration while sand settles into the test cavity.'],
@@ -1534,7 +1534,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Orthogonal seepage flow net beneath a sheet pile displaying flow channels $N_f$, equipotential drops $N_d$, and toe exit gradient zone.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_seepage_dam_flow.jpg',
+        src: '/images/lessons/geo_seepage_dam_flow.webp',
         kind: 'cross_section',
         titleFa: 'برش مهندسی جریان تراوش زیر سد خاکی و دیواره آب‌بند با شبکه جریان و پیزومترها',
         titleEn: 'Cutaway of Earth Dam Seepage Flow Net, Sheet-Pile Cutoff & Piezometer Monitoring',
@@ -2001,7 +2001,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Depth variation of total stress $\\sigma_v$, pore pressure $u$ (positive below GWT, negative in capillary zone), and effective stress $\\sigma\'_v$.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_seepage_dam_flow.jpg',
+        src: '/images/lessons/geo_seepage_dam_flow.webp',
         kind: 'cross_section',
         titleFa: 'تأثیر فشار آب منفذی و پیزومتری بر تنش مؤثر توده خاک و گرادیان خروجی',
         titleEn: 'Piezometric Head, Pore Water Pressure & Effective Stress Reduction in Seepage Zones',
@@ -2477,7 +2477,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Double-drained clay stratum ($H_{dr} = H/2$) and $e\\text{–}\\log_{10}\\sigma\'$ consolidation curve with slopes $C_s$ and $C_c$.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_soil_lab_triaxial.jpg',
+        src: '/images/lessons/geo_soil_lab_triaxial.webp',
         kind: 'lab_setup',
         titleFa: 'حلقه برنجی تحکیم ادومتر (`ASTM D2435`) و سلول فشار آزمایشگاهی رس',
         titleEn: 'Brass Oedometer Consolidation Ring (`ASTM D2435`) & Laboratory Triaxial Cell',
@@ -2735,7 +2735,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
           contextEn: 'Hypothetical coastal bridge approach embankment over $8.0\\;\\text{m}$ saturated soft alluvial clay',
           isHypothetical: true,
           standardBasis: 'FHWA GEC / اصول بهسازی با پیش‌بارگذاری و زهکش‌های قائم (`PVD`) + مبحث ۷',
-          problemFa: 'برای رسیدن جاده به تراز عرشه پلِ مستقر روی شمع، باید خاکریزی به ارتفاع $4.5\\;\\text{m}$ اجرا شود. پیش‌بینی اولیه ادومتر نشان داد رس نرم بدون بهسازی طی ۱۲ سال حدود $420\\;\\text{mm}$ نشست می‌کند و سبب ایجاد «پله خطرناک ورودی پل» و برش آسفالت خواهد شد.',
+          problemFa: 'برای رسیدن جاده به تراز عرشه پلِ مستقر روی شمع، باید خاک‌ریزی به ارتفاع $4.5\\;\\text{m}$ اجرا شود. پیش‌بینی اولیه ادومتر نشان داد رس نرم بدون بهسازی طی ۱۲ سال حدود $420\\;\\text{mm}$ نشست می‌کند و سبب ایجاد «پله خطرناک ورودی پل» و برش آسفالت خواهد شد.',
           problemEn: 'A $4.5\\;\\text{m}$ bridge approach fill over soft clay faced $420\\;\\text{mm}$ predicted consolidation over 12 years—threatening a severe bridge-end bump against pile-supported abutments.',
           solutionSummaryFa: 'به‌جای شمع‌کوبی پرهزینه زیر کل طول جاده، پیمانکار یک بستر زهکش شنی به ضخامت $0.5\\;\\text{m}$ پهن کرد، شبکه مثلثی **فتیله‌های زهکش پیش‌ساخته (`PVD`)** به فاصله $1.4\\;\\text{m}$ کوبید و خاکریز را به‌صورت پله‌ای همراه با **$1.2\\;\\text{m}$ سربار موقت اضافه (`Surcharge`)** اجرا کرد. با پایش هفتگی صفحه‌های نشست‌سنج و پیزومتر، ظرف **۴٫۵ ماه** به معادل $105\\%$ نشست طرح رسیدند؛ پس از برداشتن خاکریز اضافی، نشست پس از آسفالت‌ریزی به کمتر از $20\\;\\text{mm}$ در کل عمر بزرگراه محدود شد.',
           solutionSummaryEn: 'Instead of costly piled embankments, engineers laid a $0.5\\;\\text{m}$ sand drainage blanket, drove triangular `PVD` wick drains at $1.4\\;\\text{m}$ spacing, and staged the fill with $1.2\\;\\text{m}$ temporary over-surcharge. Settlement plates and piezometers confirmed full pre-consolidation in $4.5\\;\\text{months}$, restricting post-paving settlement under $20\\;\\text{mm}$.',
@@ -2951,7 +2951,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Mohr–Coulomb shear wedge and critical failure plane inclination $\\theta_f = 45^\\circ \\pm \\phi\'/2$.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_soil_lab_triaxial.jpg',
+        src: '/images/lessons/geo_soil_lab_triaxial.webp',
         kind: 'lab_setup',
         titleFa: 'دستگاه آزمایش سه‌محوری (`Triaxial UU/CU/CD`) با محفظه شفاف و حسگرهای فشار منفذی',
         titleEn: 'Acrylic Triaxial Compression Cell (`UU/CU/CD`) with Pore-Pressure Transducers',
@@ -3262,7 +3262,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
           category: 'quiz',
           categoryFa: 'آزمون پایان فصل',
           categoryEn: 'Chapter End Quiz',
-          questionFa: 'برای محاسبه ظرفیت باربری فوری خاکریزِ احداث‌شده در چند روز روی رس نرم اشباع (فاز ۱) و تحلیل پایداری درازمدت شیروانی خاکبرداری دائمی در رس (فاز ۲)، به ترتیب کدام آزمایش/پارامتر انتخاب می‌شود؟',
+          questionFa: 'برای محاسبه ظرفیت باربری فوری خاکریزِ احداث‌شده در چند روز روی رس نرم اشباع (فاز ۱) و تحلیل پایداری درازمدت شیروانی خاک‌برداری دائمی در رس (فاز ۲)، به ترتیب کدام آزمایش/پارامتر انتخاب می‌شود؟',
           questionEn: 'Select the proper strength parameters for (Phase 1) rapid multi-day embankment construction over saturated soft clay, and (Phase 2) long-term permanent clay cut-slope stability:',
           optionsFa: [
             'فاز ۱: مقاومت زهکشی‌نشده $s_u$ (`UU/CU`) — فاز ۲: پارامترهای مؤثر $c\', \\phi\'$ (`CD` یا `CU` با $\\Delta u$)',
@@ -3433,7 +3433,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Boring subsurface profile ($H_1$ above `GWT` and $H_2$ saturated below) showing total stress $\\sigma_v$, pore pressure $u$, and effective overburden $\\sigma\'_v$ used in `SPT` $C_N$ and `CPTu` $q_{\\text{net}}$.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_soil_lab_triaxial.jpg',
+        src: '/images/lessons/geo_soil_lab_triaxial.webp',
         kind: 'lab_setup',
         titleFa: 'تکمیل گمانه‌زنی صحرایی با آزمایش‌های آزمایشگاهی کنترل شاخص و مقاومت نمونه‌های مغزه',
         titleEn: 'Bridging Subsurface Borehole Sampling with Laboratory Index & Triaxial Verification',
@@ -3900,7 +3900,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Rankine failure wedge ($45^\\circ + \\phi\'/2$), trapezoidal active pressure diagram with surcharge, and resultant $P_a$ on a cantilever wall.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_urban_excavation_shoring.jpg',
+        src: '/images/lessons/geo_urban_excavation_shoring.webp',
         kind: 'cross_section',
         titleFa: 'برش واقعی گود شهری و سازه نگهبان تحت فشار جانبی خاک و سربار ساختمان مجاور',
         titleEn: 'Urban Retention Wall Under Lateral Earth Thrust & Adjacent Building Surcharge',
@@ -4379,7 +4379,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Lateral earth wedge and thrust basis shared across retaining walls (`GT-309`) and multi-level braced/nailed/anchored urban excavations (`GT-310`).',
     visualFigures: [
       {
-        src: '/images/lessons/geo_urban_excavation_shoring.jpg',
+        src: '/images/lessons/geo_urban_excavation_shoring.webp',
         kind: 'cross_section',
         titleFa: 'دیواره شاتکریت، میخکوبی چندترازه، انکراژ پیش‌تنیده و شمع سرباز کنار بناهای مجاور',
         titleEn: 'Multi-Level Grouted Soil Nailing, Prestressed Tiebacks & Soldier-Pile Urban Shoring',
@@ -4443,7 +4443,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         'Excavation bracing, Terzaghi–Peck apparent pressures, soil nailing, tiebacks, basal heave, and `MSE` wall checks follow **Iranian Mabhath 7 (4th Ed.)**, open **FHWA GEC-7 / GEC-11** manuals, `Terzaghi–Peck–Mesri (1996)`, and `Bowles (1996)`.',
       beginnerOrientation: {
         whatAndWhyFa:
-          'وقتی وسط یک شهر شلوغ بین دو ساختمان ۵ طبقه، چاله‌ای به عمق ۱۰ متر برای ساخت پارکینگ زیرزمینی حفر می‌کنید، دیگر جایی برای ساخت دیوار حائل با پاشنه بزرگ یا خاکریزی پشت دیوار وجود ندارد! **پایدارسازی گود (`Excavation Support`)** یعنی نگه‌داشتن دیواره قائم خاک هم‌زمان با پایین‌رفتن بیل مکانیکی با میخکوبی، کابل کششی (`Tieback`) یا شمع و استرات، بدون آنکه ساختمان همسایه حتی چند میلی‌متر نشست کند.',
+          'وقتی وسط یک شهر شلوغ بین دو ساختمان ۵ طبقه، چاله‌ای به عمق ۱۰ متر برای ساخت پارکینگ زیرزمینی حفر می‌کنید، دیگر جایی برای ساخت دیوار حائل با پاشنه بزرگ یا خاک‌ریزی پشت دیوار وجود ندارد! **پایدارسازی گود (`Excavation Support`)** یعنی نگه‌داشتن دیواره قائم خاک هم‌زمان با پایین‌رفتن بیل مکانیکی با میخکوبی، کابل کششی (`Tieback`) یا شمع و استرات، بدون آنکه ساختمان همسایه حتی چند میلی‌متر نشست کند.',
         whatAndWhyEn:
           'Digging a $10\\;\\text{m}$-deep basement pit tightly sandwiched between occupied city buildings leaves zero room for wide cantilever wall heels. **Urban Excavation Support** uses top-down struts, grouted soil nails, or prestressed tiebacks to freeze surrounding ground in place as digging deepens.',
         whatEngineerDoesFa:
@@ -4857,7 +4857,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'General shear failure zones beneath a shallow footing ($B, D_f$), stress bulb influence, and water-table / eccentric effective-width effects.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_shallow_mat_foundation.jpg',
+        src: '/images/lessons/geo_shallow_mat_foundation.webp',
         kind: 'field_photo',
         titleFa: 'آرماتوربندی شبکه دوطرفه پی گسترده بتنی روی بتن مگر با میلگرد انتظار ستون‌ها و سامانه زهکشی',
         titleEn: 'Reinforced Concrete Mat Foundation Rebar Grid, Column Dowels & Perimeter Dewatering',
@@ -4942,7 +4942,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         ],
         everydayExamplesFa: [
           'فروبردن چکش یا پاشنه کفش در ماسه مرطوب کنار ساحل: زیر لبه پاشنه، خاک کناره‌ها کمی به بالا و بغل پُف می‌کند — دقیقاً همان مکانیزم **گوه شکست عمومی ترزاقی**!',
-          'قایق بزرگ اقیانوس‌پیما که هزاران تن بار حمل می‌کند اما روی آب غرق نمی‌شود چون وزن آبِ جابه‌جاشده با حجم بدنه قایق جبران شده — دقیقاً منطق **پی گسترده جبرانی (`Compensated Mat`)** در خاکبرداری عمیق!',
+          'قایق بزرگ اقیانوس‌پیما که هزاران تن بار حمل می‌کند اما روی آب غرق نمی‌شود چون وزن آبِ جابه‌جاشده با حجم بدنه قایق جبران شده — دقیقاً منطق **پی گسترده جبرانی (`Compensated Mat`)** در خاک‌برداری عمیق!',
         ],
         everydayExamplesEn: [
           'Pressing a wooden block into damp sand pushes small sand mounds up along both sides—the exact geometry of Terzaghi’s **general shear wedge**!',
@@ -5100,7 +5100,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
           assumptionsFa: ['بارگذاری سریع زهکشی‌نشده برای کنترل باربری برشی پی گسترده ($s_c = 1 + 0.2\\frac{B}{L}, d_c = 1 + 0.2\\frac{D_f}{B}$)؛ در پروژه واقعی نشست تحکیمی بلندمدت نیز به $S_e$ افزوده می‌شود.'],
           assumptionsEn: ['Short-term undrained clay bearing check ($s_c = 1 + 0.2 B/L, d_c = 1 + 0.2 D_f/B$); long-term consolidation adds to $S_e$ when applicable.'],
           steps: [
-            { fa: 'گام ۱: فشار کل، اثر جبرانی خاکبرداری ($\\gamma D_f$) و فشار خالص اعمالی:', en: 'Step 1: Gross contact stress, overburden compensation relief, and net applied pressure:', latex: 'q_{\\text{gross}} = \\frac{48{,}000}{16\\times 20} = 150.0\\;\\text{kPa}, \\quad q_{\\text{relief}} = 19.2(3.0) = 57.6\\;\\text{kPa} \\implies q_{\\text{net}} = 150.0 - 57.6 = 92.4\\;\\text{kPa}' },
+            { fa: 'گام ۱: فشار کل، اثر جبرانی خاک‌برداری ($\\gamma D_f$) و فشار خالص اعمالی:', en: 'Step 1: Gross contact stress, overburden compensation relief, and net applied pressure:', latex: 'q_{\\text{gross}} = \\frac{48{,}000}{16\\times 20} = 150.0\\;\\text{kPa}, \\quad q_{\\text{relief}} = 19.2(3.0) = 57.6\\;\\text{kPa} \\implies q_{\\text{net}} = 150.0 - 57.6 = 92.4\\;\\text{kPa}' },
             { fa: 'گام ۲: ظرفیت باربری خالص نهایی رس اشباع و ضریب اطمینان برشی:', en: 'Step 2: Net ultimate clay bearing capacity and safety factor:', latex: 's_c = 1 + 0.2\\!\\left(\\frac{16}{20}\\right) = 1.16, \\; d_c = 1 + 0.2\\!\\left(\\frac{3}{16}\\right) = 1.0375 \\implies q_{nu} = 85(5.14)(1.16)(1.0375) = 525.8\\;\\text{kPa}, \\; FS_{\\text{net}} = \\frac{525.8}{92.4} = 5.69 \\ge 3.0' },
             { fa: 'گام ۳: نشست الاستیک فوری و مقایسه مدول بستر واقعی پی گسترده با فرمول پی کوچک:', en: 'Step 3: Immediate settlement $S_e$ and true mat $k_s$ vs. Bowles small-footing shortcut:', latex: 'S_e = 92.4(16.0)\\frac{1 - 0.45^2}{32{,}000}(1.05) = 0.0387\\;\\text{m} = 38.7\\;\\text{mm}, \\qquad k_{s,\\text{mat}} = \\frac{92.4}{0.0387} = 2388\\;\\text{kN/m}^3 \\;\\text{vs.}\\; 40(3)(175.3) = 21{,}032\\;\\text{kN/m}^3' },
           ],
@@ -5350,7 +5350,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Single-pile load transfer via shaft skin friction $Q_s$ along upper strata and end bearing $Q_p$ into competent bearing stratum.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_pile_foundation_site.jpg',
+        src: '/images/lessons/geo_pile_foundation_site.webp',
         kind: 'cross_section',
         titleFa: 'برش کامل اجرای شمع درجا (دستگاه حفاری، قفسه آرماتور، سرشمع) و جک بارگذاری استاتیکی',
         titleEn: 'Deep Bored Pile Construction (Auger Rig, Rebar Cage, Cap) & Static Load Test Frame',
@@ -5358,7 +5358,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         captionEn: 'Cutaway illustrating soft overburden above a dense bearing stratum, auger drilling, rebar cage lowering, pile cap, and hydraulic load test reaction frame.',
       },
       {
-        src: '/images/lessons/geo_shallow_mat_foundation.jpg',
+        src: '/images/lessons/geo_shallow_mat_foundation.webp',
         kind: 'field_photo',
         titleFa: 'آرماتوربندی سرشمع‌ها و دال پی گسترده متکی بر شمع (`Piled Raft Foundation`)',
         titleEn: 'Pile Cap / Piled-Raft Heavy Rebar Mat & Column Starter Dowel Detailing',
@@ -5759,7 +5759,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
           contextEn: 'Highway bridge abutment supported on piles through $12\\;\\text{m}$ soft coastal clay into dense sand behind a newly placed $4\\;\\text{m}$ approach embankment.',
           isHypothetical: true,
           standardBasis: 'FHWA GEC-12 & Mabhath 7 (Downdrag Mitigation)',
-          problemFa: 'طراح اولیه فقط ظرفیت باربری تک‌شمع را بدون لحاظ خاکریز محاسبه کرده بود. شش ماه پس از خاکریزی، تحکیم لایه رس نرم اطراف کوله باعث ایجاد کشش منفی $Q_{nf}$ روی شمع‌ها شد و نشست و دوران کوله به بیش از $85\\;\\text{mm}$ رسید.',
+          problemFa: 'طراح اولیه فقط ظرفیت باربری تک‌شمع را بدون لحاظ خاکریز محاسبه کرده بود. شش ماه پس از خاک‌ریزی، تحکیم لایه رس نرم اطراف کوله باعث ایجاد کشش منفی $Q_{nf}$ روی شمع‌ها شد و نشست و دوران کوله به بیش از $85\\;\\text{mm}$ رسید.',
           problemEn: 'Initial design checked single-pile capacity without approach-fill consolidation. Within six months of embankment placement, soft clay settlement induced severe downdrag $Q_{nf}$, causing over $85\\;\\text{mm}$ abutment settlement and rotation.',
           solutionSummaryFa: 'در بازطراحی بخش توسعه‌یافته: (۱) اجرای پیش‌بارگذاری و زهکش فتیله‌ای (`PVD`) پیش از کوبیدن شمع‌ها برای تکمیل $90\\%$ نشست خاکریز؛ (۲) پوشش قیری/آستردار (`Bitumen Slip Coating`) شمع‌های کوبشی در محدوده $12\\;\\text{m}$ رس نرم برای کاهش $75\\%$ ضریب اصطکاک منفی؛ و (۳) افزودن طول نفوذ شمع در ماسه متراکم زیرین با کنترل آزمایش بارگذاری `PDA`.',
           solutionSummaryEn: 'Remedial design combined (1) pre-emanking with `PVD` wick drains prior to piling, (2) bitumen slip coating across the $12\\;\\text{m}$ clay zone to cut downdrag by $75\\%$, and (3) deeper socket penetration into dense sand verified by `PDA` load tests.',
@@ -6004,7 +6004,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Circular limit-equilibrium slip surface divided into vertical slices showing phreatic groundwater line, slice weights $W_i$, base angle $\\alpha_i$, and Bishop/Fellenius formulation.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_slope_stability_slices.jpg',
+        src: '/images/lessons/geo_slope_stability_slices.webp',
         kind: 'cross_section',
         titleFa: 'برش کامل لغزش دایره‌ای شیروانی و روش‌های مهندسی تثبیت (پله‌گذاری، زهکش افقی و برم سنگی)',
         titleEn: 'Circular Slope Failure Slices & Integrated Stabilization (Benching, Sub-Drains & Toe Berm)',
@@ -6014,7 +6014,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     ],
     commonMistakesFa: [
       'نادیده گرفتن ترک کششی پر از آب در تاج شیروانی که هم نیروی افقی رانشی $\\frac{1}{2}\\gamma_w z_c^2$ وارد می‌کند و هم طول مقاوم چسبندگی را می‌برد.',
-      'تعمیم دادن ایمنی کوتاه‌مدت ترانشه رسی ($s_u$ بلافاصله پس از خاکبرداری) به پایداری بلندمدت؛ در ترانشه‌ها مکش منفذی منفی به‌تدریج زایل شده و باید با $c\', \\phi\'$ بلندمدت چک شود.',
+      'تعمیم دادن ایمنی کوتاه‌مدت ترانشه رسی ($s_u$ بلافاصله پس از خاک‌برداری) به پایداری بلندمدت؛ در ترانشه‌ها مکش منفذی منفی به‌تدریج زایل شده و باید با $c\', \\phi\'$ بلندمدت چک شود.',
       'اجرای پوشش بتنی (شاتکریت) بدون تعبیه سوراخ‌های زهکش (`Weep Holes`) روی دامنه؛ مسدود شدن زهکش باعث حبس آب و واژگونی کل پوسته بتنی می‌شود!',
     ],
     commonMistakesEn: [
@@ -6024,7 +6024,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     ],
     practicalNotesFa: [
       'در طراحی شیروانی‌ها، بیشاپ ساده‌شده معمولاً چند درصد بالاتر و دقیق‌تر از فلینیوس است؛ برای جست‌وجوی سریع دایره بحرانی با کمترین $FS$ از نرم‌افزارهای `SLOPE/W` یا `Slide2` استفاده شده و تک‌دایره بحرانی با دست (`Check-Calc`) راستی‌آزمایی می‌شود.',
-      'حفر ترانشه یا جاده در پایین‌دست (پاشنه) یک دامنه قدیمی‌ترین عامل تحریک زمین‌لغزه‌های خاموش (`Ancient Landslides`) است؛ هرگز پاشنه دامنه را پیش از کنترل تکیه‌گاه موقت خاکبرداری نکنید.',
+      'حفر ترانشه یا جاده در پایین‌دست (پاشنه) یک دامنه قدیمی‌ترین عامل تحریک زمین‌لغزه‌های خاموش (`Ancient Landslides`) است؛ هرگز پاشنه دامنه را پیش از کنترل تکیه‌گاه موقت خاک‌برداری نکنید.',
     ],
     practicalNotesEn: [
       'Use `SLOPE/W` or `Slide2` (`Bishop` / `Morgenstern–Price`) to search thousands of trial circles, then verify the governing slip circle by hand calculation.',
@@ -6580,7 +6580,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Seismic liquefaction in untreated loose sand ($r_u \\to 1$, sand boils & tilt) contrasted with vibro-stone columns reducing cyclic stress demand ($K_G$) and providing radial drainage.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_seismic_liquefaction_stone_col.jpg',
+        src: '/images/lessons/geo_seismic_liquefaction_stone_col.webp',
         kind: 'cross_section',
         titleFa: 'برش مهندسی مقایسه ساختگاه روانگرا (فواره ماسه‌ای و نشست ساختمان) در برابر بهسازی با ستون‌های سنگی و زهکش فتیله‌ای',
         titleEn: 'Seismic Liquefaction Damage vs. Vibro-Stone Column & Wick-Drain Ground Improvement',
@@ -7069,10 +7069,10 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     introductionEn:
       'Modern geotechnical practice integrates field borings, laboratory shear/oedometer parameters, and numerical modeling in `PLAXIS 2D/3D`, `GeoStudio (SEEP/W + SLOPE/W)`, `Rocscience Slide2/RS2`, `LPILE`, and `CSI SAFE`. Yet numerical tools obey "Garbage In, Garbage Out": a single wrong stiffness ratio or boundary condition yields colorful but unsafe plots. This capstone chapter masters constitutive model calibration, hand-calculation verification gates, and **5 integrated civil engineering projects** uniting all skills from `GT-301` through `GT-314`.',
     conceptualExplanationFa: [
-      'قانون شماره ۱ نرم‌افزار ژئوتکنیک: روش **تعادل حدی (`LEM` — مثل `SLOPE/W` و `Slide2`)** فقط ضریب اطمینان تعادلی $FS$ را روی دایره‌های لغزش از پیش فرض‌شده محاسبه می‌کند و **هیچ اطلاعاتی درباره تغییرشکل، نشست یا جابه‌جایی دیواره به ما نمی‌دهد**! در مقابل، روش **اجزای محدود (`FEM` — مثل `PLAXIS` و `RS2`)** کل زمین را به هزاران المان مثلثی می‌شکند، رابطه تنش–کرنش خاک را در هر مرحله خاکبرداری و پیش‌تنیدگی انکر حل می‌کند و بدون نیاز به حدس دایره لغزش، هم جابه‌جایی میلی‌متری $\\delta_h$ و هم سطح شکست واقعی را با کاهش تدریجی $\\phi\\text{–}c$ (`SSR`) کشف می‌کند.',
+      'قانون شماره ۱ نرم‌افزار ژئوتکنیک: روش **تعادل حدی (`LEM` — مثل `SLOPE/W` و `Slide2`)** فقط ضریب اطمینان تعادلی $FS$ را روی دایره‌های لغزش از پیش فرض‌شده محاسبه می‌کند و **هیچ اطلاعاتی درباره تغییرشکل، نشست یا جابه‌جایی دیواره به ما نمی‌دهد**! در مقابل، روش **اجزای محدود (`FEM` — مثل `PLAXIS` و `RS2`)** کل زمین را به هزاران المان مثلثی می‌شکند، رابطه تنش–کرنش خاک را در هر مرحله خاک‌برداری و پیش‌تنیدگی انکر حل می‌کند و بدون نیاز به حدس دایره لغزش، هم جابه‌جایی میلی‌متری $\\delta_h$ و هم سطح شکست واقعی را با کاهش تدریجی $\\phi\\text{–}c$ (`SSR`) کشف می‌کند.',
       'چرا مدل ساده `Mohr–Coulomb (MC)` برای گودبرداری عمیق خطرناک/اشتباه است؟ مدل `MC` یک مدول الاستیسیته $E$ ثابت برای بارگذاری و باربرداری فرض می‌کند. وقتی خاک داخل گودبرداری را برمی‌دارید (باربرداری)، خاک واقعی سفتی بسیار بیشتری ($E_{\\text{ur}} \\approx 3 E_{50}$) نشان می‌دهد! به همین دلیل `MC` کف گود را به‌شدت بالا آورده (تورم کاذب کف گود) و لنگر شمع نگهبان را اشتباه می‌خواند. راه‌حل استاندارد در پروژه‌های شهری، مدل **سخت‌شونده (`Hardening Soil / HS`)** با سه سختی $E_{50}^{\\text{ref}}$ (برش سه‌محوری)، $E_{\\text{oed}}^{\\text{ref}}$ (ادومتر) و $E_{\\text{ur}}^{\\text{ref}}$ (باربرداری/بارگذاری مجدد) است.',
       'چگونه نرم‌افزار `PLAXIS` ضریب اطمینان $FS$ را حساب می‌کند؟ این روش **کاهش مقاومت برشی (`Phi–c Reduction` یا `SSR`)** نام دارد: نرم‌افزار به‌طور پیوسته پارامترهای $c\'$ و $\\tan\\phi\'$ کل توده خاک را بر یک ضریب فزاینده $\\sum M_{sf}$ تقسیم می‌کند تا زمانی که سازه خاکی در مش ناپایدار شود و گسیختگی کل رخ دهد. مقدار نهایی $\\sum M_{sf}$ در لحظه گسیختگی، دقیقاً معادل ضریب اطمینان تعادل حدی (`FS_Bishop`) است.',
-      'چهار خطای مرگبار در مدل‌سازی عددی و راستی‌آزمایی ۵ پروژه جامع: (۱) باز نگه‌داشتن مرزهای جانبی نزدیک گود ($L_{\\text{model}} < 3H$ باعث قفل‌شدگی مش می‌شود)؛ (۲) نادیده گرفتن مرحله صفر تنش ژئواستاتیک اولیه (`K_0 Procedure`) پیش از خاکبرداری؛ (۳) وارد کردن `E_{50}` به‌جای `k_s` یا فراموش کردن ضریب کاهش جداره (`R_{\\text{inter}} \\approx 0.65\\text{–}0.80`) در تماس دیوار و خاک؛ و (۴) نداشتن کنترل دستی `Hand Check` از روابط `GT-301..314` پیش از صدور نقشه اجرایی.',
+      'چهار خطای مرگبار در مدل‌سازی عددی و راستی‌آزمایی ۵ پروژه جامع: (۱) باز نگه‌داشتن مرزهای جانبی نزدیک گود ($L_{\\text{model}} < 3H$ باعث قفل‌شدگی مش می‌شود)؛ (۲) نادیده گرفتن مرحله صفر تنش ژئواستاتیک اولیه (`K_0 Procedure`) پیش از خاک‌برداری؛ (۳) وارد کردن `E_{50}` به‌جای `k_s` یا فراموش کردن ضریب کاهش جداره (`R_{\\text{inter}} \\approx 0.65\\text{–}0.80`) در تماس دیوار و خاک؛ و (۴) نداشتن کنترل دستی `Hand Check` از روابط `GT-301..314` پیش از صدور نقشه اجرایی.',
     ],
     conceptualExplanationEn: [
       'Rule #1 of geotech software: **Limit Equilibrium (`LEM` — `SLOPE/W`, `Slide2`)** checks static force/moment equilibrium along prescribed failure geometries and **predicts zero deformations**, whereas **Finite Element (`FEM` — `PLAXIS`, `RS2`)** solves continuum stress-strain steps across excavation/dewatering stages to yield both real wall deflections $\\delta_h$ and emergent slip bands.',
@@ -7159,7 +7159,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
     diagramCaptionEn: 'Finite element mesh schematic (`Hardening Soil` deep braced cut) paired with the 5-project integrated capstone matrix and mandatory hand-check verification gate.',
     visualFigures: [
       {
-        src: '/images/lessons/geo_software_fem_mesh.jpg',
+        src: '/images/lessons/geo_software_fem_mesh.webp',
         kind: 'cross_section',
         titleFa: 'تحلیل المان محدود (`PLAXIS 2D`) گودبرداری عمیق با مش مثلثی و کانتور تغییرمکان جداره و انکرها',
         titleEn: '2D Finite Element Mesh & Displacement Contours for a Deep Anchored Urban Excavation (`PLAXIS`)',
@@ -7167,7 +7167,7 @@ export const FAC03_GEOTECH_LESSONS: Record<string, StandardUniversityLesson> = {
         captionEn: 'Refined triangular finite element mesh around a concrete diaphragm wall and multi-level pre-stressed tieback anchors showing coupled displacement contours and groundwater drawdown.',
       },
       {
-        src: '/images/lessons/geo_capstone_projects.jpg',
+        src: '/images/lessons/geo_capstone_projects.webp',
         kind: 'field_photo',
         titleFa: 'چشم‌انداز جامع ۵ پروژه پایانی دانشکده خاک و پی (برج روی پی شمع–گسترده، گود شهری، سد خاکی و ستون سنگی)',
         titleEn: 'Integrated 5-Project Geotechnical Capstone Panorama: Piled-Raft Tower, Shored Cut, Earth Dam & Stone Columns',

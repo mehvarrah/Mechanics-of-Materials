@@ -33,16 +33,17 @@ import {
   type FacultyId,
 } from '../data/university_faculties';
 import { CALCULATORS, type CalculatorId } from '../data/calculators_catalog';
-import { FAC12_VIRTUAL_LABS } from '../data/fac12_core_curriculum';
+import { FAC12_ACTIVE_VIRTUAL_LABS_COUNT } from '../lib/faculty_lessons_loader';
 import type { AnimationSceneId } from './StructuralAnimationStudio';
 import type { AssignmentTab } from './NativeAssignmentsView';
 import type { SpecialStructuresModeId } from '../lib/special_structures_calculator';
 import type { SeismicModeId } from '../lib/seismic_calculator';
 import type { WaterEnvModeId } from '../lib/water_env_calculator';
 
-import heroCampusImg from '../assets/images/hero_civil_campus_1796553683826.jpg';
-import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.jpg';
-import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.jpg';
+import heroCampusImg from '../assets/images/hero_civil_campus_1796553683826.webp';
+import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.webp';
+import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.webp';
+import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
 
 export interface HomeChapterSummary {
   id: string;
@@ -61,6 +62,7 @@ interface UniversityHomeViewProps {
   chapters: HomeChapterSummary[];
   totalModulesCount: number;
   onOpenFaculties: (facId?: string | null, lessonId?: string | null) => void;
+  onPrefetchFaculty?: (facId: string) => void;
   onOpenCivilIntro: () => void;
   onOpenIntro: () => void;
   onOpenChaptersOverview: () => void;
@@ -187,18 +189,22 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
         if (rafId || !isInView || document.visibilityState === 'hidden' || motionQuery?.matches) {
           return;
         }
+        const MIN_FRAME_INTERVAL_MS = 45; // ~22fps is visually smooth for an 8.3s sway cycle while cutting React/SVG CPU by ~65%
         last = performance.now();
         const step = (now: number) => {
           if (!isInView || document.visibilityState === 'hidden' || motionQuery?.matches) {
             rafId = 0;
             return;
           }
-          const dt = Math.min(0.08, (now - last) / 1000);
-          last = now;
-          setAnimPhase((p) => {
-            const nxt = p + dt * 0.12;
-            return nxt > 1 ? nxt - 1 : nxt;
-          });
+          const elapsedMs = now - last;
+          if (elapsedMs >= MIN_FRAME_INTERVAL_MS) {
+            const dt = Math.min(0.08, elapsedMs / 1000);
+            last = now;
+            setAnimPhase((p) => {
+              const nxt = p + dt * 0.12;
+              return nxt > 1 ? nxt - 1 : nxt;
+            });
+          }
           rafId = requestAnimationFrame(step);
         };
         rafId = requestAnimationFrame(step);
@@ -788,6 +794,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   chapters,
   totalModulesCount,
   onOpenFaculties,
+  onPrefetchFaculty,
   onOpenCivilIntro,
   onOpenIntro,
   onOpenChaptersOverview,
@@ -814,10 +821,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
   };
 
   const stats = useMemo(() => getFacultyStats(), []);
-  const activeMathLabsCount = useMemo(
-    () => FAC12_VIRTUAL_LABS.filter((l) => l.status === 'active').length,
-    []
-  );
+  const activeMathLabsCount = FAC12_ACTIVE_VIRTUAL_LABS_COUNT;
   const totalInteractiveLabs = CALCULATORS.length + activeMathLabsCount;
 
   const completedModulesCount = useMemo(
@@ -862,7 +866,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     scrollToSection('faculties-directory');
   };
 
-  const heroSrc = heroImgStage === 0 ? heroCampusImg : '/images/civil_campus_panorama.jpg';
+  const heroSrc = heroImgStage === 0 ? heroCampusImg : '/images/civil_campus_panorama.webp';
 
   const roadmapStages = useMemo(
     () =>
@@ -929,6 +933,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   ? 'نمای پانورامای پردیس مدرن دانشگاه دیجیتال مهندسی عمران و پل کابلی در گرگ‌ومیش'
                   : 'Twilight architectural panorama of the Digital University of Civil Engineering campus and cable-stayed bridge'
               }
+              {...getImageDeliveryAttrs('hero', 'panorama_16_9')}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgStage((s) => (s === 0 ? 1 : 2))}
               className="w-full h-full object-cover object-center hero-cinematic-drift"
@@ -960,6 +965,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
               <img
                 src={heroSrc}
                 alt=""
+                {...getImageDeliveryAttrs('hero', 'panorama_16_9')}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgStage((s) => (s === 0 ? 1 : 2))}
                 className={`w-full h-full object-cover object-[35%_center] ${
@@ -1439,6 +1445,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 key={`${facultyCluster}-${fac.id}`}
                 type="button"
                 onClick={() => onOpenFaculties(fac.id)}
+                onPointerEnter={() => onPrefetchFaculty?.(fac.id)}
+                onFocus={() => onPrefetchFaculty?.(fac.id)}
                 onPointerMove={handleIosCardPointerMove}
                 style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
                 className={`ios-entry-card ios-card-enter group text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] ${UNIFIED_FACULTY_HOVER} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer shadow-xs`}
@@ -1551,6 +1559,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                       ? 'تالار آزمایشگاه سازه و بارگذاری تیر بتنی با جک هیدرولیک'
                       : 'Modern structural engineering testing hall with hydraulic portal load frame'
                   }
+                  {...getImageDeliveryAttrs('card', 'panorama_16_9')}
                   referrerPolicy="no-referrer"
                   onError={() => setLabImgFailed(true)}
                   className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
@@ -1612,6 +1621,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                       ? 'پل کابلی دهانه بلند بر فراز دره در گرگ‌ومیش با نورپردازی طلایی'
                       : 'Modern cable-stayed concrete and steel bridge viaduct spanning a misty gorge at twilight'
                   }
+                  {...getImageDeliveryAttrs('card', 'panorama_16_9')}
                   referrerPolicy="no-referrer"
                   onError={() => setBridgeImgFailed(true)}
                   className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
