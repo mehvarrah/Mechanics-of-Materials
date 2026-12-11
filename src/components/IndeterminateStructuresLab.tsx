@@ -241,10 +241,10 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
         </div>
 
         <button
-          type="button"
-          onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-        >
+ type="button"
+ onClick={resetAll}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
         </button>
@@ -272,15 +272,15 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
           ] as const
         ).map((tab) => (
           <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-sky-700 border-sky-700 text-white shadow-sm'
-                : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
-            }`}
-          >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+ activeTab === tab.id
+ ? 'bg-sky-700 border-sky-700 text-white shadow-sm'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+ }`}
+ >
             <RichMathText text={uiLang === 'fa' ? tab.fa : tab.en} />
           </button>
         ))}
@@ -295,39 +295,39 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
           <div className="lg:col-span-5 space-y-3.5 bg-slate-50/70 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
             <div className="grid grid-cols-2 gap-2">
               <button
-                type="button"
-                onClick={() => {
-                  setFmMode('propped_udl');
-                  setFmSpan(6);
-                  setFmW(12);
-                  setFmP(0);
-                  setFmSettleB(0);
-                  setFmThermOrSettleC(0);
-                }}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                  fmMode === 'propped_udl'
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => {
+ setFmMode('propped_udl');
+ setFmSpan(6);
+ setFmW(12);
+ setFmP(0);
+ setFmSettleB(0);
+ setFmThermOrSettleC(0);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ fmMode === 'propped_udl'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'تیر گیردار-غلتک (Ds=1)' : 'Propped Cantilever (Ds=1)'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setFmMode('two_span_2redundant');
-                  setFmSpan(5);
-                  setFmW(10);
-                  setFmP(0);
-                  setFmSettleB(0);
-                  setFmThermOrSettleC(0);
-                }}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                  fmMode === 'two_span_2redundant'
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => {
+ setFmMode('two_span_2redundant');
+ setFmSpan(5);
+ setFmW(10);
+ setFmP(0);
+ setFmSettleB(0);
+ setFmThermOrSettleC(0);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ fmMode === 'two_span_2redundant'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'تیر ۳ دهانه (Ds=2)' : '3-Span Beam (Ds=2)'}
               </button>
             </div>
@@ -335,48 +335,48 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
             {/* Quick Presets */}
             <div className="flex flex-wrap gap-1.5">
               <button
-                type="button"
-                onClick={() => {
-                  setFmMode('propped_udl');
-                  setFmSpan(6);
-                  setFmW(12);
-                  setFmP(0);
-                  setFmEI(30000);
-                  setFmSettleB(0);
-                  setFmThermOrSettleC(0);
-                }}
-                className="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setFmMode('propped_udl');
+ setFmSpan(6);
+ setFmW(12);
+ setFmP(0);
+ setFmEI(30000);
+ setFmSettleB(0);
+ setFmThermOrSettleC(0);
+ }}
+ className="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'مثال مرجع w=12' : 'Benchmark w=12'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setFmMode('propped_udl');
-                  setFmSpan(6);
-                  setFmW(12);
-                  setFmP(0);
-                  setFmEI(30000);
-                  setFmSettleB(15);
-                  setFmThermOrSettleC(0);
-                }}
-                className="px-2 py-1 rounded-md text-[11px] font-bold bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setFmMode('propped_udl');
+ setFmSpan(6);
+ setFmW(12);
+ setFmP(0);
+ setFmEI(30000);
+ setFmSettleB(15);
+ setFmThermOrSettleC(0);
+ }}
+ className="px-2 py-1 rounded-md text-[11px] font-bold bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'نشست ΔB=15mm' : 'Settlement ΔB=15mm'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setFmMode('propped_udl');
-                  setFmSpan(6);
-                  setFmW(0);
-                  setFmP(0);
-                  setFmEI(30000);
-                  setFmSettleB(0);
-                  setFmThermOrSettleC(40);
-                }}
-                className="px-2 py-1 rounded-md text-[11px] font-bold bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setFmMode('propped_udl');
+ setFmSpan(6);
+ setFmW(0);
+ setFmP(0);
+ setFmEI(30000);
+ setFmSettleB(0);
+ setFmThermOrSettleC(40);
+ }}
+ className="px-2 py-1 rounded-md text-[11px] font-bold bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'گرادیان دمایی +40°C' : 'Thermal ΔT=+40°C'}
               </button>
             </div>
@@ -630,10 +630,10 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   </span>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => setFmQuizRevealed((v) => !v)}
-                  className="text-[11px] font-bold text-sky-700 dark:text-sky-400 underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => setFmQuizRevealed((v) => !v)}
+ className="text-[11px] font-bold text-sky-700 dark:text-sky-400 underline cursor-pointer"
+ >
                   {fmQuizRevealed
                     ? uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Answer'
                     : uiLang === 'fa' ? 'نمایش حل عددی' : 'Reveal Solution'}
@@ -653,10 +653,10 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   className="w-36 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-mono-tabular text-slate-900 dark:text-white"
                 />
                 <button
-                  type="button"
-                  onClick={() => setFmQuizChecked(true)}
-                  className="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold cursor-pointer hover:bg-teal-800"
-                >
+ type="button"
+ onClick={() => setFmQuizChecked(true)}
+ className="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold cursor-pointer hover:bg-teal-800"
+ >
                   {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check X₁'}
                 </button>
               </div>
@@ -814,15 +814,15 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
             <div className="space-y-1.5 pt-1">
               {pfRes.segments.map((seg) => (
                 <button
-                  key={seg.id}
-                  type="button"
-                  onClick={() => setSelectedPfSeg(seg.id)}
-                  className={`w-full text-start px-3 py-2 rounded-xl border font-bold cursor-pointer flex items-center justify-between ${
-                    selectedPfSeg === seg.id
-                      ? 'bg-sky-700 border-sky-700 text-white'
-                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ key={seg.id}
+ type="button"
+ onClick={() => setSelectedPfSeg(seg.id)}
+ className={`w-full text-start px-3 py-2 rounded-xl border font-bold cursor-pointer flex items-center justify-between ${
+ selectedPfSeg === seg.id
+ ? 'bg-sky-700 border-sky-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   <span>{uiLang === 'fa' ? seg.labelFa : seg.labelEn}</span>
                   <span dir="ltr" className="font-mono-tabular">
                     |M|max={seg.maxAbsMoment_kNm.toFixed(1)}
@@ -945,15 +945,15 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
               <div className="flex gap-1.5">
                 {(['fixed', 'pinned'] as const).map((st) => (
                   <button
-                    key={st}
-                    type="button"
-                    onClick={() => setHcSupA(st)}
-                    className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
-                      hcSupA === st
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={st}
+ type="button"
+ onClick={() => setHcSupA(st)}
+ className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
+ hcSupA === st
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     A: {st === 'fixed' ? (uiLang === 'fa' ? 'گیردار' : 'Fixed') : uiLang === 'fa' ? 'مفصلی' : 'Pinned'}
                   </button>
                 ))}
@@ -961,15 +961,15 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
               <div className="flex gap-1.5">
                 {(['fixed', 'pinned'] as const).map((st) => (
                   <button
-                    key={st}
-                    type="button"
-                    onClick={() => setHcSupD(st)}
-                    className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
-                      hcSupD === st
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={st}
+ type="button"
+ onClick={() => setHcSupD(st)}
+ className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer ${
+ hcSupD === st
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     D: {st === 'fixed' ? (uiLang === 'fa' ? 'گیردار' : 'Fixed') : uiLang === 'fa' ? 'مفصلی (۳/۴)' : 'Pinned (3/4)'}
                   </button>
                 ))}
@@ -1012,10 +1012,10 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   {uiLang === 'fa' ? `تعداد چرخه‌ها: ${hcCycles}` : `Cycles: ${hcCycles}`}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => setHcCycles((c) => (c >= 8 ? 1 : c + 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold cursor-pointer hover:bg-sky-800"
-                >
+ type="button"
+ onClick={() => setHcCycles((c) => (c >= 8 ? 1 : c + 1))}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold cursor-pointer hover:bg-sky-800"
+ >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'چرخه بعدی' : 'Next Cycle'}</span>
                 </button>
@@ -1137,10 +1137,10 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                 </span>
               </div>
               <button
-                type="button"
-                onClick={() => setHcRevealed((v) => !v)}
-                className="text-[11px] font-bold text-teal-700 dark:text-teal-400 underline cursor-pointer"
-              >
+ type="button"
+ onClick={() => setHcRevealed((v) => !v)}
+ className="text-[11px] font-bold text-teal-700 dark:text-teal-400 underline cursor-pointer"
+ >
                 {hcRevealed
                   ? uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Answer'
                   : uiLang === 'fa' ? 'نمایش فرمول چرخه ۱' : 'Reveal Cycle-1 Step'}
@@ -1177,10 +1177,10 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                 />
               </label>
               <button
-                type="button"
-                onClick={() => setHcChecked(true)}
-                className="px-3.5 py-1.5 rounded-lg bg-sky-700 text-white font-bold cursor-pointer hover:bg-sky-800"
-              >
+ type="button"
+ onClick={() => setHcChecked(true)}
+ className="px-3.5 py-1.5 rounded-lg bg-sky-700 text-white font-bold cursor-pointer hover:bg-sky-800"
+ >
                 {uiLang === 'fa' ? 'بررسی چرخه ۱' : 'Verify Cycle 1'}
               </button>
             </div>

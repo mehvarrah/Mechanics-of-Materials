@@ -378,15 +378,15 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                     const done = completedIds.includes(key);
                     return (
                       <button
-                        key={`${wk.week}-${mIdx}`}
-                        type="button"
-                        onClick={() => onOpenModule(ch.id, m, mIdx)}
-                        className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
-                          done
-                            ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
-                            : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42]'
-                        }`}
-                      >
+ key={`${wk.week}-${mIdx}`}
+ type="button"
+ onClick={() => onOpenModule(ch.id, m, mIdx)}
+ className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
+ done
+ ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                         {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3 h-3 text-[#D49A42]" />}
                         <span className="truncate max-w-[180px]">{getModTitle(ch.id, m, mIdx)}</span>
                       </button>
@@ -438,11 +438,11 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
               const catText = langMode === 'en' ? item.movie.category : translateCategory(item.movie.category);
               return (
                 <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
-                  className="ios-tab-press text-start uni-panel hover:border-[#D49A42] p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
-                >
+ key={item.key}
+ type="button"
+ onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
+ className="ios-tab-press text-start uni-panel hover:border-[#0A6CFF]/60 p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+ >
                   <div className="min-w-0 space-y-1">
                     <div className="uni-kicker">
                       {langMode === 'en' ? item.chTitleEn : item.chTitleFa} · {catText}
@@ -471,11 +471,11 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
             const done = completedIds.includes(item.key);
             return (
               <button
-                key={item.key}
-                type="button"
-                onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
-                className="ios-tab-press text-start uni-panel hover:border-[#D49A42] p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
-              >
+ key={item.key}
+ type="button"
+ onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
+ className="ios-tab-press text-start uni-panel hover:border-[#0A6CFF]/60 p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
+ >
                 <div className="min-w-0 space-y-1">
                   <div className="uni-kicker font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                     {item.isGame ? (uiLang === 'fa' ? 'بازی آموزشی' : 'Engineering Game') : uiLang === 'fa' ? 'چک‌پوینت مفهومی' : 'Concept Checkpoint'} ·{' '}
@@ -527,22 +527,22 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 </div>
 
                 <UniversityGlassButton
-                  size="md"
-                  material="clear"
-                  tint={0.35}
-                  onClick={() => handleResetExam()}
-                >
-                  <RefreshCw className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => handleResetExam()}
+ >
+                  <RefreshCw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
                   <span>{uiLang === 'fa' ? 'تست جدید' : 'New Test'}</span>
                 </UniversityGlassButton>
 
                 {!examSubmitted && activeExamQuestions.length > 0 && (
                   <UniversityGlassButton
-                    size="md"
-                    material="tinted"
-                    onClick={handleGradeExam}
-                    className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-                  >
+ size="md"
+ material="tinted"
+ onClick={handleGradeExam}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                     {uiLang === 'fa' ? 'ثبت و صدور کارنامه' : 'Grade & Report Card'}
                   </UniversityGlassButton>
                 )}
@@ -668,11 +668,11 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                   : 'No questions matched this exact chapter and tier filter. Switch tier to "All Tiers".'}
               </p>
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => setExamLevel('all')}
-                className="bg-[#173B59] text-white dark:bg-[#1F4E75] mx-auto"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => setExamLevel('all')}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1] mx-auto"
+ >
                 {uiLang === 'fa' ? 'نمایش همه سطوح' : 'Show All Tiers'}
               </UniversityGlassButton>
             </div>
@@ -726,20 +726,20 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                           const isAnswer = optIdx === q.answerIdx;
                           return (
                             <button
-                              key={optIdx}
-                              type="button"
-                              disabled={examSubmitted}
-                              onClick={() => setMcqAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                              className={`text-start p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default transition-colors ${
-                                examSubmitted && isAnswer
-                                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 font-semibold'
-                                  : examSubmitted && isSelected && !isAnswer
-                                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30'
-                                  : isSelected
-                                  ? 'border-teal-700 bg-teal-50 dark:bg-teal-950/30 font-semibold'
-                                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600'
-                              }`}
-                            >
+ key={optIdx}
+ type="button"
+ disabled={examSubmitted}
+ onClick={() => setMcqAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+ className={`text-start p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default transition-colors ${
+ examSubmitted && isAnswer
+ ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 font-semibold'
+ : examSubmitted && isSelected && !isAnswer
+ ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30'
+ : isSelected
+ ? 'border-teal-700 bg-teal-50 dark:bg-teal-950/30 font-semibold'
+ : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] hover:border-teal-600'
+ }`}
+ >
                               <span>
                                 <RichMathText
                                   text={langMode === 'bi' ? `${opt.fa} · ${opt.en}` : langMode === 'fa' ? opt.fa : opt.en}

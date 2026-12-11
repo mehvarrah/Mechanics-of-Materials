@@ -540,14 +540,14 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           {!embeddedInWorkshop && (
             <button
-              type="button"
-              onClick={handleToggleWorkshop5}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                ws5MarkedDone
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-              }`}
-            >
+ type="button"
+ onClick={handleToggleWorkshop5}
+ className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+ ws5MarkedDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>
                 {ws5MarkedDone
@@ -558,10 +558,10 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
           )}
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={onOpenCalculatorMode}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
-            >
+ type="button"
+ onClick={onOpenCalculatorMode}
+ className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}</span>
             </button>
@@ -575,15 +575,15 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
           const active = activeTab === tb.id;
           return (
             <button
-              key={tb.id}
-              type="button"
-              onClick={() => setActiveTab(tb.id)}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tb.id}
+ type="button"
+ onClick={() => setActiveTab(tb.id)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               {uiLang === 'fa' ? tb.labelFa : tb.labelEn}
             </button>
           );
@@ -828,18 +828,18 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
-                type="button"
-                onClick={resetWorkshop5}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] cursor-pointer"
-              >
+ type="button"
+ onClick={resetWorkshop5}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] cursor-pointer"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('بازنشانی داده‌ها', 'Reset')}</span>
               </button>
               <button
-                type="button"
-                onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer"
-              >
+ type="button"
+ onClick={handleExportCsv}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('دانلود CSV صورت‌وضعیت', 'Export Audit CSV')}</span>
               </button>
@@ -1458,11 +1458,11 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                       }
                       return (
                         <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setAnswers((prev) => ({ ...prev, [tc.id]: opt.id }))}
-                          className={`w-full text-start px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${cls}`}
-                        >
+ key={opt.id}
+ type="button"
+ onClick={() => setAnswers((prev) => ({ ...prev, [tc.id]: opt.id }))}
+ className={`w-full text-start px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${cls}`}
+ >
                           {uiLang === 'fa' ? opt.labelFa : opt.labelEn}
                         </button>
                       );

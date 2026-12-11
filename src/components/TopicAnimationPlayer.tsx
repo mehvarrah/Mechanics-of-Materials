@@ -1032,21 +1032,21 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
 
         <div className="flex items-center gap-2">
           <button
-            type="button"
-            onClick={() => setIsPlaying((v) => !v)}
-            className="px-3 py-1 rounded-lg font-semibold bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-1 cursor-pointer"
-          >
+ type="button"
+ onClick={() => setIsPlaying((v) => !v)}
+ className="px-3 py-1 rounded-lg font-semibold bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-1 cursor-pointer"
+ >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{isPlaying ? t('توقف', 'Pause') : t('پخش', 'Play')}</span>
           </button>
           <button
-            type="button"
-            onClick={() => {
-              resetCamTick.current += 1;
-              stateRef.current.resetTick = resetCamTick.current;
-            }}
-            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1 cursor-pointer"
-          >
+ type="button"
+ onClick={() => {
+ resetCamTick.current += 1;
+ stateRef.current.resetTick = resetCamTick.current;
+ }}
+ className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1 cursor-pointer"
+ >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t('دوربین', 'Reset')}</span>
           </button>
@@ -1073,10 +1073,10 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
       <div className="border-t border-slate-800 bg-[#0D1720] px-3.5 py-2">
         <div className="flex items-center justify-between gap-2 text-xs">
           <button
-            type="button"
-            onClick={() => setDockOpen((v) => !v)}
-            className="font-semibold text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer"
-          >
+ type="button"
+ onClick={() => setDockOpen((v) => !v)}
+ className="font-semibold text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer"
+ >
             <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400" />
             <span>{dockOpen ? t('بستن پنل کنترل', 'Hide Controls') : t('باز کردن پنل کنترل', 'Show Controls')}</span>
             {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
@@ -1108,13 +1108,13 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
               <span className="text-slate-400">{t('سرعت:', 'Speed:')}</span>
               {[0.5, 1, 1.6].map((sp) => (
                 <button
-                  key={sp}
-                  type="button"
-                  onClick={() => setSpeed(sp)}
-                  className={`px-2 py-1 rounded font-mono-tabular font-semibold cursor-pointer ${
-                    speed === sp ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-300'
-                  }`}
-                >
+ key={sp}
+ type="button"
+ onClick={() => setSpeed(sp)}
+ className={`px-2 py-1 rounded font-mono-tabular font-semibold cursor-pointer ${
+ speed === sp ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-300'
+ }`}
+ >
                   {sp}×
                 </button>
               ))}

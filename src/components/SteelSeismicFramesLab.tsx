@@ -333,10 +333,10 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
           </p>
         </div>
         <button
-          type="button"
-          onClick={resetActiveTab}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
+ type="button"
+ onClick={resetActiveTab}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{t('بازنشانی', 'Reset')}</span>
         </button>
@@ -348,15 +348,15 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
               <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{t(tab.fa, tab.en)}</span>
             </button>
@@ -374,36 +374,36 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               <div className="flex flex-wrap gap-1.5">
                 {(['SMF', 'IMF', 'OMF', 'SCBF', 'EBF', 'BRBF'] as SeismicSystemType[]).map((sys) => (
                   <button
-                    key={sys}
-                    type="button"
-                    onClick={() => setSysType(sys)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      sysType === sys
-                        ? 'bg-[#D49A42] text-[#173B59]'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#173B59]'
-                    }`}
-                  >
+ key={sys}
+ type="button"
+ onClick={() => setSysType(sys)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ sysType === sys
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     {sys}
                   </button>
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <button
-                  type="button"
-                  onClick={() => setDesignMethod(designMethod === 'LRFD' ? 'ASD' : 'LRFD')}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setDesignMethod(designMethod === 'LRFD' ? 'ASD' : 'LRFD')}
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {designMethod === 'LRFD' ? 'LRFD (α = 1.0)' : 'ASD (α = 1.6)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setApplyReduction((p) => !p)}
-                  className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                    applyReduction
-                      ? 'border-[#173B59] bg-[#173B59] text-white'
-                      : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => setApplyReduction((p) => !p)}
+ className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+ applyReduction
+ ? 'border-[#173B59] bg-[#0A6CFF] text-white'
+ : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {applyReduction ? t('تحلیل مستقیم 0.8τb فعال', 'Direct Analysis 0.8τb ON') : t('سختی اسمی 1.0EI', 'Nominal 1.0EI')}
                 </button>
               </div>
@@ -761,29 +761,29 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   ] as { id: HysteresisFuseType; label: string }[]
                 ).map((item) => (
                   <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setFuseType(item.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      fuseType === item.id
-                        ? 'bg-[#D49A42] text-[#173B59]'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={item.id}
+ type="button"
+ onClick={() => setFuseType(item.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ fuseType === item.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {item.label}
                   </button>
                 ))}
               </div>
               {fuseType !== 'SCBF_BRACE' && (
                 <button
-                  type="button"
-                  onClick={() => setCompareScbfOverlay((p) => !p)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                    compareScbfOverlay
-                      ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => setCompareScbfOverlay((p) => !p)}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+ compareScbfOverlay
+ ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200'
+ : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {compareScbfOverlay
                     ? t('مقایسه با حلقه کمانشی SCBF فعال', 'SCBF Buckling Overlay ON')
                     : t('نمایش مقایسه با SCBF', 'Show SCBF Overlay')}
@@ -954,16 +954,16 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                     { label: 'IPE 450', d: 450, tf: 14.6, tw: 9.4, zx: 1702 },
                   ].map((p) => (
                     <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => {
-                        setLinkDMm(p.d);
-                        setLinkTfMm(p.tf);
-                        setLinkTwMm(p.tw);
-                        setLinkZxCm3(p.zx);
-                      }}
-                      className="px-2 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-                    >
+ key={p.label}
+ type="button"
+ onClick={() => {
+ setLinkDMm(p.d);
+ setLinkTfMm(p.tf);
+ setLinkTwMm(p.tw);
+ setLinkZxCm3(p.zx);
+ }}
+ className="px-2 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                       {p.label}
                     </button>
                   ))}
@@ -1051,10 +1051,10 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   {t('ب) ضابطه ستون قوی ـ تیر ضعیف (SCWB)', 'B) Strong-Column / Weak-Beam (SCWB)')}
                 </h3>
                 <button
-                  type="button"
-                  onClick={() => setScwbNumBeams(scwbNumBeams === 2 ? 1 : 2)}
-                  className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setScwbNumBeams(scwbNumBeams === 2 ? 1 : 2)}
+ className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {scwbNumBeams === 2 ? t('گره داخلی (۲ تیر)', 'Interior Joint (2 Beams)') : t('گره خارجی (۱ تیر)', 'Exterior Joint (1 Beam)')}
                 </button>
               </div>
@@ -1118,10 +1118,10 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   {t('الف) مهاربندی پایداری ستون و تیر (AISC Appendix 6)', 'A) Stability Bracing (AISC Appendix 6)')}
                 </h3>
                 <button
-                  type="button"
-                  onClick={() => setBraceMethod(braceMethod === 'LRFD' ? 'ASD' : 'LRFD')}
-                  className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setBraceMethod(braceMethod === 'LRFD' ? 'ASD' : 'LRFD')}
+ className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {braceMethod}
                 </button>
               </div>
@@ -1153,12 +1153,12 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-700 dark:text-slate-300">{t('تیر با انحنای مضاعف (Cd = 2.0)', 'Double Curvature Inflection (Cd = 2.0)')}</span>
                 <button
-                  type="button"
-                  onClick={() => setDoubleCurvature((p) => !p)}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                    doubleCurvature ? 'bg-[#D49A42] text-[#173B59]' : 'bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setDoubleCurvature((p) => !p)}
+ className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+ doubleCurvature ? 'bg-[#0A6CFF] text-white' : 'bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700'
+ }`}
+ >
                   {doubleCurvature ? 'Cd = 2.0' : 'Cd = 1.0'}
                 </button>
               </div>
@@ -1188,15 +1188,15 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   {t('ب) توزیع سختی در پلان و نامنظمی پیچشی (CM / CR)', 'B) Plan Stiffness & Torsional Irregularity')}
                 </h3>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setKWest(60);
-                    setKMid(30);
-                    setKEast(60);
-                    setCmPosM(12.0);
-                  }}
-                  className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setKWest(60);
+ setKMid(30);
+ setKEast(60);
+ setCmPosM(12.0);
+ }}
+ className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {t('متقارن‌سازی', 'Balance Plan')}
                 </button>
               </div>

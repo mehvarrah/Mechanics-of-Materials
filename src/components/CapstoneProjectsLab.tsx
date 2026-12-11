@@ -538,10 +538,10 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
         </div>
 
         <button
-          type="button"
-          onClick={handleResetDefaults}
-          className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
-        >
+ type="button"
+ onClick={handleResetDefaults}
+ className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{isFa ? 'بازنشانی پیش‌فرض' : 'Reset Defaults'}</span>
         </button>
@@ -574,15 +574,15 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
-                active
-                  ? 'bg-teal-700 border-teal-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+ active
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+ }`}
+ >
               {tab.icon}
               <span>{isFa ? tab.fa : tab.en}</span>
             </button>
@@ -601,15 +601,15 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
               const active = benchmarkId === bm.id;
               return (
                 <button
-                  key={bm.id}
-                  type="button"
-                  onClick={() => setBenchmarkId(bm.id)}
-                  className={`min-h-[46px] px-3.5 py-2.5 rounded-xl text-start border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-sky-700 border-sky-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-sky-600'
-                  }`}
-                >
+ key={bm.id}
+ type="button"
+ onClick={() => setBenchmarkId(bm.id)}
+ className={`min-h-[46px] px-3.5 py-2.5 rounded-xl text-start border transition-colors cursor-pointer ${
+ active
+ ? 'bg-sky-700 border-sky-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-sky-600'
+ }`}
+ >
                   <div className="text-xs font-bold leading-snug">
                     {isFa ? bm.shortFa : bm.shortEn}
                   </div>
@@ -687,15 +687,15 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
                   <div className="flex items-center gap-2 pt-1">
                     {(['fixed', 'pinned'] as const).map((sc) => (
                       <button
-                        key={sc}
-                        type="button"
-                        onClick={() => setSupportC(sc)}
-                        className={`flex-1 min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                          supportC === sc
-                            ? 'bg-teal-700 border-teal-700 text-white'
-                            : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                        }`}
-                      >
+ key={sc}
+ type="button"
+ onClick={() => setSupportC(sc)}
+ className={`flex-1 min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ supportC === sc
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                         {sc === 'fixed'
                           ? isFa ? 'انتهای C گیردار' : 'End C Fixed'
                           : isFa ? 'انتهای C مفصلی' : 'End C Pinned'}
@@ -892,15 +892,15 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
               ] as const
             ).map((c) => (
               <button
-                key={c.id}
-                type="button"
-                onClick={() => setCatFilter(c.id)}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
-                  catFilter === c.id
-                    ? 'bg-sky-700 border-sky-700 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-500'
-                }`}
-              >
+ key={c.id}
+ type="button"
+ onClick={() => setCatFilter(c.id)}
+ className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+ catFilter === c.id
+ ? 'bg-sky-700 border-sky-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-500'
+ }`}
+ >
                 {isFa ? c.fa : c.en}
               </button>
             ))}
@@ -913,15 +913,15 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
                 const selected = pr.id === activeProject.id;
                 return (
                   <button
-                    key={pr.id}
-                    type="button"
-                    onClick={() => setSelectedProjectId(pr.id)}
-                    className={`w-full text-start rounded-xl border p-3.5 transition-colors cursor-pointer space-y-1 ${
-                      selected
-                        ? 'bg-teal-50/80 dark:bg-teal-950/30 border-teal-600 text-slate-900 dark:text-slate-100'
-                        : 'bg-slate-50/50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                    }`}
-                  >
+ key={pr.id}
+ type="button"
+ onClick={() => setSelectedProjectId(pr.id)}
+ className={`w-full text-start rounded-xl border p-3.5 transition-colors cursor-pointer space-y-1 ${
+ selected
+ ? 'bg-teal-50/80 dark:bg-teal-950/30 border-teal-600 text-slate-900 dark:text-slate-100'
+ : 'bg-slate-50/50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                     <div className="text-[11px] font-mono-tabular text-teal-700 dark:text-teal-400 font-semibold">
                       {isFa ? `پروژه ${pr.num} · سرفصل ${pr.topicNumber}` : `Project #${pr.num} · Topic ${pr.topicNumber}`}
                     </div>
@@ -991,13 +991,13 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
               <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                 {activeProject.linkedBenchmarkId && (
                   <button
-                    type="button"
-                    onClick={() => {
-                      setBenchmarkId(activeProject.linkedBenchmarkId!);
-                      setActiveTab('hand_vs_matrix_audit');
-                    }}
-                    className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setBenchmarkId(activeProject.linkedBenchmarkId!);
+ setActiveTab('hand_vs_matrix_audit');
+ }}
+ className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+ >
                     <FlaskConical className="w-3.5 h-3.5" />
                     <span>{isFa ? 'اجرای معیار زنده این پروژه' : 'Run Live Benchmark'}</span>
                   </button>
@@ -1005,15 +1005,15 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
 
                 {onOpenCalculator && (
                   <button
-                    type="button"
-                    onClick={() =>
-                      onOpenCalculator(
-                        activeProject.linkedCalcId,
-                        activeProject.linkedCalcId === 'structural_lab' ? 'slope_deflection' : undefined
-                      )
-                    }
-                    className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer"
-                  >
+ type="button"
+ onClick={() =>
+ onOpenCalculator(
+ activeProject.linkedCalcId,
+ activeProject.linkedCalcId === 'structural_lab' ? 'slope_deflection' : undefined
+ )
+ }
+ className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 hover:border-teal-600 transition-colors cursor-pointer"
+ >
                     <span>
                       {activeProject.linkedCalcId === 'frame_2d'
                         ? isFa ? 'باز کردن تحلیلگر Frame2D' : 'Open Frame2D Solver'
@@ -1086,10 +1086,10 @@ export const CapstoneProjectsLab: React.FC<CapstoneProjectsLabProps> = ({
                 <span>{isFa ? 'پیش‌نمایش زنده گزارش تحلیل (Markdown)' : 'Live Structural Audit Report Preview'}</span>
               </h4>
               <button
-                type="button"
-                onClick={handleCopyReport}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
-              >
+ type="button"
+ onClick={handleCopyReport}
+ className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer"
+ >
                 <Copy className="w-3.5 h-3.5" />
                 <span>
                   {copiedNotice

@@ -241,10 +241,10 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
           </h2>
         </div>
         <button
-          type="button"
-          onClick={resetActiveTab}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#173B59] dark:text-slate-200 hover:bg-[#F4F6F8] dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
+ type="button"
+ onClick={resetActiveTab}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#173B59] dark:text-slate-200 hover:bg-[#F4F6F8] dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{isFa ? 'بازنشانی تب فعلی' : 'Reset Active Tab'}</span>
         </button>
@@ -279,15 +279,15 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-sm'
-                  : 'text-[#173B59] dark:text-slate-300 hover:bg-white dark:hover:bg-[#122333]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-sm'
+ : 'text-[#173B59] dark:text-slate-300 hover:bg-white dark:hover:bg-[#122333]'
+ }`}
+ >
               {isFa ? tab.fa : tab.en}
             </button>
           );
@@ -305,31 +305,31 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
               {isFa ? 'سناریوهای خطای واقعی:' : 'Real-World Bug Presets:'}
             </span>
             <button
-              type="button"
-              onClick={() => applyAuditPreset('unsafe_lb')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyAuditPreset('unsafe_lb')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'تیر IPE 360 با خطای Lb=0 (قبولی کاذب!)' : 'IPE 360 False Lb=0 (False Pass!)'}
             </button>
             <button
-              type="button"
-              onClick={() => applyAuditPreset('unsafe_sway_k')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyAuditPreset('unsafe_sway_k')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'ستون قاب خمشی با خطای K=1.0' : 'Sway Column Default K=1.0 Bug'}
             </button>
             <button
-              type="button"
-              onClick={() => applyAuditPreset('girder_pin_bug')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyAuditPreset('girder_pin_bug')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'تیر قاب W310 با آزادسازی اشتباه M33' : 'Moment Girder Accidental Pin Release'}
             </button>
             <button
-              type="button"
-              onClick={() => applyAuditPreset('clean_match')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyAuditPreset('clean_match')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'مدل سالم تأییدشده (< 1%)' : 'Clean Verified Model (< 1%)'}
             </button>
           </div>
@@ -562,30 +562,30 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
                     ] as { id: AuditMemberKind; fa: string; en: string }[]
                   ).map((opt) => (
                     <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        setMemberKind(opt.id);
-                        if (opt.id === 'beam_ltb') {
-                          setSpanOrHeightM(8.0);
-                          setTrueUnbracedLbM(4.0);
-                          setFactoredLoad(28);
-                        } else if (opt.id === 'column_buckling') {
-                          setSpanOrHeightM(4.5);
-                          setTrueEffectiveK(1.85);
-                          setFactoredLoad(1350);
-                        } else {
-                          setSpanOrHeightM(9.0);
-                          setTrueUnbracedLbM(3.0);
-                          setFactoredLoad(46);
-                        }
-                      }}
-                      className={`text-start px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
-                        memberKind === opt.id
-                          ? 'bg-[#173B59] text-white border-[#173B59]'
-                          : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                      }`}
-                    >
+ key={opt.id}
+ type="button"
+ onClick={() => {
+ setMemberKind(opt.id);
+ if (opt.id === 'beam_ltb') {
+ setSpanOrHeightM(8.0);
+ setTrueUnbracedLbM(4.0);
+ setFactoredLoad(28);
+ } else if (opt.id === 'column_buckling') {
+ setSpanOrHeightM(4.5);
+ setTrueEffectiveK(1.85);
+ setFactoredLoad(1350);
+ } else {
+ setSpanOrHeightM(9.0);
+ setTrueUnbracedLbM(3.0);
+ setFactoredLoad(46);
+ }
+ }}
+ className={`text-start px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+ memberKind === opt.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                       {isFa ? opt.fa : opt.en}
                     </button>
                   ))}
@@ -751,24 +751,24 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
               {isFa ? 'پرونده‌های نمونه:' : 'Model Presets:'}
             </span>
             <button
-              type="button"
-              onClick={() => applyGlobalPreset('healthy')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyGlobalPreset('healthy')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'ساختمان ۶ طبقه سالم (تأیید ۴ دروازه)' : 'Healthy 6-Story Building (All Pass)'}
             </button>
             <button
-              type="button"
-              onClick={() => applyGlobalPreset('missing_sw_modal')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyGlobalPreset('missing_sw_modal')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'وزن خودی صفر + کمبود مشارکت مدال' : 'Missing Self-Weight + Low Modal Mass'}
             </button>
             <button
-              type="button"
-              onClick={() => applyGlobalPreset('singular_matrix')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-medium whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={() => applyGlobalPreset('singular_matrix')}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 font-medium whitespace-nowrap cursor-pointer"
+ >
               {isFa ? 'ماتریس تکین (۱۱.۶ رقم از دست‌رفته)' : 'Singular Stiffness Matrix (11.6 Lost Digits)'}
             </button>
           </div>
@@ -1012,15 +1012,15 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
               ] as { id: SteelProjectArchetype; fa: string; en: string }[]
             ).map((opt) => (
               <button
-                key={opt.id}
-                type="button"
-                onClick={() => setArchetype(opt.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
-                  archetype === opt.id
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                }`}
-              >
+ key={opt.id}
+ type="button"
+ onClick={() => setArchetype(opt.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+ archetype === opt.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                 {isFa ? opt.fa : opt.en}
               </button>
             ))}
@@ -1134,10 +1134,10 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
               </div>
             </div>
             <button
-              type="button"
-              onClick={selectAllGates}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] text-white text-xs font-semibold hover:bg-[#102A40] whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ onClick={selectAllGates}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] text-white text-xs font-semibold hover:bg-[#005CE6] whitespace-nowrap cursor-pointer"
+ >
               <ClipboardCheck className="w-3.5 h-3.5" />
               <span>{isFa ? 'تأیید تمام ۱۰ دروازه' : 'Check All 10 Gates'}</span>
             </button>
@@ -1148,17 +1148,17 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
               const checked = checkedGateIds.includes(gate.id);
               return (
                 <button
-                  key={gate.id}
-                  type="button"
-                  onClick={() => toggleGate(gate.id)}
-                  className={`text-start rounded-xl border p-3 flex items-start gap-2.5 transition-colors cursor-pointer ${
-                    checked
-                      ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20'
-                      : gate.blocking
-                        ? 'border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#122333]'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333]'
-                  }`}
-                >
+ key={gate.id}
+ type="button"
+ onClick={() => toggleGate(gate.id)}
+ className={`text-start rounded-xl border p-3 flex items-start gap-2.5 transition-colors cursor-pointer ${
+ checked
+ ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20'
+ : gate.blocking
+ ? 'border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#122333]'
+ : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333]'
+ }`}
+ >
                   <span
                     className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 text-[10px] font-bold ${
                       checked

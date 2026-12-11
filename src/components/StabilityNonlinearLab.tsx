@@ -184,17 +184,17 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
             ] as const
           ).map((tb) => (
             <button
-              key={tb.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tb.id}
-              onClick={() => setActiveTab(tb.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
-                activeTab === tb.id
-                  ? 'bg-sky-700 text-white border-sky-700 shadow-xs'
-                  : 'bg-white dark:bg-[#132229] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-sky-400'
-              }`}
-            >
+ key={tb.id}
+ type="button"
+ role="tab"
+ aria-selected={activeTab === tb.id}
+ onClick={() => setActiveTab(tb.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
+ activeTab === tb.id
+ ? 'bg-sky-700 text-white border-sky-700 shadow-xs'
+ : 'bg-white dark:bg-[#132229] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+ }`}
+ >
               {isFa ? tb.fa : tb.en}
             </button>
           ))}
@@ -214,19 +214,19 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
                   {isFa ? 'شرایط تکیه‌گاهی دو سر ستون و مشخصات مقطع' : 'Column End Restraints & Section Properties'}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setEndCond('pinned_pinned');
-                    setColL(6);
-                    setColE(200);
-                    setColI(3890);
-                    setColA(39.1);
-                    setColFy(240);
-                    setColP(1200);
-                    setColE0(8);
-                  }}
-                  className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 hover:text-sky-700 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setEndCond('pinned_pinned');
+ setColL(6);
+ setColE(200);
+ setColI(3890);
+ setColA(39.1);
+ setColFy(240);
+ setColP(1200);
+ setColE0(8);
+ }}
+ className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 hover:text-sky-700 cursor-pointer"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
                 </button>
@@ -235,15 +235,15 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {endConditionItems.map((item) => (
                   <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setEndCond(item.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border text-start cursor-pointer transition-colors ${
-                      endCond === item.id
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500'
-                    }`}
-                  >
+ key={item.id}
+ type="button"
+ onClick={() => setEndCond(item.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border text-start cursor-pointer transition-colors ${
+ endCond === item.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500'
+ }`}
+ >
                     {isFa ? item.fa : item.en}
                   </button>
                 ))}
@@ -431,10 +431,10 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
                 {isFa ? 'پارامترهای قاب خمشی و بار ثقلی هم‌زمان' : 'Portal Frame Geometry & Simultaneous Gravity/Lateral Loads'}
               </span>
               <button
-                type="button"
-                onClick={() => setFrameBaseFixed((p) => !p)}
-                className="px-2.5 py-1 rounded-md text-xs font-semibold border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/30 text-sky-800 dark:text-sky-300 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setFrameBaseFixed((p) => !p)}
+ className="px-2.5 py-1 rounded-md text-xs font-semibold border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/30 text-sky-800 dark:text-sky-300 cursor-pointer"
+ >
                 {frameBaseFixed ? (isFa ? 'پایه: گیردار' : 'Base: Fixed') : isFa ? 'پایه: مفصلی' : 'Base: Pinned'}
               </button>
             </div>
@@ -584,18 +584,18 @@ export const StabilityNonlinearLab: React.FC<StabilityNonlinearLabProps> = ({
                   ] as const
                 ).map((m) => (
                   <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      setPushMode(m.id);
-                      setInspectHingeIdx(4);
-                    }}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                      pushMode === m.id
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={m.id}
+ type="button"
+ onClick={() => {
+ setPushMode(m.id);
+ setInspectHingeIdx(4);
+ }}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ pushMode === m.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? m.fa : m.en}
                   </button>
                 ))}

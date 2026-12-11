@@ -255,14 +255,14 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 return (
                   <li key={prob.id}>
                     <button
-                      type="button"
-                      onClick={() => setSelectedId(prob.id)}
-                      className={`w-full text-start px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-teal-50 dark:bg-teal-950/35 border-s-4 border-teal-600'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                      }`}
-                    >
+ type="button"
+ onClick={() => setSelectedId(prob.id)}
+ className={`w-full text-start px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
+ isSelected
+ ? 'bg-teal-50 dark:bg-teal-950/35 border-s-4 border-teal-600'
+ : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+ }`}
+ >
                       <span
                         className={`font-mono-tabular text-xs font-bold px-2 py-0.5 rounded-md shrink-0 mt-0.5 ${
                           isSelected
@@ -327,10 +327,10 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 {onOpenChapter && (
                   <button
-                    type="button"
-                    onClick={() => onOpenChapter(selectedProblem.chapterLink)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-teal-600 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
-                  >
+ type="button"
+ onClick={() => onOpenChapter(selectedProblem.chapterLink)}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-teal-600 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+ >
                     {uiLang === 'fa'
                       ? `فصل مرتبط (${FA_CHAPTERS[selectedProblem.chapterLink] || selectedProblem.chapterLink})`
                       : `Related Chapter (${selectedProblem.chapterLink.toUpperCase()})`}
@@ -338,14 +338,14 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 )}
 
                 <button
-                  type="button"
-                  onClick={() => toggleSolved(selectedProblem.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    isProblemSolved
-                      ? 'bg-emerald-600 text-white'
-                      : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleSolved(selectedProblem.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+ isProblemSolved
+ ? 'bg-emerald-600 text-white'
+ : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
+ }`}
+ >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>
                     {isProblemSolved
@@ -390,25 +390,25 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 </span>
                 <div className="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
                   <button
-                    type="button"
-                    onClick={() => setVisualMode('2d')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
-                      visualMode === '2d'
-                        ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setVisualMode('2d')}
+ className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+ visualMode === '2d'
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-400'
+ }`}
+ >
                     {uiLang === 'fa' ? 'نمودار ۲بعدی' : '2D Diagram'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setVisualMode('3d')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
-                      visualMode === '3d'
-                        ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setVisualMode('3d')}
+ className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+ visualMode === '3d'
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-400'
+ }`}
+ >
                     <Box className="w-3 h-3" />
                     <span>{uiLang === 'fa' ? 'مدل ۳بعدی' : '3D Model'}</span>
                   </button>
@@ -459,13 +459,13 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 </span>
               </div>
               <button
-                type="button"
-                onClick={() => {
-                  setParamValues(buildDefaults(selectedProblem));
-                  setCheckState('idle');
-                }}
-                className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setParamValues(buildDefaults(selectedProblem));
+ setCheckState('idle');
+ }}
+ className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'مقادیر اصلی کتاب' : 'Reset Defaults'}</span>
               </button>
@@ -521,10 +521,10 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 <span>{t('خودآزمایی عددی پاسخ نهایی', 'Self-Check Final Answer')}</span>
               </div>
               <button
-                type="button"
-                onClick={() => setShowSolution((s) => !s)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setShowSolution((s) => !s)}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+ >
                 {showSolution ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 <span>
                   {showSolution
@@ -572,9 +572,9 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
               </span>
 
               <button
-                type="submit"
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors cursor-pointer"
-              >
+ type="submit"
+ className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'بررسی پاسخ (±۳٪)' : 'Check (±3%)'}
               </button>
 

@@ -904,10 +904,10 @@ export const Chopra3DViewport: React.FC<Chopra3DViewportProps> = ({
               : 'Drag to orbit 3D model · Scroll to zoom'}
         </div>
         <button
-          type="button"
-          onClick={() => resetCamRef.current?.()}
-          className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition-colors"
-        >
+ type="button"
+ onClick={() => resetCamRef.current?.()}
+ className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition-colors"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{isPersian ? 'بازنشانی دوربین' : 'Reset View'}</span>
         </button>

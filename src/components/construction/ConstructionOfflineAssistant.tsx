@@ -364,11 +364,11 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
           <div className="flex flex-wrap gap-2">
             {QUICK_PROMPTS.map((qp) => (
               <button
-                key={qp.id}
-                type="button"
-                onClick={() => runQuery(uiLang === 'fa' ? qp.qFa : qp.qEn, true)}
-                className="px-3 py-1.5 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] hover:border-[#D49A42] text-xs font-medium text-[#173B59] dark:text-[#D5DFE6] cursor-pointer transition-colors text-start flex items-center gap-1.5"
-              >
+ key={qp.id}
+ type="button"
+ onClick={() => runQuery(uiLang === 'fa' ? qp.qFa : qp.qEn, true)}
+ className="px-3 py-1.5 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-xs font-medium text-[#173B59] dark:text-[#D5DFE6] cursor-pointer transition-colors text-start flex items-center gap-1.5"
+ >
                 <span className="text-[10px] font-bold text-[#986921] dark:text-[#E1AE5F]">
                   {uiLang === 'fa' ? qp.tagFa : qp.tagEn}
                 </span>
@@ -385,18 +385,18 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
             </div>
             <div className="flex items-center gap-2">
               <button
-                type="button"
-                onClick={handleResetThread}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#D49A42] text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer"
-              >
+ type="button"
+ onClick={handleResetThread}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer"
+ >
                 <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('گفت‌وگوی جدید', 'New Thread')}</span>
               </button>
               <button
-                type="button"
-                onClick={handleExportThreadMd}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#D49A42] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
-              >
+ type="button"
+ onClick={handleExportThreadMd}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+ >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('خروجی گفت‌وگو (.md)', 'Export Thread .md')}</span>
               </button>
@@ -447,16 +447,16 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                       </div>
 
                       <button
-                        type="button"
-                        onClick={() =>
-                          saveFac10AssistantEntry({
-                            query: r.query,
-                            headlineFa: r.headlineFa,
-                            headlineEn: r.headlineEn,
-                          })
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#D49A42] text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer shrink-0"
-                      >
+ type="button"
+ onClick={() =>
+ saveFac10AssistantEntry({
+ query: r.query,
+ headlineFa: r.headlineFa,
+ headlineEn: r.headlineEn,
+ })
+ }
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer shrink-0"
+ >
                         <Bookmark className="w-3.5 h-3.5 shrink-0" />
                         <span>{t('ذخیره یادداشت', 'Save Note')}</span>
                       </button>
@@ -522,11 +522,11 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                         {(uiLang === 'fa' ? r.followUpSuggestionsFa : r.followUpSuggestionsEn).map(
                           (sug, sIdx) => (
                             <button
-                              key={`${turn.id}_sug_${sIdx}`}
-                              type="button"
-                              onClick={() => runQuery(sug, true)}
-                              className="px-2.5 py-1 rounded-lg border border-[#173B59]/20 dark:border-[#D49A42]/35 bg-white dark:bg-[#122333] hover:border-[#D49A42] text-[11px] font-medium text-[#173B59] dark:text-[#E1AE5F] cursor-pointer transition-colors"
-                            >
+ key={`${turn.id}_sug_${sIdx}`}
+ type="button"
+ onClick={() => runQuery(sug, true)}
+ className="px-2.5 py-1 rounded-lg border border-[#173B59]/20 dark:border-[#5AA9FF]/35 bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-[11px] font-medium text-[#173B59] dark:text-[#E1AE5F] cursor-pointer transition-colors"
+ >
                               {sug}
                             </button>
                           )
@@ -544,10 +544,10 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                         </div>
                         {r.recommendedCalculatorMode && (
                           <button
-                            type="button"
-                            onClick={() => onOpenCalculatorMode(r.recommendedCalculatorMode)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] font-semibold shrink-0 cursor-pointer whitespace-nowrap"
-                          >
+ type="button"
+ onClick={() => onOpenCalculatorMode(r.recommendedCalculatorMode)}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+ >
                             <Calculator className="w-3.5 h-3.5 shrink-0" />
                             <span>{t('بازکردن آزمایشگاه محاسباتی ساخت', 'Open Construction Lab')}</span>
                           </button>
@@ -595,20 +595,20 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                               <div className="flex flex-wrap items-center gap-2 pt-1">
                                 {cit.lessonId && lessonsMap[cit.lessonId] && (
                                   <button
-                                    type="button"
-                                    onClick={() => onOpenLesson(cit.lessonId!)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#173B59] text-white text-[11px] font-semibold cursor-pointer"
-                                  >
+ type="button"
+ onClick={() => onOpenLesson(cit.lessonId!)}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A6CFF] text-white text-[11px] font-semibold cursor-pointer"
+ >
                                     <BookOpen className="w-3 h-3 shrink-0" />
                                     <span>{t('ورود به درس', 'Open Lesson')}</span>
                                   </button>
                                 )}
                                 {cit.workshopId && (
                                   <button
-                                    type="button"
-                                    onClick={() => onOpenWorkshop(cit.workshopId!)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-[11px] font-semibold cursor-pointer"
-                                  >
+ type="button"
+ onClick={() => onOpenWorkshop(cit.workshopId!)}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-[11px] font-semibold cursor-pointer"
+ >
                                     <Wrench className="w-3 h-3 shrink-0" />
                                     <span>{t('اجرای کارگاه', 'Run Workshop')}</span>
                                   </button>
@@ -626,10 +626,10 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                                 )}
                                 {cit.calculatorMode && (
                                   <button
-                                    type="button"
-                                    onClick={() => onOpenCalculatorMode(cit.calculatorMode)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-[11px] font-semibold text-[#986921] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
-                                  >
+ type="button"
+ onClick={() => onOpenCalculatorMode(cit.calculatorMode)}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-[11px] font-semibold text-[#986921] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
                                     <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
                                     <DirArrow className="w-3 h-3 shrink-0" />
                                   </button>
@@ -663,9 +663,9 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               />
             </div>
             <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
-            >
+ type="submit"
+ className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
+ >
               <Send className="w-4 h-4 shrink-0" />
               <span>{t('ارسال و تحلیل آفلاین', 'Send & Analyze')}</span>
             </button>
@@ -706,10 +706,10 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               </div>
               {savedHistory.length > 0 && (
                 <button
-                  type="button"
-                  onClick={() => clearFac10AssistantHistory()}
-                  className="text-xs text-[#647783] dark:text-[#94A8B6] hover:text-rose-600 cursor-pointer"
-                >
+ type="button"
+ onClick={() => clearFac10AssistantHistory()}
+ className="text-xs text-[#647783] dark:text-[#94A8B6] hover:text-rose-600 cursor-pointer"
+ >
                   {t('پاک‌کردن غیرپین‌ها', 'Clear Unpinned')}
                 </button>
               )}
@@ -730,33 +730,33 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                     className="rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#122333] p-3 space-y-1.5"
                   >
                     <button
-                      type="button"
-                      onClick={() => runQuery(item.query, false)}
-                      className="w-full text-start text-xs font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] cursor-pointer leading-snug"
-                    >
+ type="button"
+ onClick={() => runQuery(item.query, false)}
+ className="w-full text-start text-xs font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] cursor-pointer leading-snug"
+ >
                       {item.query}
                     </button>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[#647783] dark:text-[#94A8B6]">
                       <span className="font-mono-tabular">{item.savedAt}</span>
                       <div className="flex items-center gap-2">
                         <button
-                          type="button"
-                          aria-label={t('پین یادداشت', 'Toggle pin')}
-                          onClick={() => toggleFac10AssistantPin(item.id)}
-                          className={`cursor-pointer ${
-                            item.pinned
-                              ? 'text-[#986921] dark:text-[#E1AE5F]'
-                              : 'text-[#647783] dark:text-[#94A8B6]'
-                          }`}
-                        >
+ type="button"
+ aria-label={t('پین یادداشت', 'Toggle pin')}
+ onClick={() => toggleFac10AssistantPin(item.id)}
+ className={`cursor-pointer ${
+ item.pinned
+ ? 'text-[#986921] dark:text-[#E1AE5F]'
+ : 'text-[#647783] dark:text-[#94A8B6]'
+ }`}
+ >
                           <Pin className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          type="button"
-                          aria-label={t('حذف یادداشت', 'Delete entry')}
-                          onClick={() => deleteFac10AssistantEntry(item.id)}
-                          className="text-[#647783] dark:text-[#94A8B6] hover:text-rose-600 cursor-pointer"
-                        >
+ type="button"
+ aria-label={t('حذف یادداشت', 'Delete entry')}
+ onClick={() => deleteFac10AssistantEntry(item.id)}
+ className="text-[#647783] dark:text-[#94A8B6] hover:text-rose-600 cursor-pointer"
+ >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -796,15 +796,15 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               ] as const
             ).map((s) => (
               <button
-                key={s.id}
-                type="button"
-                onClick={() => setActiveSolver(s.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                  activeSolver === s.id
-                    ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
-                }`}
-              >
+ key={s.id}
+ type="button"
+ onClick={() => setActiveSolver(s.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+ activeSolver === s.id
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                 {uiLang === 'fa' ? s.fa : s.en}
               </button>
             ))}

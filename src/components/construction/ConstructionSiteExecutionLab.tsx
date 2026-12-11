@@ -527,24 +527,24 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {!embeddedInWorkshop && (
             <button
-              type="button"
-              onClick={handleToggleWs9Done}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                wsDone
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-              }`}
-            >
+ type="button"
+ onClick={handleToggleWs9Done}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+ wsDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span>{wsDone ? t('کارگاه ۹ تکمیل شد', 'WS 9 Completed') : t('ثبت تکمیل کارگاه ۹', 'Mark WS 9 Done')}</span>
             </button>
           )}
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={() => onOpenCalculatorMode('equipment_prod')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
-            >
+ type="button"
+ onClick={() => onOpenCalculatorMode('equipment_prod')}
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
+ >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span>{t('آزمایشگاه ناوگان ماشین‌آلات', 'Fleet Productivity Lab')}</span>
             </button>
@@ -570,17 +570,17 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                active
-                  ? 'bg-white dark:bg-[#173B59] text-[#173B59] dark:text-white shadow-xs'
-                  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ role="tab"
+ aria-selected={active}
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ active
+ ? 'bg-white dark:bg-[#0A6CFF] text-[#173B59] dark:text-white shadow-xs'
+ : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
             </button>
@@ -896,15 +896,15 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     ] as const
                   ).map((tr) => (
                     <button
-                      key={tr.id}
-                      type="button"
-                      onClick={() => setActiveTrade(tr.id)}
-                      className={`px-3 py-1 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                        activeTrade === tr.id
-                          ? 'bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722]'
-                          : 'bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/25'
-                      }`}
-                    >
+ key={tr.id}
+ type="button"
+ onClick={() => setActiveTrade(tr.id)}
+ className={`px-3 py-1 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap ${
+ activeTrade === tr.id
+ ? 'bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white'
+ : 'bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/25'
+ }`}
+ >
                       {uiLang === 'fa' ? tr.fa : tr.en}
                     </button>
                   ))}
@@ -970,15 +970,15 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     ] as const
                   ).map((m) => (
                     <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setStripMember(m.id)}
-                      className={`px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${
-                        stripMember === m.id
-                          ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59]/10 text-[#173B59] dark:text-[#E1AE5F]'
-                          : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
-                      }`}
-                    >
+ key={m.id}
+ type="button"
+ onClick={() => setStripMember(m.id)}
+ className={`px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${
+ stripMember === m.id
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF]/10 text-[#173B59] dark:text-[#E1AE5F]'
+ : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
+ }`}
+ >
                       {uiLang === 'fa' ? m.fa : m.en}
                     </button>
                   ))}
@@ -1066,10 +1066,10 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
-                type="button"
-                onClick={handleExportWs9Csv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] font-bold cursor-pointer whitespace-nowrap"
-              >
+ type="button"
+ onClick={handleExportWs9Csv}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white font-bold cursor-pointer whitespace-nowrap"
+ >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('خروجی CSV کارگاه ۹', 'Export WS 9 CSV')}</span>
               </button>
@@ -1125,14 +1125,14 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                       </td>
                       <td className="py-2 px-2 text-center">
                         <button
-                          type="button"
-                          onClick={() => toggleWs9Task(row.id)}
-                          className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                            row.completed
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                          }`}
-                        >
+ type="button"
+ onClick={() => toggleWs9Task(row.id)}
+ className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
+ row.completed
+ ? 'bg-emerald-600 text-white'
+ : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+ }`}
+ >
                           {row.completed ? t('تکمیل', 'Done') : t('معوق', 'Missed')}
                         </button>
                       </td>
@@ -1201,14 +1201,14 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                       </div>
                     </div>
                     <button
-                      type="button"
-                      onClick={() => toggleNcrClosed(ncr.id)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer shrink-0 ${
-                        ncr.closed
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40'
-                      }`}
-                    >
+ type="button"
+ onClick={() => toggleNcrClosed(ncr.id)}
+ className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer shrink-0 ${
+ ncr.closed
+ ? 'bg-emerald-600 text-white'
+ : 'bg-[#0A6CFF] hover:bg-[#005CE6]/20 text-amber-800 dark:text-amber-300 border border-amber-500/40'
+ }`}
+ >
                       {ncr.closed ? t('بسته‌شده ✓', 'Closed ✓') : t('باز (تایید بستن)', 'Open · Close')}
                     </button>
                   </div>
@@ -1240,15 +1240,15 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                 { step: 5, fa: '۵. آموزش، چون‌ساخت و O&M', en: '5. As-Built & O&M' },
               ].map((g) => (
                 <button
-                  key={g.step}
-                  type="button"
-                  onClick={() => setCxStage(g.step)}
-                  className={`p-2.5 rounded-lg border text-start font-semibold cursor-pointer transition-colors ${
-                    cxStage >= g.step
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-[#647783]/20 bg-white dark:bg-[#122333] text-[#647783] dark:text-[#94A8B6]'
-                  }`}
-                >
+ key={g.step}
+ type="button"
+ onClick={() => setCxStage(g.step)}
+ className={`p-2.5 rounded-lg border text-start font-semibold cursor-pointer transition-colors ${
+ cxStage >= g.step
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+ : 'border-[#647783]/20 bg-white dark:bg-[#122333] text-[#647783] dark:text-[#94A8B6]'
+ }`}
+ >
                   {uiLang === 'fa' ? g.fa : g.en}
                 </button>
               ))}
@@ -1286,25 +1286,25 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
 
               <div className="flex flex-wrap gap-2">
                 <button
-                  type="button"
-                  onClick={() => setSnagsDone((v) => !v)}
-                  className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
-                    snagsDone
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                      : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => setSnagsDone((v) => !v)}
+ className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
+ snagsDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-amber-500/40 bg-[#0A6CFF] hover:bg-[#005CE6]/10 text-amber-700 dark:text-amber-300'
+ }`}
+ >
                   {snagsDone ? t('۱. تحویل موقت + رفع نقائص + قطعی تکمیل ✓', '1. Cl.39 + Snags + Final Acct ✓') : t('۱. لیست نقائص موقت باز است', '1. Provisional Snags Open')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setDlpExpired((v) => !v)}
-                  className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
-                    dlpExpired
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                      : 'border-[#647783]/25 bg-[#F4F6F8] dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
-                  }`}
-                >
+ type="button"
+ onClick={() => setDlpExpired((v) => !v)}
+ className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
+ dlpExpired
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 bg-[#F4F6F8] dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                   {dlpExpired ? t('۲. پایان دوره تضمین + ماده ۴۱ ✓', '2. DLP Cleared + Cl.41 Final ✓') : t('۲. در حین دوره تضمین (DLP)', '2. Inside Defect Liability Period')}
                 </button>
               </div>

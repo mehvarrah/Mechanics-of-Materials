@@ -369,15 +369,15 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
               { id: 'indeterminate', fa: 'تیر نامعین استاتیکی', en: 'Indeterminate Beams' },
             ].map((f) => (
               <button
-                key={f.id}
-                type="button"
-                onClick={() => setBeamFilter(f.id as typeof beamFilter)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                  beamFilter === f.id
-                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300'
-                }`}
-              >
+ key={f.id}
+ type="button"
+ onClick={() => setBeamFilter(f.id as typeof beamFilter)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+ beamFilter === f.id
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? f.fa : f.en}
               </button>
             ))}
@@ -408,13 +408,13 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                     </div>
 
                     <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedBeamId(beam.id);
-                        window.scrollTo({ top: 120, behavior: 'smooth' });
-                      }}
-                      className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 shrink-0 cursor-pointer"
-                    >
+ type="button"
+ onClick={() => {
+ setSelectedBeamId(beam.id);
+ window.scrollTo({ top: 120, behavior: 'smooth' });
+ }}
+ className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white shrink-0 cursor-pointer"
+ >
                       {uiLang === 'fa' ? 'محاسبه عددی' : 'Calculate'}
                     </button>
                   </div>
@@ -616,15 +616,15 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 ] as const
               ).map((p) => (
                 <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setCompProfile(p.id)}
-                  className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                    compProfile === p.id
-                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ key={p.id}
+ type="button"
+ onClick={() => setCompProfile(p.id)}
+ className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${
+ compProfile === p.id
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? p.fa : p.en}
                 </button>
               ))}
@@ -790,15 +790,15 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
             <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
               {(['ALL', 'W', 'S', 'C', 'L'] as const).map((fam) => (
                 <button
-                  key={fam}
-                  type="button"
-                  onClick={() => setSteelFilter(fam)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                    steelFilter === fam
-                      ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ key={fam}
+ type="button"
+ onClick={() => setSteelFilter(fam)}
+ className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+ steelFilter === fam
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {fam}
                 </button>
               ))}

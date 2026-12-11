@@ -41,10 +41,10 @@ const AnimToggleBtn: React.FC<{
   uiLang: 'fa' | 'en';
 }> = ({ playing, onToggle, uiLang }) => (
   <button
-    type="button"
-    onClick={onToggle}
-    className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer hover:border-teal-500 transition-colors"
-  >
+ type="button"
+ onClick={onToggle}
+ className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer hover:border-teal-500 transition-colors"
+ >
     {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
     <span>{playing ? (uiLang === 'fa' ? 'توقف' : 'Pause') : uiLang === 'fa' ? 'پخش' : 'Play'}</span>
   </button>
@@ -232,21 +232,21 @@ export const FatigueSNExplorer: React.FC<{ langMode: LangMode }> = ({ langMode }
         </span>
         <div className="flex items-center gap-1.5">
           <button
-            type="button"
-            onClick={() => setAlloy('steel')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
-              alloy === 'steel' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ onClick={() => setAlloy('steel')}
+ className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+ alloy === 'steel' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+ }`}
+ >
             {uiLang === 'fa' ? 'فولاد (دارای حد دوام Se)' : 'Steel (Endurance Knee)'}
           </button>
           <button
-            type="button"
-            onClick={() => setAlloy('aluminum')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
-              alloy === 'aluminum' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ onClick={() => setAlloy('aluminum')}
+ className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+ alloy === 'aluminum' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+ }`}
+ >
             {uiLang === 'fa' ? 'آلومینیوم (بدون حد افقی)' : 'Aluminum (No Knee)'}
           </button>
           <AnimToggleBtn playing={playing} onToggle={() => setPlaying((v) => !v)} uiLang={uiLang} />
@@ -494,21 +494,21 @@ export const ShearCenterTwistAnimator: React.FC<{
         </span>
         <div className="flex items-center gap-1.5">
           <button
-            type="button"
-            onClick={() => setLoadAt('centroid')}
-            className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
-              loadAt === 'centroid' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-            }`}
-          >
+ type="button"
+ onClick={() => setLoadAt('centroid')}
+ className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+ loadAt === 'centroid' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+ }`}
+ >
             {uiLang === 'fa' ? 'بار روی مرکز سطح C' : 'Load at Centroid C'}
           </button>
           <button
-            type="button"
-            onClick={() => setLoadAt('shear_center')}
-            className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
-              loadAt === 'shear_center' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-            }`}
-          >
+ type="button"
+ onClick={() => setLoadAt('shear_center')}
+ className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+ loadAt === 'shear_center' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+ }`}
+ >
             {uiLang === 'fa' ? 'بار روی مرکز برش S' : 'Load at Shear Center S'}
           </button>
           <AnimToggleBtn playing={playing} onToggle={() => setPlaying((v) => !v)} uiLang={uiLang} />
@@ -1448,21 +1448,21 @@ export const TorsionContactExplorer: React.FC<{ langMode: LangMode }> = ({ langM
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-1.5">
           <button
-            type="button"
-            onClick={() => setSubTab('torsion')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
-              subTab === 'torsion' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ onClick={() => setSubTab('torsion')}
+ className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+ subTab === 'torsion' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+ }`}
+ >
             {uiLang === 'fa' ? 'الف) پیچش لوله بسته در برابر شکاف‌دار' : 'A. Closed vs. Slit Tube Torsion'}
           </button>
           <button
-            type="button"
-            onClick={() => setSubTab('hertz')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
-              subTab === 'hertz' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ onClick={() => setSubTab('hertz')}
+ className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+ subTab === 'hertz' ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+ }`}
+ >
             {uiLang === 'fa' ? 'ب) تنش تماسی هرتز و برش زیرسطحی' : 'B. Hertzian Contact & Subsurface Shear'}
           </button>
         </div>

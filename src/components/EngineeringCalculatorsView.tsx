@@ -928,13 +928,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             </select>
 
             <UniversityGlassButton
-              size="md"
-              material={showCalcRail ? 'tinted' : 'clear'}
-              tint={showCalcRail ? undefined : 0.35}
-              onClick={() => setShowCalcRail((v) => !v)}
-              className={showCalcRail ? 'bg-[#173B59] text-white dark:bg-[#1F4E75]' : ''}
-            >
-              <PanelRight className={`w-4 h-4 ${showCalcRail ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'}`} />
+ size="md"
+ material={showCalcRail ? 'tinted' : 'clear'}
+ tint={showCalcRail ? undefined : 0.35}
+ onClick={() => setShowCalcRail((v) => !v)}
+ className={showCalcRail ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]' : ''}
+ >
+              <PanelRight className={`w-4 h-4 ${showCalcRail ? 'text-white' : 'text-[#647783] dark:text-[#94A8B6]'}`} />
               <span>
                 {uiLang === 'fa'
                   ? showCalcRail
@@ -986,11 +986,11 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               />
               {labSearch && (
                 <button
-                  type="button"
-                  onClick={() => setLabSearch('')}
-                  aria-label={uiLang === 'fa' ? 'پاک کردن جستجو' : 'Clear search'}
-                  className="absolute top-1/2 -translate-y-1/2 end-2 p-1 rounded-lg text-[#647783] hover:text-[#173B59] dark:hover:text-white cursor-pointer"
-                >
+ type="button"
+ onClick={() => setLabSearch('')}
+ aria-label={uiLang === 'fa' ? 'پاک کردن جستجو' : 'Clear search'}
+ className="absolute top-1/2 -translate-y-1/2 end-2 p-1 rounded-lg text-[#647783] hover:text-[#173B59] dark:hover:text-white cursor-pointer"
+ >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -1001,15 +1001,15 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 <div className="py-8 px-3 text-center text-xs text-[#647783] dark:text-[#94A8B6] space-y-2">
                   <p>{uiLang === 'fa' ? 'ابزاری با این عبارت یافت نشد.' : 'No matching calculators found.'}</p>
                   <UniversityGlassButton
-                    size="sm"
-                    material="clear"
-                    tint={0.35}
-                    onClick={() => {
-                      setLabSearch('');
-                      setLabCategory('all');
-                    }}
-                    className="mx-auto"
-                  >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={() => {
+ setLabSearch('');
+ setLabCategory('all');
+ }}
+ className="mx-auto"
+ >
                     {uiLang === 'fa' ? 'نمایش همه ۲۸ ابزار' : 'Show all 28 tools'}
                   </UniversityGlassButton>
                 </div>
@@ -1018,20 +1018,20 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   const active = c.id === activeId;
                   return (
                     <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        handleSelectCalc(c.id);
-                        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                          setShowCalcRail(false);
-                        }
-                      }}
-                      className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#173B59] text-white font-semibold dark:bg-[#1B466A]'
-                          : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
-                      }`}
-                    >
+ key={c.id}
+ type="button"
+ onClick={() => {
+ handleSelectCalc(c.id);
+ if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+ setShowCalcRail(false);
+ }
+ }}
+ className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white font-semibold dark:bg-[#0A6CFF]'
+ : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
+ }`}
+ >
                       <span className="flex items-center gap-2 min-w-0">
                         <span className={`font-mono-tabular text-xs shrink-0 ${active ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'}`}>
                           {c.num}.
@@ -1096,15 +1096,15 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <UniversityGlassButton
-                  size="sm"
-                  material="clear"
-                  tint={0.35}
-                  onClick={handleCopyReport}
-                >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={handleCopyReport}
+ >
                   {copiedReport ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#E1AE5F]" />
+                    <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#0A6CFF] dark:text-[#5AA9FF]" />
                   )}
                   <span>
                     {copiedReport
@@ -1117,12 +1117,12 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   </span>
                 </UniversityGlassButton>
                 <UniversityGlassButton
-                  size="sm"
-                  material="clear"
-                  tint={0.35}
-                  onClick={handleReset}
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={handleReset}
+ >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
                   <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
                 </UniversityGlassButton>
               </div>

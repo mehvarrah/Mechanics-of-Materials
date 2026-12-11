@@ -239,10 +239,10 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
           </p>
         </div>
         <button
-          type="button"
-          onClick={resetActiveTab}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#647783]/35 bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 hover:bg-[#173B59] hover:text-white transition-colors whitespace-nowrap shrink-0"
-        >
+ type="button"
+ onClick={resetActiveTab}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#647783]/35 bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 hover:bg-[#0A6CFF] hover:text-white transition-colors whitespace-nowrap shrink-0"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           {isFa ? 'بازنشانی' : 'Reset'}
         </button>
@@ -254,17 +254,17 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
           const active = activeTab === tb.id;
           return (
             <button
-              key={tb.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tb.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                active
-                  ? 'bg-[#173B59] text-white'
-                  : 'text-[#647783] dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tb.id}
+ type="button"
+ role="tab"
+ aria-selected={active}
+ onClick={() => setActiveTab(tb.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+ active
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-[#647783] dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               {tb.icon}
               <span>{isFa ? tb.labelFa : tb.labelEn}</span>
             </button>
@@ -281,31 +281,31 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
           <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-[#647783]/25 rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap gap-2">
               <button
-                type="button"
-                onClick={() => {
-                  setColumnHeightM(4.0);
-                  setAxialLoadKn(750);
-                  setLateralLoadKn(45);
-                  setEiKnm2(34000);
-                  setImperfectionDenom(500);
-                  setUseDirectAnalysis(true);
-                }}
-                className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] whitespace-nowrap"
-              >
+ type="button"
+ onClick={() => {
+ setColumnHeightM(4.0);
+ setAxialLoadKn(750);
+ setLateralLoadKn(45);
+ setEiKnm2(34000);
+ setImperfectionDenom(500);
+ setUseDirectAnalysis(true);
+ }}
+ className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 whitespace-nowrap"
+ >
                 {isFa ? 'قاب صلب (B2 ≈ 1.19)' : 'Stiff Frame (B2 ≈ 1.19)'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setColumnHeightM(5.0);
-                  setAxialLoadKn(1550);
-                  setLateralLoadKn(65);
-                  setEiKnm2(24000);
-                  setImperfectionDenom(300);
-                  setUseDirectAnalysis(true);
-                }}
-                className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] whitespace-nowrap"
-              >
+ type="button"
+ onClick={() => {
+ setColumnHeightM(5.0);
+ setAxialLoadKn(1550);
+ setLateralLoadKn(65);
+ setEiKnm2(24000);
+ setImperfectionDenom(300);
+ setUseDirectAnalysis(true);
+ }}
+ className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 whitespace-nowrap"
+ >
                 {isFa ? 'قاب لاغر بحرانی (B2 > 1.5)' : 'Slender Sway (B2 > 1.5)'}
               </button>
             </div>
@@ -826,15 +826,15 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
               <div className="flex gap-1.5">
                 {[240, 345].map((grade) => (
                   <button
-                    key={grade}
-                    type="button"
-                    onClick={() => setFyMpa(grade)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-mono font-bold ${
-                      fyMpa === grade
-                        ? 'bg-[#173B59] text-white'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#647783] dark:text-slate-300 border border-[#647783]/30'
-                    }`}
-                  >
+ key={grade}
+ type="button"
+ onClick={() => setFyMpa(grade)}
+ className={`px-2.5 py-1 rounded-md text-xs font-mono font-bold ${
+ fyMpa === grade
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#647783] dark:text-slate-300 border border-[#647783]/30'
+ }`}
+ >
                     Fy = {grade} MPa
                   </button>
                 ))}
@@ -963,15 +963,15 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
               const active = m.code === selectedMethod;
               return (
                 <button
-                  key={m.code}
-                  type="button"
-                  onClick={() => setSelectedMethod(m.code)}
-                  className={`p-3 rounded-xl border text-start transition-colors ${
-                    active
-                      ? 'bg-[#173B59] text-white border-[#173B59]'
-                      : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-[#647783]/30 hover:border-[#D49A42]'
-                  }`}
-                >
+ key={m.code}
+ type="button"
+ onClick={() => setSelectedMethod(m.code)}
+ className={`p-3 rounded-xl border text-start transition-colors ${
+ active
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-[#647783]/30 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   <div className="font-mono font-bold text-sm">{m.code}</div>
                   <div className={`text-[11px] mt-1 leading-snug ${active ? 'text-slate-200' : 'text-[#647783] dark:text-slate-400'}`}>
                     {isFa ? m.nameFa.split('(')[0].trim() : m.nameEn.split('(')[0].trim()}

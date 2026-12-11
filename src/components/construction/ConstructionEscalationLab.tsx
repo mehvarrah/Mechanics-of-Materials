@@ -616,10 +616,10 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={onOpenCalculatorMode}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 bg-[#F4F6F8]/70 dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] transition-colors cursor-pointer whitespace-nowrap"
-            >
+ type="button"
+ onClick={onOpenCalculatorMode}
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 bg-[#F4F6F8]/70 dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 transition-colors cursor-pointer whitespace-nowrap"
+ >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه کنترل هزینه EVM', 'EVM Cost Lab')}</span>
             </button>
@@ -644,15 +644,15 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               {uiLang === 'fa' ? tab.fa : tab.en}
             </button>
           );
@@ -695,15 +695,15 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                     },
                   ].map((opt) => (
                     <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setContractModel(opt.id)}
-                      className={`text-start px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-                        contractModel === opt.id
-                          ? 'border-[#173B59] dark:border-[#D49A42] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
-                          : 'border-[#647783]/20 dark:border-[#243B4E] text-[#4A6170] dark:text-[#94A8B6]'
-                      }`}
-                    >
+ key={opt.id}
+ type="button"
+ onClick={() => setContractModel(opt.id)}
+ className={`text-start px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+ contractModel === opt.id
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
+ : 'border-[#647783]/20 dark:border-[#243B4E] text-[#4A6170] dark:text-[#94A8B6]'
+ }`}
+ >
                       {uiLang === 'fa' ? opt.fa : opt.en}
                     </button>
                   ))}
@@ -875,30 +875,30 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
-                type="button"
-                onClick={handleResetWorksheet}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] cursor-pointer whitespace-nowrap"
-              >
+ type="button"
+ onClick={handleResetWorksheet}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] cursor-pointer whitespace-nowrap"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('بازنشانی ارقام آموزشی', 'Reset Training Numbers')}</span>
               </button>
               <button
-                type="button"
-                onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
-              >
+ type="button"
+ onClick={handleExportCsv}
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('خروجی CSV کاربرگ تعدیل', 'Download Worksheet CSV')}</span>
               </button>
               <button
-                type="button"
-                onClick={handleToggleWs4}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                  ws4Done
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-[#173B59] hover:bg-[#102B42] text-white'
-                }`}
-              >
+ type="button"
+ onClick={handleToggleWs4}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+ ws4Done
+ ? 'bg-emerald-600 text-white'
+ : 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ }`}
+ >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>
                   {ws4Done ? t('کارگاه ۴ تکمیل ثبت شد', 'Workshop 4 Recorded') : t('ثبت تکمیل کارگاه ۴', 'Mark Workshop 4 Done')}
@@ -949,14 +949,14 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                     </td>
                     <td className="p-2.5">
                       <button
-                        type="button"
-                        onClick={() => toggleRowEligible(r.id)}
-                        className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
-                          r.eligible
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300'
-                        }`}
-                      >
+ type="button"
+ onClick={() => toggleRowEligible(r.id)}
+ className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+ r.eligible
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+ }`}
+ >
                         {r.eligible ? t('مشمول', 'Eligible') : t('غیرمشمول', 'Excluded')}
                       </button>
                     </td>
@@ -1132,17 +1132,17 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                       const active = picked === opt.id;
                       return (
                         <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setTrapAnswers((prev) => ({ ...prev, [tr.id]: opt.id }))}
-                          className={`w-full text-start px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
-                            active
-                              ? opt.isCorrect
-                                ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-                                : 'border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200'
-                              : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                          }`}
-                        >
+ key={opt.id}
+ type="button"
+ onClick={() => setTrapAnswers((prev) => ({ ...prev, [tr.id]: opt.id }))}
+ className={`w-full text-start px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+ active
+ ? opt.isCorrect
+ ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+ : 'border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                           {opt.id}. {uiLang === 'fa' ? opt.labelFa : opt.labelEn}
                         </button>
                       );
@@ -1375,25 +1375,25 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
-                    type="button"
-                    onClick={() => setSimDelayState('authorized')}
-                    className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
-                      simDelayState === 'authorized'
-                        ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                        : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setSimDelayState('authorized')}
+ className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
+ simDelayState === 'authorized'
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                     {t('در مدت مجاز / تمدید', 'Within Authorized EOT')}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setSimDelayState('unexcused_delay')}
-                    className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
-                      simDelayState === 'unexcused_delay'
-                        ? 'border-rose-600 bg-rose-600 text-white'
-                        : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setSimDelayState('unexcused_delay')}
+ className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
+ simDelayState === 'unexcused_delay'
+ ? 'border-rose-600 bg-rose-600 text-white'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                     {t('تأخیر غیرمجاز پیمانکار', 'Unexcused Delay')}
                   </button>
                 </div>

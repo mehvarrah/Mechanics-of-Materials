@@ -75,10 +75,10 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           </p>
         </div>
         <button
-          type="button"
-          onClick={this.handleReset}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1.5 cursor-pointer"
-        >
+ type="button"
+ onClick={this.handleReset}
+ className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white inline-flex items-center gap-1.5 cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
           <span>
             {chunkErr

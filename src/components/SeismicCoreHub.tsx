@@ -184,11 +184,11 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
             </div>
             {lastLessonMeta && lastLessonId && (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson(lastLessonId)}
-                className="w-full justify-between bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(lastLessonId)}
+ className="w-full justify-between bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <span className="truncate">
                   {t(`ادامه: ${lastLessonMeta.code}`, `Resume: ${lastLessonMeta.code}`)}
                 </span>
@@ -196,11 +196,11 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               </UniversityGlassButton>
             )}
             <UniversityGlassButton
-              size="md"
-              material="tinted"
-              onClick={() => onOpenCalculatorMode('chopra_dynamics')}
-              className="w-full justify-between bg-[#173B59] text-white dark:bg-[#1F4E75]"
-            >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenCalculatorMode('chopra_dynamics')}
+ className="w-full justify-between bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
               <span className="truncate">
                 {t('استودیوی تعاملی دینامیک چوپرا (فصل ۱–۲۳)', 'Chopra Dynamics Studio (Ch. 1–23)')}
               </span>
@@ -304,12 +304,12 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {ch.crossFacultyLinks.map((lnk) => (
                           <button
-                            key={`${ch.lessonId}-${lnk.facultyId}-${lnk.lessonId}`}
-                            type="button"
-                            onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId)}
-                            className="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] text-[#46555F] dark:text-[#CBD6DF] hover:border-[#D49A42] hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
-                            title={lnk.relationFa}
-                          >
+ key={`${ch.lessonId}-${lnk.facultyId}-${lnk.lessonId}`}
+ type="button"
+ onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId)}
+ className="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] text-[#46555F] dark:text-[#CBD6DF] hover:border-[#0A6CFF]/60 hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
+ title={lnk.relationFa}
+ >
                             ↔ {lnk.facultyId.toUpperCase()}: {lnk.lessonId}
                           </button>
                         ))}
@@ -329,14 +329,14 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     </span>
 
                     <UniversityGlassButton
-                      size="sm"
-                      material="tinted"
-                      cssOnly
-                      onClick={() => onOpenLesson(ch.lessonId)}
-                      className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-                    >
+ size="sm"
+ material="tinted"
+ cssOnly
+ onClick={() => onOpenLesson(ch.lessonId)}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
                       <span>{uiLang === 'fa' ? 'ورود به فصل' : 'Open Chapter'}</span>
-                      {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#ECC789]" />}
+                      {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                     </UniversityGlassButton>
                   </div>
                 </div>
@@ -367,10 +367,10 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     CE-700 ↔ {grp.targetFacultyId.toUpperCase()}
                   </span>
                   <button
-                    type="button"
-                    onClick={() => onOpenCrossFacultyLesson(grp.targetFacultyId, grp.targetLessonId)}
-                    className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => onOpenCrossFacultyLesson(grp.targetFacultyId, grp.targetLessonId)}
+ className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+ >
                     <Compass className="w-3.5 h-3.5 text-[#D49A42]" />
                     <span>{grp.targetLessonId}</span>
                   </button>
@@ -387,11 +387,11 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {grp.sourceLessonIds.map((chId) => (
                     <button
-                      key={`${grp.id}-${chId}`}
-                      type="button"
-                      onClick={() => onOpenLesson(chId)}
-                      className="text-[11px] font-mono-tabular px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#173B59] hover:text-white cursor-pointer transition-colors"
-                    >
+ key={`${grp.id}-${chId}`}
+ type="button"
+ onClick={() => onOpenLesson(chId)}
+ className="text-[11px] font-mono-tabular px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#0A6CFF] hover:text-white cursor-pointer transition-colors"
+ >
                       {chId.replace('f7_', '').toUpperCase()}
                     </button>
                   ))}
@@ -451,10 +451,10 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     </td>
                     <td className="p-2.5 whitespace-nowrap">
                       <button
-                        type="button"
-                        onClick={() => onOpenLesson(r.targetLessonId)}
-                        className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                      >
+ type="button"
+ onClick={() => onOpenLesson(r.targetLessonId)}
+ className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                         {r.targetLessonId}
                       </button>
                     </td>
@@ -510,21 +510,21 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <UniversityGlassButton
-                        size="sm"
-                        material="tinted"
-                        cssOnly
-                        onClick={() => onOpenLesson(rec.existingLessonId)}
-                        className="bg-[#173B59] text-white dark:bg-[#1F4E75] text-xs"
-                      >
+ size="sm"
+ material="tinted"
+ cssOnly
+ onClick={() => onOpenLesson(rec.existingLessonId)}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-xs"
+ >
                         {uiLang === 'fa' ? 'باز کردن درس پایه' : 'Open Base Lesson'}
                       </UniversityGlassButton>
                       {rec.canonicalChopraTargets.map((cid) => (
                         <button
-                          key={`${rec.existingLessonId}-${cid}`}
-                          type="button"
-                          onClick={() => onOpenLesson(cid)}
-                          className="text-[11px] font-mono-tabular px-2 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
-                        >
+ key={`${rec.existingLessonId}-${cid}`}
+ type="button"
+ onClick={() => onOpenLesson(cid)}
+ className="text-[11px] font-mono-tabular px-2 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
                           → {cid.replace('f7_', '').toUpperCase()}
                         </button>
                       ))}
@@ -542,11 +542,11 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
             </h3>
             <div className="flex flex-wrap gap-2">
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenCalculatorMode('chopra_dynamics')}
-                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenCalculatorMode('chopra_dynamics')}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
                 {t('استودیوی جامع دینامیک چوپرا (SDOF/MDOF/RHA/CQC/Pushover/SSI)', 'Chopra Structural Dynamics Studio (Full Ch. 1–23)')}
               </UniversityGlassButton>
               {(
@@ -559,29 +559,29 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                 ] as { mode: SeismicModeId; fa: string }[]
               ).map((item) => (
                 <UniversityGlassButton
-                  key={item.mode}
-                  size="md"
-                  material="clear"
-                  tint={0.35}
-                  onClick={() => onOpenCalculatorMode('seismic_lab', item.mode)}
-                >
+ key={item.mode}
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => onOpenCalculatorMode('seismic_lab', item.mode)}
+ >
                   {item.fa}
                 </UniversityGlassButton>
               ))}
               <UniversityGlassButton
-                size="md"
-                material="clear"
-                tint={0.35}
-                onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_structural_dynamics')}
-              >
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_structural_dynamics')}
+ >
                 {uiLang === 'fa' ? '↔ آزمایشگاه مشترک SDOF/MDOF/نیومارک (تحلیل سازه)' : '↔ Shared Dynamics & Newmark Lab (Structural)'}
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="md"
-                material="clear"
-                tint={0.35}
-                onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_fem_basics')}
-              >
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_fem_basics')}
+ >
                 {uiLang === 'fa' ? '↔ آزمایشگاه مشترک اجزای محدود FEM (تحلیل سازه)' : '↔ Shared FEM Lab (Structural)'}
               </UniversityGlassButton>
             </div>

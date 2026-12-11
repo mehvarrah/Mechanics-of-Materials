@@ -211,15 +211,15 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#D49A42]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ }`}
+ >
               <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{isFa ? tab.fa : tab.en}</span>
             </button>
@@ -238,10 +238,10 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
                   {isFa ? 'انتخاب پروفیل استاندارد یا ابعاد دلخواه' : 'Standard Profile Catalog or Parametric Plate'}
                 </span>
                 <button
-                  type="button"
-                  onClick={resetSection}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={resetSection}
+ className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   {isFa ? 'بازنشانی' : 'Reset'}
                 </button>
@@ -278,18 +278,18 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
                       ] as const
                     ).map((f) => (
                       <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => {
-                          setPresetId('CUSTOM');
-                          setFamily(f.id);
-                        }}
-                        className={`py-1 rounded-md text-[11px] font-bold cursor-pointer ${
-                          family === f.id
-                            ? 'bg-[#173B59] text-white'
-                            : 'text-[#647783] dark:text-slate-300'
-                        }`}
-                      >
+ key={f.id}
+ type="button"
+ onClick={() => {
+ setPresetId('CUSTOM');
+ setFamily(f.id);
+ }}
+ className={`py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+ family === f.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-[#647783] dark:text-slate-300'
+ }`}
+ >
                         {isFa ? f.fa : f.en}
                       </button>
                     ))}
@@ -336,15 +336,15 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
                   <div className="flex gap-1.5 mt-1">
                     {[240, 250, 345, 355, 450].map((v) => (
                       <button
-                        key={v}
-                        type="button"
-                        onClick={() => setFyMpa(v)}
-                        className={`flex-1 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
-                          fyMpa === v
-                            ? 'bg-[#D49A42] text-[#0F273B]'
-                            : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-300 border border-[#647783]/25'
-                        }`}
-                      >
+ key={v}
+ type="button"
+ onClick={() => setFyMpa(v)}
+ className={`flex-1 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
+ fyMpa === v
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-300 border border-[#647783]/25'
+ }`}
+ >
                         {v}
                       </button>
                     ))}
@@ -515,21 +515,21 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
                 {/* Member Mode Switch */}
                 <div className="grid grid-cols-2 gap-1.5 bg-white dark:bg-[#122333] p-1 rounded-xl border border-[#647783]/25">
                   <button
-                    type="button"
-                    onClick={() => setMemberMode('flexure')}
-                    className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
-                      memberMode === 'flexure' ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setMemberMode('flexure')}
+ className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
+ memberMode === 'flexure' ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'
+ }`}
+ >
                     {isFa ? 'تیر خمشی (Table B4.1b)' : 'Flexural Beam (B4.1b)'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setMemberMode('compression')}
-                    className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
-                      memberMode === 'compression' ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setMemberMode('compression')}
+ className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
+ memberMode === 'compression' ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'
+ }`}
+ >
                     {isFa ? 'ستون فشاری (Table B4.1a)' : 'Compression Col (B4.1a)'}
                   </button>
                 </div>
@@ -543,11 +543,11 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
                     { id: 'HSS_200x200x10', label: 'HSS 200×10' },
                   ].map((pr) => (
                     <button
-                      key={pr.id}
-                      type="button"
-                      onClick={() => applyProfilePreset(pr.id)}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/25 text-[11px] font-bold text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] cursor-pointer"
-                    >
+ key={pr.id}
+ type="button"
+ onClick={() => applyProfilePreset(pr.id)}
+ className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/25 text-[11px] font-bold text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
                       {pr.label}
                     </button>
                   ))}
@@ -721,10 +721,10 @@ export const SteelSectionsDesignLab: React.FC<SteelSectionsDesignLabProps> = ({
                     {isFa ? 'بارهای اسمی (بدون ضریب) و حالت حدی' : 'Unfactored Service Loads & Limit State'}
                   </span>
                   <button
-                    type="button"
-                    onClick={resetLrfd}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                  >
+ type="button"
+ onClick={resetLrfd}
+ className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                     <RotateCcw className="w-3.5 h-3.5" />
                     {isFa ? 'بازنشانی' : 'Reset'}
                   </button>

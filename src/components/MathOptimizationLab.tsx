@@ -229,25 +229,25 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
 
         <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/18 dark:border-[#1E3549] overflow-x-auto no-scrollbar max-w-full">
           <button
-            type="button"
-            onClick={() => setTab('gd_contour_lab')}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'gd_contour_lab'
-                ? 'bg-[#173B59] text-white shadow-xs'
-                : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-            }`}
-          >
+ type="button"
+ onClick={() => setTab('gd_contour_lab')}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ tab === 'gd_contour_lab'
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
             {uiLang === 'fa' ? 'نزول گرادیان و KKT' : 'Gradient & KKT'}
           </button>
           <button
-            type="button"
-            onClick={() => setTab('lp_simplex_lab')}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'lp_simplex_lab'
-                ? 'bg-[#173B59] text-white shadow-xs'
-                : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-            }`}
-          >
+ type="button"
+ onClick={() => setTab('lp_simplex_lab')}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ tab === 'lp_simplex_lab'
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
             {uiLang === 'fa' ? 'برنامه‌ریزی خطی و سیمپلکس' : 'LP & Simplex'}
           </button>
         </div>
@@ -262,15 +262,15 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {OPTIMIZATION_PROBLEMS.map((p) => (
               <button
-                key={p.id}
-                type="button"
-                onClick={() => handleProblemChange(p.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                  problemId === p.id
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]'
-                }`}
-              >
+ key={p.id}
+ type="button"
+ onClick={() => handleProblemChange(p.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ problemId === p.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                 {uiLang === 'fa' ? p.titleFa.split('(')[0].trim() : p.titleEn.split('(')[0].trim()}
               </button>
             ))}
@@ -452,10 +452,10 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <span>{t('کنترل پارامترهای الگوریتم', 'Algorithm Controls')}</span>
                   </span>
                   <button
-                    type="button"
-                    onClick={() => handleProblemChange(problemId)}
-                    className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => handleProblemChange(problemId)}
+ className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+ >
                     <RotateCcw className="w-3 h-3" />
                     <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
                   </button>
@@ -614,15 +614,15 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {LP_PRESETS.map((p) => (
               <button
-                key={p.id}
-                type="button"
-                onClick={() => handleLpPresetChange(p.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                  lpPresetId === p.id
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]'
-                }`}
-              >
+ key={p.id}
+ type="button"
+ onClick={() => handleLpPresetChange(p.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ lpPresetId === p.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                 {uiLang === 'fa' ? p.titleFa : p.titleEn}
               </button>
             ))}
@@ -879,10 +879,10 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
           )}
         </span>
         <button
-          type="button"
-          onClick={() => setShowEqs((v) => !v)}
-          className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
-        >
+ type="button"
+ onClick={() => setShowEqs((v) => !v)}
+ className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
+ >
           <Sigma className="w-3.5 h-3.5 text-[#D49A42]" />
           <span>{showEqs ? t('بستن معادلات', 'Hide Equations') : t('مشاهده معادلات حاکم', 'Show Equations')}</span>
         </button>

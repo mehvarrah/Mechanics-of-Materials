@@ -315,25 +315,25 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
           <div className="flex items-center gap-1 p-1 bg-white/10 rounded-lg border border-white/15">
             {(['LRFD', 'ASD'] as const).map((fmt) => (
               <button
-                key={fmt}
-                type="button"
-                onClick={() => setFormat(fmt)}
-                className={`px-3 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  format === fmt
-                    ? 'bg-[#D49A42] text-[#173B59]'
-                    : 'text-slate-200 hover:text-white'
-                }`}
-              >
+ key={fmt}
+ type="button"
+ onClick={() => setFormat(fmt)}
+ className={`px-3 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ format === fmt
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-slate-200 hover:text-white'
+ }`}
+ >
                 {fmt}
               </button>
             ))}
           </div>
           <button
-            type="button"
-            onClick={resetActiveTab}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 bg-white/10 hover:bg-white/20 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            title={isFa ? 'بازنشانی پارامترها' : 'Reset parameters'}
-          >
+ type="button"
+ onClick={resetActiveTab}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 bg-white/10 hover:bg-white/20 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+ title={isFa ? 'بازنشانی پارامترها' : 'Reset parameters'}
+ >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
           </button>
@@ -346,15 +346,15 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#162A3C] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#D49A42]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'bg-white dark:bg-[#162A3C] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
               {tab.icon}
               <span>{isFa ? tab.fa : tab.en}</span>
             </button>
@@ -377,17 +377,17 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                 </span>
                 <div className="flex items-center gap-1.5 text-xs text-[#647783] dark:text-[#94A8B6]">
                   <button
-                    type="button"
-                    onClick={() => { setTenFy(240); setTenFu(370); }}
-                    className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 240 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
-                  >
+ type="button"
+ onClick={() => { setTenFy(240); setTenFu(370); }}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 240 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
+ >
                     ST37
                   </button>
                   <button
-                    type="button"
-                    onClick={() => { setTenFy(345); setTenFu(450); }}
-                    className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 345 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
-                  >
+ type="button"
+ onClick={() => { setTenFy(345); setTenFu(450); }}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 345 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
+ >
                     A992
                   </button>
                 </div>
@@ -462,17 +462,17 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                 <span>{isFa ? `سوراخ مستقیم: ${tenNStr} · زیگزاگ: ${tenNStag} (${tenNDiag} قطر)` : `Straight: ${tenNStr} holes · Stagger: ${tenNStag} (${tenNDiag} diag)`}</span>
                 <div className="flex items-center gap-1">
                   <button
-                    type="button"
-                    onClick={() => setTenUbs(1.0)}
-                    className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 1.0 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
-                  >
+ type="button"
+ onClick={() => setTenUbs(1.0)}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 1.0 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
+ >
                     Ubs=1.0
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setTenUbs(0.5)}
-                    className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 0.5 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
-                  >
+ type="button"
+ onClick={() => setTenUbs(0.5)}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 0.5 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
+ >
                     Ubs=0.5
                   </button>
                 </div>
@@ -668,15 +668,15 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                 <div className="grid grid-cols-1 gap-1.5">
                   {STEEL_COLUMN_PRESETS.map((p) => (
                     <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setColPresetId(p.id)}
-                      className={`text-start px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                        colPresetId === p.id
-                          ? 'bg-[#173B59] text-white border-[#173B59]'
-                          : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#D49A42]'
-                      }`}
-                    >
+ key={p.id}
+ type="button"
+ onClick={() => setColPresetId(p.id)}
+ className={`text-start px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+ colPresetId === p.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                       {isFa ? p.labelFa : p.labelEn}
                     </button>
                   ))}
@@ -907,15 +907,15 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                 <div className="grid grid-cols-2 gap-1.5">
                   {STEEL_BEAM_PRESETS.map((b) => (
                     <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => setBeamPresetId(b.id)}
-                      className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                        beamPresetId === b.id
-                          ? 'bg-[#173B59] text-white border-[#173B59]'
-                          : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#D49A42]'
-                      }`}
-                    >
+ key={b.id}
+ type="button"
+ onClick={() => setBeamPresetId(b.id)}
+ className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+ beamPresetId === b.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                       {b.name}
                     </button>
                   ))}
@@ -936,15 +936,15 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     ] as const
                   ).map((m) => (
                     <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setBeamCbMode(m.id)}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
-                        beamCbMode === m.id
-                          ? 'bg-[#D49A42] text-[#173B59] border-[#D49A42]'
-                          : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E]'
-                      }`}
-                    >
+ key={m.id}
+ type="button"
+ onClick={() => setBeamCbMode(m.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+ beamCbMode === m.id
+ ? 'bg-[#0A6CFF] text-white border-[#5AA9FF]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                       {isFa ? m.fa : m.en}
                     </button>
                   ))}
@@ -1123,17 +1123,17 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                 </span>
                 <div className="flex items-center gap-1 p-0.5 bg-[#F4F6F8] dark:bg-[#0B1722] rounded-lg border border-[#647783]/20 dark:border-[#243B4E]">
                   <button
-                    type="button"
-                    onClick={() => setBcAxialMode('compression')}
-                    className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'compression' ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'}`}
-                  >
+ type="button"
+ onClick={() => setBcAxialMode('compression')}
+ className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'compression' ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'}`}
+ >
                     {isFa ? 'فشار + خمش' : 'Comp + Bend'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setBcAxialMode('tension')}
-                    className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'tension' ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'}`}
-                  >
+ type="button"
+ onClick={() => setBcAxialMode('tension')}
+ className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'tension' ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'}`}
+ >
                     {isFa ? 'کشش + خمش' : 'Tens + Bend'}
                   </button>
                 </div>

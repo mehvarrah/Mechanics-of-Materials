@@ -186,10 +186,10 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
           </p>
         </div>
         <button
-          type="button"
-          onClick={handleExportAnalyticsReport}
-          className="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#D49A42]/40 bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#D49A42] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] transition-colors cursor-pointer whitespace-nowrap"
-        >
+ type="button"
+ onClick={handleExportAnalyticsReport}
+ className="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#5AA9FF]/40 bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] transition-colors cursor-pointer whitespace-nowrap"
+ >
           <Download className="w-4 h-4 shrink-0" />
           <span>{t('خروجی گزارش عملکرد (MD)', 'Export Report (MD)')}</span>
         </button>
@@ -361,10 +361,10 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
           </div>
 
           <button
-            type="button"
-            onClick={onOpenSkills}
-            className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] transition-colors cursor-pointer"
-          >
+ type="button"
+ onClick={onOpenSkills}
+ className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 transition-colors cursor-pointer"
+ >
             <span>{t('ورود به جلسه مرور SM-2 و رفع خطاها', 'Open SM-2 Review & Mistake Studio')}</span>
             <DirArrow className="w-3.5 h-3.5 shrink-0" />
           </button>
@@ -418,16 +418,16 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                     const active = currentLevel === item.level;
                     return (
                       <button
-                        key={item.level}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setFac10SoftwareProficiency(tool.id, item.level)}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                            : 'bg-white dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#D49A42]'
-                        }`}
-                      >
+ key={item.level}
+ type="button"
+ aria-pressed={active}
+ onClick={() => setFac10SoftwareProficiency(tool.id, item.level)}
+ className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-white dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                         {uiLang === 'fa' ? item.fa : item.en}
                       </button>
                     );
@@ -518,10 +518,10 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   {!isTarget ? (
                     <button
-                      type="button"
-                      onClick={() => saveFac10ActiveRoleId(role.id)}
-                      className="text-xs font-semibold text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
-                    >
+ type="button"
+ onClick={() => saveFac10ActiveRoleId(role.id)}
+ className="text-xs font-semibold text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
+ >
                       {t('تعیین به‌عنوان نقش هدف', 'Set as Target Role')}
                     </button>
                   ) : (
@@ -533,10 +533,10 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
 
                   {summary.nextMissingLessonId ? (
                     <button
-                      type="button"
-                      onClick={() => onOpenLesson(summary.nextMissingLessonId!)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                    >
+ type="button"
+ onClick={() => onOpenLesson(summary.nextMissingLessonId!)}
+ className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-semibold cursor-pointer"
+ >
                       <Target className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {t('گام بعد:', 'Next:')}{' '}
@@ -547,10 +547,10 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                     </button>
                   ) : (
                     <button
-                      type="button"
-                      onClick={onOpenPortfolio}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold cursor-pointer"
-                    >
+ type="button"
+ onClick={onOpenPortfolio}
+ className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold cursor-pointer"
+ >
                       <FolderKanban className="w-3.5 h-3.5 shrink-0" />
                       <span>{t('نهایی‌سازی Portfolio', 'Finalize Portfolio')}</span>
                     </button>
@@ -581,11 +581,11 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
             const pct = tp.total > 0 ? Math.round((tp.done / tp.total) * 100) : 0;
             return (
               <button
-                key={tr.id}
-                type="button"
-                onClick={() => onFocusTrack(tr.id)}
-                className="text-start rounded-lg border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#D49A42] bg-[#F4F6F8]/50 dark:bg-[#122333]/60 p-3 space-y-1.5 transition-colors cursor-pointer"
-              >
+ key={tr.id}
+ type="button"
+ onClick={() => onFocusTrack(tr.id)}
+ className="text-start rounded-lg border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 bg-[#F4F6F8]/50 dark:bg-[#122333]/60 p-3 space-y-1.5 transition-colors cursor-pointer"
+ >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-[#173B59] dark:text-white truncate">
                     <span dir="ltr" className="inline-block font-mono-tabular text-[#986921] dark:text-[#E1AE5F] me-1">

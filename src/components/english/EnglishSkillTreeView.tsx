@@ -56,15 +56,15 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
               const active = trackFilter === tab.id;
               return (
                 <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setTrackFilter(tab.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
+ key={tab.id}
+ type="button"
+ onClick={() => setTrackFilter(tab.id)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                   {isEnOnly ? tab.en : tab.fa}
                 </button>
               );
@@ -172,10 +172,10 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2.5">
                     {node.crossFacultyId && onOpenCrossFaculty && (
                       <button
-                        type="button"
-                        onClick={() => onOpenCrossFaculty(node.crossFacultyId!)}
-                        className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
-                      >
+ type="button"
+ onClick={() => onOpenCrossFaculty(node.crossFacultyId!)}
+ className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
+ >
                         <Link2 className="w-3.5 h-3.5" />
                         <span>
                           {isEnOnly
@@ -187,10 +187,10 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
 
                     {isInteractive && (
                       <button
-                        type="button"
-                        onClick={() => onOpenLesson!(firstLessonId)}
-                        className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                      >
+ type="button"
+ onClick={() => onOpenLesson!(firstLessonId)}
+ className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+ >
                         <Play className="w-3.5 h-3.5" />
                         <span>
                           {isCompleted

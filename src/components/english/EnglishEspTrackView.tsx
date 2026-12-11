@@ -199,10 +199,10 @@ export const EnglishEspTrackView: React.FC<EnglishEspTrackViewProps> = ({
                   </span>
                   {onOpenCrossFaculty && (
                     <button
-                      type="button"
-                      onClick={() => onOpenCrossFaculty(meta.crossFacultyId)}
-                      className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer"
-                    >
+ type="button"
+ onClick={() => onOpenCrossFaculty(meta.crossFacultyId)}
+ className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer"
+ >
                       <Link2 className="w-3.5 h-3.5" />
                       <span>
                         {isEnOnly
@@ -216,19 +216,19 @@ export const EnglishEspTrackView: React.FC<EnglishEspTrackViewProps> = ({
 
               <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button
-                  type="button"
-                  onClick={() => onOpenGlossaryForDomain(domainId)}
-                  className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => onOpenGlossaryForDomain(domainId)}
+ className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+ >
                   <BookMarked className="w-3.5 h-3.5 text-[#D49A42]" />
                   <span>{isEnOnly ? 'Domain Glossary' : 'واژگان این گرایش'}</span>
                 </button>
 
                 <button
-                  type="button"
-                  onClick={() => onSelectLesson(lesson.id)}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => onSelectLesson(lesson.id)}
+ className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+ >
                   <Play className="w-3.5 h-3.5" />
                   <span>
                     {isDone

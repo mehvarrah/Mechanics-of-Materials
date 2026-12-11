@@ -390,17 +390,17 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-600'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ role="tab"
+ aria-selected={active}
+ onClick={() => setActiveTab(tab.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ active
+ ? 'bg-emerald-700 text-white'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-600'
+ }`}
+ >
                 {tab.icon}
                 <span>{isFa ? tab.fa : tab.en}</span>
               </button>
@@ -418,25 +418,25 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#0B1722] p-1 rounded-lg">
               <button
-                type="button"
-                onClick={() => switchGradKind('fine_sand')}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                  gradKind === 'fine_sand'
-                    ? 'bg-white dark:bg-[#122333] text-emerald-700 dark:text-emerald-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
+ type="button"
+ onClick={() => switchGradKind('fine_sand')}
+ className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+ gradKind === 'fine_sand'
+ ? 'bg-white dark:bg-[#122333] text-emerald-700 dark:text-emerald-400 shadow-xs'
+ : 'text-slate-600 dark:text-slate-400'
+ }`}
+ >
                 {isFa ? 'ماسه ریزدانه (ASTM C33)' : 'Fine Sand (ASTM C33)'}
               </button>
               <button
-                type="button"
-                onClick={() => switchGradKind('coarse_57')}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                  gradKind === 'coarse_57'
-                    ? 'bg-white dark:bg-[#122333] text-emerald-700 dark:text-emerald-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
+ type="button"
+ onClick={() => switchGradKind('coarse_57')}
+ className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+ gradKind === 'coarse_57'
+ ? 'bg-white dark:bg-[#122333] text-emerald-700 dark:text-emerald-400 shadow-xs'
+ : 'text-slate-600 dark:text-slate-400'
+ }`}
+ >
                 {isFa ? 'شن درشت‌دانه #57' : 'Coarse Gravel #57'}
               </button>
             </div>
@@ -446,11 +446,11 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
                 const p = GRADATION_PRESETS[k];
                 return (
                   <button
-                    key={k}
-                    type="button"
-                    onClick={() => applyGradPreset(k)}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
+ key={k}
+ type="button"
+ onClick={() => applyGradPreset(k)}
+ className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
                     {isFa ? p.labelFa : p.labelEn}
                   </button>
                 );
@@ -467,12 +467,12 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
                   {isFa ? 'جرم مانده روی هر الک (گرم)' : 'Mass Retained on Each Sieve (g)'}
                 </h4>
                 <button
-                  type="button"
-                  onClick={() =>
-                    applyGradPreset(gradKind === 'fine_sand' ? 'sand_std' : 'coarse_57')
-                  }
-                  className="text-[11px] text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() =>
+ applyGradPreset(gradKind === 'fine_sand' ? 'sand_std' : 'coarse_57')
+ }
+ className="text-[11px] text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 hover:underline cursor-pointer"
+ >
                   <RotateCcw className="w-3 h-3" />
                   <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
                 </button>
@@ -830,11 +830,11 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
               const p = SG_PRESETS[k];
               return (
                 <button
-                  key={k}
-                  type="button"
-                  onClick={() => applySgPreset(k)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ key={k}
+ type="button"
+ onClick={() => applySgPreset(k)}
+ className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {isFa ? p.labelFa : p.labelEn}
                 </button>
               );
@@ -1088,11 +1088,11 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
               const p = BOGUE_PRESETS[k];
               return (
                 <button
-                  key={k}
-                  type="button"
-                  onClick={() => applyBoguePreset(k)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ key={k}
+ type="button"
+ onClick={() => applyBoguePreset(k)}
+ className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {isFa ? p.labelFa : p.labelEn}
                 </button>
               );

@@ -507,15 +507,15 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#D49A42]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ }`}
+ >
               <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{isFa ? tab.fa : tab.en}</span>
             </button>
@@ -537,10 +537,10 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     {isFa ? 'پارامترهای فولاد اصلی و مقایسه' : 'Primary & Reference Grade Controls'}
                   </span>
                   <button
-                    type="button"
-                    onClick={handleResetTab1}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                  >
+ type="button"
+ onClick={handleResetTab1}
+ className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                     <RotateCcw className="w-3.5 h-3.5" />
                     {isFa ? 'بازنشانی' : 'Reset'}
                   </button>
@@ -680,21 +680,21 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   </span>
                   <div className="inline-flex rounded-lg border border-[#647783]/30 overflow-hidden bg-white dark:bg-[#122333]">
                     <button
-                      type="button"
-                      onClick={() => setZoomElastic(false)}
-                      className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                        !zoomElastic ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'
-                      }`}
-                    >
+ type="button"
+ onClick={() => setZoomElastic(false)}
+ className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+ !zoomElastic ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'
+ }`}
+ >
                       {isFa ? 'کامل (0–28%)' : 'Full (0–28%)'}
                     </button>
                     <button
-                      type="button"
-                      onClick={() => setZoomElastic(true)}
-                      className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                        zoomElastic ? 'bg-[#D49A42] text-[#0F273B]' : 'text-[#647783] dark:text-slate-300'
-                      }`}
-                    >
+ type="button"
+ onClick={() => setZoomElastic(true)}
+ className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+ zoomElastic ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white' : 'text-[#647783] dark:text-slate-300'
+ }`}
+ >
                       {isFa ? 'زوم الاستیک (0–2%)' : 'Elastic Zoom (0–2%)'}
                     </button>
                   </div>
@@ -1102,15 +1102,15 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       { t: 700, label: '700°C' },
                     ].map((p) => (
                       <button
-                        key={p.t}
-                        type="button"
-                        onClick={() => setTempC(p.t)}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
-                          tempC === p.t
-                            ? 'bg-[#D49A42] text-[#0F273B]'
-                            : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-300 border border-[#647783]/25'
-                        }`}
-                      >
+ key={p.t}
+ type="button"
+ onClick={() => setTempC(p.t)}
+ className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
+ tempC === p.t
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-300 border border-[#647783]/25'
+ }`}
+ >
                         {p.label}
                       </button>
                     ))}
@@ -1295,11 +1295,11 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       { label: isFa ? 'ورق پرکربن' : 'High-C', c: 0.28, mn: 1.45, cmv: 0.2, nc: 0.2 },
                     ].map((pr) => (
                       <button
-                        key={pr.label}
-                        type="button"
-                        onClick={() => applyChemPreset(pr.c, pr.mn, pr.cmv, pr.nc)}
-                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/25 text-[11px] font-bold text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] cursor-pointer"
-                      >
+ key={pr.label}
+ type="button"
+ onClick={() => applyChemPreset(pr.c, pr.mn, pr.cmv, pr.nc)}
+ className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/25 text-[11px] font-bold text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
                         {pr.label}
                       </button>
                     ))}
@@ -1597,15 +1597,15 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     const active = part.id === selectedPartId;
                     return (
                       <button
-                        key={part.id}
-                        type="button"
-                        onClick={() => setSelectedPartId(part.id)}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#D49A42] text-[#0F273B]'
-                            : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#D49A42]'
-                        }`}
-                      >
+ key={part.id}
+ type="button"
+ onClick={() => setSelectedPartId(part.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                         <span dir="ltr" className="font-mono me-1 opacity-80">
                           {part.code}
                         </span>
@@ -1696,24 +1696,24 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => setSequenceChecked(true)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#D49A42] hover:bg-[#c38a33] text-[#0F273B] text-xs font-extrabold cursor-pointer"
-                  >
+ type="button"
+ onClick={() => setSequenceChecked(true)}
+ className="px-3.5 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-extrabold cursor-pointer"
+ >
                     {isFa ? 'بررسی ترتیب' : 'Check Order'}
                   </button>
                   <button
-                    type="button"
-                    onClick={solveStages}
-                    className="px-3 py-1.5 rounded-lg bg-[#173B59] text-white text-xs font-bold cursor-pointer"
-                  >
+ type="button"
+ onClick={solveStages}
+ className="px-3 py-1.5 rounded-lg bg-[#0A6CFF] text-white text-xs font-bold cursor-pointer"
+ >
                     {isFa ? 'نمایش ترتیب صحیح' : 'Show Solution'}
                   </button>
                   <button
-                    type="button"
-                    onClick={shuffleStages}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/30 text-xs font-bold text-[#173B59] dark:text-slate-200 cursor-pointer"
-                  >
+ type="button"
+ onClick={shuffleStages}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/30 text-xs font-bold text-[#173B59] dark:text-slate-200 cursor-pointer"
+ >
                     <Shuffle className="w-3.5 h-3.5" />
                     {isFa ? 'بهم‌ریختن مجدد' : 'Shuffle'}
                   </button>
@@ -1781,21 +1781,21 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                             <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                           ))}
                         <button
-                          type="button"
-                          onClick={() => moveStage(idx, -1)}
-                          disabled={idx === 0}
-                          aria-label="Move up"
-                          className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#D49A42] disabled:opacity-35 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => moveStage(idx, -1)}
+ disabled={idx === 0}
+ aria-label="Move up"
+ className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#0A6CFF]/60 disabled:opacity-35 cursor-pointer"
+ >
                           <ArrowUp className="w-3.5 h-3.5 text-[#173B59] dark:text-slate-200" />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => moveStage(idx, 1)}
-                          disabled={idx === stageOrder.length - 1}
-                          aria-label="Move down"
-                          className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#D49A42] disabled:opacity-35 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => moveStage(idx, 1)}
+ disabled={idx === stageOrder.length - 1}
+ aria-label="Move down"
+ className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#0A6CFF]/60 disabled:opacity-35 cursor-pointer"
+ >
                           <ArrowDown className="w-3.5 h-3.5 text-[#173B59] dark:text-slate-200" />
                         </button>
                       </div>

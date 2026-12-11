@@ -337,15 +337,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-[#173B59] text-white shadow-xs'
-                    : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
                 <Icon className="w-3.5 h-3.5 text-[#D49A42]" />
                 <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
               </button>
@@ -375,15 +375,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
                   ] as const
                 ).map((d) => (
                   <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => handleSelectDist(d.id)}
-                    className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold border text-start transition-colors cursor-pointer ${
-                      distId === d.id
-                        ? 'bg-[#173B59] border-[#173B59] text-white'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#D49A42]'
-                    }`}
-                  >
+ key={d.id}
+ type="button"
+ onClick={() => handleSelectDist(d.id)}
+ className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold border text-start transition-colors cursor-pointer ${
+ distId === d.id
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     {uiLang === 'fa' ? d.fa : d.en}
                   </button>
                 ))}
@@ -456,15 +456,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
                 <div className="flex items-center gap-1">
                   {([90, 95, 99] as const).map((lvl) => (
                     <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setConfLevel(lvl)}
-                      className={`px-2.5 py-1 rounded-lg font-mono-tabular text-[11px] font-bold cursor-pointer transition-colors ${
-                        confLevel === lvl
-                          ? 'bg-[#173B59] text-white'
-                          : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
-                      }`}
-                    >
+ key={lvl}
+ type="button"
+ onClick={() => setConfLevel(lvl)}
+ className={`px-2.5 py-1 rounded-lg font-mono-tabular text-[11px] font-bold cursor-pointer transition-colors ${
+ confLevel === lvl
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                       {lvl}%
                     </button>
                   ))}
@@ -472,10 +472,10 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
               </div>
 
               <button
-                type="button"
-                onClick={() => setDistSeed((s) => s + 1)}
-                className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#D49A42] hover:bg-[#BC8430] text-[#0F273B] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-              >
+ type="button"
+ onClick={() => setDistSeed((s) => s + 1)}
+ className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('نمونه‌گیری تصادفی مجدد (n نمونه جدید)', 'Draw Fresh Random Sample')}</span>
               </button>
@@ -721,15 +721,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
               <div className="space-y-1.5">
                 {MONTE_CARLO_PRESETS.map((p) => (
                   <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleSelectMcPreset(p.id)}
-                    className={`w-full text-start px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                      mcPresetId === p.id
-                        ? 'bg-[#173B59] border-[#173B59] text-white'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#D49A42]'
-                    }`}
-                  >
+ key={p.id}
+ type="button"
+ onClick={() => handleSelectMcPreset(p.id)}
+ className={`w-full text-start px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+ mcPresetId === p.id
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     {uiLang === 'fa' ? p.titleFa : p.titleEn}
                   </button>
                 ))}
@@ -742,15 +742,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
                 <div className="flex items-center gap-1">
                   {(['normal', 'lognormal'] as const).map((m) => (
                     <button
-                      key={m}
-                      type="button"
-                      onClick={() => setMcModel(m)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                        mcModel === m
-                          ? 'bg-[#173B59] text-white'
-                          : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
-                      }`}
-                    >
+ key={m}
+ type="button"
+ onClick={() => setMcModel(m)}
+ className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+ mcModel === m
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                       {m === 'normal' ? t('نرمال', 'Normal') : t('لوگ‌نرمال', 'Lognormal')}
                     </button>
                   ))}
@@ -830,15 +830,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
                 <div className="flex items-center gap-1">
                   {[500, 2000, 5000, 10000].map((nVal) => (
                     <button
-                      key={nVal}
-                      type="button"
-                      onClick={() => setMcTrials(nVal)}
-                      className={`px-2 py-1 rounded-lg font-mono-tabular text-[10.5px] font-bold cursor-pointer ${
-                        mcTrials === nVal
-                          ? 'bg-[#173B59] text-white'
-                          : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
-                      }`}
-                    >
+ key={nVal}
+ type="button"
+ onClick={() => setMcTrials(nVal)}
+ className={`px-2 py-1 rounded-lg font-mono-tabular text-[10.5px] font-bold cursor-pointer ${
+ mcTrials === nVal
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                       {nVal >= 1000 ? `${nVal / 1000}k` : nVal}
                     </button>
                   ))}
@@ -846,10 +846,10 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
               </div>
 
               <button
-                type="button"
-                onClick={() => setMcSeed((s) => s + 1)}
-                className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#D49A42] hover:bg-[#BC8430] text-[#0F273B] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-              >
+ type="button"
+ onClick={() => setMcSeed((s) => s + 1)}
+ className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+ >
                 <Dices className="w-3.5 h-3.5" />
                 <span>{t(`اجرای مجدد مونت‌کارلو (N=${mcTrials})`, `Re-Run Monte Carlo (N=${mcTrials})`)}</span>
               </button>
@@ -1023,15 +1023,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
               <div className="space-y-1.5">
                 {REGRESSION_DATASETS.map((ds) => (
                   <button
-                    key={ds.id}
-                    type="button"
-                    onClick={() => handleSelectRegDataset(ds.id)}
-                    className={`w-full text-start px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                      regDatasetId === ds.id
-                        ? 'bg-[#173B59] border-[#173B59] text-white'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#D49A42]'
-                    }`}
-                  >
+ key={ds.id}
+ type="button"
+ onClick={() => handleSelectRegDataset(ds.id)}
+ className={`w-full text-start px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+ regDatasetId === ds.id
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] border-[#647783]/20 dark:border-[#243B4E] text-[#173B59] dark:text-[#CBD6DF] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     {uiLang === 'fa' ? ds.titleFa : ds.titleEn}
                   </button>
                 ))}
@@ -1046,15 +1046,15 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
                 <div className="flex items-center gap-1">
                   {([1, 2, 3] as const).map((deg) => (
                     <button
-                      key={deg}
-                      type="button"
-                      onClick={() => setRegDegree(deg)}
-                      className={`px-2.5 py-1 rounded-lg font-mono-tabular text-[11px] font-bold cursor-pointer ${
-                        regDegree === deg
-                          ? 'bg-[#173B59] text-white'
-                          : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
-                      }`}
-                    >
+ key={deg}
+ type="button"
+ onClick={() => setRegDegree(deg)}
+ className={`px-2.5 py-1 rounded-lg font-mono-tabular text-[11px] font-bold cursor-pointer ${
+ regDegree === deg
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#647783] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                       {deg === 1 ? t('خطی (۱)', 'Linear (1)') : deg === 2 ? t('درجه ۲', 'Quad (2)') : t('درجه ۳', 'Cubic (3)')}
                     </button>
                   ))}
@@ -1062,14 +1062,14 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
               </div>
 
               <button
-                type="button"
-                onClick={() => setIncludeOutlier((v) => !v)}
-                className={`w-full min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                  includeOutlier
-                    ? 'bg-rose-600 border-rose-600 text-white'
-                    : 'bg-white dark:bg-[#122333] border-[#D49A42]/70 text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#FDF9F0] dark:hover:bg-[#182C3F]'
-                }`}
-              >
+ type="button"
+ onClick={() => setIncludeOutlier((v) => !v)}
+ className={`w-full min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+ includeOutlier
+ ? 'bg-rose-600 border-rose-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-[#D49A42]/70 text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#FDF9F0] dark:hover:bg-[#182C3F]'
+ }`}
+ >
                 <AlertTriangle className="w-3.5 h-3.5" />
                 <span>
                   {includeOutlier
@@ -1103,19 +1103,19 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={handleAddCustomPoint}
-                    className="flex-1 min-h-[36px] px-3 py-1 rounded-lg bg-[#173B59] hover:bg-[#0F273B] text-white text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
-                  >
+ type="button"
+ onClick={handleAddCustomPoint}
+ className="flex-1 min-h-[36px] px-3 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+ >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{t('افزودن نقطه', 'Add Point')}</span>
                   </button>
                   {customPoints.length > 0 && (
                     <button
-                      type="button"
-                      onClick={() => setCustomPoints([])}
-                      className="min-h-[36px] px-3 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#647783] hover:text-[#173B59] cursor-pointer"
-                    >
+ type="button"
+ onClick={() => setCustomPoints([])}
+ className="min-h-[36px] px-3 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#647783] hover:text-[#173B59] cursor-pointer"
+ >
                       {t('بازنشانی', 'Reset')}
                     </button>
                   )}
@@ -1279,10 +1279,10 @@ export const MathStatsLab: React.FC<MathStatsLabProps> = ({
       {/* Expandable Theory & Formula Verification Drawer */}
       <div className="border-t border-[#647783]/18 dark:border-[#243B4E] pt-3">
         <button
-          type="button"
-          onClick={() => setShowTheory((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-        >
+ type="button"
+ onClick={() => setShowTheory((v) => !v)}
+ className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
           <Activity className="w-3.5 h-3.5 text-[#D49A42]" />
           <span>{t('فرمول‌های دقیق به‌کاررفته در این آزمایشگاه', 'Exact Equations Used in This Lab')}</span>
           {showTheory ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}

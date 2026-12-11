@@ -131,11 +131,11 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
         </div>
 
         <UniversityGlassButton
-          size="md"
-          material="tinted"
-          onClick={() => onOpenFaculty('fac01')}
-          className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-        >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenFaculty('fac01')}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
           <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
           {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
         </UniversityGlassButton>
@@ -290,25 +290,25 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
-                type="button"
-                onClick={() => setSoilType('rock')}
-                className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  soilType === 'rock'
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setSoilType('rock')}
+ className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+ soilType === 'rock'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'سنگ و خاک سفت' : 'Firm Rock'}
               </button>
               <button
-                type="button"
-                onClick={() => setSoilType('soft_clay')}
-                className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  soilType === 'soft_clay'
-                    ? 'bg-amber-600 border-amber-600 text-white'
-                    : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setSoilType('soft_clay')}
+ className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+ soilType === 'soft_clay'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'خاک رس نرم' : 'Soft Clay'}
               </button>
             </div>
@@ -454,10 +454,10 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
             </div>
 
             <button
-              type="button"
-              onClick={onOpenMechanicsIntro}
-              className="w-full px-4 py-2.5 rounded-xl text-xs font-semibold border border-teal-300 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/30 hover:bg-teal-100 dark:hover:bg-teal-950/50 text-teal-800 dark:text-teal-200 transition-colors flex items-center justify-between cursor-pointer"
-            >
+ type="button"
+ onClick={onOpenMechanicsIntro}
+ className="w-full px-4 py-2.5 rounded-xl text-xs font-semibold border border-teal-300 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/30 hover:bg-teal-100 dark:hover:bg-teal-950/50 text-teal-800 dark:text-teal-200 transition-colors flex items-center justify-between cursor-pointer"
+ >
               <span>{t('ادامه آزمایشگاه حسی: فصل صفر مقاومت مصالح (مقایسه جسم صلب و واقعی)', 'Next Lab: Ch. 0 Rigid vs. Deformable Bar')}</span>
               {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
@@ -531,11 +531,11 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
             },
           ].map((item, idx) => (
             <button
-              key={idx}
-              type="button"
-              onClick={() => onOpenFaculty(item.facId)}
-              className="text-start rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-600 p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer"
-            >
+ key={idx}
+ type="button"
+ onClick={() => onOpenFaculty(item.facId)}
+ className="text-start rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-600 p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer"
+ >
               <div className="space-y-2">
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {t(item.hsFa, item.hsEn)}
@@ -582,11 +582,11 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
             const isRtlCard = uiLang === 'fa';
             return (
               <button
-                key={fac.id}
-                type="button"
-                onClick={() => onOpenFaculty(fac.id)}
-                className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
-              >
+ key={fac.id}
+ type="button"
+ onClick={() => onOpenFaculty(fac.id)}
+ className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60/80 dark:hover:border-[#5AA9FF]/60/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
+ >
                 <FacultyCardHoverChrome isRtl={isRtlCard} />
 
                 <div className="relative z-10 flex items-start gap-3 min-w-0">

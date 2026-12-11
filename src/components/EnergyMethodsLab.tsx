@@ -261,10 +261,10 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
         </div>
 
         <button
-          type="button"
-          onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-        >
+ type="button"
+ onClick={resetAll}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{uiLang === 'fa' ? 'بازنشانی مقادیر' : 'Reset'}</span>
         </button>
@@ -292,15 +292,15 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                active
-                  ? 'bg-teal-700 text-white border-teal-700'
-                  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+ active
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-400'
+ }`}
+ >
               {uiLang === 'fa' ? tab.fa : tab.en}
             </button>
           );
@@ -321,17 +321,17 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   <span>{t('نوع سازه و درجه آزادی هدف', 'Structure Type & Target DOF')}</span>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setBmMode('cantilever_udl_point');
-                    setBmDof('deflection');
-                    setBmL(4);
-                    setBmW(6);
-                    setBmP(20);
-                    setBmEI(16000);
-                  }}
-                  className="text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setBmMode('cantilever_udl_point');
+ setBmDof('deflection');
+ setBmL(4);
+ setBmW(6);
+ setBmP(20);
+ setBmEI(16000);
+ }}
+ className="text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'سناریوی مثال ۱ (طره ۴m)' : 'Load Example 1 Preset'}
                 </button>
               </div>
@@ -343,15 +343,15 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                   { id: 'l_frame_cantilever' as const, fa: 'قاب L (خمش+محوری)', en: 'L-Frame (M+N)' },
                 ].map((m) => (
                   <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setBmMode(m.id)}
-                    className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                      bmMode === m.id
-                        ? 'bg-sky-600 text-white border-sky-600'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={m.id}
+ type="button"
+ onClick={() => setBmMode(m.id)}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ bmMode === m.id
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? m.fa : m.en}
                   </button>
                 ))}
@@ -359,25 +359,25 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
 
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => setBmDof('deflection')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    bmDof === 'deflection'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setBmDof('deflection')}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ bmDof === 'deflection'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'خیز عمودی Δ (Pv = 1 kN)' : 'Vertical Deflection Δ (Pv=1)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setBmDof('rotation')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    bmDof === 'rotation'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setBmDof('rotation')}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ bmDof === 'rotation'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'دوران θ (Mv = 1 kN·m)' : 'Slope Rotation θ (Mv=1)'}
                 </button>
               </div>
@@ -621,22 +621,22 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                         className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-3 py-1.5 font-mono-tabular text-xs"
                       />
                       <UniversityGlassButton
-                        size="sm"
-                        material="tinted"
-                        cssOnly
-                        onClick={() => setBmQuizChecked(true)}
-                        className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
-                      >
+ size="sm"
+ material="tinted"
+ cssOnly
+ onClick={() => setBmQuizChecked(true)}
+ className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF]"
+ >
                         {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check'}
                       </UniversityGlassButton>
                       <UniversityGlassButton
-                        size="sm"
-                        material="clear"
-                        tint={0.35}
-                        cssOnly
-                        onClick={() => setBmQuizRevealed((v) => !v)}
-                        className="text-slate-700 dark:text-slate-200"
-                      >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ cssOnly
+ onClick={() => setBmQuizRevealed((v) => !v)}
+ className="text-slate-700 dark:text-slate-200"
+ >
                         {uiLang === 'fa' ? 'نمایش مقدار دقیق' : 'Reveal Exact'}
                       </UniversityGlassButton>
                     </div>
@@ -677,31 +677,31 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
 
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setTrMode('det_truss_4node');
-                    setTrP(60);
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    trMode === 'det_truss_4node'
-                      ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setTrMode('det_truss_4node');
+ setTrP(60);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ trMode === 'det_truss_4node'
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'خرپای معین ۵ عضوی (Ds=0)' : 'Determinate 5-Bar Truss'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setTrMode('indet_3bar_least_work');
-                    setTrP(90);
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    trMode === 'indet_3bar_least_work'
-                      ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setTrMode('indet_3bar_least_work');
+ setTrP(90);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ trMode === 'indet_3bar_least_work'
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'خرپای نامعین کمترین کار (Ds=1)' : 'Indet 3-Bar Least Work (Ds=1)'}
                 </button>
               </div>
@@ -709,25 +709,25 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
               {trMode === 'det_truss_4node' && (
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
-                    type="button"
-                    onClick={() => setTrTarget('vertical_D')}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                      trTarget === 'vertical_D'
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setTrTarget('vertical_D')}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ trTarget === 'vertical_D'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? 'هدف: خیز قائم D (Δ_Dy)' : 'Target: Vertical Δ_Dy'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setTrTarget('horizontal_C')}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                      trTarget === 'horizontal_C'
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setTrTarget('horizontal_C')}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ trTarget === 'horizontal_C'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? 'هدف: لغزش غلتک C (Δ_Cx)' : 'Target: Roller Δ_Cx'}
                   </button>
                 </div>
@@ -805,22 +805,22 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                     className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] px-2.5 py-1.5 font-mono-tabular text-xs"
                   />
                   <UniversityGlassButton
-                    size="sm"
-                    material="tinted"
-                    cssOnly
-                    onClick={() => setTrQuizChecked(true)}
-                    className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
-                  >
+ size="sm"
+ material="tinted"
+ cssOnly
+ onClick={() => setTrQuizChecked(true)}
+ className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF]"
+ >
                     {uiLang === 'fa' ? 'بررسی' : 'Check'}
                   </UniversityGlassButton>
                   <UniversityGlassButton
-                    size="sm"
-                    material="clear"
-                    tint={0.35}
-                    cssOnly
-                    onClick={() => setTrQuizRevealed((v) => !v)}
-                    className="text-slate-700 dark:text-slate-200"
-                  >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ cssOnly
+ onClick={() => setTrQuizRevealed((v) => !v)}
+ className="text-slate-700 dark:text-slate-200"
+ >
                     {uiLang === 'fa' ? 'جواب' : 'Answer'}
                   </UniversityGlassButton>
                 </div>
@@ -1031,10 +1031,10 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
             </label>
 
             <button
-              type="button"
-              onClick={() => setPeV(Number(peRes.vEquilibrium_mm.toFixed(2)))}
-              className="w-full py-2 rounded-lg bg-violet-700 hover:bg-violet-800 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-            >
+ type="button"
+ onClick={() => setPeV(Number(peRes.vEquilibrium_mm.toFixed(2)))}
+ className="w-full py-2 rounded-lg bg-violet-700 hover:bg-violet-800 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+ >
               <ArrowDown className="w-3.5 h-3.5" />
               <span>{t('پرش دقیق به نقطه تعادل (δΠ/δv = 0)', 'Snap to Stationary Equilibrium (δΠ = 0)')}</span>
             </button>

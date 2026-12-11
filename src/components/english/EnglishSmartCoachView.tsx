@@ -186,19 +186,19 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 >
                   {coachTabs.map((tab) => (
                     <button
-                      key={tab.id}
-                      id={`coach-tab-${tab.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === tab.id}
-                      tabIndex={mode === tab.id ? 0 : -1}
-                      onClick={() => setMode(tab.id)}
-                      className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42] ${
-                        mode === tab.id
-                          ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-                      }`}
-                    >
+ key={tab.id}
+ id={`coach-tab-${tab.id}`}
+ type="button"
+ role="tab"
+ aria-selected={mode === tab.id}
+ tabIndex={mode === tab.id ? 0 : -1}
+ onClick={() => setMode(tab.id)}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42] ${
+ mode === tab.id
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+ }`}
+ >
                       {tab.icon}
                       <span>{isEnOnly ? tab.en : tab.fa}</span>
                     </button>
@@ -236,11 +236,11 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
               <div className="flex flex-wrap items-center gap-1.5">
                 {COACH_SAMPLE_PASSAGES.map((sample) => (
                   <button
-                    key={sample.id}
-                    type="button"
-                    onClick={() => setInputText(sample.text)}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0D1C29] hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
-                  >
+ key={sample.id}
+ type="button"
+ onClick={() => setInputText(sample.text)}
+ className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0D1C29] hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+ >
                     {isEnOnly ? sample.labelEn : sample.labelFa}
                   </button>
                 ))}
@@ -311,10 +311,10 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                   </span>
                   {speechReady && (
                     <button
-                      type="button"
-                      onClick={() => speakEnglish(item.sentence, { accent, rate: speechRate })}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
-                    >
+ type="button"
+ onClick={() => speakEnglish(item.sentence, { accent, rate: speechRate })}
+ className="min-h-[32px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
+ >
                       <Volume2 className="w-3.5 h-3.5" />
                       <span>{isEnOnly ? 'Listen' : 'شنیدن جمله'}</span>
                     </button>
@@ -395,19 +395,19 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                               </p>
                             </div>
                             <button
-                              type="button"
-                              onClick={() => onToggleFavoriteTerm(term)}
-                              className="p-2 rounded-lg border border-emerald-300/70 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50 shrink-0 cursor-pointer"
-                              aria-label={
-                                isSaved
-                                  ? isEnOnly
-                                    ? 'Saved in SM-2'
-                                    : 'ذخیره‌شده در SM-2'
-                                  : isEnOnly
-                                    ? 'Save to SM-2'
-                                    : 'ذخیره در SM-2'
-                              }
-                            >
+ type="button"
+ onClick={() => onToggleFavoriteTerm(term)}
+ className="p-2 rounded-lg border border-emerald-300/70 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50 shrink-0 cursor-pointer"
+ aria-label={
+ isSaved
+ ? isEnOnly
+ ? 'Saved in SM-2'
+ : 'ذخیره‌شده در SM-2'
+ : isEnOnly
+ ? 'Save to SM-2'
+ : 'ذخیره در SM-2'
+ }
+ >
                               {isSaved ? (
                                 <BookmarkCheck className="w-4 h-4" />
                               ) : (
@@ -499,11 +499,11 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
               <div className="flex flex-wrap items-center gap-1.5">
                 {COACH_SAMPLE_DRAFTS.map((sample) => (
                   <button
-                    key={sample.id}
-                    type="button"
-                    onClick={() => setDraftText(sample.text)}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0D1C29] hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
-                  >
+ key={sample.id}
+ type="button"
+ onClick={() => setDraftText(sample.text)}
+ className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0D1C29] hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+ >
                     {isEnOnly ? sample.labelEn : sample.labelFa}
                   </button>
                 ))}
@@ -663,25 +663,25 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
           <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#0D1C29] gap-1">
               <button
-                type="button"
-                onClick={() => setRefSubMode('grammar')}
-                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  refSubMode === 'grammar'
-                    ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                    : 'text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setRefSubMode('grammar')}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+ refSubMode === 'grammar'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {isEnOnly ? 'Engineering Grammar (8)' : 'گرامر کاربردی عمران (۸)'}
               </button>
               <button
-                type="button"
-                onClick={() => setRefSubMode('confusables')}
-                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  refSubMode === 'confusables'
-                    ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                    : 'text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setRefSubMode('confusables')}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+ refSubMode === 'confusables'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {isEnOnly
                   ? `Confusable Terms (${filteredConfusables.length})`
                   : `تفکیک اصطلاحات مشابه (${filteredConfusables.length})`}
@@ -724,12 +724,12 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                         </span>
                         {speechReady && (
                           <button
-                            type="button"
-                            onClick={() =>
-                              speakEnglish(g.engineeringExampleEn, { accent, rate: speechRate })
-                            }
-                            className="inline-flex items-center gap-1 text-slate-500 hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
-                          >
+ type="button"
+ onClick={() =>
+ speakEnglish(g.engineeringExampleEn, { accent, rate: speechRate })
+ }
+ className="inline-flex items-center gap-1 text-slate-500 hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
+ >
                             <Volume2 className="w-3.5 h-3.5" />
                             <span>{isEnOnly ? 'Example Audio' : 'تلفظ مثال'}</span>
                           </button>
@@ -776,10 +776,10 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                         </span>
                       )}
                       <button
-                        type="button"
-                        onClick={() => onOpenLesson(g.linkedLessonId)}
-                        className="font-bold text-[#173B59] dark:text-[#7DB4DD] hover:underline cursor-pointer shrink-0"
-                      >
+ type="button"
+ onClick={() => onOpenLesson(g.linkedLessonId)}
+ className="font-bold text-[#173B59] dark:text-[#7DB4DD] hover:underline cursor-pointer shrink-0"
+ >
                         {isEnOnly ? 'Open Lesson' : 'مطالعه درس'}
                       </button>
                     </div>
@@ -811,25 +811,25 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                       <div className="flex items-center gap-1.5 shrink-0">
                         {speechReady && (
                           <button
-                            type="button"
-                            onClick={() =>
-                              speakEnglish(
-                                `${pair.primaryTerm.term}, versus, ${pair.confusableTermName}`,
-                                { accent, rate: speechRate }
-                              )
-                            }
-                            aria-label={isEnOnly ? 'Listen comparison' : 'شنیدن تلفظ'}
-                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
-                          >
+ type="button"
+ onClick={() =>
+ speakEnglish(
+ `${pair.primaryTerm.term}, versus, ${pair.confusableTermName}`,
+ { accent, rate: speechRate }
+ )
+ }
+ aria-label={isEnOnly ? 'Listen comparison' : 'شنیدن تلفظ'}
+ className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+ >
                             <Volume2 className="w-3.5 h-3.5" />
                           </button>
                         )}
                         <button
-                          type="button"
-                          onClick={() => onToggleFavoriteTerm(pair.primaryTerm)}
-                          aria-label={isSaved ? 'Saved' : 'Save to SM-2'}
-                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onToggleFavoriteTerm(pair.primaryTerm)}
+ aria-label={isSaved ? 'Saved' : 'Save to SM-2'}
+ className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+ >
                           {isSaved ? (
                             <BookmarkCheck className="w-3.5 h-3.5" />
                           ) : (
@@ -866,15 +866,15 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
               const active = sc.id === activeScenario.id;
               return (
                 <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => setSelectedScenarioId(sc.id)}
-                  className={`w-full text-right ltr:text-left p-3 rounded-xl border text-xs transition-colors cursor-pointer space-y-0.5 ${
-                    active
-                      ? 'border-[#173B59] bg-[#173B59]/10 text-[#173B59] dark:border-[#E1AE5F] dark:bg-[#E1AE5F]/15 dark:text-[#E1AE5F] font-bold'
-                      : 'border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
+ key={sc.id}
+ type="button"
+ onClick={() => setSelectedScenarioId(sc.id)}
+ className={`w-full text-right ltr:text-left p-3 rounded-xl border text-xs transition-colors cursor-pointer space-y-0.5 ${
+ active
+ ? 'border-[#173B59] bg-[#0A6CFF]/10 text-[#0A6CFF] dark:border-[#5AA9FF] dark:bg-[#0A6CFF]/15 dark:text-[#E1AE5F] font-bold'
+ : 'border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                   <div>{isEnOnly ? sc.titleEn : sc.titleFa}</div>
                   <div className="text-[11px] opacity-75 font-mono">{sc.cefrTag}</div>
                 </button>
@@ -896,25 +896,25 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
 
               <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D1C29] text-xs shrink-0">
                 <button
-                  type="button"
-                  onClick={() => setSpeakingLevel('b1')}
-                  className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
-                    speakingLevel === 'b1'
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => setSpeakingLevel('b1')}
+ className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
+ speakingLevel === 'b1'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {isEnOnly ? 'Clear (B1)' : 'روان (B1)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setSpeakingLevel('c1')}
-                  className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
-                    speakingLevel === 'c1'
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => setSpeakingLevel('c1')}
+ className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
+ speakingLevel === 'c1'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {isEnOnly ? 'Academic (C1)' : 'آکادمیک (C1)'}
                 </button>
               </div>
@@ -951,17 +951,17 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 </span>
                 {speechReady && (
                   <button
-                    type="button"
-                    onClick={() =>
-                      speakEnglish(
-                        speakingLevel === 'b1'
-                          ? activeScenario.modelScriptB1
-                          : activeScenario.modelScriptC1,
-                        { accent, rate: speechRate }
-                      )
-                    }
-                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[#173B59] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
+ type="button"
+ onClick={() =>
+ speakEnglish(
+ speakingLevel === 'b1'
+ ? activeScenario.modelScriptB1
+ : activeScenario.modelScriptC1,
+ { accent, rate: speechRate }
+ )
+ }
+ className="min-h-[34px] px-3 py-1 rounded-lg bg-[#0A6CFF] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+ >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>{isEnOnly ? 'Play Model Audio' : 'پخش صوتی الگو'}</span>
                   </button>
@@ -1020,11 +1020,11 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3 text-xs sm:text-sm text-slate-900 dark:text-slate-100 text-left focus:outline-none focus:border-[#D49A42]"
               />
               <button
-                type="button"
-                disabled={!speakingDraft.trim()}
-                onClick={sendSpeakingDraftToReviewer}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
-              >
+ type="button"
+ disabled={!speakingDraft.trim()}
+ onClick={sendSpeakingDraftToReviewer}
+ className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+ >
                 {isEnOnly ? 'Check My Script in Writing Reviewer' : 'بررسی متن ارائه من در نقد نگارش'}
               </button>
             </div>

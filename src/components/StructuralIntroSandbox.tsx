@@ -409,10 +409,10 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
           </p>
         </div>
         <button
-          type="button"
-          onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
-        >
+ type="button"
+ onClick={resetAll}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
         </button>
@@ -421,25 +421,25 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
       {/* Sub-lab selector */}
       <div className="flex flex-wrap gap-2">
         <button
-          type="button"
-          onClick={() => setActiveTab('supports_dof')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'supports_dof'
-              ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
-          }`}
-        >
+ type="button"
+ onClick={() => setActiveTab('supports_dof')}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ activeTab === 'supports_dof'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+ }`}
+ >
           {uiLang === 'fa' ? 'آزمایشگاه ۱: تکیه‌گاه‌ها، DOF و پایداری' : 'Lab 1: Supports, DOFs & Stability'}
         </button>
         <button
-          type="button"
-          onClick={() => setActiveTab('beam_fbd')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'beam_fbd'
-              ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
-          }`}
-        >
+ type="button"
+ onClick={() => setActiveTab('beam_fbd')}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ activeTab === 'beam_fbd'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+ }`}
+ >
           {uiLang === 'fa' ? 'آزمایشگاه ۲: جابه‌جایی بار و واکنش‌های FBD' : 'Lab 2: Load Position & FBD Reactions'}
         </button>
       </div>
@@ -455,15 +455,15 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
               <div className="grid grid-cols-2 gap-1.5">
                 {(['fixed', 'pin', 'roller', 'free'] as SupportKind2D[]).map((kind) => (
                   <button
-                    key={kind}
-                    type="button"
-                    onClick={() => setLeftSupport(kind)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                      leftSupport === kind
-                        ? 'bg-sky-600 border-sky-600 text-white'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={kind}
+ type="button"
+ onClick={() => setLeftSupport(kind)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ leftSupport === kind
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {kind === 'fixed'
                       ? uiLang === 'fa' ? 'گیردار (۳)' : 'Fixed (3)'
                       : kind === 'pin'
@@ -483,15 +483,15 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
               <div className="grid grid-cols-2 gap-1.5">
                 {(['fixed', 'pin', 'roller', 'free'] as SupportKind2D[]).map((kind) => (
                   <button
-                    key={kind}
-                    type="button"
-                    onClick={() => setRightSupport(kind)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                      rightSupport === kind
-                        ? 'bg-sky-600 border-sky-600 text-white'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={kind}
+ type="button"
+ onClick={() => setRightSupport(kind)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ rightSupport === kind
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {kind === 'fixed'
                       ? uiLang === 'fa' ? 'گیردار (۳)' : 'Fixed (3)'
                       : kind === 'pin'
@@ -517,31 +517,31 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
             {/* Preset quick scenarios */}
             <div className="flex flex-wrap gap-1.5 text-[11px]">
               <button
-                type="button"
-                onClick={() => { setLeftSupport('pin'); setRightSupport('roller'); setHasMiddleHinge(false); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
-              >
+ type="button"
+ onClick={() => { setLeftSupport('pin'); setRightSupport('roller'); setHasMiddleHinge(false); }}
+ className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'تیر ساده' : 'Simple Beam'}
               </button>
               <button
-                type="button"
-                onClick={() => { setLeftSupport('fixed'); setRightSupport('roller'); setHasMiddleHinge(true); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
-              >
+ type="button"
+ onClick={() => { setLeftSupport('fixed'); setRightSupport('roller'); setHasMiddleHinge(true); }}
+ className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'تیر گربر (معین)' : 'Gerber Beam'}
               </button>
               <button
-                type="button"
-                onClick={() => { setLeftSupport('roller'); setRightSupport('roller'); setHasMiddleHinge(false); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-rose-500 cursor-pointer"
-              >
+ type="button"
+ onClick={() => { setLeftSupport('roller'); setRightSupport('roller'); setHasMiddleHinge(false); }}
+ className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-rose-500 cursor-pointer"
+ >
                 {uiLang === 'fa' ? '۲ غلتک (ناپایدار)' : '2 Rollers (Unstable)'}
               </button>
               <button
-                type="button"
-                onClick={() => { setLeftSupport('fixed'); setRightSupport('fixed'); setHasMiddleHinge(false); }}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-sky-600 cursor-pointer"
-              >
+ type="button"
+ onClick={() => { setLeftSupport('fixed'); setRightSupport('fixed'); setHasMiddleHinge(false); }}
+ className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:border-sky-600 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'دوسرگیردار (Ds=3)' : 'Fixed-Fixed (Ds=3)'}
               </button>
             </div>
@@ -617,25 +617,25 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
           <div className="lg:col-span-5 space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <button
-                type="button"
-                onClick={() => setBeamCase('simply_supported')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                  beamCase === 'simply_supported'
-                    ? 'bg-sky-600 border-sky-600 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setBeamCase('simply_supported')}
+ className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+ beamCase === 'simply_supported'
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'تیر ساده (مفصل + غلتک)' : 'Simple Beam (Pin + Roller)'}
               </button>
               <button
-                type="button"
-                onClick={() => setBeamCase('cantilever')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                  beamCase === 'cantilever'
-                    ? 'bg-sky-600 border-sky-600 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setBeamCase('cantilever')}
+ className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+ beamCase === 'cantilever'
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'تیر طره (گیردار در A)' : 'Cantilever (Fixed at A)'}
               </button>
             </div>

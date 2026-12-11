@@ -690,14 +690,14 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
         <div className="flex flex-wrap items-center gap-2">
           {embeddedInWorkshop && (
             <button
-              type="button"
-              onClick={handleToggleWs2}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                ws2Done
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-              }`}
-            >
+ type="button"
+ onClick={handleToggleWs2}
+ className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+ ws2Done
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{ws2Done ? t('کارگاه ۲ تکمیل شد', 'Workshop 2 Done') : t('ثبت تکمیل کارگاه ۲', 'Mark Workshop 2 Done')}</span>
             </button>
@@ -713,10 +713,10 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
           </a>
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={onOpenCalculatorMode}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors"
-            >
+ type="button"
+ onClick={onOpenCalculatorMode}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors"
+ >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
             </button>
@@ -738,15 +738,15 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                active
-                  ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                  : 'text-[#4A6170] dark:text-[#B9C8D3] hover:bg-white/70 dark:hover:bg-[#122333]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-[#4A6170] dark:text-[#B9C8D3] hover:bg-white/70 dark:hover:bg-[#122333]'
+ }`}
+ >
               <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{t(tab.fa, tab.en)}</span>
             </button>
@@ -763,15 +763,15 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
               const active = selectedDisc === d.id;
               return (
                 <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => setSelectedDisc(active ? 'ALL' : d.id)}
-                  className={`p-2.5 rounded-xl border text-start transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                      : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#D49A42]/60'
-                  }`}
-                >
+ key={d.id}
+ type="button"
+ onClick={() => setSelectedDisc(active ? 'ALL' : d.id)}
+ className={`p-2.5 rounded-xl border text-start transition-colors cursor-pointer ${
+ active
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60/60'
+ }`}
+ >
                   <div className="font-bold truncate">{uiLang === 'fa' ? d.titleFa : d.titleEn}</div>
                   <div
                     className={`font-mono-tabular text-[11px] truncate ${
@@ -814,10 +814,10 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
             </select>
             {selectedDisc !== 'ALL' && (
               <button
-                type="button"
-                onClick={() => setSelectedDisc('ALL')}
-                className="px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer"
-              >
+ type="button"
+ onClick={() => setSelectedDisc('ALL')}
+ className="px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer"
+ >
                 {t('نمایش همه ۸ رشته', 'Show All 8 Trades')}
               </button>
             )}
@@ -845,10 +845,10 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                         <span>{uiLang === 'fa' ? it.chapterFa : it.chapterEn}</span>
                       </div>
                       <button
-                        type="button"
-                        onClick={() => setExpandedItemId(isExpanded ? '' : it.id)}
-                        className="text-start font-bold text-sm text-[#173B59] dark:text-white hover:underline cursor-pointer"
-                      >
+ type="button"
+ onClick={() => setExpandedItemId(isExpanded ? '' : it.id)}
+ className="text-start font-bold text-sm text-[#173B59] dark:text-white hover:underline cursor-pointer"
+ >
                         {uiLang === 'fa' ? it.titleFa : it.titleEn}
                       </button>
                     </div>
@@ -863,10 +863,10 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                         </div>
                       </div>
                       <button
-                        type="button"
-                        onClick={() => handleAddToWs2(it)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:text-[#0B1722] text-white text-[11px] font-semibold cursor-pointer"
-                      >
+ type="button"
+ onClick={() => handleAddToWs2(it)}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:text-white text-white text-[11px] font-semibold cursor-pointer"
+ >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{t('کارگاه ۲', 'WS 2')}</span>
                       </button>
@@ -926,10 +926,10 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
             </div>
 
             <button
-              type="button"
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:text-[#0B1722] text-white text-xs font-bold cursor-pointer"
-            >
+ type="button"
+ onClick={handleExportCsv}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:text-white text-white text-xs font-bold cursor-pointer"
+ >
               <Download className="w-3.5 h-3.5" />
               <span>{t('خروجی جدول تمرینی (CSV)', 'Export Training BoQ (CSV)')}</span>
             </button>
@@ -984,11 +984,11 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                         {subtotal.toFixed(1)} M
                       </div>
                       <button
-                        type="button"
-                        onClick={() => setBoqRows((prev) => prev.filter((x) => x.rowId !== row.rowId))}
-                        className="p-1.5 rounded-md text-[#647783] hover:text-rose-600 cursor-pointer"
-                        title={t('حذف سطر', 'Remove row')}
-                      >
+ type="button"
+ onClick={() => setBoqRows((prev) => prev.filter((x) => x.rowId !== row.rowId))}
+ className="p-1.5 rounded-md text-[#647783] hover:text-rose-600 cursor-pointer"
+ title={t('حذف سطر', 'Remove row')}
+ >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1054,17 +1054,17 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                 <div className="space-y-1.5">
                   {(['A', 'B'] as const).map((opt) => (
                     <button
-                      key={opt}
-                      type="button"
-                      onClick={() => setTrapAnswers((p) => ({ ...p, [mc.id]: opt }))}
-                      className={`w-full text-start p-2.5 rounded-lg border cursor-pointer transition-colors ${
-                        picked === opt
-                          ? opt === mc.correctOption
-                            ? 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 font-semibold'
-                            : 'border-rose-600 bg-rose-500/10 text-rose-800 dark:text-rose-200 font-semibold'
-                          : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-                      }`}
-                    >
+ key={opt}
+ type="button"
+ onClick={() => setTrapAnswers((p) => ({ ...p, [mc.id]: opt }))}
+ className={`w-full text-start p-2.5 rounded-lg border cursor-pointer transition-colors ${
+ picked === opt
+ ? opt === mc.correctOption
+ ? 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 font-semibold'
+ : 'border-rose-600 bg-rose-500/10 text-rose-800 dark:text-rose-200 font-semibold'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
                       {opt}) {opt === 'A' ? (uiLang === 'fa' ? mc.optionAFa : mc.optionAEn) : (uiLang === 'fa' ? mc.optionBFa : mc.optionBEn)}
                     </button>
                   ))}
@@ -1168,15 +1168,15 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
               <div className="flex gap-2">
                 {(['1401', '1402', '1404'] as const).map((y) => (
                   <button
-                    key={y}
-                    type="button"
-                    onClick={() => setContractBaseYear(y)}
-                    className={`flex-1 py-2 rounded-lg border font-mono-tabular font-bold cursor-pointer ${
-                      contractBaseYear === y
-                        ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#D49A42] dark:text-[#0B1722] dark:border-[#D49A42]'
-                        : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
-                    }`}
-                  >
+ key={y}
+ type="button"
+ onClick={() => setContractBaseYear(y)}
+ className={`flex-1 py-2 rounded-lg border font-mono-tabular font-bold cursor-pointer ${
+ contractBaseYear === y
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
+ }`}
+ >
                     {y}
                   </button>
                 ))}
@@ -1190,15 +1190,15 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
               <div className="flex gap-2">
                 {(['1401', '1402', '1404'] as const).map((y) => (
                   <button
-                    key={y}
-                    type="button"
-                    onClick={() => setSelectedItemYear(y)}
-                    className={`flex-1 py-2 rounded-lg border font-mono-tabular font-bold cursor-pointer ${
-                      selectedItemYear === y
-                        ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#D49A42] dark:text-[#0B1722] dark:border-[#D49A42]'
-                        : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
-                    }`}
-                  >
+ key={y}
+ type="button"
+ onClick={() => setSelectedItemYear(y)}
+ className={`flex-1 py-2 rounded-lg border font-mono-tabular font-bold cursor-pointer ${
+ selectedItemYear === y
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
+ }`}
+ >
                     {y}
                   </button>
                 ))}

@@ -446,24 +446,24 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
         <div className="flex flex-wrap items-center gap-2">
           {embeddedInWorkshop && (
             <button
-              type="button"
-              onClick={handleToggleWs3}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                ws3Done
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-              }`}
-            >
+ type="button"
+ onClick={handleToggleWs3}
+ className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+ ws3Done
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{ws3Done ? t('کارگاه ۳ تکمیل شد', 'Workshop 3 Done') : t('ثبت تکمیل کارگاه ۳', 'Mark Workshop 3 Done')}</span>
             </button>
           )}
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={onOpenCalculatorMode}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors"
-            >
+ type="button"
+ onClick={onOpenCalculatorMode}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors"
+ >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه محاسباتی ساخت', 'Open Construction Lab')}</span>
             </button>
@@ -505,15 +505,15 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                active
-                  ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                  : 'text-[#4A6170] dark:text-[#B9C8D3] hover:bg-white/70 dark:hover:bg-[#122333]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-[#4A6170] dark:text-[#B9C8D3] hover:bg-white/70 dark:hover:bg-[#122333]'
+ }`}
+ >
               <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{t(tab.fa, tab.en)}</span>
             </button>
@@ -711,25 +711,25 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
-                type="button"
-                onClick={() => applyPreset('concrete_col')}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
-                  presetMode === 'concrete_col'
-                    ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
-                }`}
-              >
+ type="button"
+ onClick={() => applyPreset('concrete_col')}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+ presetMode === 'concrete_col'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                 {t('قالب ردیف ستاره‌دار: بتن‌ریزی پمپی (m³)', 'Starred Item: Pumped Concrete (m³)')}
               </button>
               <button
-                type="button"
-                onClick={() => applyPreset('earth_haul')}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
-                  presetMode === 'earth_haul'
-                    ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
-                }`}
-              >
+ type="button"
+ onClick={() => applyPreset('earth_haul')}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+ presetMode === 'earth_haul'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                 {t('قالب کارگاه ۳: خاک‌برداری و حمل (BCM)', 'WS 3 Case: Excavation & Haul (BCM)')}
               </button>
             </div>
@@ -893,25 +893,25 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                     </p>
                     <div className="flex items-center gap-2 pt-1">
                       <button
-                        type="button"
-                        onClick={() => setAuditedCases((p) => ({ ...p, [c.id]: 'flagged_error' }))}
-                        className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer ${
-                          choice === 'flagged_error'
-                            ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
-                        }`}
-                      >
+ type="button"
+ onClick={() => setAuditedCases((p) => ({ ...p, [c.id]: 'flagged_error' }))}
+ className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer ${
+ choice === 'flagged_error'
+ ? 'bg-rose-600 text-white border-rose-600'
+ : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
+ }`}
+ >
                         {t('دارای خطاست', 'Flag Error')}
                       </button>
                       <button
-                        type="button"
-                        onClick={() => setAuditedCases((p) => ({ ...p, [c.id]: 'marked_ok' }))}
-                        className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer ${
-                          choice === 'marked_ok'
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
-                        }`}
-                      >
+ type="button"
+ onClick={() => setAuditedCases((p) => ({ ...p, [c.id]: 'marked_ok' }))}
+ className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer ${
+ choice === 'marked_ok'
+ ? 'bg-emerald-600 text-white border-emerald-600'
+ : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
+ }`}
+ >
                         {t('صحیح است', 'Verified Clean')}
                       </button>
                     </div>
@@ -1025,25 +1025,25 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
               </div>
               <div className="grid grid-cols-1 gap-2">
                 <button
-                  type="button"
-                  onClick={() => setContractRegime('public_130')}
-                  className={`px-3 py-2 rounded-lg border text-start cursor-pointer ${
-                    contractRegime === 'public_130'
-                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722] font-bold'
-                      : 'border-[#647783]/25 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-                  }`}
-                >
+ type="button"
+ onClick={() => setContractRegime('public_130')}
+ className={`px-3 py-2 rounded-lg border text-start cursor-pointer ${
+ contractRegime === 'public_130'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white font-bold'
+ : 'border-[#647783]/25 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
                   {t('عمرانی تملک دارایی مناقصه‌ای · K = 1.30 (کف ۱.۱۷۰)', 'Public Tendered Capital · K = 1.30 (Floor 1.170)')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setContractRegime('nonpublic_141')}
-                  className={`px-3 py-2 rounded-lg border text-start cursor-pointer ${
-                    contractRegime === 'nonpublic_141'
-                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722] font-bold'
-                      : 'border-[#647783]/25 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-                  }`}
-                >
+ type="button"
+ onClick={() => setContractRegime('nonpublic_141')}
+ className={`px-3 py-2 rounded-lg border text-start cursor-pointer ${
+ contractRegime === 'nonpublic_141'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white font-bold'
+ : 'border-[#647783]/25 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
                   {t('غیرعمرانی / سایر موارد · K = 1.41 (کف ۱.۲۶۹)', 'Non-Public / Special · K = 1.41 (Floor 1.269)')}
                 </button>
               </div>
@@ -1159,15 +1159,15 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
               <div className="flex gap-1.5">
                 {(['P80', 'P90'] as const).map((lvl) => (
                   <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => setConfidenceLevel(lvl)}
-                    className={`px-3 py-1 rounded-md border font-mono-tabular font-bold cursor-pointer ${
-                      confidenceLevel === lvl
-                        ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#D49A42] dark:text-[#0B1722] dark:border-[#D49A42]'
-                        : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
-                    }`}
-                  >
+ key={lvl}
+ type="button"
+ onClick={() => setConfidenceLevel(lvl)}
+ className={`px-3 py-1 rounded-md border font-mono-tabular font-bold cursor-pointer ${
+ confidenceLevel === lvl
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
+ }`}
+ >
                     {lvl}
                   </button>
                 ))}

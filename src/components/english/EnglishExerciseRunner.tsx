@@ -372,13 +372,13 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
         <div className="rounded-xl bg-slate-50 dark:bg-[#0D1C29] border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
-              type="button"
-              disabled={!speechReady}
-              onClick={() =>
-                speakEnglish(exercise.audioScriptEn!, { accent, rate: speechRate })
-              }
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
-            >
+ type="button"
+ disabled={!speechReady}
+ onClick={() =>
+ speakEnglish(exercise.audioScriptEn!, { accent, rate: speechRate })
+ }
+ className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+ >
               <Volume2 className="w-4 h-4" />
               <span>
                 {isEnOnly
@@ -388,10 +388,10 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             </button>
 
             <button
-              type="button"
-              onClick={() => setShowTranscript((v) => !v)}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
+ type="button"
+ onClick={() => setShowTranscript((v) => !v)}
+ className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+ >
               {showTranscript ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               <span>
                 {showTranscript
@@ -480,20 +480,20 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-500 font-semibold';
             } else if (isSelected) {
               tone =
-                'bg-[#173B59] text-white border-[#173B59] dark:bg-[#E1AE5F] dark:text-[#0B1C2C] dark:border-[#E1AE5F] font-semibold';
+                'bg-[#0A6CFF] text-white border-[#0A6CFF] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF] font-semibold';
             }
 
             return (
               <button
-                key={optIdx}
-                type="button"
-                disabled={Boolean(result)}
-                aria-pressed={isSelected}
-                onClick={() => setSelectedIdx(optIdx)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors ${
-                  result ? 'cursor-default' : 'cursor-pointer'
-                } ${tone}`}
-              >
+ key={optIdx}
+ type="button"
+ disabled={Boolean(result)}
+ aria-pressed={isSelected}
+ onClick={() => setSelectedIdx(optIdx)}
+ className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors ${
+ result ? 'cursor-default' : 'cursor-pointer'
+ } ${tone}`}
+ >
                 <span className="font-mono text-xs opacity-75 mr-2">
                   {String.fromCharCode(65 + optIdx)}.
                 </span>
@@ -527,16 +527,16 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             <div dir="ltr" className="flex flex-wrap items-center gap-2">
               {exercise.wordBank.map((word) => (
                 <button
-                  key={word}
-                  type="button"
-                  disabled={Boolean(result)}
-                  onClick={() => setTextInput(word)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
-                    textInput.trim().toLowerCase() === word.toLowerCase()
-                      ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#E1AE5F] dark:text-[#0B1C2C] dark:border-[#E1AE5F]'
-                      : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                  } ${result ? 'cursor-default' : 'cursor-pointer'}`}
-                >
+ key={word}
+ type="button"
+ disabled={Boolean(result)}
+ onClick={() => setTextInput(word)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+ textInput.trim().toLowerCase() === word.toLowerCase()
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ } ${result ? 'cursor-default' : 'cursor-pointer'}`}
+ >
                   {word}
                 </button>
               ))}
@@ -560,18 +560,18 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 const pairedVal = matchedPairs[p.left];
                 return (
                   <button
-                    key={p.left}
-                    type="button"
-                    disabled={Boolean(result)}
-                    onClick={() => setSelectedLeft(p.left)}
-                    className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm text-left flex items-center justify-between gap-2 transition-colors ${
-                      isActive
-                        ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                        : pairedVal
-                          ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-900 dark:text-slate-100 border-[#D49A42]/70'
-                          : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                    } ${result ? 'cursor-default' : 'cursor-pointer'}`}
-                  >
+ key={p.left}
+ type="button"
+ disabled={Boolean(result)}
+ onClick={() => setSelectedLeft(p.left)}
+ className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm text-left flex items-center justify-between gap-2 transition-colors ${
+ isActive
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white'
+ : pairedVal
+ ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-900 dark:text-slate-100 border-[#D49A42]/70'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ } ${result ? 'cursor-default' : 'cursor-pointer'}`}
+ >
                     <span className="font-semibold">{p.left}</span>
                     {pairedVal && (
                       <span dir="rtl" className="text-xs opacity-80 truncate max-w-[140px]">
@@ -587,25 +587,25 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 const alreadyUsed = Object.values(matchedPairs).includes(rightText);
                 return (
                   <button
-                    key={rightText}
-                    type="button"
-                    disabled={Boolean(result) || !selectedLeft}
-                    onClick={() => {
-                      if (!selectedLeft) return;
-                      setMatchedPairs((prev) => ({
-                        ...prev,
-                        [selectedLeft]: rightText,
-                      }));
-                      setSelectedLeft(null);
-                    }}
-                    className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm text-right transition-colors ${
-                      alreadyUsed
-                        ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-700 dark:text-slate-300 border-[#D49A42]/60'
-                        : selectedLeft
-                          ? 'bg-white dark:bg-[#0D1C29] text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-600 hover:border-[#173B59] dark:hover:border-[#E1AE5F] cursor-pointer'
-                          : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 cursor-not-allowed'
-                    }`}
-                  >
+ key={rightText}
+ type="button"
+ disabled={Boolean(result) || !selectedLeft}
+ onClick={() => {
+ if (!selectedLeft) return;
+ setMatchedPairs((prev) => ({
+ ...prev,
+ [selectedLeft]: rightText,
+ }));
+ setSelectedLeft(null);
+ }}
+ className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm text-right transition-colors ${
+ alreadyUsed
+ ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-700 dark:text-slate-300 border-[#D49A42]/60'
+ : selectedLeft
+ ? 'bg-white dark:bg-[#0D1C29] text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-600 hover:border-[#0A6CFF]/60 dark:hover:border-[#5AA9FF]/60 cursor-pointer'
+ : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 cursor-not-allowed'
+ }`}
+ >
                     {rightText}
                   </button>
                 );
@@ -614,13 +614,13 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
           </div>
           {!result && Object.keys(matchedPairs).length > 0 && (
             <button
-              type="button"
-              onClick={() => {
-                setMatchedPairs({});
-                setSelectedLeft(null);
-              }}
-              className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer"
-            >
+ type="button"
+ onClick={() => {
+ setMatchedPairs({});
+ setSelectedLeft(null);
+ }}
+ className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer"
+ >
               {isEnOnly ? 'Clear pairs' : 'پاک کردن اتصالات'}
             </button>
           )}
@@ -644,14 +644,14 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             ) : (
               orderedIndices.map((tokenIdx, pos) => (
                 <button
-                  key={`${tokenIdx}-${pos}`}
-                  type="button"
-                  disabled={Boolean(result)}
-                  onClick={() =>
-                    setOrderedIndices((prev) => prev.filter((_, pIdx) => pIdx !== pos))
-                  }
-                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C] text-sm font-semibold cursor-pointer whitespace-nowrap"
-                >
+ key={`${tokenIdx}-${pos}`}
+ type="button"
+ disabled={Boolean(result)}
+ onClick={() =>
+ setOrderedIndices((prev) => prev.filter((_, pIdx) => pIdx !== pos))
+ }
+ className="min-h-[36px] px-3 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
+ >
                   {exercise.tokens[tokenIdx]}
                 </button>
               ))
@@ -663,26 +663,26 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
               const used = orderedIndices.includes(tIdx);
               return (
                 <button
-                  key={`${tok}-${tIdx}`}
-                  type="button"
-                  disabled={Boolean(result) || used}
-                  onClick={() => setOrderedIndices((prev) => [...prev, tIdx])}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-sm font-medium transition-colors whitespace-nowrap ${
-                    used
-                      ? 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed'
-                      : 'bg-white dark:bg-[#0D1C29] text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:border-[#D49A42] cursor-pointer'
-                  }`}
-                >
+ key={`${tok}-${tIdx}`}
+ type="button"
+ disabled={Boolean(result) || used}
+ onClick={() => setOrderedIndices((prev) => [...prev, tIdx])}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-sm font-medium transition-colors whitespace-nowrap ${
+ used
+ ? 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed'
+ : 'bg-white dark:bg-[#0D1C29] text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 cursor-pointer'
+ }`}
+ >
                   {tok}
                 </button>
               );
             })}
             {!result && orderedIndices.length > 0 && (
               <button
-                type="button"
-                onClick={() => setOrderedIndices([])}
-                className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline ml-2 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setOrderedIndices([])}
+ className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline ml-2 cursor-pointer"
+ >
                 {isEnOnly ? 'Clear' : 'پاک کردن'}
               </button>
             )}
@@ -708,20 +708,20 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-500 font-semibold';
             } else if (isSelected) {
               tone =
-                'bg-[#173B59] text-white border-[#173B59] dark:bg-[#E1AE5F] dark:text-[#0B1C2C] font-semibold';
+                'bg-[#0A6CFF] text-white border-[#0A6CFF] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF] font-semibold';
             }
 
             return (
               <button
-                key={sIdx}
-                type="button"
-                disabled={Boolean(result)}
-                aria-pressed={isSelected}
-                onClick={() => setSelectedSegmentIdx(sIdx)}
-                className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-sm transition-colors ${
-                  result ? 'cursor-default' : 'cursor-pointer'
-                } ${tone}`}
-              >
+ key={sIdx}
+ type="button"
+ disabled={Boolean(result)}
+ aria-pressed={isSelected}
+ onClick={() => setSelectedSegmentIdx(sIdx)}
+ className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-sm transition-colors ${
+ result ? 'cursor-default' : 'cursor-pointer'
+ } ${tone}`}
+ >
                 {seg}
               </button>
             );
@@ -762,15 +762,15 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
       {!result ? (
         <div className="pt-2 flex items-center justify-end">
           <button
-            type="button"
-            disabled={!canCheck}
-            onClick={handleCheck}
-            className={`min-h-[42px] px-5 py-2 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
-              canCheck
-                ? 'bg-[#173B59] hover:bg-[#1E4B70] text-white cursor-pointer'
-                : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-            }`}
-          >
+ type="button"
+ disabled={!canCheck}
+ onClick={handleCheck}
+ className={`min-h-[42px] px-5 py-2 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
+ canCheck
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+ }`}
+ >
             {isEnOnly ? 'Check Answer' : 'بررسی پاسخ'}
           </button>
         </div>
@@ -794,10 +794,10 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             </div>
             {!result.isCorrect && (
               <button
-                type="button"
-                onClick={handleResetForRetry}
-                className="min-h-[36px] px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
+ type="button"
+ onClick={handleResetForRetry}
+ className="min-h-[36px] px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isEnOnly ? 'Try Again' : 'تلاش مجدد'}</span>
               </button>

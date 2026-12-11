@@ -113,15 +113,15 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
             const isActive = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+ isActive
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                 {tab.icon}
                 <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
               </button>
@@ -158,15 +158,15 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
                     <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#091216] overflow-hidden">
                       {!failedImages[visualPack.photo.src] ? (
                         <button
-                          type="button"
-                          onClick={() => setLightboxOpen(true)}
-                          aria-label={
-                            uiLang === 'fa'
-                              ? `بزرگ‌نمایی: ${visualPack.photo.titleFa}`
-                              : `Inspect: ${visualPack.photo.titleEn}`
-                          }
-                          className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
-                        >
+ type="button"
+ onClick={() => setLightboxOpen(true)}
+ aria-label={
+ uiLang === 'fa'
+ ? `بزرگ‌نمایی: ${visualPack.photo.titleFa}`
+ : `Inspect: ${visualPack.photo.titleEn}`
+ }
+ className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+ >
                           <img
                             src={visualPack.photo.src}
                             alt={langMode === 'en' ? visualPack.photo.titleEn : visualPack.photo.titleFa}
@@ -815,11 +815,11 @@ export const ChapterStudyGuide: React.FC<ChapterStudyGuideProps> = memo(({
                 />
               </div>
               <button
-                type="button"
-                onClick={() => setLightboxOpen(false)}
-                aria-label={uiLang === 'fa' ? 'بستن بزرگ‌نمایی' : 'Close inspection view'}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
-              >
+ type="button"
+ onClick={() => setLightboxOpen(false)}
+ aria-label={uiLang === 'fa' ? 'بستن بزرگ‌نمایی' : 'Close inspection view'}
+ className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+ >
                 <X className="w-4 h-4" />
               </button>
             </div>

@@ -274,33 +274,33 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {availableLessonIds.has(recommendedNext.id) ? (
             <UniversityGlassButton
-              size="md"
-              material="tinted"
-              onClick={() => onOpenLesson(recommendedNext.id)}
-              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-            >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(recommendedNext.id)}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
               <span>{t('شروع درس', 'Start Lesson')}</span>
-              {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ArrowRight className="w-3.5 h-3.5 text-[#ECC789]" />}
+              {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-white" /> : <ArrowRight className="w-3.5 h-3.5 text-white" />}
             </UniversityGlassButton>
           ) : (
             <UniversityGlassButton
-              size="md"
-              material="clear"
-              tint={0.35}
-              onClick={() => {
-                setActiveTab('roadmap');
-                setSelectedTrack(recommendedNext.trackId);
-              }}
-            >
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => {
+ setActiveTab('roadmap');
+ setSelectedTrack(recommendedNext.trackId);
+ }}
+ >
               {t(`مشاهده مسیر ${recommendedNext.trackId} (فاز ${recommendedNext.targetPhase})`, `View Track ${recommendedNext.trackId} (Phase ${recommendedNext.targetPhase})`)}
             </UniversityGlassButton>
           )}
           <UniversityGlassButton
-            size="md"
-            material="tinted"
-            onClick={() => setActiveTab('placement')}
-            className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-          >
+ size="md"
+ material="tinted"
+ onClick={() => setActiveTab('placement')}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
             {t('آزمون تعیین سطح', 'Placement Quiz')}
           </UniversityGlassButton>
         </div>
@@ -474,11 +474,11 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                             if (canJump && lnk.lessonId && onOpenCrossFacultyLesson) {
                               return (
                                 <button
-                                  key={idx}
-                                  type="button"
-                                  onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId!)}
-                                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#173B59]/20 dark:border-slate-700 text-[#173B59] dark:text-[#7DB4DD] hover:border-[#D49A42] cursor-pointer transition-colors"
-                                >
+ key={idx}
+ type="button"
+ onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId!)}
+ className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#173B59]/20 dark:border-slate-700 text-[#173B59] dark:text-[#7DB4DD] hover:border-[#0A6CFF]/60 cursor-pointer transition-colors"
+ >
                                   {uiLang === 'fa' ? lnk.labelFa : lnk.labelEn}
                                 </button>
                               );
@@ -508,10 +508,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
 
                         {isPublished ? (
                           <button
-                            type="button"
-                            onClick={() => onOpenLesson(course.id)}
-                            className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1 cursor-pointer"
-                          >
+ type="button"
+ onClick={() => onOpenLesson(course.id)}
+ className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A6CFF] hover:bg-[#005CE6] text-white inline-flex items-center gap-1 cursor-pointer"
+ >
                             <BookOpen className="w-3.5 h-3.5" />
                             <span>{t('ورود به درس', 'Open Lesson')}</span>
                           </button>
@@ -590,14 +590,14 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
 
                       return (
                         <button
-                          key={oIdx}
-                          type="button"
-                          onClick={() => {
-                            if (placementSubmitted) return;
-                            setPlacementAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
-                          }}
-                          className={`text-start min-h-[40px] px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer ${btnCls}`}
-                        >
+ key={oIdx}
+ type="button"
+ onClick={() => {
+ if (placementSubmitted) return;
+ setPlacementAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
+ }}
+ className={`text-start min-h-[40px] px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer ${btnCls}`}
+ >
                           <RichMathText text={opt} />
                         </button>
                       );
@@ -620,11 +620,11 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             {!placementSubmitted ? (
               <button
-                type="button"
-                onClick={handleSubmitPlacement}
-                disabled={Object.keys(placementAnswers).length < FAC12_PLACEMENT_QUIZ.length}
-                className="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#173B59] hover:bg-[#102B42] disabled:opacity-45 text-white cursor-pointer transition-colors"
-              >
+ type="button"
+ onClick={handleSubmitPlacement}
+ disabled={Object.keys(placementAnswers).length < FAC12_PLACEMENT_QUIZ.length}
+ className="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0A6CFF] hover:bg-[#005CE6] disabled:opacity-45 text-white cursor-pointer transition-colors"
+ >
                 {t('ارزیابی و دریافت مسیر پیشنهادی', 'Evaluate & Get Study Path')}
               </button>
             ) : (
@@ -646,23 +646,23 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
 
                 <div className="flex items-center gap-2 shrink-0">
                   <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedTrack(placementEvaluation.recommendedTrackId);
-                      setActiveTab('roadmap');
-                    }}
-                    className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#173B59] text-white cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setSelectedTrack(placementEvaluation.recommendedTrackId);
+ setActiveTab('roadmap');
+ }}
+ className="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A6CFF] text-white cursor-pointer"
+ >
                     {t(
                       `رفتن به مسیر ${placementEvaluation.recommendedTrackId}`,
                       `Go to Track ${placementEvaluation.recommendedTrackId}`
                     )}
                   </button>
                   <button
-                    type="button"
-                    onClick={handleResetPlacement}
-                    className="min-h-[38px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer"
-                  >
+ type="button"
+ onClick={handleResetPlacement}
+ className="min-h-[38px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+ >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{t('آزمون مجدد', 'Retake')}</span>
                   </button>
@@ -855,10 +855,10 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                     </span>
                     {isActive && mappedTarget && (
                       <button
-                        type="button"
-                        onClick={() => setActiveLab(mappedTarget)}
-                        className="shrink-0 px-2.5 py-1 rounded-lg bg-[#173B59] hover:bg-[#102B42] text-white text-[11px] font-bold cursor-pointer transition-colors"
-                      >
+ type="button"
+ onClick={() => setActiveLab(mappedTarget)}
+ className="shrink-0 px-2.5 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-[11px] font-bold cursor-pointer transition-colors"
+ >
                         {isSelected ? t('در حال اجرا', 'Running') : t('اجرای آزمایشگاه', 'Launch Lab')}
                       </button>
                     )}
@@ -891,15 +891,15 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setBibFilter(f.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
-                    bibFilter === f.id
-                      ? 'bg-[#173B59] text-white'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59]'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setBibFilter(f.id)}
+ className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+ bibFilter === f.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59]'
+ }`}
+ >
                   {uiLang === 'fa' ? f.fa : f.en}
                 </button>
               ))}

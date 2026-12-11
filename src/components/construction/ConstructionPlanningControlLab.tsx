@@ -478,24 +478,24 @@ export const ConstructionPlanningControlLab: React.FC<
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {!embeddedInWorkshop && (
             <button
-              type="button"
-              onClick={handleToggleWs6Done}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                wsDone
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-              }`}
-            >
+ type="button"
+ onClick={handleToggleWs6Done}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+ wsDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span>{wsDone ? t('کارگاه ۶ تکمیل شد', 'WS 6 Completed') : t('ثبت تکمیل کارگاه ۶', 'Mark WS 6 Done')}</span>
             </button>
           )}
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={() => onOpenCalculatorMode(activeTab === 'plan_cpm_pert' ? 'cpm_pert' : 'earned_value')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
-            >
+ type="button"
+ onClick={() => onOpenCalculatorMode(activeTab === 'plan_cpm_pert' ? 'cpm_pert' : 'earned_value')}
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
+ >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span>{t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}</span>
             </button>
@@ -521,17 +521,17 @@ export const ConstructionPlanningControlLab: React.FC<
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                active
-                  ? 'bg-white dark:bg-[#173B59] text-[#173B59] dark:text-white shadow-xs'
-                  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ role="tab"
+ aria-selected={active}
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ active
+ ? 'bg-white dark:bg-[#0A6CFF] text-[#173B59] dark:text-white shadow-xs'
+ : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
             </button>
@@ -556,14 +556,14 @@ export const ConstructionPlanningControlLab: React.FC<
                     {t('مدت کل:', 'Project Dur:')} {cpmResult.totalDur} d
                   </span>
                   <button
-                    type="button"
-                    onClick={() => setUseSsLag((v) => !v)}
-                    className={`px-2.5 py-1 rounded-md border text-xs font-semibold cursor-pointer ${
-                      useSsLag
-                        ? 'border-[#D49A42] bg-[#D49A42]/15 text-[#986921] dark:text-[#E1AE5F]'
-                        : 'border-[#647783]/30 text-[#4A6170] dark:text-[#94A8B6]'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setUseSsLag((v) => !v)}
+ className={`px-2.5 py-1 rounded-md border text-xs font-semibold cursor-pointer ${
+ useSsLag
+ ? 'border-[#D49A42] bg-[#0A6CFF]/12 text-[#986921] dark:text-[#E1AE5F]'
+ : 'border-[#647783]/30 text-[#4A6170] dark:text-[#94A8B6]'
+ }`}
+ >
                     {useSsLag
                       ? t('رابطه B→D: هم‌پوشان (SS + 4d)', 'B→D Link: SS + 4d Active')
                       : t('رابطه B→D: پشت‌سرهم (FS = 0)', 'B→D Link: Pure FS = 0')}
@@ -984,7 +984,7 @@ export const ConstructionPlanningControlLab: React.FC<
               <button type="button" onClick={() => applyWs6Preset('crisis')} className="px-2.5 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer">
                 {t('بحرانی', 'Crisis')}
               </button>
-              <button type="button" onClick={handleExportWs6Csv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer">
+              <button type="button" onClick={handleExportWs6Csv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer">
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('خروجی CSV', 'Export CSV')}</span>
               </button>
@@ -1136,14 +1136,14 @@ export const ConstructionPlanningControlLab: React.FC<
               </div>
               {embeddedInWorkshop && (
                 <button
-                  type="button"
-                  onClick={handleToggleWs6Done}
-                  className={`w-full py-2 rounded-lg border text-xs font-bold cursor-pointer transition-colors ${
-                    wsDone
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                      : 'border-[#173B59] bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                  }`}
-                >
+ type="button"
+ onClick={handleToggleWs6Done}
+ className={`w-full py-2 rounded-lg border text-xs font-bold cursor-pointer transition-colors ${
+ wsDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#173B59] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ }`}
+ >
                   {wsDone ? t('کارگاه ۶ تکمیل و ثبت شد', 'Workshop 6 Completed') : t('ثبت اتمام تمرین کارگاه ۶', 'Complete Workshop 6')}
                 </button>
               )}
@@ -1257,17 +1257,17 @@ export const ConstructionPlanningControlLab: React.FC<
                   <div className="space-y-1.5">
                     {(uiLang === 'fa' ? trap.optsFa : trap.optsEn).map((opt, idx) => (
                       <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setSelectedTrapAnswer((p) => ({ ...p, [trap.id]: idx }))}
-                        className={`w-full text-start p-2.5 rounded-lg border text-xs transition-colors cursor-pointer ${
-                          picked === idx
-                            ? idx === trap.correct
-                              ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold'
-                              : 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-semibold'
-                            : 'border-[#647783]/20 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
-                        }`}
-                      >
+ key={idx}
+ type="button"
+ onClick={() => setSelectedTrapAnswer((p) => ({ ...p, [trap.id]: idx }))}
+ className={`w-full text-start p-2.5 rounded-lg border text-xs transition-colors cursor-pointer ${
+ picked === idx
+ ? idx === trap.correct
+ ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold'
+ : 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-semibold'
+ : 'border-[#647783]/20 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                         {opt}
                       </button>
                     ))}

@@ -234,15 +234,15 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
             ] as const
           ).map((tab) => (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ activeTab === tab.id
+ ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
               {isFa ? tab.fa : tab.en}
             </button>
           ))}
@@ -262,19 +262,19 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   {t('پارامترهای نوسانگر یک درجه آزادی (SDOF)', 'SDOF Mass–Spring–Damper Controls')}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setSdofM(45);
-                    setSdofK(8000);
-                    setSdofZetaPct(5);
-                    setSdofU0(20);
-                    setSdofV0(0.15);
-                    setSdofF0(120);
-                    setSdofOmega(11.0);
-                    setStudentTnInput('');
-                  }}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setSdofM(45);
+ setSdofK(8000);
+ setSdofZetaPct(5);
+ setSdofU0(20);
+ setSdofV0(0.15);
+ setSdofF0(120);
+ setSdofOmega(11.0);
+ setStudentTnInput('');
+ }}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+ >
                   <RotateCcw className="w-3 h-3" />
                   <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
                 </button>
@@ -283,36 +283,36 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
               {/* Presets */}
               <div className="flex flex-wrap gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setSdofM(45);
-                    setSdofK(8000);
-                    setSdofZetaPct(5);
-                    setSdofOmega(11.0);
-                  }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setSdofM(45);
+ setSdofK(8000);
+ setSdofZetaPct(5);
+ setSdofOmega(11.0);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
+ >
                   {isFa ? 'ساختمان ۵٪ میرایی' : '5% Building Frame'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setSdofM(45);
-                    setSdofK(8000);
-                    setSdofZetaPct(2);
-                    setSdofOmega(13.3);
-                  }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 hover:border-rose-500 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setSdofM(45);
+ setSdofK(8000);
+ setSdofZetaPct(2);
+ setSdofOmega(13.3);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 hover:border-rose-500 cursor-pointer"
+ >
                   {isFa ? 'سناریوی تشدید (β≈1.0)' : 'Resonance (β≈1.0)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setSdofZetaPct(100);
-                  }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setSdofZetaPct(100);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 cursor-pointer"
+ >
                   {isFa ? 'میرایی بحرانی (ζ=100٪)' : 'Critical (ζ=100%)'}
                 </button>
               </div>
@@ -583,14 +583,14 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   {t('مشخصات قاب برشی سه‌طبقه [M] و [K]', '3-Story Shear Building [M] & [K] Inputs')}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setM1(80); setM2(80); setM3(60);
-                    setK1(45000); setK2(36000); setK3(24000);
-                    setMdofZetaPct(5); setMdofPga(0.35);
-                  }}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setM1(80); setM2(80); setM3(60);
+ setK1(45000); setK2(36000); setK3(24000);
+ setMdofZetaPct(5); setMdofPga(0.35);
+ }}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+ >
                   <RotateCcw className="w-3 h-3" />
                   <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
                 </button>
@@ -758,18 +758,18 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   {t('تنظیمات تحریک، گام زمانی نیومارک و سازه', 'Excitation, Newmark-β & Structure Controls')}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setThPreset('synthetic_eq');
-                    setThScheme('average_accel');
-                    setThTn(0.6);
-                    setThZetaPct(5);
-                    setThDt(0.02);
-                    setThPeakG(0.35);
-                    setThPulseDur(0.4);
-                  }}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setThPreset('synthetic_eq');
+ setThScheme('average_accel');
+ setThTn(0.6);
+ setThZetaPct(5);
+ setThDt(0.02);
+ setThPeakG(0.35);
+ setThPulseDur(0.4);
+ }}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+ >
                   <RotateCcw className="w-3 h-3" />
                   <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
                 </button>
@@ -886,21 +886,21 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   </span>
                   <div className="flex items-center gap-1">
                     <button
-                      type="button"
-                      onClick={() => setSpectrumMetric('Sa')}
-                      className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
-                        spectrumMetric === 'Sa' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
+ type="button"
+ onClick={() => setSpectrumMetric('Sa')}
+ className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
+ spectrumMetric === 'Sa' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
+ }`}
+ >
                       Sₐ (g)
                     </button>
                     <button
-                      type="button"
-                      onClick={() => setSpectrumMetric('Sd')}
-                      className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
-                        spectrumMetric === 'Sd' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
+ type="button"
+ onClick={() => setSpectrumMetric('Sd')}
+ className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
+ spectrumMetric === 'Sd' ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
+ }`}
+ >
                       S_d (mm)
                     </button>
                   </div>

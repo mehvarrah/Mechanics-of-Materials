@@ -451,10 +451,10 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
         </div>
         {onOpenCalculatorMode && (
           <button
-            type="button"
-            onClick={() => onOpenCalculatorMode(activeTab === 'cost_cashflow_lcca' ? 'earned_value' : 'safety_qc')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#F2F5F7] dark:hover:bg-[#0B1722] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
+ type="button"
+ onClick={() => onOpenCalculatorMode(activeTab === 'cost_cashflow_lcca' ? 'earned_value' : 'safety_qc')}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#F2F5F7] dark:hover:bg-[#0B1722] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
             <Calculator className="w-3.5 h-3.5" />
             <span>{t('آزمایشگاه ساخت (EVM / QC / HSE)', 'Construction Lab (EVM / QC)')}</span>
           </button>
@@ -467,15 +467,15 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
           const isActive = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isActive
-                  ? 'bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] shadow-sm'
-                  : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ isActive
+ ? 'bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white shadow-sm'
+ : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               {tab.icon}
               <span>{t(tab.labelFa, tab.labelEn)}</span>
             </button>
@@ -716,10 +716,10 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                 </h4>
                 {selectedRiskCell && (
                   <button
-                    type="button"
-                    onClick={() => setSelectedRiskCell(null)}
-                    className="text-xs text-[#0284C7] underline cursor-pointer"
-                  >
+ type="button"
+ onClick={() => setSelectedRiskCell(null)}
+ className="text-xs text-[#0284C7] underline cursor-pointer"
+ >
                     {t('پاک‌کردن فیلتر', 'Clear')}
                   </button>
                 )}
@@ -744,13 +744,13 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                       const isSel = selectedRiskCell?.l === lik && selectedRiskCell?.i === imp;
                       return (
                         <button
-                          key={`${lik}-${imp}`}
-                          type="button"
-                          onClick={() => setSelectedRiskCell(isSel ? null : { l: lik, i: imp })}
-                          className={`h-10 rounded border text-xs font-bold flex flex-col items-center justify-center cursor-pointer transition-transform ${cellBg} ${
-                            isSel ? 'ring-2 ring-[#173B59] dark:ring-[#D49A42]' : ''
-                          }`}
-                        >
+ key={`${lik}-${imp}`}
+ type="button"
+ onClick={() => setSelectedRiskCell(isSel ? null : { l: lik, i: imp })}
+ className={`h-10 rounded border text-xs font-bold flex flex-col items-center justify-center cursor-pointer transition-transform ${cellBg} ${
+ isSel ? 'ring-2 ring-[#173B59] dark:ring-[#D49A42]' : ''
+ }`}
+ >
                           <span>{score}</span>
                           {count > 0 && <span className="text-[10px]">({count})</span>}
                         </button>
@@ -773,10 +773,10 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                   <span>{t('شبیه‌ساز ۱٬۰۰۰تکراری مونت‌کارلو هزینه (آموزشی)', '1,000-Trial Cost Monte Carlo Histogram')}</span>
                 </h4>
                 <button
-                  type="button"
-                  onClick={() => setMcSeed((s) => s + 17)}
-                  className="px-2.5 py-1 rounded bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                >
+ type="button"
+ onClick={() => setMcSeed((s) => s + 17)}
+ className="px-2.5 py-1 rounded bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-semibold cursor-pointer"
+ >
                   {t('اجرای مجدد مونت‌کارلو', 'Re-Sample 1,000x')}
                 </button>
               </div>
@@ -830,10 +830,10 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                 {t('دفتر ثبت ریسک قابل ویرایش کارگاه', 'Interactive Project Risk Register')}
               </h4>
               <button
-                type="button"
-                onClick={exportRiskCsv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/30 text-xs font-semibold text-[#173B59] dark:text-white hover:bg-white dark:hover:bg-[#122333] cursor-pointer"
-              >
+ type="button"
+ onClick={exportRiskCsv}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/30 text-xs font-semibold text-[#173B59] dark:text-white hover:bg-white dark:hover:bg-[#122333] cursor-pointer"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('خروجی CSV', 'Export CSV')}</span>
               </button>
@@ -1039,17 +1039,17 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
               </h4>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
-                  type="button"
-                  onClick={() => setCylRaw('34.5, 36.0, 35.2, 37.1, 35.8, 34.9, 36.5, 35.4, 34.8, 36.2, 35.7, 35.1, 36.3, 34.9, 35.6')}
-                  className="px-2.5 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setCylRaw('34.5, 36.0, 35.2, 37.1, 35.8, 34.9, 36.5, 35.4, 34.8, 36.2, 35.7, 35.1, 36.3, 34.9, 35.6')}
+ className="px-2.5 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25 cursor-pointer"
+ >
                   {t('بچینگ کنترل‌شده (n=15)', 'Tight Plant (n=15)')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setCylRaw('31.0, 38.5, 29.2, 41.0, 34.5, 27.8, 39.2, 33.4, 42.1, 30.5, 28.9, 29.4, 29.8, 36.0, 35.2')}
-                  className="px-2.5 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setCylRaw('31.0, 38.5, 29.2, 41.0, 34.5, 27.8, 39.2, 33.4, 42.1, 30.5, 28.9, 29.4, 29.8, 36.0, 35.2')}
+ className="px-2.5 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25 cursor-pointer"
+ >
                   {t('بچینگ پرنوسان (Erratic)', 'Erratic Plant')}
                 </button>
               </div>

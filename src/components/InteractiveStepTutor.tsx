@@ -173,30 +173,30 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
 
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button
-                    type="button"
-                    onClick={() => setStatusById((p) => ({ ...p, [item.id]: 'confident' }))}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                      st === 'confident'
-                        ? 'bg-emerald-600 border-emerald-600 text-white'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setStatusById((p) => ({ ...p, [item.id]: 'confident' }))}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ st === 'confident'
+ ? 'bg-emerald-600 border-emerald-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-600'
+ }`}
+ >
                     {uiLang === 'fa' ? 'بلدم ✓' : 'I Know This ✓'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() =>
-                      setStatusById((p) => ({
-                        ...p,
-                        [item.id]: p[item.id] === 'need_review' ? 'confident' : 'need_review',
-                      }))
-                    }
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                      st === 'need_review'
-                        ? 'bg-amber-600 border-amber-600 text-white'
-                        : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 hover:bg-amber-600 hover:text-white'
-                    }`}
-                  >
+ type="button"
+ onClick={() =>
+ setStatusById((p) => ({
+ ...p,
+ [item.id]: p[item.id] === 'need_review' ? 'confident' : 'need_review',
+ }))
+ }
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ st === 'need_review'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-600 text-white'
+ : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 hover:bg-[#0A6CFF] hover:bg-[#005CE6] hover:text-white'
+ }`}
+ >
                     {uiLang === 'fa' ? 'نیاز به مرور جبرانی' : 'Need Quick Refresher'}
                   </button>
                 </div>
@@ -350,25 +350,25 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button
-            type="button"
-            onClick={() => setStudyMode('solve_first')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
-              studyMode === 'solve_first'
-                ? 'bg-teal-700 border-teal-700 text-white'
-                : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ onClick={() => setStudyMode('solve_first')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
+ studyMode === 'solve_first'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
             {uiLang === 'fa' ? 'ابتدا خودم حل کنم' : 'Solve Myself First'}
           </button>
           <button
-            type="button"
-            onClick={() => setStudyMode('walkthrough')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
-              studyMode === 'walkthrough'
-                ? 'bg-sky-700 border-sky-700 text-white'
-                : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ onClick={() => setStudyMode('walkthrough')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
+ studyMode === 'walkthrough'
+ ? 'bg-sky-700 border-sky-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
             {uiLang === 'fa' ? 'نمایش حل تشریحی' : 'Show Full Walkthrough'}
           </button>
         </div>
@@ -384,15 +384,15 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
             { id: 'advanced', fa: 'پیشرفته', en: 'Advanced' },
           ] as const).map((lv) => (
             <button
-              key={lv.id}
-              type="button"
-              onClick={() => setLevelFilter(lv.id)}
-              className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer ${
-                levelFilter === lv.id
-                  ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
+ key={lv.id}
+ type="button"
+ onClick={() => setLevelFilter(lv.id)}
+ className={`px-2.5 py-1 rounded-md border font-semibold cursor-pointer ${
+ levelFilter === lv.id
+ ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300'
+ : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+ }`}
+ >
               {uiLang === 'fa' ? lv.fa : lv.en}
             </button>
           ))}
@@ -401,15 +401,15 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
         <div className="flex flex-wrap items-center gap-1.5">
           {visibleProblems.map((prob, idx) => (
             <button
-              key={prob.id}
-              type="button"
-              onClick={() => setActiveProbId(prob.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
-                currentProblem.id === prob.id
-                  ? 'bg-slate-900 dark:bg-teal-800 border-slate-900 dark:border-teal-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-              }`}
-            >
+ key={prob.id}
+ type="button"
+ onClick={() => setActiveProbId(prob.id)}
+ className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+ currentProblem.id === prob.id
+ ? 'bg-slate-900 dark:bg-teal-800 border-slate-900 dark:border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
               {uiLang === 'fa' ? `مسئله ${idx + 1}` : `Problem ${idx + 1}`}
             </button>
           ))}
@@ -423,10 +423,10 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
             <RichMathText text={langMode === 'en' ? currentProblem.titleEn : currentProblem.titleFa} />
           </h3>
           <button
-            type="button"
-            onClick={handleResetProblem}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 cursor-pointer"
-          >
+ type="button"
+ onClick={handleResetProblem}
+ className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 cursor-pointer"
+ >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{uiLang === 'fa' ? 'شروع مجدد مسئله' : 'Restart Problem'}</span>
           </button>
@@ -466,27 +466,27 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
               </span>
               <div className="flex items-center gap-1.5">
                 <button
-                  type="button"
-                  disabled={currentStepIdx === 0}
-                  onClick={() =>
-                    setStepIndexByProb((p) => ({ ...p, [currentProblem.id]: Math.max(0, currentStepIdx - 1) }))
-                  }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
-                >
+ type="button"
+ disabled={currentStepIdx === 0}
+ onClick={() =>
+ setStepIndexByProb((p) => ({ ...p, [currentProblem.id]: Math.max(0, currentStepIdx - 1) }))
+ }
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+ >
                   {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
                   <span>{uiLang === 'fa' ? 'مرحله قبل' : 'Prev Step'}</span>
                 </button>
                 <button
-                  type="button"
-                  disabled={currentStepIdx >= currentProblem.steps.length - 1}
-                  onClick={() =>
-                    setStepIndexByProb((p) => ({
-                      ...p,
-                      [currentProblem.id]: Math.min(currentProblem.steps.length - 1, currentStepIdx + 1),
-                    }))
-                  }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-40 cursor-pointer"
-                >
+ type="button"
+ disabled={currentStepIdx >= currentProblem.steps.length - 1}
+ onClick={() =>
+ setStepIndexByProb((p) => ({
+ ...p,
+ [currentProblem.id]: Math.min(currentProblem.steps.length - 1, currentStepIdx + 1),
+ }))
+ }
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-40 cursor-pointer"
+ >
                   <span>{uiLang === 'fa' ? 'مرحله بعد' : 'Next Step'}</span>
                   {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                 </button>
@@ -520,10 +520,10 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                     )}
                   </div>
                   <button
-                    type="button"
-                    onClick={handleCheckStep}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer whitespace-nowrap shrink-0"
-                  >
+ type="button"
+ onClick={handleCheckStep}
+ className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer whitespace-nowrap shrink-0"
+ >
                     {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check Answer'}
                   </button>
                 </div>
@@ -537,25 +537,25 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
                       const selected = choiceInputs[currentStep.id] === idx;
                       return (
                         <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setChoiceInputs((p) => ({ ...p, [currentStep.id]: idx }))}
-                          className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer ${
-                            selected
-                              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 font-semibold'
-                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
+ key={idx}
+ type="button"
+ onClick={() => setChoiceInputs((p) => ({ ...p, [currentStep.id]: idx }))}
+ className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer ${
+ selected
+ ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 font-semibold'
+ : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                           <RichMathText text={opt} />
                         </button>
                       );
                     })}
                   </div>
                   <button
-                    type="button"
-                    onClick={handleCheckStep}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
-                  >
+ type="button"
+ onClick={handleCheckStep}
+ className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check Answer'}
                   </button>
                 </div>
@@ -586,62 +586,62 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
               {/* 6 Interactive Tutoring Controls */}
               <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button
-                  type="button"
-                  onClick={() => toggleAux(currentStep.id, 'hint')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    currentAux.hint
-                      ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleAux(currentStep.id, 'hint')}
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ currentAux.hint
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'راهنمایی' : 'Hint'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => toggleAux(currentStep.id, 'simpler')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    currentAux.simpler
-                      ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleAux(currentStep.id, 'simpler')}
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ currentAux.simpler
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                   <Lightbulb className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'مثال ساده‌تر' : 'Simpler Example'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => toggleAux(currentStep.id, 'deeper')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    currentAux.deeper
-                      ? 'bg-violet-700 border-violet-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleAux(currentStep.id, 'deeper')}
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ currentAux.deeper
+ ? 'bg-violet-700 border-violet-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                   <Layers className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'توضیح عمیق‌تر' : 'Deeper Theory'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => toggleAux(currentStep.id, 'remedial')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    currentAux.remedial
-                      ? 'bg-amber-600 border-amber-600 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleAux(currentStep.id, 'remedial')}
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ currentAux.remedial
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-600 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                   <Compass className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'مرور پیش‌نیاز' : 'Prerequisite Review'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => toggleAux(currentStep.id, 'full')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    currentAux.full
-                      ? 'bg-emerald-700 border-emerald-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleAux(currentStep.id, 'full')}
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
+ currentAux.full
+ ? 'bg-emerald-700 border-emerald-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                   <Eye className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'حل کامل' : 'Full Solution'}</span>
                 </button>

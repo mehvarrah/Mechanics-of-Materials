@@ -404,10 +404,10 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
           </p>
         </div>
         <button
-          type="button"
-          onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
+ type="button"
+ onClick={resetAll}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
         </button>
@@ -435,15 +435,15 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
           ]
         ).map((tab) => (
           <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border text-start transition-colors cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-teal-700 text-white border-teal-700'
-                : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500'
-            }`}
-          >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border text-start transition-colors cursor-pointer ${
+ activeTab === tab.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500'
+ }`}
+ >
             {isFa ? tab.fa : tab.en}
           </button>
         ))}
@@ -457,25 +457,25 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
             <div className="lg:col-span-5 bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
               <div className="flex flex-wrap gap-2">
                 <button
-                  type="button"
-                  onClick={() => { setBarPreset('uniform_udl_axial'); setBarLoad(20); }}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border cursor-pointer ${
-                    barPreset === 'uniform_udl_axial'
-                      ? 'bg-sky-700 text-white border-sky-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => { setBarPreset('uniform_udl_axial'); setBarLoad(20); }}
+ className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border cursor-pointer ${
+ barPreset === 'uniform_udl_axial'
+ ? 'bg-sky-700 text-white border-sky-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+ }`}
+ >
                   {isFa ? 'میله منشوری با بار گسترده q₀' : 'Uniform Bar + Distributed q₀'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => { setBarPreset('tapered_tip_load'); setBarLoad(300); }}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border cursor-pointer ${
-                    barPreset === 'tapered_tip_load'
-                      ? 'bg-sky-700 text-white border-sky-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => { setBarPreset('tapered_tip_load'); setBarLoad(300); }}
+ className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border cursor-pointer ${
+ barPreset === 'tapered_tip_load'
+ ? 'bg-sky-700 text-white border-sky-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+ }`}
+ >
                   {isFa ? 'میله غیرمنشوری A(x) با بار نوک P' : 'Tapered Bar A(x) + Tip Load P'}
                 </button>
               </div>
@@ -762,15 +762,15 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   ]
                 ).map((p) => (
                   <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setBeamPreset(p.id)}
-                    className={`py-2 px-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                      beamPreset === p.id
-                        ? 'bg-sky-700 text-white border-sky-700'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                    }`}
-                  >
+ key={p.id}
+ type="button"
+ onClick={() => setBeamPreset(p.id)}
+ className={`py-2 px-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ beamPreset === p.id
+ ? 'bg-sky-700 text-white border-sky-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? p.fa : p.en}
                   </button>
                 ))}
@@ -778,25 +778,25 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <button
-                  type="button"
-                  onClick={() => setBeamLoadMode('consistent_hermite')}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                    beamLoadMode === 'consistent_hermite'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setBeamLoadMode('consistent_hermite')}
+ className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ beamLoadMode === 'consistent_hermite'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+ }`}
+ >
                   {isFa ? 'بار گره‌ای سازگار (هرمیت)' : 'Consistent Hermite Loads'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setBeamLoadMode('lumped_nodal')}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                    beamLoadMode === 'lumped_nodal'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setBeamLoadMode('lumped_nodal')}
+ className={`py-2 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ beamLoadMode === 'lumped_nodal'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+ }`}
+ >
                   {isFa ? 'بار متمرکز گره‌ای (Lumped)' : 'Lumped Nodal Forces'}
                 </button>
               </div>
@@ -988,15 +988,15 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   ]
                 ).map((b) => (
                   <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => setBenchId(b.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                      benchId === b.id
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                    }`}
-                  >
+ key={b.id}
+ type="button"
+ onClick={() => setBenchId(b.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ benchId === b.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? b.fa : b.en}
                   </button>
                 ))}
@@ -1087,17 +1087,17 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                     <div className="space-y-1.5">
                       {(isFa ? sc.optionsFa : sc.optionsEn).map((opt, idx) => (
                         <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setDiagChoices((prev) => ({ ...prev, [sc.id]: idx }))}
-                          className={`w-full text-start text-[11px] px-2.5 py-2 rounded-lg border transition-colors cursor-pointer ${
-                            picked === idx
-                              ? idx === sc.correctIdx
-                                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-600 text-emerald-800 dark:text-emerald-300 font-semibold'
-                                : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-800 dark:text-rose-300 font-semibold'
-                              : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                          }`}
-                        >
+ key={idx}
+ type="button"
+ onClick={() => setDiagChoices((prev) => ({ ...prev, [sc.id]: idx }))}
+ className={`w-full text-start text-[11px] px-2.5 py-2 rounded-lg border transition-colors cursor-pointer ${
+ picked === idx
+ ? idx === sc.correctIdx
+ ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-600 text-emerald-800 dark:text-emerald-300 font-semibold'
+ : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-800 dark:text-rose-300 font-semibold'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                           {opt}
                         </button>
                       ))}

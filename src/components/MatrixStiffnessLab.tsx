@@ -208,12 +208,12 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
         </div>
 
         <UniversityGlassButton
-          size="sm"
-          material="clear"
-          tint={0.35}
-          onClick={resetAll}
-        >
-          <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={resetAll}
+ >
+          <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
           <span>{uiLang === 'fa' ? 'بازنشانی مقادیر' : 'Reset'}</span>
         </UniversityGlassButton>
       </div>
@@ -255,41 +255,41 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                   <span>{t('نوع المان و هندسه مایل', 'Element Type & Inclined Geometry')}</span>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setElL(5);
-                    setElAngle(36.87);
-                    setElE(200);
-                    setElA(20);
-                    setElI(6000);
-                  }}
-                  className="text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setElL(5);
+ setElAngle(36.87);
+ setElE(200);
+ setElA(20);
+ setElI(6000);
+ }}
+ className="text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'مثلث ۳–۴–۵ (θ=36.87°)' : '3-4-5 Angle Preset'}
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => setElKind('truss_2d')}
-                  className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    elKind === 'truss_2d'
-                      ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setElKind('truss_2d')}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ elKind === 'truss_2d'
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'المان خرپا 2D (۴×۴)' : '2D Truss Bar (4×4)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setElKind('frame_2d')}
-                  className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    elKind === 'frame_2d'
-                      ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setElKind('frame_2d')}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ elKind === 'frame_2d'
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'المان قاب 2D (۶×۶)' : '2D Frame Element (6×6)'}
                 </button>
               </div>
@@ -341,12 +341,12 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {[0, 36.87, 45, 90, -53.13].map((ang) => (
                   <button
-                    key={ang}
-                    type="button"
-                    onClick={() => setElAngle(ang)}
-                    dir="ltr"
-                    className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-[11px] font-mono-tabular font-semibold hover:border-teal-500 cursor-pointer"
-                  >
+ key={ang}
+ type="button"
+ onClick={() => setElAngle(ang)}
+ dir="ltr"
+ className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-[11px] font-mono-tabular font-semibold hover:border-teal-500 cursor-pointer"
+ >
                     θ={ang}°
                   </button>
                 ))}
@@ -577,33 +577,33 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
 
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setAsPreset('truss_2bar_spring');
-                    setAsPx(40);
-                    setAsPy(-60);
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    asPreset === 'truss_2bar_spring'
-                      ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setAsPreset('truss_2bar_spring');
+ setAsPx(40);
+ setAsPy(-60);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ asPreset === 'truss_2bar_spring'
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'خرپای ۲ میله + فنر (۶×۶)' : '2-Bar Truss + Spring (6×6)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setAsPreset('frame_beam_portal');
-                    setAsPx(0);
-                    setAsPy(-20);
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    asPreset === 'frame_beam_portal'
-                      ? 'bg-sky-600 text-white border-sky-600'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setAsPreset('frame_beam_portal');
+ setAsPx(0);
+ setAsPy(-20);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ asPreset === 'frame_beam_portal'
+ ? 'bg-sky-600 text-white border-sky-600'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'تیر پیوسته ۲ دهانه + UDL (۹×۹)' : '2-Span Beam + UDL (9×9)'}
                 </button>
               </div>
@@ -620,15 +620,15 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                     { id: 'none' as const, fa: 'کل سیستم [K]', en: 'All Combined' },
                   ].map((opt) => (
                     <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setHighlightMember(opt.id)}
-                      className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                        highlightMember === opt.id
-                          ? 'bg-violet-700 text-white border-violet-700'
-                          : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
+ key={opt.id}
+ type="button"
+ onClick={() => setHighlightMember(opt.id)}
+ className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+ highlightMember === opt.id
+ ? 'bg-violet-700 text-white border-violet-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                       {uiLang === 'fa' ? opt.fa : opt.en}
                     </button>
                   ))}
@@ -953,17 +953,17 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                     className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-3 py-1.5 font-mono-tabular text-xs"
                   />
                   <button
-                    type="button"
-                    onClick={() => setAsQuizChecked(true)}
-                    className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer"
-                  >
+ type="button"
+ onClick={() => setAsQuizChecked(true)}
+ className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setAsQuizRevealed((v) => !v)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer"
-                  >
+ type="button"
+ onClick={() => setAsQuizRevealed((v) => !v)}
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'نمایش دقیق' : 'Reveal'}
                   </button>
                 </div>
@@ -1027,23 +1027,23 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
 
               <div className="flex flex-wrap gap-2">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setCondLogC(2);
-                    setCondAng(36.87);
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setCondLogC(2);
+ setCondAng(36.87);
+ }}
+ className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'حالت سالم (θ=36.9°, 10²)' : 'Healthy System'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setCondLogC(9.5);
-                    setCondAng(0.6);
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setCondLogC(9.5);
+ setCondAng(0.6);
+ }}
+ className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'تست بدشرطی و شبه‌مکانیسم' : 'Ill-Conditioned / Near-Mechanism'}
                 </button>
               </div>

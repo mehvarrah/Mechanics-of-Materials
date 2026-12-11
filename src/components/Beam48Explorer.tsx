@@ -181,11 +181,11 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            type="button"
-            disabled={activeBeam.id <= 1}
-            onClick={() => selectBeam(Math.max(1, activeBeam.id - 1))}
-            className="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center gap-1 cursor-pointer whitespace-nowrap"
-          >
+ type="button"
+ disabled={activeBeam.id <= 1}
+ onClick={() => selectBeam(Math.max(1, activeBeam.id - 1))}
+ className="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+ >
             {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
             <span>{uiLang === 'fa' ? 'تیر قبلی' : 'Prev Beam'}</span>
           </button>
@@ -195,11 +195,11 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
           </span>
 
           <button
-            type="button"
-            disabled={activeBeam.id >= 48}
-            onClick={() => selectBeam(Math.min(48, activeBeam.id + 1))}
-            className="px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-40 flex items-center gap-1 cursor-pointer whitespace-nowrap"
-          >
+ type="button"
+ disabled={activeBeam.id >= 48}
+ onClick={() => selectBeam(Math.min(48, activeBeam.id + 1))}
+ className="px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-40 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+ >
             <span>{uiLang === 'fa' ? 'تیر بعدی' : 'Next Beam'}</span>
             {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
@@ -213,15 +213,15 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
             const active = familyFilter === fam.id;
             return (
               <button
-                key={fam.id}
-                type="button"
-                onClick={() => setFamilyFilter(fam.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
+ key={fam.id}
+ type="button"
+ onClick={() => setFamilyFilter(fam.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ active
+ ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                 {uiLang === 'fa' ? `${fam.labelFa} (${fam.range})` : `${fam.labelEn} (${fam.range})`}
               </button>
             );
@@ -246,16 +246,16 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
           const isSel = b.id === activeBeam.id;
           return (
             <button
-              key={b.id}
-              type="button"
-              onClick={() => selectBeam(b.id)}
-              title={uiLang === 'fa' ? `${b.code}: ${b.titleFa}` : `${b.code}: ${b.titleEn}`}
-              className={`px-2 py-2 rounded-lg border text-start transition-colors cursor-pointer flex flex-col justify-between gap-0.5 ${
-                isSel
-                  ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-400 dark:bg-teal-600'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-500/60 text-slate-700 dark:text-slate-200'
-              }`}
-            >
+ key={b.id}
+ type="button"
+ onClick={() => selectBeam(b.id)}
+ title={uiLang === 'fa' ? `${b.code}: ${b.titleFa}` : `${b.code}: ${b.titleEn}`}
+ className={`px-2 py-2 rounded-lg border text-start transition-colors cursor-pointer flex flex-col justify-between gap-0.5 ${
+ isSel
+ ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-400 dark:bg-teal-600'
+ : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-teal-500/60 text-slate-700 dark:text-slate-200'
+ }`}
+ >
               <span className="font-mono-tabular text-[11px] font-bold leading-none">
                 {b.code}
               </span>
@@ -563,26 +563,26 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
 
               <div className="flex items-center gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setProbeX(null);
-                    setIsAutoStepping((p) => !p);
-                  }}
-                  className="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setProbeX(null);
+ setIsAutoStepping((p) => !p);
+ }}
+ className="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1 cursor-pointer"
+ >
                   {isAutoStepping ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                   <span>{isAutoStepping ? (uiLang === 'fa' ? 'توقف' : 'Pause') : uiLang === 'fa' ? 'پخش گام‌ها' : 'Step Play'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setIsAutoStepping(false);
-                    setProbeX(null);
-                    setActiveKeyIdx(0);
-                  }}
-                  className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer"
-                  title={uiLang === 'fa' ? 'بازگشت به نقطه اول' : 'Reset steps'}
-                >
+ type="button"
+ onClick={() => {
+ setIsAutoStepping(false);
+ setProbeX(null);
+ setActiveKeyIdx(0);
+ }}
+ className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer"
+ title={uiLang === 'fa' ? 'بازگشت به نقطه اول' : 'Reset steps'}
+ >
                   <RotateCcw className="w-3 h-3" />
                 </button>
               </div>
@@ -609,27 +609,27 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
             {/* Key-point Prev/Next */}
             <div className="flex items-center justify-between gap-2 pt-1">
               <button
-                type="button"
-                disabled={safeKeyIdx === 0}
-                onClick={() => {
-                  setIsAutoStepping(false);
-                  setProbeX(null);
-                  setActiveKeyIdx((i) => Math.max(0, i - 1));
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 cursor-pointer"
-              >
+ type="button"
+ disabled={safeKeyIdx === 0}
+ onClick={() => {
+ setIsAutoStepping(false);
+ setProbeX(null);
+ setActiveKeyIdx((i) => Math.max(0, i - 1));
+ }}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'نقطه قبلی' : 'Prev Point'}
               </button>
               <button
-                type="button"
-                disabled={safeKeyIdx >= solved.keyPoints.length - 1}
-                onClick={() => {
-                  setIsAutoStepping(false);
-                  setProbeX(null);
-                  setActiveKeyIdx((i) => Math.min(solved.keyPoints.length - 1, i + 1));
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 disabled:opacity-40 cursor-pointer"
-              >
+ type="button"
+ disabled={safeKeyIdx >= solved.keyPoints.length - 1}
+ onClick={() => {
+ setIsAutoStepping(false);
+ setProbeX(null);
+ setActiveKeyIdx((i) => Math.min(solved.keyPoints.length - 1, i + 1));
+ }}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white disabled:opacity-40 cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'نقطه کلیدی بعدی' : 'Next Point'}
               </button>
             </div>
@@ -648,19 +648,19 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
                 const isSel = kp.index === safeKeyIdx && probeX === null;
                 return (
                   <button
-                    key={kp.index}
-                    type="button"
-                    onClick={() => {
-                      setIsAutoStepping(false);
-                      setProbeX(null);
-                      setActiveKeyIdx(kp.index);
-                    }}
-                    className={`w-full text-start px-3.5 py-2 text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                      isSel
-                        ? 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 font-semibold'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={kp.index}
+ type="button"
+ onClick={() => {
+ setIsAutoStepping(false);
+ setProbeX(null);
+ setActiveKeyIdx(kp.index);
+ }}
+ className={`w-full text-start px-3.5 py-2 text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+ isSel
+ ? 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 font-semibold'
+ : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     <span className="truncate">{uiLang === 'fa' ? kp.tagFa : kp.tagEn}</span>
                     <span dir="ltr" className="font-mono-tabular text-[11px] shrink-0">
                       V={kp.vRight.toFixed(1)} · M={kp.mRight.toFixed(1)}

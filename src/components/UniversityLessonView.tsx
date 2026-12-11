@@ -405,10 +405,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <button
-              type="button"
-              onClick={onBackToFaculty}
-              className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer truncate max-w-[260px]"
-            >
+ type="button"
+ onClick={onBackToFaculty}
+ className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer truncate max-w-[260px]"
+ >
               {langMode === 'en'
                 ? facultyTitleEn || 'Faculty Syllabus'
                 : facultyTitleFa || 'سرفصل‌های دانشکده'}
@@ -429,13 +429,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
           {onOpenMobileOutline && (
             <UniversityGlassButton
-              size="sm"
-              material="clear"
-              tint={0.35}
-              onClick={onOpenMobileOutline}
-              className="lg:hidden"
-            >
-              <Menu className="w-4 h-4 text-[#D49A42]" />
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={onOpenMobileOutline}
+ className="lg:hidden"
+ >
+              <Menu className="w-4 h-4 text-[#0A6CFF] dark:text-[#5AA9FF]" />
               <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
             </UniversityGlassButton>
           )}
@@ -444,22 +444,22 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#647783]/15 dark:border-[#243B4E]">
           <div className="flex flex-wrap items-center gap-2">
             <UniversityGlassButton
-              size="sm"
-              material="clear"
-              tint={0.35}
-              onClick={onBackToFaculty}
-            >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={onBackToFaculty}
+ >
               {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
               <span>{uiLang === 'fa' ? 'دانشکده' : 'Faculty'}</span>
             </UniversityGlassButton>
 
             <UniversityGlassButton
-              size="sm"
-              material={isCompleted ? 'tinted' : 'clear'}
-              tint={isCompleted ? undefined : 0.35}
-              onClick={handleToggleCompleted}
-              className={isCompleted ? 'bg-emerald-600 text-white' : ''}
-            >
+ size="sm"
+ material={isCompleted ? 'tinted' : 'clear'}
+ tint={isCompleted ? undefined : 0.35}
+ onClick={handleToggleCompleted}
+ className={isCompleted ? 'bg-emerald-600 text-white' : ''}
+ >
               <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
               <span>
                 {isCompleted
@@ -469,14 +469,14 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </UniversityGlassButton>
 
             <UniversityGlassButton
-              size="sm"
-              material={isBookmarked ? 'tinted' : 'clear'}
-              tint={isBookmarked ? undefined : 0.35}
-              onClick={handleToggleBookmark}
-              aria-label={uiLang === 'fa' ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
-              className={isBookmarked ? 'bg-[#D49A42] text-[#0B1C2C] font-bold' : ''}
-            >
-              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-[#0B1C2C]' : 'text-[#D49A42]'}`} />
+ size="sm"
+ material={isBookmarked ? 'tinted' : 'clear'}
+ tint={isBookmarked ? undefined : 0.35}
+ onClick={handleToggleBookmark}
+ aria-label={uiLang === 'fa' ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
+ className={isBookmarked ? 'bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-bold' : ''}
+ >
+              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-white' : 'text-[#0A6CFF] dark:text-[#5AA9FF]'}`} />
               <span className="hidden sm:inline">
                 {isBookmarked
                   ? uiLang === 'fa' ? 'نشان‌شده' : 'Saved'
@@ -485,17 +485,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </UniversityGlassButton>
 
             <UniversityGlassButton
-              size="sm"
-              material={noteOpen || noteDraft.trim().length > 0 ? 'tinted' : 'clear'}
-              tint={noteOpen || noteDraft.trim().length > 0 ? undefined : 0.35}
-              onClick={() => setNoteOpen((prev) => !prev)}
-              aria-label={uiLang === 'fa' ? 'یادداشت شخصی' : 'Personal note'}
-              className={
-                noteOpen || noteDraft.trim().length > 0
-                  ? 'bg-[#173B59] text-white dark:bg-[#1F4E75]'
-                  : ''
-              }
-            >
+ size="sm"
+ material={noteOpen || noteDraft.trim().length > 0 ? 'tinted' : 'clear'}
+ tint={noteOpen || noteDraft.trim().length > 0 ? undefined : 0.35}
+ onClick={() => setNoteOpen((prev) => !prev)}
+ aria-label={uiLang === 'fa' ? 'یادداشت شخصی' : 'Personal note'}
+ className={
+ noteOpen || noteDraft.trim().length > 0
+ ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0EA5E9] dark:text-[#04182B]'
+ : ''
+ }
+ >
               <FileText className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{uiLang === 'fa' ? 'یادداشت' : 'Note'}</span>
             </UniversityGlassButton>
@@ -504,26 +504,26 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           <div className="flex flex-wrap items-center gap-2">
             {lesson.recommendedCalcId && onOpenCalculator && (
               <UniversityGlassButton
-                size="sm"
-                material="tinted"
-                onClick={() =>
-                  onOpenCalculator(
-                    lesson.recommendedCalcId!,
-                    lesson.recommendedStaticsMode,
-                    lesson.recommendedStructuralMode,
-                    lesson.recommendedGeotechMode,
-                    lesson.recommendedHighwayMode,
-                    lesson.recommendedConcreteMode,
-                    lesson.recommendedSteelMode,
-                    lesson.recommendedSeismicMode,
-                    lesson.recommendedWaterMode,
-                    lesson.recommendedSurveyingMode,
-                    lesson.recommendedConstructionMode,
-                    lesson.recommendedSpecialMode
-                  )
-                }
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="sm"
+ material="tinted"
+ onClick={() =>
+ onOpenCalculator(
+ lesson.recommendedCalcId!,
+ lesson.recommendedStaticsMode,
+ lesson.recommendedStructuralMode,
+ lesson.recommendedGeotechMode,
+ lesson.recommendedHighwayMode,
+ lesson.recommendedConcreteMode,
+ lesson.recommendedSteelMode,
+ lesson.recommendedSeismicMode,
+ lesson.recommendedWaterMode,
+ lesson.recommendedSurveyingMode,
+ lesson.recommendedConstructionMode,
+ lesson.recommendedSpecialMode
+ )
+ }
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] dark:text-[#04182B] font-bold"
+ >
                 <Calculator className="w-3.5 h-3.5 shrink-0" />
                 <span>{uiLang === 'fa' ? 'آزمایشگاه مرتبط' : 'Related Lab'}</span>
               </UniversityGlassButton>
@@ -532,24 +532,24 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             {onNavigateNode && (prevNode || nextNode) && (
               <div className="flex items-center gap-2">
                 <UniversityGlassButton
-                  size="sm"
-                  material="clear"
-                  tint={0.35}
-                  disabled={!prevNode}
-                  onClick={() => prevNode && onNavigateNode(prevNode)}
-                >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ disabled={!prevNode}
+ onClick={() => prevNode && onNavigateNode(prevNode)}
+ >
                   {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
                   <span>{uiLang === 'fa' ? 'قبلی' : 'Prev'}</span>
                 </UniversityGlassButton>
                 <UniversityGlassButton
-                  size="sm"
-                  material="tinted"
-                  disabled={!nextNode}
-                  onClick={() => nextNode && onNavigateNode(nextNode)}
-                  className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-                >
+ size="sm"
+ material="tinted"
+ disabled={!nextNode}
+ onClick={() => nextNode && onNavigateNode(nextNode)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#1A7BFF] dark:hover:bg-[#3B8EFF]"
+ >
                   <span>{uiLang === 'fa' ? 'بعدی' : 'Next'}</span>
-                  {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#ECC789]" />}
+                  {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-white" /> : <ChevronRight className="w-3.5 h-3.5 text-white" />}
                 </UniversityGlassButton>
               </div>
             )}
@@ -584,10 +584,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           />
           <div className="flex items-center justify-end gap-2">
             <button
-              type="button"
-              onClick={handleSaveNote}
-              className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#173B59] hover:bg-[#12314B] text-white cursor-pointer"
-            >
+ type="button"
+ onClick={handleSaveNote}
+ className="lg-btn-tinted min-h-[42px] px-4 py-2 rounded-full text-xs font-bold bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#1A7BFF] dark:hover:bg-[#3B8EFF] cursor-pointer"
+ >
               {uiLang === 'fa' ? 'ذخیره یادداشت' : 'Save Note'}
             </button>
           </div>
@@ -730,10 +730,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   {t('سنجش سریع آمادگی پیش از مطالعه عمیق', 'Quick Readiness Check')}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => setReadyChecked((p) => !p)}
-                  className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-teal-700 text-white cursor-pointer"
-                >
+ type="button"
+ onClick={() => setReadyChecked((p) => !p)}
+ className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-teal-700 text-white cursor-pointer"
+ >
                   {readyChecked
                     ? uiLang === 'fa' ? 'مخفی کردن پاسخ' : 'Hide Check'
                     : uiLang === 'fa' ? 'بررسی پاسخ' : 'Check Answer'}
@@ -749,19 +749,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                       const chosen = readyAnswers[rq.id] === oIdx;
                       return (
                         <button
-                          key={oIdx}
-                          type="button"
-                          onClick={() => setReadyAnswers((p) => ({ ...p, [rq.id]: oIdx }))}
-                          className={`text-start px-3 py-1.5 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
-                            readyChecked && oIdx === rq.correctIndex
-                              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
-                              : readyChecked && chosen && oIdx !== rq.correctIndex
-                              ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
-                              : chosen
-                              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
-                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
+ key={oIdx}
+ type="button"
+ onClick={() => setReadyAnswers((p) => ({ ...p, [rq.id]: oIdx }))}
+ className={`text-start px-3 py-1.5 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
+ readyChecked && oIdx === rq.correctIndex
+ ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
+ : readyChecked && chosen && oIdx !== rq.correctIndex
+ ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
+ : chosen
+ ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+ : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                           <RichMathText text={opt} />
                           {readyChecked && oIdx === rq.correctIndex && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                           {readyChecked && chosen && oIdx !== rq.correctIndex && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
@@ -802,11 +802,11 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                   <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#0B1722] overflow-hidden">
                     {!isBroken ? (
                       <button
-                        type="button"
-                        onClick={() => setLightboxFigure(primaryFig)}
-                        aria-label={uiLang === 'fa' ? `بزرگ‌نمایی: ${primaryFig.titleFa}` : `Zoom: ${primaryFig.titleEn}`}
-                        className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
-                      >
+ type="button"
+ onClick={() => setLightboxFigure(primaryFig)}
+ aria-label={uiLang === 'fa' ? `بزرگ‌نمایی: ${primaryFig.titleFa}` : `Zoom: ${primaryFig.titleEn}`}
+ className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+ >
                         <img
                           src={primaryFig.src}
                           alt={langMode === 'en' ? primaryFig.titleEn : primaryFig.titleFa}
@@ -860,10 +860,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </h2>
             {lesson.facultyId === 'fac04' && (
               <button
-                type="button"
-                onClick={() => setShowVisualStudio((p) => !p)}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-teal-300 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/30 text-teal-800 dark:text-teal-300 hover:border-teal-600 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setShowVisualStudio((p) => !p)}
+ className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-teal-300 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/30 text-teal-800 dark:text-teal-300 hover:border-teal-600 cursor-pointer"
+ >
                 <HardHat className="w-3.5 h-3.5" />
                 <span>
                   {showVisualStudio
@@ -1097,10 +1097,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                     <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-[#0B1722] overflow-hidden">
                       {!isBroken ? (
                         <button
-                          type="button"
-                          onClick={() => setLightboxFigure(fig)}
-                          className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
-                        >
+ type="button"
+ onClick={() => setLightboxFigure(fig)}
+ className="group relative block w-full h-full cursor-zoom-in focus:outline-none"
+ >
                           <img
                             src={fig.src}
                             alt={langMode === 'en' ? fig.titleEn : fig.titleFa}
@@ -2049,10 +2049,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                     <RichMathText text={langMode === 'en' ? ex.questionEn : ex.questionFa} />
                   </div>
                   <button
-                    type="button"
-                    onClick={() => toggleExercise(ex.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
-                  >
+ type="button"
+ onClick={() => toggleExercise(ex.id)}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
+ >
                     {shown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     <span>{shown ? (uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Solution') : (uiLang === 'fa' ? 'نمایش پاسخ تشریحی' : 'Show Solution')}</span>
                   </button>
@@ -2102,19 +2102,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
                       {!isQuiz ? (
                         <button
-                          type="button"
-                          onClick={() => toggleExercise(tex.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
-                        >
+ type="button"
+ onClick={() => toggleExercise(tex.id)}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer shrink-0"
+ >
                           {shown ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                           <span>{shown ? (uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Solution') : (uiLang === 'fa' ? 'نمایش پاسخ تشریحی' : 'Show Solution')}</span>
                         </button>
                       ) : (
                         <button
-                          type="button"
-                          onClick={() => setTieredQuizChecked((p) => ({ ...p, [tex.id]: !p[tex.id] }))}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer shrink-0"
-                        >
+ type="button"
+ onClick={() => setTieredQuizChecked((p) => ({ ...p, [tex.id]: !p[tex.id] }))}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer shrink-0"
+ >
                           {qChecked
                             ? uiLang === 'fa' ? 'پنهان کردن پاسخ' : 'Hide Check'
                             : uiLang === 'fa' ? 'بررسی گزینه' : 'Check Answer'}
@@ -2128,19 +2128,19 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                           const chosen = selectedOpt === oIdx;
                           return (
                             <button
-                              key={oIdx}
-                              type="button"
-                              onClick={() => setTieredQuizAnswers((p) => ({ ...p, [tex.id]: oIdx }))}
-                              className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
-                                qChecked && oIdx === tex.correctIndex
-                                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
-                                  : qChecked && chosen && oIdx !== tex.correctIndex
-                                  ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
-                                  : chosen
-                                  ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
-                                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300'
-                              }`}
-                            >
+ key={oIdx}
+ type="button"
+ onClick={() => setTieredQuizAnswers((p) => ({ ...p, [tex.id]: oIdx }))}
+ className={`text-start px-3 py-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${
+ qChecked && oIdx === tex.correctIndex
+ ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
+ : qChecked && chosen && oIdx !== tex.correctIndex
+ ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
+ : chosen
+ ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+ : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                               <RichMathText text={opt} />
                               {qChecked && oIdx === tex.correctIndex && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                               {qChecked && chosen && oIdx !== tex.correctIndex && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
@@ -2326,18 +2326,18 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
                 return (
                   <button
-                    key={`${lnk.facultyId}:${lnk.lessonId}`}
-                    type="button"
-                    disabled={!onNavigateCrossFacultyLesson}
-                    onClick={() =>
-                      onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
-                    }
-                    className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${
-                      onNavigateCrossFacultyLesson
-                        ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
-                        : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
-                    }`}
-                  >
+ key={`${lnk.facultyId}:${lnk.lessonId}`}
+ type="button"
+ disabled={!onNavigateCrossFacultyLesson}
+ onClick={() =>
+ onNavigateCrossFacultyLesson?.(lnk.facultyId, lnk.lessonId)
+ }
+ className={`min-h-[44px] text-start p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow] flex flex-col justify-between gap-2 ${
+ onNavigateCrossFacultyLesson
+ ? 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-teal-400 dark:hover:border-teal-600 hover:shadow-sm cursor-pointer'
+ : 'bg-white/70 dark:bg-[#122333]/70 border-[#647783]/22 dark:border-[#243B4E] cursor-default'
+ }`}
+ >
                     <div className="flex items-start justify-between gap-2 w-full">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
@@ -2400,16 +2400,16 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
 
           <UniversityGlassButton
-            size="md"
-            material="tinted"
-            onClick={handleToggleCompleted}
-            className={
-              isCompleted
-                ? 'bg-emerald-600 text-white'
-                : 'bg-[#173B59] text-white dark:bg-[#1F4E75]'
-            }
-          >
-            <CheckCircle2 className="w-4 h-4 text-[#ECC789]" />
+ size="md"
+ material="tinted"
+ onClick={handleToggleCompleted}
+ className={
+ isCompleted
+ ? 'bg-emerald-600 text-white'
+ : 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#1A7BFF] dark:hover:bg-[#3B8EFF]'
+ }
+ >
+            <CheckCircle2 className="w-4 h-4 text-white" />
             <span>
               {isCompleted
                 ? uiLang === 'fa' ? 'این درس تکمیل شد ✓' : 'Lesson Completed ✓'
@@ -2421,10 +2421,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {prevNode && onNavigateNode ? (
             <button
-              type="button"
-              onClick={() => onNavigateNode(prevNode)}
-              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center justify-between gap-3 cursor-pointer"
-            >
+ type="button"
+ onClick={() => onNavigateNode(prevNode)}
+ className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+ >
               <div className="flex items-center gap-3 min-w-0">
                 {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
                 <div className="min-w-0 space-y-0.5">
@@ -2439,10 +2439,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </button>
           ) : (
             <button
-              type="button"
-              onClick={onBackToFaculty}
-              className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
-            >
+ type="button"
+ onClick={onBackToFaculty}
+ className="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-teal-600 transition-colors flex items-center gap-3 cursor-pointer"
+ >
               {isRtl ? <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" /> : <ChevronLeft className="w-5 h-5 text-slate-500 shrink-0" />}
               <div className="min-w-0 space-y-0.5">
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -2457,10 +2457,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
           {nextNode && onNavigateNode ? (
             <button
-              type="button"
-              onClick={() => onNavigateNode(nextNode)}
-              className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
-            >
+ type="button"
+ onClick={() => onNavigateNode(nextNode)}
+ className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
+ >
               <div className="min-w-0 space-y-0.5">
                 <div className="text-[11px] font-semibold text-teal-100">
                   {nextNode.kind === 'chapter'
@@ -2476,10 +2476,10 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </button>
           ) : (
             <button
-              type="button"
-              onClick={onBackToFaculty}
-              className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
-            >
+ type="button"
+ onClick={onBackToFaculty}
+ className="text-start p-4 rounded-xl border border-teal-700 bg-teal-700 hover:bg-teal-800 text-white transition-colors flex items-center justify-between gap-3 cursor-pointer"
+ >
               <div className="min-w-0 space-y-0.5">
                 <div className="text-[11px] font-semibold text-teal-100">
                   {uiLang === 'fa' ? 'پایان سرفصل فعلی دانشکده' : 'End of Faculty Sequence'}
@@ -2511,13 +2511,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 <RichMathText text={langMode === 'en' ? lightboxFigure.titleEn : lightboxFigure.titleFa} />
               </div>
               <UniversityGlassButton
-                size="sm"
-                material="clear"
-                tint={0.35}
-                onClick={() => setLightboxFigure(null)}
-                aria-label={uiLang === 'fa' ? 'بستن تصویر' : 'Close image'}
-                className="text-slate-100"
-              >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={() => setLightboxFigure(null)}
+ aria-label={uiLang === 'fa' ? 'بستن تصویر' : 'Close image'}
+ className="text-slate-100"
+ >
                 <X className="w-4 h-4" />
                 <span>{uiLang === 'fa' ? 'بستن' : 'Close'}</span>
               </UniversityGlassButton>

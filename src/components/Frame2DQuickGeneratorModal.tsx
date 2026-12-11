@@ -106,11 +106,11 @@ export const Frame2DQuickGeneratorModal: React.FC<Frame2DQuickGeneratorModalProp
             </h3>
           </div>
           <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-            aria-label="Close"
-          >
+ type="button"
+ onClick={onClose}
+ className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+ aria-label="Close"
+ >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -125,15 +125,15 @@ export const Frame2DQuickGeneratorModal: React.FC<Frame2DQuickGeneratorModalProp
             ]
           ).map((t) => (
             <button
-              key={t.id}
-              type="button"
-              onClick={() => setKind(t.id)}
-              className={`min-h-[38px] px-2.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-                kind === t.id
-                  ? 'bg-teal-700 border-teal-700 text-white shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
+ key={t.id}
+ type="button"
+ onClick={() => setKind(t.id)}
+ className={`min-h-[38px] px-2.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+ kind === t.id
+ ? 'bg-teal-700 border-teal-700 text-white shadow-sm'
+ : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+ }`}
+ >
               {uiLang === 'fa' ? t.fa : t.en}
             </button>
           ))}
@@ -520,24 +520,24 @@ export const Frame2DQuickGeneratorModal: React.FC<Frame2DQuickGeneratorModalProp
         {/* Footer Actions */}
         <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B141C]">
           <UniversityGlassButton
-            size="md"
-            material="clear"
-            tint={0.35}
-            onClick={onClose}
-            className="text-slate-700 dark:text-slate-200"
-          >
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={onClose}
+ className="text-slate-700 dark:text-slate-200"
+ >
             {uiLang === 'fa' ? 'انصراف' : 'Cancel'}
           </UniversityGlassButton>
           <UniversityGlassButton
-            size="md"
-            material="tinted"
-            icon={<Grid3X3 className="w-3.5 h-3.5" />}
-            onClick={() => {
-              onGenerate(previewModel);
-              onClose();
-            }}
-            className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
-          >
+ size="md"
+ material="tinted"
+ icon={<Grid3X3 className="w-3.5 h-3.5" />}
+ onClick={() => {
+ onGenerate(previewModel);
+ onClose();
+ }}
+ className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF]"
+ >
             {uiLang === 'fa' ? 'ساخت و بارگذاری روی بوم' : 'Generate & Load on Canvas'}
           </UniversityGlassButton>
         </div>
@@ -589,10 +589,10 @@ export const Frame2DShortcutsModal: React.FC<Frame2DShortcutsModalProps> = ({ op
             </h3>
           </div>
           <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-          >
+ type="button"
+ onClick={onClose}
+ className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+ >
             <X className="w-4 h-4" />
           </button>
         </div>

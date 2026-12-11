@@ -214,15 +214,15 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
               const active = subMode === m.id;
               return (
                 <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setSubMode(m.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
+ key={m.id}
+ type="button"
+ onClick={() => setSubMode(m.id)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                   {m.icon}
                   <span>{isEnOnly ? m.en : m.fa}</span>
                 </button>
@@ -234,14 +234,14 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
         {/* 7-Domain Selector */}
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
           <button
-            type="button"
-            onClick={() => handleDomainChange('all')}
-            className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              domain === 'all'
-                ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-            }`}
-          >
+ type="button"
+ onClick={() => handleDomainChange('all')}
+ className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+ domain === 'all'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+ }`}
+ >
             {isEnOnly ? 'All 7 Domains (70)' : 'همه ۷ گرایش (۷۰)'}
           </button>
           {CIVIL_DOMAIN_ORDER.map((domId) => {
@@ -249,15 +249,15 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
             const active = domain === domId;
             return (
               <button
-                key={domId}
-                type="button"
-                onClick={() => handleDomainChange(domId)}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                    : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-                }`}
-              >
+ key={domId}
+ type="button"
+ onClick={() => handleDomainChange(domId)}
+ className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+ }`}
+ >
                 {isEnOnly ? meta.shortEn : meta.shortFa}
               </button>
             );
@@ -303,35 +303,35 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
           </select>
 
           <button
-            type="button"
-            aria-pressed={confusableOnly}
-            onClick={() => {
-              setConfusableOnly((v) => !v);
-              setCardIndex(0);
-            }}
-            className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              confusableOnly
-                ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ aria-pressed={confusableOnly}
+ onClick={() => {
+ setConfusableOnly((v) => !v);
+ setCardIndex(0);
+ }}
+ className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+ confusableOnly
+ ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
             <AlertTriangle className="w-3.5 h-3.5" />
             <span>{isEnOnly ? 'Confusable Pairs' : 'اصطلاحات مشابه'}</span>
           </button>
 
           <button
-            type="button"
-            aria-pressed={favoritesOnly}
-            onClick={() => {
-              setFavoritesOnly((v) => !v);
-              setCardIndex(0);
-            }}
-            className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              favoritesOnly
-                ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-            }`}
-          >
+ type="button"
+ aria-pressed={favoritesOnly}
+ onClick={() => {
+ setFavoritesOnly((v) => !v);
+ setCardIndex(0);
+ }}
+ className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+ favoritesOnly
+ ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
             <BookmarkCheck className="w-3.5 h-3.5" />
             <span>
               {isEnOnly
@@ -388,24 +388,24 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                         <div className="flex items-center gap-1.5 shrink-0">
                           {speechReady && (
                             <button
-                              type="button"
-                              onClick={() => speakEnglish(item.term, { accent, rate: speechRate })}
-                              aria-label={`Pronounce ${item.term}`}
-                              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#7DB4DD] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => speakEnglish(item.term, { accent, rate: speechRate })}
+ aria-label={`Pronounce ${item.term}`}
+ className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#7DB4DD] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+ >
                               <Volume2 className="w-4 h-4" />
                             </button>
                           )}
                           <button
-                            type="button"
-                            onClick={() => onToggleFavoriteTerm(item)}
-                            aria-label={isSaved ? `Remove ${item.term} from saved` : `Save ${item.term} to SRS`}
-                            className={`min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                              isSaved
-                                ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
-                                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                            }`}
-                          >
+ type="button"
+ onClick={() => onToggleFavoriteTerm(item)}
+ aria-label={isSaved ? `Remove ${item.term} from saved` : `Save ${item.term} to SRS`}
+ className={`min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+ isSaved
+ ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                             {isSaved ? <BookmarkCheck className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
                             <span>{isSaved ? (isEnOnly ? 'Saved' : 'در مرور') : isEnOnly ? 'Save' : 'ذخیره'}</span>
                           </button>
@@ -457,11 +457,11 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                           </p>
                           {speechReady && (
                             <button
-                              type="button"
-                              onClick={() => speakEnglish(item.exampleEn, { accent, rate: speechRate })}
-                              aria-label={`Listen to example for ${item.term}`}
-                              className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-[#173B59] dark:hover:text-[#7DB4DD] cursor-pointer"
-                            >
+ type="button"
+ onClick={() => speakEnglish(item.exampleEn, { accent, rate: speechRate })}
+ aria-label={`Listen to example for ${item.term}`}
+ className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-[#173B59] dark:hover:text-[#7DB4DD] cursor-pointer"
+ >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
                           )}
@@ -525,10 +525,10 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                       </span>
                       {item.crossFacultyId && onOpenCrossFaculty && (
                         <button
-                          type="button"
-                          onClick={() => onOpenCrossFaculty(item.crossFacultyId!)}
-                          className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
-                        >
+ type="button"
+ onClick={() => onOpenCrossFaculty(item.crossFacultyId!)}
+ className="inline-flex items-center gap-1 text-[#173B59] dark:text-[#7DB4DD] hover:underline font-medium cursor-pointer whitespace-nowrap"
+ >
                           <Link2 className="w-3.5 h-3.5" />
                           <span>
                             {isEnOnly
@@ -574,10 +574,10 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
               </div>
               {speechReady && (
                 <button
-                  type="button"
-                  onClick={() => speakEnglish(currentCard.term, { accent, rate: speechRate })}
-                  className="mt-2 min-h-[38px] px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0D1C29] text-xs font-semibold text-[#173B59] dark:text-[#7DB4DD] inline-flex items-center gap-1.5 cursor-pointer"
-                >
+ type="button"
+ onClick={() => speakEnglish(currentCard.term, { accent, rate: speechRate })}
+ className="mt-2 min-h-[38px] px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0D1C29] text-xs font-semibold text-[#173B59] dark:text-[#7DB4DD] inline-flex items-center gap-1.5 cursor-pointer"
+ >
                   <Volume2 className="w-4 h-4" />
                   <span>{isEnOnly ? 'Listen' : 'شنیدن تلفظ'}</span>
                 </button>
@@ -587,10 +587,10 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
             {!cardFlipped ? (
               <div className="pt-4">
                 <button
-                  type="button"
-                  onClick={() => setCardFlipped(true)}
-                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setCardFlipped(true)}
+ className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+ >
                   <RotateCw className="w-4 h-4" />
                   <span>{isEnOnly ? 'Reveal Meaning & Example' : 'نمایش معادل فارسی و مثال تخصصی'}</span>
                 </button>
@@ -622,11 +622,11 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                       { rating: 5 as SrsRating, fa: 'آسان', en: 'Easy', tone: 'border-[#173B59] text-[#173B59] dark:border-[#7DB4DD] dark:text-[#7DB4DD]' },
                     ].map((btn) => (
                       <button
-                        key={btn.rating}
-                        type="button"
-                        onClick={() => handleRateCurrentCard(btn.rating)}
-                        className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${btn.tone}`}
-                      >
+ key={btn.rating}
+ type="button"
+ onClick={() => handleRateCurrentCard(btn.rating)}
+ className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${btn.tone}`}
+ >
                         {isEnOnly ? btn.en : btn.fa}
                       </button>
                     ))}
@@ -655,10 +655,10 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
               </p>
             </div>
             <button
-              type="button"
-              onClick={handleNewQuiz}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
+ type="button"
+ onClick={handleNewQuiz}
+ className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+ >
               {isEnOnly ? 'New Question Set' : 'مجموعه سؤالات جدید'}
             </button>
           </div>
@@ -682,10 +682,10 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                 </p>
               </div>
               <button
-                type="button"
-                onClick={handleNewQuiz}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap"
-              >
+ type="button"
+ onClick={handleNewQuiz}
+ className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap"
+ >
                 {isEnOnly ? 'Try Another Set' : 'آزمون بعدی'}
               </button>
             </div>
@@ -738,25 +738,25 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                     const showRed = isChecked && active && optIdx !== q.correctIndex;
                     return (
                       <button
-                        key={optIdx}
-                        type="button"
-                        disabled={isChecked}
-                        aria-pressed={active}
-                        onClick={() =>
-                          setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                        }
-                        className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs sm:text-sm transition-colors ${
-                          q.questionMode === 'term_to_persian' ? 'text-right' : 'text-left'
-                        } ${
-                          showGreen
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold'
-                            : showRed
-                              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200'
-                              : active
-                                ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#E1AE5F] dark:text-[#0B1C2C] font-semibold'
-                                : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                        } ${isChecked ? 'cursor-default' : 'cursor-pointer'}`}
-                      >
+ key={optIdx}
+ type="button"
+ disabled={isChecked}
+ aria-pressed={active}
+ onClick={() =>
+ setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+ }
+ className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs sm:text-sm transition-colors ${
+ q.questionMode === 'term_to_persian' ? 'text-right' : 'text-left'
+ } ${
+ showGreen
+ ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold'
+ : showRed
+ ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200'
+ : active
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white font-semibold'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ } ${isChecked ? 'cursor-default' : 'cursor-pointer'}`}
+ >
                         {opt}
                       </button>
                     );
@@ -775,15 +775,15 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
           {!quizResult && (
             <div className="flex justify-end">
               <button
-                type="button"
-                disabled={!canSubmitQuiz}
-                onClick={handleSubmitQuiz}
-                className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
-                  canSubmitQuiz
-                    ? 'bg-[#173B59] hover:bg-[#1E4B70] text-white cursor-pointer'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                }`}
-              >
+ type="button"
+ disabled={!canSubmitQuiz}
+ onClick={handleSubmitQuiz}
+ className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
+ canSubmitQuiz
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+ }`}
+ >
                 {isEnOnly ? 'Grade Vocabulary Quiz' : 'ثبت و تصحیح آزمون واژگان'}
               </button>
             </div>

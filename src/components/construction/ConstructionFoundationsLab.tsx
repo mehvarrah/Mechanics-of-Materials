@@ -543,15 +543,15 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
               </button>
@@ -580,15 +580,15 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                 const selected = st.id === selectedStage.id;
                 return (
                   <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setSelectedStageId(st.id)}
-                    className={`text-start rounded-xl border p-2.5 transition-colors cursor-pointer space-y-1 ${
-                      selected
-                        ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                        : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                    }`}
-                  >
+ key={st.id}
+ type="button"
+ onClick={() => setSelectedStageId(st.id)}
+ className={`text-start rounded-xl border p-2.5 transition-colors cursor-pointer space-y-1 ${
+ selected
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     <div className={`text-[11px] font-mono-tabular font-bold ${selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                       {st.num}
                     </div>
@@ -660,15 +660,15 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                   const active = dm.id === selectedDelivery.id;
                   return (
                     <button
-                      key={dm.id}
-                      type="button"
-                      onClick={() => setSelectedDeliveryId(dm.id)}
-                      className={`text-start px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                        active
-                          ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                          : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-                      }`}
-                    >
+ key={dm.id}
+ type="button"
+ onClick={() => setSelectedDeliveryId(dm.id)}
+ className={`text-start px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+ active
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
                       {uiLang === 'fa' ? dm.nameFa : dm.nameEn}
                     </button>
                   );
@@ -857,15 +857,15 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                 const pkgSum = br.packages.reduce((s, p) => s + p.weightPct, 0);
                 return (
                   <button
-                    key={br.id}
-                    type="button"
-                    onClick={() => setSelectedBranchId(br.id)}
-                    className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1.5 ${
-                      selected
-                        ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                        : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                    }`}
-                  >
+ key={br.id}
+ type="button"
+ onClick={() => setSelectedBranchId(br.id)}
+ className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1.5 ${
+ selected
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     <div className="flex items-center justify-between text-xs font-mono-tabular">
                       <span className="font-bold">WBS {br.code}</span>
                       <span className={selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}>
@@ -920,18 +920,18 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                 const active = row.id === raciRowId;
                 return (
                   <button
-                    key={row.id}
-                    type="button"
-                    onClick={() => {
-                      setRaciRowId(row.id);
-                      setCustomRaci(row.defaultAssignments);
-                    }}
-                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
-                      active
-                        ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                        : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3]'
-                    }`}
-                  >
+ key={row.id}
+ type="button"
+ onClick={() => {
+ setRaciRowId(row.id);
+ setCustomRaci(row.defaultAssignments);
+ }}
+ className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+ active
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                     {uiLang === 'fa' ? row.taskFa : row.taskEn}
                   </button>
                 );
@@ -960,21 +960,21 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                       <div className="grid grid-cols-4 gap-1">
                         {(['R', 'A', 'C', 'I'] as const).map((code) => (
                           <button
-                            key={code}
-                            type="button"
-                            onClick={() =>
-                              setCustomRaci((prev) => ({ ...prev, [actor.id]: code }))
-                            }
-                            className={`py-1 rounded text-xs font-mono-tabular font-bold cursor-pointer ${
-                              val === code
-                                ? code === 'A'
-                                  ? 'bg-[#D49A42] text-[#0B1722]'
-                                  : code === 'R'
-                                  ? 'bg-[#173B59] text-white'
-                                  : 'bg-[#647783] text-white'
-                                : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#647783] dark:text-[#94A8B6]'
-                            }`}
-                          >
+ key={code}
+ type="button"
+ onClick={() =>
+ setCustomRaci((prev) => ({ ...prev, [actor.id]: code }))
+ }
+ className={`py-1 rounded text-xs font-mono-tabular font-bold cursor-pointer ${
+ val === code
+ ? code === 'A'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ : code === 'R'
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-[#647783] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#647783] dark:text-[#94A8B6]'
+ }`}
+ >
                             {code}
                           </button>
                         ))}
@@ -1078,15 +1078,15 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                 const active = doc.id === selectedDoc.id;
                 return (
                   <button
-                    key={doc.id}
-                    type="button"
-                    onClick={() => setSelectedDocId(doc.id)}
-                    className={`text-start rounded-xl border p-2.5 cursor-pointer transition-colors space-y-0.5 ${
-                      active
-                        ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                        : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-                    }`}
-                  >
+ key={doc.id}
+ type="button"
+ onClick={() => setSelectedDocId(doc.id)}
+ className={`text-start rounded-xl border p-2.5 cursor-pointer transition-colors space-y-0.5 ${
+ active
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
                     <div className={`text-[11px] font-mono-tabular font-bold ${active ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                       {doc.code}
                     </div>

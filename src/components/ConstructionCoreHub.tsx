@@ -369,11 +369,11 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
         sideSlot={
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
             <UniversityGlassButton
-              size="md"
-              material="tinted"
-              onClick={() => onOpenLesson(primaryLessonId)}
-              className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-            >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(primaryLessonId)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
               <BookOpen className="w-4 h-4 shrink-0" />
               <span>
                 {snapshot.lastFac10LessonId
@@ -385,10 +385,10 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
             <div className="flex items-center justify-between lg:justify-end gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
               <span className="truncate max-w-[200px]">{primaryLessonTitle}</span>
               <button
-                type="button"
-                onClick={() => setActiveTab('assistant')}
-                className="inline-flex items-center gap-1 font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={() => setActiveTab('assistant')}
+ className="inline-flex items-center gap-1 font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer whitespace-nowrap shrink-0"
+ >
                 <Cpu className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('دستیار آفلاین', 'Offline Assistant')}</span>
               </button>
@@ -504,10 +504,10 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
               </div>
             </div>
             <button
-              type="button"
-              onClick={() => setActiveTab('workshops')}
-              className="shrink-0 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-white dark:hover:bg-[#122333] transition-colors cursor-pointer whitespace-nowrap"
-            >
+ type="button"
+ onClick={() => setActiveTab('workshops')}
+ className="shrink-0 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-white dark:hover:bg-[#122333] transition-colors cursor-pointer whitespace-nowrap"
+ >
               {t('مشاهده شناسنامه اسناد', 'View Verified Registry')}
             </button>
           </div>
@@ -567,15 +567,15 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                 const count = FAC10_MODULES.filter((m) => m.level === lvl.id).length;
                 return (
                   <button
-                    key={lvl.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedLevel(lvl.id);
-                      setSelectedTrack('ALL');
-                      setActiveTab('tracks');
-                    }}
-                    className="text-start rounded-xl border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#D49A42] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-1.5 transition-colors cursor-pointer"
-                  >
+ key={lvl.id}
+ type="button"
+ onClick={() => {
+ setSelectedLevel(lvl.id);
+ setSelectedTrack('ALL');
+ setActiveTab('tracks');
+ }}
+ className="text-start rounded-xl border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-1.5 transition-colors cursor-pointer"
+ >
                     <div className="flex items-center justify-between text-xs text-[#647783] dark:text-[#94A8B6]">
                       <span className="font-mono-tabular font-semibold">{lvl.id}</span>
                       <span className="font-mono-tabular">{count} {t('درس', 'courses')}</span>
@@ -603,11 +603,11 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {TOOL26_MODES.map((item) => (
                 <button
-                  key={item.mode}
-                  type="button"
-                  onClick={() => onOpenCalculatorMode(item.mode)}
-                  className="text-start rounded-xl border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#173B59] dark:hover:border-[#D49A42] bg-white dark:bg-[#0B1722] p-3.5 flex flex-col justify-between gap-2.5 transition-colors cursor-pointer"
-                >
+ key={item.mode}
+ type="button"
+ onClick={() => onOpenCalculatorMode(item.mode)}
+ className="text-start rounded-xl border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 dark:hover:border-[#0A6CFF]/60 bg-white dark:bg-[#0B1722] p-3.5 flex flex-col justify-between gap-2.5 transition-colors cursor-pointer"
+ >
                   <div className="space-y-1">
                     <div className="text-sm font-bold text-[#173B59] dark:text-white">
                       {uiLang === 'fa' ? item.titleFa : item.titleEn}
@@ -653,15 +653,15 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
             <div className="flex flex-wrap items-center gap-1.5">
               {(['ALL', 'L1', 'L2', 'L3', 'L4'] as const).map((lvl) => (
                 <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setSelectedLevel(lvl)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    selectedLevel === lvl
-                      ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                      : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
-                  }`}
-                >
+ key={lvl}
+ type="button"
+ onClick={() => setSelectedLevel(lvl)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ selectedLevel === lvl
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                   {lvl === 'ALL' ? t('همه سطوح', 'All Levels') : lvl}
                 </button>
               ))}
@@ -671,14 +671,14 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
           {/* 13 Track Selector Strip */}
           <div className="flex flex-wrap gap-1.5">
             <button
-              type="button"
-              onClick={() => setSelectedTrack('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                selectedTrack === 'ALL'
-                  ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
-              }`}
-            >
+ type="button"
+ onClick={() => setSelectedTrack('ALL')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ selectedTrack === 'ALL'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
               {t('همه ۱۳ محور (۳۴ درس)', 'All 13 Tracks (34)')}
             </button>
             {FAC10_TRACKS.map((tr) => {
@@ -686,15 +686,15 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
               const active = selectedTrack === tr.id;
               return (
                 <button
-                  key={tr.id}
-                  type="button"
-                  onClick={() => setSelectedTrack(tr.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                      : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
-                  }`}
-                >
+ key={tr.id}
+ type="button"
+ onClick={() => setSelectedTrack(tr.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                   {tr.id} · {uiLang === 'fa' ? tr.titleFa : tr.titleEn} ({tp.total})
                 </button>
               );
@@ -782,11 +782,11 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                           </span>
                           {mod.crossFacultyPrereqs.map((cf) => (
                             <button
-                              key={`${mod.code}-${cf.facultyId}`}
-                              type="button"
-                              onClick={() => onOpenCrossFacultyLesson?.(cf.facultyId)}
-                              className="text-xs underline underline-offset-2 text-[#173B59] dark:text-[#7DB4DD] hover:text-[#D49A42] cursor-pointer"
-                            >
+ key={`${mod.code}-${cf.facultyId}`}
+ type="button"
+ onClick={() => onOpenCrossFacultyLesson?.(cf.facultyId)}
+ className="text-xs underline underline-offset-2 text-[#173B59] dark:text-[#7DB4DD] hover:text-[#0A6CFF] dark:text-[#5AA9FF] cursor-pointer"
+ >
                               {uiLang === 'fa' ? cf.labelFa : cf.labelEn}
                             </button>
                           ))}
@@ -800,35 +800,35 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                     {hasActiveLesson && mod.existingLessonId ? (
                       <>
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(mod.existingLessonId!)}
-                          className="inline-flex items-center justify-between gap-2 flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(mod.existingLessonId!)}
+ className="inline-flex items-center justify-between gap-2 flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer"
+ >
                           <span>{t('ورود به درسنامه جامع', 'Open Lesson')}</span>
                           <DirArrow className="w-3.5 h-3.5 shrink-0" />
                         </button>
                         <button
-                          type="button"
-                          aria-label={t('تغییر وضعیت تکمیل درس', 'Toggle lesson completion')}
-                          onClick={() => toggleLessonCompleted(mod.existingLessonId!)}
-                          className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                            isCompleted
-                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                              : 'border-[#647783]/25 dark:border-[#243B4E] text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59]'
-                          }`}
-                        >
+ type="button"
+ aria-label={t('تغییر وضعیت تکمیل درس', 'Toggle lesson completion')}
+ onClick={() => toggleLessonCompleted(mod.existingLessonId!)}
+ className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+ isCompleted
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59]'
+ }`}
+ >
                           <CheckCircle2 className="w-4 h-4" />
                         </button>
                         <button
-                          type="button"
-                          aria-label={t('نشانه‌گذاری درس', 'Bookmark lesson')}
-                          onClick={() => toggleLessonBookmark(mod.existingLessonId!)}
-                          className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                            isBookmarked
-                              ? 'border-[#D49A42]/50 bg-[#D49A42]/10 text-[#986921] dark:text-[#E1AE5F]'
-                              : 'border-[#647783]/25 dark:border-[#243B4E] text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59]'
-                          }`}
-                        >
+ type="button"
+ aria-label={t('نشانه‌گذاری درس', 'Bookmark lesson')}
+ onClick={() => toggleLessonBookmark(mod.existingLessonId!)}
+ className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+ isBookmarked
+ ? 'border-[#D49A42]/50 bg-[#0A6CFF]/12 text-[#986921] dark:text-[#E1AE5F]'
+ : 'border-[#647783]/25 dark:border-[#243B4E] text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59]'
+ }`}
+ >
                           <Bookmark className="w-4 h-4" />
                         </button>
                       </>
@@ -843,10 +843,10 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
 
                     {mod.linkedConstructionMode && (
                       <button
-                        type="button"
-                        onClick={() => onOpenCalculatorMode(mod.linkedConstructionMode)}
-                        className="px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#D49A42] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer whitespace-nowrap"
-                      >
+ type="button"
+ onClick={() => onOpenCalculatorMode(mod.linkedConstructionMode)}
+ className="px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer whitespace-nowrap"
+ >
                         {t('ابزار محاسبه', 'Open Lab')}
                       </button>
                     )}
@@ -877,15 +877,15 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
               const selected = role.id === activeCareerRole.id;
               return (
                 <button
-                  key={role.id}
-                  type="button"
-                  onClick={() => saveFac10ActiveRoleId(role.id)}
-                  className={`w-full text-start rounded-xl border p-3.5 transition-colors cursor-pointer flex items-center justify-between gap-3 ${
-                    selected
-                      ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] dark:bg-[#173B59] text-white'
-                      : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                  }`}
-                >
+ key={role.id}
+ type="button"
+ onClick={() => saveFac10ActiveRoleId(role.id)}
+ className={`w-full text-start rounded-xl border p-3.5 transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+ selected
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   <div className="min-w-0">
                     <div className={`text-[11px] font-mono-tabular ${selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                       {String(idx + 1).padStart(2, '0')} · {role.requiredModuleCodes.length} {t('درس مرتبط', 'courses')}
@@ -969,10 +969,10 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                     : activeCareerRole.portfolioArtifactEn}
                 </p>
                 <button
-                  type="button"
-                  onClick={() => setActiveTab('portfolio')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => setActiveTab('portfolio')}
+ className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                   <span>{t('ساخت و ثبت مستندات این نقش در استودیو Portfolio', 'Build Role Artifact in Portfolio Studio')}</span>
                   <DirArrow className="w-3.5 h-3.5 shrink-0" />
                 </button>
@@ -994,26 +994,26 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                   );
                   return (
                     <button
-                      key={code}
-                      type="button"
-                      onClick={() => {
-                        if (canOpen && mod.existingLessonId) {
-                          onOpenLesson(mod.existingLessonId);
-                        } else {
-                          setSelectedTrack(mod.trackId);
-                          setSelectedLevel('ALL');
-                          setModuleQuery(mod.code);
-                          setActiveTab('tracks');
-                        }
-                      }}
-                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
-                        done
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                          : canOpen
-                          ? 'border-[#173B59]/30 dark:border-[#D49A42]/40 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                          : 'border-[#647783]/25 dark:border-[#243B4E] bg-white/60 dark:bg-[#122333] text-[#647783] dark:text-[#94A8B6]'
-                      }`}
-                    >
+ key={code}
+ type="button"
+ onClick={() => {
+ if (canOpen && mod.existingLessonId) {
+ onOpenLesson(mod.existingLessonId);
+ } else {
+ setSelectedTrack(mod.trackId);
+ setSelectedLevel('ALL');
+ setModuleQuery(mod.code);
+ setActiveTab('tracks');
+ }
+ }}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+ done
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : canOpen
+ ? 'border-[#173B59]/30 dark:border-[#5AA9FF]/40 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white/60 dark:bg-[#122333] text-[#647783] dark:text-[#94A8B6]'
+ }`}
+ >
                       {mod.code} · {uiLang === 'fa' ? mod.titleFa.split('،')[0] : mod.titleEn.split(',')[0]}
                     </button>
                   );
@@ -1049,32 +1049,32 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                   {t('علامت‌گذاری‌شده', 'tracked')}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => toggleWorkshopLab('lab_foundations')}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                    activeLabKey === 'lab_foundations'
-                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                      : 'border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42]'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleWorkshopLab('lab_foundations')}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+ activeLabKey === 'lab_foundations'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   {t('آزمایشگاه مبانی و WBS/RACI', 'Foundations & WBS Lab')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => toggleWorkshopLab('lab_cost_risk_hse')}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                    activeLabKey === 'lab_cost_risk_hse'
-                      ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                      : 'border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42]'
-                  }`}
-                >
+ type="button"
+ onClick={() => toggleWorkshopLab('lab_cost_risk_hse')}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+ activeLabKey === 'lab_cost_risk_hse'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   {t('آزمایشگاه هزینه، ریسک، کیفیت و HSE', 'Cost, Risk, QC & HSE Lab')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setActiveTab('portfolio')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => setActiveTab('portfolio')}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ >
                   <FolderKanban className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('تلفیق در پروژه‌های جامع (فاز ۱۴)', 'Open Capstone Portfolio')}</span>
                 </button>
@@ -1116,31 +1116,31 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#647783]/15 dark:border-[#243B4E]">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
-                          type="button"
-                          onClick={() => toggleFac10WorkshopDone(ws.id)}
-                          className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                            isDone
-                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                              : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-                          }`}
-                        >
+ type="button"
+ onClick={() => toggleFac10WorkshopDone(ws.id)}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+ isDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
                           {isDone ? t('تکمیل‌شده', 'Marked Done') : t('علامت‌گذاری تمرین', 'Mark Practiced')}
                         </button>
                         <button
-                          type="button"
-                          onClick={() => toggleWorkshopLab(wsKey)}
-                          className="px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => toggleWorkshopLab(wsKey)}
+ className="px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-semibold cursor-pointer"
+ >
                           {isOpen
                             ? t(`بستن میز کار کارگاه ${ws.num}`, `Close Workshop ${ws.num}`)
                             : t(`اجرای کارگاه ${ws.num}`, `Launch Workshop ${ws.num}`)}
                         </button>
                         {ws.linkedConstructionMode && (
                           <button
-                            type="button"
-                            onClick={() => onOpenCalculatorMode(ws.linkedConstructionMode)}
-                            className="px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#D49A42]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
-                          >
+ type="button"
+ onClick={() => onOpenCalculatorMode(ws.linkedConstructionMode)}
+ className="px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+ >
                             {t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}
                           </button>
                         )}
@@ -1164,11 +1164,11 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                     {t('میز کار تعاملی فعال', 'Active Interactive Workshop Sandbox')}
                   </span>
                   <button
-                    type="button"
-                    onClick={() => setActiveLabKey(null)}
-                    aria-label={t('بستن میز کار کارگاه', 'Close active workshop sandbox')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-white hover:border-[#D49A42] cursor-pointer"
-                  >
+ type="button"
+ onClick={() => setActiveLabKey(null)}
+ aria-label={t('بستن میز کار کارگاه', 'Close active workshop sandbox')}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
                     <X className="w-3.5 h-3.5" />
                     <span>{t('بستن', 'Close')}</span>
                   </button>
@@ -1297,15 +1297,15 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                 </div>
                 {(['ALL', 'IR', 'INTL'] as const).map((reg) => (
                   <button
-                    key={reg}
-                    type="button"
-                    onClick={() => setSourceRegion(reg)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                      sourceRegion === reg
-                        ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
-                    }`}
-                  >
+ key={reg}
+ type="button"
+ onClick={() => setSourceRegion(reg)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+ sourceRegion === reg
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
+ }`}
+ >
                     {reg === 'ALL' ? t('همه', 'All') : reg === 'IR' ? t('ایران', 'Iran') : t('جهانی', 'Global')}
                   </button>
                 ))}
@@ -1351,14 +1351,14 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
 
                     <div className="flex items-center gap-2 shrink-0">
                       <button
-                        type="button"
-                        onClick={() => toggleFac10ReviewedSource(src.id)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                          reviewed
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
-                        }`}
-                      >
+ type="button"
+ onClick={() => toggleFac10ReviewedSource(src.id)}
+ className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap ${
+ reviewed
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
+ }`}
+ >
                         {reviewed ? t('مطالعه‌شده', 'Reviewed') : t('ثبت مطالعه', 'Mark Read')}
                       </button>
                       <a

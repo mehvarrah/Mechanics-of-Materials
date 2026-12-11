@@ -169,15 +169,15 @@ export const ConcreteDurabilitySpecialLab: React.FC<Props> = ({
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  active
-                    ? 'bg-emerald-400 text-slate-950 shadow'
-                    : 'bg-white/10 text-slate-100 hover:bg-white/20'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+ active
+ ? 'bg-emerald-400 text-slate-950 shadow'
+ : 'bg-white/10 text-slate-100 hover:bg-white/20'
+ }`}
+ >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{isFa ? tab.fa : tab.en}</span>
               </button>
@@ -412,11 +412,11 @@ export const ConcreteDurabilitySpecialLab: React.FC<Props> = ({
               { id: 'segregating' as const, fa: 'خطای جداشدگی (VSI=3)', en: 'Severe Segregation (VSI=3)' },
             ].map((p) => (
               <button
-                key={p.id}
-                type="button"
-                onClick={() => applySccPreset(p.id)}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-500"
-              >
+ key={p.id}
+ type="button"
+ onClick={() => applySccPreset(p.id)}
+ className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-500"
+ >
                 {isFa ? p.fa : p.en}
               </button>
             ))}

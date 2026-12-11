@@ -4180,30 +4180,30 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
       <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
         {/* Select / Move */}
         <button
-          type="button"
-          onClick={() => selectCadTool('select')}
-          title={uiLang === 'fa' ? 'انتخاب و کشیدن' : 'Select & Drag'}
-          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-            tool === 'select'
-              ? 'bg-teal-700 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
+ type="button"
+ onClick={() => selectCadTool('select')}
+ title={uiLang === 'fa' ? 'انتخاب و کشیدن' : 'Select & Drag'}
+ className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+ tool === 'select'
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
           <MousePointerClick className="w-4 h-4 shrink-0" />
           <span>{uiLang === 'fa' ? 'انتخاب' : 'Select'}</span>
         </button>
 
         {/* Pan */}
         <button
-          type="button"
-          onClick={() => selectCadTool('pan')}
-          title={uiLang === 'fa' ? 'جابجایی بوم' : 'Pan View'}
-          className={`min-h-[40px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
-            tool === 'pan'
-              ? 'bg-teal-700 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
+ type="button"
+ onClick={() => selectCadTool('pan')}
+ title={uiLang === 'fa' ? 'جابجایی بوم' : 'Pan View'}
+ className={`min-h-[40px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+ tool === 'pan'
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
           <Hand className="w-4 h-4 shrink-0" />
           <span className="sm:hidden">{uiLang === 'fa' ? 'بوم' : 'Pan'}</span>
         </button>
@@ -4212,78 +4212,78 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
         {/* Draw Group (Member / Node / Hinge) */}
         <button
-          type="button"
-          onClick={() => {
-            if (!isDrawGroupActive) {
-              selectCadTool('add_frame');
-            } else {
-              setToolGroup((g) => (g === 'draw' ? 'select' : 'draw'));
-            }
-          }}
-          title={uiLang === 'fa' ? 'رسم عضو، گره و مفصل' : 'Draw Members, Nodes & Hinges'}
-          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-            isDrawGroupActive || toolGroup === 'draw'
-              ? 'bg-amber-500 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
+ type="button"
+ onClick={() => {
+ if (!isDrawGroupActive) {
+ selectCadTool('add_frame');
+ } else {
+ setToolGroup((g) => (g === 'draw' ? 'select' : 'draw'));
+ }
+ }}
+ title={uiLang === 'fa' ? 'رسم عضو، گره و مفصل' : 'Draw Members, Nodes & Hinges'}
+ className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+ isDrawGroupActive || toolGroup === 'draw'
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white shadow-sm'
+ : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
           <CadSvgIcon kind="member" />
           <span>{uiLang === 'fa' ? 'ترسیم' : 'Draw'}</span>
         </button>
 
         {/* Supports Group */}
         <button
-          type="button"
-          onClick={() => {
-            if (!isSupportMenuActive) {
-              selectCadTool('sup_pin');
-            } else {
-              setToolGroup((g) => (g === 'support' ? 'select' : 'support'));
-            }
-          }}
-          title={uiLang === 'fa' ? 'تکیه‌گاه‌ها' : 'Supports'}
-          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-            isSupportMenuActive || toolGroup === 'support'
-              ? 'bg-teal-700 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
+ type="button"
+ onClick={() => {
+ if (!isSupportMenuActive) {
+ selectCadTool('sup_pin');
+ } else {
+ setToolGroup((g) => (g === 'support' ? 'select' : 'support'));
+ }
+ }}
+ title={uiLang === 'fa' ? 'تکیه‌گاه‌ها' : 'Supports'}
+ className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+ isSupportMenuActive || toolGroup === 'support'
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
           <CadSvgIcon kind="fixed" />
           <span>{uiLang === 'fa' ? 'تکیه‌گاه' : 'Support'}</span>
         </button>
 
         {/* Loads & Moments Group */}
         <button
-          type="button"
-          onClick={() => {
-            if (!isLoadMenuActive) {
-              selectCadTool('load_p');
-            } else {
-              setToolGroup((g) => (g === 'load' ? 'select' : 'load'));
-            }
-          }}
-          title={uiLang === 'fa' ? 'بارها و ممان‌ها' : 'Loads & Moments'}
-          className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-            isLoadMenuActive || toolGroup === 'load'
-              ? 'bg-rose-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
+ type="button"
+ onClick={() => {
+ if (!isLoadMenuActive) {
+ selectCadTool('load_p');
+ } else {
+ setToolGroup((g) => (g === 'load' ? 'select' : 'load'));
+ }
+ }}
+ title={uiLang === 'fa' ? 'بارها و ممان‌ها' : 'Loads & Moments'}
+ className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+ isLoadMenuActive || toolGroup === 'load'
+ ? 'bg-rose-600 text-white shadow-sm'
+ : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
           <CadSvgIcon kind="point_load" />
           <span>{uiLang === 'fa' ? 'بار / ممان' : 'Loads'}</span>
         </button>
 
         {/* Eraser */}
         <button
-          type="button"
-          onClick={() => selectCadTool('delete_item')}
-          title={uiLang === 'fa' ? 'حذف گره، عضو، تکیه‌گاه یا بار با لمس/کلیک' : 'Eraser'}
-          className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-            tool === 'delete_item'
-              ? 'bg-rose-600 text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
+ type="button"
+ onClick={() => selectCadTool('delete_item')}
+ title={uiLang === 'fa' ? 'حذف گره، عضو، تکیه‌گاه یا بار با لمس/کلیک' : 'Eraser'}
+ className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+ tool === 'delete_item'
+ ? 'bg-rose-600 text-white shadow-sm'
+ : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
           <Eraser className="w-4 h-4 shrink-0" />
           <span>{uiLang === 'fa' ? 'پاک‌کن' : 'Erase'}</span>
         </button>
@@ -4309,10 +4309,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
         {!isExpanded && (
           <button
-            type="button"
-            onClick={() => inspectorSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="xl:hidden min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 flex items-center gap-1 cursor-pointer whitespace-nowrap"
-          >
+ type="button"
+ onClick={() => inspectorSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+ className="xl:hidden min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+ >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{uiLang === 'fa' ? 'جدول/ویرایش' : 'Inspector'}</span>
           </button>
@@ -4344,15 +4344,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   const active = tool === item.id;
                   return (
                     <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => selectCadTool(item.id)}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                        active
-                          ? 'bg-amber-500 text-white shadow-sm'
-                          : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                      }`}
-                    >
+ key={item.id}
+ type="button"
+ onClick={() => selectCadTool(item.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white shadow-sm'
+ : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+ }`}
+ >
                       <CadSvgIcon kind={item.icon} />
                       <span>{uiLang === 'fa' ? item.fa : item.en}</span>
                     </button>
@@ -4360,10 +4360,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 })}
               </div>
               <button
-                type="button"
-                onClick={() => selectCadTool('select')}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={() => selectCadTool('select')}
+ className="min-h-[34px] px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+ >
                 {uiLang === 'fa' ? 'اتمام رسم' : 'Done'}
               </button>
             </div>
@@ -4392,17 +4392,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   const active = tool === item.id;
                   return (
                     <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => selectCadTool(item.id)}
-                      className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                        active
-                          ? item.id === 'sup_free'
-                            ? 'bg-rose-600 text-white shadow-sm'
-                            : 'bg-teal-700 text-white shadow-sm'
-                          : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                      }`}
-                    >
+ key={item.id}
+ type="button"
+ onClick={() => selectCadTool(item.id)}
+ className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+ active
+ ? item.id === 'sup_free'
+ ? 'bg-rose-600 text-white shadow-sm'
+ : 'bg-teal-700 text-white shadow-sm'
+ : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+ }`}
+ >
                       {item.id === 'sup_free' ? <Trash2 className="w-3.5 h-3.5 text-rose-500" /> : <CadSvgIcon kind={item.icon} />}
                       <span>{uiLang === 'fa' ? item.fa : item.en}</span>
                     </button>
@@ -4410,10 +4410,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 })}
               </div>
               <button
-                type="button"
-                onClick={() => selectCadTool('select')}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={() => selectCadTool('select')}
+ className="min-h-[34px] px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+ >
                 {uiLang === 'fa' ? 'انتخاب' : 'Select'}
               </button>
             </div>
@@ -4479,15 +4479,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           : 'bg-rose-600 text-white shadow-sm';
                       return (
                         <button
-                          key={qm.id}
-                          type="button"
-                          onClick={() => selectCadTool(qm.id)}
-                          className={`min-h-[34px] px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                            active
-                              ? activeCls
-                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
-                        >
+ key={qm.id}
+ type="button"
+ onClick={() => selectCadTool(qm.id)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+ active
+ ? activeCls
+ : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+ }`}
+ >
                           {uiLang === 'fa' ? qm.fa : qm.en}
                         </button>
                       );
@@ -4497,29 +4497,29 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <div className="flex items-center gap-1.5">
                     {isMemberTarget && activeMember && (
                       <button
-                        type="button"
-                        onClick={() => {
-                          setShowLoads(true);
-                          if (tool === 'load_p') {
-                            const r = nextFreeLoadRatio(getMemberPointLoads(activeMember).map((l) => l.ratio));
-                            appendPointLoadToMember(activeMember.id, r, brushVal, loadDirBrush);
-                          } else if (tool === 'load_m0') {
-                            const r = nextFreeLoadRatio(getMemberMomentLoads(activeMember).map((l) => l.ratio));
-                            appendMomentLoadToMember(activeMember.id, r, brushVal);
-                          } else {
-                            applyDistLoadToMember(
-                              activeMember.id,
-                              brushVal,
-                              wEndBrush ?? brushVal,
-                              wSpanRange[0],
-                              wSpanRange[1],
-                              loadDirBrush,
-                              true
-                            );
-                          }
-                        }}
-                        className="min-h-[34px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-teal-600/50 dark:border-teal-500/50 text-teal-700 dark:text-teal-300 text-[11px] font-semibold cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap flex items-center gap-1"
-                      >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ if (tool === 'load_p') {
+ const r = nextFreeLoadRatio(getMemberPointLoads(activeMember).map((l) => l.ratio));
+ appendPointLoadToMember(activeMember.id, r, brushVal, loadDirBrush);
+ } else if (tool === 'load_m0') {
+ const r = nextFreeLoadRatio(getMemberMomentLoads(activeMember).map((l) => l.ratio));
+ appendMomentLoadToMember(activeMember.id, r, brushVal);
+ } else {
+ applyDistLoadToMember(
+ activeMember.id,
+ brushVal,
+ wEndBrush ?? brushVal,
+ wSpanRange[0],
+ wSpanRange[1],
+ loadDirBrush,
+ true
+ );
+ }
+ }}
+ className="min-h-[34px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-teal-600/50 dark:border-teal-500/50 text-teal-700 dark:text-teal-300 text-[11px] font-semibold cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap flex items-center gap-1"
+ >
                         <Plus className="w-3.5 h-3.5" />
                         <span>
                           {uiLang === 'fa' ? `افزودن به ${activeMember.label}` : `Add to ${activeMember.label}`}
@@ -4527,10 +4527,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       </button>
                     )}
                     <button
-                      type="button"
-                      onClick={() => selectCadTool('select')}
-                      className="min-h-[34px] px-2.5 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-                    >
+ type="button"
+ onClick={() => selectCadTool('select')}
+ className="min-h-[34px] px-2.5 py-1 rounded-md bg-teal-700 text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+ >
                       {uiLang === 'fa' ? 'انتخاب' : 'Done'}
                     </button>
                   </div>
@@ -4540,41 +4540,41 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Draggable Load Token (Touch + Pointer Friendly) */}
                   <button
-                    type="button"
-                    onPointerDown={(e) => {
-                      if (e.button === 2) return;
-                      e.preventDefault();
-                      setShowLoads(true);
-                      dragInfoRef.current = {
-                        kind: 'drop_palette_load',
-                        loadTool: loadToolKey,
-                        val: brushVal,
-                        moved: true,
-                      };
-                      setActiveDragKind('drop_palette_load');
-                      setLoadDragPreview({
-                        loadTool: loadToolKey,
-                        val: brushVal,
-                        clientX: e.clientX,
-                        clientY: e.clientY,
-                        overSvg: false,
-                        wx: 0,
-                        wy: 0,
-                        snapNodeId: null,
-                        memberSnap: null,
-                      });
-                    }}
-                    title={
-                      uiLang === 'fa'
-                        ? isMemberTarget
-                          ? 'این نشان را بکشید یا مستقیم روی عضو لمس/کلیک کنید'
-                          : 'این نشان را روی گره بکشید یا گره را لمس کنید'
-                        : isMemberTarget
-                        ? 'Drag onto any member or tap directly on a member'
-                        : 'Drag onto any node or tap a node'
-                    }
-                    className={`touch-none min-h-[38px] px-2.5 py-1 rounded-lg border shadow-sm font-mono-tabular font-bold flex items-center gap-1.5 cursor-grab active:cursor-grabbing select-none transition-transform active:scale-95 whitespace-nowrap ${chipColorCls}`}
-                  >
+ type="button"
+ onPointerDown={(e) => {
+ if (e.button === 2) return;
+ e.preventDefault();
+ setShowLoads(true);
+ dragInfoRef.current = {
+ kind: 'drop_palette_load',
+ loadTool: loadToolKey,
+ val: brushVal,
+ moved: true,
+ };
+ setActiveDragKind('drop_palette_load');
+ setLoadDragPreview({
+ loadTool: loadToolKey,
+ val: brushVal,
+ clientX: e.clientX,
+ clientY: e.clientY,
+ overSvg: false,
+ wx: 0,
+ wy: 0,
+ snapNodeId: null,
+ memberSnap: null,
+ });
+ }}
+ title={
+ uiLang === 'fa'
+ ? isMemberTarget
+ ? 'این نشان را بکشید یا مستقیم روی عضو لمس/کلیک کنید'
+ : 'این نشان را روی گره بکشید یا گره را لمس کنید'
+ : isMemberTarget
+ ? 'Drag onto any member or tap directly on a member'
+ : 'Drag onto any node or tap a node'
+ }
+ className={`touch-none min-h-[38px] px-2.5 py-1 rounded-lg border shadow-sm font-mono-tabular font-bold flex items-center gap-1.5 cursor-grab active:cursor-grabbing select-none transition-transform active:scale-95 whitespace-nowrap ${chipColorCls}`}
+ >
                     <CadSvgIcon kind={chipIconKind} />
                     <span dir="ltr">{chipLabel}</span>
                     <span className="text-[10px] font-sans opacity-90 bg-black/15 px-1.5 py-0.5 rounded">
@@ -4586,11 +4586,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <div className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap" dir="ltr">
                     <span className="text-[11px]">{tool === 'load_w' ? 'w₁:' : tool === 'load_m0' || tool === 'load_mz' ? 'M:' : 'P:'}</span>
                     <button
-                      type="button"
-                      onClick={() => setBrushVal((v) => v - 5)}
-                      aria-label="Decrease load by 5"
-                      className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
-                    >
+ type="button"
+ onClick={() => setBrushVal((v) => v - 5)}
+ aria-label="Decrease load by 5"
+ className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
+ >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
                     <input
@@ -4602,11 +4602,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       className="w-16 min-h-[34px] px-2 py-1 text-center rounded-md bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700 font-mono-tabular font-bold text-slate-900 dark:text-white"
                     />
                     <button
-                      type="button"
-                      onClick={() => setBrushVal((v) => v + 5)}
-                      aria-label="Increase load by 5"
-                      className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
-                    >
+ type="button"
+ onClick={() => setBrushVal((v) => v + 5)}
+ aria-label="Increase load by 5"
+ className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
+ >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -4634,15 +4634,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <div className="flex items-center gap-1" dir="ltr">
                     {[10, 20, 35, 50, -20].map((v) => (
                       <button
-                        key={v}
-                        type="button"
-                        onClick={() => setBrushVal(v)}
-                        className={`px-2 py-0.5 rounded font-mono-tabular text-[11px] cursor-pointer ${
-                          brushVal === v
-                            ? 'bg-rose-600 text-white'
-                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                        }`}
-                      >
+ key={v}
+ type="button"
+ onClick={() => setBrushVal(v)}
+ className={`px-2 py-0.5 rounded font-mono-tabular text-[11px] cursor-pointer ${
+ brushVal === v
+ ? 'bg-rose-600 text-white'
+ : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+ }`}
+ >
                         {v}
                       </button>
                     ))}
@@ -4660,15 +4660,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         ] as const
                       ).map((d) => (
                         <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => setLoadDirBrush(d.id)}
-                          className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
-                            loadDirBrush === d.id
-                              ? 'bg-teal-700 text-white'
-                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
-                        >
+ key={d.id}
+ type="button"
+ onClick={() => setLoadDirBrush(d.id)}
+ className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
+ loadDirBrush === d.id
+ ? 'bg-teal-700 text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+ }`}
+ >
                           {uiLang === 'fa' ? d.fa : d.en}
                         </button>
                       ))}
@@ -4690,15 +4690,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           Math.abs(wSpanRange[0] - sp.range[0]) < 0.01 && Math.abs(wSpanRange[1] - sp.range[1]) < 0.01;
                         return (
                           <button
-                            key={sp.en}
-                            type="button"
-                            onClick={() => setWSpanRange(sp.range)}
-                            className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
-                              active
-                                ? 'bg-amber-500 text-white'
-                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                            }`}
-                          >
+ key={sp.en}
+ type="button"
+ onClick={() => setWSpanRange(sp.range)}
+ className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+ }`}
+ >
                             {uiLang === 'fa' ? sp.fa : sp.en}
                           </button>
                         );
@@ -4719,10 +4719,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               }`}
             >
               <button
-                type="button"
-                onClick={() => setIsAnimating((v) => !v)}
-                className="px-2.5 py-1 rounded-md bg-teal-700 text-white font-semibold flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
-              >
+ type="button"
+ onClick={() => setIsAnimating((v) => !v)}
+ className="px-2.5 py-1 rounded-md bg-teal-700 text-white font-semibold flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+ >
                 {isAnimating ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 <span>{isAnimating ? (uiLang === 'fa' ? 'توقف' : 'Pause') : uiLang === 'fa' ? 'پخش نوسان' : 'Animate'}</span>
               </button>
@@ -4760,15 +4760,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
           ] as const
         ).map((t) => (
           <button
-            key={t.id}
-            type="button"
-            onClick={() => setInspectorTab(t.id)}
-            className={`flex-1 min-w-fit px-2.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              inspectorTab === t.id
-                ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
+ key={t.id}
+ type="button"
+ onClick={() => setInspectorTab(t.id)}
+ className={`flex-1 min-w-fit px-2.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ inspectorTab === t.id
+ ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
             {uiLang === 'fa' ? t.fa : t.en}
           </button>
         ))}
@@ -4796,11 +4796,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </div>
               {activeNode && model.nodes.length > 0 && (
                 <button
-                  type="button"
-                  onClick={() => deleteNode(activeNode.id)}
-                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                  aria-label="Delete Node"
-                >
+ type="button"
+ onClick={() => deleteNode(activeNode.id)}
+ className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+ aria-label="Delete Node"
+ >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -4911,16 +4911,16 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           className="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 font-mono-tabular text-sm font-bold"
                         />
                         <button
-                          type="button"
-                          onClick={() => {
-                            const next = ((getSupportVisualAngle(activeNode) + 45 + 180) % 360) - 180;
-                            updateNode(activeNode.id, {
-                              support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
-                              supportAngleDeg: next === -180 ? 180 : next,
-                            });
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 font-mono-tabular text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => {
+ const next = ((getSupportVisualAngle(activeNode) + 45 + 180) % 360) - 180;
+ updateNode(activeNode.id, {
+ support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+ supportAngleDeg: next === -180 ? 180 : next,
+ });
+ }}
+ className="px-2.5 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6]/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 font-mono-tabular text-xs font-bold hover:bg-[#0A6CFF] hover:bg-[#005CE6]/25 cursor-pointer"
+ >
                           +45°
                         </button>
                       </div>
@@ -4930,20 +4930,20 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         const curDeg = getSupportVisualAngle(activeNode);
                         return (
                           <button
-                            key={deg}
-                            type="button"
-                            onClick={() =>
-                              updateNode(activeNode.id, {
-                                support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
-                                supportAngleDeg: deg,
-                              })
-                            }
-                            className={`px-2 py-1 rounded-md font-mono-tabular text-xs cursor-pointer border ${
-                              curDeg === deg
-                                ? 'bg-teal-700 border-teal-700 text-white'
-                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
+ key={deg}
+ type="button"
+ onClick={() =>
+ updateNode(activeNode.id, {
+ support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+ supportAngleDeg: deg,
+ })
+ }
+ className={`px-2 py-1 rounded-md font-mono-tabular text-xs cursor-pointer border ${
+ curDeg === deg
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                             {deg}°
                           </button>
                         );
@@ -5053,20 +5053,20 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               {activeMember && model.members.length > 0 && (
                 <div className="flex items-center gap-1">
                   <button
-                    type="button"
-                    onClick={() => handleSplitMember(activeMember.id, 0.5)}
-                    title={uiLang === 'fa' ? 'تقسیم عضو در میانه (½) با حفظ بارها' : 'Split member at midpoint (½)'}
-                    className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-1 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => handleSplitMember(activeMember.id, 0.5)}
+ title={uiLang === 'fa' ? 'تقسیم عضو در میانه (½) با حفظ بارها' : 'Split member at midpoint (½)'}
+ className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center gap-1 cursor-pointer"
+ >
                     <Scissors className="w-3.5 h-3.5" />
                     <span>{uiLang === 'fa' ? 'تقسیم ½' : 'Split ½'}</span>
                   </button>
                   <button
-                    type="button"
-                    onClick={() => deleteMember(activeMember.id)}
-                    className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                    aria-label="Delete Member"
-                  >
+ type="button"
+ onClick={() => deleteMember(activeMember.id)}
+ className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+ aria-label="Delete Member"
+ >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -5150,35 +5150,35 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         </span>
                         <div className="flex flex-wrap items-center gap-1">
                           <button
-                            type="button"
-                            onClick={() => {
-                              setShowLoads(true);
-                              const r = nextFreeLoadRatio(activePts.map((l) => l.ratio));
-                              appendPointLoadToMember(activeMember.id, r, 25, 'auto');
-                            }}
-                            className="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-[11px] font-semibold cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-900/50 whitespace-nowrap"
-                          >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ const r = nextFreeLoadRatio(activePts.map((l) => l.ratio));
+ appendPointLoadToMember(activeMember.id, r, 25, 'auto');
+ }}
+ className="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-[11px] font-semibold cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-900/50 whitespace-nowrap"
+ >
                             + P
                           </button>
                           <button
-                            type="button"
-                            onClick={() => {
-                              setShowLoads(true);
-                              applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
-                            }}
-                            className="px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[11px] font-semibold cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 whitespace-nowrap"
-                          >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
+ }}
+ className="px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[11px] font-semibold cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 whitespace-nowrap"
+ >
                             + w
                           </button>
                           <button
-                            type="button"
-                            onClick={() => {
-                              setShowLoads(true);
-                              const r = nextFreeLoadRatio(activeMoms.map((l) => l.ratio));
-                              appendMomentLoadToMember(activeMember.id, r, 20);
-                            }}
-                            className="px-2 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/60 text-[11px] font-semibold cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/50 whitespace-nowrap"
-                          >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ const r = nextFreeLoadRatio(activeMoms.map((l) => l.ratio));
+ appendMomentLoadToMember(activeMember.id, r, 20);
+ }}
+ className="px-2 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/60 text-[11px] font-semibold cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/50 whitespace-nowrap"
+ >
                             + M₀
                           </button>
                         </div>
@@ -5192,10 +5192,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               : 'Truss members carry axial load only (M=0).'}
                           </span>
                           <button
-                            type="button"
-                            onClick={() => updateMember(activeMember.id, { kind: 'frame', releaseStart: false, releaseEnd: false })}
-                            className="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
-                          >
+ type="button"
+ onClick={() => updateMember(activeMember.id, { kind: 'frame', releaseStart: false, releaseEnd: false })}
+ className="px-2 py-1 rounded bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+ >
                             {uiLang === 'fa' ? 'تبدیل به قابی (Frame)' : 'Convert to Frame'}
                           </button>
                         </div>
@@ -5209,27 +5209,27 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               : 'No loads yet — combine multiple point, distributed & moment loads.'}
                           </span>
                           <button
-                            type="button"
-                            onClick={() => {
-                              setShowLoads(true);
-                              commitModel((prev) => ({
-                                ...prev,
-                                members: prev.members.map((m) => {
-                                  if (m.id !== activeMember.id) return m;
-                                  const dir = resolveMemberLoadDir(m, prev.nodes, 'auto');
-                                  return syncMemberLegacyLoadFields({
-                                    ...m,
-                                    distLoads: [{ id: nextUid('DL'), w1_kNm: 10, w2_kNm: 10, dir, startRatio: 0, endRatio: 1 }],
-                                    pointLoads: [
-                                      { id: nextUid('PL'), p_kN: 20, ratio: 0.33, dir },
-                                      { id: nextUid('PL'), p_kN: 20, ratio: 0.67, dir },
-                                    ],
-                                  });
-                                }),
-                              }));
-                            }}
-                            className="px-2 py-1 rounded bg-teal-700 text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
-                          >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ commitModel((prev) => ({
+ ...prev,
+ members: prev.members.map((m) => {
+ if (m.id !== activeMember.id) return m;
+ const dir = resolveMemberLoadDir(m, prev.nodes, 'auto');
+ return syncMemberLegacyLoadFields({
+ ...m,
+ distLoads: [{ id: nextUid('DL'), w1_kNm: 10, w2_kNm: 10, dir, startRatio: 0, endRatio: 1 }],
+ pointLoads: [
+ { id: nextUid('PL'), p_kN: 20, ratio: 0.33, dir },
+ { id: nextUid('PL'), p_kN: 20, ratio: 0.67, dir },
+ ],
+ });
+ }),
+ }));
+ }}
+ className="px-2 py-1 rounded bg-teal-700 text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+ >
                             {uiLang === 'fa' ? 'الگوی ترکیبی w + 2×P' : 'Preset: w + 2×P'}
                           </button>
                         </div>
@@ -5261,11 +5261,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               )}
                             </span>
                             <button
-                              type="button"
-                              onClick={() => removeMemberLoadItem(activeMember.id, 'w', dl.id)}
-                              className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
-                              aria-label="Remove distributed load"
-                            >
+ type="button"
+ onClick={() => removeMemberLoadItem(activeMember.id, 'w', dl.id)}
+ className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
+ aria-label="Remove distributed load"
+ >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -5406,11 +5406,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               {uiLang === 'fa' ? `بار متمرکز P#${idx + 1}` : `Point Load P#${idx + 1}`}
                             </span>
                             <button
-                              type="button"
-                              onClick={() => removeMemberLoadItem(activeMember.id, 'p', pl.id)}
-                              className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
-                              aria-label="Remove point load"
-                            >
+ type="button"
+ onClick={() => removeMemberLoadItem(activeMember.id, 'p', pl.id)}
+ className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
+ aria-label="Remove point load"
+ >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -5499,11 +5499,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               {uiLang === 'fa' ? `ممان متمرکز M₀#${idx + 1}` : `Moment M₀#${idx + 1}`}
                             </span>
                             <button
-                              type="button"
-                              onClick={() => removeMemberLoadItem(activeMember.id, 'm0', ml.id)}
-                              className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
-                              aria-label="Remove moment load"
-                            >
+ type="button"
+ onClick={() => removeMemberLoadItem(activeMember.id, 'm0', ml.id)}
+ className="p-1 rounded text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 cursor-pointer"
+ aria-label="Remove moment load"
+ >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -5611,10 +5611,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   </label>
                   <div className="flex items-end">
                     <button
-                      type="button"
-                      onClick={() => handleApplySectionToAll(activeMember)}
-                      className="w-full min-h-[38px] px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                    >
+ type="button"
+ onClick={() => handleApplySectionToAll(activeMember)}
+ className="w-full min-h-[38px] px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+ >
                       <Copy className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{uiLang === 'fa' ? 'اعمال به همه اعضا' : 'Apply to All'}</span>
                     </button>
@@ -5693,23 +5693,23 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   <span>{uiLang === 'fa' ? 'ابزارهای بارگذاری کل سازه' : 'Global Load Actions'}</span>
                 </span>
                 <button
-                  type="button"
-                  onClick={handleClearAllLoads}
-                  className="px-2 py-1 rounded-md text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                >
+ type="button"
+ onClick={handleClearAllLoads}
+ className="px-2 py-1 rounded-md text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'حذف همه بارها' : 'Clear All'}
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
-                  type="button"
-                  onClick={handleToggleSelfWeight}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
-                    selfWeightActive
-                      ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
-                  }`}
-                >
+ type="button"
+ onClick={handleToggleSelfWeight}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+ selfWeightActive
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
+ }`}
+ >
                   {selfWeightActive
                     ? uiLang === 'fa'
                       ? 'وزن خود سازه: فعال'
@@ -5720,12 +5720,12 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 </button>
                 {[1.2, 1.4, 1.6, 0.5].map((fac) => (
                   <button
-                    key={fac}
-                    type="button"
-                    dir="ltr"
-                    onClick={() => handleScaleAllLoads(fac)}
-                    className="px-2 py-1.5 rounded-lg text-[11px] font-mono-tabular font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 cursor-pointer"
-                  >
+ key={fac}
+ type="button"
+ dir="ltr"
+ onClick={() => handleScaleAllLoads(fac)}
+ className="px-2 py-1.5 rounded-lg text-[11px] font-mono-tabular font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 cursor-pointer"
+ >
                     ×{fac}
                   </button>
                 ))}
@@ -5873,10 +5873,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               {uiLang === 'fa' ? 'برای انتخاب روی بوم، روی ردیف گره کلیک کنید.' : 'Click any row to highlight node on canvas.'}
             </span>
             <button
-              type="button"
-              onClick={handleExportNodesCsv}
-              className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono-tabular font-semibold flex items-center gap-1 cursor-pointer shrink-0"
-            >
+ type="button"
+ onClick={handleExportNodesCsv}
+ className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono-tabular font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+ >
               <Download className="w-3 h-3" />
               <span>CSV</span>
             </button>
@@ -5940,10 +5940,10 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               {uiLang === 'fa' ? 'کلیک روی نام عضو = نمایش نمودار مقطعی.' : 'Click member name to open section plot.'}
             </span>
             <button
-              type="button"
-              onClick={handleExportMembersCsv}
-              className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono-tabular font-semibold flex items-center gap-1 cursor-pointer shrink-0"
-            >
+ type="button"
+ onClick={handleExportMembersCsv}
+ className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono-tabular font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+ >
               <Download className="w-3 h-3" />
               <span>CSV</span>
             </button>
@@ -5981,15 +5981,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   >
                     <td className="py-2 px-1 font-bold text-slate-800 dark:text-slate-200">
                       <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedMemberId(mr.memberId);
-                          setInspectorTab('member_diag');
-                        }}
-                        title={uiLang === 'fa' ? 'مشاهده نمودار عضو' : 'Open Member Plot'}
-                        className="hover:underline text-start cursor-pointer"
-                      >
+ type="button"
+ onClick={(e) => {
+ e.stopPropagation();
+ setSelectedMemberId(mr.memberId);
+ setInspectorTab('member_diag');
+ }}
+ title={uiLang === 'fa' ? 'مشاهده نمودار عضو' : 'Open Member Plot'}
+ className="hover:underline text-start cursor-pointer"
+ >
                         {mr.label}
                       </button>
                     </td>
@@ -6125,11 +6125,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
         >
           <span>{toast.text}</span>
           <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="opacity-80 hover:opacity-100 cursor-pointer"
-            aria-label="Dismiss"
-          >
+ type="button"
+ onClick={() => setToast(null)}
+ className="opacity-80 hover:opacity-100 cursor-pointer"
+ aria-label="Dismiss"
+ >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -6147,17 +6147,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </span>
               <div className="flex items-center gap-1.5">
                 <button
-                  type="button"
-                  onClick={handleRestoreDraft}
-                  className="px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#102B42] text-white font-semibold cursor-pointer"
-                >
+ type="button"
+ onClick={handleRestoreDraft}
+ className="px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'بازیابی پیش‌نویس' : 'Restore Draft'}
                 </button>
                 <button
-                  type="button"
-                  onClick={handleDiscardDraft}
-                  className="px-2.5 py-1.5 rounded-lg text-[#647783] dark:text-[#94A8B6] hover:bg-white/70 dark:hover:bg-[#182C3F] cursor-pointer"
-                >
+ type="button"
+ onClick={handleDiscardDraft}
+ className="px-2.5 py-1.5 rounded-lg text-[#647783] dark:text-[#94A8B6] hover:bg-white/70 dark:hover:bg-[#182C3F] cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'نادیده گرفتن' : 'Dismiss'}
                 </button>
               </div>
@@ -6184,82 +6184,82 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
               <UniversityGlassButton
-                size="sm"
-                material="tinted"
-                onClick={() => setShowGeneratorModal(true)}
-                title={uiLang === 'fa' ? 'سازنده پارامتریک قاب، خرپا و تیر (G)' : 'Parametric Structure Builder (G)'}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="sm"
+ material="tinted"
+ onClick={() => setShowGeneratorModal(true)}
+ title={uiLang === 'fa' ? 'سازنده پارامتریک قاب، خرپا و تیر (G)' : 'Parametric Structure Builder (G)'}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'سازنده سریع' : 'Builder'}</span>
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="sm"
-                material="tinted"
-                onClick={toggleFullscreen}
-                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-[#ECC789]" />
+ size="sm"
+ material="tinted"
+ onClick={toggleFullscreen}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
+                <Maximize2 className="w-3.5 h-3.5 text-white" />
                 <span>{uiLang === 'fa' ? 'تمام‌صفحه' : 'Fullscreen'}</span>
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="sm"
-                material="clear"
-                tint={0.35}
-                onClick={handleNewBlank}
-              >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={handleNewBlank}
+ >
                 <FilePlus2 className="w-3.5 h-3.5 text-[#647783] dark:text-[#94A8B6]" />
                 <span>{uiLang === 'fa' ? 'جدید' : 'Blank'}</span>
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="sm"
-                material="clear"
-                tint={0.35}
-                onClick={handleReset}
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={handleReset}
+ >
+                <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
                 <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="sm"
-                material="clear"
-                tint={0.35}
-                onClick={() => fileInputRef.current?.click()}
-                title={uiLang === 'fa' ? 'بارگذاری فایل پروژه JSON' : 'Import JSON Project'}
-              >
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={() => fileInputRef.current?.click()}
+ title={uiLang === 'fa' ? 'بارگذاری فایل پروژه JSON' : 'Import JSON Project'}
+ >
                 <Upload className="w-3.5 h-3.5 text-[#647783] dark:text-[#94A8B6]" />
                 <span>{uiLang === 'fa' ? 'ورود JSON' : 'Import'}</span>
               </UniversityGlassButton>
               <button
-                type="button"
-                onClick={handleExportReport}
-                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={handleExportReport}
+ className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+ >
                 <FileText className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'گزارش' : 'Report'}</span>
               </button>
               <button
-                type="button"
-                onClick={handleExportSvg}
-                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={handleExportSvg}
+ className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>SVG</span>
               </button>
               <button
-                type="button"
-                onClick={handleExportJson}
-                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={handleExportJson}
+ className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>JSON</span>
               </button>
               <button
-                type="button"
-                onClick={() => setShowShortcutsModal(true)}
-                title={uiLang === 'fa' ? 'کلیدهای میانبر (?)' : 'Keyboard Shortcuts (?)'}
-                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={() => setShowShortcutsModal(true)}
+ title={uiLang === 'fa' ? 'کلیدهای میانبر (?)' : 'Keyboard Shortcuts (?)'}
+ className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+ >
                 <Keyboard className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -6267,29 +6267,29 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
-              type="button"
-              onClick={handleNewBlank}
-              className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                presetId === 'custom_blank'
-                  ? 'bg-teal-700 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
+ type="button"
+ onClick={handleNewBlank}
+ className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ presetId === 'custom_blank'
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
               {uiLang === 'fa' ? 'بوم خالی (از صفر)' : 'Blank Canvas'}
             </button>
             {FRAME_2D_PRESETS.map((p) => {
               const active = p.id === presetId;
               return (
                 <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleSelectPreset(p.id)}
-                  className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-teal-700 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  }`}
-                >
+ key={p.id}
+ type="button"
+ onClick={() => handleSelectPreset(p.id)}
+ className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ active
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? p.titleFa : p.titleEn}
                 </button>
               );
@@ -6342,14 +6342,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-[#0E171C] border border-slate-200/80 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
                 <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
                   <button
-                    type="button"
-                    onClick={togglePureStructure}
-                    className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      isPureStructure
-                        ? 'bg-teal-700 text-white shadow-sm'
-                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                    }`}
-                  >
+ type="button"
+ onClick={togglePureStructure}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ isPureStructure
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? 'سازه خالص' : 'Pure'}
                   </button>
 
@@ -6363,15 +6363,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     ] as const
                   ).map((ly, i) => (
                     <button
-                      key={i}
-                      type="button"
-                      onClick={ly.toggle}
-                      className={`min-h-[34px] px-2 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
-                        ly.checked
-                          ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
-                          : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                      }`}
-                    >
+ key={i}
+ type="button"
+ onClick={ly.toggle}
+ className={`min-h-[34px] px-2 py-1 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
+ ly.checked
+ ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
+ : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+ }`}
+ >
                       <span
                         className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 ${
                           ly.checked ? 'bg-teal-700 border-teal-700 text-white' : 'border-slate-400 dark:border-slate-500'
@@ -6391,25 +6391,25 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
                   <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-[11px] shrink-0">
                     <button
-                      type="button"
-                      onClick={() => handleToggleAnalysisMode('first_order')}
-                      className={`min-h-[30px] px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
-                        (model.analysisMode ?? 'first_order') === 'first_order'
-                          ? 'bg-teal-700 text-white'
-                          : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
+ type="button"
+ onClick={() => handleToggleAnalysisMode('first_order')}
+ className={`min-h-[30px] px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
+ (model.analysisMode ?? 'first_order') === 'first_order'
+ ? 'bg-teal-700 text-white'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                       {uiLang === 'fa' ? 'مرتبه ۱' : '1st'}
                     </button>
                     <button
-                      type="button"
-                      onClick={() => handleToggleAnalysisMode('p_delta')}
-                      className={`min-h-[30px] px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
-                        model.analysisMode === 'p_delta'
-                          ? 'bg-indigo-600 text-white'
-                          : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
+ type="button"
+ onClick={() => handleToggleAnalysisMode('p_delta')}
+ className={`min-h-[30px] px-2 py-0.5 rounded font-semibold cursor-pointer whitespace-nowrap ${
+ model.analysisMode === 'p_delta'
+ ? 'bg-indigo-600 text-white'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                       P-Δ
                     </button>
                   </div>
@@ -6424,15 +6424,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     ] as const
                   ).map((d) => (
                     <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setActiveDiagram(d.id)}
-                      className={`min-h-[34px] px-2.5 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                        activeDiagram === d.id
-                          ? 'bg-slate-800 dark:bg-teal-700 text-white'
-                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-                      }`}
-                    >
+ key={d.id}
+ type="button"
+ onClick={() => setActiveDiagram(d.id)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ activeDiagram === d.id
+ ? 'bg-slate-800 dark:bg-teal-700 text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+ }`}
+ >
                       {uiLang === 'fa' ? d.fa : d.en}
                     </button>
                   ))}
@@ -8081,21 +8081,21 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               <>
                 <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button
-                    type="button"
-                    onClick={handleUndo}
-                    disabled={!canUndo}
-                    title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
-                    className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
-                  >
+ type="button"
+ onClick={handleUndo}
+ disabled={!canUndo}
+ title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
+ className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
+ >
                     <Undo2 className="w-4 h-4" />
                   </button>
                   <button
-                    type="button"
-                    onClick={handleRedo}
-                    disabled={!canRedo}
-                    title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
-                    className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
-                  >
+ type="button"
+ onClick={handleRedo}
+ disabled={!canRedo}
+ title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
+ className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-35 cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
+ >
                     <Redo2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -8103,19 +8103,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <div className="absolute bottom-9 right-2.5 flex flex-col items-end gap-1.5">
                   <div className="flex items-center gap-1.5">
                     <button
-                      type="button"
-                      onClick={handleFitView}
-                      title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
-                      className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
-                    >
+ type="button"
+ onClick={handleFitView}
+ title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
+ className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
+ >
                       <Maximize2 className="w-4 h-4" />
                     </button>
                     <button
-                      type="button"
-                      onClick={() => handleZoomBy(1.2)}
-                      title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
-                      className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
-                    >
+ type="button"
+ onClick={() => handleZoomBy(1.2)}
+ title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
+ className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
+ >
                       <ZoomIn className="w-4 h-4" />
                     </button>
                   </div>
@@ -8124,11 +8124,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       {zoomPct}%
                     </span>
                     <button
-                      type="button"
-                      onClick={() => handleZoomBy(1 / 1.2)}
-                      title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
-                      className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
-                    >
+ type="button"
+ onClick={() => handleZoomBy(1 / 1.2)}
+ title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
+ className="min-h-[40px] min-w-[40px] p-2.5 rounded-lg bg-white/90 dark:bg-[#1A2429]/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer hover:bg-white dark:hover:bg-slate-800 flex items-center justify-center"
+ >
                       <ZoomOut className="w-4 h-4" />
                     </button>
                   </div>
@@ -8178,78 +8178,78 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       ))}
                     </select>
                     <button
-                      type="button"
-                      onClick={() => setShowGeneratorModal(true)}
-                      title={uiLang === 'fa' ? 'سازنده پارامتریک سازه (G)' : 'Parametric Builder (G)'}
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                    >
+ type="button"
+ onClick={() => setShowGeneratorModal(true)}
+ title={uiLang === 'fa' ? 'سازنده پارامتریک سازه (G)' : 'Parametric Builder (G)'}
+ className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+ >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">{uiLang === 'fa' ? 'سازنده' : 'Build'}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={handleNewBlank}
-                      title={uiLang === 'fa' ? 'شروع بوم خالی جدید' : 'New Blank Canvas'}
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                    >
+ type="button"
+ onClick={handleNewBlank}
+ title={uiLang === 'fa' ? 'شروع بوم خالی جدید' : 'New Blank Canvas'}
+ className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+ >
                       <FilePlus2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                       <span className="hidden sm:inline">{uiLang === 'fa' ? 'جدید' : 'Blank'}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={handleReset}
-                      title={uiLang === 'fa' ? 'بازنشانی مدل فعلی' : 'Reset Model'}
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                    >
+ type="button"
+ onClick={handleReset}
+ title={uiLang === 'fa' ? 'بازنشانی مدل فعلی' : 'Reset Model'}
+ className="min-h-[34px] px-2 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+ >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span className="hidden md:inline">{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      title={uiLang === 'fa' ? 'بارگذاری فایل JSON' : 'Import JSON'}
-                      className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
-                    >
+ type="button"
+ onClick={() => fileInputRef.current?.click()}
+ title={uiLang === 'fa' ? 'بارگذاری فایل JSON' : 'Import JSON'}
+ className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
+ >
                       <Upload className="w-3 h-3" />
                       <span>JSON</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={handleExportSvg}
-                      title="SVG"
-                      className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
-                    >
+ type="button"
+ onClick={handleExportSvg}
+ title="SVG"
+ className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
+ >
                       <Download className="w-3 h-3" />
                       <span>SVG</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={handleExportJson}
-                      title="JSON"
-                      className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
-                    >
+ type="button"
+ onClick={handleExportJson}
+ title="JSON"
+ className="hidden sm:flex min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-semibold bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center gap-1 cursor-pointer shrink-0"
+ >
                       <Download className="w-3 h-3" />
                       <span>JSON</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={handleExportReport}
-                      title={uiLang === 'fa' ? 'گزارش محاسباتی' : 'Calculation Report'}
-                      className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-700/70 text-indigo-800 dark:text-indigo-300 flex items-center gap-1 cursor-pointer shrink-0"
-                    >
+ type="button"
+ onClick={handleExportReport}
+ title={uiLang === 'fa' ? 'گزارش محاسباتی' : 'Calculation Report'}
+ className="min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-700/70 text-indigo-800 dark:text-indigo-300 flex items-center gap-1 cursor-pointer shrink-0"
+ >
                       <FileText className="w-3 h-3" />
                       <span>{uiLang === 'fa' ? 'گزارش' : 'Report'}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={() => handleToggleAnalysisMode(model.analysisMode === 'p_delta' ? 'first_order' : 'p_delta')}
-                      title={uiLang === 'fa' ? 'تغییر بین تحلیل مرتبه ۱ و مرتبه ۲ P-Δ' : 'Toggle 1st Order vs P-Delta 2nd Order'}
-                      className={`min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-bold cursor-pointer border shrink-0 ${
-                        model.analysisMode === 'p_delta'
-                          ? 'bg-indigo-600 border-indigo-500 text-white'
-                          : 'bg-slate-100/80 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                      }`}
-                    >
+ type="button"
+ onClick={() => handleToggleAnalysisMode(model.analysisMode === 'p_delta' ? 'first_order' : 'p_delta')}
+ title={uiLang === 'fa' ? 'تغییر بین تحلیل مرتبه ۱ و مرتبه ۲ P-Δ' : 'Toggle 1st Order vs P-Delta 2nd Order'}
+ className={`min-h-[34px] px-2 py-1.5 rounded-xl text-[11px] font-mono-tabular font-bold cursor-pointer border shrink-0 ${
+ model.analysisMode === 'p_delta'
+ ? 'bg-indigo-600 border-indigo-500 text-white'
+ : 'bg-slate-100/80 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                       {model.analysisMode === 'p_delta' ? 'P-Δ ON' : '1st Ord'}
                     </button>
                   </div>
@@ -8260,41 +8260,41 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                   {/* End Cluster: Undo/Redo, Inspector Drawer Toggle, Exit Fullscreen */}
                   <div className="pointer-events-auto flex items-center gap-1 bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-2xl shadow-lg px-2 py-1.5">
                     <button
-                      type="button"
-                      onClick={handleUndo}
-                      disabled={!canUndo}
-                      title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
-                      className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
-                    >
+ type="button"
+ onClick={handleUndo}
+ disabled={!canUndo}
+ title={uiLang === 'fa' ? 'واگرد (Ctrl+Z)' : 'Undo'}
+ className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
+ >
                       <Undo2 className="w-4 h-4" />
                     </button>
                     <button
-                      type="button"
-                      onClick={handleRedo}
-                      disabled={!canRedo}
-                      title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
-                      className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
-                    >
+ type="button"
+ onClick={handleRedo}
+ disabled={!canRedo}
+ title={uiLang === 'fa' ? 'ازنو (Ctrl+Y)' : 'Redo'}
+ className="min-h-[34px] min-w-[34px] p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center"
+ >
                       <Redo2 className="w-4 h-4" />
                     </button>
                     <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
                     <button
-                      type="button"
-                      onClick={() => setShowInspectorInFs((v) => !v)}
-                      className={`min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                        showInspectorInFs
-                          ? 'bg-teal-700 text-white shadow-sm'
-                          : 'bg-slate-100/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
-                    >
+ type="button"
+ onClick={() => setShowInspectorInFs((v) => !v)}
+ className={`min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+ showInspectorInFs
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'bg-slate-100/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
                       <SlidersHorizontal className="w-3.5 h-3.5" />
                       <span>{uiLang === 'fa' ? 'پنل' : 'Inspector'}</span>
                     </button>
                     <button
-                      type="button"
-                      onClick={toggleFullscreen}
-                      className="min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                    >
+ type="button"
+ onClick={toggleFullscreen}
+ className="min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+ >
                       <Minimize2 className="w-3.5 h-3.5" />
                       <span>{uiLang === 'fa' ? 'خروج' : 'Exit'}</span>
                     </button>
@@ -8311,14 +8311,14 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 {/* Start-Edge Vertical Floating Layers & Diagrams Dock */}
                 <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 start-3 z-20 flex-col gap-1.5 p-2 rounded-2xl bg-white/90 dark:bg-[#0F191E]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-xl pointer-events-auto text-xs w-[118px]">
                   <button
-                    type="button"
-                    onClick={togglePureStructure}
-                    className={`w-full px-2.5 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer text-center ${
-                      isPureStructure
-                        ? 'bg-teal-700 text-white shadow-sm'
-                        : 'bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
+ type="button"
+ onClick={togglePureStructure}
+ className={`w-full px-2.5 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer text-center ${
+ isPureStructure
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? 'سازه خالص' : 'Pure'}
                   </button>
 
@@ -8331,15 +8331,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       ] as const
                     ).map((ly, i) => (
                       <button
-                        key={i}
-                        type="button"
-                        onClick={ly.toggle}
-                        className={`w-full px-2 py-1.5 rounded-lg font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer border ${
-                          ly.checked
-                            ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
-                            : 'bg-white/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
+ key={i}
+ type="button"
+ onClick={ly.toggle}
+ className={`w-full px-2 py-1.5 rounded-lg font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer border ${
+ ly.checked
+ ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300'
+ : 'bg-white/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+ }`}
+ >
                         <span className="truncate">{uiLang === 'fa' ? ly.fa : ly.en}</span>
                         <span
                           className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 ${
@@ -8370,15 +8370,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       ] as const
                     ).map((d) => (
                       <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => setActiveDiagram(d.id)}
-                        className={`px-1.5 py-1.5 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer text-center ${
-                          activeDiagram === d.id
-                            ? 'bg-slate-800 dark:bg-teal-700 text-white shadow-sm'
-                            : 'bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                        }`}
-                      >
+ key={d.id}
+ type="button"
+ onClick={() => setActiveDiagram(d.id)}
+ className={`px-1.5 py-1.5 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer text-center ${
+ activeDiagram === d.id
+ ? 'bg-slate-800 dark:bg-teal-700 text-white shadow-sm'
+ : 'bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
                         {uiLang === 'fa' ? d.fa : d.en}
                       </button>
                     ))}
@@ -8464,19 +8464,19 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     >
                       <div className="flex items-center gap-1">
                         <button
-                          type="button"
-                          onClick={handleFitView}
-                          title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
-                          className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-                        >
+ type="button"
+ onClick={handleFitView}
+ title={uiLang === 'fa' ? 'فیت کردن سازه در صفحه' : 'Fit View'}
+ className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+ >
                           <Maximize2 className="w-4 h-4" />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => handleZoomBy(1.2)}
-                          title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
-                          className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-                        >
+ type="button"
+ onClick={() => handleZoomBy(1.2)}
+ title={uiLang === 'fa' ? 'بزرگ‌نمایی' : 'Zoom In'}
+ className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+ >
                           <ZoomIn className="w-4 h-4" />
                         </button>
                       </div>
@@ -8485,11 +8485,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           {zoomPct}%
                         </span>
                         <button
-                          type="button"
-                          onClick={() => handleZoomBy(1 / 1.2)}
-                          title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
-                          className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
-                        >
+ type="button"
+ onClick={() => handleZoomBy(1 / 1.2)}
+ title={uiLang === 'fa' ? 'کوچک‌نمایی' : 'Zoom Out'}
+ className="p-2 rounded-xl bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg cursor-pointer hover:bg-white dark:hover:bg-slate-800"
+ >
                           <ZoomOut className="w-4 h-4" />
                         </button>
                       </div>
@@ -8501,51 +8501,51 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     {showMobileLayersBar && (
                       <div className="bg-white/95 dark:bg-[#0F191E]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 shadow-xl flex flex-wrap items-center gap-1.5 text-xs">
                         <button
-                          type="button"
-                          onClick={togglePureStructure}
-                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
-                            isPureStructure ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                          }`}
-                        >
+ type="button"
+ onClick={togglePureStructure}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+ isPureStructure ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                           {uiLang === 'fa' ? 'سازه خالص' : 'Pure'}
                         </button>
                         <button
-                          type="button"
-                          onClick={() => setShowLoads((v) => !v)}
-                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
-                            showLoads ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
-                          }`}
-                        >
+ type="button"
+ onClick={() => setShowLoads((v) => !v)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
+ showLoads ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
+ }`}
+ >
                           {uiLang === 'fa' ? 'بارها' : 'Loads'}
                         </button>
                         <button
-                          type="button"
-                          onClick={() => setShowReactions((v) => !v)}
-                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
-                            showReactions ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
-                          }`}
-                        >
+ type="button"
+ onClick={() => setShowReactions((v) => !v)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
+ showReactions ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
+ }`}
+ >
                           {uiLang === 'fa' ? 'عکس‌العمل' : 'Reactions'}
                         </button>
                         <button
-                          type="button"
-                          onClick={() => setShowValues((v) => !v)}
-                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
-                            showValues ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
-                          }`}
-                        >
+ type="button"
+ onClick={() => setShowValues((v) => !v)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-medium border cursor-pointer ${
+ showValues ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-400 text-teal-800 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700 text-slate-500'
+ }`}
+ >
                           {uiLang === 'fa' ? 'اعداد' : 'Values'}
                         </button>
                       </div>
                     )}
                     <div className="bg-white/92 dark:bg-[#0F191E]/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-2 py-1.5 shadow-lg flex items-center gap-1 overflow-x-auto text-xs">
                       <button
-                        type="button"
-                        onClick={() => setShowMobileLayersBar((v) => !v)}
-                        className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer shrink-0 ${
-                          showMobileLayersBar ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                        }`}
-                      >
+ type="button"
+ onClick={() => setShowMobileLayersBar((v) => !v)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer shrink-0 ${
+ showMobileLayersBar ? 'bg-teal-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                         <Layers className="w-3.5 h-3.5" />
                         <span>{uiLang === 'fa' ? 'لایه' : 'Layers'}</span>
                       </button>
@@ -8561,15 +8561,15 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         ] as const
                       ).map((d) => (
                         <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => setActiveDiagram(d.id)}
-                          className={`min-h-[34px] px-2.5 py-1 rounded-lg font-mono-tabular font-semibold cursor-pointer shrink-0 ${
-                            activeDiagram === d.id
-                              ? 'bg-slate-800 dark:bg-teal-700 text-white'
-                              : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
+ key={d.id}
+ type="button"
+ onClick={() => setActiveDiagram(d.id)}
+ className={`min-h-[34px] px-2.5 py-1 rounded-lg font-mono-tabular font-semibold cursor-pointer shrink-0 ${
+ activeDiagram === d.id
+ ? 'bg-slate-800 dark:bg-teal-700 text-white'
+ : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                           {uiLang === 'fa' ? d.fa : d.en}
                         </button>
                       ))}
@@ -8590,54 +8590,54 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                               {uiLang === 'fa' ? `عضو ${activeMember.label}` : activeMember.label}
                             </span>
                             <button
-                              type="button"
-                              onClick={() => {
-                                setShowLoads(true);
-                                applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
-                              }}
-                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
+ }}
+ className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+ >
                               {dCount > 0 ? `+w (${dCount})` : '+w'}
                             </button>
                             <button
-                              type="button"
-                              onClick={() => {
-                                setShowLoads(true);
-                                const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
-                                appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
-                              }}
-                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
+ appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
+ }}
+ className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+ >
                               {pts.length > 0 ? `+P (${pts.length})` : '+P'}
                             </button>
                             <button
-                              type="button"
-                              onClick={() => {
-                                setShowLoads(true);
-                                const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
-                                appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
-                              }}
-                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
+ appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
+ }}
+ className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+ >
                               {moms.length > 0 ? `+M₀ (${moms.length})` : '+M₀'}
                             </button>
                             {(dCount > 0 || pts.length > 0 || moms.length > 0) && (
                               <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedLoad(null);
-                                  commitModel((prev) => ({
-                                    ...prev,
-                                    members: prev.members.map((m) =>
-                                      m.id === activeMember.id
-                                        ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
-                                        : m
-                                    ),
-                                  }));
-                                }}
-                                title={uiLang === 'fa' ? 'حذف همه بارهای عضو' : 'Clear all member loads'}
-                                className="px-1.5 py-0.5 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
-                              >
+ type="button"
+ onClick={() => {
+ setSelectedLoad(null);
+ commitModel((prev) => ({
+ ...prev,
+ members: prev.members.map((m) =>
+ m.id === activeMember.id
+ ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
+ : m
+ ),
+ }));
+ }}
+ title={uiLang === 'fa' ? 'حذف همه بارهای عضو' : 'Clear all member loads'}
+ className="px-1.5 py-0.5 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
+ >
                                 ×
                               </button>
                             )}
@@ -8661,11 +8661,11 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                         {uiLang === 'fa' ? 'مشخصات عددی، جداول و نمودار عضو' : 'Numeric Inspector & Member Plots'}
                       </span>
                       <button
-                        type="button"
-                        onClick={() => setShowInspectorInFs(false)}
-                        title={uiLang === 'fa' ? 'بستن پنل' : 'Close Inspector'}
-                        className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => setShowInspectorInFs(false)}
+ title={uiLang === 'fa' ? 'بستن پنل' : 'Close Inspector'}
+ className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+ >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -8708,52 +8708,52 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       </div>
                       <div className="flex flex-wrap items-center gap-1" dir="ltr">
                         <button
-                          type="button"
-                          onClick={() => patchDl({ w1_kNm: dl.w1_kNm - 5, w2_kNm: (dl.w2_kNm ?? dl.w1_kNm) - 5 })}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchDl({ w1_kNm: dl.w1_kNm - 5, w2_kNm: (dl.w2_kNm ?? dl.w1_kNm) - 5 })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+ >
                           −5
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchDl({ w1_kNm: dl.w1_kNm + 5, w2_kNm: (dl.w2_kNm ?? dl.w1_kNm) + 5 })}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchDl({ w1_kNm: dl.w1_kNm + 5, w2_kNm: (dl.w2_kNm ?? dl.w1_kNm) + 5 })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+ >
                           +5
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchDl({ w1_kNm: -dl.w1_kNm, w2_kNm: -(dl.w2_kNm ?? dl.w1_kNm) })}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchDl({ w1_kNm: -dl.w1_kNm, w2_kNm: -(dl.w2_kNm ?? dl.w1_kNm) })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+ >
                           ±
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchDl({ startRatio: 0, endRatio: 1 })}
-                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchDl({ startRatio: 0, endRatio: 1 })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+ >
                           Full
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchDl({ startRatio: 0, endRatio: 0.5 })}
-                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchDl({ startRatio: 0, endRatio: 0.5 })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+ >
                           ½ L
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchDl({ startRatio: 0.5, endRatio: 1 })}
-                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchDl({ startRatio: 0.5, endRatio: 1 })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+ >
                           ½ R
                         </button>
                         <button
-                          type="button"
-                          onClick={() => removeMemberLoadItem(targetMem.id, 'w', dl.id)}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => removeMemberLoadItem(targetMem.id, 'w', dl.id)}
+ className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+ >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
                         </button>
@@ -8785,47 +8785,47 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       </div>
                       <div className="flex flex-wrap items-center gap-1" dir="ltr">
                         <button
-                          type="button"
-                          onClick={() => patchPl({ p_kN: pl.p_kN - 5 })}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchPl({ p_kN: pl.p_kN - 5 })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+ >
                           −5
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchPl({ p_kN: pl.p_kN + 5 })}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchPl({ p_kN: pl.p_kN + 5 })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+ >
                           +5
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchPl({ p_kN: -pl.p_kN })}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
-                        >
+ type="button"
+ onClick={() => patchPl({ p_kN: -pl.p_kN })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+ >
                           ±
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchPl({ ratio: Math.max(0.05, Math.round((pl.ratio - 0.05) * 100) / 100) })}
-                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
-                          title="Move -5%"
-                        >
+ type="button"
+ onClick={() => patchPl({ ratio: Math.max(0.05, Math.round((pl.ratio - 0.05) * 100) / 100) })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+ title="Move -5%"
+ >
                           <ChevronLeft className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => patchPl({ ratio: Math.min(0.95, Math.round((pl.ratio + 0.05) * 100) / 100) })}
-                          className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
-                          title="Move +5%"
-                        >
+ type="button"
+ onClick={() => patchPl({ ratio: Math.min(0.95, Math.round((pl.ratio + 0.05) * 100) / 100) })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+ title="Move +5%"
+ >
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          type="button"
-                          onClick={() => removeMemberLoadItem(targetMem.id, 'p', pl.id)}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => removeMemberLoadItem(targetMem.id, 'p', pl.id)}
+ className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+ >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
                         </button>
@@ -8856,45 +8856,45 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     </div>
                     <div className="flex flex-wrap items-center gap-1" dir="ltr">
                       <button
-                        type="button"
-                        onClick={() => patchMl({ m0_kNm: ml.m0_kNm - 5 })}
-                        className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
-                      >
+ type="button"
+ onClick={() => patchMl({ m0_kNm: ml.m0_kNm - 5 })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+ >
                         −5
                       </button>
                       <button
-                        type="button"
-                        onClick={() => patchMl({ m0_kNm: ml.m0_kNm + 5 })}
-                        className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
-                      >
+ type="button"
+ onClick={() => patchMl({ m0_kNm: ml.m0_kNm + 5 })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-tabular font-bold cursor-pointer"
+ >
                         +5
                       </button>
                       <button
-                        type="button"
-                        onClick={() => patchMl({ m0_kNm: -ml.m0_kNm })}
-                        className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
-                      >
+ type="button"
+ onClick={() => patchMl({ m0_kNm: -ml.m0_kNm })}
+ className="min-h-[34px] px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+ >
                         ±
                       </button>
                       <button
-                        type="button"
-                        onClick={() => patchMl({ ratio: Math.max(0.05, Math.round((ml.ratio - 0.05) * 100) / 100) })}
-                        className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
-                      >
+ type="button"
+ onClick={() => patchMl({ ratio: Math.max(0.05, Math.round((ml.ratio - 0.05) * 100) / 100) })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+ >
                         <ChevronLeft className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        type="button"
-                        onClick={() => patchMl({ ratio: Math.min(0.95, Math.round((ml.ratio + 0.05) * 100) / 100) })}
-                        className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
-                      >
+ type="button"
+ onClick={() => patchMl({ ratio: Math.min(0.95, Math.round((ml.ratio + 0.05) * 100) / 100) })}
+ className="min-h-[34px] px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center cursor-pointer"
+ >
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        type="button"
-                        onClick={() => removeMemberLoadItem(targetMem.id, 'm0', ml.id)}
-                        className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => removeMemberLoadItem(targetMem.id, 'm0', ml.id)}
+ className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+ >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
                       </button>
@@ -8925,53 +8925,53 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       ]
                     ).map((sp) => (
                       <button
-                        key={sp.id}
-                        type="button"
-                        onClick={() =>
-                          updateNode(activeNode.id, {
-                            support: sp.id,
-                            supportAngleDeg: sp.id === 'free' ? undefined : activeNode.supportAngleDeg ?? 0,
-                            ...(sp.id === 'spring'
-                              ? {
-                                  springKy_kNm: activeNode.springKy_kNm ?? 1000,
-                                  springKx_kNm: activeNode.springKx_kNm ?? 0,
-                                  springKrz_kNmRad: activeNode.springKrz_kNmRad ?? 0,
-                                }
-                              : {}),
-                          })
-                        }
-                        className={`min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border ${
-                          activeNode.support === sp.id
-                            ? 'bg-teal-700 border-teal-700 text-white'
-                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                        }`}
-                      >
+ key={sp.id}
+ type="button"
+ onClick={() =>
+ updateNode(activeNode.id, {
+ support: sp.id,
+ supportAngleDeg: sp.id === 'free' ? undefined : activeNode.supportAngleDeg ?? 0,
+ ...(sp.id === 'spring'
+ ? {
+ springKy_kNm: activeNode.springKy_kNm ?? 1000,
+ springKx_kNm: activeNode.springKx_kNm ?? 0,
+ springKrz_kNmRad: activeNode.springKrz_kNmRad ?? 0,
+ }
+ : {}),
+ })
+ }
+ className={`min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border ${
+ activeNode.support === sp.id
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                         {uiLang === 'fa' ? sp.fa : sp.en}
                       </button>
                     ))}
                     {activeNode.support !== 'free' && (
                       <button
-                        type="button"
-                        onClick={() => {
-                          const next = ((getSupportVisualAngle(activeNode) + 45 + 180) % 360) - 180;
-                          updateNode(activeNode.id, {
-                            support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
-                            supportAngleDeg: next === -180 ? 180 : next,
-                          });
-                        }}
-                        className="min-h-[34px] px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/50 font-mono-tabular font-bold flex items-center gap-1 cursor-pointer"
-                        dir="ltr"
-                      >
+ type="button"
+ onClick={() => {
+ const next = ((getSupportVisualAngle(activeNode) + 45 + 180) % 360) - 180;
+ updateNode(activeNode.id, {
+ support: activeNode.support === 'roller_x' ? 'roller_y' : activeNode.support,
+ supportAngleDeg: next === -180 ? 180 : next,
+ });
+ }}
+ className="min-h-[34px] px-2 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6]/15 text-amber-700 dark:text-amber-300 border border-amber-400/50 font-mono-tabular font-bold flex items-center gap-1 cursor-pointer"
+ dir="ltr"
+ >
                         <RotateCw className="w-3 h-3" />
                         <span>45°</span>
                       </button>
                     )}
                     {model.nodes.length > 0 && (
                       <button
-                        type="button"
-                        onClick={() => deleteNode(activeNode.id)}
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => deleteNode(activeNode.id)}
+ className="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+ >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{uiLang === 'fa' ? 'حذف' : 'Del'}</span>
                       </button>
@@ -9018,17 +9018,17 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
                       <button
-                        type="button"
-                        onClick={() => {
-                          const nextKind = activeMember.kind === 'frame' ? 'truss' : 'frame';
-                          updateMember(activeMember.id, {
-                            kind: nextKind,
-                            releaseStart: nextKind === 'truss',
-                            releaseEnd: nextKind === 'truss',
-                          });
-                        }}
-                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
-                      >
+ type="button"
+ onClick={() => {
+ const nextKind = activeMember.kind === 'frame' ? 'truss' : 'frame';
+ updateMember(activeMember.id, {
+ kind: nextKind,
+ releaseStart: nextKind === 'truss',
+ releaseEnd: nextKind === 'truss',
+ });
+ }}
+ className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer"
+ >
                         {activeMember.kind === 'frame'
                           ? uiLang === 'fa' ? 'قاب' : 'Frame'
                           : uiLang === 'fa' ? 'خرپا' : 'Truss'}
@@ -9036,98 +9036,98 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                       {activeMember.kind === 'frame' && (
                         <>
                           <button
-                            type="button"
-                            onClick={() => updateMember(activeMember.id, { releaseStart: !activeMember.releaseStart })}
-                            className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
-                              activeMember.releaseStart
-                                ? 'bg-amber-500 border-amber-500 text-white'
-                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                            }`}
-                            title={uiLang === 'fa' ? 'مفصل ابتدا' : 'Start Hinge'}
-                          >
+ type="button"
+ onClick={() => updateMember(activeMember.id, { releaseStart: !activeMember.releaseStart })}
+ className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
+ activeMember.releaseStart
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-500 text-white'
+ : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+ }`}
+ title={uiLang === 'fa' ? 'مفصل ابتدا' : 'Start Hinge'}
+ >
                             ○—
                           </button>
                           <button
-                            type="button"
-                            onClick={() => updateMember(activeMember.id, { releaseEnd: !activeMember.releaseEnd })}
-                            className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
-                              activeMember.releaseEnd
-                                ? 'bg-amber-500 border-amber-500 text-white'
-                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                            }`}
-                            title={uiLang === 'fa' ? 'مفصل انتها' : 'End Hinge'}
-                          >
+ type="button"
+ onClick={() => updateMember(activeMember.id, { releaseEnd: !activeMember.releaseEnd })}
+ className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
+ activeMember.releaseEnd
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-500 text-white'
+ : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+ }`}
+ title={uiLang === 'fa' ? 'مفصل انتها' : 'End Hinge'}
+ >
                             —○
                           </button>
                         </>
                       )}
                       <button
-                        type="button"
-                        onClick={() => {
-                          setShowLoads(true);
-                          applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
-                        }}
-                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ applyDistLoadToMember(activeMember.id, 12, 12, 0, 1, 'auto', true);
+ }}
+ className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+ >
                         + w {dists.length > 0 ? `(${dists.length})` : ''}
                       </button>
                       <button
-                        type="button"
-                        onClick={() => {
-                          setShowLoads(true);
-                          const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
-                          appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
-                        }}
-                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ const r = nextFreeLoadRatio(pts.map((l) => l.ratio));
+ appendPointLoadToMember(activeMember.id, r, brushVal || 25, 'auto');
+ }}
+ className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+ >
                         + P {pts.length > 0 ? `(${pts.length})` : ''}
                       </button>
                       <button
-                        type="button"
-                        onClick={() => {
-                          setShowLoads(true);
-                          const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
-                          appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
-                        }}
-                        className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => {
+ setShowLoads(true);
+ const r = nextFreeLoadRatio(moms.map((l) => l.ratio));
+ appendMomentLoadToMember(activeMember.id, r, brushVal || 20);
+ }}
+ className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+ >
                         + M₀ {moms.length > 0 ? `(${moms.length})` : ''}
                       </button>
                       {hasAnyLoad && (
                         <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedLoad(null);
-                            commitModel((prev) => ({
-                              ...prev,
-                              members: prev.members.map((m) =>
-                                m.id === activeMember.id
-                                  ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
-                                  : m
-                              ),
-                            }));
-                          }}
-                          className="min-h-[34px] px-2 py-1 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => {
+ setSelectedLoad(null);
+ commitModel((prev) => ({
+ ...prev,
+ members: prev.members.map((m) =>
+ m.id === activeMember.id
+ ? syncMemberLegacyLoadFields({ ...m, distLoads: [], pointLoads: [], momentLoads: [] })
+ : m
+ ),
+ }));
+ }}
+ className="min-h-[34px] px-2 py-1 rounded text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 cursor-pointer"
+ >
                           {uiLang === 'fa' ? 'پاک‌کردن بار' : 'Clear'}
                         </button>
                       )}
                       {model.members.length > 0 && (
                         <>
                           <button
-                            type="button"
-                            onClick={() => handleSplitMember(activeMember.id, 0.5)}
-                            title={uiLang === 'fa' ? 'تقسیم عضو در میانه (½)' : 'Split member at midpoint (½)'}
-                            className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 font-semibold flex items-center gap-1 cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/30"
-                          >
+ type="button"
+ onClick={() => handleSplitMember(activeMember.id, 0.5)}
+ title={uiLang === 'fa' ? 'تقسیم عضو در میانه (½)' : 'Split member at midpoint (½)'}
+ className="min-h-[34px] px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 font-semibold flex items-center gap-1 cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-950/30"
+ >
                             <Scissors className="w-3.5 h-3.5" />
                             <span>½</span>
                           </button>
                           <button
-                            type="button"
-                            onClick={() => deleteMember(activeMember.id)}
-                            className="min-h-[34px] px-2 py-1 rounded bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                          >
+ type="button"
+ onClick={() => deleteMember(activeMember.id)}
+ className="min-h-[34px] px-2 py-1 rounded bg-rose-600 text-white font-semibold flex items-center gap-1 cursor-pointer"
+ >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>{uiLang === 'fa' ? 'حذف عضو' : 'Del'}</span>
                           </button>

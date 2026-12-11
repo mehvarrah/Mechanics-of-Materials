@@ -247,10 +247,10 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
           </p>
         </div>
         <button
-          type="button"
-          onClick={resetActiveTab}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
+ type="button"
+ onClick={resetActiveTab}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{t('بازنشانی', 'Reset')}</span>
         </button>
@@ -262,15 +262,15 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
               <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{t(tab.fa, tab.en)}</span>
             </button>
@@ -291,47 +291,47 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   { label: t('جان بدون سخت‌کننده', 'Unstiffened Web'), hw: 1100, tw: 10, bf: 360, tf: 22, a: 0, v: 950, m: 2100 },
                 ].map((pr) => (
                   <button
-                    key={pr.label}
-                    type="button"
-                    onClick={() => {
-                      setPgHwMm(pr.hw);
-                      setPgTwMm(pr.tw);
-                      setPgBfMm(pr.bf);
-                      setPgTfMm(pr.tf);
-                      setPgSpacingAMm(pr.a);
-                      setPgShearKn(pr.v);
-                      setPgMomentKnm(pr.m);
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 hover:border-[#D49A42] text-xs font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
+ key={pr.label}
+ type="button"
+ onClick={() => {
+ setPgHwMm(pr.hw);
+ setPgTwMm(pr.tw);
+ setPgBfMm(pr.bf);
+ setPgTfMm(pr.tf);
+ setPgSpacingAMm(pr.a);
+ setPgShearKn(pr.v);
+ setPgMomentKnm(pr.m);
+ }}
+ className="px-3 py-1.5 rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-xs font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                     {pr.label}
                   </button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
-                  type="button"
-                  onClick={() => setPgMethod(pgMethod === 'LRFD' ? 'ASD' : 'LRFD')}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setPgMethod(pgMethod === 'LRFD' ? 'ASD' : 'LRFD')}
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {pgMethod}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setPgUseTfa((p) => !p)}
-                  className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                    pgUseTfa ? 'bg-[#D49A42] border-[#D49A42] text-[#173B59]' : 'bg-white dark:bg-[#0B1722] border-slate-300 dark:border-slate-700 text-slate-600'
-                  }`}
-                >
+ type="button"
+ onClick={() => setPgUseTfa((p) => !p)}
+ className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+ pgUseTfa ? 'bg-[#0A6CFF] border-[#5AA9FF] text-white' : 'bg-white dark:bg-[#0B1722] border-slate-300 dark:border-slate-700 text-slate-600'
+ }`}
+ >
                   {pgUseTfa ? t('میدان کششی TFA فعال', 'TFA Enabled') : t('بدون TFA (فقط G2.1)', 'No TFA (G2.1 Only)')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setPgIsEndPanel((p) => !p)}
-                  className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                    pgIsEndPanel ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-400 text-rose-800 dark:text-rose-200' : 'bg-white dark:bg-[#0B1722] border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => setPgIsEndPanel((p) => !p)}
+ className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+ pgIsEndPanel ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-400 text-rose-800 dark:text-rose-200' : 'bg-white dark:bg-[#0B1722] border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {pgIsEndPanel ? t('پانل انتهایی (بدون TFA)', 'End Panel (No TFA)') : t('پانل میانی', 'Interior Panel')}
                 </button>
               </div>
@@ -504,24 +504,24 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
               <div className="flex flex-wrap gap-1.5">
                 {([0, 1, 2] as (0 | 1 | 2)[]).map((n) => (
                   <button
-                    key={n}
-                    type="button"
-                    onClick={() => setNumSagRods(n)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                      numSagRods === n
-                        ? 'bg-[#D49A42] text-[#173B59]'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={n}
+ type="button"
+ onClick={() => setNumSagRods(n)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+ numSagRods === n
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {n === 0 ? t('بدون میل‌مهار (۰)', 'No Sag Rods (0)') : n === 1 ? t('۱ ردیف میل‌مهار (وسط)', '1 Sag Rod (Midspan)') : t('۲ ردیف میل‌مهار (یک‌سوم)', '2 Sag Rods (Third-Pts)')}
                   </button>
                 ))}
               </div>
               <button
-                type="button"
-                onClick={() => setShedMethod(shedMethod === 'LRFD' ? 'ASD' : 'LRFD')}
-                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setShedMethod(shedMethod === 'LRFD' ? 'ASD' : 'LRFD')}
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ >
                 {shedMethod}
               </button>
             </div>
@@ -680,24 +680,24 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
               <div className="flex flex-wrap gap-1.5">
                 {(['LIGHT_A_B', 'MODERATE_C', 'HEAVY_D'] as CraneServiceClass[]).map((cls) => (
                   <button
-                    key={cls}
-                    type="button"
-                    onClick={() => setCraneClass(cls)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                      craneClass === cls
-                        ? 'bg-[#D49A42] text-[#173B59]'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={cls}
+ type="button"
+ onClick={() => setCraneClass(cls)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+ craneClass === cls
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {cls === 'LIGHT_A_B' ? 'Class A/B (L/600)' : cls === 'MODERATE_C' ? 'Class C (L/600)' : 'Class D Heavy (L/800)'}
                   </button>
                 ))}
               </div>
               <button
-                type="button"
-                onClick={() => setCraneMethod(craneMethod === 'LRFD' ? 'ASD' : 'LRFD')}
-                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setCraneMethod(craneMethod === 'LRFD' ? 'ASD' : 'LRFD')}
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ >
                 {craneMethod}
               </button>
             </div>
@@ -837,10 +837,10 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   {t('الف) عرض مؤثر ورق سردنوردشده (AISI S100 — وینتر)', 'A) Cold-Formed Steel Effective Width (AISI S100)')}
                 </h3>
                 <button
-                  type="button"
-                  onClick={() => setCfsKPlate(cfsKPlate === 4.0 ? 0.43 : 4.0)}
-                  className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setCfsKPlate(cfsKPlate === 4.0 ? 0.43 : 4.0)}
+ className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {cfsKPlate === 4.0 ? t('عضو سخت‌شده (k = 4.0)', 'Stiffened (k = 4.0)') : t('لبه آزاد (k = 0.43)', 'Unstiffened (k = 0.43)')}
                 </button>
               </div>
@@ -904,15 +904,15 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
               <div className="flex flex-wrap gap-1.5">
                 {SPECIAL_STEEL_TYPOLOGIES.map((item) => (
                   <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedTypology(item.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      selectedTypology === item.id
-                        ? 'bg-[#173B59] text-white'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                    }`}
-                  >
+ key={item.id}
+ type="button"
+ onClick={() => setSelectedTypology(item.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ selectedTypology === item.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                     {item.id === 'INDUSTRIAL_SHED'
                       ? t('سوله صنعتی', 'Industrial Shed')
                       : item.id === 'STEEL_BRIDGE'

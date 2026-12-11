@@ -379,17 +379,17 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-colors cursor-pointer text-start ${
-                  active
-                    ? 'bg-teal-700 text-white border-teal-700 dark:bg-teal-600 dark:border-teal-500'
-                    : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-500'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ role="tab"
+ aria-selected={active}
+ onClick={() => setActiveTab(tab.id)}
+ className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-colors cursor-pointer text-start ${
+ active
+ ? 'bg-teal-700 text-white border-teal-700 dark:bg-teal-600 dark:border-teal-500'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-500'
+ }`}
+ >
                 <span className="shrink-0">{tab.icon}</span>
                 <span className="leading-snug">{uiLang === 'fa' ? tab.labelFa : tab.labelEn}</span>
               </button>
@@ -418,15 +418,15 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
                   ] as const
                 ).map(([val, faLbl, enLbl]) => (
                   <button
-                    key={val}
-                    type="button"
-                    onClick={() => setJointClass18(val)}
-                    className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                      jointClass18 === val
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={val}
+ type="button"
+ onClick={() => setJointClass18(val)}
+ className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ jointClass18 === val
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? faLbl : enLbl}
                   </button>
                 ))}
@@ -1108,25 +1108,25 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => setPickMode('optimal_0207L')}
-                  className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                    pickMode === 'optimal_0207L'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setPickMode('optimal_0207L')}
+ className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ pickMode === 'optimal_0207L'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'قلاب بهینه 0.207L (−۸۳٪ لنگر)' : 'Optimal 0.207L Pick (−83% M)'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setPickMode('end_pick')}
-                  className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                    pickMode === 'end_pick'
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ type="button"
+ onClick={() => setPickMode('end_pick')}
+ className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ pickMode === 'end_pick'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? 'بلندکردن از دو انتها (wL²/8)' : 'Two-End Pick (wL²/8)'}
                 </button>
               </div>
@@ -1321,15 +1321,15 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                 {PRESTRESS_PRESETS.map((p) => (
                   <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => applyPrestressPreset(p)}
-                    className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                      activePresetId === p.id
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={p.id}
+ type="button"
+ onClick={() => applyPrestressPreset(p)}
+ className={`px-2 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ activePresetId === p.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {uiLang === 'fa' ? p.labelFa : p.labelEn}
                   </button>
                 ))}
@@ -1339,25 +1339,25 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
             {/* Method Toggle */}
             <div className="grid grid-cols-2 gap-1.5">
               <button
-                type="button"
-                onClick={() => setPsMethod('pretensioned')}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                  psMethod === 'pretensioned'
-                    ? 'bg-sky-700 text-white border-sky-700'
-                    : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                }`}
-              >
+ type="button"
+ onClick={() => setPsMethod('pretensioned')}
+ className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ psMethod === 'pretensioned'
+ ? 'bg-sky-700 text-white border-sky-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                 {uiLang === 'fa' ? 'پیش‌کشیده (Pre-Tensioned)' : 'Pre-Tensioned (Bonded)'}
               </button>
               <button
-                type="button"
-                onClick={() => setPsMethod('post_tensioned')}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                  psMethod === 'post_tensioned'
-                    ? 'bg-sky-700 text-white border-sky-700'
-                    : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                }`}
-              >
+ type="button"
+ onClick={() => setPsMethod('post_tensioned')}
+ className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ psMethod === 'post_tensioned'
+ ? 'bg-sky-700 text-white border-sky-700'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                 {uiLang === 'fa' ? 'پس‌کشیده (Post-Tensioned)' : 'Post-Tensioned (Duct + Friction)'}
               </button>
             </div>

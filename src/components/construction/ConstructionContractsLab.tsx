@@ -497,26 +497,26 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
           {!embeddedInWorkshop && (
             <>
               <button
-                type="button"
-                onClick={handleToggleWs7}
-                className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                  ws7Done
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                    : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-                }`}
-              >
+ type="button"
+ onClick={handleToggleWs7}
+ className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+ ws7Done
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{ws7Done ? t('کارگاه ۷ تکمیل شد', 'WS 7 Done') : t('ثبت کارگاه ۷', 'Mark WS 7')}</span>
               </button>
               <button
-                type="button"
-                onClick={handleToggleWs8}
-                className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                  ws8Done
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                    : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
-                }`}
-              >
+ type="button"
+ onClick={handleToggleWs8}
+ className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+ ws8Done
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
+ }`}
+ >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{ws8Done ? t('کارگاه ۸ تکمیل شد', 'WS 8 Done') : t('ثبت کارگاه ۸', 'Mark WS 8')}</span>
               </button>
@@ -524,10 +524,10 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
           )}
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={onOpenCalculatorMode}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#D49A42]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer"
-            >
+ type="button"
+ onClick={onOpenCalculatorMode}
+ className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
             </button>
@@ -541,15 +541,15 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
           const active = activeTab === tb.id;
           return (
             <button
-              key={tb.id}
-              type="button"
-              onClick={() => setActiveTab(tb.id)}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722]'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tb.id}
+ type="button"
+ onClick={() => setActiveTab(tb.id)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               {uiLang === 'fa' ? tb.labelFa : tb.labelEn}
             </button>
           );
@@ -602,18 +602,18 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
-                  type="button"
-                  onClick={resetWs7}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] cursor-pointer"
-                >
+ type="button"
+ onClick={resetWs7}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] cursor-pointer"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{t('بازنشانی', 'Reset')}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={exportWs7Csv}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer"
-                >
+ type="button"
+ onClick={exportWs7Csv}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer"
+ >
                   <Download className="w-3.5 h-3.5" />
                   <span>{t('خروجی CSV مناقصه', 'Export Bid CSV')}</span>
                 </button>
@@ -838,17 +838,17 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                   },
                 ].map((opt) => (
                   <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setConflictChoice(opt.id)}
-                    className={`w-full text-start px-3 py-2 rounded-lg border cursor-pointer ${
-                      conflictChoice === opt.id
-                        ? opt.id === 'c48'
-                          ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 font-bold'
-                          : 'border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200'
-                        : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200'
-                    }`}
-                  >
+ key={opt.id}
+ type="button"
+ onClick={() => setConflictChoice(opt.id)}
+ className={`w-full text-start px-3 py-2 rounded-lg border cursor-pointer ${
+ conflictChoice === opt.id
+ ? opt.id === 'c48'
+ ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 font-bold'
+ : 'border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200'
+ }`}
+ >
                     {uiLang === 'fa' ? opt.fa : opt.en}
                   </button>
                 ))}
@@ -874,15 +874,15 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
           <div className="flex flex-wrap gap-2">
             {(['red', 'yellow', 'silver'] as const).map((k) => (
               <button
-                key={k}
-                type="button"
-                onClick={() => setFidicBook(k)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                  fidicBook === k
-                    ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'
-                }`}
-              >
+ key={k}
+ type="button"
+ onClick={() => setFidicBook(k)}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+ fidicBook === k
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'
+ }`}
+ >
                 {k === 'red' ? 'Red Book' : k === 'yellow' ? 'Yellow Book' : 'Silver Book (EPC)'}
               </button>
             ))}
@@ -1031,18 +1031,18 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
             </div>
             <div className="flex flex-wrap gap-2">
               <button
-                type="button"
-                onClick={resetWs8}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] cursor-pointer"
-              >
+ type="button"
+ onClick={resetWs8}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] cursor-pointer"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('بازنشانی سناریو', 'Reset')}</span>
               </button>
               <button
-                type="button"
-                onClick={exportWs8Csv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer"
-              >
+ type="button"
+ onClick={exportWs8Csv}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('خروجی CSV لایحه EOT', 'Export EOT Dossier CSV')}</span>
               </button>

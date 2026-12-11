@@ -295,15 +295,15 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
           <div className="inline-flex rounded-lg bg-[#0E263B] p-1 border border-white/15">
             {(['LRFD', 'ASD'] as CapstoneDesignMethod[]).map((m) => (
               <button
-                key={m}
-                type="button"
-                onClick={() => setMethod(m)}
-                className={`px-3 py-1 rounded-md text-xs font-bold transition-colors ${
-                  method === m
-                    ? 'bg-[#D49A42] text-[#173B59]'
-                    : 'text-slate-200 hover:text-white'
-                }`}
-              >
+ key={m}
+ type="button"
+ onClick={() => setMethod(m)}
+ className={`px-3 py-1 rounded-md text-xs font-bold transition-colors ${
+ method === m
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-slate-200 hover:text-white'
+ }`}
+ >
                 {m}
               </button>
             ))}
@@ -317,15 +317,15 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
           const isActive = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors border ${
-                isActive
-                  ? 'bg-[#173B59] text-white border-[#173B59]'
-                  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/25 hover:border-[#D49A42]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors border ${
+ isActive
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ }`}
+ >
               {tab.icon}
               <span>{isFa ? tab.labelFa : tab.labelEn}</span>
             </button>
@@ -341,24 +341,24 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(CATEGORY_LABELS) as ('all' | CapstoneCategory)[]).map((cat) => (
                 <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold border transition-colors ${
-                    categoryFilter === cat
-                      ? 'bg-[#D49A42] text-[#173B59] border-[#D49A42]'
-                      : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-[#647783]/25 hover:border-[#173B59]'
-                  }`}
-                >
+ key={cat}
+ type="button"
+ onClick={() => setCategoryFilter(cat)}
+ className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold border transition-colors ${
+ categoryFilter === cat
+ ? 'bg-[#0A6CFF] text-white border-[#5AA9FF]'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   {isFa ? CATEGORY_LABELS[cat].fa : CATEGORY_LABELS[cat].en}
                 </button>
               ))}
             </div>
             <button
-              type="button"
-              onClick={resetTab1}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#122333] border border-[#647783]/30 text-[#173B59] dark:text-slate-200 hover:border-[#D49A42]"
-            >
+ type="button"
+ onClick={resetTab1}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#122333] border border-[#647783]/30 text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60"
+ >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
             </button>
@@ -370,15 +370,15 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               const selected = p.id === projectId;
               return (
                 <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => selectProject(p.id)}
-                  className={`text-start p-2.5 rounded-xl border transition-colors ${
-                    selected
-                      ? 'bg-[#173B59] text-white border-[#173B59]'
-                      : 'bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 border-[#647783]/25 hover:border-[#D49A42]'
-                  }`}
-                >
+ key={p.id}
+ type="button"
+ onClick={() => selectProject(p.id)}
+ className={`text-start p-2.5 rounded-xl border transition-colors ${
+ selected
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums opacity-85">
                     <span>#{String(p.number).padStart(2, '0')} · T{p.topicNumber}</span>
                     <span>{p.recommendedProfileId}</span>
@@ -721,25 +721,25 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
           <div className="lg:col-span-4 bg-white dark:bg-[#122333] rounded-xl border border-[#647783]/25 p-4 space-y-4">
             <div className="grid grid-cols-2 gap-2">
               <button
-                type="button"
-                onClick={() => switchTypology('multistory_dual')}
-                className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
-                  typology === 'multistory_dual'
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
-                }`}
-              >
+ type="button"
+ onClick={() => switchTypology('multistory_dual')}
+ className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
+ typology === 'multistory_dual'
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
+ }`}
+ >
                 {isFa ? 'ساختمان چندطبقه (پروژه ۱۱)' : 'Multi-Story Building (P11)'}
               </button>
               <button
-                type="button"
-                onClick={() => switchTypology('industrial_shed_crane')}
-                className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
-                  typology === 'industrial_shed_crane'
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
-                }`}
-              >
+ type="button"
+ onClick={() => switchTypology('industrial_shed_crane')}
+ className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
+ typology === 'industrial_shed_crane'
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
+ }`}
+ >
                 {isFa ? 'سوله + جرثقیل (پروژه ۱۰)' : 'Portal Shed + Crane (P10)'}
               </button>
             </div>
@@ -847,15 +847,15 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               <div className="grid grid-cols-3 gap-1.5">
                 {(['light', 'balanced', 'heavy'] as const).map((tier) => (
                   <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setSizingTier(tier)}
-                    className={`py-1.5 rounded-md text-xs font-bold border ${
-                      sizingTier === tier
-                        ? 'bg-[#D49A42] text-[#173B59] border-[#D49A42]'
-                        : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
-                    }`}
-                  >
+ key={tier}
+ type="button"
+ onClick={() => setSizingTier(tier)}
+ className={`py-1.5 rounded-md text-xs font-bold border ${
+ sizingTier === tier
+ ? 'bg-[#0A6CFF] text-white border-[#5AA9FF]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
+ }`}
+ >
                     {tier === 'light'
                       ? isFa
                         ? 'سبک'
@@ -1040,24 +1040,24 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                 {isFa ? 'سناریوهای آماده ممیزی:' : 'Audit Presets:'}
               </span>
               <button
-                type="button"
-                onClick={() => applyTriplePreset('aligned')}
-                className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#173B59] text-white"
-              >
+ type="button"
+ onClick={() => applyTriplePreset('aligned')}
+ className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#0A6CFF] text-white"
+ >
                 {isFa ? 'مدل سالم (≤ ۵٪)' : 'Aligned Benchmark (≤ 5%)'}
               </button>
               <button
-                type="button"
-                onClick={() => applyTriplePreset('warning')}
-                className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#D49A42] text-[#173B59]"
-              >
+ type="button"
+ onClick={() => applyTriplePreset('warning')}
+ className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#0A6CFF] text-white"
+ >
                 {isFa ? 'اختلاف ناحیه صلب (۷٪)' : 'Rigid-Offset Drift (7%)'}
               </button>
               <button
-                type="button"
-                onClick={() => applyTriplePreset('fault')}
-                className="px-3 py-1.5 rounded-md text-xs font-bold bg-rose-700 text-white"
-              >
+ type="button"
+ onClick={() => applyTriplePreset('fault')}
+ className="px-3 py-1.5 rounded-md text-xs font-bold bg-rose-700 text-white"
+ >
                 {isFa ? 'خطای مدل‌سازی (> ۱۲٪)' : 'Modeling Error (> 12%)'}
               </button>
             </div>
@@ -1228,10 +1228,10 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                 </div>
               </div>
               <button
-                type="button"
-                onClick={handleCopySummary}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] text-white hover:bg-[#234F73]"
-              >
+ type="button"
+ onClick={handleCopySummary}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A6CFF] text-white hover:bg-[#005CE6]"
+ >
                 <Copy className="w-3.5 h-3.5" />
                 <span>
                   {copiedReport

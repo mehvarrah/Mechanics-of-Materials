@@ -406,10 +406,10 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
               </div>
 
               <button
-                type="button"
-                onClick={handleDownloadNotes}
-                className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition-colors cursor-pointer shrink-0"
-              >
+ type="button"
+ onClick={handleDownloadNotes}
+ className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition-colors cursor-pointer shrink-0"
+ >
                 <Download className="w-4 h-4" />
                 <span>{isEnOnly ? 'Download Summary (.txt)' : 'دانلود جزوه خلاصه (.txt)'}</span>
               </button>
@@ -492,35 +492,35 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 {/* Scope Switch */}
                 <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden text-xs font-bold">
                   <button
-                    type="button"
-                    onClick={() => {
-                      setFlashcardScope('chapter');
-                      setFlashcardIndex(0);
-                      setIsCardFlipped(false);
-                      setShowCardHint(false);
-                    }}
-                    className={`px-3 py-2 cursor-pointer transition-colors ${
-                      flashcardScope === 'chapter'
-                        ? 'bg-slate-900 dark:bg-teal-600 text-white'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
-                  >
+ type="button"
+ onClick={() => {
+ setFlashcardScope('chapter');
+ setFlashcardIndex(0);
+ setIsCardFlipped(false);
+ setShowCardHint(false);
+ }}
+ className={`px-3 py-2 cursor-pointer transition-colors ${
+ flashcardScope === 'chapter'
+ ? 'bg-slate-900 dark:bg-teal-600 text-white'
+ : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                     همین فصل ({pack.flashcards.length})
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setFlashcardScope('all');
-                      setFlashcardIndex(0);
-                      setIsCardFlipped(false);
-                      setShowCardHint(false);
-                    }}
-                    className={`px-3 py-2 cursor-pointer transition-colors ${
-                      flashcardScope === 'all'
-                        ? 'bg-slate-900 dark:bg-teal-600 text-white'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
-                  >
+ type="button"
+ onClick={() => {
+ setFlashcardScope('all');
+ setFlashcardIndex(0);
+ setIsCardFlipped(false);
+ setShowCardHint(false);
+ }}
+ className={`px-3 py-2 cursor-pointer transition-colors ${
+ flashcardScope === 'all'
+ ? 'bg-slate-900 dark:bg-teal-600 text-white'
+ : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                     کل کتاب چوپرا ({ALL_CHOPRA_FLASHCARDS.length})
                   </button>
                 </div>
@@ -532,20 +532,20 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                     const label = cat === 'all' ? 'همه دسته‌ها' : CATEGORY_META[cat].fa;
                     return (
                       <button
-                        key={cat}
-                        type="button"
-                        onClick={() => {
-                          setFlashcardCategory(cat);
-                          setFlashcardIndex(0);
-                          setIsCardFlipped(false);
-                          setShowCardHint(false);
-                        }}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-teal-600 border-teal-600 text-white'
-                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-400'
-                        }`}
-                      >
+ key={cat}
+ type="button"
+ onClick={() => {
+ setFlashcardCategory(cat);
+ setFlashcardIndex(0);
+ setIsCardFlipped(false);
+ setShowCardHint(false);
+ }}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+ active
+ ? 'bg-teal-600 border-teal-600 text-white'
+ : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-400'
+ }`}
+ >
                         {label}
                       </button>
                     );
@@ -558,11 +558,11 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                   تسلط در این دسته: {deckMasteredCount} / {activeDeck.length}
                 </span>
                 <button
-                  type="button"
-                  onClick={resetCurrentDeckProgress}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
-                  title="بازنشانی وضعیت مرور این دسته"
-                >
+ type="button"
+ onClick={resetCurrentDeckProgress}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
+ title="بازنشانی وضعیت مرور این دسته"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>بازنشانی</span>
                 </button>
@@ -626,10 +626,10 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 {!isCardFlipped && (
                   <div className="space-y-2">
                     <button
-                      type="button"
-                      onClick={() => setShowCardHint((v) => !v)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
-                    >
+ type="button"
+ onClick={() => setShowCardHint((v) => !v)}
+ className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+ >
                       <Lightbulb className="w-4 h-4" />
                       <span>{showCardHint ? 'پنهان‌کردن راهنما' : 'نمایش راهنما پیش از دیدن پاسخ'}</span>
                     </button>
@@ -662,28 +662,28 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <button
-                      type="button"
-                      disabled={safeCardIndex === 0}
-                      onClick={() => {
-                        setFlashcardIndex((i) => Math.max(0, i - 1));
-                        setIsCardFlipped(false);
-                        setShowCardHint(false);
-                      }}
-                      className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
-                    >
+ type="button"
+ disabled={safeCardIndex === 0}
+ onClick={() => {
+ setFlashcardIndex((i) => Math.max(0, i - 1));
+ setIsCardFlipped(false);
+ setShowCardHint(false);
+ }}
+ className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+ >
                       <ChevronRight className="w-4 h-4" />
                       <span>قبلی</span>
                     </button>
                     <button
-                      type="button"
-                      disabled={safeCardIndex >= activeDeck.length - 1}
-                      onClick={() => {
-                        setFlashcardIndex((i) => Math.min(activeDeck.length - 1, i + 1));
-                        setIsCardFlipped(false);
-                        setShowCardHint(false);
-                      }}
-                      className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
-                    >
+ type="button"
+ disabled={safeCardIndex >= activeDeck.length - 1}
+ onClick={() => {
+ setFlashcardIndex((i) => Math.min(activeDeck.length - 1, i + 1));
+ setIsCardFlipped(false);
+ setShowCardHint(false);
+ }}
+ className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+ >
                       <span>بعدی</span>
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -692,28 +692,28 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     {!isCardFlipped ? (
                       <button
-                        type="button"
-                        onClick={() => setIsCardFlipped(true)}
-                        className="min-h-[40px] inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer"
-                      >
+ type="button"
+ onClick={() => setIsCardFlipped(true)}
+ className="min-h-[40px] inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer"
+ >
                         <Eye className="w-4 h-4" />
                         <span>مشاهده پاسخ</span>
                       </button>
                     ) : (
                       <>
                         <button
-                          type="button"
-                          onClick={() => markFlashcard(currentCard.id, 'review')}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-200 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => markFlashcard(currentCard.id, 'review')}
+ className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-200 cursor-pointer"
+ >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>نیاز به مرور مجدد</span>
                         </button>
                         <button
-                          type="button"
-                          onClick={() => markFlashcard(currentCard.id, 'mastered')}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
-                        >
+ type="button"
+ onClick={() => markFlashcard(currentCard.id, 'mastered')}
+ className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+ >
                           <CheckCircle2 className="w-4 h-4" />
                           <span>تسلط یافتم ✓</span>
                         </button>
@@ -746,13 +746,13 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                   </span>
                   {chapterAnsweredCount > 0 && (
                     <button
-                      type="button"
-                      onClick={() => {
-                        setChapterAnswers({});
-                        setChapterHintsOpen({});
-                      }}
-                      className="text-slate-500 hover:text-rose-600 cursor-pointer inline-flex items-center gap-1"
-                    >
+ type="button"
+ onClick={() => {
+ setChapterAnswers({});
+ setChapterHintsOpen({});
+ }}
+ className="text-slate-500 hover:text-rose-600 cursor-pointer inline-flex items-center gap-1"
+ >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>تلاش مجدد</span>
                     </button>
@@ -781,12 +781,12 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                         </div>
                         {!isAnswered && (
                           <button
-                            type="button"
-                            onClick={() =>
-                              setChapterHintsOpen((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                            }
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
-                          >
+ type="button"
+ onClick={() =>
+ setChapterHintsOpen((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+ }
+ className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+ >
                             <HelpCircle className="w-3.5 h-3.5" />
                             <span>{hintOpen ? 'بستن راهنما' : 'راهنمای حل'}</span>
                           </button>
@@ -822,16 +822,16 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                           }
                           return (
                             <button
-                              key={optIdx}
-                              type="button"
-                              disabled={isAnswered}
-                              onClick={() =>
-                                setChapterAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                              }
-                              className={`min-h-[44px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-[background-color,border-color,color,box-shadow] flex items-start gap-2.5 ${
-                                isAnswered ? 'cursor-default' : 'cursor-pointer'
-                              } ${optionCls}`}
-                            >
+ key={optIdx}
+ type="button"
+ disabled={isAnswered}
+ onClick={() =>
+ setChapterAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+ }
+ className={`min-h-[44px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-[background-color,border-color,color,box-shadow] flex items-start gap-2.5 ${
+ isAnswered ? 'cursor-default' : 'cursor-pointer'
+ } ${optionCls}`}
+ >
                               <span className="font-mono-tabular text-[11px] font-bold w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-flex items-center justify-center shrink-0 mt-0.5">
                                 {['الف', 'ب', 'ج', 'د'][optIdx]}
                               </span>
@@ -882,38 +882,38 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 </h4>
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => {
-                      const totalSteps = pack.computationalProblem.stepsFa.length;
-                      if (revealedStepsCount < totalSteps) {
-                        setRevealedStepsCount((c) => c + 1);
-                      } else {
-                        setShowFinalStepAnswer(true);
-                      }
-                    }}
-                    disabled={showFinalStepAnswer}
-                    className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ const totalSteps = pack.computationalProblem.stepsFa.length;
+ if (revealedStepsCount < totalSteps) {
+ setRevealedStepsCount((c) => c + 1);
+ } else {
+ setShowFinalStepAnswer(true);
+ }
+ }}
+ disabled={showFinalStepAnswer}
+ className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 cursor-pointer"
+ >
                     {revealedStepsCount < pack.computationalProblem.stepsFa.length
                       ? `نمایش گام ${revealedStepsCount + 1} از ${pack.computationalProblem.stepsFa.length}`
                       : 'نمایش پاسخ نهایی'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      const allShown =
-                        revealedStepsCount >= pack.computationalProblem.stepsFa.length &&
-                        showFinalStepAnswer;
-                      if (allShown) {
-                        setRevealedStepsCount(0);
-                        setShowFinalStepAnswer(false);
-                      } else {
-                        setRevealedStepsCount(pack.computationalProblem.stepsFa.length);
-                        setShowFinalStepAnswer(true);
-                      }
-                    }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-300 dark:border-indigo-700 text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ const allShown =
+ revealedStepsCount >= pack.computationalProblem.stepsFa.length &&
+ showFinalStepAnswer;
+ if (allShown) {
+ setRevealedStepsCount(0);
+ setShowFinalStepAnswer(false);
+ } else {
+ setRevealedStepsCount(pack.computationalProblem.stepsFa.length);
+ setShowFinalStepAnswer(true);
+ }
+ }}
+ className="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-300 dark:border-indigo-700 text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 cursor-pointer"
+ >
                     {revealedStepsCount >= pack.computationalProblem.stepsFa.length && showFinalStepAnswer
                       ? 'بستن حل'
                       : 'نمایش حل کامل'}
@@ -963,18 +963,18 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => setShowEssayKeyPoints((v) => !v)}
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setShowEssayKeyPoints((v) => !v)}
+ className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 cursor-pointer"
+ >
                   <Lightbulb className="w-3.5 h-3.5" />
                   <span>{showEssayKeyPoints ? 'پنهان‌کردن نکات کلیدی' : 'نکات کلیدی نمره‌آور'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setShowEssayModel((v) => !v)}
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-teal-600 text-white cursor-pointer"
-                >
+ type="button"
+ onClick={() => setShowEssayModel((v) => !v)}
+ className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-teal-600 text-white cursor-pointer"
+ >
                   {showEssayModel ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   <span>{showEssayModel ? 'پنهان‌کردن پاسخ نمونه' : 'مشاهده پاسخ تشریحی نمونه'}</span>
                 </button>
@@ -1025,15 +1025,15 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 const best = examBestScores[`${card.id}:${examDifficulty}`] ?? examBestScores[`${card.id}:all`];
                 return (
                   <button
-                    key={card.id}
-                    type="button"
-                    onClick={() => handleSelectExam(card.id)}
-                    className={`text-start p-3.5 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col justify-between gap-2 ${
-                      isSelected
-                        ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/35 ring-1 ring-teal-500'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0e1c2a] hover:border-teal-400'
-                    }`}
-                  >
+ key={card.id}
+ type="button"
+ onClick={() => handleSelectExam(card.id)}
+ className={`text-start p-3.5 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col justify-between gap-2 ${
+ isSelected
+ ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/35 ring-1 ring-teal-500'
+ : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0e1c2a] hover:border-teal-400'
+ }`}
+ >
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
@@ -1066,19 +1066,19 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                   const label = diff === 'all' ? 'همه سطوح' : DIFFICULTY_META[diff].fa;
                   return (
                     <button
-                      key={diff}
-                      type="button"
-                      onClick={() => {
-                        setExamDifficulty(diff);
-                        setExamSelections({});
-                        setExamSubmitted(false);
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-slate-900 dark:bg-teal-600 border-slate-900 dark:border-teal-600 text-white'
-                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
+ key={diff}
+ type="button"
+ onClick={() => {
+ setExamDifficulty(diff);
+ setExamSelections({});
+ setExamSubmitted(false);
+ }}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
+ active
+ ? 'bg-slate-900 dark:bg-teal-600 border-slate-900 dark:border-teal-600 text-white'
+ : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                       {label}
                     </button>
                   );
@@ -1091,23 +1091,23 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                 </span>
                 {!examSubmitted ? (
                   <button
-                    type="button"
-                    disabled={activeExamQuestions.length === 0 || examAnsweredCount === 0}
-                    onClick={handleSubmitExam}
-                    className="min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-40 cursor-pointer"
-                  >
+ type="button"
+ disabled={activeExamQuestions.length === 0 || examAnsweredCount === 0}
+ onClick={handleSubmitExam}
+ className="min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-40 cursor-pointer"
+ >
                     ثبت و تصحیح آزمون
                   </button>
                 ) : (
                   <button
-                    type="button"
-                    onClick={() => {
-                      setExamSelections({});
-                      setExamHintsOpen({});
-                      setExamSubmitted(false);
-                    }}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-700 text-white cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setExamSelections({});
+ setExamHintsOpen({});
+ setExamSubmitted(false);
+ }}
+ className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-700 text-white cursor-pointer"
+ >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>آزمون مجدد</span>
                   </button>
@@ -1172,12 +1172,12 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
                         </div>
                         {!examSubmitted && (
                           <button
-                            type="button"
-                            onClick={() =>
-                              setExamHintsOpen((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                            }
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
-                          >
+ type="button"
+ onClick={() =>
+ setExamHintsOpen((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+ }
+ className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+ >
                             <HelpCircle className="w-3.5 h-3.5" />
                             <span>{hintOpen ? 'بستن راهنما' : 'راهنما'}</span>
                           </button>
@@ -1217,16 +1217,16 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
 
                           return (
                             <button
-                              key={optIdx}
-                              type="button"
-                              disabled={examSubmitted}
-                              onClick={() =>
-                                setExamSelections((prev) => ({ ...prev, [q.id]: optIdx }))
-                              }
-                              className={`min-h-[42px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-[background-color,border-color,color,box-shadow] flex items-start gap-2 ${
-                                examSubmitted ? 'cursor-default' : 'cursor-pointer'
-                              } ${cls}`}
-                            >
+ key={optIdx}
+ type="button"
+ disabled={examSubmitted}
+ onClick={() =>
+ setExamSelections((prev) => ({ ...prev, [q.id]: optIdx }))
+ }
+ className={`min-h-[42px] text-start p-3 rounded-xl border text-xs sm:text-sm leading-6 transition-[background-color,border-color,color,box-shadow] flex items-start gap-2 ${
+ examSubmitted ? 'cursor-default' : 'cursor-pointer'
+ } ${cls}`}
+ >
                               <span className="font-mono-tabular text-[11px] font-bold w-5 h-5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 inline-flex items-center justify-center shrink-0 mt-0.5">
                                 {['الف', 'ب', 'ج', 'د'][optIdx]}
                               </span>
@@ -1266,11 +1266,11 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
             {!examSubmitted && activeExamQuestions.length > 3 && (
               <div className="flex justify-end pt-2">
                 <button
-                  type="button"
-                  disabled={examAnsweredCount === 0}
-                  onClick={handleSubmitExam}
-                  className="min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-40 cursor-pointer"
-                >
+ type="button"
+ disabled={examAnsweredCount === 0}
+ onClick={handleSubmitExam}
+ className="min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-40 cursor-pointer"
+ >
                   ثبت و تصحیح آزمون ({examAnsweredCount} از {activeExamQuestions.length})
                 </button>
               </div>

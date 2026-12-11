@@ -652,15 +652,15 @@ export const AdvancedTopicsView: React.FC<{
             const active = item.id === selectedId;
             return (
               <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedId(item.id)}
-                className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] text-white font-semibold dark:bg-[#1B466A]'
-                    : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
-                }`}
-              >
+ key={item.id}
+ type="button"
+ onClick={() => setSelectedId(item.id)}
+ className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] text-white font-semibold dark:bg-[#0A6CFF]'
+ : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
+ }`}
+ >
                 <span
                   className={`font-mono-tabular text-[11px] shrink-0 ${
                     active ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'
@@ -1208,13 +1208,13 @@ export const AdvancedTopicsView: React.FC<{
                       <div className="flex gap-1">
                         {[0.5, 0.7, 1.0, 2.0].map((kVal) => (
                           <button
-                            key={kVal}
-                            type="button"
-                            onClick={() => setColK(kVal)}
-                            className={`flex-1 py-1.5 rounded text-[11px] font-mono-tabular cursor-pointer ${
-                              colK === kVal ? 'bg-teal-700 text-white font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                            }`}
-                          >
+ key={kVal}
+ type="button"
+ onClick={() => setColK(kVal)}
+ className={`flex-1 py-1.5 rounded text-[11px] font-mono-tabular cursor-pointer ${
+ colK === kVal ? 'bg-teal-700 text-white font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                             K={kVal}
                           </button>
                         ))}

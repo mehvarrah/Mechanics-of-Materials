@@ -85,15 +85,15 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
               const active = tierFilter === t.id;
               return (
                 <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTierFilter(t.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
+ key={t.id}
+ type="button"
+ onClick={() => setTierFilter(t.id)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                   {isEnOnly ? t.en : t.fa}
                 </button>
               );

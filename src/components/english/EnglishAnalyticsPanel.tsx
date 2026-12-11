@@ -234,15 +234,15 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
             <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D1C29]">
               {DAILY_GOAL_OPTIONS.map((goal) => (
                 <button
-                  key={goal}
-                  type="button"
-                  onClick={() => onChangeDailyGoalXp(goal)}
-                  className={`px-2.5 py-1 rounded-md font-mono font-semibold cursor-pointer ${
-                    learner.dailyGoalXp === goal
-                      ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+ key={goal}
+ type="button"
+ onClick={() => onChangeDailyGoalXp(goal)}
+ className={`px-2.5 py-1 rounded-md font-mono font-semibold cursor-pointer ${
+ learner.dailyGoalXp === goal
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300'
+ }`}
+ >
                   {goal}
                 </button>
               ))}
@@ -281,10 +281,10 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
                   </p>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => onNavigateTab(act.targetTab)}
-                  className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1E4B70] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-                >
+ type="button"
+ onClick={() => onNavigateTab(act.targetTab)}
+ className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+ >
                   {isEnOnly ? 'Start' : 'شروع'}
                 </button>
               </div>

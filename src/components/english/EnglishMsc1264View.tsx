@@ -183,23 +183,23 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
             ] as const
           ).map((tab) => (
             <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={subTab === tab.id}
-              onClick={() => {
-                setSubTab(tab.id);
-                if (tab.id !== 'mock_exams') {
-                  setActiveExamId(null);
-                  setEvaluation(null);
-                }
-              }}
-              className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                subTab === tab.id
-                  ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ role="tab"
+ aria-selected={subTab === tab.id}
+ onClick={() => {
+ setSubTab(tab.id);
+ if (tab.id !== 'mock_exams') {
+ setActiveExamId(null);
+ setEvaluation(null);
+ }
+ }}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+ subTab === tab.id
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+ }`}
+ >
               {tab.icon}
               <span>{isEnOnly ? tab.en : tab.fa}</span>
             </button>
@@ -253,10 +253,10 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
                   <span>{isEnOnly ? 'Enable Practice Timer' : 'فعال‌سازی تایمر تمرین'}</span>
                 </label>
                 <button
-                  type="button"
-                  onClick={() => startExam(exam)}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => startExam(exam)}
+ className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+ >
                   <Play className="w-3.5 h-3.5" />
                   <span>{isEnOnly ? 'Start Mock Exam' : 'شروع آزمون شبیه‌ساز'}</span>
                 </button>
@@ -302,18 +302,18 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
               )}
 
               <button
-                type="button"
-                onClick={() => setActiveExamId(null)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setActiveExamId(null)}
+ className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+ >
                 {isEnOnly ? 'Exit' : 'خروج'}
               </button>
 
               <button
-                type="button"
-                onClick={handleFinishExam}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-              >
+ type="button"
+ onClick={handleFinishExam}
+ className="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
+ >
                 {isEnOnly ? 'Submit & Grade' : 'پایان و تصحیح آزمون'}
               </button>
             </div>
@@ -327,17 +327,17 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
                 const isCurrent = idx === currentIdx;
                 return (
                   <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => setCurrentIdx(idx)}
-                    className={`w-9 h-9 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors ${
-                      isCurrent
-                        ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                        : isAnswered
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                          : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
+ key={q.id}
+ type="button"
+ onClick={() => setCurrentIdx(idx)}
+ className={`w-9 h-9 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors ${
+ isCurrent
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : isAnswered
+ ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+ : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300'
+ }`}
+ >
                     {idx + 1}
                   </button>
                 );
@@ -391,16 +391,16 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
                     const isPicked = selected === oIdx;
                     return (
                       <button
-                        key={oIdx}
-                        type="button"
-                        dir="ltr"
-                        onClick={() => handleSelectOption(q.id, oIdx)}
-                        className={`w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-start gap-3 ${
-                          isPicked
-                            ? 'border-[#173B59] bg-[#173B59]/10 text-[#173B59] dark:border-[#E1AE5F] dark:bg-[#E1AE5F]/15 dark:text-[#E1AE5F]'
-                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-                        }`}
-                      >
+ key={oIdx}
+ type="button"
+ dir="ltr"
+ onClick={() => handleSelectOption(q.id, oIdx)}
+ className={`w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-start gap-3 ${
+ isPicked
+ ? 'border-[#173B59] bg-[#0A6CFF]/10 text-[#0A6CFF] dark:border-[#5AA9FF] dark:bg-[#0A6CFF]/15 dark:text-[#E1AE5F]'
+ : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                         <span className="font-mono font-bold shrink-0">
                           {String.fromCharCode(65 + oIdx)}.
                         </span>
@@ -412,30 +412,30 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
                   <button
-                    type="button"
-                    disabled={currentIdx === 0}
-                    onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                    className="min-h-[38px] px-4 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
-                  >
+ type="button"
+ disabled={currentIdx === 0}
+ onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+ className="min-h-[38px] px-4 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+ >
                     {isEnOnly ? 'Previous' : 'سؤال قبلی'}
                   </button>
 
                   {currentIdx < activeExam.questions.length - 1 ? (
                     <button
-                      type="button"
-                      onClick={() =>
-                        setCurrentIdx((i) => Math.min(activeExam.questions.length - 1, i + 1))
-                      }
-                      className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-xs font-bold cursor-pointer"
-                    >
+ type="button"
+ onClick={() =>
+ setCurrentIdx((i) => Math.min(activeExam.questions.length - 1, i + 1))
+ }
+ className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-bold cursor-pointer"
+ >
                       {isEnOnly ? 'Next Question' : 'سؤال بعدی'}
                     </button>
                   ) : (
                     <button
-                      type="button"
-                      onClick={handleFinishExam}
-                      className="min-h-[38px] px-5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                    >
+ type="button"
+ onClick={handleFinishExam}
+ className="min-h-[38px] px-5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
+ >
                       {isEnOnly ? 'Submit & Grade Exam' : 'ثبت نهایی و دریافت کارنامه'}
                     </button>
                   )}
@@ -465,31 +465,31 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 {evaluation.missedQuestions.length > 0 && (
                   <button
-                    type="button"
-                    onClick={onOpenReviewStudio}
-                    className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/60 text-xs font-bold text-[#9A6A1D] dark:text-[#E1AE5F] cursor-pointer"
-                  >
+ type="button"
+ onClick={onOpenReviewStudio}
+ className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/60 text-xs font-bold text-[#9A6A1D] dark:text-[#E1AE5F] cursor-pointer"
+ >
                     {isEnOnly
                       ? `Review ${evaluation.missedQuestions.length} Logged Mistakes`
                       : `مرور ${evaluation.missedQuestions.length} خطای ثبت‌شده در دفترچه`}
                   </button>
                 )}
                 <button
-                  type="button"
-                  onClick={() => startExam(activeExam)}
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
-                >
+ type="button"
+ onClick={() => startExam(activeExam)}
+ className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isEnOnly ? 'Retake' : 'تکرار آزمون'}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setActiveExamId(null);
-                    setEvaluation(null);
-                  }}
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#173B59] text-white text-xs font-bold cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setActiveExamId(null);
+ setEvaluation(null);
+ }}
+ className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#0A6CFF] text-white text-xs font-bold cursor-pointer"
+ >
                   {isEnOnly ? 'All Mock Exams' : 'بازگشت به فهرست آزمون‌ها'}
                 </button>
               </div>
@@ -698,10 +698,10 @@ export const EnglishMsc1264View: React.FC<EnglishMsc1264ViewProps> = ({
                     </span>
                   )}
                   <button
-                    type="button"
-                    onClick={() => onOpenLesson(mod.linkedLessonId)}
-                    className="text-[#173B59] dark:text-[#7DB4DD] font-bold hover:underline cursor-pointer"
-                  >
+ type="button"
+ onClick={() => onOpenLesson(mod.linkedLessonId)}
+ className="text-[#173B59] dark:text-[#7DB4DD] font-bold hover:underline cursor-pointer"
+ >
                     {isEnOnly ? 'Open Related Lesson' : 'مطالعه درس مرتبط'}
                   </button>
                 </div>

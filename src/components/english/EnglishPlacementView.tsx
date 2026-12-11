@@ -101,17 +101,17 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
 
             <div className="flex flex-wrap items-center gap-2.5">
               <button
-                type="button"
-                onClick={onJumpToSkillTree}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
-              >
+ type="button"
+ onClick={onJumpToSkillTree}
+ className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+ >
                 {isEnOnly ? 'Open Skill Tree' : 'مشاهده مسیر در نقشه مهارت‌ها'}
               </button>
               <button
-                type="button"
-                onClick={() => setShowReview((v) => !v)}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
-              >
+ type="button"
+ onClick={() => setShowReview((v) => !v)}
+ className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
+ >
                 {showReview
                   ? isEnOnly
                     ? 'Hide Answer Explanations'
@@ -121,10 +121,10 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
                     : 'مشاهده پاسخ‌نامه تشریحی'}
               </button>
               <button
-                type="button"
-                onClick={handleStartRetake}
-                className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-              >
+ type="button"
+ onClick={handleStartRetake}
+ className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+ >
                 <RotateCcw className="w-4 h-4" />
                 <span>{isEnOnly ? 'Retake' : 'آزمون مجدد'}</span>
               </button>
@@ -273,16 +273,16 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
                 </legend>
                 {speechReady && (
                   <button
-                    type="button"
-                    onClick={() =>
-                      speakEnglish(
-                        q.passageEn ? `${q.passageEn} ${q.promptEn}` : q.promptEn,
-                        { accent, rate: speechRate }
-                      )
-                    }
-                    aria-label={`Listen to question ${idx + 1}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#173B59] dark:text-[#7DB4DD] hover:underline cursor-pointer"
-                  >
+ type="button"
+ onClick={() =>
+ speakEnglish(
+ q.passageEn ? `${q.passageEn} ${q.promptEn}` : q.promptEn,
+ { accent, rate: speechRate }
+ )
+ }
+ aria-label={`Listen to question ${idx + 1}`}
+ className="inline-flex items-center gap-1.5 text-xs font-medium text-[#173B59] dark:text-[#7DB4DD] hover:underline cursor-pointer"
+ >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>{isEnOnly ? 'Listen' : 'شنیدن متن'}</span>
                   </button>
@@ -310,16 +310,16 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
                   const isActive = selected === optIdx;
                   return (
                     <button
-                      key={optIdx}
-                      type="button"
-                      onClick={() => handleSelectOption(q.id, optIdx)}
-                      aria-pressed={isActive}
-                      className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#E1AE5F] dark:text-[#0B1C2C] dark:border-[#E1AE5F] font-semibold'
-                          : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]'
-                      }`}
-                    >
+ key={optIdx}
+ type="button"
+ onClick={() => handleSelectOption(q.id, optIdx)}
+ aria-pressed={isActive}
+ className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors cursor-pointer ${
+ isActive
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF] font-semibold'
+ : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                       <span className="font-mono text-xs opacity-75 mr-2">
                         {String.fromCharCode(65 + optIdx)}.
                       </span>
@@ -344,15 +344,15 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
               : `لطفاً پیش از ثبت نهایی، به ${totalCount - answeredCount} سؤال باقی‌مانده پاسخ دهید.`}
         </p>
         <button
-          type="button"
-          disabled={!canSubmit}
-          onClick={handleSubmit}
-          className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
-            canSubmit
-              ? 'bg-[#173B59] hover:bg-[#1E4B70] text-white cursor-pointer'
-              : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-          }`}
-        >
+ type="button"
+ disabled={!canSubmit}
+ onClick={handleSubmit}
+ className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
+ canSubmit
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+ }`}
+ >
           {isEnOnly ? 'Calculate CEFR Level' : 'ثبت و محاسبه سطح CEFR'}
         </button>
       </div>

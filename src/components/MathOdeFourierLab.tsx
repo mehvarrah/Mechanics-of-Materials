@@ -182,15 +182,15 @@ export const MathOdeFourierLab: React.FC<MathOdeFourierLabProps> = ({
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  active
-                    ? 'bg-[#173B59] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+ active
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
               </button>
@@ -208,15 +208,15 @@ export const MathOdeFourierLab: React.FC<MathOdeFourierLabProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {ODE_SLOPE_PRESETS.map((p) => (
               <button
-                key={p.id}
-                type="button"
-                onClick={() => handleSelectOdePreset(p.id)}
-                className={`text-start p-3 rounded-xl border text-xs transition-colors cursor-pointer ${
-                  odePresetId === p.id
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#D49A42]'
-                }`}
-              >
+ key={p.id}
+ type="button"
+ onClick={() => handleSelectOdePreset(p.id)}
+ className={`text-start p-3 rounded-xl border text-xs transition-colors cursor-pointer ${
+ odePresetId === p.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                 <div className="font-bold leading-snug">
                   {uiLang === 'fa' ? p.titleFa : p.titleEn}
                 </div>
@@ -436,10 +436,10 @@ export const MathOdeFourierLab: React.FC<MathOdeFourierLabProps> = ({
           {/* Step-by-step Analytical Solution Toggle */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 space-y-2">
             <button
-              type="button"
-              onClick={() => setShowSteps((s) => !s)}
-              className="w-full flex items-center justify-between text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
-            >
+ type="button"
+ onClick={() => setShowSteps((s) => !s)}
+ className="w-full flex items-center justify-between text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+ >
               <span>{t('نمایش جواب تحلیلی بسته و سؤالات هدایتگر آزمایشگاه ۶', 'Show Closed-Form Analytical Solution & Guiding Questions (Lab 6)')}</span>
               {showSteps ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
@@ -490,21 +490,21 @@ export const MathOdeFourierLab: React.FC<MathOdeFourierLabProps> = ({
 
             <div className="flex items-center gap-1.5">
               <button
-                type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                className="min-h-[32px] px-3 py-1 rounded-lg text-xs font-bold bg-[#173B59] hover:bg-[#102B42] text-white inline-flex items-center gap-1 cursor-pointer"
-              >
+ type="button"
+ onClick={() => setIsPlaying((p) => !p)}
+ className="min-h-[32px] px-3 py-1 rounded-lg text-xs font-bold bg-[#0A6CFF] hover:bg-[#005CE6] text-white inline-flex items-center gap-1 cursor-pointer"
+ >
                 {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 <span>{isPlaying ? t('توقف', 'Pause') : t('شروع انیمیشن', 'Play')}</span>
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setAnimTime(0);
-                }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setIsPlaying(false);
+ setAnimTime(0);
+ }}
+ className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('بازنشانی', 'Reset')}</span>
               </button>
@@ -523,15 +523,15 @@ export const MathOdeFourierLab: React.FC<MathOdeFourierLabProps> = ({
                   { z: 1.6, fa: 'فوق‌بحرانی', en: 'Overdamped' },
                 ].map((pr) => (
                   <button
-                    key={pr.z}
-                    type="button"
-                    onClick={() => setZeta(pr.z)}
-                    className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
-                      Math.abs(zeta - pr.z) < 0.015
-                        ? 'bg-[#173B59] text-white border-[#173B59]'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={pr.z}
+ type="button"
+ onClick={() => setZeta(pr.z)}
+ className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+ Math.abs(zeta - pr.z) < 0.015
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? pr.fa : pr.en}
                   </button>
                 ))}
@@ -752,15 +752,15 @@ export const MathOdeFourierLab: React.FC<MathOdeFourierLabProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {FOURIER_WAVE_PRESETS.map((w) => (
               <button
-                key={w.id}
-                type="button"
-                onClick={() => setWaveId(w.id)}
-                className={`text-start p-3 rounded-xl border text-xs transition-colors cursor-pointer ${
-                  waveId === w.id
-                    ? 'bg-[#173B59] text-white border-[#173B59]'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#D49A42]'
-                }`}
-              >
+ key={w.id}
+ type="button"
+ onClick={() => setWaveId(w.id)}
+ className={`text-start p-3 rounded-xl border text-xs transition-colors cursor-pointer ${
+ waveId === w.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0A6CFF]/60'
+ }`}
+ >
                 <div className="font-bold leading-snug">
                   {uiLang === 'fa' ? w.titleFa : w.titleEn}
                 </div>

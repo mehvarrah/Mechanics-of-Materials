@@ -411,23 +411,23 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {onOpenCalculatorMode && (
             <button
-              type="button"
-              onClick={onOpenCalculatorMode}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#D49A42]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
-            >
+ type="button"
+ onClick={onOpenCalculatorMode}
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span>{t('آزمایشگاه متره بتن و میلگرد', 'Open Take-Off Lab')}</span>
             </button>
           )}
           <button
-            type="button"
-            onClick={handleToggleWorkshopDone}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-              wsDone
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
-            }`}
-          >
+ type="button"
+ onClick={handleToggleWorkshopDone}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+ wsDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white'
+ }`}
+ >
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>
               {wsDone
@@ -444,15 +444,15 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
           const isActive = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                isActive
-                  ? 'bg-[#173B59] text-white dark:bg-[#D49A42] dark:text-[#0B1722] shadow-xs'
-                  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ isActive
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white shadow-xs'
+ : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
               {uiLang === 'fa' ? tab.labelFa : tab.labelEn}
             </button>
           );
@@ -473,36 +473,36 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => setLayerStruct((v) => !v)}
-                  className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
-                    layerStruct
-                      ? 'border-sky-600/40 bg-sky-500/10 text-sky-800 dark:text-sky-300'
-                      : 'border-[#647783]/25 text-[#647783]'
-                  }`}
-                >
+ type="button"
+ onClick={() => setLayerStruct((v) => !v)}
+ className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+ layerStruct
+ ? 'border-sky-600/40 bg-sky-500/10 text-sky-800 dark:text-sky-300'
+ : 'border-[#647783]/25 text-[#647783]'
+ }`}
+ >
                   {t('لایه سازه (S)', 'Structural (S)')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setLayerArch((v) => !v)}
-                  className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
-                    layerArch
-                      ? 'border-amber-600/40 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-[#647783]/25 text-[#647783]'
-                  }`}
-                >
+ type="button"
+ onClick={() => setLayerArch((v) => !v)}
+ className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+ layerArch
+ ? 'border-amber-600/40 bg-[#0A6CFF] hover:bg-[#005CE6]/10 text-amber-800 dark:text-amber-300'
+ : 'border-[#647783]/25 text-[#647783]'
+ }`}
+ >
                   {t('لایه معماری (A)', 'Arch (A)')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setLayerMep((v) => !v)}
-                  className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
-                    layerMep
-                      ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-[#647783]/25 text-[#647783]'
-                  }`}
-                >
+ type="button"
+ onClick={() => setLayerMep((v) => !v)}
+ className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+ layerMep
+ ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+ : 'border-[#647783]/25 text-[#647783]'
+ }`}
+ >
                   {t('تأسیسات (MEP)', 'MEP Layer')}
                 </button>
               </div>
@@ -623,36 +623,36 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
               <span>{t('کلیک روی نقاط خطای پلان برای ممیزی هماهنگی:', 'Click plan hotspots to inspect coordination rules:')}</span>
               <button
-                type="button"
-                onClick={() => setSelectedClashPoint('beam_sleeve')}
-                className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
-                  selectedClashPoint === 'beam_sleeve'
-                    ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'border-[#647783]/25'
-                }`}
-              >
+ type="button"
+ onClick={() => setSelectedClashPoint('beam_sleeve')}
+ className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
+ selectedClashPoint === 'beam_sleeve'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25'
+ }`}
+ >
                 {t('تداخل غلاف MEP در تیر', 'Beam MEP Sleeve')}
               </button>
               <button
-                type="button"
-                onClick={() => setSelectedClashPoint('window_lintel')}
-                className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
-                  selectedClashPoint === 'window_lintel'
-                    ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'border-[#647783]/25'
-                }`}
-              >
+ type="button"
+ onClick={() => setSelectedClashPoint('window_lintel')}
+ className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
+ selectedClashPoint === 'window_lintel'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25'
+ }`}
+ >
                 {t('بازشو W1 و نعل‌درگاه', 'Window W1 & Lintel')}
               </button>
               <button
-                type="button"
-                onClick={() => setSelectedClashPoint('footing_pad')}
-                className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
-                  selectedClashPoint === 'footing_pad'
-                    ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                    : 'border-[#647783]/25'
-                }`}
-              >
+ type="button"
+ onClick={() => setSelectedClashPoint('footing_pad')}
+ className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
+ selectedClashPoint === 'footing_pad'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25'
+ }`}
+ >
                 {t('همپوشانی پی و ستون', 'Footing–Column Datum')}
               </button>
             </div>
@@ -1168,29 +1168,29 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
                         <button
-                          type="button"
-                          onClick={() =>
-                            setAuditedCases((prev) => ({ ...prev, [dc.id]: 'flagged_error' }))
-                          }
-                          className={`flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                            choice === 'flagged_error'
-                              ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                              : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
-                          }`}
-                        >
+ type="button"
+ onClick={() =>
+ setAuditedCases((prev) => ({ ...prev, [dc.id]: 'flagged_error' }))
+ }
+ className={`flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+ choice === 'flagged_error'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
+ }`}
+ >
                           {t('مغایرت دارد', 'Has Error')}
                         </button>
                         <button
-                          type="button"
-                          onClick={() =>
-                            setAuditedCases((prev) => ({ ...prev, [dc.id]: 'marked_ok' }))
-                          }
-                          className={`flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                            choice === 'marked_ok'
-                              ? 'border-[#173B59] bg-[#173B59] text-white dark:border-[#D49A42] dark:bg-[#D49A42] dark:text-[#0B1722]'
-                              : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
-                          }`}
-                        >
+ type="button"
+ onClick={() =>
+ setAuditedCases((prev) => ({ ...prev, [dc.id]: 'marked_ok' }))
+ }
+ className={`flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+ choice === 'marked_ok'
+ ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
+ }`}
+ >
                           {t('سالم است', 'Verified OK')}
                         </button>
                       </div>

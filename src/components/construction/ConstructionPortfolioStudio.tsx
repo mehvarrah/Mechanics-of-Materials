@@ -289,18 +289,18 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            type="button"
-            onClick={handleExportMarkdownDossier}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs sm:text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
-          >
+ type="button"
+ onClick={handleExportMarkdownDossier}
+ className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
+ >
             <Download className="w-4 h-4 shrink-0" />
             <span>{t('خروجی پرونده (.md)', 'Export Dossier (.md)')}</span>
           </button>
           <button
-            type="button"
-            onClick={handleExportJsonBackup}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#D49A42] text-[#173B59] dark:text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors whitespace-nowrap"
-          >
+ type="button"
+ onClick={handleExportJsonBackup}
+ className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors whitespace-nowrap"
+ >
             <FileCode2 className="w-4 h-4 shrink-0" />
             <span>{t('پشتیبان JSON', 'JSON Backup')}</span>
           </button>
@@ -314,10 +314,10 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
             <span>{exportNotice}</span>
           </div>
           <button
-            type="button"
-            onClick={() => setExportNotice(null)}
-            className="text-xs underline cursor-pointer shrink-0"
-          >
+ type="button"
+ onClick={() => setExportNotice(null)}
+ className="text-xs underline cursor-pointer shrink-0"
+ >
             {t('بستن', 'Dismiss')}
           </button>
         </div>
@@ -397,15 +397,15 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
             ).length;
             return (
               <button
-                key={cap.id}
-                type="button"
-                onClick={() => setSelectedCapstoneId(cap.id)}
-                className={`text-start rounded-xl border p-4 transition-colors cursor-pointer space-y-1.5 ${
-                  selected
-                    ? 'border-[#173B59] dark:border-[#D49A42] bg-[#173B59] text-white'
-                    : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                }`}
-              >
+ key={cap.id}
+ type="button"
+ onClick={() => setSelectedCapstoneId(cap.id)}
+ className={`text-start rounded-xl border p-4 transition-colors cursor-pointer space-y-1.5 ${
+ selected
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                 <div
                   className={`flex items-center justify-between text-xs font-mono-tabular ${
                     selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'
@@ -473,15 +473,15 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                     const wsDone = snapshot.completedWorkshopIds.includes(ws.id);
                     return (
                       <button
-                        key={ws.id}
-                        type="button"
-                        onClick={() => onOpenWorkshop(ws.id)}
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                          wsDone
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'border-[#173B59]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42]'
-                        }`}
-                      >
+ key={ws.id}
+ type="button"
+ onClick={() => onOpenWorkshop(ws.id)}
+ className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+ wsDone
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#173B59]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                         {t(`کارگاه ${ws.num}`, `WS ${ws.num}`)}
                         {wsDone ? ' ✓' : ''}
                       </button>
@@ -534,14 +534,14 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
-                      type="button"
-                      onClick={() => toggleFac10CapstoneStep(step.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                        checked
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                          : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                      }`}
-                    >
+ type="button"
+ onClick={() => toggleFac10CapstoneStep(step.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+ checked
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {checked
@@ -551,20 +551,20 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                     </button>
 
                     <button
-                      type="button"
-                      onClick={() => onOpenWorkshop(step.workshopId)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs font-semibold cursor-pointer whitespace-nowrap"
-                    >
+ type="button"
+ onClick={() => onOpenWorkshop(step.workshopId)}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+ >
                       <span>{t('اجرای کارگاه', 'Open Workshop')}</span>
                       <DirArrow className="w-3.5 h-3.5 shrink-0" />
                     </button>
 
                     {lessonAvailable && (
                       <button
-                        type="button"
-                        onClick={() => onOpenLesson(step.lessonId)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
-                      >
+ type="button"
+ onClick={() => onOpenLesson(step.lessonId)}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ >
                         <BookOpen className="w-3.5 h-3.5 shrink-0" />
                         <span>{t('درسنامه', 'Lesson')}</span>
                       </button>
@@ -572,10 +572,10 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
 
                     {step.calculatorMode && (
                       <button
-                        type="button"
-                        onClick={() => onOpenCalculatorMode(step.calculatorMode)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:border-[#D49A42] cursor-pointer whitespace-nowrap"
-                      >
+ type="button"
+ onClick={() => onOpenCalculatorMode(step.calculatorMode)}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ >
                         <Calculator className="w-3.5 h-3.5 shrink-0" />
                         <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
                       </button>
@@ -709,21 +709,21 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  type="button"
-                  onClick={() => handleSaveRoleDraft()}
-                  className="px-4 py-2 rounded-lg bg-[#173B59] hover:bg-[#102B42] text-white text-xs font-semibold cursor-pointer"
-                >
+ type="button"
+ onClick={() => handleSaveRoleDraft()}
+ className="px-4 py-2 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold cursor-pointer"
+ >
                   {t('ذخیره یادداشت در مرورگر', 'Save Artifact Notes')}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => handleSaveRoleDraft(!activeRoleArtifact.readyForReview)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                    activeRoleArtifact.readyForReview
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                      : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#D49A42]'
-                  }`}
-                >
+ type="button"
+ onClick={() => handleSaveRoleDraft(!activeRoleArtifact.readyForReview)}
+ className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+ activeRoleArtifact.readyForReview
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {activeRoleArtifact.readyForReview
@@ -767,15 +767,15 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
               const checked = portfolio.checkedQaIds.includes(qa.id);
               return (
                 <button
-                  key={qa.id}
-                  type="button"
-                  onClick={() => toggleFac10PortfolioQa(qa.id)}
-                  className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
-                    checked
-                      ? 'border-emerald-500/40 bg-emerald-500/10'
-                      : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#122333] hover:border-[#D49A42]'
-                  }`}
-                >
+ key={qa.id}
+ type="button"
+ onClick={() => toggleFac10PortfolioQa(qa.id)}
+ className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
+ checked
+ ? 'border-emerald-500/40 bg-emerald-500/10'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#122333] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F]">
                       {qa.code}

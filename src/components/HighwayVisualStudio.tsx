@@ -446,10 +446,10 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
         </div>
 
         <button
-          type="button"
-          onClick={() => setIsPlaying((p) => !p)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-800 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
-        >
+ type="button"
+ onClick={() => setIsPlaying((p) => !p)}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-800 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
+ >
           {isPlaying ? <Pause className="w-3.5 h-3.5 text-amber-600" /> : <Play className="w-3.5 h-3.5 text-emerald-600" />}
           <span>
             {isPlaying
@@ -467,15 +467,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
       <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-[#0B1722] p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
         {studioTabs.map((tab) => (
           <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-teal-700 text-white'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#122333]'
-            }`}
-          >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ activeTab === tab.id
+ ? 'bg-teal-700 text-white'
+ : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#122333]'
+ }`}
+ >
             {tab.icon}
             <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
           </button>
@@ -490,15 +490,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
           <div className="flex flex-wrap gap-1.5">
             {MACHINES.map((m) => (
               <button
-                key={m.id}
-                type="button"
-                onClick={() => setSelectedMachineId(m.id)}
-                className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  selectedMachineId === m.id
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                }`}
-              >
+ key={m.id}
+ type="button"
+ onClick={() => setSelectedMachineId(m.id)}
+ className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+ selectedMachineId === m.id
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                 {uiLang === 'fa' ? m.titleFa : m.titleEn}
               </button>
             ))}
@@ -735,15 +735,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                       ] as const
                     ).map((rt) => (
                       <button
-                        key={rt.id}
-                        type="button"
-                        onClick={() => setRollerType(rt.id)}
-                        className={`px-2.5 py-1.5 rounded-md font-semibold cursor-pointer ${
-                          rollerType === rt.id
-                            ? 'bg-teal-700 text-white'
-                            : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                        }`}
-                      >
+ key={rt.id}
+ type="button"
+ onClick={() => setRollerType(rt.id)}
+ className={`px-2.5 py-1.5 rounded-md font-semibold cursor-pointer ${
+ rollerType === rt.id
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                         {uiLang === 'fa' ? rt.fa : rt.en}
                       </button>
                     ))}
@@ -832,19 +832,19 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
               {onOpenCalculatorMode && (
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => onOpenCalculatorMode('construction_maintenance')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
-                  >
+ type="button"
+ onClick={() => onOpenCalculatorMode('construction_maintenance')}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+ >
                     <Calculator className="w-3.5 h-3.5" />
                     <span>{uiLang === 'fa' ? 'بالانس عددی ناوگان و حجم خاکی در آزمایشگاه' : 'Open Fleet Match & Mass-Haul Solver'}</span>
                   </button>
                   {onOpenLesson && (
                     <button
-                      type="button"
-                      onClick={() => onOpenLesson('f4_machinery')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
-                    >
+ type="button"
+ onClick={() => onOpenLesson('f4_machinery')}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
+ >
                       <BookOpen className="w-3.5 h-3.5 text-teal-600" />
                       <span>{uiLang === 'fa' ? 'درس کامل ماشین‌آلات و اجرا' : 'Open Full Machinery Lesson'}</span>
                     </button>
@@ -864,25 +864,25 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               <button
-                type="button"
-                onClick={() => setPavementKind('flexible')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                  pavementKind === 'flexible'
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setPavementKind('flexible')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ pavementKind === 'flexible'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'روسازی انعطاف‌پذیر (آسفالتی لایه‌ای)' : 'Flexible Asphalt Pavement'}
               </button>
               <button
-                type="button"
-                onClick={() => setPavementKind('rigid')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                  pavementKind === 'rigid'
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setPavementKind('rigid')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ pavementKind === 'rigid'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? 'روسازی صلب (دال بتنی یکپارچه)' : 'Rigid Concrete Slab (PCC)'}
               </button>
             </div>
@@ -1003,15 +1003,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
               <div className="flex flex-wrap gap-1.5">
                 {PAVEMENT_LAYERS_FLEX.map((ly) => (
                   <button
-                    key={ly.id}
-                    type="button"
-                    onClick={() => setSelectedLayerId(ly.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                      selectedLayerId === ly.id
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={ly.id}
+ type="button"
+ onClick={() => setSelectedLayerId(ly.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+ selectedLayerId === ly.id
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? ly.nameFa.split('(')[0] : ly.nameEn.split('(')[0]}
                   </button>
                 ))}
@@ -1074,15 +1074,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
               ] as const
             ).map((m) => (
               <button
-                key={m.id}
-                type="button"
-                onClick={() => setMatSubTab(m.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                  matSubTab === m.id
-                    ? 'bg-teal-700 border-teal-700 text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
+ key={m.id}
+ type="button"
+ onClick={() => setMatSubTab(m.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+ matSubTab === m.id
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? m.fa : m.en}
               </button>
             ))}
@@ -1161,15 +1161,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                     ] as const
                   ).map((ag) => (
                     <button
-                      key={ag.id}
-                      type="button"
-                      onClick={() => setAggType(ag.id)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                        aggType === ag.id
-                          ? 'bg-teal-700 text-white'
-                          : 'bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
+ key={ag.id}
+ type="button"
+ onClick={() => setAggType(ag.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+ aggType === ag.id
+ ? 'bg-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                       {uiLang === 'fa' ? ag.fa : ag.en}
                     </button>
                   ))}
@@ -1305,15 +1305,15 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                   ] as const
                 ).map((f) => (
                   <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setSwFilter(f.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
-                      swFilter === f.id
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={f.id}
+ type="button"
+ onClick={() => setSwFilter(f.id)}
+ className={`px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+ swFilter === f.id
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? f.fa : f.en}
                   </button>
                 ))}
@@ -1398,20 +1398,20 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                     {onOpenCalculatorMode && (
                       <button
-                        type="button"
-                        onClick={() => onOpenCalculatorMode(lab.calcMode)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
-                      >
+ type="button"
+ onClick={() => onOpenCalculatorMode(lab.calcMode)}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+ >
                         <Calculator className="w-3 h-3" />
                         <span>{uiLang === 'fa' ? 'اجرا در شبیه‌ساز زنده' : 'Launch Live Lab'}</span>
                       </button>
                     )}
                     {onOpenLesson && (
                       <button
-                        type="button"
-                        onClick={() => onOpenLesson(lab.lessonId)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 cursor-pointer"
-                      >
+ type="button"
+ onClick={() => onOpenLesson(lab.lessonId)}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 cursor-pointer"
+ >
                         <BookOpen className="w-3 h-3 text-teal-600" />
                         <span>{uiLang === 'fa' ? 'درس تئوری مرتبط' : 'Related Lesson'}</span>
                       </button>
@@ -1437,10 +1437,10 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                     className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] overflow-hidden"
                   >
                     <button
-                      type="button"
-                      onClick={() => setExpandedProjectId(isOpen ? '' : proj.id)}
-                      className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start cursor-pointer hover:bg-slate-100/70 dark:hover:bg-[#122333]"
-                    >
+ type="button"
+ onClick={() => setExpandedProjectId(isOpen ? '' : proj.id)}
+ className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start cursor-pointer hover:bg-slate-100/70 dark:hover:bg-[#122333]"
+ >
                       <div className="space-y-0.5">
                         <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                           {uiLang === 'fa' ? proj.titleFa : proj.titleEn}
@@ -1466,20 +1466,20 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                         <div className="flex flex-wrap items-center gap-2 pt-2">
                           {onOpenCalculatorMode && (
                             <button
-                              type="button"
-                              onClick={() => onOpenCalculatorMode(proj.calcMode)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
-                            >
+ type="button"
+ onClick={() => onOpenCalculatorMode(proj.calcMode)}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+ >
                               <Calculator className="w-3 h-3" />
                               <span>{uiLang === 'fa' ? 'اجرای محاسبات در آزمایشگاه' : 'Solve in Lab'}</span>
                             </button>
                           )}
                           {onOpenLesson && (
                             <button
-                              type="button"
-                              onClick={() => onOpenLesson(proj.lessonId)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => onOpenLesson(proj.lessonId)}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 cursor-pointer"
+ >
                               <BookOpen className="w-3 h-3 text-teal-600" />
                               <span>{uiLang === 'fa' ? 'مرور درس مرتبط' : 'Review Lesson'}</span>
                             </button>

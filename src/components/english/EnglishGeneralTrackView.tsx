@@ -160,15 +160,15 @@ export const EnglishGeneralTrackView: React.FC<EnglishGeneralTrackViewProps> = (
             const active = bandFilter === tab.id;
             return (
               <button
-                key={tab.id}
-                type="button"
-                onClick={() => setBandFilter(tab.id)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-[#173B59] text-white dark:bg-[#E1AE5F] dark:text-[#0B1C2C]'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
+ key={tab.id}
+ type="button"
+ onClick={() => setBandFilter(tab.id)}
+ className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+ active
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                 {isEnOnly ? tab.en : tab.fa}
               </button>
             );
@@ -263,10 +263,10 @@ export const EnglishGeneralTrackView: React.FC<EnglishGeneralTrackViewProps> = (
                 </span>
 
                 <button
-                  type="button"
-                  onClick={() => onSelectLesson(lesson.id)}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => onSelectLesson(lesson.id)}
+ className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+ >
                   <Play className="w-3.5 h-3.5" />
                   <span>
                     {isDone

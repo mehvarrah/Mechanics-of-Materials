@@ -365,11 +365,11 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
           <>
             {lastLessonObj ? (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -380,11 +380,11 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
               </UniversityGlassButton>
             ) : starterLesson ? (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson('f4_intro')}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson('f4_intro')}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa' ? 'شروع درس اول (CE-401)' : 'Start Lesson 1 (CE-401)'}
@@ -394,22 +394,22 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
             ) : null}
 
             <UniversityGlassButton
-              size="md"
-              material="tinted"
-              onClick={() => setActiveTab('visual_studio')}
-              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-            >
-              <HardHat className="w-3.5 h-3.5 text-[#ECC789]" />
+ size="md"
+ material="tinted"
+ onClick={() => setActiveTab('visual_studio')}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
+              <HardHat className="w-3.5 h-3.5 text-white" />
               <span>{uiLang === 'fa' ? 'انیمیشن ماشین‌آلات و لایه‌ها' : 'Machinery & Layers Studio'}</span>
             </UniversityGlassButton>
 
             <UniversityGlassButton
-              size="md"
-              material="clear"
-              tint={0.35}
-              onClick={() => onOpenCalculatorMode('horizontal_curve')}
-            >
-              <Calculator className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => onOpenCalculatorMode('horizontal_curve')}
+ >
+              <Calculator className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه راهسازی' : 'Highway Engineering Lab'}</span>
             </UniversityGlassButton>
           </>
@@ -707,20 +707,20 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                   </span>
                 )}
                 <button
-                  type="button"
-                  onClick={() => setQuizChecked(true)}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => setQuizChecked(true)}
+ className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer whitespace-nowrap"
+ >
                   {uiLang === 'fa' ? 'بررسی پاسخ‌ها' : 'Check Answers'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setQuizAnswers({});
-                    setQuizChecked(false);
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => {
+ setQuizAnswers({});
+ setQuizChecked(false);
+ }}
+ className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'شروع مجدد' : 'Reset'}</span>
                 </button>
@@ -762,13 +762,13 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                         }
                         return (
                           <button
-                            key={optIdx}
-                            type="button"
-                            onClick={() =>
-                              setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                            }
-                            className={`w-full text-start px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${cls}`}
-                          >
+ key={optIdx}
+ type="button"
+ onClick={() =>
+ setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+ }
+ className={`w-full text-start px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${cls}`}
+ >
                             <RichMathText text={opt} />
                             {quizChecked && optIdx === q.correctIndex && (
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -823,15 +823,15 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setRoadmapFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                    roadmapFilter === f.id
-                      ? 'bg-[#173B59] border-[#173B59] text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setRoadmapFilter(f.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ roadmapFilter === f.id
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                   {uiLang === 'fa' ? f.fa : f.en}
                 </button>
               ))}
@@ -975,11 +975,11 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                         if (!l) return null;
                         return (
                           <button
-                            key={lid}
-                            type="button"
-                            onClick={() => onOpenLesson(lid)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#173B59] hover:bg-[#102B42] text-white cursor-pointer"
-                          >
+ key={lid}
+ type="button"
+ onClick={() => onOpenLesson(lid)}
+ className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer"
+ >
                             <BookOpen className="w-3 h-3" />
                             <span>{l.code}</span>
                           </button>
@@ -987,10 +987,10 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                       })}
                       {mod.linkedCalcMode && (
                         <button
-                          type="button"
-                          onClick={() => onOpenCalculatorMode(mod.linkedCalcMode!)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:border-teal-500 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onOpenCalculatorMode(mod.linkedCalcMode!)}
+ className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:border-teal-500 cursor-pointer"
+ >
                           <Calculator className="w-3 h-3" />
                           <span>{uiLang === 'fa' ? 'ماشین‌حساب' : 'Solver'}</span>
                         </button>
@@ -1027,27 +1027,27 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
 
             <div className="flex flex-wrap items-center gap-1.5">
               <button
-                type="button"
-                onClick={() => setGlossaryCategory('all')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                  glossaryCategory === 'all'
-                    ? 'bg-[#173B59] border-[#173B59] text-white'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                }`}
-              >
+ type="button"
+ onClick={() => setGlossaryCategory('all')}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ glossaryCategory === 'all'
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                 {uiLang === 'fa' ? `همه (${FAC04_GLOSSARY.length})` : `All (${FAC04_GLOSSARY.length})`}
               </button>
               {(Object.keys(FAC04_GLOSSARY_CATEGORY_LABELS) as GlossaryCategory[]).map((cat) => (
                 <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setGlossaryCategory(cat)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                    glossaryCategory === cat
-                      ? 'bg-[#173B59] border-[#173B59] text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                  }`}
-                >
+ key={cat}
+ type="button"
+ onClick={() => setGlossaryCategory(cat)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ glossaryCategory === cat
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                   {uiLang === 'fa'
                     ? FAC04_GLOSSARY_CATEGORY_LABELS[cat].fa
                     : FAC04_GLOSSARY_CATEGORY_LABELS[cat].en}
@@ -1150,29 +1150,29 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                 ] as const
               ).map((btn) => (
                 <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => setLibTypeFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                    libTypeFilter === btn.id
-                      ? 'bg-[#173B59] border-[#173B59] text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
-                  }`}
-                >
+ key={btn.id}
+ type="button"
+ onClick={() => setLibTypeFilter(btn.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ libTypeFilter === btn.id
+ ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
+ }`}
+ >
                   {uiLang === 'fa' ? btn.fa : btn.en}
                 </button>
               ))}
             </div>
 
             <button
-              type="button"
-              onClick={() => setLibAccessFilter((p) => (p === 'all' ? 'free' : 'all'))}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                libAccessFilter === 'free'
-                  ? 'bg-emerald-700 border-emerald-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-emerald-600'
-              }`}
-            >
+ type="button"
+ onClick={() => setLibAccessFilter((p) => (p === 'all' ? 'free' : 'all'))}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ libAccessFilter === 'free'
+ ? 'bg-emerald-700 border-emerald-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-emerald-600'
+ }`}
+ >
               {uiLang === 'fa' ? 'فقط دسترسی آزاد / رایگان' : 'Free / Open Access Only'}
             </button>
           </div>
@@ -1340,10 +1340,10 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                   </p>
                   {starterLesson && (
                     <button
-                      type="button"
-                      onClick={() => onOpenLesson('f4_intro')}
-                      className="inline-flex items-center gap-1.5 text-[#173B59] dark:text-[#E1AE5F] font-semibold hover:underline cursor-pointer"
-                    >
+ type="button"
+ onClick={() => onOpenLesson('f4_intro')}
+ className="inline-flex items-center gap-1.5 text-[#173B59] dark:text-[#E1AE5F] font-semibold hover:underline cursor-pointer"
+ >
                       <span>{uiLang === 'fa' ? 'باز کردن درس CE-401' : 'Open CE-401 Lesson'}</span>
                       {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                     </button>
@@ -1360,10 +1360,10 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                         className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 flex items-center justify-between gap-2"
                       >
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(lid)}
-                          className="text-start flex-1 min-w-0 cursor-pointer group"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(lid)}
+ className="text-start flex-1 min-w-0 cursor-pointer group"
+ >
                           <div className="font-mono-tabular text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
                             {l.code}
                           </div>
@@ -1372,11 +1372,11 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                           </div>
                         </button>
                         <button
-                          type="button"
-                          onClick={() => setBookmarks(toggleFac04Bookmark(lid))}
-                          title={uiLang === 'fa' ? 'حذف نشانک' : 'Remove bookmark'}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => setBookmarks(toggleFac04Bookmark(lid))}
+ title={uiLang === 'fa' ? 'حذف نشانک' : 'Remove bookmark'}
+ className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+ >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -1417,31 +1417,31 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <button
-                            type="button"
-                            onClick={() => onOpenLesson(lid)}
-                            className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer text-start truncate"
-                          >
+ type="button"
+ onClick={() => onOpenLesson(lid)}
+ className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer text-start truncate"
+ >
                             {l ? `${l.code} · ${langMode === 'en' ? l.titleEn : l.titleFa}` : lid}
                           </button>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {!isEditing && (
                               <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingNoteId(lid);
-                                  setEditingNoteDraft(content);
-                                }}
-                                className="text-[11px] font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                              >
+ type="button"
+ onClick={() => {
+ setEditingNoteId(lid);
+ setEditingNoteDraft(content);
+ }}
+ className="text-[11px] font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                                 {uiLang === 'fa' ? 'ویرایش' : 'Edit'}
                               </button>
                             )}
                             <button
-                              type="button"
-                              onClick={() => setNotes(deleteFac04Note(lid))}
-                              className="p-1 rounded text-slate-400 hover:text-rose-600 cursor-pointer"
-                              title={uiLang === 'fa' ? 'حذف یادداشت' : 'Delete note'}
-                            >
+ type="button"
+ onClick={() => setNotes(deleteFac04Note(lid))}
+ className="p-1 rounded text-slate-400 hover:text-rose-600 cursor-pointer"
+ title={uiLang === 'fa' ? 'حذف یادداشت' : 'Delete note'}
+ >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -1457,17 +1457,17 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                             />
                             <div className="flex items-center gap-2">
                               <button
-                                type="button"
-                                onClick={() => handleSaveInlineNote(lid)}
-                                className="px-2.5 py-1 rounded text-[11px] font-semibold bg-teal-700 text-white cursor-pointer"
-                              >
+ type="button"
+ onClick={() => handleSaveInlineNote(lid)}
+ className="px-2.5 py-1 rounded text-[11px] font-semibold bg-teal-700 text-white cursor-pointer"
+ >
                                 {uiLang === 'fa' ? 'ذخیره' : 'Save'}
                               </button>
                               <button
-                                type="button"
-                                onClick={() => setEditingNoteId(null)}
-                                className="px-2.5 py-1 rounded text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
-                              >
+ type="button"
+ onClick={() => setEditingNoteId(null)}
+ className="px-2.5 py-1 rounded text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+ >
                                 {uiLang === 'fa' ? 'انصراف' : 'Cancel'}
                               </button>
                             </div>

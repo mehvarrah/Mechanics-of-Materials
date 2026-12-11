@@ -354,15 +354,15 @@ export const ConcreteRcMembersLab: React.FC<Props> = ({
             const active = activeTab === tb.id;
             return (
               <button
-                key={tb.id}
-                type="button"
-                onClick={() => setActiveTab(tb.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  active
-                    ? 'bg-teal-400 text-slate-950 shadow-sm'
-                    : 'bg-white/10 text-teal-100 hover:bg-white/20'
-                }`}
-              >
+ key={tb.id}
+ type="button"
+ onClick={() => setActiveTab(tb.id)}
+ className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+ active
+ ? 'bg-teal-400 text-slate-950 shadow-sm'
+ : 'bg-white/10 text-teal-100 hover:bg-white/20'
+ }`}
+ >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{isFa ? tb.fa : tb.en}</span>
               </button>
@@ -386,15 +386,15 @@ export const ConcreteRcMembersLab: React.FC<Props> = ({
                   ] as const
                 ).map((m) => (
                   <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setSecType(m.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
-                      secType === m.id
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                    }`}
-                  >
+ key={m.id}
+ type="button"
+ onClick={() => setSecType(m.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+ secType === m.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                     {isFa ? m.fa : m.en}
                   </button>
                 ))}
@@ -567,15 +567,15 @@ export const ConcreteRcMembersLab: React.FC<Props> = ({
                   ] as const
                 ).map((t) => (
                   <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setTorsType12(t.id)}
-                    className={`flex-1 px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer ${
-                      torsType12 === t.id
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={t.id}
+ type="button"
+ onClick={() => setTorsType12(t.id)}
+ className={`flex-1 px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer ${
+ torsType12 === t.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? t.fa : t.en}
                   </button>
                 ))}
@@ -662,13 +662,13 @@ export const ConcreteRcMembersLab: React.FC<Props> = ({
                   ] as const
                 ).map((tr) => (
                   <button
-                    key={tr.id}
-                    type="button"
-                    onClick={() => setTrans13(tr.id)}
-                    className={`flex-1 px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer ${
-                      trans13 === tr.id ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={tr.id}
+ type="button"
+ onClick={() => setTrans13(tr.id)}
+ className={`flex-1 px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer ${
+ trans13 === tr.id ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? tr.fa : tr.en}
                   </button>
                 ))}
@@ -780,13 +780,13 @@ export const ConcreteRcMembersLab: React.FC<Props> = ({
                   ] as const
                 ).map((pos) => (
                   <button
-                    key={pos.id}
-                    type="button"
-                    onClick={() => setColPos14(pos.id)}
-                    className={`flex-1 px-2 py-1.5 rounded-lg font-bold border cursor-pointer ${
-                      colPos14 === pos.id ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ key={pos.id}
+ type="button"
+ onClick={() => setColPos14(pos.id)}
+ className={`flex-1 px-2 py-1.5 rounded-lg font-bold border cursor-pointer ${
+ colPos14 === pos.id ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? pos.fa : pos.en}
                   </button>
                 ))}

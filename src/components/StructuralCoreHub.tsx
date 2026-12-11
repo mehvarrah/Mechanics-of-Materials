@@ -285,11 +285,11 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
           <>
             {lastLessonObj ? (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -300,11 +300,11 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               </UniversityGlassButton>
             ) : starterLesson ? (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson(starterLesson.subtopicId)}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(starterLesson.subtopicId)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -316,22 +316,22 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
             ) : null}
 
             <UniversityGlassButton
-              size="md"
-              material="tinted"
-              onClick={() => onOpenCalculatorMode('frame_2d')}
-              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-            >
-              <Calculator className="w-3.5 h-3.5 text-[#ECC789]" />
+ size="md"
+ material="tinted"
+ onClick={() => onOpenCalculatorMode('frame_2d')}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
+              <Calculator className="w-3.5 h-3.5 text-white" />
               <span>{uiLang === 'fa' ? 'تحلیلگر قاب و خرپا' : '2D Frame FEM'}</span>
             </UniversityGlassButton>
 
             <UniversityGlassButton
-              size="md"
-              material="clear"
-              tint={0.35}
-              onClick={() => onOpenCalculatorMode('structural_lab', 'slope_deflection')}
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => onOpenCalculatorMode('structural_lab', 'slope_deflection')}
+ >
+              <FlaskConical className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه کلاسیک سازه' : 'Classical Structural Lab'}</span>
             </UniversityGlassButton>
           </>
@@ -539,15 +539,15 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     : ref.titleEn.replace(/^Remedial \d+:\s*/, '');
                 return (
                   <button
-                    key={ref.id}
-                    type="button"
-                    onClick={() => setActiveRefresherId(ref.id)}
-                    className={`w-full min-w-0 flex items-start gap-2 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-start whitespace-normal leading-snug ${
-                      isSelected
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
-                    }`}
-                  >
+ key={ref.id}
+ type="button"
+ onClick={() => setActiveRefresherId(ref.id)}
+ className={`w-full min-w-0 flex items-start gap-2 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-start whitespace-normal leading-snug ${
+ isSelected
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
+ }`}
+ >
                     <span className="font-mono-tabular shrink-0 opacity-90">{ref.num}</span>
                     <span className="min-w-0 break-words">
                       <RichMathText text={cleanTitle} />
@@ -604,10 +604,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
               {activeRefresher.relatedFac01Asset && onNavigateAsset && REMEDIAL_ASSET_TARGETS[activeRefresher.relatedFac01Asset] && (
                 <div className="pt-1 flex justify-end">
                   <button
-                    type="button"
-                    onClick={() => onNavigateAsset(REMEDIAL_ASSET_TARGETS[activeRefresher.relatedFac01Asset!])}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/60 dark:bg-teal-950/25 text-[#173B59] dark:text-[#E1AE5F] hover:border-teal-500 transition-colors cursor-pointer"
-                  >
+ type="button"
+ onClick={() => onNavigateAsset(REMEDIAL_ASSET_TARGETS[activeRefresher.relatedFac01Asset!])}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/60 dark:bg-teal-950/25 text-[#173B59] dark:text-[#E1AE5F] hover:border-teal-500 transition-colors cursor-pointer"
+ >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>{t('مرور عمیق‌تر در دانشکده ۱ (استاتیک و مقاومت)', 'Open Deep Refresher in Faculty 1')}</span>
                   </button>
@@ -629,20 +629,20 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                   </span>
                 )}
                 <button
-                  type="button"
-                  onClick={() => setQuizChecked(true)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => setQuizChecked(true)}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer whitespace-nowrap"
+ >
                   {uiLang === 'fa' ? 'بررسی پاسخ‌ها' : 'Check Answers'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setQuizAnswers({});
-                    setQuizChecked(false);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-500 cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => {
+ setQuizAnswers({});
+ setQuizChecked(false);
+ }}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-500 cursor-pointer whitespace-nowrap"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{uiLang === 'fa' ? 'پاک‌کردن' : 'Reset'}</span>
                 </button>
@@ -670,19 +670,19 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                         const showState = quizChecked && selected;
                         return (
                           <button
-                            key={optIdx}
-                            type="button"
-                            onClick={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                            className={`text-start px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                              showState
-                                ? isCorrect
-                                  ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500 text-emerald-900 dark:text-emerald-200'
-                                  : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-900 dark:text-rose-200'
-                                : selected
-                                ? 'bg-teal-50 dark:bg-teal-950/30 border-teal-600 text-teal-900 dark:text-teal-200'
-                                : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-teal-400'
-                            }`}
-                          >
+ key={optIdx}
+ type="button"
+ onClick={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+ className={`text-start px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+ showState
+ ? isCorrect
+ ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500 text-emerald-900 dark:text-emerald-200'
+ : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-900 dark:text-rose-200'
+ : selected
+ ? 'bg-teal-50 dark:bg-teal-950/30 border-teal-600 text-teal-900 dark:text-teal-200'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-teal-400'
+ }`}
+ >
                             <span><RichMathText text={opt} /></span>
                             {showState && (
                               isCorrect ? (
@@ -708,10 +708,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                           const rem = READY_REMEDIAL_MAP[q.id] || { id: 'pre_vectors_fbd', num: 'P1' };
                           return (
                             <button
-                              type="button"
-                              onClick={() => jumpToRefresher(rem.id)}
-                              className="text-[#173B59] dark:text-[#E1AE5F] font-semibold hover:underline cursor-pointer shrink-0"
-                            >
+ type="button"
+ onClick={() => jumpToRefresher(rem.id)}
+ className="text-[#173B59] dark:text-[#E1AE5F] font-semibold hover:underline cursor-pointer shrink-0"
+ >
                               {uiLang === 'fa' ? `مرور پیش‌نیاز ${rem.num} ↑` : `Open Remedial ${rem.num} ↑`}
                             </button>
                           );
@@ -741,15 +741,15 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setRoadmapFilter(f.id)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    roadmapFilter === f.id
-                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setRoadmapFilter(f.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ roadmapFilter === f.id
+ ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                   {uiLang === 'fa' ? f.fa : f.en}
                 </button>
               ))}
@@ -847,11 +847,11 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                           if (!targetLesson) return null;
                           return (
                             <button
-                              key={lid}
-                              type="button"
-                              onClick={() => onOpenLesson(lid)}
-                              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer whitespace-nowrap"
-                            >
+ key={lid}
+ type="button"
+ onClick={() => onOpenLesson(lid)}
+ className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer whitespace-nowrap"
+ >
                               <BookOpen className="w-3.5 h-3.5" />
                               <span>{targetLesson.code}</span>
                             </button>
@@ -860,10 +860,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
 
                       {mod.linkedCalcId && (
                         <button
-                          type="button"
-                          onClick={() => onOpenCalculatorMode(mod.linkedCalcId!, mod.linkedStructuralMode)}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors cursor-pointer whitespace-nowrap"
-                        >
+ type="button"
+ onClick={() => onOpenCalculatorMode(mod.linkedCalcId!, mod.linkedStructuralMode)}
+ className="inline-flex items-center gap-1 px-3 py-1 rounded-lg font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors cursor-pointer whitespace-nowrap"
+ >
                           <Calculator className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                           <span>{uiLang === 'fa' ? 'ابزار محاسباتی مرتبط' : 'Linked Lab'}</span>
                         </button>
@@ -892,15 +892,15 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setLabFilter(f.id)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    labFilter === f.id
-                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setLabFilter(f.id)}
+ className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ labFilter === f.id
+ ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                   {uiLang === 'fa' ? f.fa : f.en}
                 </button>
               ))}
@@ -956,10 +956,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       {targetLesson && (
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(lab.lessonId)}
-                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors cursor-pointer whitespace-nowrap"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(lab.lessonId)}
+ className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer whitespace-nowrap"
+ >
                           <FlaskConical className="w-3.5 h-3.5 shrink-0" />
                           <span>
                             {uiLang === 'fa'
@@ -970,10 +970,10 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                       )}
                       {lab.calcId && (
                         <button
-                          type="button"
-                          onClick={() => onOpenCalculatorMode(lab.calcId!, lab.structuralMode)}
-                          className="inline-flex items-center gap-1 min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors cursor-pointer whitespace-nowrap"
-                        >
+ type="button"
+ onClick={() => onOpenCalculatorMode(lab.calcId!, lab.structuralMode)}
+ className="inline-flex items-center gap-1 min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors cursor-pointer whitespace-nowrap"
+ >
                           <Calculator className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                           <span>{uiLang === 'fa' ? 'حل‌گر مستقل' : 'Solver'}</span>
                         </button>
@@ -1052,29 +1052,29 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setLibTypeFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    libTypeFilter === f.id
-                      ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setLibTypeFilter(f.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ libTypeFilter === f.id
+ ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
                   {f.label}
                 </button>
               ))}
             </div>
 
             <button
-              type="button"
-              onClick={() => setLibAccessFilter((prev) => (prev === 'all' ? 'free' : 'all'))}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                libAccessFilter === 'free'
-                  ? 'bg-emerald-700 border-emerald-700 text-white'
-                  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500'
-              }`}
-            >
+ type="button"
+ onClick={() => setLibAccessFilter((prev) => (prev === 'all' ? 'free' : 'all'))}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+ libAccessFilter === 'free'
+ ? 'bg-emerald-700 border-emerald-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500'
+ }`}
+ >
               {uiLang === 'fa' ? 'فقط دسترسی آزاد / رایگان' : 'Free / Open Access Only'}
             </button>
           </div>
@@ -1184,19 +1184,19 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                         className="flex items-center justify-between gap-2 rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] px-3 py-2 text-xs"
                       >
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(bmId)}
-                          className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline text-start cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(bmId)}
+ className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline text-start cursor-pointer"
+ >
                           <span className="font-mono-tabular me-1.5">{lsn.code}</span>
                           <span>{langMode === 'en' ? lsn.titleEn : lsn.titleFa}</span>
                         </button>
                         <button
-                          type="button"
-                          onClick={() => handleToggleBookmark(bmId)}
-                          aria-label={uiLang === 'fa' ? 'حذف نشانک' : 'Remove bookmark'}
-                          className="text-slate-400 hover:text-rose-600 cursor-pointer p-1"
-                        >
+ type="button"
+ onClick={() => handleToggleBookmark(bmId)}
+ aria-label={uiLang === 'fa' ? 'حذف نشانک' : 'Remove bookmark'}
+ className="text-slate-400 hover:text-rose-600 cursor-pointer p-1"
+ >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -1228,28 +1228,28 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <button
-                            type="button"
-                            onClick={() => onOpenLesson(lid)}
-                            className="font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                          >
+ type="button"
+ onClick={() => onOpenLesson(lid)}
+ className="font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                             {lsn ? `${lsn.code}: ${langMode === 'en' ? lsn.titleEn : lsn.titleFa}` : lid}
                           </button>
                           <div className="flex items-center gap-2">
                             <button
-                              type="button"
-                              onClick={() => {
-                                setEditingNoteId(lid);
-                                setEditingNoteDraft(noteText);
-                              }}
-                              className="text-slate-500 hover:text-teal-600 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => {
+ setEditingNoteId(lid);
+ setEditingNoteDraft(noteText);
+ }}
+ className="text-slate-500 hover:text-teal-600 cursor-pointer"
+ >
                               {uiLang === 'fa' ? 'ویرایش' : 'Edit'}
                             </button>
                             <button
-                              type="button"
-                              onClick={() => handleDeleteInlineNote(lid)}
-                              className="text-slate-400 hover:text-rose-600 cursor-pointer"
-                            >
+ type="button"
+ onClick={() => handleDeleteInlineNote(lid)}
+ className="text-slate-400 hover:text-rose-600 cursor-pointer"
+ >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -1265,17 +1265,17 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                             />
                             <div className="flex items-center gap-2">
                               <button
-                                type="button"
-                                onClick={() => handleSaveInlineNote(lid)}
-                                className="px-2.5 py-1 rounded-md bg-teal-700 text-white font-semibold cursor-pointer"
-                              >
+ type="button"
+ onClick={() => handleSaveInlineNote(lid)}
+ className="px-2.5 py-1 rounded-md bg-teal-700 text-white font-semibold cursor-pointer"
+ >
                                 {uiLang === 'fa' ? 'ذخیره' : 'Save'}
                               </button>
                               <button
-                                type="button"
-                                onClick={() => setEditingNoteId(null)}
-                                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
-                              >
+ type="button"
+ onClick={() => setEditingNoteId(null)}
+ className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+ >
                                 {uiLang === 'fa' ? 'انصراف' : 'Cancel'}
                               </button>
                             </div>

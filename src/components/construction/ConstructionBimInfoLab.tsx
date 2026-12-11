@@ -624,15 +624,15 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                   const isSel = item.id === selectedCde.id;
                   return (
                     <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedCdeId(item.id)}
-                      className={`w-full text-start p-3 rounded-lg border transition-colors cursor-pointer ${
-                        isSel
-                          ? 'border-indigo-500 bg-white dark:bg-slate-900'
-                          : 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-slate-300'
-                      }`}
-                    >
+ key={item.id}
+ type="button"
+ onClick={() => setSelectedCdeId(item.id)}
+ className={`w-full text-start p-3 rounded-lg border transition-colors cursor-pointer ${
+ isSel
+ ? 'border-indigo-500 bg-white dark:bg-slate-900'
+ : 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-slate-300'
+ }`}
+ >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                           {item.code}
@@ -687,15 +687,15 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                     },
                   ].map((chk) => (
                     <button
-                      key={chk.key}
-                      type="button"
-                      onClick={() => updateCdeFlag(selectedCde.id, chk.key)}
-                      className={`flex items-center gap-2 px-2.5 py-2 rounded-md border text-xs text-start cursor-pointer transition-colors ${
-                        chk.val
-                          ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300'
-                          : 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'
-                      }`}
-                    >
+ key={chk.key}
+ type="button"
+ onClick={() => updateCdeFlag(selectedCde.id, chk.key)}
+ className={`flex items-center gap-2 px-2.5 py-2 rounded-md border text-xs text-start cursor-pointer transition-colors ${
+ chk.val
+ ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300'
+ : 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'
+ }`}
+ >
                       {chk.val ? (
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                       ) : (
@@ -713,18 +713,18 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                       const current = selectedCde.gate === g;
                       return (
                         <button
-                          key={g}
-                          type="button"
-                          disabled={locked}
-                          onClick={() => transitionCdeGate(selectedCde.id, g)}
-                          className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                            current
-                              ? 'bg-indigo-600 text-white'
-                              : locked
-                              ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer'
-                          }`}
-                        >
+ key={g}
+ type="button"
+ disabled={locked}
+ onClick={() => transitionCdeGate(selectedCde.id, g)}
+ className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+ current
+ ? 'bg-indigo-600 text-white'
+ : locked
+ ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+ : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer'
+ }`}
+ >
                           {g}
                         </button>
                       );
@@ -872,15 +872,15 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
               <div className="flex flex-wrap gap-1.5">
                 {LOD_SPECS.map((sp) => (
                   <button
-                    key={sp.lod}
-                    type="button"
-                    onClick={() => setSelectedLod(sp.lod)}
-                    className={`px-3 py-1 rounded-md text-xs font-mono font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                      selectedLod === sp.lod
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={sp.lod}
+ type="button"
+ onClick={() => setSelectedLod(sp.lod)}
+ className={`px-3 py-1 rounded-md text-xs font-mono font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+ selectedLod === sp.lod
+ ? 'bg-indigo-600 text-white'
+ : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     LOD {sp.lod}
                   </button>
                 ))}
@@ -927,21 +927,21 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => setIsPlaying4D((p) => !p)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 text-white text-xs font-medium cursor-pointer hover:bg-indigo-700 whitespace-nowrap shrink-0"
-                  >
+ type="button"
+ onClick={() => setIsPlaying4D((p) => !p)}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 text-white text-xs font-medium cursor-pointer hover:bg-indigo-700 whitespace-nowrap shrink-0"
+ >
                     {isPlaying4D ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     <span>{isPlaying4D ? t('توقف', 'Pause') : t('پخش ۴بعدی', 'Play 4D')}</span>
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setIsPlaying4D(false);
-                      setWeek4D(1);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
-                  >
+ type="button"
+ onClick={() => {
+ setIsPlaying4D(false);
+ setWeek4D(1);
+ }}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+ >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{t('ریست', 'Reset')}</span>
                   </button>
@@ -1153,14 +1153,14 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300">{t(cl.titleFa, cl.titleEn)}</p>
                     <button
-                      type="button"
-                      onClick={cl.toggle}
-                      className={`w-full py-1.5 px-3 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-                        cl.active
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                          : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                      }`}
-                    >
+ type="button"
+ onClick={cl.toggle}
+ className={`w-full py-1.5 px-3 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+ cl.active
+ ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+ : 'bg-indigo-600 text-white hover:bg-indigo-700'
+ }`}
+ >
                       {cl.active
                         ? t('لغو اصلاح و مشاهده برخورد', 'Revert to Unresolved Clash')
                         : t(`اعمال راه‌حل: ${cl.fixFa}`, `Apply Fix: ${cl.fixEn}`)}
@@ -1239,35 +1239,35 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
-                type="button"
-                onClick={() => {
-                  const next = toggleFac10WorkshopDone('ws_10_bim');
-                  setWs10Done(next.includes('ws_10_bim'));
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                  ws10Done
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                    : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                }`}
-              >
+ type="button"
+ onClick={() => {
+ const next = toggleFac10WorkshopDone('ws_10_bim');
+ setWs10Done(next.includes('ws_10_bim'));
+ }}
+ className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap ${
+ ws10Done
+ ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+ : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+ }`}
+ >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{ws10Done ? t('کارگاه ۱۰ ثبت شد', 'WS-10 Marked Done') : t('ثبت تکمیل کارگاه ۱۰', 'Mark WS-10 Done')}</span>
               </button>
               {onOpenCalculatorMode && (
                 <button
-                  type="button"
-                  onClick={() => onOpenCalculatorMode('takeoff_concrete')}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-300 dark:border-indigo-700 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 cursor-pointer whitespace-nowrap"
-                >
+ type="button"
+ onClick={() => onOpenCalculatorMode('takeoff_concrete')}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-300 dark:border-indigo-700 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 cursor-pointer whitespace-nowrap"
+ >
                   <Calculator className="w-3.5 h-3.5" />
                   <span>{t('آزمایشگاه متره ساخت', 'Take-Off Lab')}</span>
                 </button>
               )}
               <button
-                type="button"
-                onClick={exportWs10Csv}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium hover:bg-slate-800 dark:hover:bg-indigo-700 cursor-pointer whitespace-nowrap shrink-0"
-              >
+ type="button"
+ onClick={exportWs10Csv}
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium hover:bg-slate-800 dark:hover:bg-indigo-700 cursor-pointer whitespace-nowrap shrink-0"
+ >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('دانلود کارگاه ۱۰ (CSV)', 'Download WS-10 Audit CSV')}</span>
               </button>
@@ -1304,14 +1304,14 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                         </span>
                       ) : (
                         <button
-                          type="button"
-                          onClick={() => toggleAuditFix(row.id)}
-                          className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
-                            row.active
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
-                          }`}
-                        >
+ type="button"
+ onClick={() => toggleAuditFix(row.id)}
+ className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
+ row.active
+ ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+ : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
+ }`}
+ >
                           {row.active
                             ? t('اصلاح اعمال‌شده', 'Reconciled')
                             : t('خام (نیازمند اصلاح)', 'Raw (Fix Off)')}
@@ -1376,15 +1376,15 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
               </div>
               {IFC_SCHEMA_NODES.map((node) => (
                 <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => setSelectedIfcId(node.id)}
-                  className={`w-full text-start p-3 rounded-lg border transition-colors cursor-pointer ${
-                    selectedIfcId === node.id
-                      ? 'border-indigo-500 bg-white dark:bg-slate-900'
-                      : 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-slate-300'
-                  }`}
-                >
+ key={node.id}
+ type="button"
+ onClick={() => setSelectedIfcId(node.id)}
+ className={`w-full text-start p-3 rounded-lg border transition-colors cursor-pointer ${
+ selectedIfcId === node.id
+ ? 'border-indigo-500 bg-white dark:bg-slate-900'
+ : 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-slate-300'
+ }`}
+ >
                   <div className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
                     {node.entity}
                   </div>
@@ -1461,10 +1461,10 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
             )}
           </span>
           <button
-            type="button"
-            onClick={() => onOpenCalculatorMode('takeoff_concrete')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer whitespace-nowrap shrink-0"
-          >
+ type="button"
+ onClick={() => onOpenCalculatorMode('takeoff_concrete')}
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer whitespace-nowrap shrink-0"
+ >
             <Calculator className="w-3.5 h-3.5" />
             <span>{t('بازکردن آزمایشگاه متره بتن و میلگرد', 'Open Take-Off Lab')}</span>
           </button>

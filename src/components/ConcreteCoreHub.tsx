@@ -499,11 +499,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
           <>
             {lastLessonObj ? (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -514,11 +514,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               </UniversityGlassButton>
             ) : nextRecommendedLesson ? (
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => onOpenLesson(nextRecommendedLesson.subtopicId)}
-                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => onOpenLesson(nextRecommendedLesson.subtopicId)}
+ className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
                   {uiLang === 'fa'
@@ -530,12 +530,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             ) : null}
 
             <UniversityGlassButton
-              size="md"
-              material="tinted"
-              onClick={() => onOpenCalculatorMode('concrete_lab', 'mix_design')}
-              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-            >
-              <Calculator className="w-4 h-4 shrink-0 text-[#ECC789]" />
+ size="md"
+ material="tinted"
+ onClick={() => onOpenCalculatorMode('concrete_lab', 'mix_design')}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
+              <Calculator className="w-4 h-4 shrink-0 text-white" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه مهندسی بتن' : 'Concrete Engineering Lab'}</span>
             </UniversityGlassButton>
           </>
@@ -589,35 +589,35 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
 
             <div className="flex flex-wrap items-center gap-2">
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => {
-                  setRoadmapTrack('concrete_tech');
-                  setRoadmapQuery('');
-                  setActiveTab('roadmap');
-                }}
-                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => {
+ setRoadmapTrack('concrete_tech');
+ setRoadmapQuery('');
+ setActiveTab('roadmap');
+ }}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
                 <span>{uiLang === 'fa' ? 'مسیر ۲۴ سرفصل تکنولوژی' : '24 Tech Modules'}</span>
                 <ArrowNext className="w-3.5 h-3.5 shrink-0" />
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="md"
-                material="clear"
-                tint={0.35}
-                onClick={() => {
-                  setLabTrackFilter('concrete_tech');
-                  setActiveTab('labs');
-                }}
-              >
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => {
+ setLabTrackFilter('concrete_tech');
+ setActiveTab('labs');
+ }}
+ >
                 {uiLang === 'fa' ? '۱۰ آزمایشگاه تکنولوژی' : '10 Tech Labs'}
               </UniversityGlassButton>
               {lessonsMap.f5_cement_agg && (
                 <button
-                  type="button"
-                  onClick={() => onOpenLesson('f5_cement_agg')}
-                  className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => onOpenLesson('f5_cement_agg')}
+ className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'شروع درس CE-501' : 'Open CE-501'}
                 </button>
               )}
@@ -670,35 +670,35 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
 
             <div className="flex flex-wrap items-center gap-2">
               <UniversityGlassButton
-                size="md"
-                material="tinted"
-                onClick={() => {
-                  setRoadmapTrack('rc_design');
-                  setRoadmapQuery('');
-                  setActiveTab('roadmap');
-                }}
-                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-              >
+ size="md"
+ material="tinted"
+ onClick={() => {
+ setRoadmapTrack('rc_design');
+ setRoadmapQuery('');
+ setActiveTab('roadmap');
+ }}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
                 <span>{uiLang === 'fa' ? 'مسیر ۲۱ سرفصل بتن‌آرمه' : '21 RC Modules'}</span>
                 <ArrowNext className="w-3.5 h-3.5 shrink-0" />
               </UniversityGlassButton>
               <UniversityGlassButton
-                size="md"
-                material="clear"
-                tint={0.35}
-                onClick={() => {
-                  setLabTrackFilter('rc_design');
-                  setActiveTab('labs');
-                }}
-              >
+ size="md"
+ material="clear"
+ tint={0.35}
+ onClick={() => {
+ setLabTrackFilter('rc_design');
+ setActiveTab('labs');
+ }}
+ >
                 {uiLang === 'fa' ? '۹ آزمایشگاه بتن‌آرمه' : '9 RC Labs'}
               </UniversityGlassButton>
               {lessonsMap.f5_rc_behavior && (
                 <button
-                  type="button"
-                  onClick={() => onOpenLesson('f5_rc_behavior')}
-                  className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => onOpenLesson('f5_rc_behavior')}
+ className="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'شروع درس CE-503' : 'Open CE-503'}
                 </button>
               )}
@@ -829,15 +829,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               <div className="flex flex-wrap items-center gap-1.5">
                 {FAC05_PREREQ_REFRESHERS.map((ref) => (
                   <button
-                    key={ref.id}
-                    type="button"
-                    onClick={() => setActiveRefresherId(ref.id)}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      activeRefresher.id === ref.id
-                        ? 'bg-[#173B59] text-white'
-                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
-                    }`}
-                  >
+ key={ref.id}
+ type="button"
+ onClick={() => setActiveRefresherId(ref.id)}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ activeRefresher.id === ref.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+ }`}
+ >
                     {ref.num} · {uiLang === 'fa' ? ref.titleFa.split(':')[0] : ref.titleEn.split(':')[0]}
                   </button>
                 ))}
@@ -934,20 +934,20 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   </span>
                 )}
                 <button
-                  type="button"
-                  onClick={() => setQuizChecked(true)}
-                  className="min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setQuizChecked(true)}
+ className="min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'بررسی پاسخ‌ها' : 'Check Answers'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setQuizAnswers({});
-                    setQuizChecked(false);
-                  }}
-                  className="min-h-[38px] px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setQuizAnswers({});
+ setQuizChecked(false);
+ }}
+ className="min-h-[38px] px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-600 transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>{uiLang === 'fa' ? 'پاک‌سازی' : 'Reset'}</span>
                 </button>
@@ -1003,21 +1003,21 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
 
                         return (
                           <button
-                            key={oIdx}
-                            type="button"
-                            onClick={() =>
-                              setQuizAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
-                            }
-                            className={`text-start px-3.5 py-2.5 rounded-lg border text-xs leading-relaxed transition-colors cursor-pointer ${
-                              highlightRight
-                                ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-semibold'
-                                : highlightWrong
-                                ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
-                                : selected
-                                ? 'border-emerald-600 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
-                                : 'border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-slate-400'
-                            }`}
-                          >
+ key={oIdx}
+ type="button"
+ onClick={() =>
+ setQuizAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
+ }
+ className={`text-start px-3.5 py-2.5 rounded-lg border text-xs leading-relaxed transition-colors cursor-pointer ${
+ highlightRight
+ ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-semibold'
+ : highlightWrong
+ ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
+ : selected
+ ? 'border-emerald-600 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
+ : 'border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-slate-400'
+ }`}
+ >
                             <RichMathText text={opt} />
                           </button>
                         );
@@ -1058,15 +1058,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setRoadmapTrack(f.id)}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    roadmapTrack === f.id
-                      ? 'bg-[#173B59] text-white'
-                      : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setRoadmapTrack(f.id)}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ roadmapTrack === f.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+ }`}
+ >
                   {uiLang === 'fa' ? f.fa : f.en}
                 </button>
               ))}
@@ -1076,15 +1076,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
               <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#0B1722] p-1 rounded-lg">
                 {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((lvl) => (
                   <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => setRoadmapLevel(lvl)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      roadmapLevel === lvl
-                        ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400'
-                    }`}
-                  >
+ key={lvl}
+ type="button"
+ onClick={() => setRoadmapLevel(lvl)}
+ className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ roadmapLevel === lvl
+ ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-white shadow-sm'
+ : 'text-slate-600 dark:text-slate-400'
+ }`}
+ >
                     {lvl === 'all' ? (uiLang === 'fa' ? 'همه سطوح' : 'All Levels') : levelLabel(lvl)}
                   </button>
                 ))}
@@ -1111,14 +1111,14 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   : 'No curriculum modules match your active filter.'}
               </p>
               <button
-                type="button"
-                onClick={() => {
-                  setRoadmapTrack('all');
-                  setRoadmapLevel('all');
-                  setRoadmapQuery('');
-                }}
-                className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setRoadmapTrack('all');
+ setRoadmapLevel('all');
+ setRoadmapQuery('');
+ }}
+ className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                 {uiLang === 'fa' ? 'نمایش همه ۴۵ سرفصل' : 'Show all 45 modules'}
               </button>
             </div>
@@ -1217,11 +1217,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                                   <span>{uiLang === 'fa' ? 'پیوند با مسیر مقابل:' : 'Cross-track:'}</span>
                                   {mod.crossTrackLinks.map((code) => (
                                     <button
-                                      key={code}
-                                      type="button"
-                                      onClick={() => jumpToModule(code)}
-                                      className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                                    >
+ key={code}
+ type="button"
+ onClick={() => jumpToModule(code)}
+ className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                                       {code}
                                     </button>
                                   ))}
@@ -1236,10 +1236,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                             </span>
                             {hasActiveLesson ? (
                               <button
-                                type="button"
-                                onClick={() => onOpenLesson(primaryLessonId)}
-                                className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                              >
+ type="button"
+ onClick={() => onOpenLesson(primaryLessonId)}
+ className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                                 <span>
                                   {uiLang === 'fa'
                                     ? `باز کردن درس (${lessonsMap[primaryLessonId].code})`
@@ -1299,18 +1299,18 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     </h4>
                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
                       <button
-                        type="button"
-                        onClick={() => jumpToModule(br.fromTechCode)}
-                        className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                      >
+ type="button"
+ onClick={() => jumpToModule(br.fromTechCode)}
+ className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                         {br.fromTechCode}
                       </button>
                       <span aria-hidden="true">↔</span>
                       <button
-                        type="button"
-                        onClick={() => jumpToModule(br.toRcCode)}
-                        className="font-mono font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
-                      >
+ type="button"
+ onClick={() => jumpToModule(br.toRcCode)}
+ className="font-mono font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+ >
                         {br.toRcCode}
                       </button>
                     </div>
@@ -1365,15 +1365,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 ] as const
               ).map((f) => (
                 <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setLabTrackFilter(f.id)}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    labTrackFilter === f.id
-                      ? 'bg-[#173B59] text-white'
-                      : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ key={f.id}
+ type="button"
+ onClick={() => setLabTrackFilter(f.id)}
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ labTrackFilter === f.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? f.fa : f.en}
                 </button>
               ))}
@@ -1388,15 +1388,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 ] as const
               ).map((s) => (
                 <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setLabStatusFilter(s.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
-                    labStatusFilter === s.id
-                      ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
+ key={s.id}
+ type="button"
+ onClick={() => setLabStatusFilter(s.id)}
+ className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+ labStatusFilter === s.id
+ ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-white shadow-sm'
+ : 'text-slate-600 dark:text-slate-400'
+ }`}
+ >
                   {uiLang === 'fa' ? s.fa : s.en}
                 </button>
               ))}
@@ -1487,11 +1487,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-slate-500">
                       {lab.moduleCodes.map((c) => (
                         <button
-                          key={c}
-                          type="button"
-                          onClick={() => jumpToModule(c)}
-                          className="text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                        >
+ key={c}
+ type="button"
+ onClick={() => jumpToModule(c)}
+ className="text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                           {c}
                         </button>
                       ))}
@@ -1500,10 +1500,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     {lab.status === 'existing_core' && lab.hostLessonId ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(lab.hostLessonId!)}
-                          className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(lab.hostLessonId!)}
+ className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                           <FlaskConical className="w-3.5 h-3.5 shrink-0" />
                           <span>
                             {uiLang === 'fa' ? 'اجرا در آزمایشگاه تعاملی درس' : 'Launch Interactive Lab'}
@@ -1511,12 +1511,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         </button>
                         {lab.linkedCalcId && (
                           <button
-                            type="button"
-                            onClick={() =>
-                              onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
-                            }
-                            className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#647783]/30 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#D49A42] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                          >
+ type="button"
+ onClick={() =>
+ onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
+ }
+ className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#647783]/30 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                             <Calculator className="w-3.5 h-3.5 shrink-0" />
                             <span>{uiLang === 'fa' ? 'آزمایشگاه بتن' : 'Concrete Lab'}</span>
                           </button>
@@ -1524,12 +1524,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                       </div>
                     ) : isLaunchable && lab.linkedCalcId ? (
                       <button
-                        type="button"
-                        onClick={() =>
-                          onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
-                        }
-                        className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#102B42] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                      >
+ type="button"
+ onClick={() =>
+ onOpenCalculatorMode(lab.linkedCalcId!, lab.linkedConcreteMode)
+ }
+ className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+ >
                         <Calculator className="w-3.5 h-3.5 shrink-0" />
                         <span>{uiLang === 'fa' ? 'باز کردن در آزمایشگاه بتن' : 'Open in Concrete Lab'}</span>
                       </button>
@@ -1557,15 +1557,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             <div className="flex flex-wrap items-center gap-1.5">
               {GLOSSARY_CATEGORIES.map((cat) => (
                 <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setGlossaryCategory(cat.id)}
-                  className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    glossaryCategory === cat.id
-                      ? 'bg-[#173B59] text-white'
-                      : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ key={cat.id}
+ type="button"
+ onClick={() => setGlossaryCategory(cat.id)}
+ className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ glossaryCategory === cat.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? cat.fa : cat.en}
                 </button>
               ))}
@@ -1710,15 +1710,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   ] as const
                 ).map((st) => (
                   <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setStdTrackFilter(st.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                      stdTrackFilter === st.id
-                        ? 'bg-[#173B59] text-white'
-                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={st.id}
+ type="button"
+ onClick={() => setStdTrackFilter(st.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+ stdTrackFilter === st.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? st.fa : st.en}
                   </button>
                 ))}
@@ -1815,15 +1815,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   ] as const
                 ).map((tOpt) => (
                   <button
-                    key={tOpt.id}
-                    type="button"
-                    onClick={() => setLibTypeFilter(tOpt.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                      libTypeFilter === tOpt.id
-                        ? 'bg-[#173B59] text-white'
-                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={tOpt.id}
+ type="button"
+ onClick={() => setLibTypeFilter(tOpt.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+ libTypeFilter === tOpt.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? tOpt.fa : tOpt.en}
                   </button>
                 ))}
@@ -1838,15 +1838,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   ] as const
                 ).map((lOpt) => (
                   <button
-                    key={lOpt.id}
-                    type="button"
-                    onClick={() => setLibLangFilter(lOpt.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                      libLangFilter === lOpt.id
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={lOpt.id}
+ type="button"
+ onClick={() => setLibLangFilter(lOpt.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+ libLangFilter === lOpt.id
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? lOpt.fa : lOpt.en}
                   </button>
                 ))}
@@ -1862,15 +1862,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   ] as const
                 ).map((aOpt) => (
                   <button
-                    key={aOpt.id}
-                    type="button"
-                    onClick={() => setLibAccessFilter(aOpt.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                      libAccessFilter === aOpt.id
-                        ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900'
-                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={aOpt.id}
+ type="button"
+ onClick={() => setLibAccessFilter(aOpt.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+ libAccessFilter === aOpt.id
+ ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? aOpt.fa : aOpt.en}
                   </button>
                 ))}
@@ -1930,12 +1930,12 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         </span>
                         {citingLessons.map((les) => (
                           <button
-                            key={les.subtopicId}
-                            type="button"
-                            onClick={() => onOpenLesson(les.subtopicId)}
-                            title={langMode === 'en' ? les.titleEn : les.titleFa}
-                            className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                          >
+ key={les.subtopicId}
+ type="button"
+ onClick={() => onOpenLesson(les.subtopicId)}
+ title={langMode === 'en' ? les.titleEn : les.titleFa}
+ className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                             {les.code}
                           </button>
                         ))}
@@ -1977,15 +1977,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     ] as const
                   ).map((mt) => (
                     <button
-                      key={mt.id}
-                      type="button"
-                      onClick={() => setMatrixTrackFilter(mt.id)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                        matrixTrackFilter === mt.id
-                          ? 'bg-[#173B59] text-white'
-                          : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
+ key={mt.id}
+ type="button"
+ onClick={() => setMatrixTrackFilter(mt.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+ matrixTrackFilter === mt.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                       {uiLang === 'fa' ? mt.fa : mt.en}
                     </button>
                   ))}
@@ -2031,10 +2031,10 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         </span>
                         <span aria-hidden="true" className="text-slate-400">·</span>
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(lesson.subtopicId)}
-                          className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] text-start cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(lesson.subtopicId)}
+ className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] text-start cursor-pointer"
+ >
                           {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
                         </button>
                       </div>
@@ -2166,63 +2166,63 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                           </span>
                         </div>
                         <button
-                          type="button"
-                          onClick={() => onOpenLesson(lesson.subtopicId)}
-                          className="text-sm font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] text-start cursor-pointer"
-                        >
+ type="button"
+ onClick={() => onOpenLesson(lesson.subtopicId)}
+ className="text-sm font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] text-start cursor-pointer"
+ >
                           {langMode === 'en' ? lesson.titleEn : lesson.titleFa}
                         </button>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
-                          type="button"
-                          onClick={() => {
-                            toggleLessonCompleted(lesson.subtopicId);
-                            setCompleted(
-                              readCompletedLessonIds().filter((id) => id.startsWith('f5_'))
-                            );
-                          }}
-                          className={`min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1 cursor-pointer ${
-                            isDone
-                              ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
-                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
-                          }`}
-                        >
+ type="button"
+ onClick={() => {
+ toggleLessonCompleted(lesson.subtopicId);
+ setCompleted(
+ readCompletedLessonIds().filter((id) => id.startsWith('f5_'))
+ );
+ }}
+ className={`min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1 cursor-pointer ${
+ isDone
+ ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+ : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300'
+ }`}
+ >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>{isDone ? (uiLang === 'fa' ? 'تکمیل شد' : 'Done') : (uiLang === 'fa' ? 'تکمیل' : 'Mark Done')}</span>
                         </button>
 
                         <button
-                          type="button"
-                          onClick={() => {
-                            toggleLessonBookmark(lesson.subtopicId);
-                            setBookmarks(
-                              readLessonBookmarks().filter((id) => id.startsWith('f5_'))
-                            );
-                          }}
-                          aria-label={uiLang === 'fa' ? 'نشانک‌گذاری' : 'Toggle Bookmark'}
-                          className={`min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer ${
-                            isMarked
-                              ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300'
-                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-500'
-                          }`}
-                        >
+ type="button"
+ onClick={() => {
+ toggleLessonBookmark(lesson.subtopicId);
+ setBookmarks(
+ readLessonBookmarks().filter((id) => id.startsWith('f5_'))
+ );
+ }}
+ aria-label={uiLang === 'fa' ? 'نشانک‌گذاری' : 'Toggle Bookmark'}
+ className={`min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer ${
+ isMarked
+ ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300'
+ : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-500'
+ }`}
+ >
                           <Bookmark className="w-3.5 h-3.5" />
                         </button>
 
                         <button
-                          type="button"
-                          onClick={() => {
-                            if (isEditing) {
-                              setEditingNoteId(null);
-                            } else {
-                              setEditingNoteId(lesson.subtopicId);
-                              setEditingNoteDraft(existingNote);
-                            }
-                          }}
-                          className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-emerald-600 cursor-pointer"
-                        >
+ type="button"
+ onClick={() => {
+ if (isEditing) {
+ setEditingNoteId(null);
+ } else {
+ setEditingNoteId(lesson.subtopicId);
+ setEditingNoteDraft(existingNote);
+ }
+ }}
+ className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-emerald-600 cursor-pointer"
+ >
                           {uiLang === 'fa'
                             ? existingNote ? 'ویرایش یادداشت' : 'یادداشت'
                             : existingNote ? 'Edit Note' : 'Add Note'}
@@ -2247,26 +2247,26 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                         />
                         <div className="flex items-center gap-2">
                           <button
-                            type="button"
-                            onClick={() => {
-                              saveLessonNote(lesson.subtopicId, editingNoteDraft);
-                              const allNotes = readLessonNotes();
-                              const fac05Notes: Record<string, string> = {};
-                              for (const [k, v] of Object.entries(allNotes)) {
-                                if (k.startsWith('f5_')) fac05Notes[k] = v;
-                              }
-                              setNotes(fac05Notes);
-                              setEditingNoteId(null);
-                            }}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white cursor-pointer"
-                          >
+ type="button"
+ onClick={() => {
+ saveLessonNote(lesson.subtopicId, editingNoteDraft);
+ const allNotes = readLessonNotes();
+ const fac05Notes: Record<string, string> = {};
+ for (const [k, v] of Object.entries(allNotes)) {
+ if (k.startsWith('f5_')) fac05Notes[k] = v;
+ }
+ setNotes(fac05Notes);
+ setEditingNoteId(null);
+ }}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white cursor-pointer"
+ >
                             {uiLang === 'fa' ? 'ذخیره یادداشت' : 'Save Note'}
                           </button>
                           <button
-                            type="button"
-                            onClick={() => setEditingNoteId(null)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
-                          >
+ type="button"
+ onClick={() => setEditingNoteId(null)}
+ className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
+ >
                             {uiLang === 'fa' ? 'انصراف' : 'Cancel'}
                           </button>
                         </div>
@@ -2301,15 +2301,15 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                   ] as const
                 ).map((pf) => (
                   <button
-                    key={pf.id}
-                    type="button"
-                    onClick={() => setProjectTrackFilter(pf.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                      projectTrackFilter === pf.id
-                        ? 'bg-[#173B59] text-white'
-                        : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={pf.id}
+ type="button"
+ onClick={() => setProjectTrackFilter(pf.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+ projectTrackFilter === pf.id
+ ? 'bg-[#0A6CFF] text-white'
+ : 'bg-slate-100 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {uiLang === 'fa' ? pf.fa : pf.en}
                   </button>
                 ))}
@@ -2360,26 +2360,26 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                 <Compass className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] shrink-0" />
                 <span>{uiLang === 'fa' ? 'ابزارهای مشترک پیشنهادی:' : 'Shared cross-faculty tools:'}</span>
                 <button
-                  type="button"
-                  onClick={() => onNavigateAsset({ kind: 'chapter', chapterId: 'ch03' })}
-                  className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => onNavigateAsset({ kind: 'chapter', chapterId: 'ch03' })}
+ className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'آزمایشگاه تنش–کرنش (فصل ۳)' : 'Stress-Strain Lab (Ch.3)'}
                 </button>
                 <span aria-hidden="true">·</span>
                 <button
-                  type="button"
-                  onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'materials' })}
-                  className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'materials' })}
+ className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'جدول مصالح (ضمیمه D)' : 'Materials Table (App. D)'}
                 </button>
                 <span aria-hidden="true">·</span>
                 <button
-                  type="button"
-                  onClick={() => onNavigateAsset({ kind: 'animation', sceneId: 'cantilever' })}
-                  className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-                >
+ type="button"
+ onClick={() => onNavigateAsset({ kind: 'animation', sceneId: 'cantilever' })}
+ className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'استودیو سه‌بعدی خمش' : '3D Bending Studio'}
                 </button>
               </div>

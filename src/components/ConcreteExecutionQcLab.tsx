@@ -202,15 +202,15 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
             ] as const
           ).map((tab) => (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ activeTab === tab.id
+ ? 'bg-white dark:bg-[#122333] text-slate-900 dark:text-white shadow-xs'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
               {isFa ? tab.fa : tab.en}
             </button>
           ))}
@@ -229,17 +229,17 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
                 <span>{t('شرایط اقلیمی و تحویل بتن تازه', 'Ambient Weather & Delivery Inputs')}</span>
               </span>
               <button
-                type="button"
-                onClick={() => {
-                  setConcreteTemp(31);
-                  setAirTemp(36);
-                  setRhPct(25);
-                  setWindKmh(22);
-                  setTransitMin(75);
-                  setMemberDimMm(350);
-                }}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setConcreteTemp(31);
+ setAirTemp(36);
+ setRhPct(25);
+ setWindKmh(22);
+ setTransitMin(75);
+ setMemberDimMm(350);
+ }}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+ >
                 <RotateCcw className="w-3 h-3" />
                 <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
               </button>
@@ -247,43 +247,43 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
 
             <div className="flex flex-wrap gap-1.5">
               <button
-                type="button"
-                onClick={() => {
-                  setConcreteTemp(34);
-                  setAirTemp(41);
-                  setRhPct(18);
-                  setWindKmh(26);
-                  setTransitMin(95);
-                }}
-                className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setConcreteTemp(34);
+ setAirTemp(41);
+ setRhPct(18);
+ setWindKmh(26);
+ setTransitMin(95);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 cursor-pointer"
+ >
                 {isFa ? 'تابستان خشک و بادخیز' : 'Hot Arid Windy'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setConcreteTemp(9);
-                  setAirTemp(-3);
-                  setRhPct(60);
-                  setWindKmh(15);
-                  setTransitMin(55);
-                  setMemberDimMm(250);
-                }}
-                className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 text-sky-800 dark:text-sky-200 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setConcreteTemp(9);
+ setAirTemp(-3);
+ setRhPct(60);
+ setWindKmh(15);
+ setTransitMin(55);
+ setMemberDimMm(250);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 text-sky-800 dark:text-sky-200 cursor-pointer"
+ >
                 {isFa ? 'زمستان سرد (-۳°C)' : 'Winter Frost (-3°C)'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setConcreteTemp(22);
-                  setAirTemp(24);
-                  setRhPct(55);
-                  setWindKmh(8);
-                  setTransitMin(45);
-                }}
-                className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setConcreteTemp(22);
+ setAirTemp(24);
+ setRhPct(55);
+ setWindKmh(8);
+ setTransitMin(45);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 cursor-pointer"
+ >
                 {isFa ? 'شرایط معتدل بهینه' : 'Mild Optimal'}
               </button>
             </div>
@@ -440,16 +440,16 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
                 <span>{t('آزمایشگاه ۷ · تنظیمات عمل‌آوری و بلوغ', 'Lab #7 · Curing & Maturity Controls')}</span>
               </span>
               <button
-                type="button"
-                onClick={() => {
-                  setFc28Ref(32);
-                  setCuringTemp(20);
-                  setCuringRegime('continuous_moist');
-                  setAgeDays(7);
-                  setCementType('type_I');
-                }}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ setFc28Ref(32);
+ setCuringTemp(20);
+ setCuringRegime('continuous_moist');
+ setAgeDays(7);
+ setCementType('type_I');
+ }}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+ >
                 <RotateCcw className="w-3 h-3" />
                 <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
               </button>
@@ -606,14 +606,14 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
             <div className="flex flex-wrap gap-1.5">
               {(['excellent', 'borderline', 'failing'] as const).map((key) => (
                 <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setFcSpec(QC_PRESETS[key].fc);
-                    setQcSeriesText(QC_PRESETS[key].series);
-                  }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-emerald-500 cursor-pointer"
-                >
+ key={key}
+ type="button"
+ onClick={() => {
+ setFcSpec(QC_PRESETS[key].fc);
+ setQcSeriesText(QC_PRESETS[key].series);
+ }}
+ className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 hover:border-emerald-500 cursor-pointer"
+ >
                   {isFa ? QC_PRESETS[key].labelFa : QC_PRESETS[key].labelEn}
                 </button>
               ))}

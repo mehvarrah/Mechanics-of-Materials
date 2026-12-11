@@ -310,14 +310,14 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
 
           <div className="flex flex-wrap items-center gap-1.5">
             <button
-              type="button"
-              onClick={() => setZoomElastic((z) => !z)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors ${
-                zoomElastic
-                  ? 'bg-teal-700 text-white border-teal-700'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-              }`}
-            >
+ type="button"
+ onClick={() => setZoomElastic((z) => !z)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors ${
+ zoomElastic
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+ }`}
+ >
               {zoomElastic ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
               <span>
                 {uiLang === 'fa'
@@ -331,15 +331,15 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
             </button>
 
             <button
-              type="button"
-              onClick={() => setIsUnloaded((u) => !u)}
-              disabled={eps <= 0.0001}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 ${
-                isUnloaded
-                  ? 'bg-amber-500 text-slate-950 border-amber-500 font-bold'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500'
-              }`}
-            >
+ type="button"
+ onClick={() => setIsUnloaded((u) => !u)}
+ disabled={eps <= 0.0001}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 ${
+ isUnloaded
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white border-amber-500 font-bold'
+ : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500'
+ }`}
+ >
               <ArrowDownUp className="w-3.5 h-3.5" />
               <span>
                 {uiLang === 'fa'
@@ -361,15 +361,15 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
             const active = matId === id;
             return (
               <button
-                key={id}
-                type="button"
-                onClick={() => handleSelectMaterial(id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-teal-700 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
+ key={id}
+ type="button"
+ onClick={() => handleSelectMaterial(id)}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ active
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
                 {uiLang === 'fa' ? m.nameFa : m.nameEn}
               </button>
             );
@@ -761,28 +761,28 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
           <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
               <button
-                type="button"
-                onClick={() => {
-                  if (!isPlaying && eps >= mat.epsF * 0.98) setEps(0);
-                  setIsPlaying((p) => !p);
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1.5 cursor-pointer"
-              >
+ type="button"
+ onClick={() => {
+ if (!isPlaying && eps >= mat.epsF * 0.98) setEps(0);
+ setIsPlaying((p) => !p);
+ }}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white flex items-center gap-1.5 cursor-pointer"
+ >
                 {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 <span>{isPlaying ? (uiLang === 'fa' ? 'توقف' : 'Pause') : uiLang === 'fa' ? 'پخش آزمایش کشش' : 'Run Test'}</span>
               </button>
 
               <button
-                type="button"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setIsUnloaded(false);
-                  setUnloadProg(0);
-                  setEps(0);
-                }}
-                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 cursor-pointer"
-                title={uiLang === 'fa' ? 'بازگشت به صفر' : 'Reset'}
-              >
+ type="button"
+ onClick={() => {
+ setIsPlaying(false);
+ setIsUnloaded(false);
+ setUnloadProg(0);
+ setEps(0);
+ }}
+ className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 cursor-pointer"
+ title={uiLang === 'fa' ? 'بازگشت به صفر' : 'Reset'}
+ >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
 
@@ -819,15 +819,15 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
                 ] as { id: CurveRegimeId; fa: string; en: string }[]
               ).map((st) => (
                 <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => jumpToStage(st.id)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
-                    loadedState.regime === st.id
-                      ? 'bg-amber-500 text-slate-950 font-bold'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  }`}
-                >
+ key={st.id}
+ type="button"
+ onClick={() => jumpToStage(st.id)}
+ className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+ loadedState.regime === st.id
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold'
+ : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+ }`}
+ >
                   {uiLang === 'fa' ? st.fa : st.en}
                 </button>
               ))}

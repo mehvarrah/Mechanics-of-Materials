@@ -239,10 +239,10 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
           </p>
         </div>
         <button
-          type="button"
-          onClick={resetAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
-        >
+ type="button"
+ onClick={resetAll}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer whitespace-nowrap shrink-0"
+ >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
         </button>
@@ -251,36 +251,36 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
       {/* Mode Tabs */}
       <div className="flex flex-wrap gap-2">
         <button
-          type="button"
-          onClick={() => setActiveTab('beam_nvm')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'beam_nvm'
-              ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
-          }`}
-        >
+ type="button"
+ onClick={() => setActiveTab('beam_nvm')}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ activeTab === 'beam_nvm'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+ }`}
+ >
           {uiLang === 'fa' ? 'آزمایشگاه ۳–۵: تیر معین، برش/لنگر و خیز' : 'Labs 3–5: Beams, N-V-M & Elastic Curve'}
         </button>
         <button
-          type="button"
-          onClick={() => setActiveTab('truss_2d')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'truss_2d'
-              ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
-          }`}
-        >
+ type="button"
+ onClick={() => setActiveTab('truss_2d')}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ activeTab === 'truss_2d'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+ }`}
+ >
           {uiLang === 'fa' ? 'آزمایشگاه ۶: خرپای دوبعدی (گره، مقطع، عضو صفر)' : 'Lab 6: 2D Truss (Joints, Ritter & Zero-Force)'}
         </button>
         <button
-          type="button"
-          onClick={() => setActiveTab('frame_arch')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'frame_arch'
-              ? 'bg-teal-700 border-teal-700 text-white'
-              : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
-          }`}
-        >
+ type="button"
+ onClick={() => setActiveTab('frame_arch')}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+ activeTab === 'frame_arch'
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-600'
+ }`}
+ >
           {uiLang === 'fa' ? 'آزمایشگاه قاب و قوس سه‌مفصلی' : 'Lab: 3-Hinged Frame & Parabolic Arch'}
         </button>
       </div>
@@ -304,81 +304,81 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     ] as const
                   ).map(([k, faLbl, enLbl]) => (
                     <button
-                      key={k}
-                      type="button"
-                      onClick={() => {
-                        setBeamKind(k);
-                        setQuizChecked(false);
-                      }}
-                      className={`px-2 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
-                        beamKind === k
-                          ? 'bg-sky-600 border-sky-600 text-white'
-                          : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
+ key={k}
+ type="button"
+ onClick={() => {
+ setBeamKind(k);
+ setQuizChecked(false);
+ }}
+ className={`px-2 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+ beamKind === k
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                       {uiLang === 'fa' ? faLbl : enLbl}
                     </button>
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-1 text-[11px]">
                   <button
-                    type="button"
-                    onClick={() => {
-                      setBeamKind('simple');
-                      setBeamL(8);
-                      setBeamP(40);
-                      setBeamA(4);
-                      setBeamW(6);
-                      setBeamM0(0);
-                      setQuizChecked(false);
-                    }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setBeamKind('simple');
+ setBeamL(8);
+ setBeamP(40);
+ setBeamA(4);
+ setBeamW(6);
+ setBeamM0(0);
+ setQuizChecked(false);
+ }}
+ className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'متقارن P+w' : 'Symm. P+w'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setBeamKind('cantilever');
-                      setBeamL(4);
-                      setBeamP(25);
-                      setBeamA(3.8);
-                      setBeamW(5);
-                      setBeamM0(0);
-                      setQuizChecked(false);
-                    }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setBeamKind('cantilever');
+ setBeamL(4);
+ setBeamP(25);
+ setBeamA(3.8);
+ setBeamW(5);
+ setBeamM0(0);
+ setQuizChecked(false);
+ }}
+ className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'طره با بار نوک' : 'Tip Cantilever'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setBeamKind('gerber');
-                      setBeamL(10);
-                      setBeamP(30);
-                      setBeamA(7.5);
-                      setBeamW(8);
-                      setBeamM0(0);
-                      setQuizChecked(false);
-                    }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setBeamKind('gerber');
+ setBeamL(10);
+ setBeamP(30);
+ setBeamA(7.5);
+ setBeamW(8);
+ setBeamM0(0);
+ setQuizChecked(false);
+ }}
+ className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'گربر ۲ دهانه' : 'Gerber 2-Span'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setBeamKind('simple');
-                      setBeamL(6);
-                      setBeamP(0);
-                      setBeamA(3);
-                      setBeamW(0);
-                      setBeamM0(36);
-                      setQuizChecked(false);
-                    }}
-                    className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
-                  >
+ type="button"
+ onClick={() => {
+ setBeamKind('simple');
+ setBeamL(6);
+ setBeamP(0);
+ setBeamA(3);
+ setBeamW(0);
+ setBeamM0(36);
+ setQuizChecked(false);
+ }}
+ className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 hover:border-teal-600 cursor-pointer"
+ >
                     {uiLang === 'fa' ? 'پرش کوپل M₀' : 'Couple Step M₀'}
                   </button>
                 </div>
@@ -734,17 +734,17 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
               </div>
               <div className="flex gap-2">
                 <button
-                  type="button"
-                  onClick={() => setQuizChecked(true)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
-                >
+ type="button"
+ onClick={() => setQuizChecked(true)}
+ className="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer"
+ >
                   {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check Steps'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setQuizRevealed((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
+ type="button"
+ onClick={() => setQuizRevealed((v) => !v)}
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 cursor-pointer"
+ >
                   {quizRevealed
                     ? uiLang === 'fa' ? 'پنهان جواب' : 'Hide Answer'
                     : uiLang === 'fa' ? 'نمایش جواب دقیق' : 'Show Exact'}
@@ -855,31 +855,31 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
               </span>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setTrussPreset('pratt_3bay');
-                    setSelectedTrussBarId(0);
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                    trussPreset === 'pratt_3bay'
-                      ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setTrussPreset('pratt_3bay');
+ setSelectedTrussBarId(0);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ trussPreset === 'pratt_3bay'
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? 'خرپای پرت ۳-دهانه' : '3-Bay Pratt Truss'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setTrussPreset('howe_roof');
-                    setSelectedTrussBarId(7);
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                    trussPreset === 'howe_roof'
-                      ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setTrussPreset('howe_roof');
+ setSelectedTrussBarId(7);
+ }}
+ className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ trussPreset === 'howe_roof'
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? 'خرپای سقفی (اعضای صفر)' : 'Gable Roof (Zero-Force)'}
                 </button>
               </div>
@@ -982,15 +982,15 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   const stateTag = m.state === 'tension' ? 'T' : m.state === 'compression' ? 'C' : '0';
                   return (
                     <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setSelectedTrussBarId(m.id)}
-                      className={`px-2 py-1.5 rounded-lg text-[11px] font-bold font-mono-tabular border cursor-pointer flex items-center justify-between ${
-                        isSel
-                          ? 'bg-teal-700 border-teal-700 text-white'
-                          : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
+ key={m.id}
+ type="button"
+ onClick={() => setSelectedTrussBarId(m.id)}
+ className={`px-2 py-1.5 rounded-lg text-[11px] font-bold font-mono-tabular border cursor-pointer flex items-center justify-between ${
+ isSel
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                       <span>{m.label}</span>
                       <span>{stateTag}</span>
                     </button>
@@ -1147,31 +1147,31 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
               </span>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => {
-                    setFrameArchKind('three_hinged_frame');
-                    setSelectedFaMemberId('left_col');
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                    frameArchKind === 'three_hinged_frame'
-                      ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setFrameArchKind('three_hinged_frame');
+ setSelectedFaMemberId('left_col');
+ }}
+ className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ frameArchKind === 'three_hinged_frame'
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? 'قاب سه‌مفصلی' : '3-Hinged Frame'}
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setFrameArchKind('three_hinged_arch');
-                    setSelectedFaMemberId('arch_left');
-                  }}
-                  className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                    frameArchKind === 'three_hinged_arch'
-                      ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ type="button"
+ onClick={() => {
+ setFrameArchKind('three_hinged_arch');
+ setSelectedFaMemberId('arch_left');
+ }}
+ className={`px-2.5 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ frameArchKind === 'three_hinged_arch'
+ ? 'bg-sky-600 border-sky-600 text-white'
+ : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   {uiLang === 'fa' ? 'قوس سهموی سه‌مفصلی' : '3-Hinged Arch'}
                 </button>
               </div>
@@ -1265,15 +1265,15 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
             <div className="space-y-1.5">
               {frameArchRes.members.map((m) => (
                 <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setSelectedFaMemberId(m.id)}
-                  className={`w-full text-start px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer flex items-center justify-between ${
-                    activeFaMember?.id === m.id
-                      ? 'bg-teal-700 border-teal-700 text-white'
-                      : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+ key={m.id}
+ type="button"
+ onClick={() => setSelectedFaMemberId(m.id)}
+ className={`w-full text-start px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer flex items-center justify-between ${
+ activeFaMember?.id === m.id
+ ? 'bg-teal-700 border-teal-700 text-white'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                   <span>{uiLang === 'fa' ? m.labelFa : m.labelEn}</span>
                   <span dir="ltr" className="font-mono-tabular">
                     Mmax={m.maxMoment_kNm.toFixed(1)}

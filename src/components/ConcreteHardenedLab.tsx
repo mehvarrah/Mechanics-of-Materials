@@ -275,38 +275,38 @@ export const ConcreteHardenedLab: React.FC<ConcreteHardenedLabProps> = ({
           </div>
           <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/75 dark:bg-slate-800/90">
             <button
-              type="button"
-              onClick={() => setActiveTab('compression_c39')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                activeTab === 'compression_c39'
-                  ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
+ type="button"
+ onClick={() => setActiveTab('compression_c39')}
+ className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+ activeTab === 'compression_c39'
+ ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-sm'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
               <Gauge className="w-3.5 h-3.5 shrink-0" />
               {isFa ? 'آزمایشگاه ۵: فشار C39' : 'Lab 5: C39 Press'}
             </button>
             <button
-              type="button"
-              onClick={() => setActiveTab('stress_strain')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                activeTab === 'stress_strain'
-                  ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
+ type="button"
+ onClick={() => setActiveTab('stress_strain')}
+ className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+ activeTab === 'stress_strain'
+ ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 shadow-sm'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
               <Activity className="w-3.5 h-3.5 shrink-0" />
               {isFa ? 'آزمایشگاه ۶: تنش–کرنش' : 'Lab 6: σ–ε Curve'}
             </button>
             <button
-              type="button"
-              onClick={() => setActiveTab('creep_ndt')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                activeTab === 'creep_ndt'
-                  ? 'bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
+ type="button"
+ onClick={() => setActiveTab('creep_ndt')}
+ className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+ activeTab === 'creep_ndt'
+ ? 'bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm'
+ : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
               <Hammer className="w-3.5 h-3.5 shrink-0" />
               {isFa ? 'خزش، جمع‌شدگی و NDT' : 'Creep, Shrinkage & NDT'}
             </button>
@@ -331,15 +331,15 @@ export const ConcreteHardenedLab: React.FC<ConcreteHardenedLabProps> = ({
                 { id: 'core_custom' as SpecimenGeometryId, fa: 'مغزه C42 (L/D آزاد)', en: 'Core C42 (Custom L/D)' },
               ].map((p) => (
                 <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => applySpecimenPreset(p.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap transition-colors ${
-                    specimenType === p.id
-                      ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
+ key={p.id}
+ type="button"
+ onClick={() => applySpecimenPreset(p.id)}
+ className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap transition-colors ${
+ specimenType === p.id
+ ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200'
+ : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                   {isFa ? p.fa : p.en}
                 </button>
               ))}
@@ -676,55 +676,55 @@ export const ConcreteHardenedLab: React.FC<ConcreteHardenedLabProps> = ({
                 { id: 'confined_mander' as StressStrainModelId, fa: 'بتن محصورشده (Mander)', en: 'Confined (Mander)' },
               ].map((m) => (
                 <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setSsModel(m.id)}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-md border whitespace-nowrap transition-colors ${
-                    ssModel === m.id
-                      ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
+ key={m.id}
+ type="button"
+ onClick={() => setSsModel(m.id)}
+ className={`px-2.5 py-1 text-xs font-semibold rounded-md border whitespace-nowrap transition-colors ${
+ ssModel === m.id
+ ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200'
+ : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+ }`}
+ >
                   {isFa ? m.fa : m.en}
                 </button>
               ))}
             </div>
             <div className="flex flex-wrap gap-1.5">
               <button
-                type="button"
-                onClick={() => {
-                  setSsFcMpa(28);
-                  setSsUnitWeight(2350);
-                  setSsModel('popovics');
-                  setSsItzQuality('standard');
-                }}
-                className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
+ type="button"
+ onClick={() => {
+ setSsFcMpa(28);
+ setSsUnitWeight(2350);
+ setSsModel('popovics');
+ setSsItzQuality('standard');
+ }}
+ className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+ >
                 {isFa ? 'بتن معمولی C28' : 'Normal C28'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setSsFcMpa(75);
-                  setSsUnitWeight(2420);
-                  setSsModel('popovics');
-                  setSsItzQuality('dense_silica_fume');
-                }}
-                className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
+ type="button"
+ onClick={() => {
+ setSsFcMpa(75);
+ setSsUnitWeight(2420);
+ setSsModel('popovics');
+ setSsItzQuality('dense_silica_fume');
+ }}
+ className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+ >
                 {isFa ? 'پرمقاومت ترد C75' : 'Brittle HSC C75'}
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setSsFcMpa(35);
-                  setSsUnitWeight(2350);
-                  setSsModel('confined_mander');
-                  setSsConfRatio(0.12);
-                  setSsItzQuality('standard');
-                }}
-                className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
+ type="button"
+ onClick={() => {
+ setSsFcMpa(35);
+ setSsUnitWeight(2350);
+ setSsModel('confined_mander');
+ setSsConfRatio(0.12);
+ setSsItzQuality('standard');
+ }}
+ className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+ >
                 {isFa ? 'ستون محصورشده لرزه‌ای' : 'Seismic Confined Core'}
               </button>
             </div>

@@ -268,15 +268,15 @@ export const ConcretePhase10Studio: React.FC<ConcretePhase10StudioProps> = ({
           const active = activeTab === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-teal-700 text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => setActiveTab(tab.id)}
+ className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+ active
+ ? 'bg-teal-700 text-white shadow-sm'
+ : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+ }`}
+ >
               {tab.icon}
               <span>{t(tab.labelFa, tab.labelEn)}</span>
             </button>
@@ -408,14 +408,14 @@ export const ConcretePhase10Studio: React.FC<ConcretePhase10StudioProps> = ({
                 {t('پارامترهای مدل غیرخطی قاب بتن‌آرمه', 'Nonlinear RC Frame Controls')}
               </span>
               <button
-                type="button"
-                onClick={() => setPoConfined((v) => !v)}
-                className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition-colors ${
-                  poConfined
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-rose-700 text-white'
-                }`}
-              >
+ type="button"
+ onClick={() => setPoConfined((v) => !v)}
+ className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition-colors ${
+ poConfined
+ ? 'bg-emerald-700 text-white'
+ : 'bg-rose-700 text-white'
+ }`}
+ >
                 {poConfined
                   ? t('خاموت لرزه‌ای ۱۳۵°: فعال', 'Seismic 135° Hoops: ON')
                   : t('خاموت غیرلرزه‌ای (ترد)', 'Non-Seismic Ties (Brittle)')}
@@ -563,15 +563,15 @@ export const ConcretePhase10Studio: React.FC<ConcretePhase10StudioProps> = ({
                 ] as const
               ).map((k) => (
                 <button
-                  key={k.id}
-                  type="button"
-                  onClick={() => setRetKnowledge(k.id)}
-                  className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
-                    retKnowledge === k.id
-                      ? 'bg-teal-700 text-white'
-                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ key={k.id}
+ type="button"
+ onClick={() => setRetKnowledge(k.id)}
+ className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+ retKnowledge === k.id
+ ? 'bg-teal-700 text-white'
+ : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {t(k.fa, k.en)}
                 </button>
               ))}
@@ -812,15 +812,15 @@ export const ConcretePhase10Studio: React.FC<ConcretePhase10StudioProps> = ({
                 ] as const
               ).map((ex) => (
                 <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => setCapExp(ex.id)}
-                  className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
-                    capExp === ex.id
-                      ? 'bg-teal-700 text-white'
-                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                  }`}
-                >
+ key={ex.id}
+ type="button"
+ onClick={() => setCapExp(ex.id)}
+ className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+ capExp === ex.id
+ ? 'bg-teal-700 text-white'
+ : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+ }`}
+ >
                   {t(ex.fa, ex.en)}
                 </button>
               ))}

@@ -1611,22 +1611,22 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
 
         <div className="flex items-center gap-2">
           <UniversityGlassButton
-            size="sm"
-            material="tinted"
-            onClick={() => setIsPlaying((v) => !v)}
-            className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-          >
-            {isPlaying ? <Pause className="w-3.5 h-3.5 text-[#ECC789]" /> : <Play className="w-3.5 h-3.5 text-[#ECC789]" />}
+ size="sm"
+ material="tinted"
+ onClick={() => setIsPlaying((v) => !v)}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
+            {isPlaying ? <Pause className="w-3.5 h-3.5 text-white" /> : <Play className="w-3.5 h-3.5 text-white" />}
             <span>{isPlaying ? t('توقف', 'Pause') : t('پخش انیمیشن', 'Play')}</span>
           </UniversityGlassButton>
           <UniversityGlassButton
-            size="sm"
-            material="clear"
-            tint={0.35}
-            onClick={handleResetCamera}
-            title={t('بازنشانی دوربین', 'Reset Camera')}
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={handleResetCamera}
+ title={t('بازنشانی دوربین', 'Reset Camera')}
+ >
+            <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
             <span className="hidden sm:inline">{t('زاویه دوربین', 'Reset View')}</span>
           </UniversityGlassButton>
         </div>
@@ -1638,18 +1638,18 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           const active = !selectedChapterAnim && activeScene === tab.id;
           return (
             <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setSelectedChapterAnim(null);
-                setActiveScene(tab.id);
-              }}
-              className={`ios-tab-press min-h-[56px] text-start px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-                active
-                  ? 'border-[#173B59] bg-[#173B59] text-white dark:bg-[#1B466A] dark:border-[#E1AE5F]/50'
-                  : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-[#D49A42] text-[#173B59] dark:text-[#E6EDF3]'
-              }`}
-            >
+ key={tab.id}
+ type="button"
+ onClick={() => {
+ setSelectedChapterAnim(null);
+ setActiveScene(tab.id);
+ }}
+ className={`ios-tab-press min-h-[56px] text-start px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+ active
+ ? 'border-[#173B59] bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1] dark:border-[#5AA9FF]/50'
+ : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-[#E6EDF3]'
+ }`}
+ >
               <div className="text-xs font-bold truncate">{langMode === 'en' ? tab.en : tab.fa}</div>
               <div className={`text-[11px] truncate mt-0.5 ${active ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                 {langMode === 'en' ? tab.tagEn : tab.tagFa}
@@ -1665,10 +1665,10 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           <span>{t('انیمیشن‌های اختصاصی تمام ۱۶ فصل + سازه بتنی', 'Dedicated Animations for All 16 Chapters + RC Frame')}</span>
           {selectedChapterAnim && (
             <button
-              type="button"
-              onClick={() => setSelectedChapterAnim(null)}
-              className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
-            >
+ type="button"
+ onClick={() => setSelectedChapterAnim(null)}
+ className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ >
               {t('بازگشت به نمای ویژه', 'Back to Featured Showcase')}
             </button>
           )}
@@ -1679,15 +1679,15 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             const isSel = selectedChapterAnim === tid;
             return (
               <button
-                key={tid}
-                type="button"
-                onClick={() => setSelectedChapterAnim(tid)}
-                className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  isSel
-                    ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1B466A] dark:border-[#E1AE5F]/50'
-                    : 'bg-white dark:bg-[#122333] text-[#46555F] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]'
-                }`}
-              >
+ key={tid}
+ type="button"
+ onClick={() => setSelectedChapterAnim(tid)}
+ className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+ isSel
+ ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:border-[#5AA9FF]/50'
+ : 'bg-white dark:bg-[#122333] text-[#46555F] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ }`}
+ >
                 {langMode === 'en' ? m.en.split(':')[0] : m.fa.split(':')[0]}
               </button>
             );
@@ -1778,10 +1778,10 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
         <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1B20]">
           <div className="px-3 py-1.5 flex items-center justify-between gap-2">
             <button
-              type="button"
-              onClick={() => setDockOpen((v) => !v)}
-              className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-teal-700 flex items-center gap-1.5 cursor-pointer"
-            >
+ type="button"
+ onClick={() => setDockOpen((v) => !v)}
+ className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-teal-700 flex items-center gap-1.5 cursor-pointer"
+ >
               <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span>{dockOpen ? t('بستن پنل کنترل', 'Hide Controls') : t('باز کردن پنل کنترل', 'Show Controls')}</span>
               {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
@@ -1821,15 +1821,15 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
                 <span className="text-slate-500 dark:text-slate-400 font-medium">{t('سرعت:', 'Speed:')}</span>
                 {[0.5, 1, 1.8].map((sp) => (
                   <button
-                    key={sp}
-                    type="button"
-                    onClick={() => setSpeed(sp)}
-                    className={`px-2 py-1 rounded text-[11px] font-mono-tabular font-semibold cursor-pointer ${
-                      speed === sp
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ key={sp}
+ type="button"
+ onClick={() => setSpeed(sp)}
+ className={`px-2 py-1 rounded text-[11px] font-mono-tabular font-semibold cursor-pointer ${
+ speed === sp
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     {sp}×
                   </button>
                 ))}
@@ -1898,26 +1898,26 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
               {activeScene === 'material_lab' && (
                 <div className="flex items-center gap-1.5">
                   <button
-                    type="button"
-                    onClick={() => setLabSubMode('dual_utm')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer ${
-                      labSubMode === 'dual_utm'
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setLabSubMode('dual_utm')}
+ className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer ${
+ labSubMode === 'dual_utm'
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     <Activity className="w-3.5 h-3.5" />
                     <span>{t('فولاد vs بتن (UTM)', 'Steel vs Concrete UTM')}</span>
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setLabSubMode('rc_flow')}
-                    className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer ${
-                      labSubMode === 'rc_flow'
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setLabSubMode('rc_flow')}
+ className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 cursor-pointer ${
+ labSubMode === 'rc_flow'
+ ? 'bg-teal-700 text-white'
+ : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+ }`}
+ >
                     <Layers className="w-3.5 h-3.5" />
                     <span>{t('جریان بار قاب مسلح', 'RC Frame Load Path')}</span>
                   </button>

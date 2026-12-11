@@ -149,10 +149,10 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
         </div>
 
         <button
-          type="button"
-          onClick={() => setShowSteps((s) => !s)}
-          className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-        >
+ type="button"
+ onClick={() => setShowSteps((s) => !s)}
+ className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+ >
           {showSteps ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           <span>{showSteps ? t('پنهان کردن گام‌ها', 'Hide Steps') : t('نمایش گام‌های ریاضی', 'Show Steps')}</span>
         </button>
@@ -175,15 +175,15 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
           ] as const
         ).map((item) => (
           <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
-              tab === item.id
-                ? 'bg-[#173B59] text-white border-[#173B59]'
-                : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#173B59]'
-            }`}
-          >
+ key={item.id}
+ type="button"
+ onClick={() => setTab(item.id)}
+ className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
+ tab === item.id
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ }`}
+ >
             {uiLang === 'fa' ? item.fa : item.en}
           </button>
         ))}
@@ -201,15 +201,15 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
             </span>
             {MATRIX_2X2_PRESETS.map((p) => (
               <button
-                key={p.id}
-                type="button"
-                onClick={() => applyPreset(p.id)}
-                className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer transition-colors ${
-                  presetId === p.id
-                    ? 'bg-[#D49A42]/15 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                }`}
-              >
+ key={p.id}
+ type="button"
+ onClick={() => applyPreset(p.id)}
+ className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer transition-colors ${
+ presetId === p.id
+ ? 'bg-[#0A6CFF]/12 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                 {uiLang === 'fa' ? p.titleFa : p.titleEn}
               </button>
             ))}
@@ -223,10 +223,10 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                   {t('درایه‌های ماتریس A (۲×۲)', 'Matrix A Entries (2×2)')}
                 </span>
                 <button
-                  type="button"
-                  onClick={() => applyPreset('stiffness_2dof')}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#173B59] cursor-pointer"
-                >
+ type="button"
+ onClick={() => applyPreset('stiffness_2dof')}
+ className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#173B59] cursor-pointer"
+ >
                   <RotateCcw className="w-3 h-3" />
                   <span>{t('بازنشانی', 'Reset')}</span>
                 </button>
@@ -521,25 +521,25 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
               <button
-                type="button"
-                onClick={() => setEigenSubMode('building_2dof')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
-                  eigenSubMode === 'building_2dof'
-                    ? 'bg-[#D49A42]/15 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setEigenSubMode('building_2dof')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+ eigenSubMode === 'building_2dof'
+ ? 'bg-[#0A6CFF]/12 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                 {t('ساختمان دوطبقه: مسئله مقدار ویژه تعمیم‌یافته (K − ω²M)φ = 0', '2-Story Building: Generalized Eigenproblem')}
               </button>
               <button
-                type="button"
-                onClick={() => setEigenSubMode('principal_stress')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
-                  eigenSubMode === 'principal_stress'
-                    ? 'bg-[#D49A42]/15 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
-                    : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                }`}
-              >
+ type="button"
+ onClick={() => setEigenSubMode('principal_stress')}
+ className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+ eigenSubMode === 'principal_stress'
+ ? 'bg-[#0A6CFF]/12 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+ }`}
+ >
                 {t('تانسور تنش متقارن ۲×۲: تنش‌های اصلی σ₁, σ₂', 'Symmetric 2×2 Stress Tensor: Principal Stresses')}
               </button>
             </div>
@@ -547,25 +547,25 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
             {eigenSubMode === 'building_2dof' && (
               <div className="flex items-center gap-1.5">
                 <button
-                  type="button"
-                  onClick={() => setPlaying((p) => !p)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] text-white cursor-pointer"
-                >
+ type="button"
+ onClick={() => setPlaying((p) => !p)}
+ className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A6CFF] text-white cursor-pointer"
+ >
                   {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{playing ? t('توقف', 'Pause') : t('پخش مود', 'Play Mode')}</span>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => {
-                    setM1(100);
-                    setM2(100);
-                    setK1(40000);
-                    setK2(40000);
-                    setActiveMode(1);
-                    setPhaseRad(0.7);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
+ type="button"
+ onClick={() => {
+ setM1(100);
+ setM2(100);
+ setK1(40000);
+ setK2(40000);
+ setActiveMode(1);
+ setPhaseRad(0.7);
+ }}
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -579,15 +579,15 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                 <div className="flex gap-2">
                   {([1, 2] as const).map((md) => (
                     <button
-                      key={md}
-                      type="button"
-                      onClick={() => setActiveMode(md)}
-                      className={`flex-1 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
-                        activeMode === md
-                          ? 'bg-[#173B59] text-white border-[#173B59]'
-                          : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
+ key={md}
+ type="button"
+ onClick={() => setActiveMode(md)}
+ className={`flex-1 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
+ activeMode === md
+ ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                       {md === 1
                         ? t('مود ۱ (هم‌فاز · فرکانس پایه)', 'Mode 1 (In-Phase · Fundamental)')
                         : t('مود ۲ (ناهم‌فاز · فرکانس بالاتر)', 'Mode 2 (Out-of-Phase · Higher)')}

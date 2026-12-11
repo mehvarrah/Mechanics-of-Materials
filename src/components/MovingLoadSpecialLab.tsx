@@ -215,20 +215,20 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
             ] as const
           ).map((t) => (
             <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === t.id}
-              onClick={() => {
-                setIsPlaying(false);
-                setActiveTab(t.id);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
-                activeTab === t.id
-                  ? 'bg-sky-700 text-white border-sky-700 shadow-sm'
-                  : 'bg-white dark:bg-[#132229] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-sky-400'
-              }`}
-            >
+ key={t.id}
+ type="button"
+ role="tab"
+ aria-selected={activeTab === t.id}
+ onClick={() => {
+ setIsPlaying(false);
+ setActiveTab(t.id);
+ }}
+ className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+ activeTab === t.id
+ ? 'bg-sky-700 text-white border-sky-700 shadow-sm'
+ : 'bg-white dark:bg-[#132229] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+ }`}
+ >
               {isFa ? t.fa : t.en}
             </button>
           ))}
@@ -251,25 +251,25 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                     ] as const
                   ).map((m) => (
                     <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => resetMovingPreset(m.id)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
-                        spanMode === m.id
-                          ? 'bg-teal-700 text-white border-teal-700'
-                          : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
+ key={m.id}
+ type="button"
+ onClick={() => resetMovingPreset(m.id)}
+ className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+ spanMode === m.id
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                       {isFa ? m.fa : m.en}
                     </button>
                   ))}
                 </div>
                 <button
-                  type="button"
-                  onClick={() => resetMovingPreset(spanMode)}
-                  className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 hover:text-sky-700"
-                  title={isFa ? 'بازنشانی' : 'Reset'}
-                >
+ type="button"
+ onClick={() => resetMovingPreset(spanMode)}
+ className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 hover:text-sky-700"
+ title={isFa ? 'بازنشانی' : 'Reset'}
+ >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
                 </button>
@@ -319,10 +319,10 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                     {isFa ? `موقعیت محور جلو کامیون xLead = ${xLead.toFixed(2)} m` : `Front Axle Position xLead = ${xLead.toFixed(2)} m`}
                   </span>
                   <button
-                    type="button"
-                    onClick={() => setIsPlaying((p) => !p)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700"
-                  >
+ type="button"
+ onClick={() => setIsPlaying((p) => !p)}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700"
+ >
                     {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     <span>{isPlaying ? (isFa ? 'توقف' : 'Pause') : (isFa ? 'حرکت کامیون' : 'Drive Truck')}</span>
                   </button>
@@ -341,26 +341,26 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                 />
                 <div className="flex flex-wrap gap-1.5">
                   <button
-                    type="button"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      setIlViewType('moment');
-                      setXLead(Number(movingRes.xLeadCritMmax_m.toFixed(2)));
-                    }}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-slate-900 border border-sky-300 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
-                  >
+ type="button"
+ onClick={() => {
+ setIsPlaying(false);
+ setIlViewType('moment');
+ setXLead(Number(movingRes.xLeadCritMmax_m.toFixed(2)));
+ }}
+ className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-slate-900 border border-sky-300 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
+ >
                     <Crosshair className="w-3 h-3" />
                     <span>{isFa ? 'پرش به بحرانی M_max' : 'Jump to Crit M_max'}</span>
                   </button>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      setIlViewType('shear');
-                      setXLead(Number(movingRes.xLeadCritVpos_m.toFixed(2)));
-                    }}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-slate-900 border border-teal-300 text-[11px] font-semibold text-teal-700 dark:text-teal-300"
-                  >
+ type="button"
+ onClick={() => {
+ setIsPlaying(false);
+ setIlViewType('shear');
+ setXLead(Number(movingRes.xLeadCritVpos_m.toFixed(2)));
+ }}
+ className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-slate-900 border border-teal-300 text-[11px] font-semibold text-teal-700 dark:text-teal-300"
+ >
                     <Crosshair className="w-3 h-3" />
                     <span>{isFa ? 'پرش به بحرانی V⁺' : 'Jump to Crit V⁺'}</span>
                   </button>
@@ -428,25 +428,25 @@ export const MovingLoadSpecialLab: React.FC<MovingLoadSpecialLabProps> = ({
                 </span>
                 <div className="flex gap-1.5">
                   <button
-                    type="button"
-                    onClick={() => setIlViewType('moment')}
-                    className={`px-2.5 py-1 rounded text-xs font-semibold border ${
-                      ilViewType === 'moment'
-                        ? 'bg-sky-700 text-white border-sky-700'
-                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setIlViewType('moment')}
+ className={`px-2.5 py-1 rounded text-xs font-semibold border ${
+ ilViewType === 'moment'
+ ? 'bg-sky-700 text-white border-sky-700'
+ : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? 'لنگر M(x₀) و پوش M' : 'Moment IL(M) & Envelope'}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setIlViewType('shear')}
-                    className={`px-2.5 py-1 rounded text-xs font-semibold border ${
-                      ilViewType === 'shear'
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+ type="button"
+ onClick={() => setIlViewType('shear')}
+ className={`px-2.5 py-1 rounded text-xs font-semibold border ${
+ ilViewType === 'shear'
+ ? 'bg-teal-700 text-white border-teal-700'
+ : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+ }`}
+ >
                     {isFa ? 'برش V(x₀) و پوش V' : 'Shear IL(V) & Envelope'}
                   </button>
                 </div>

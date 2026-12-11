@@ -791,12 +791,12 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = memo(({ chapterId, 
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">{titleText}</h3>
         <UniversityGlassButton
-          size="sm"
-          material="clear"
-          tint={0.35}
-          onClick={resetDefaults}
-        >
-          <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+ size="sm"
+ material="clear"
+ tint={0.35}
+ onClick={resetDefaults}
+ >
+          <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
           <span>{resetText}</span>
         </UniversityGlassButton>
       </div>

@@ -252,36 +252,36 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
             <button
-              type="button"
-              onClick={() => setActiveTab('ode_numeric_lab')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-                activeTab === 'ode_numeric_lab'
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-[#173B59]'
-              }`}
-            >
+ type="button"
+ onClick={() => setActiveTab('ode_numeric_lab')}
+ className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+ activeTab === 'ode_numeric_lab'
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'text-slate-700 dark:text-slate-300 hover:text-[#173B59]'
+ }`}
+ >
               <Activity className="w-3.5 h-3.5" />
               <span>{t('۹. حل عددی ODE (اویلر و RK4)', '9. Numerical ODE (Euler vs. RK4)')}</span>
             </button>
             <button
-              type="button"
-              onClick={() => setActiveTab('numeric_error_lab')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-                activeTab === 'numeric_error_lab'
-                  ? 'bg-[#173B59] text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-[#173B59]'
-              }`}
-            >
+ type="button"
+ onClick={() => setActiveTab('numeric_error_lab')}
+ className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+ activeTab === 'numeric_error_lab'
+ ? 'bg-[#0A6CFF] text-white shadow-xs'
+ : 'text-slate-700 dark:text-slate-300 hover:text-[#173B59]'
+ }`}
+ >
               <Gauge className="w-3.5 h-3.5" />
               <span>{t('۱۰. خطای برش، گردکردن و بدشرطی', '10. Truncation, Round-off & Conditioning')}</span>
             </button>
           </div>
 
           <button
-            type="button"
-            onClick={resetActiveTab}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-          >
+ type="button"
+ onClick={resetActiveTab}
+ className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+ >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t('بازنشانی', 'Reset')}</span>
           </button>
@@ -299,15 +299,15 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
               const selected = p.id === presetId;
               return (
                 <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleSelectPreset(p.id)}
-                  className={`text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
-                    selected
-                      ? 'border-[#173B59] dark:border-[#E1AE5F] bg-[#173B59]/[0.05] dark:bg-[#173B59]/25'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-slate-300'
-                  }`}
-                >
+ key={p.id}
+ type="button"
+ onClick={() => handleSelectPreset(p.id)}
+ className={`text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
+ selected
+ ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF]/[0.05] dark:bg-[#0A6CFF]/25'
+ : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-slate-300'
+ }`}
+ >
                   <div className="text-xs font-bold text-[#173B59] dark:text-white">
                     {uiLang === 'fa' ? p.titleFa : p.titleEn}
                   </div>
@@ -984,10 +984,10 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
       {/* Expandable Step-by-Step Mathematical Basis */}
       <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
         <button
-          type="button"
-          onClick={() => setShowSteps((s) => !s)}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer hover:underline"
-        >
+ type="button"
+ onClick={() => setShowSteps((s) => !s)}
+ className="inline-flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer hover:underline"
+ >
           {showSteps ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           <span>
             {t(

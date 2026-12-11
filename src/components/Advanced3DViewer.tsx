@@ -529,19 +529,19 @@ export const Advanced3DViewer: React.FC<Advanced3DViewerProps> = ({
         </span>
         <div className="flex items-center gap-1 shrink-0">
           <button
-            type="button"
-            onClick={() => setIsPlaying((v) => !v)}
-            className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer flex items-center gap-1"
-          >
+ type="button"
+ onClick={() => setIsPlaying((v) => !v)}
+ className="px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer flex items-center gap-1"
+ >
             {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             <span>{isPlaying ? (uiLang === 'fa' ? 'توقف' : 'Pause') : uiLang === 'fa' ? 'اجرا' : 'Play'}</span>
           </button>
           <button
-            type="button"
-            onClick={handleReset}
-            className="p-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
-            title={uiLang === 'fa' ? 'بازنشانی زاویه دید' : 'Reset Camera'}
-          >
+ type="button"
+ onClick={handleReset}
+ className="p-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+ title={uiLang === 'fa' ? 'بازنشانی زاویه دید' : 'Reset Camera'}
+ >
             <RotateCcw className="w-3 h-3" />
           </button>
         </div>

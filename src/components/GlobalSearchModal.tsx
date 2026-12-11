@@ -193,11 +193,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
             className="flex-1 bg-transparent text-base sm:text-sm text-[#1A242D] dark:text-white focus:outline-none placeholder:text-[#647783] min-h-[40px]"
           />
           <button
-            type="button"
-            onClick={onClose}
-            aria-label={uiLang === 'fa' ? 'بستن پنجره جستجو' : 'Close search'}
-            className="lg-btn-clear min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
-          >
+ type="button"
+ onClick={onClose}
+ aria-label={uiLang === 'fa' ? 'بستن پنجره جستجو' : 'Close search'}
+ className="lg-btn-clear min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
+ >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -222,14 +222,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
                   </div>
                   {globalFacultyResults.slice(0, 8).map((hit, idx) => (
                     <button
-                      key={`${hit.facultyId}-${hit.subtopicId || 'fac'}-${idx}`}
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onSelectFaculty(hit.facultyId, hit.subtopicId || null);
-                      }}
-                      className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
-                    >
+ key={`${hit.facultyId}-${hit.subtopicId || 'fac'}-${idx}`}
+ type="button"
+ onClick={() => {
+ onClose();
+ onSelectFaculty(hit.facultyId, hit.subtopicId || null);
+ }}
+ className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
+ >
                       <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0">
                         <Building2 className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F]" />
                       </div>
@@ -253,14 +253,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
                   </div>
                   {globalCalcResults.slice(0, 6).map((calc) => (
                     <button
-                      key={calc.id}
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onSelectCalculator(calc.id);
-                      }}
-                      className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
-                    >
+ key={calc.id}
+ type="button"
+ onClick={() => {
+ onClose();
+ onSelectCalculator(calc.id);
+ }}
+ className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
+ >
                       <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0 font-mono-tabular text-xs font-bold text-[#D49A42]">
                         {calc.num}
                       </div>
@@ -288,11 +288,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
                     const modKey = getModuleKey(chapter.id, movie.file, idx);
                     return (
                       <button
-                        key={`${chapter.id}-${movie.file}-${idx}`}
-                        type="button"
-                        onClick={() => onOpenMoviePlayer(chapter.id, movie, idx)}
-                        className="w-full text-start p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-3 cursor-pointer"
-                      >
+ key={`${chapter.id}-${movie.file}-${idx}`}
+ type="button"
+ onClick={() => onOpenMoviePlayer(chapter.id, movie, idx)}
+ className="w-full text-start p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-3 cursor-pointer"
+ >
                         <div className="w-16 aspect-[380/220] rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
                           <Suspense fallback={<div className="w-full h-full bg-slate-100/70 dark:bg-slate-800/40" />}>
                             <EngineeringDiagram diagram={getModuleSpec(modKey).diagram} modKey={modKey} mode="thumb" langMode={langMode} />

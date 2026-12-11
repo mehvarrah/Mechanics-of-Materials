@@ -216,24 +216,24 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
           <div className="inline-flex rounded-lg bg-[#0F2A40] p-0.5 border border-white/15">
             {(['LRFD', 'ASD'] as ConnectionDesignFormat[]).map((fmt) => (
               <button
-                key={fmt}
-                type="button"
-                onClick={() => setFormat(fmt)}
-                className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
-                  format === fmt
-                    ? 'bg-[#D49A42] text-[#0F2537]'
-                    : 'text-slate-200 hover:text-white'
-                }`}
-              >
+ key={fmt}
+ type="button"
+ onClick={() => setFormat(fmt)}
+ className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
+ format === fmt
+ ? 'bg-[#0A6CFF] text-[#0F2537]'
+ : 'text-slate-200 hover:text-white'
+ }`}
+ >
                 {fmt}
               </button>
             ))}
           </div>
           <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
-          >
+ type="button"
+ onClick={handleReset}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
+ >
             <RotateCcw className="w-3.5 h-3.5" />
             {t('بازنشانی', 'Reset')}
           </button>
@@ -246,15 +246,15 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
           const active = tab === item.id;
           return (
             <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex items-center justify-center gap-2 px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
-                active
-                  ? 'border-[#D49A42] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F]'
-                  : 'border-transparent text-[#647783] dark:text-slate-400 hover:text-[#173B59] dark:hover:text-slate-200'
-              }`}
-            >
+ key={item.id}
+ type="button"
+ onClick={() => setTab(item.id)}
+ className={`flex items-center justify-center gap-2 px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+ active
+ ? 'border-[#D49A42] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F]'
+ : 'border-transparent text-[#647783] dark:text-slate-400 hover:text-[#173B59] dark:hover:text-slate-200'
+ }`}
+ >
               {item.icon}
               <span className="truncate">{isFa ? item.labelFa : item.labelEn}</span>
             </button>
@@ -275,50 +275,50 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 {t('سناریوی آماده:', 'Presets:')}
               </span>
               <button
-                type="button"
-                onClick={() => setBolt(DEFAULT_BOLT)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() => setBolt(DEFAULT_BOLT)}
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('براکت ۶ پیچ برون‌مرکز', '6-Bolt Eccentric')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setBolt({
-                    ...DEFAULT_BOLT,
-                    gradeId: 'A325_N',
-                    connectionType: 'slip_critical',
-                    fayingClass: 'B',
-                    nRows: 2,
-                    nCols: 2,
-                    eccentricity_ex_mm: 0,
-                    appliedShear_P_kN: 260,
-                    appliedTensionTotal_T_kN: 140,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setBolt({
+ ...DEFAULT_BOLT,
+ gradeId: 'A325_N',
+ connectionType: 'slip_critical',
+ fayingClass: 'B',
+ nRows: 2,
+ nCols: 2,
+ eccentricity_ex_mm: 0,
+ appliedShear_P_kN: 260,
+ appliedTensionTotal_T_kN: 140,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('اصطکاکی + کشش', 'Slip-Critical + Tension')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setBolt({
-                    ...DEFAULT_BOLT,
-                    gradeId: 'A490_X',
-                    connectionType: 'bearing',
-                    shearPlanes_m: 2,
-                    nRows: 2,
-                    nCols: 2,
-                    eccentricity_ex_mm: 0,
-                    plateThickness_t_mm: 10,
-                    clearEdge_Lc_mm: 24,
-                    appliedShear_P_kN: 340,
-                    appliedTensionTotal_T_kN: 0,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setBolt({
+ ...DEFAULT_BOLT,
+ gradeId: 'A490_X',
+ connectionType: 'bearing',
+ shearPlanes_m: 2,
+ nRows: 2,
+ nCols: 2,
+ eccentricity_ex_mm: 0,
+ plateThickness_t_mm: 10,
+ clearEdge_Lc_mm: 24,
+ appliedShear_P_kN: 340,
+ appliedTensionTotal_T_kN: 0,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('وصله دوبرشی (پارگی)', 'Double-Shear Tearout')}
               </button>
             </div>
@@ -741,43 +741,43 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 {t('سناریوی آماده:', 'Presets:')}
               </span>
               <button
-                type="button"
-                onClick={() => setWeld(DEFAULT_WELD)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() => setWeld(DEFAULT_WELD)}
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('جوش طولی ۸ میلی‌متری', '8 mm Longitudinal')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setWeld({
-                    ...DEFAULT_WELD,
-                    loadAngle_theta_deg: 90,
-                    eccentricity_ex_mm: 0,
-                    plateThickness_t_mm: 10,
-                    appliedLoad_P_kN: 480,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setWeld({
+ ...DEFAULT_WELD,
+ loadAngle_theta_deg: 90,
+ eccentricity_ex_mm: 0,
+ plateThickness_t_mm: 10,
+ appliedLoad_P_kN: 480,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('جوش عرضی ۹۰° (اثر زاویه)', '90° Transverse Uplift')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setWeld({
-                    ...DEFAULT_WELD,
-                    weldLeg_w_mm: 8,
-                    weldLength_Lw_mm: 240,
-                    nWeldLines: 2,
-                    lineSpacing_b_mm: 140,
-                    eccentricity_ex_mm: 200,
-                    loadAngle_theta_deg: 0,
-                    appliedLoad_P_kN: 220,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setWeld({
+ ...DEFAULT_WELD,
+ weldLeg_w_mm: 8,
+ weldLength_Lw_mm: 240,
+ nWeldLines: 2,
+ lineSpacing_b_mm: 140,
+ eccentricity_ex_mm: 200,
+ loadAngle_theta_deg: 0,
+ appliedLoad_P_kN: 220,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('گروه جوش برون‌مرکز', 'Eccentric Bracket Weld')}
               </button>
             </div>
@@ -1088,41 +1088,41 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 {t('سناریوی آماده:', 'Presets:')}
               </span>
               <button
-                type="button"
-                onClick={() => setJoint(DEFAULT_JOINT)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() => setJoint(DEFAULT_JOINT)}
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('اتصال خمشی داخلی', 'Interior Moment Joint')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setJoint({
-                    ...DEFAULT_JOINT,
-                    jointType: 'wuf_w_rbs',
-                    beamMoment_Mr_kNm: 380,
-                    colFlangeThick_tfc_mm: 15,
-                    colWebThick_twc_mm: 9.5,
-                    colAxialRatio_PrPy: 0.55,
-                    nFramingSides: 2,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setJoint({
+ ...DEFAULT_JOINT,
+ jointType: 'wuf_w_rbs',
+ beamMoment_Mr_kNm: 380,
+ colFlangeThick_tfc_mm: 15,
+ colWebThick_twc_mm: 9.5,
+ colAxialRatio_PrPy: 0.55,
+ nFramingSides: 2,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('لرزه‌ای با نیاز مضاعف', 'Seismic Doubler Required')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setJoint({
-                    ...DEFAULT_JOINT,
-                    jointType: 'simple_shear',
-                    beamMoment_Mr_kNm: 0,
-                    beamShear_Vr_kN: 220,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setJoint({
+ ...DEFAULT_JOINT,
+ jointType: 'simple_shear',
+ beamMoment_Mr_kNm: 0,
+ beamShear_Vr_kN: 220,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('اتصال ساده برشی', 'Simple Shear Tab')}
               </button>
             </div>
@@ -1471,30 +1471,30 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 {t('سناریوی آماده:', 'Presets:')}
               </span>
               <button
-                type="button"
-                onClick={() => setBase(DEFAULT_BASE)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() => setBase(DEFAULT_BASE)}
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('مثال درس (400×400)', 'Lesson Example (400×400)')}
               </button>
               <button
-                type="button"
-                onClick={() =>
-                  setBase({
-                    ...DEFAULT_BASE,
-                    axialLoad_Pr_kN: 2600,
-                    colDepth_d_mm: 300,
-                    colFlangeWidth_bf_mm: 300,
-                    plateLength_N_mm: 500,
-                    plateWidth_B_mm: 500,
-                    plateThickness_tp_mm: 40,
-                    plateFy_MPa: 345,
-                    concreteFc_MPa: 30,
-                    sqrtA2OverA1: 2.0,
-                  })
-                }
-                className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#D49A42] text-[#173B59] dark:text-slate-200"
-              >
+ type="button"
+ onClick={() =>
+ setBase({
+ ...DEFAULT_BASE,
+ axialLoad_Pr_kN: 2600,
+ colDepth_d_mm: 300,
+ colFlangeWidth_bf_mm: 300,
+ plateLength_N_mm: 500,
+ plateWidth_B_mm: 500,
+ plateThickness_tp_mm: 40,
+ plateFy_MPa: 345,
+ concreteFc_MPa: 30,
+ sqrtA2OverA1: 2.0,
+ })
+ }
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ >
                 {t('ستون سنگین (A992)', 'Heavy Column (A992)')}
               </button>
             </div>

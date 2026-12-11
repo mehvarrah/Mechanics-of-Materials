@@ -139,21 +139,21 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           </span>
           {!isMobileDrawer && onToggleCollapse && (
             <button
-              type="button"
-              onClick={onToggleCollapse}
-              title={uiLang === 'fa' ? 'جمع‌کردن فهرست' : 'Collapse sidebar'}
-              className="lg-btn-clear w-8 h-8 rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
-            >
+ type="button"
+ onClick={onToggleCollapse}
+ title={uiLang === 'fa' ? 'جمع‌کردن فهرست' : 'Collapse sidebar'}
+ className="lg-btn-clear w-8 h-8 rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
+ >
               <PanelLeftClose className="w-4 h-4" />
             </button>
           )}
           {isMobileDrawer && onCloseMobile && (
             <button
-              type="button"
-              onClick={onCloseMobile}
-              aria-label={uiLang === 'fa' ? 'بستن فهرست' : 'Close menu'}
-              className="lg-btn-clear min-h-[40px] min-w-[40px] -me-1 flex items-center justify-center rounded-full text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
-            >
+ type="button"
+ onClick={onCloseMobile}
+ aria-label={uiLang === 'fa' ? 'بستن فهرست' : 'Close menu'}
+ className="lg-btn-clear min-h-[40px] min-w-[40px] -me-1 flex items-center justify-center rounded-full text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
+ >
               <X className="w-5 h-5" />
             </button>
           )}
@@ -161,12 +161,12 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
 
         <div ref={switcherRef} className="relative">
           <button
-            type="button"
-            aria-expanded={facultyDropdownOpen}
-            aria-haspopup="listbox"
-            onClick={() => setFacultyDropdownOpen((o) => !o)}
-            className="lg-btn-clear w-full min-h-[48px] px-3.5 py-2 rounded-2xl text-start flex items-center justify-between gap-2 cursor-pointer"
-          >
+ type="button"
+ aria-expanded={facultyDropdownOpen}
+ aria-haspopup="listbox"
+ onClick={() => setFacultyDropdownOpen((o) => !o)}
+ className="lg-btn-clear w-full min-h-[48px] px-3.5 py-2 rounded-2xl text-start flex items-center justify-between gap-2 cursor-pointer"
+ >
             <div className="min-w-0">
               <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
                 {activeFaculty.code} · {uiLang === 'fa' ? `دانشکده ${activeFaculty.num}` : `Faculty ${activeFaculty.num}`}
@@ -184,23 +184,23 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
                 const isCurr = fac.id === activeFaculty.id;
                 return (
                   <button
-                    key={fac.id}
-                    type="button"
-                    onClick={() => {
-                      setFacultyDropdownOpen(false);
-                      onSelectFaculty(fac.id);
-                      onCloseMobile?.();
-                    }}
-                    className={`w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                      isCurr
-                        ? 'lg-btn-tinted bg-[#173B59] text-white font-semibold'
-                        : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
-                    }`}
-                  >
+ key={fac.id}
+ type="button"
+ onClick={() => {
+ setFacultyDropdownOpen(false);
+ onSelectFaculty(fac.id);
+ onCloseMobile?.();
+ }}
+ className={`w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+ isCurr
+ ? 'lg-btn-tinted bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold'
+ : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
+ }`}
+ >
                     <span className="truncate">
                       {fac.num}. {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </span>
-                    <span className={`font-mono-tabular text-[11px] shrink-0 ${isCurr ? 'text-[#ECC789]' : 'text-[#647783]'}`}>
+                    <span className={`font-mono-tabular text-[11px] shrink-0 ${isCurr ? 'text-white/90' : 'text-[#647783]'}`}>
                       {fac.code}
                     </span>
                   </button>
@@ -230,18 +230,18 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
       {/* Overview Shortcut */}
       <div className="shrink-0 p-2.5 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <button
-          type="button"
-          onClick={() => {
-            onSelectOverview();
-            onCloseMobile?.();
-          }}
-          className={`w-full min-h-[42px] px-3.5 py-2 rounded-2xl text-[13px] font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
-            activeNodeKey === 'overview' || !activeNodeKey
-              ? 'lg-btn-clear text-[#0F273B] dark:text-[#ECC789]'
-              : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
-          }`}
-        >
-          <Building2 className="w-4 h-4 text-[#D49A42] shrink-0" />
+ type="button"
+ onClick={() => {
+ onSelectOverview();
+ onCloseMobile?.();
+ }}
+ className={`w-full min-h-[42px] px-3.5 py-2 rounded-2xl text-[13px] font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+ activeNodeKey === 'overview' || !activeNodeKey
+ ? 'lg-btn-clear text-[#0A6CFF] dark:text-[#7CC0FF]'
+ : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
+ }`}
+ >
+          <Building2 className="w-4 h-4 text-[#0A6CFF] dark:text-[#5AA9FF] shrink-0" />
           <span className="truncate">
             {uiLang === 'fa' ? 'نمای کلی و درسنامه دانشکده' : 'Faculty Overview & Theory'}
           </span>
@@ -264,49 +264,49 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
                 const done = isNodeDone(node);
                 return (
                   <button
-                    key={node.key}
-                    type="button"
-                    data-active-node={isActive ? 'true' : undefined}
-                    onClick={() => {
-                      onSelectNode(node);
-                      onCloseMobile?.();
-                    }}
-                    className={`w-full min-h-[44px] text-start px-3 py-2.5 rounded-xl text-[13px] transition-colors flex items-start justify-between gap-2 cursor-pointer ${
-                      isActive
-                        ? 'bg-[#173B59] text-white font-semibold shadow-xs'
-                        : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
-                    }`}
-                  >
+ key={node.key}
+ type="button"
+ data-active-node={isActive ? 'true' : undefined}
+ onClick={() => {
+ onSelectNode(node);
+ onCloseMobile?.();
+ }}
+ className={`w-full min-h-[44px] text-start px-3 py-2.5 rounded-xl text-[13px] transition-colors flex items-start justify-between gap-2 cursor-pointer ${
+ isActive
+ ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold shadow-xs'
+ : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#0A6CFF]/[0.06] dark:hover:bg-[#182C3F]'
+ }`}
+ >
                     <div className="flex items-start gap-2 min-w-0">
                       <span className="mt-0.5 shrink-0">
                         {done ? (
-                          <CheckCircle2 className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-emerald-600 dark:text-emerald-400'}`} />
+                          <CheckCircle2 className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
                         ) : node.kind === 'chapter' ? (
-                          <Layers className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#7DB4DD]'}`} />
+                          <Layers className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#0284C7] dark:text-[#38BDF8]'}`} />
                         ) : node.kind === 'advanced' || (node.kind === 'english_studio' && !node.englishLessonId) ? (
-                          <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-[#D49A42]'}`} />
+                          <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#0A6CFF] dark:text-[#5AA9FF]'}`} />
                         ) : (
-                          <BookOpen className={`w-3.5 h-3.5 ${isActive ? 'text-[#ECC789]' : 'text-[#647783]'}`} />
+                          <BookOpen className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#647783]'}`} />
                         )}
                       </span>
                       <div className="min-w-0 space-y-0.5">
                         <div className="leading-snug line-clamp-2">
-                          <span className={`font-mono-tabular text-[10px] me-1 ${isActive ? 'text-[#ECC789]' : 'text-[#647783]'}`}>
+                          <span className={`font-mono-tabular text-[10px] me-1 ${isActive ? 'text-white/90' : 'text-[#647783]'}`}>
                             {String(nIdx + 1).padStart(2, '0')}
                           </span>
                           <RichMathText text={langMode === 'en' ? node.titleEn : node.titleFa} />
                         </div>
                         {node.moduleCount !== undefined && (
-                          <div className={`text-[10px] font-mono-tabular ${isActive ? 'text-[#CADCEB]' : 'text-[#647783]'}`}>
+                          <div className={`text-[10px] font-mono-tabular ${isActive ? 'text-white/80' : 'text-[#647783]'}`}>
                             {node.moduleCount} {uiLang === 'fa' ? 'ماژول تعاملی' : 'interactive modules'}
                           </div>
                         )}
                       </div>
                     </div>
                     {isRtl ? (
-                      <ChevronLeft className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActive ? 'text-[#D49A42]' : 'opacity-40'}`} />
+                      <ChevronLeft className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActive ? 'text-white' : 'opacity-40'}`} />
                     ) : (
-                      <ChevronRight className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActive ? 'text-[#D49A42]' : 'opacity-40'}`} />
+                      <ChevronRight className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActive ? 'text-white' : 'opacity-40'}`} />
                     )}
                   </button>
                 );
@@ -324,12 +324,12 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
       {collapsed ? (
         <div className="hidden lg:flex flex-col items-center shrink-0 sticky top-20">
           <button
-            type="button"
-            onClick={onToggleCollapse}
-            title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
-            className="lg-btn-clear p-2.5 rounded-2xl text-[#0F273B] dark:text-[#E6EDF3] cursor-pointer flex flex-col items-center gap-1.5"
-          >
-            <PanelLeftOpen className="w-4 h-4 text-[#D49A42]" />
+ type="button"
+ onClick={onToggleCollapse}
+ title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
+ className="lg-btn-clear p-2.5 rounded-2xl text-[#0F273B] dark:text-[#E6EDF3] cursor-pointer flex flex-col items-center gap-1.5"
+ >
+            <PanelLeftOpen className="w-4 h-4 text-[#0A6CFF] dark:text-[#5AA9FF]" />
             <span className="text-[10px] font-semibold">
               {uiLang === 'fa' ? 'فهرست' : 'Menu'}
             </span>

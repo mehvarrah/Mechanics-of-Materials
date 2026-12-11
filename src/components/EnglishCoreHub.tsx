@@ -462,15 +462,15 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
             <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
               {(['en-US', 'en-GB'] as const).map((acc) => (
                 <button
-                  key={acc}
-                  type="button"
-                  onClick={() => handleSpeechPrefChange({ accentPreference: acc })}
-                  className={`ios-tab-press min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    learner.accentPreference === acc
-                      ? 'bg-[#173B59] text-white'
-                      : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
-                  }`}
-                >
+ key={acc}
+ type="button"
+ onClick={() => handleSpeechPrefChange({ accentPreference: acc })}
+ className={`ios-tab-press min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ learner.accentPreference === acc
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
                   {acc === 'en-US' ? 'US' : 'UK'}
                 </button>
               ))}
@@ -478,15 +478,15 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
             <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
               {([0.75, 1, 1.15] as const).map((rate) => (
                 <button
-                  key={rate}
-                  type="button"
-                  onClick={() => handleSpeechPrefChange({ speechRate: rate })}
-                  className={`ios-tab-press min-h-[34px] px-2 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    learner.speechRate === rate
-                      ? 'bg-[#173B59] text-white'
-                      : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
-                  }`}
-                >
+ key={rate}
+ type="button"
+ onClick={() => handleSpeechPrefChange({ speechRate: rate })}
+ className={`ios-tab-press min-h-[34px] px-2 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+ learner.speechRate === rate
+ ? 'bg-[#0A6CFF] text-white'
+ : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
+ }`}
+ >
                   {rate}x
                 </button>
               ))}
@@ -629,22 +629,22 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                 recommendedNode?.status === 'active' &&
                 recommendedNode.lessonIds[0] ? (
                   <UniversityGlassButton
-                    size="lg"
-                    material="tinted"
-                    onClick={() => openLesson(recommendedNode.lessonIds[0])}
-                    className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-                  >
+ size="lg"
+ material="tinted"
+ onClick={() => openLesson(recommendedNode.lessonIds[0])}
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
                     {isEnOnly ? 'Start Recommended Lesson' : 'شروع درس پیشنهادی شما'}
                   </UniversityGlassButton>
                 ) : (
                   <UniversityGlassButton
-                    size="lg"
-                    material="tinted"
-                    onClick={() =>
-                      setActiveTab(learner.placementResult ? 'skill_tree' : 'placement')
-                    }
-                    className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
-                  >
+ size="lg"
+ material="tinted"
+ onClick={() =>
+ setActiveTab(learner.placementResult ? 'skill_tree' : 'placement')
+ }
+ className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
+ >
                     {learner.placementResult
                       ? isEnOnly
                         ? 'Open Recommended Skill Tree'
@@ -655,11 +655,11 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                   </UniversityGlassButton>
                 )}
                 <UniversityGlassButton
-                  size="lg"
-                  material="clear"
-                  tint={0.35}
-                  onClick={() => setActiveTab('general_lessons')}
-                >
+ size="lg"
+ material="clear"
+ tint={0.35}
+ onClick={() => setActiveTab('general_lessons')}
+ >
                   {isEnOnly ? 'Browse General Lessons (Pre-A1–C2)' : 'مشاهده دروس انگلیسی عمومی'}
                 </UniversityGlassButton>
               </div>
