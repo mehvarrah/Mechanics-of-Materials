@@ -9,6 +9,7 @@ import {
   generateTrussModel,
 } from '../lib/frame2d_utils';
 import { Grid3X3, Keyboard, Layers, Sparkles, X } from 'lucide-react';
+import { UniversityGlassButton } from './university-glass';
 
 interface Frame2DQuickGeneratorModalProps {
   open: boolean;
@@ -518,24 +519,27 @@ export const Frame2DQuickGeneratorModal: React.FC<Frame2DQuickGeneratorModalProp
 
         {/* Footer Actions */}
         <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B141C]">
-          <button
-            type="button"
+          <UniversityGlassButton
+            size="md"
+            material="clear"
+            tint={0.35}
             onClick={onClose}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="text-slate-700 dark:text-slate-200"
           >
             {uiLang === 'fa' ? 'انصراف' : 'Cancel'}
-          </button>
-          <button
-            type="button"
+          </UniversityGlassButton>
+          <UniversityGlassButton
+            size="md"
+            material="tinted"
+            icon={<Grid3X3 className="w-3.5 h-3.5" />}
             onClick={() => {
               onGenerate(previewModel);
               onClose();
             }}
-            className="min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
           >
-            <Grid3X3 className="w-3.5 h-3.5" />
-            <span>{uiLang === 'fa' ? 'ساخت و بارگذاری روی بوم' : 'Generate & Load on Canvas'}</span>
-          </button>
+            {uiLang === 'fa' ? 'ساخت و بارگذاری روی بوم' : 'Generate & Load on Canvas'}
+          </UniversityGlassButton>
         </div>
       </div>
     </div>

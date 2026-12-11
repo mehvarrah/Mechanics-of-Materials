@@ -32,6 +32,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { HighwayModeId } from '../lib/highway_calculator';
 import {
@@ -363,10 +364,11 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
         actions={
           <>
             {lastLessonObj ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -375,38 +377,41 @@ export const HighwayCoreHub: React.FC<HighwayCoreHubProps> = ({
                     : `Continue Last Study: ${lastLessonObj.code}`}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : starterLesson ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson('f4_intro')}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa' ? 'شروع درس اول (CE-401)' : 'Start Lesson 1 (CE-401)'}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : null}
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => setActiveTab('visual_studio')}
-              className="uni-btn-primary"
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <HardHat className="w-3.5 h-3.5 text-[#ECC789]" />
               <span>{uiLang === 'fa' ? 'انیمیشن ماشین‌آلات و لایه‌ها' : 'Machinery & Layers Studio'}</span>
-            </button>
+            </UniversityGlassButton>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="clear"
+              tint={0.35}
               onClick={() => onOpenCalculatorMode('horizontal_curve')}
-              className="uni-btn-secondary"
             >
               <Calculator className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه راهسازی' : 'Highway Engineering Lab'}</span>
-            </button>
+            </UniversityGlassButton>
           </>
         }
       />

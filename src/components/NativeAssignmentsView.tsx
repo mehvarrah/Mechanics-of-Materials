@@ -28,6 +28,7 @@ import {
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { SolvedProblemsBank } from './SolvedProblemsBank';
 import { UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
+import { UniversityGlassButton, UniversityGlassTabs } from './university-glass';
 
 export type AssignmentTab = 'calendar' | 'exercises' | 'checkpoints' | 'finalexam' | 'solved';
 
@@ -519,29 +520,31 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div className="flex items-center gap-2">
+                <div className="h-10 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-slate-700 dark:text-slate-200">
                   <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                   <span>{formatTimer(elapsedSec)}</span>
                 </div>
 
-                <button
-                  type="button"
+                <UniversityGlassButton
+                  size="md"
+                  material="clear"
+                  tint={0.35}
                   onClick={() => handleResetExam()}
-                  className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#D49A42]" />
                   <span>{uiLang === 'fa' ? 'تست جدید' : 'New Test'}</span>
-                </button>
+                </UniversityGlassButton>
 
                 {!examSubmitted && activeExamQuestions.length > 0 && (
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="md"
+                    material="tinted"
                     onClick={handleGradeExam}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer"
+                    className="bg-[#D49A42] text-[#0B1C2C] font-bold"
                   >
                     {uiLang === 'fa' ? 'ثبت و صدور کارنامه' : 'Grade & Report Card'}
-                  </button>
+                  </UniversityGlassButton>
                 )}
               </div>
             </div>
@@ -570,34 +573,27 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
-                {(
-                  [
-                    { id: 'all', fa: 'همه سطوح (۱ تا ۳)', en: 'All Tiers (1–3)' },
-                    { id: 1, fa: 'سطح ۱ · پایه', en: 'Level 1 · Basic' },
-                    { id: 2, fa: 'سطح ۲ · محاسباتی', en: 'Level 2 · Standard' },
-                    { id: 3, fa: 'سطح ۳ · پیشرفته', en: 'Level 3 · Advanced' },
-                  ] as const
-                ).map((lv) => (
-                  <button
-                    key={String(lv.id)}
-                    type="button"
-                    onClick={() => {
-                      setExamLevel(lv.id);
-                      setMcqAnswers({});
-                      setNumInputs({});
-                      setExamSubmitted(false);
-                      setElapsedSec(0);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                      examLevel === lv.id
-                        ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    {uiLang === 'fa' ? lv.fa : lv.en}
-                  </button>
-                ))}
+              <div className="overflow-x-auto no-scrollbar max-w-full">
+                <UniversityGlassTabs<'all' | '1' | '2' | '3'>
+                  aria-label={uiLang === 'fa' ? 'فیلتر سطح سختی آزمون' : 'Filter exam difficulty tier'}
+                  size="sm"
+                  value={String(examLevel) as 'all' | '1' | '2' | '3'}
+                  onValueChange={(val) => {
+                    const nextLevel: 'all' | DifficultyLevel =
+                      val === 'all' ? 'all' : (Number(val) as DifficultyLevel);
+                    setExamLevel(nextLevel);
+                    setMcqAnswers({});
+                    setNumInputs({});
+                    setExamSubmitted(false);
+                    setElapsedSec(0);
+                  }}
+                  options={[
+                    { value: 'all', label: uiLang === 'fa' ? 'همه سطوح (۱ تا ۳)' : 'All Tiers (1–3)' },
+                    { value: '1', label: uiLang === 'fa' ? 'سطح ۱ · پایه' : 'Level 1 · Basic' },
+                    { value: '2', label: uiLang === 'fa' ? 'سطح ۲ · محاسباتی' : 'Level 2 · Standard' },
+                    { value: '3', label: uiLang === 'fa' ? 'سطح ۳ · پیشرفته' : 'Level 3 · Advanced' },
+                  ]}
+                />
               </div>
 
               <span className="font-mono-tabular text-xs text-slate-500 dark:text-slate-400 ms-auto">
@@ -671,13 +667,14 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                   ? 'برای این فصل و سطح فیلتر خاص سوالی یافت نشد؛ فیلتر سطح را روی «همه سطوح» قرار دهید.'
                   : 'No questions matched this exact chapter and tier filter. Switch tier to "All Tiers".'}
               </p>
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => setExamLevel('all')}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer"
+                className="bg-[#173B59] text-white dark:bg-[#1F4E75] mx-auto"
               >
                 {uiLang === 'fa' ? 'نمایش همه سطوح' : 'Show All Tiers'}
-              </button>
+              </UniversityGlassButton>
             </div>
           ) : (
             <div className="space-y-4">

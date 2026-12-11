@@ -24,6 +24,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { MathCalculusLab, type MathCalculusLabTab } from './MathCalculusLab';
 import { MathLinearAlgebraLab, type MathLinearAlgebraLabTab } from './MathLinearAlgebraLab';
@@ -272,33 +273,36 @@ export const MathCoreHub: React.FC<MathCoreHubProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {availableLessonIds.has(recommendedNext.id) ? (
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenLesson(recommendedNext.id)}
-              className="uni-btn-primary"
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <span>{t('شروع درس', 'Start Lesson')}</span>
               {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ArrowRight className="w-3.5 h-3.5 text-[#ECC789]" />}
-            </button>
+            </UniversityGlassButton>
           ) : (
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="clear"
+              tint={0.35}
               onClick={() => {
                 setActiveTab('roadmap');
                 setSelectedTrack(recommendedNext.trackId);
               }}
-              className="uni-btn-secondary"
             >
               {t(`مشاهده مسیر ${recommendedNext.trackId} (فاز ${recommendedNext.targetPhase})`, `View Track ${recommendedNext.trackId} (Phase ${recommendedNext.targetPhase})`)}
-            </button>
+            </UniversityGlassButton>
           )}
-          <button
-            type="button"
+          <UniversityGlassButton
+            size="md"
+            material="tinted"
             onClick={() => setActiveTab('placement')}
-            className="uni-btn-gold"
+            className="bg-[#D49A42] text-[#0B1C2C] font-bold"
           >
             {t('آزمون تعیین سطح', 'Placement Quiz')}
-          </button>
+          </UniversityGlassButton>
         </div>
       </div>
 

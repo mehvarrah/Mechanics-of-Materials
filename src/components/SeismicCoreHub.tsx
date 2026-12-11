@@ -20,6 +20,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
 import type { SeismicModeId } from '../lib/seismic_calculator';
@@ -182,27 +183,29 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               <span>{t(`${matrixSummary.totalTrackedSubsections} زیربخش ثبت‌شده`, `${matrixSummary.totalTrackedSubsections} Subsections`)}</span>
             </div>
             {lastLessonMeta && lastLessonId && (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(lastLessonId)}
-                className="uni-btn-gold w-full justify-between"
+                className="w-full justify-between bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <span className="truncate">
                   {t(`ادامه: ${lastLessonMeta.code}`, `Resume: ${lastLessonMeta.code}`)}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
-              </button>
+              </UniversityGlassButton>
             )}
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenCalculatorMode('chopra_dynamics')}
-              className="uni-btn-primary w-full justify-between border border-[#D49A42]/50"
+              className="w-full justify-between bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <span className="truncate">
                 {t('استودیوی تعاملی دینامیک چوپرا (فصل ۱–۲۳)', 'Chopra Dynamics Studio (Ch. 1–23)')}
               </span>
               {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#E8BA6B] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#E8BA6B] shrink-0" />}
-            </button>
+            </UniversityGlassButton>
           </div>
         }
       />
@@ -325,14 +328,16 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                         : 'Canonical owner: CE-700'}
                     </span>
 
-                    <button
-                      type="button"
+                    <UniversityGlassButton
+                      size="sm"
+                      material="tinted"
+                      cssOnly
                       onClick={() => onOpenLesson(ch.lessonId)}
-                      className="uni-btn-primary !min-h-[38px] !px-3"
+                      className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                     >
                       <span>{uiLang === 'fa' ? 'ورود به فصل' : 'Open Chapter'}</span>
                       {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#ECC789]" />}
-                    </button>
+                    </UniversityGlassButton>
                   </div>
                 </div>
               );
@@ -504,13 +509,15 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                       {rec.rationaleFa}
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <button
-                        type="button"
+                      <UniversityGlassButton
+                        size="sm"
+                        material="tinted"
+                        cssOnly
                         onClick={() => onOpenLesson(rec.existingLessonId)}
-                        className="uni-btn-primary !min-h-[34px] !px-2.5 !text-[11px]"
+                        className="bg-[#173B59] text-white dark:bg-[#1F4E75] text-xs"
                       >
                         {uiLang === 'fa' ? 'باز کردن درس پایه' : 'Open Base Lesson'}
-                      </button>
+                      </UniversityGlassButton>
                       {rec.canonicalChopraTargets.map((cid) => (
                         <button
                           key={`${rec.existingLessonId}-${cid}`}
@@ -534,13 +541,14 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               <span>{t('ابزارهای محاسباتی و آزمایشگاه‌های مشترک (بدون نسخه تکراری)', 'Shared Computational Tools & Virtual Labs')}</span>
             </h3>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenCalculatorMode('chopra_dynamics')}
-                className="uni-btn-primary border border-[#D49A42]/60"
+                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
               >
                 {t('استودیوی جامع دینامیک چوپرا (SDOF/MDOF/RHA/CQC/Pushover/SSI)', 'Chopra Structural Dynamics Studio (Full Ch. 1–23)')}
-              </button>
+              </UniversityGlassButton>
               {(
                 [
                   { mode: 'sdof_vibration', fa: 'آزمایشگاه ارتعاش SDOF و تشدید' },
@@ -550,29 +558,32 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                   { mode: 'base_isolation_damping', fa: 'آزمایشگاه جداسازی پایه LRB' },
                 ] as { mode: SeismicModeId; fa: string }[]
               ).map((item) => (
-                <button
+                <UniversityGlassButton
                   key={item.mode}
-                  type="button"
+                  size="md"
+                  material="clear"
+                  tint={0.35}
                   onClick={() => onOpenCalculatorMode('seismic_lab', item.mode)}
-                  className="uni-btn-secondary"
                 >
                   {item.fa}
-                </button>
+                </UniversityGlassButton>
               ))}
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="clear"
+                tint={0.35}
                 onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_structural_dynamics')}
-                className="uni-btn-secondary"
               >
                 {uiLang === 'fa' ? '↔ آزمایشگاه مشترک SDOF/MDOF/نیومارک (تحلیل سازه)' : '↔ Shared Dynamics & Newmark Lab (Structural)'}
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="md"
+                material="clear"
+                tint={0.35}
                 onClick={() => onOpenCrossFacultyLesson('fac02', 'f2_fem_basics')}
-                className="uni-btn-secondary"
               >
                 {uiLang === 'fa' ? '↔ آزمایشگاه مشترک اجزای محدود FEM (تحلیل سازه)' : '↔ Shared FEM Lab (Structural)'}
-              </button>
+              </UniversityGlassButton>
             </div>
           </div>
         </div>

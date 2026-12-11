@@ -269,6 +269,9 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   );
   const [englishNavRequest, setEnglishNavRequest] = useState<EnglishExternalNavRequest | null>(null);
   const [fac13ActiveNodeKey, setFac13ActiveNodeKey] = useState<string>('overview');
+  const [jumpSection, setJumpSection] = useState<
+    'faculty-textbook-section' | 'faculty-syllabus-section' | 'faculty-tools-section'
+  >('faculty-textbook-section');
 
   const openFac13Tab = useCallback((tab: EnglishHubTab, lessonId?: string) => {
     setEnglishNavRequest((prev) => ({
@@ -569,41 +572,48 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full">
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.35}
                 onClick={() => setMobileOutlineOpen(true)}
-                className="lg:hidden uni-btn-secondary"
+                className="lg:hidden"
+                icon={<Menu className="w-4 h-4 text-[#D49A42]" />}
+                iconPosition="start"
               >
-                <Menu className="w-4 h-4 text-[#D49A42]" />
-                <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
-              </button>
+                {uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}
+              </UniversityGlassButton>
               {firstLessonNode && (
-                <button
-                  type="button"
+                <UniversityGlassButton
+                  size="sm"
+                  material="tinted"
                   onClick={() => handleSelectCurriculumNode(firstLessonNode)}
-                  className="uni-btn-gold"
+                  className="bg-[#D49A42] text-[#0B1C2C] font-bold"
+                  icon={<Play className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                 >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>{uiLang === 'fa' ? 'شروع درس اول' : 'Start Lesson 1'}</span>
-                </button>
+                  {uiLang === 'fa' ? 'شروع درس اول' : 'Start Lesson 1'}
+                </UniversityGlassButton>
               )}
               {prevFac && (
-                <button
-                  type="button"
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  tint={0.35}
                   onClick={() => onSelectFaculty(prevFac.id)}
-                  className="uni-btn-secondary"
                 >
                   {uiLang === 'fa' ? 'قبلی' : 'Prev'}
-                </button>
+                </UniversityGlassButton>
               )}
               {nextFac && (
-                <button
-                  type="button"
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  tint={0.35}
                   onClick={() => onSelectFaculty(nextFac.id)}
-                  className="uni-btn-secondary"
                 >
                   {uiLang === 'fa' ? 'بعدی' : 'Next'}
-                </button>
+                </UniversityGlassButton>
               )}
             </div>
           </div>
@@ -659,30 +669,34 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             </div>
           </div>
 
-          {/* Reading Order Bar: 3 Crisp Equal Columns on Mobile, Inline Segmented Strip on Desktop */}
+          {/* Reading Order Bar: Liquid Glass Sliding Lens Strip */}
           <div className="pt-4 border-t uni-divider flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-2xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] w-full sm:w-fit">
-              <button
-                type="button"
-                onClick={() => scrollToSection('faculty-textbook-section')}
-                className="uni-tab-btn uni-tab-btn-active !px-2 sm:!px-3.5 text-[11px] sm:text-xs justify-center"
+            <div className="overflow-x-auto no-scrollbar max-w-full">
+              <UniversityGlassTabs<
+                'faculty-textbook-section' | 'faculty-syllabus-section' | 'faculty-tools-section'
               >
-                {uiLang === 'fa' ? '۱. درسنامه ساده' : '1. Textbook'}
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('faculty-syllabus-section')}
-                className="uni-tab-btn uni-tab-btn-idle !px-2 sm:!px-3.5 text-[11px] sm:text-xs justify-center"
-              >
-                {uiLang === 'fa' ? '۲. سرفصل دروس' : '2. Syllabus'}
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('faculty-tools-section')}
-                className="uni-tab-btn uni-tab-btn-idle !px-2 sm:!px-3.5 text-[11px] sm:text-xs justify-center"
-              >
-                {uiLang === 'fa' ? '۳. آزمایشگاه‌ها' : '3. Labs'}
-              </button>
+                size="sm"
+                value={jumpSection}
+                onValueChange={(next) => {
+                  setJumpSection(next);
+                  scrollToSection(next);
+                }}
+                aria-label={uiLang === 'fa' ? 'ترتیب مطالعه دانشکده' : 'Faculty reading order'}
+                options={[
+                  {
+                    value: 'faculty-textbook-section',
+                    label: uiLang === 'fa' ? '۱. درسنامه ساده' : '1. Textbook',
+                  },
+                  {
+                    value: 'faculty-syllabus-section',
+                    label: uiLang === 'fa' ? '۲. سرفصل دروس' : '2. Syllabus',
+                  },
+                  {
+                    value: 'faculty-tools-section',
+                    label: uiLang === 'fa' ? '۳. آزمایشگاه‌ها' : '3. Labs',
+                  },
+                ]}
+              />
             </div>
 
             {onOpenCivilIntro && (
@@ -974,14 +988,16 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
             </div>
 
             {activeFaculty.id === 'fac01' && onOpenMechanicsIntro && (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.35}
                 onClick={onOpenMechanicsIntro}
-                className="uni-btn-secondary"
+                icon={isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-[#D49A42]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />}
+                iconPosition="end"
               >
-                <span>{uiLang === 'fa' ? 'آزمایشگاه حسی فصل ۰' : 'Ch. 0 Sandbox'}</span>
-                {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-[#D49A42]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />}
-              </button>
+                {uiLang === 'fa' ? 'آزمایشگاه حسی فصل ۰' : 'Ch. 0 Sandbox'}
+              </UniversityGlassButton>
             )}
           </div>
 
@@ -1112,13 +1128,17 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 'Now that the physical theory is clear, explore the specialized syllabus and live calculators below.'
               )}
             </span>
-            <button
-              type="button"
-              onClick={() => scrollToSection('faculty-syllabus-section')}
-              className="uni-btn-primary"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
+              onClick={() => {
+                setJumpSection('faculty-syllabus-section');
+                scrollToSection('faculty-syllabus-section');
+              }}
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               {uiLang === 'fa' ? 'رفتن به سرفصل‌های درسی ↓' : 'Continue to Faculty Syllabus ↓'}
-            </button>
+            </UniversityGlassButton>
           </div>
         </section>
 

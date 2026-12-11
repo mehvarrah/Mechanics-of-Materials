@@ -245,7 +245,7 @@ export default function App() {
 
   const [activeView, setActiveView] = useState<ActiveView>(() => initialRoute.activeView);
   const [selectedChapterId, setSelectedChapterId] = useState<string>(() => initialRoute.selectedChapterId);
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'example' | 'tryone' | 'checkpoint' | 'theory'>('all');
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [allChaptersSearch, setAllChaptersSearch] = useState<string>('');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
@@ -1121,13 +1121,15 @@ export default function App() {
               decoding="async"
               className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#ECC789]/45 shadow-xs shrink-0"
             />
-            <span>{langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}</span>
+            <span className="sm:inline md:hidden lg:inline">
+              {langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}
+            </span>
           </button>
 
-          {/* Zone 2: Floating macOS 26 Liquid Glass Navigation Capsule (GlassTabs + Resources Popover) */}
+          {/* Zone 2: Floating macOS 26 Liquid Glass Navigation Capsule (GlassTabs + Resources GlassButton) */}
           <nav
             aria-label={uiLang === 'fa' ? 'ناوبری اصلی دانشگاه' : 'Primary university navigation'}
-            className="hidden md:flex items-center gap-1.5 rounded-full lg-nav-capsule p-1"
+            className="hidden md:flex items-center gap-2 rounded-full lg-nav-capsule p-1"
           >
             <UniversityGlassTabs<'home' | 'faculties' | 'calculators' | 'animations'>
               aria-label={uiLang === 'fa' ? 'بخش‌های اصلی دانشگاه' : 'Main sections'}
@@ -1173,19 +1175,26 @@ export default function App() {
             />
 
             <div className="relative">
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="sm"
+                material={
+                  ['civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView) || isResourcesOpen
+                    ? 'tinted'
+                    : 'clear'
+                }
+                tint={0.25}
                 onClick={() => setIsResourcesOpen((prev) => !prev)}
                 aria-expanded={isResourcesOpen}
-                className={`h-8 px-3 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 transition-colors ${
+                icon={<ChevronDown className={`w-3.5 h-3.5 transition-transform ${isResourcesOpen ? 'rotate-180' : ''}`} />}
+                iconPosition="end"
+                className={
                   ['civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView) || isResourcesOpen
-                    ? 'bg-white text-[#0F273B] dark:bg-white/18 dark:text-[#ECC789] shadow-xs'
+                    ? 'bg-white text-[#0F273B] dark:bg-white/20 dark:text-[#ECC789]'
                     : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
-                }`}
+                }
               >
-                <span>{uiLang === 'fa' ? 'منابع' : 'Resources'}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isResourcesOpen ? 'rotate-180' : ''}`} />
-              </button>
+                {uiLang === 'fa' ? 'منابع' : 'Resources'}
+              </UniversityGlassButton>
 
               {isResourcesOpen && (
                 <>
@@ -1286,13 +1295,13 @@ export default function App() {
             </div>
           </nav>
 
-          {/* Zone 3: Official Liquid Glass Utility Controls (Language GlassTabs, Clear Glass Theme Circle & Tinted Gold Search GlassButton) */}
+          {/* Zone 3: Official 40px Liquid Glass Utility Controls (Language GlassTabs, Clear Glass Theme Circle, Tinted Search CTA) */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Desktop (lg+) Liquid Glass Language Switcher */}
-            <div className="hidden lg:flex">
+            {/* Desktop (xl+) Liquid Glass Language Switcher */}
+            <div className="hidden xl:flex">
               <UniversityGlassTabs<LangMode>
                 aria-label={uiLang === 'fa' ? 'انتخاب زبان نمایش' : 'Display language'}
-                size="sm"
+                size="md"
                 value={langMode}
                 onValueChange={handleLangModeChange}
                 options={[
@@ -1303,27 +1312,26 @@ export default function App() {
               />
             </div>
 
-            {/* Compact Tablet (md..lg-1) Glass Language Pill so 768px header never clips */}
+            {/* Compact Tablet/Laptop (md..xl-1) Glass Language Button */}
             <UniversityGlassButton
-              size="sm"
+              size="md"
               material="clear"
-              cssOnly
               onClick={() =>
                 handleLangModeChange(langMode === 'fa' ? 'bi' : langMode === 'bi' ? 'en' : 'fa')
               }
               aria-label={uiLang === 'fa' ? 'تغییر زبان نمایش' : 'Cycle display language'}
-              className="hidden md:inline-flex lg:hidden px-3"
+              className="hidden md:inline-flex xl:hidden px-3"
             >
               {langMode === 'fa' ? 'FA' : langMode === 'bi' ? 'FA·EN' : 'EN'}
             </UniversityGlassButton>
 
             {/* Clear Liquid Glass Theme Circle */}
             <UniversityGlassButton
-              size="sm"
+              size="md"
               material="clear"
               tint={0.35}
               onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              className="w-9 h-9 !px-0"
+              className="w-10 !px-0"
               aria-label={theme === 'light' ? (uiLang === 'fa' ? 'حالت شب (راحتی چشم)' : 'Dark mode') : (uiLang === 'fa' ? 'حالت روز' : 'Light mode')}
               title={theme === 'light' ? (uiLang === 'fa' ? 'حالت شب' : 'Dark mode') : (uiLang === 'fa' ? 'حالت روز' : 'Light mode')}
             >
@@ -1332,7 +1340,7 @@ export default function App() {
 
             {/* Tinted Gold Liquid Glass Search CTA */}
             <UniversityGlassButton
-              size="sm"
+              size="md"
               material="tinted"
               onClick={() => {
                 setIsMobileNavOpen(false);
@@ -1340,11 +1348,11 @@ export default function App() {
                 setIsSearchOpen(true);
               }}
               aria-label={uiLang === 'fa' ? 'جستجو' : 'Search'}
-              className="h-9 w-9 lg:w-auto !px-0 lg:!px-4 bg-[#D49A42] text-[#0B1C2C] font-bold"
-              icon={<Search className="w-4 h-4 lg:w-3.5 lg:h-3.5" />}
+              className="w-10 !px-0 xl:w-auto xl:!px-4 bg-[#D49A42] text-[#0B1C2C] font-bold"
+              icon={<Search className="w-4 h-4 xl:w-3.5 xl:h-3.5" />}
               iconPosition="start"
             >
-              <span className="hidden lg:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
+              <span className="hidden xl:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
             </UniversityGlassButton>
           </div>
         </div>
@@ -1423,21 +1431,23 @@ export default function App() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
+                        tint={0.35}
+                        icon={<BookOpen className="w-3.5 h-3.5 text-[#D49A42]" />}
+                        iconPosition="start"
                         onClick={openIntro}
-                        className="px-3 py-1 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-300 hover:border-teal-500 cursor-pointer flex items-center gap-1.5"
                       >
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span>{uiLang === 'fa' ? 'فصل ۰: مقدمه مقاومت مصالح' : 'Ch. 0: Intro'}</span>
-                      </button>
-                      <button
-                        type="button"
+                        {uiLang === 'fa' ? 'فصل ۰: مقدمه مقاومت مصالح' : 'Ch. 0: Intro'}
+                      </UniversityGlassButton>
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
                         onClick={() => openFaculties('fac01')}
-                        className="px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-600 cursor-pointer"
                       >
                         {uiLang === 'fa' ? 'ورود به دانشکده ۱' : 'Faculty 1'}
-                      </button>
+                      </UniversityGlassButton>
                     </div>
                   </div>
 
@@ -1516,13 +1526,14 @@ export default function App() {
                             )}
                           </div>
 
-                          <button
-                            type="button"
+                          <UniversityGlassButton
+                            size="md"
+                            material="tinted"
                             onClick={() => openChapter(ch.id)}
-                            className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors shrink-0 cursor-pointer whitespace-nowrap"
+                            className="bg-[#173B59] text-white dark:bg-[#1F4E75] shrink-0"
                           >
                             {t('باز کردن آزمایشگاه و ماژول‌ها', 'Open Chapter Studio')}
-                          </button>
+                          </UniversityGlassButton>
                         </div>
 
                         {rich && (
@@ -1641,41 +1652,46 @@ export default function App() {
 
                     {/* Scoped Chapter Switcher Toggle + Mobile Sidebar + Prev / Next Chapter Navigation */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
+                        tint={0.35}
                         onClick={() => setChapterMobileOutlineOpen(true)}
-                        className="lg:hidden px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                        className="lg:hidden"
                       >
-                        <Menu className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                        <Menu className="w-3.5 h-3.5 text-[#D49A42]" />
                         <span>{uiLang === 'fa' ? 'فهرست دانشکده' : 'Outline'}</span>
-                      </button>
-                      <button
-                        type="button"
+                      </UniversityGlassButton>
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
+                        tint={0.35}
                         onClick={() => setIsChapterSwitcherOpen((prev) => !prev)}
-                        className="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-600 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
-                        <Layers className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                        <Layers className="w-3.5 h-3.5 text-[#D49A42]" />
                         <span>{uiLang === 'fa' ? 'فصول ۱ تا ۱۶' : 'All 16 Ch.'}</span>
-                      </button>
+                      </UniversityGlassButton>
                       {prevChapter && (
-                        <button
-                          type="button"
+                        <UniversityGlassButton
+                          size="sm"
+                          material="clear"
+                          tint={0.35}
                           onClick={() => openChapter(prevChapter.id)}
-                          className="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer whitespace-nowrap"
                         >
                           {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
                           <span>{uiLang === 'fa' ? 'فصل قبلی' : 'Prev Chapter'}</span>
-                        </button>
+                        </UniversityGlassButton>
                       )}
                       {nextChapter && (
-                        <button
-                          type="button"
+                        <UniversityGlassButton
+                          size="sm"
+                          material="tinted"
                           onClick={() => openChapter(nextChapter.id)}
-                          className="px-2.5 py-1 rounded-md text-xs font-medium bg-teal-700 text-white hover:bg-teal-800 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                          className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                         >
                           <span>{uiLang === 'fa' ? 'فصل بعدی' : 'Next Chapter'}</span>
-                          {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                        </button>
+                          {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#ECC789]" />}
+                        </UniversityGlassButton>
                       )}
                     </div>
                   </div>
@@ -1764,12 +1780,13 @@ export default function App() {
                         )}
                       </div>
 
-                      <button
-                        type="button"
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
+                        tint={0.35}
                         onClick={() => setShowFormulas((p) => !p)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
-                        <Sigma className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                        <Sigma className="w-3.5 h-3.5 text-[#D49A42]" />
                         <span>
                           {showFormulas
                             ? uiLang === 'fa'
@@ -1779,46 +1796,36 @@ export default function App() {
                             ? 'نمایش درسنامه، فرمول‌ها و شبیه‌ساز'
                             : 'Show Study Guide, Formulas & Lab'}
                         </span>
-                      </button>
+                      </UniversityGlassButton>
                     </div>
                   </div>
 
-                  {/* Interactive Segmented Filter Bar + Quick Jump to Formulas */}
+                  {/* Interactive Liquid Glass Segmented Filter Bar + Quick Jump to Formulas */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg">
-                      {(
-                        [
-                          { id: 'all', fa: 'همه', en: 'All', count: categoryCounts.all },
-                          { id: 'example', fa: 'مثال‌ها', en: 'Examples', count: categoryCounts.example },
-                          { id: 'tryone', fa: 'حل تمرین (Try One)', en: 'Try One', count: categoryCounts.tryone },
-                          { id: 'checkpoint', fa: 'چک‌پوینت', en: 'Checkpoints', count: categoryCounts.checkpoint },
-                          { id: 'theory', fa: 'تئوری و بازی', en: 'Theory & Games', count: categoryCounts.theory },
-                        ] as const
-                      ).map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setCategoryFilter(tab.id)}
-                          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                            categoryFilter === tab.id
-                              ? 'bg-teal-700 text-white shadow-xs font-semibold'
-                              : tab.count === 0
-                              ? 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
-                          <span
-                            className={`font-mono-tabular text-[10px] px-1.5 py-0.5 rounded ${
-                              categoryFilter === tab.id
-                                ? 'bg-white/20 text-white'
-                                : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            {tab.count}
-                          </span>
-                        </button>
-                      ))}
+                    <div className="overflow-x-auto no-scrollbar max-w-full">
+                      <UniversityGlassTabs<'all' | 'example' | 'tryone' | 'checkpoint' | 'theory'>
+                        aria-label={uiLang === 'fa' ? 'فیلتر نوع ماژول' : 'Filter module type'}
+                        size="sm"
+                        value={categoryFilter}
+                        onValueChange={setCategoryFilter}
+                        options={(
+                          [
+                            { id: 'all', fa: 'همه', en: 'All', count: categoryCounts.all },
+                            { id: 'example', fa: 'مثال‌ها', en: 'Examples', count: categoryCounts.example },
+                            { id: 'tryone', fa: 'حل تمرین (Try One)', en: 'Try One', count: categoryCounts.tryone },
+                            { id: 'checkpoint', fa: 'چک‌پوینت', en: 'Checkpoints', count: categoryCounts.checkpoint },
+                            { id: 'theory', fa: 'تئوری و بازی', en: 'Theory & Games', count: categoryCounts.theory },
+                          ] as const
+                        ).map((tab) => ({
+                          value: tab.id,
+                          label: (
+                            <span className="inline-flex items-center gap-1.5">
+                              <span>{uiLang === 'fa' ? tab.fa : tab.en}</span>
+                              <span className="font-mono-tabular text-[11px] opacity-75">({tab.count})</span>
+                            </span>
+                          ),
+                        }))}
+                      />
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1828,18 +1835,19 @@ export default function App() {
                           : `Showing ${filteredMovies.length} of ${currentChapter.movies.length}`}
                       </span>
                       {CHAPTERS_RICH[currentChapter.id] && (
-                        <button
-                          type="button"
+                        <UniversityGlassButton
+                          size="sm"
+                          material="clear"
+                          tint={0.35}
                           onClick={() => {
                             if (!showFormulas) setShowFormulas(true);
                             setTimeout(() => {
                               formulasSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }, 60);
                           }}
-                          className="px-2.5 py-1 rounded-md border border-teal-600/30 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30 font-semibold cursor-pointer whitespace-nowrap"
                         >
                           {uiLang === 'fa' ? 'درسنامه جامع و پارامترها ↓' : 'Full Study Guide & Params ↓'}
-                        </button>
+                        </UniversityGlassButton>
                       )}
                     </div>
                   </div>
@@ -1857,10 +1865,11 @@ export default function App() {
                             : `Topic Animation: ${TOPIC_ANIM_META[currentChapter.id as TopicAnimId].en}`}
                         </span>
                       </div>
-                      <button
-                        type="button"
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
+                        tint={0.35}
                         onClick={() => setShowChapterAnim((v) => !v)}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111D22] text-slate-600 dark:text-slate-300 hover:border-cyan-500 cursor-pointer"
                       >
                         {showChapterAnim
                           ? uiLang === 'fa'
@@ -1869,7 +1878,7 @@ export default function App() {
                           : uiLang === 'fa'
                           ? 'نمایش انیمیشن سه‌بعدی فصل'
                           : 'Show Chapter 3D Animation'}
-                      </button>
+                      </UniversityGlassButton>
                     </div>
                     {showChapterAnim && (
                       <DeferredMount
@@ -2233,13 +2242,14 @@ export default function App() {
                       {t('ضمائم و جداول جامع مهندسی', 'Engineering Reference Appendices')}
                     </span>
                   </div>
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="md"
+                    material="tinted"
                     onClick={() => openAssignments('finalexam')}
-                    className="uni-btn-gold text-xs px-3.5 py-2 min-h-[38px]"
+                    className="bg-[#D49A42] text-[#0B1C2C] font-bold"
                   >
                     {t('آزمون از فرمول‌های ضمائم ←', 'Test Yourself on Appendices →')}
-                  </button>
+                  </UniversityGlassButton>
                 </div>
 
                 <AppendicesReference key={`app-${appendixInitialTab}`} langMode={langMode} initialTab={appendixInitialTab} />
@@ -2352,13 +2362,14 @@ export default function App() {
                       {t('استودیو انیمیشن‌های سه‌بعدی FEM و شکست', '3D FEM & Fracture Animation Studio')}
                     </span>
                   </div>
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="md"
+                    material="tinted"
                     onClick={() => openCalculatorsTo('frame_2d')}
-                    className="uni-btn-primary text-xs px-3.5 py-2 min-h-[38px]"
+                    className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                   >
                     {t('تحلیلگر قاب دوبعدی (FEM)', '2D Frame FEA Analyzer')}
-                  </button>
+                  </UniversityGlassButton>
                 </div>
 
                 <StructuralAnimationStudio
@@ -2424,22 +2435,24 @@ export default function App() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
+                    <UniversityGlassButton
+                      size="md"
+                      material="tinted"
                       onClick={handleExportProgress}
-                      className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-teal-600/40 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/50 flex items-center gap-1.5 cursor-pointer"
+                      className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      <Download className="w-3.5 h-3.5 text-[#ECC789]" />
                       <span>{uiLang === 'fa' ? 'دانلود پشتیبان JSON' : 'Export JSON'}</span>
-                    </button>
-                    <button
-                      type="button"
+                    </UniversityGlassButton>
+                    <UniversityGlassButton
+                      size="md"
+                      material="clear"
+                      tint={0.35}
                       onClick={() => importFileInputRef.current?.click()}
-                      className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5" />
+                      <Upload className="w-3.5 h-3.5 text-[#D49A42]" />
                       <span>{uiLang === 'fa' ? 'بازیابی از JSON' : 'Import JSON'}</span>
-                    </button>
+                    </UniversityGlassButton>
                     <input
                       ref={importFileInputRef}
                       type="file"
@@ -2471,13 +2484,14 @@ export default function App() {
                         ? 'هنوز ماژولی نشان‌گذاری نکرده‌اید. روی آیکون بوکمارک در هر ماژول کلیک کنید.'
                         : 'No modules saved yet. Click the bookmark icon on any module card to save it here.'}
                     </p>
-                    <button
-                      type="button"
+                    <UniversityGlassButton
+                      size="md"
+                      material="tinted"
                       onClick={openChaptersOverview}
-                      className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer"
+                      className="bg-[#173B59] text-white dark:bg-[#1F4E75] mx-auto"
                     >
                       {t('مشاهده کل فصول', 'Browse All Chapters')}
-                    </button>
+                    </UniversityGlassButton>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2668,28 +2682,18 @@ export default function App() {
                 <div className="text-xs font-medium text-[#647783] dark:text-[#94A8B6]">
                   {uiLang === 'fa' ? 'زبان نمایش محتوا' : 'Display Language'}
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
-                  {(
-                    [
-                      { id: 'fa', label: 'فارسی' },
-                      { id: 'bi', label: 'دوزبانه' },
-                      { id: 'en', label: 'English' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleLangModeChange(opt.id)}
-                      className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                        langMode === opt.id
-                          ? 'bg-[#173B59] text-white shadow-xs'
-                          : 'text-[#647783] dark:text-[#94A8B6]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <UniversityGlassTabs<LangMode>
+                  aria-label={uiLang === 'fa' ? 'زبان نمایش محتوا' : 'Display Language'}
+                  size="md"
+                  className="w-full justify-between"
+                  value={langMode}
+                  onValueChange={handleLangModeChange}
+                  options={[
+                    { value: 'fa', label: 'فارسی' },
+                    { value: 'bi', label: 'دوزبانه' },
+                    { value: 'en', label: 'English' },
+                  ]}
+                />
               </div>
 
               {/* Quiet Progress Summary */}

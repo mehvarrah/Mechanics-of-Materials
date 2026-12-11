@@ -35,6 +35,7 @@ import type { LangMode } from './ChapterSandbox';
 import type { LessonVisualFigure, StandardUniversityLesson } from '../data/university_lessons_types';
 import { getBidirectionalLinksForLesson } from '../data/chopra_tracking_matrix';
 import { TextbookMath, RichMathText } from './TextbookMath';
+import { UniversityGlassButton } from './university-glass';
 import { ViewportSection } from './ViewportSection';
 import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
 import { FAC02_BIBLIOGRAPHY } from '../data/fac02_core_curriculum';
@@ -427,82 +428,84 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
 
           {onOpenMobileOutline && (
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="sm"
+              material="clear"
+              tint={0.35}
               onClick={onOpenMobileOutline}
-              className="lg:hidden uni-btn-secondary"
+              className="lg:hidden"
             >
               <Menu className="w-4 h-4 text-[#D49A42]" />
               <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
-            </button>
+            </UniversityGlassButton>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#647783]/15 dark:border-[#243B4E]">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center gap-2">
+            <UniversityGlassButton
+              size="sm"
+              material="clear"
+              tint={0.35}
               onClick={onBackToFaculty}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] cursor-pointer"
             >
               {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
               <span>{uiLang === 'fa' ? 'دانشکده' : 'Faculty'}</span>
-            </button>
+            </UniversityGlassButton>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="sm"
+              material={isCompleted ? 'tinted' : 'clear'}
+              tint={isCompleted ? undefined : 0.35}
               onClick={handleToggleCompleted}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-                isCompleted
-                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                  : 'bg-white dark:bg-[#0B1722] border-[#647783]/25 dark:border-[#243B4E] text-[#1A242D] dark:text-slate-200 hover:border-emerald-600'
-              }`}
+              className={isCompleted ? 'bg-emerald-600 text-white' : ''}
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
               <span>
                 {isCompleted
                   ? uiLang === 'fa' ? 'تکمیل شد' : 'Done'
                   : uiLang === 'fa' ? 'تکمیل درس' : 'Complete'}
               </span>
-            </button>
+            </UniversityGlassButton>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="sm"
+              material={isBookmarked ? 'tinted' : 'clear'}
+              tint={isBookmarked ? undefined : 0.35}
               onClick={handleToggleBookmark}
               aria-label={uiLang === 'fa' ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
-                isBookmarked
-                  ? 'bg-[#D49A42]/15 dark:bg-[#D49A42]/20 border-[#D49A42] text-[#173B59] dark:text-[#ECC789]'
-                  : 'bg-white dark:bg-[#0B1722] border-[#647783]/25 dark:border-[#243B4E] text-[#1A242D] dark:text-slate-200 hover:border-[#D49A42]'
-              }`}
+              className={isBookmarked ? 'bg-[#D49A42] text-[#0B1C2C] font-bold' : ''}
             >
-              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-[#D49A42]' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-[#0B1C2C]' : 'text-[#D49A42]'}`} />
               <span className="hidden sm:inline">
                 {isBookmarked
                   ? uiLang === 'fa' ? 'نشان‌شده' : 'Saved'
                   : uiLang === 'fa' ? 'نشانک' : 'Save'}
               </span>
-            </button>
+            </UniversityGlassButton>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="sm"
+              material={noteOpen || noteDraft.trim().length > 0 ? 'tinted' : 'clear'}
+              tint={noteOpen || noteDraft.trim().length > 0 ? undefined : 0.35}
               onClick={() => setNoteOpen((prev) => !prev)}
               aria-label={uiLang === 'fa' ? 'یادداشت شخصی' : 'Personal note'}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+              className={
                 noteOpen || noteDraft.trim().length > 0
-                  ? 'bg-[#173B59]/10 dark:bg-[#173B59]/40 border-[#173B59] dark:border-[#72A8D1] text-[#173B59] dark:text-slate-100'
-                  : 'bg-white dark:bg-[#0B1722] border-[#647783]/25 dark:border-[#243B4E] text-[#1A242D] dark:text-slate-200 hover:border-[#173B59]'
-              }`}
+                  ? 'bg-[#173B59] text-white dark:bg-[#1F4E75]'
+                  : ''
+              }
             >
               <FileText className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{uiLang === 'fa' ? 'یادداشت' : 'Note'}</span>
-            </button>
+            </UniversityGlassButton>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {lesson.recommendedCalcId && onOpenCalculator && (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="sm"
+                material="tinted"
                 onClick={() =>
                   onOpenCalculator(
                     lesson.recommendedCalcId!,
@@ -519,33 +522,35 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                     lesson.recommendedSpecialMode
                   )
                 }
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <Calculator className="w-3.5 h-3.5 shrink-0" />
                 <span>{uiLang === 'fa' ? 'آزمایشگاه مرتبط' : 'Related Lab'}</span>
-              </button>
+              </UniversityGlassButton>
             )}
 
             {onNavigateNode && (prevNode || nextNode) && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
+              <div className="flex items-center gap-2">
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  tint={0.35}
                   disabled={!prevNode}
                   onClick={() => prevNode && onNavigateNode(prevNode)}
-                  className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#D49A42] disabled:opacity-40 cursor-pointer disabled:cursor-default"
                 >
                   {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
                   <span>{uiLang === 'fa' ? 'قبلی' : 'Prev'}</span>
-                </button>
-                <button
-                  type="button"
+                </UniversityGlassButton>
+                <UniversityGlassButton
+                  size="sm"
+                  material="tinted"
                   disabled={!nextNode}
                   onClick={() => nextNode && onNavigateNode(nextNode)}
-                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#173B59] hover:bg-[#12314B] text-white disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                  className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                 >
                   <span>{uiLang === 'fa' ? 'بعدی' : 'Next'}</span>
-                  {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                </button>
+                  {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#ECC789]" />}
+                </UniversityGlassButton>
               </div>
             )}
           </div>
@@ -2394,22 +2399,23 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             </div>
           </div>
 
-          <button
-            type="button"
+          <UniversityGlassButton
+            size="md"
+            material="tinted"
             onClick={handleToggleCompleted}
-            className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+            className={
               isCompleted
-                ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white'
-            }`}
+                ? 'bg-emerald-600 text-white'
+                : 'bg-[#173B59] text-white dark:bg-[#1F4E75]'
+            }
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4 text-[#ECC789]" />
             <span>
               {isCompleted
                 ? uiLang === 'fa' ? 'این درس تکمیل شد ✓' : 'Lesson Completed ✓'
                 : uiLang === 'fa' ? 'ثبت تکمیل این درس' : 'Mark Lesson Completed'}
             </span>
-          </button>
+          </UniversityGlassButton>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2504,15 +2510,17 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
               <div className="text-sm font-bold truncate">
                 <RichMathText text={langMode === 'en' ? lightboxFigure.titleEn : lightboxFigure.titleFa} />
               </div>
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.35}
                 onClick={() => setLightboxFigure(null)}
                 aria-label={uiLang === 'fa' ? 'بستن تصویر' : 'Close image'}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                className="text-slate-100"
               >
                 <X className="w-4 h-4" />
                 <span>{uiLang === 'fa' ? 'بستن' : 'Close'}</span>
-              </button>
+              </UniversityGlassButton>
             </div>
             <div className="bg-black flex items-center justify-center max-h-[75vh]">
               <img

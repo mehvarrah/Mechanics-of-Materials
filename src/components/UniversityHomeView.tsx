@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpenCheck,
-  Building2,
   Calculator,
   ChevronLeft,
   ChevronRight,
@@ -49,6 +48,9 @@ import {
   UniversityGlassPlate,
   UniversityGlassTabs,
 } from './university-glass';
+import { GlassActionButton } from './liquid-glass';
+
+const FACULTY_SWEEP_BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff'] as const;
 
 export interface HomeChapterSummary {
   id: string;
@@ -1092,23 +1094,48 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
                 {/* Official Liquid Glass CTA Row (10px spacing enables hold-and-drag liquid cohesion between buttons!) */}
                 <div className="relative isolate flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
-                  <UniversityGlassButton
+                  <GlassActionButton
+                    dir="ltr"
                     size="lg"
                     material="tinted"
-                    onClick={() => onOpenFaculties(null)}
-                    className="bg-[#D49A42] text-[#0B1C2C] font-bold"
-                    icon={<Building2 className="w-4 h-4 shrink-0" />}
-                    iconPosition="start"
+                    className="self-start sm:self-auto bg-[#0a6cff] text-white font-bold shadow-[0_12px_28px_-10px_rgba(10,108,255,0.55)]"
+                    pendingLabel={
+                      uiLang === 'fa' ? (
+                        <span dir="rtl">در حال ورود به دانشکده‌ها…</span>
+                      ) : (
+                        'Entering Faculties…'
+                      )
+                    }
+                    successLabel={
+                      uiLang === 'fa' ? (
+                        <span dir="rtl">خوش آمدید</span>
+                      ) : (
+                        'Entered'
+                      )
+                    }
+                    resetAfter={2200}
+                    onMouseEnter={() => {
+                      void import('./FacultiesPortalView');
+                    }}
+                    onAction={() =>
+                      Promise.all([
+                        import('./FacultiesPortalView'),
+                        new Promise<void>((resolve) => window.setTimeout(resolve, 420)),
+                      ])
+                    }
+                    sweep={{
+                      from: 'center',
+                      colors: FACULTY_SWEEP_BLUE,
+                      tune: { gather: 850 },
+                      change: () => onOpenFaculties(null),
+                    }}
                   >
-                    <span>
-                      {t(`ورود به ${stats.totalFaculties} دانشکده`, `Explore ${stats.totalFaculties} Faculties`)}
-                    </span>
-                    {isRtl ? (
-                      <ArrowLeft className="w-4 h-4 shrink-0" />
+                    {uiLang === 'fa' ? (
+                      <span dir="rtl">ورود به {stats.totalFaculties} دانشکده</span>
                     ) : (
-                      <ArrowRight className="w-4 h-4 shrink-0" />
+                      `Explore ${stats.totalFaculties} Faculties`
                     )}
-                  </UniversityGlassButton>
+                  </GlassActionButton>
 
                   <UniversityGlassButton
                     size="lg"

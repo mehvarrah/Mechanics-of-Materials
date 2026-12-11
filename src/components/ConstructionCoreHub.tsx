@@ -103,6 +103,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { ConstructionModeId } from '../lib/construction_calculator';
 import {
@@ -367,10 +368,11 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
         )}
         sideSlot={
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenLesson(primaryLessonId)}
-              className="uni-btn-gold"
+              className="bg-[#D49A42] text-[#0B1C2C] font-bold"
             >
               <BookOpen className="w-4 h-4 shrink-0" />
               <span>
@@ -379,7 +381,7 @@ export const ConstructionCoreHub: React.FC<ConstructionCoreHubProps> = ({
                   : t('شروع مسیر از درس CE-951', 'Start with CE-951')}
               </span>
               <DirArrow className="w-4 h-4 shrink-0" />
-            </button>
+            </UniversityGlassButton>
             <div className="flex items-center justify-between lg:justify-end gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
               <span className="truncate max-w-[200px]">{primaryLessonTitle}</span>
               <button

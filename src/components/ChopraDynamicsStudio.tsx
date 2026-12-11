@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath } from './TextbookMath';
+import { UniversityGlassButton } from './university-glass';
 import { ChopraDynamicsSvgViewport } from './ChopraDynamicsSvgViewport';
 import { SciBarChart, SciLineChart } from './ChopraDynamicsCharts';
 import {
@@ -607,32 +608,36 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
           </div>
 
           {/* Studio Action Buttons */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center gap-2">
+            <UniversityGlassButton
+              size="sm"
+              material={showPresets ? 'tinted' : 'clear'}
+              tint={showPresets ? undefined : 0.35}
               onClick={() => {
                 setShowPresets((v) => !v);
                 setShowChallenges(false);
               }}
-              className={`${showPresets ? 'uni-btn-primary' : 'uni-btn-secondary'} min-h-[38px] px-3 py-1.5`}
+              className={showPresets ? 'bg-[#173B59] text-white dark:bg-[#1F4E75]' : ''}
             >
               <BookOpen className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>{t('مثال‌های کتاب چوپرا (۱۰)', 'Chopra Presets (10)')}</span>
-            </button>
+            </UniversityGlassButton>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="sm"
+              material={showChallenges ? 'tinted' : 'clear'}
+              tint={showChallenges ? undefined : 0.35}
               onClick={() => {
                 setShowChallenges((v) => !v);
                 setShowPresets(false);
               }}
-              className={`${showChallenges ? 'uni-btn-gold' : 'uni-btn-secondary'} min-h-[38px] px-3 py-1.5`}
+              className={showChallenges ? 'bg-[#D49A42] text-[#0B1C2C] font-bold' : ''}
             >
               <Award className={`w-3.5 h-3.5 ${showChallenges ? 'text-[#0F273B]' : 'text-[#D49A42]'}`} />
               <span>
                 {t('چالش‌های تسلط', 'Mastery Labs')} ({solvedChallengesCount}/{CHOPRA_MASTERY_CHALLENGES.length})
               </span>
-            </button>
+            </UniversityGlassButton>
 
             <button
               type="button"

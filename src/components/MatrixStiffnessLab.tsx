@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { UniversityTabBar } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import {
   analyzeNumericalConditioning,
   inspectElementStiffnessTransform,
@@ -206,14 +207,15 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
           </h2>
         </div>
 
-        <button
-          type="button"
+        <UniversityGlassButton
+          size="sm"
+          material="clear"
+          tint={0.35}
           onClick={resetAll}
-          className="uni-btn-secondary"
         >
           <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
           <span>{uiLang === 'fa' ? 'بازنشانی مقادیر' : 'Reset'}</span>
-        </button>
+        </UniversityGlassButton>
       </div>
 
       {/* 3 Sub-Labs */}

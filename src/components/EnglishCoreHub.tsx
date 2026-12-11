@@ -22,6 +22,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import { FAC13_SKILL_TREE } from '../data/fac13_placement_and_skills';
 import type {
   CivilDomainId,
@@ -623,24 +624,26 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {learner.placementResult &&
                 recommendedNode?.status === 'active' &&
                 recommendedNode.lessonIds[0] ? (
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="lg"
+                    material="tinted"
                     onClick={() => openLesson(recommendedNode.lessonIds[0])}
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-sm font-bold transition-colors whitespace-nowrap cursor-pointer"
+                    className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                   >
                     {isEnOnly ? 'Start Recommended Lesson' : 'شروع درس پیشنهادی شما'}
-                  </button>
+                  </UniversityGlassButton>
                 ) : (
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="lg"
+                    material="tinted"
                     onClick={() =>
                       setActiveTab(learner.placementResult ? 'skill_tree' : 'placement')
                     }
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1E4B70] text-white text-sm font-bold transition-colors whitespace-nowrap cursor-pointer"
+                    className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
                   >
                     {learner.placementResult
                       ? isEnOnly
@@ -649,15 +652,16 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                       : isEnOnly
                         ? 'Start CEFR Placement Test'
                         : 'شروع آزمون تعیین سطح CEFR'}
-                  </button>
+                  </UniversityGlassButton>
                 )}
-                <button
-                  type="button"
+                <UniversityGlassButton
+                  size="lg"
+                  material="clear"
+                  tint={0.35}
                   onClick={() => setActiveTab('general_lessons')}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {isEnOnly ? 'Browse General Lessons (Pre-A1–C2)' : 'مشاهده دروس انگلیسی عمومی'}
-                </button>
+                </UniversityGlassButton>
               </div>
             </div>
 

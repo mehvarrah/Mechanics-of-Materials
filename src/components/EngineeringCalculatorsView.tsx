@@ -13,6 +13,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText } from './TextbookMath';
 import { UniversityFilterStrip } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import {
   LAB_CATEGORIES,
   filterCalculators,
@@ -926,10 +927,12 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               ))}
             </select>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material={showCalcRail ? 'tinted' : 'clear'}
+              tint={showCalcRail ? undefined : 0.35}
               onClick={() => setShowCalcRail((v) => !v)}
-              className={`${showCalcRail ? 'uni-btn-primary' : 'uni-btn-secondary'} min-h-[44px]`}
+              className={showCalcRail ? 'bg-[#173B59] text-white dark:bg-[#1F4E75]' : ''}
             >
               <PanelRight className={`w-4 h-4 ${showCalcRail ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'}`} />
               <span>
@@ -941,7 +944,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   ? 'Hide List'
                   : `All ${CALCULATORS.length} Tools`}
               </span>
-            </button>
+            </UniversityGlassButton>
           </div>
         </div>
 
@@ -997,16 +1000,18 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
               {filteredCalcs.length === 0 ? (
                 <div className="py-8 px-3 text-center text-xs text-[#647783] dark:text-[#94A8B6] space-y-2">
                   <p>{uiLang === 'fa' ? 'ابزاری با این عبارت یافت نشد.' : 'No matching calculators found.'}</p>
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="sm"
+                    material="clear"
+                    tint={0.35}
                     onClick={() => {
                       setLabSearch('');
                       setLabCategory('all');
                     }}
-                    className="uni-btn-secondary text-xs mx-auto"
+                    className="mx-auto"
                   >
                     {uiLang === 'fa' ? 'نمایش همه ۲۸ ابزار' : 'Show all 28 tools'}
-                  </button>
+                  </UniversityGlassButton>
                 </div>
               ) : (
                 filteredCalcs.map((c) => {
@@ -1090,10 +1095,11 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  tint={0.35}
                   onClick={handleCopyReport}
-                  className="uni-btn-secondary"
                 >
                   {copiedReport ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -1109,15 +1115,16 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       ? 'کپی خلاصه'
                       : 'Copy Report'}
                   </span>
-                </button>
-                <button
-                  type="button"
+                </UniversityGlassButton>
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  tint={0.35}
                   onClick={handleReset}
-                  className="uni-btn-secondary"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
                   <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
-                </button>
+                </UniversityGlassButton>
               </div>
             </div>
 

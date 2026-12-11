@@ -28,6 +28,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
@@ -497,10 +498,11 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
         actions={
           <>
             {lastLessonObj ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
@@ -509,12 +511,13 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     : `Resume (${lastLessonObj.code})`}
                 </span>
                 <ArrowNext className="w-3.5 h-3.5 shrink-0" />
-              </button>
+              </UniversityGlassButton>
             ) : nextRecommendedLesson ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(nextRecommendedLesson.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
@@ -523,17 +526,18 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
                     : `Start Lesson (${nextRecommendedLesson.code})`}
                 </span>
                 <ArrowNext className="w-3.5 h-3.5 shrink-0" />
-              </button>
+              </UniversityGlassButton>
             ) : null}
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenCalculatorMode('concrete_lab', 'mix_design')}
-              className="uni-btn-primary"
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <Calculator className="w-4 h-4 shrink-0 text-[#ECC789]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه مهندسی بتن' : 'Concrete Engineering Lab'}</span>
-            </button>
+            </UniversityGlassButton>
           </>
         }
       />
@@ -584,28 +588,30 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => {
                   setRoadmapTrack('concrete_tech');
                   setRoadmapQuery('');
                   setActiveTab('roadmap');
                 }}
-                className="uni-btn-primary"
+                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
               >
                 <span>{uiLang === 'fa' ? 'مسیر ۲۴ سرفصل تکنولوژی' : '24 Tech Modules'}</span>
                 <ArrowNext className="w-3.5 h-3.5 shrink-0" />
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="md"
+                material="clear"
+                tint={0.35}
                 onClick={() => {
                   setLabTrackFilter('concrete_tech');
                   setActiveTab('labs');
                 }}
-                className="uni-btn-secondary"
               >
                 {uiLang === 'fa' ? '۱۰ آزمایشگاه تکنولوژی' : '10 Tech Labs'}
-              </button>
+              </UniversityGlassButton>
               {lessonsMap.f5_cement_agg && (
                 <button
                   type="button"
@@ -663,28 +669,30 @@ export const ConcreteCoreHub: React.FC<ConcreteCoreHubProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => {
                   setRoadmapTrack('rc_design');
                   setRoadmapQuery('');
                   setActiveTab('roadmap');
                 }}
-                className="uni-btn-primary"
+                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
               >
                 <span>{uiLang === 'fa' ? 'مسیر ۲۱ سرفصل بتن‌آرمه' : '21 RC Modules'}</span>
                 <ArrowNext className="w-3.5 h-3.5 shrink-0" />
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="md"
+                material="clear"
+                tint={0.35}
                 onClick={() => {
                   setLabTrackFilter('rc_design');
                   setActiveTab('labs');
                 }}
-                className="uni-btn-secondary"
               >
                 {uiLang === 'fa' ? '۹ آزمایشگاه بتن‌آرمه' : '9 RC Labs'}
-              </button>
+              </UniversityGlassButton>
               {lessonsMap.f5_rc_behavior && (
                 <button
                   type="button"

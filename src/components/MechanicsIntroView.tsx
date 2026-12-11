@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { UniversityGlassButton } from './university-glass';
 const StructuralAnimationStudio = lazy(() =>
   import('./StructuralAnimationStudio').then((m) => ({ default: m.StructuralAnimationStudio }))
 );
@@ -177,14 +178,15 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
+        <UniversityGlassButton
+          size="md"
+          material="tinted"
           onClick={() => onOpenChapter('ch01')}
-          className="uni-btn-primary"
+          className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
         >
           <span>{t('ورود به فصل ۱ (تنش)', 'Start Chapter 1 (Stress)')}</span>
           {isFa ? <ArrowLeft className="w-3.5 h-3.5 text-[#ECC789]" /> : <ArrowRight className="w-3.5 h-3.5 text-[#ECC789]" />}
-        </button>
+        </UniversityGlassButton>
       </div>
 
       {/* Hero: Clear Definition & Real-World Intuition + Laboratory Photo */}

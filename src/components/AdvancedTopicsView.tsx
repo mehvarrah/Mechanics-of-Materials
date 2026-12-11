@@ -17,6 +17,7 @@ import type { LangMode } from './ChapterSandbox';
 import { TextbookMath, RichMathText, SvgSymText } from './TextbookMath';
 import { ViewportSection } from './ViewportSection';
 import { UniversityFilterStrip, UniversityPageHeader, UniversityTabBar } from './UniversityUiPrimitives';
+import { UniversityGlassTabs } from './university-glass';
 const Advanced3DViewer = lazy(() =>
   import('./Advanced3DViewer').then((m) => ({ default: m.Advanced3DViewer }))
 );
@@ -993,27 +994,23 @@ export const AdvancedTopicsView: React.FC<{
                         : 'Euler–Johnson Critical Stress Curve & 3D Buckling Simulator'}
                     </span>
                   </div>
-                  <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                    <button
-                      type="button"
-                      onClick={() => setBucklingView('3d')}
-                      className={`px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer ${
-                        bucklingView === '3d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <Box className="w-3 h-3" />
-                      <span>{uiLang === 'fa' ? '۳D سه‌بعدی' : '3D Model'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBucklingView('2d')}
-                      className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
-                        bucklingView === '2d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {uiLang === 'fa' ? '۲D نمودار اویلر–جانسون' : '2D Euler–Johnson'}
-                    </button>
-                  </div>
+                  <UniversityGlassTabs<'3d' | '2d'>
+                    size="sm"
+                    value={bucklingView}
+                    onValueChange={setBucklingView}
+                    aria-label={uiLang === 'fa' ? 'نمای مدل کمانش' : 'Buckling View Mode'}
+                    options={[
+                      {
+                        value: '3d',
+                        label: uiLang === 'fa' ? '۳D سه‌بعدی' : '3D Model',
+                        icon: <Box className="w-3.5 h-3.5" />,
+                      },
+                      {
+                        value: '2d',
+                        label: uiLang === 'fa' ? '۲D نمودار اویلر–جانسون' : '2D Euler–Johnson',
+                      },
+                    ]}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -1361,27 +1358,23 @@ export const AdvancedTopicsView: React.FC<{
                         : 'Mode-I Crack Opening & Fracture Toughness Threshold'}
                     </span>
                   </div>
-                  <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                    <button
-                      type="button"
-                      onClick={() => setFractureView('3d')}
-                      className={`px-2.5 py-1 rounded text-[11px] flex items-center gap-1 cursor-pointer ${
-                        fractureView === '3d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <Box className="w-3 h-3" />
-                      <span>{uiLang === 'fa' ? '۳D بازشدگی ترک' : '3D Crack Tip'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFractureView('2d')}
-                      className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
-                        fractureView === '2d' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {uiLang === 'fa' ? '۲D مقطع ورق' : '2D Edge Crack'}
-                    </button>
-                  </div>
+                  <UniversityGlassTabs<'3d' | '2d'>
+                    size="sm"
+                    value={fractureView}
+                    onValueChange={setFractureView}
+                    aria-label={uiLang === 'fa' ? 'نمای مکانیک شکست' : 'Fracture View Mode'}
+                    options={[
+                      {
+                        value: '3d',
+                        label: uiLang === 'fa' ? '۳D بازشدگی ترک' : '3D Crack Tip',
+                        icon: <Box className="w-3.5 h-3.5" />,
+                      },
+                      {
+                        value: '2d',
+                        label: uiLang === 'fa' ? '۲D مقطع ورق' : '2D Edge Crack',
+                      },
+                    ]}
+                  />
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                   <div className="lg:col-span-6">
@@ -1748,26 +1741,22 @@ export const AdvancedTopicsView: React.FC<{
                           : 'Live 2-Element 1D Bar FEM Solver ([K]{u}={F})'}
                       </span>
                     </div>
-                    <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                      <button
-                        type="button"
-                        onClick={() => setFemMode('2d_frame')}
-                        className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
-                          femMode === '2d_frame' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        {uiLang === 'fa' ? 'قاب و خرپای ۲D' : '2D Frame & Truss'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFemMode('1d_bar')}
-                        className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
-                          femMode === '1d_bar' ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        {uiLang === 'fa' ? 'میله دوالمانه ۱D' : '1D 2-Element Bar'}
-                      </button>
-                    </div>
+                    <UniversityGlassTabs<'2d_frame' | '1d_bar'>
+                      size="sm"
+                      value={femMode}
+                      onValueChange={setFemMode}
+                      aria-label={uiLang === 'fa' ? 'حالت حل‌گر المان محدود' : 'FEM Solver Mode'}
+                      options={[
+                        {
+                          value: '2d_frame',
+                          label: uiLang === 'fa' ? 'قاب و خرپای ۲D' : '2D Frame & Truss',
+                        },
+                        {
+                          value: '1d_bar',
+                          label: uiLang === 'fa' ? 'میله دوالمانه ۱D' : '1D 2-Element Bar',
+                        },
+                      ]}
+                    />
                   </div>
                   {femMode === '2d_frame' ? (
                     <Suspense fallback={<div className="h-64 rounded-xl bg-slate-100/80 dark:bg-slate-900/60 animate-pulse" />}>

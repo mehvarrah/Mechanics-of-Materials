@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
+import { UniversityGlassButton } from './university-glass';
 import {
   AnalysisMode,
   FRAME_2D_PRESETS,
@@ -6181,49 +6182,54 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               </h2>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
-              <button
-                type="button"
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
+              <UniversityGlassButton
+                size="sm"
+                material="tinted"
                 onClick={() => setShowGeneratorModal(true)}
                 title={uiLang === 'fa' ? 'سازنده پارامتریک قاب، خرپا و تیر (G)' : 'Parametric Structure Builder (G)'}
-                className="uni-btn-gold min-h-[38px] px-3 py-1.5"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'سازنده سریع' : 'Builder'}</span>
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="sm"
+                material="tinted"
                 onClick={toggleFullscreen}
-                className="uni-btn-primary min-h-[38px] px-3 py-1.5"
+                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-[#ECC789]" />
                 <span>{uiLang === 'fa' ? 'تمام‌صفحه' : 'Fullscreen'}</span>
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.35}
                 onClick={handleNewBlank}
-                className="uni-btn-secondary min-h-[38px] px-3 py-1.5"
               >
                 <FilePlus2 className="w-3.5 h-3.5 text-[#647783] dark:text-[#94A8B6]" />
                 <span>{uiLang === 'fa' ? 'جدید' : 'Blank'}</span>
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.35}
                 onClick={handleReset}
-                className="uni-btn-secondary min-h-[38px] px-3 py-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
                 <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
-              </button>
-              <button
-                type="button"
+              </UniversityGlassButton>
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.35}
                 onClick={() => fileInputRef.current?.click()}
                 title={uiLang === 'fa' ? 'بارگذاری فایل پروژه JSON' : 'Import JSON Project'}
-                className="uni-btn-secondary min-h-[38px] px-2.5 py-1.5"
               >
                 <Upload className="w-3.5 h-3.5 text-[#647783] dark:text-[#94A8B6]" />
                 <span>{uiLang === 'fa' ? 'ورود JSON' : 'Import'}</span>
-              </button>
+              </UniversityGlassButton>
               <button
                 type="button"
                 onClick={handleExportReport}

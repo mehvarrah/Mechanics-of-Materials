@@ -14,6 +14,7 @@ import {
   Target,
 } from 'lucide-react';
 import type { LangMode } from '../ChapterSandbox';
+import { UniversityGlassButton, UniversityGlassTabs } from '../university-glass';
 import type { StandardUniversityLesson } from '../../data/university_lessons_types';
 import type { ConstructionModeId } from '../../lib/construction_calculator';
 import {
@@ -240,46 +241,44 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
               {uiLang === 'fa' ? recommendedNode.summaryFa : recommendedNode.summaryEn}
             </p>
           </div>
-          <button
-            type="button"
+          <UniversityGlassButton
+            size="md"
+            material="tinted"
+            icon={<DirArrow className="w-3.5 h-3.5 shrink-0" />}
+            iconPosition="end"
             onClick={() => handleOpenNodePrimary(recommendedNode.moduleCodes)}
-            className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-xs font-bold cursor-pointer whitespace-nowrap"
+            className="shrink-0 bg-[#173B59] text-white font-bold dark:bg-[#D49A42] dark:text-[#0B1722] whitespace-nowrap"
           >
-            <span>{t('شروع این مهارت', 'Open Skill Module')}</span>
-            <DirArrow className="w-3.5 h-3.5 shrink-0" />
-          </button>
+            {t('شروع این مهارت', 'Open Skill Module')}
+          </UniversityGlassButton>
         </div>
       )}
 
       {/* 3. Sub-Navigation Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/15 dark:border-[#243B4E]">
-          {(
-            [
-              { id: 'tree', fa: 'درخت مهارت و پیش‌نیازها (۱۸ گره)', en: 'Skill Tree & Prerequisites (18)', icon: GitBranch },
-              { id: 'recall', fa: 'مرور فاصله‌دار SM-2 و بازیابی فعال', en: 'SM-2 Active Recall Studio', icon: Brain },
-              { id: 'mistakes', fa: 'دفترچه اشتباهات و دستاوردها', en: 'Mistake Notebook & Milestones', icon: Award },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const active = subView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSubView(item.id)}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-white dark:bg-[#173B59] text-[#173B59] dark:text-white shadow-xs'
-                    : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{uiLang === 'fa' ? item.fa : item.en}</span>
-              </button>
-            );
-          })}
-        </div>
+        <UniversityGlassTabs<SkillSubView>
+          size="sm"
+          value={subView}
+          onValueChange={setSubView}
+          aria-label={t('زیربخش‌های مهارت‌های اجرا', 'Construction Skill Views')}
+          options={[
+            {
+              value: 'tree',
+              label: uiLang === 'fa' ? 'درخت مهارت و پیش‌نیازها (۱۸ گره)' : 'Skill Tree & Prerequisites (18)',
+              icon: <GitBranch className="w-3.5 h-3.5 shrink-0" />,
+            },
+            {
+              value: 'recall',
+              label: uiLang === 'fa' ? 'مرور فاصله‌دار SM-2 و بازیابی فعال' : 'SM-2 Active Recall Studio',
+              icon: <Brain className="w-3.5 h-3.5 shrink-0" />,
+            },
+            {
+              value: 'mistakes',
+              label: uiLang === 'fa' ? 'دفترچه اشتباهات و دستاوردها' : 'Mistake Notebook & Milestones',
+              icon: <Award className="w-3.5 h-3.5 shrink-0" />,
+            },
+          ]}
+        />
 
         {subView === 'tree' && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -535,13 +534,14 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
 
               {!answerRevealed ? (
                 <div className="pt-4">
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="lg"
+                    material="tinted"
                     onClick={() => setAnswerRevealed(true)}
-                    className="px-5 py-3 rounded-xl bg-[#173B59] hover:bg-[#102B42] dark:bg-[#D49A42] dark:hover:bg-[#E1AE5F] text-white dark:text-[#0B1722] text-sm font-bold cursor-pointer"
+                    className="bg-[#173B59] text-white font-bold dark:bg-[#D49A42] dark:text-[#0B1722]"
                   >
                     {t('مشاهده پاسخ تشریحی و خطای رایج', 'Reveal Verified Answer & Trap')}
-                  </button>
+                  </UniversityGlassButton>
                 </div>
               ) : (
                 <div className="space-y-4 pt-3 border-t border-[#647783]/15 dark:border-[#243B4E]">

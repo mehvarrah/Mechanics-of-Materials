@@ -30,6 +30,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
 import type { StructuralLabModeId } from '../lib/structural_analysis_calculator';
@@ -283,10 +284,11 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
         actions={
           <>
             {lastLessonObj ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -295,12 +297,13 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     : `Continue: ${lastLessonObj.code}`}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : starterLesson ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(starterLesson.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -309,26 +312,28 @@ export const StructuralCoreHub: React.FC<StructuralCoreHubProps> = ({
                     : `Start from Zero (${starterLesson.code})`}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : null}
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenCalculatorMode('frame_2d')}
-              className="uni-btn-primary"
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <Calculator className="w-3.5 h-3.5 text-[#ECC789]" />
               <span>{uiLang === 'fa' ? 'تحلیلگر قاب و خرپا' : '2D Frame FEM'}</span>
-            </button>
+            </UniversityGlassButton>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="clear"
+              tint={0.35}
               onClick={() => onOpenCalculatorMode('structural_lab', 'slope_deflection')}
-              className="uni-btn-secondary"
             >
               <FlaskConical className="w-3.5 h-3.5 text-[#D49A42]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه کلاسیک سازه' : 'Classical Structural Lab'}</span>
-            </button>
+            </UniversityGlassButton>
           </>
         }
       />

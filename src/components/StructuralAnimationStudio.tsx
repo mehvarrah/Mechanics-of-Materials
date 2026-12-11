@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { TextbookMath } from './TextbookMath';
+import { UniversityGlassButton } from './university-glass';
 import { CantileverVideoReplica } from './CantileverVideoReplica';
 import { TopicAnimationPlayer, TOPIC_ANIM_META, TopicAnimId } from './TopicAnimationPlayer';
 import {
@@ -1609,23 +1610,25 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <UniversityGlassButton
+            size="sm"
+            material="tinted"
             onClick={() => setIsPlaying((v) => !v)}
-            className="uni-btn-primary"
+            className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5 text-[#ECC789]" /> : <Play className="w-3.5 h-3.5 text-[#ECC789]" />}
             <span>{isPlaying ? t('توقف', 'Pause') : t('پخش انیمیشن', 'Play')}</span>
-          </button>
-          <button
-            type="button"
+          </UniversityGlassButton>
+          <UniversityGlassButton
+            size="sm"
+            material="clear"
+            tint={0.35}
             onClick={handleResetCamera}
-            className="uni-btn-secondary"
             title={t('بازنشانی دوربین', 'Reset Camera')}
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
             <span className="hidden sm:inline">{t('زاویه دوربین', 'Reset View')}</span>
-          </button>
+          </UniversityGlassButton>
         </div>
       </div>
 

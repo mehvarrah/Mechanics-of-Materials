@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText } from './TextbookMath';
+import { UniversityGlassButton } from './university-glass';
 import {
   solvePotentialEnergySpringSystem,
   solveTrussEnergyLab,
@@ -619,20 +620,25 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                         placeholder={bmDof === 'deflection' ? 'e.g. 38.67' : 'e.g. 14.00'}
                         className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] px-3 py-1.5 font-mono-tabular text-xs"
                       />
-                      <button
-                        type="button"
+                      <UniversityGlassButton
+                        size="sm"
+                        material="tinted"
+                        cssOnly
                         onClick={() => setBmQuizChecked(true)}
-                        className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer"
+                        className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
                       >
                         {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check'}
-                      </button>
-                      <button
-                        type="button"
+                      </UniversityGlassButton>
+                      <UniversityGlassButton
+                        size="sm"
+                        material="clear"
+                        tint={0.35}
+                        cssOnly
                         onClick={() => setBmQuizRevealed((v) => !v)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+                        className="text-slate-700 dark:text-slate-200"
                       >
                         {uiLang === 'fa' ? 'نمایش مقدار دقیق' : 'Reveal Exact'}
-                      </button>
+                      </UniversityGlassButton>
                     </div>
                     {bmQuizChecked && (
                       <div className={`font-semibold flex items-center gap-1.5 ${bmQuizOk ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
@@ -798,20 +804,25 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                     placeholder={trMode === 'det_truss_4node' ? 'e.g. 2.625' : 'e.g. 44.47'}
                     className="w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1722] px-2.5 py-1.5 font-mono-tabular text-xs"
                   />
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="sm"
+                    material="tinted"
+                    cssOnly
                     onClick={() => setTrQuizChecked(true)}
-                    className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer"
+                    className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
                   >
                     {uiLang === 'fa' ? 'بررسی' : 'Check'}
-                  </button>
-                  <button
-                    type="button"
+                  </UniversityGlassButton>
+                  <UniversityGlassButton
+                    size="sm"
+                    material="clear"
+                    tint={0.35}
+                    cssOnly
                     onClick={() => setTrQuizRevealed((v) => !v)}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer"
+                    className="text-slate-700 dark:text-slate-200"
                   >
                     {uiLang === 'fa' ? 'جواب' : 'Answer'}
-                  </button>
+                  </UniversityGlassButton>
                 </div>
                 {trQuizChecked && (
                   <div className={`font-semibold ${trQuizOk ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>

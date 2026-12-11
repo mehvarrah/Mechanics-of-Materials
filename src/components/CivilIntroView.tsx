@@ -12,6 +12,7 @@ import {
 import type { LangMode } from './ChapterSandbox';
 import { RichMathText, TextbookMath } from './TextbookMath';
 import { FacultyCardHoverChrome, FacultyEmblemBadge } from './FacultyEmblem';
+import { UniversityGlassButton } from './university-glass';
 import { UNIVERSITY_FACULTIES } from '../data/university_faculties';
 
 interface CivilIntroViewProps {
@@ -129,14 +130,15 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
+        <UniversityGlassButton
+          size="md"
+          material="tinted"
           onClick={() => onOpenFaculty('fac01')}
-          className="uni-btn-gold"
+          className="bg-[#D49A42] text-[#0B1C2C] font-bold"
         >
           <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
           {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-        </button>
+        </UniversityGlassButton>
       </div>
 
       {/* Hero Narrative for High-School Graduates */}

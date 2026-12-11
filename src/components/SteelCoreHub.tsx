@@ -32,6 +32,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { FacultyAssetTarget } from '../data/university_faculties';
 import type { SteelModeId } from '../lib/steel_calculator';
@@ -338,10 +339,11 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
         actions={
           <>
             {lastLessonObj ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -350,12 +352,13 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     : `Continue: ${lastLessonObj.code}`}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : starterLesson ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(starterLesson.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -364,27 +367,29 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     : `Start from Zero (${starterLesson.code})`}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : null}
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenCalculatorMode('steel_lab', 'tension_member')}
-              className="uni-btn-primary"
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <Calculator className="w-3.5 h-3.5 text-[#ECC789]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه مهندسی فولاد' : 'Steel Engineering Lab'}</span>
-            </button>
+            </UniversityGlassButton>
 
             {onNavigateAsset && (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="clear"
+                tint={0.35}
                 onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'steel_shapes' })}
-                className="uni-btn-secondary"
               >
                 <Table2 className="w-3.5 h-3.5 text-[#D49A42]" />
                 <span>{uiLang === 'fa' ? 'جدول مقاطع فولادی' : 'Steel Shapes Table'}</span>
-              </button>
+              </UniversityGlassButton>
             )}
           </>
         }

@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { CalendarCheck } from 'lucide-react';
+import { UniversityGlassTabs } from './university-glass';
 
 /**
  * Unified Architectural UI Primitives for the Civil Engineering University («دانشگاه عمران»)
@@ -125,74 +126,29 @@ export function UniversityTabBar<T extends string>({
   activeId,
   onChange,
   ariaLabel,
-  isRtl = true,
-  idPrefix = 'uni-tab',
   className = '',
 }: UniversityTabBarProps<T>) {
-  const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const idx = tabs.findIndex((t) => t.id === activeId);
-    if (idx < 0) return;
-    let nextIdx: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIdx = (idx + (isRtl ? -1 : 1) + tabs.length) % tabs.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIdx = (idx + (isRtl ? 1 : -1) + tabs.length) % tabs.length;
-    } else if (e.key === 'Home') {
-      nextIdx = 0;
-    } else if (e.key === 'End') {
-      nextIdx = tabs.length - 1;
-    }
-    if (nextIdx !== null) {
-      e.preventDefault();
-      const target = tabs[nextIdx];
-      onChange(target.id);
-      btnRefs.current[nextIdx]?.focus();
-    }
-  };
-
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      onKeyDown={handleKeyDown}
-      className={`uni-tab-strip no-scrollbar ${className}`}
-    >
-      {tabs.map((tab, idx) => {
-        const isActive = activeId === tab.id;
-        return (
-          <button
-            key={tab.id}
-            id={`${idPrefix}-${tab.id}`}
-            ref={(el) => {
-              btnRefs.current[idx] = el;
-            }}
-            role="tab"
-            type="button"
-            aria-selected={isActive}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => onChange(tab.id)}
-            className={`uni-tab-btn ${isActive ? 'uni-tab-btn-active' : 'uni-tab-btn-idle'}`}
-          >
-            {tab.icon && (
-              <span className={isActive ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'}>
-                {tab.icon}
+    <div className={`overflow-x-auto no-scrollbar max-w-full ${className}`}>
+      <UniversityGlassTabs<T>
+        aria-label={ariaLabel}
+        size="md"
+        value={activeId}
+        onValueChange={onChange}
+        options={tabs.map((tab) => ({
+          value: tab.id,
+          icon: tab.icon,
+          label:
+            tab.badge !== undefined && tab.badge !== null ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span>{tab.label}</span>
+                <span className="font-mono-tabular text-[11px] opacity-80">{tab.badge}</span>
               </span>
-            )}
-            <span>{tab.label}</span>
-            {tab.badge !== undefined && tab.badge !== null && (
-              <span
-                className={`font-mono-tabular text-[11px] ${
-                  isActive ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'
-                }`}
-              >
-                {tab.badge}
-              </span>
-            )}
-          </button>
-        );
-      })}
+            ) : (
+              tab.label
+            ),
+        }))}
+      />
     </div>
   );
 }
@@ -214,33 +170,21 @@ export function UniversityFilterStrip<T extends string>({
   options,
   activeId,
   onChange,
-  ariaLabel,
+  ariaLabel = 'Filter options',
   className = '',
 }: UniversityFilterStripProps<T>) {
   return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 ${className}`}
-    >
-      {options.map((opt) => {
-        const active = activeId === opt.id;
-        return (
-          <button
-            key={opt.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(opt.id)}
-            className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-              active
-                ? 'bg-[#173B59] border-[#173B59] text-white dark:bg-[#1B466A] dark:border-[#E1AE5F]/50'
-                : 'bg-white dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-[#46555F] dark:text-[#CBD6DF] hover:border-[#D49A42]'
-            }`}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
+    <div className={`overflow-x-auto no-scrollbar max-w-full ${className}`}>
+      <UniversityGlassTabs<T>
+        aria-label={ariaLabel}
+        size="sm"
+        value={activeId}
+        onValueChange={onChange}
+        options={options.map((opt) => ({
+          value: opt.id,
+          label: opt.label,
+        }))}
+      />
     </div>
   );
 }

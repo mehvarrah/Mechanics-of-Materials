@@ -30,6 +30,7 @@ import {
   UniversityHubShell,
   UniversityTabBar,
 } from './UniversityUiPrimitives';
+import { UniversityGlassButton } from './university-glass';
 import type { StandardUniversityLesson } from '../data/university_lessons_types';
 import type { GeotechModeId } from '../lib/geotech_calculator';
 import {
@@ -271,10 +272,11 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
         actions={
           <>
             {lastLessonObj ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -283,29 +285,31 @@ export const GeotechCoreHub: React.FC<GeotechCoreHubProps> = ({
                     : `Continue Last Study: ${lastLessonObj.code}`}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : starterLesson ? (
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={() => onOpenLesson('f3_phase')}
-                className="uni-btn-gold"
+                className="bg-[#D49A42] text-[#0B1C2C] font-bold"
               >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {uiLang === 'fa' ? 'شروع فصل ۱ (GT-301)' : 'Start Ch. 1 (GT-301)'}
                 </span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
+              </UniversityGlassButton>
             ) : null}
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              size="md"
+              material="tinted"
               onClick={() => onOpenCalculatorMode('phase_uscs')}
-              className="uni-btn-primary"
+              className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
             >
               <Calculator className="w-3.5 h-3.5 text-[#ECC789]" />
               <span>{uiLang === 'fa' ? 'آزمایشگاه مکانیک خاک' : 'Geotech Engineering Lab'}</span>
-            </button>
+            </UniversityGlassButton>
           </>
         }
       />
