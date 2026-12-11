@@ -167,7 +167,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.14 }}
-      className="fixed inset-0 z-50 bg-[#0C2133]/60 backdrop-blur-xs flex items-start justify-center pt-6 sm:pt-16 px-3 sm:px-4"
+      className="fixed inset-0 z-50 bg-[#0C2133]/58 backdrop-blur-sm flex items-start justify-center pt-6 sm:pt-16 px-3 sm:px-4"
       onClick={onClose}
     >
       <motion.div
@@ -175,7 +175,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.98, y: -8 }}
         transition={{ duration: 0.14 }}
-        className="w-full max-w-2xl bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl lg-surface-elevated rounded-[28px] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-3 border-b border-[#647783]/20 dark:border-[#243B4E] flex items-center gap-3">
@@ -196,7 +196,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
             type="button"
             onClick={onClose}
             aria-label={uiLang === 'fa' ? 'بستن پنجره جستجو' : 'Close search'}
-            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#647783] hover:text-[#173B59] dark:hover:text-white cursor-pointer"
+            className="lg-btn-clear min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

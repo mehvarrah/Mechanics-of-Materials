@@ -979,7 +979,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 onChange={(e) => setLabSearch(e.target.value)}
                 placeholder={uiLang === 'fa' ? 'جستجوی سریع ابزار (مور، بتن، قاب...)' : 'Filter labs (Mohr, RC, Frame...)'}
                 aria-label={uiLang === 'fa' ? 'جستجو در فهرست آزمایشگاه‌ها' : 'Search labs list'}
-                className="uni-input ps-9 pe-8 sm:text-xs"
+                className="uni-input !ps-9 !pe-8 !rounded-full sm:text-xs"
               />
               {labSearch && (
                 <button

@@ -20,6 +20,7 @@ import type { AnimationSceneId } from './components/StructuralAnimationStudio';
 import { CALCULATORS, type CalculatorId } from './data/calculators_catalog';
 import { UniversityHomeView } from './components/UniversityHomeView';
 import { FacultySidebarNav } from './components/FacultySidebarNav';
+import { UniversityGlassButton, UniversityGlassTabs } from './components/university-glass';
 import {
   STUDY_PROGRESS_EVENT,
   buildFacultyCurriculum,
@@ -1103,93 +1104,83 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-[#F4F6F8] dark:bg-[#0B1722] text-[#1A242D] dark:text-[#E6EDF3] transition-colors duration-200">
-      {/* Top Bar Contract: Deep Petroleum Navy (#173B59) Academic Header — Compact on Mobile (56px), Spacious on Desktop (64px) */}
-      <header className="sticky top-0 z-30 border-b border-[#244D70] dark:border-[#1E3B56] bg-[#173B59] dark:bg-[#0F273B] text-white shadow-xs">
-        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 lg:gap-6`}>
-          {/* Zone 1: Clean Brand Wordmark with Engineering Gold Structural Accent */}
+      {/* Top Bar Contract: Authentic Airy macOS 26 Liquid Glass Header with Sliding GlassLens Navigation */}
+      <header className="sticky top-0 z-30 lg-header text-[#0F273B] dark:text-white">
+        <div className={`${activeView === 'calculators' ? 'max-w-[1680px]' : 'max-w-[1400px]'} mx-auto px-3.5 sm:px-6 lg:px-8 h-15 md:h-[68px] flex items-center justify-between gap-2 lg:gap-4`}>
+          {/* Zone 1: Clean Brand Wordmark with Custom Civil Engineering University Crest */}
           <button
             type="button"
             onClick={openHome}
-            className="text-base lg:text-lg font-bold ltr:tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#ECC789] transition-colors min-h-[44px] inline-flex items-center gap-2"
+            className="text-[15px] lg:text-lg font-bold ltr:tracking-tight text-[#0F273B] dark:text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-[#B87A1E] dark:hover:text-[#ECC789] transition-colors min-h-[44px] inline-flex items-center gap-2.5"
           >
-            <Compass className="w-5 h-5 text-[#D49A42] shrink-0" />
+            <img
+              src="/images/university_crest.webp"
+              alt=""
+              width={30}
+              height={30}
+              decoding="async"
+              className="w-7.5 h-7.5 rounded-xl object-cover ring-1 ring-[#173B59]/18 dark:ring-[#ECC789]/45 shadow-xs shrink-0"
+            />
             <span>{langMode === 'en' ? 'Civil Eng. University' : 'دانشگاه عمران'}</span>
           </button>
 
-          {/* Zone 2: Calm Desktop Navigation on Petroleum Navy */}
-          <nav className="hidden md:flex items-center gap-2.5 lg:gap-7 text-xs lg:text-sm font-medium text-white/80">
-            <button
-              type="button"
-              onClick={() => {
-                setIsResourcesOpen(false);
-                openHome();
-              }}
-              className={`whitespace-nowrap shrink-0 cursor-pointer py-1.5 transition-colors hover:text-white ${
+          {/* Zone 2: Floating macOS 26 Liquid Glass Navigation Capsule (GlassTabs + Resources Popover) */}
+          <nav
+            aria-label={uiLang === 'fa' ? 'ناوبری اصلی دانشگاه' : 'Primary university navigation'}
+            className="hidden md:flex items-center gap-1.5 rounded-full lg-nav-capsule p-1"
+          >
+            <UniversityGlassTabs<'home' | 'faculties' | 'calculators' | 'animations'>
+              aria-label={uiLang === 'fa' ? 'بخش‌های اصلی دانشگاه' : 'Main sections'}
+              size="md"
+              className="bg-transparent! dark:bg-transparent! border-0! shadow-none! p-0!"
+              highlightClassName="bg-white dark:bg-white/18 shadow-xs"
+              value={
                 activeView === 'home'
-                  ? 'text-[#ECC789] font-semibold underline decoration-[#D49A42] underline-offset-8 decoration-2'
-                  : ''
-              }`}
-            >
-              {uiLang === 'fa' ? 'خانه' : 'Home'}
-            </button>
-            <button
-              type="button"
-              onPointerEnter={() => prefetchOnce('view:faculties', importFacultiesPortalView)}
-              onFocus={() => prefetchOnce('view:faculties', importFacultiesPortalView)}
-              onClick={() => {
+                  ? 'home'
+                  : activeView === 'faculties' || activeView === 'chapter' || activeView === 'chapters'
+                    ? 'faculties'
+                    : activeView === 'calculators'
+                      ? 'calculators'
+                      : activeView === 'animations'
+                        ? 'animations'
+                        : null
+              }
+              onValueChange={(next) => {
                 setIsResourcesOpen(false);
-                openFaculties(null);
+                if (next === 'home') openHome();
+                else if (next === 'faculties') openFaculties(null);
+                else if (next === 'calculators') openCalculators();
+                else if (next === 'animations') openAnimations('tension_comp');
               }}
-              className={`whitespace-nowrap shrink-0 cursor-pointer py-1.5 transition-colors hover:text-white ${
-                activeView === 'faculties' || activeView === 'chapter' || activeView === 'chapters'
-                  ? 'text-[#ECC789] font-semibold underline decoration-[#D49A42] underline-offset-8 decoration-2'
-                  : ''
-              }`}
-            >
-              {uiLang === 'fa' ? 'دانشکده‌ها' : 'Faculties'}
-            </button>
-            <button
-              type="button"
-              onPointerEnter={() => prefetchOnce('view:calculators', importEngineeringCalculatorsView)}
-              onFocus={() => prefetchOnce('view:calculators', importEngineeringCalculatorsView)}
-              onClick={() => {
-                setIsResourcesOpen(false);
-                openCalculators();
-              }}
-              className={`whitespace-nowrap shrink-0 cursor-pointer py-1.5 transition-colors hover:text-white ${
-                activeView === 'calculators'
-                  ? 'text-[#ECC789] font-semibold underline decoration-[#D49A42] underline-offset-8 decoration-2'
-                  : ''
-              }`}
-            >
-              {uiLang === 'fa' ? 'آزمایشگاه‌ها' : 'Labs'}
-            </button>
-            <button
-              type="button"
-              onPointerEnter={() => prefetchOnce('view:animations', importStructuralAnimationStudio)}
-              onFocus={() => prefetchOnce('view:animations', importStructuralAnimationStudio)}
-              onClick={() => {
-                setIsResourcesOpen(false);
-                openAnimations('tension_comp');
-              }}
-              className={`whitespace-nowrap shrink-0 cursor-pointer py-1.5 transition-colors hover:text-white ${
-                activeView === 'animations'
-                  ? 'text-[#ECC789] font-semibold underline decoration-[#D49A42] underline-offset-8 decoration-2'
-                  : ''
-              }`}
-            >
-              {uiLang === 'fa' ? 'استودیو ۳بعدی' : '3D Studio'}
-            </button>
+              options={[
+                { value: 'home', label: uiLang === 'fa' ? 'خانه' : 'Home' },
+                {
+                  value: 'faculties',
+                  label: uiLang === 'fa' ? 'دانشکده‌ها' : 'Faculties',
+                  onPrefetch: () => prefetchOnce('view:faculties', importFacultiesPortalView),
+                },
+                {
+                  value: 'calculators',
+                  label: uiLang === 'fa' ? 'آزمایشگاه‌ها' : 'Labs',
+                  onPrefetch: () => prefetchOnce('view:calculators', importEngineeringCalculatorsView),
+                },
+                {
+                  value: 'animations',
+                  label: uiLang === 'fa' ? 'استودیو ۳بعدی' : '3D Studio',
+                  onPrefetch: () => prefetchOnce('view:animations', importStructuralAnimationStudio),
+                },
+              ]}
+            />
 
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsResourcesOpen((prev) => !prev)}
                 aria-expanded={isResourcesOpen}
-                className={`whitespace-nowrap shrink-0 cursor-pointer py-1.5 inline-flex items-center gap-1 transition-colors hover:text-white ${
-                  ['civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView)
-                    ? 'text-[#ECC789] font-semibold'
-                    : ''
+                className={`h-8 px-3 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 transition-colors ${
+                  ['civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView) || isResourcesOpen
+                    ? 'bg-white text-[#0F273B] dark:bg-white/18 dark:text-[#ECC789] shadow-xs'
+                    : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
                 }`}
               >
                 <span>{uiLang === 'fa' ? 'منابع' : 'Resources'}</span>
@@ -1202,8 +1193,8 @@ export default function App() {
                     className="fixed inset-0 z-30"
                     onClick={() => setIsResourcesOpen(false)}
                   />
-                  <div className="absolute top-full mt-2 start-0 z-40 w-72 rounded-2xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] shadow-xl p-2 space-y-1 text-xs">
-                    <div className="px-3 py-2 mb-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-between text-[11px] text-[#647783] dark:text-[#94A8B6]">
+                  <div className="absolute top-full mt-2.5 end-0 z-40 w-76 rounded-[24px] lg-surface-elevated p-2 space-y-1 text-xs">
+                    <div className="px-3 py-2 mb-1 rounded-2xl bg-[#0F273B]/[0.045] dark:bg-white/[0.06] flex items-center justify-between text-[11px] text-[#556773] dark:text-[#94A8B6]">
                       <span>{uiLang === 'fa' ? 'پیشرفت مطالعه' : 'Study Progress'}</span>
                       <span className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                         {completedIds.length + completedLessonIds.length} {uiLang === 'fa' ? 'تکمیل‌شده' : 'done'}
@@ -1217,7 +1208,7 @@ export default function App() {
                         setIsResourcesOpen(false);
                         openCivilIntro();
                       }}
-                      className="w-full text-start px-3 py-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
+                      className="w-full text-start px-3 py-2.5 rounded-2xl hover:bg-[#0F273B]/[0.05] dark:hover:bg-white/[0.08] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer transition-colors"
                     >
                       <GraduationCap className="w-4 h-4 text-[#D49A42] shrink-0" />
                       <div>
@@ -1233,7 +1224,7 @@ export default function App() {
                         setIsResourcesOpen(false);
                         openAppendices();
                       }}
-                      className="w-full text-start px-3 py-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
+                      className="w-full text-start px-3 py-2.5 rounded-2xl hover:bg-[#0F273B]/[0.05] dark:hover:bg-white/[0.08] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer transition-colors"
                     >
                       <TableProperties className="w-4 h-4 text-[#173B59] dark:text-[#7DB4DD] shrink-0" />
                       <div>
@@ -1249,7 +1240,7 @@ export default function App() {
                         setIsResourcesOpen(false);
                         openAssignments('solved');
                       }}
-                      className="w-full text-start px-3 py-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
+                      className="w-full text-start px-3 py-2.5 rounded-2xl hover:bg-[#0F273B]/[0.05] dark:hover:bg-white/[0.08] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer transition-colors"
                     >
                       <BookOpenCheck className="w-4 h-4 text-[#D49A42] shrink-0" />
                       <div>
@@ -1265,7 +1256,7 @@ export default function App() {
                         setIsResourcesOpen(false);
                         openAdvanced();
                       }}
-                      className="w-full text-start px-3 py-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
+                      className="w-full text-start px-3 py-2.5 rounded-2xl hover:bg-[#0F273B]/[0.05] dark:hover:bg-white/[0.08] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer transition-colors"
                     >
                       <Sparkles className="w-4 h-4 text-[#173B59] dark:text-[#7DB4DD] shrink-0" />
                       <div>
@@ -1279,7 +1270,7 @@ export default function App() {
                         setIsResourcesOpen(false);
                         openSaved();
                       }}
-                      className="w-full text-start px-3 py-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer"
+                      className="w-full text-start px-3 py-2.5 rounded-2xl hover:bg-[#0F273B]/[0.05] dark:hover:bg-white/[0.08] flex items-center gap-2.5 text-[#1A242D] dark:text-[#E6EDF3] cursor-pointer transition-colors"
                     >
                       <Bookmark className="w-4 h-4 text-[#D49A42] shrink-0" />
                       <div>
@@ -1295,57 +1286,66 @@ export default function App() {
             </div>
           </nav>
 
-          {/* Zone 3: Calm Utility Controls (Integrated Language, Theme & Gold Search CTA) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Desktop & Tablet Language Switcher */}
-            <div className="hidden md:flex items-center p-0.5 rounded-lg bg-white/10 border border-white/15">
-              {(
-                [
-                  { id: 'fa', label: 'فارسی' },
-                  { id: 'bi', label: 'دوزبانه' },
-                  { id: 'en', label: 'EN' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => handleLangModeChange(opt.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    langMode === opt.id
-                      ? 'bg-white text-[#173B59] font-semibold shadow-xs'
-                      : 'text-white/75 hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+          {/* Zone 3: Official Liquid Glass Utility Controls (Language GlassTabs, Clear Glass Theme Circle & Tinted Gold Search GlassButton) */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Desktop (lg+) Liquid Glass Language Switcher */}
+            <div className="hidden lg:flex">
+              <UniversityGlassTabs<LangMode>
+                aria-label={uiLang === 'fa' ? 'انتخاب زبان نمایش' : 'Display language'}
+                size="sm"
+                value={langMode}
+                onValueChange={handleLangModeChange}
+                options={[
+                  { value: 'fa', label: 'فارسی' },
+                  { value: 'bi', label: 'دوزبانه' },
+                  { value: 'en', label: 'EN' },
+                ]}
+              />
             </div>
 
-            {/* Theme Toggle (Comfortable 40px touch target on mobile) */}
-            <button
-              type="button"
+            {/* Compact Tablet (md..lg-1) Glass Language Pill so 768px header never clips */}
+            <UniversityGlassButton
+              size="sm"
+              material="clear"
+              cssOnly
+              onClick={() =>
+                handleLangModeChange(langMode === 'fa' ? 'bi' : langMode === 'bi' ? 'en' : 'fa')
+              }
+              aria-label={uiLang === 'fa' ? 'تغییر زبان نمایش' : 'Cycle display language'}
+              className="hidden md:inline-flex lg:hidden px-3"
+            >
+              {langMode === 'fa' ? 'FA' : langMode === 'bi' ? 'FA·EN' : 'EN'}
+            </UniversityGlassButton>
+
+            {/* Clear Liquid Glass Theme Circle */}
+            <UniversityGlassButton
+              size="sm"
+              material="clear"
+              tint={0.35}
               onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              className="min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-[36px] px-2.5 rounded-xl border border-white/20 bg-white/10 text-white/90 hover:text-white hover:bg-white/20 transition-colors inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
+              className="w-9 h-9 !px-0"
               aria-label={theme === 'light' ? (uiLang === 'fa' ? 'حالت شب (راحتی چشم)' : 'Dark mode') : (uiLang === 'fa' ? 'حالت روز' : 'Light mode')}
               title={theme === 'light' ? (uiLang === 'fa' ? 'حالت شب' : 'Dark mode') : (uiLang === 'fa' ? 'حالت روز' : 'Light mode')}
             >
-              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#E1AE5F]" />}
-            </button>
+              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#ECC789]" />}
+            </UniversityGlassButton>
 
-            {/* Primary Search Action (Engineering Gold #D49A42 with High-Contrast Deep Navy Ink) */}
-            <button
-              type="button"
+            {/* Tinted Gold Liquid Glass Search CTA */}
+            <UniversityGlassButton
+              size="sm"
+              material="tinted"
               onClick={() => {
                 setIsMobileNavOpen(false);
                 setIsResourcesOpen(false);
                 setIsSearchOpen(true);
               }}
               aria-label={uiLang === 'fa' ? 'جستجو' : 'Search'}
-              className="min-h-[40px] min-w-[40px] sm:min-h-[36px] px-2.5 lg:px-3.5 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+              className="h-9 w-9 lg:w-auto !px-0 lg:!px-4 bg-[#D49A42] text-[#0B1C2C] font-bold"
+              icon={<Search className="w-4 h-4 lg:w-3.5 lg:h-3.5" />}
+              iconPosition="start"
             >
-              <Search className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
               <span className="hidden lg:inline">{uiLang === 'fa' ? 'جستجو' : 'Search'}</span>
-            </button>
+            </UniversityGlassButton>
           </div>
         </div>
       </header>
@@ -2538,7 +2538,15 @@ export default function App() {
       <footer className="border-t border-[#647783]/20 dark:border-[#1E3549] bg-white dark:bg-[#0F2030] py-5 mt-auto mb-16 md:mb-0">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
           <div className="flex items-center gap-2.5">
-            <Compass className="w-4 h-4 text-[#D49A42] shrink-0" />
+            <img
+              src="/images/university_crest.webp"
+              alt=""
+              width={22}
+              height={22}
+              loading="lazy"
+              decoding="async"
+              className="w-5.5 h-5.5 rounded-md object-cover ring-1 ring-[#D49A42]/45 shrink-0"
+            />
             <span className="font-bold text-[#173B59] dark:text-white">
               {uiLang === 'fa' ? 'دانشگاه عمران' : 'Civil Engineering University'}
             </span>
@@ -2561,19 +2569,19 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Fixed Thumb-Zone Bottom Tab Bar (Compact 56px + Safe Area) */}
+      {/* Mobile Detached Floating iOS 26 Liquid Glass Capsule Dock */}
       <nav
         aria-label={uiLang === 'fa' ? 'ناوبری سریع موبایل' : 'Mobile bottom navigation'}
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#244D70] dark:border-[#1E3B56] bg-[#173B59] dark:bg-[#0F273B] pb-safe shadow-lg"
+        className="md:hidden fixed bottom-3 inset-x-3 z-30 max-w-md mx-auto rounded-[28px] lg-mobile-dock p-1.5"
       >
-        <div className="grid grid-cols-4 h-14">
+        <div className="grid grid-cols-4 gap-1">
           <button
             type="button"
             onClick={openHome}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'home' && !isMobileNavOpen
-                ? 'text-[#E8BA6B] font-bold'
-                : 'text-white/75 hover:text-white'
+                ? 'bg-[#173B59]/10 text-[#0F273B] dark:bg-white/16 dark:text-[#ECC789] shadow-xs'
+                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
             <Home className="w-5 h-5" />
@@ -2583,10 +2591,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => openFaculties(null)}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               (activeView === 'faculties' || activeView === 'chapter' || activeView === 'chapters') && !isMobileNavOpen
-                ? 'text-[#E8BA6B] font-bold'
-                : 'text-white/75 hover:text-white'
+                ? 'bg-[#173B59]/10 text-[#0F273B] dark:bg-white/16 dark:text-[#ECC789] shadow-xs'
+                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
             <Building2 className="w-5 h-5" />
@@ -2596,10 +2604,10 @@ export default function App() {
           <button
             type="button"
             onClick={openCalculators}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               activeView === 'calculators' && !isMobileNavOpen
-                ? 'text-[#E8BA6B] font-bold'
-                : 'text-white/75 hover:text-white'
+                ? 'bg-[#173B59]/10 text-[#0F273B] dark:bg-white/16 dark:text-[#ECC789] shadow-xs'
+                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
             <Calculator className="w-5 h-5" />
@@ -2610,10 +2618,10 @@ export default function App() {
             type="button"
             onClick={() => setIsMobileNavOpen((prev) => !prev)}
             aria-expanded={isMobileNavOpen}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`min-h-[48px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               isMobileNavOpen || ['animations', 'civil_intro', 'intro', 'appendices', 'assignments', 'advanced', 'saved'].includes(activeView)
-                ? 'text-[#E8BA6B] font-bold'
-                : 'text-white/75 hover:text-white'
+                ? 'bg-[#173B59]/10 text-[#0F273B] dark:bg-white/16 dark:text-[#ECC789] shadow-xs'
+                : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'
             }`}
           >
             {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -2639,7 +2647,7 @@ export default function App() {
               exit={{ y: 40, opacity: 0.9 }}
               transition={{ duration: 0.18 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-h-[82vh] overflow-y-auto rounded-t-3xl bg-white dark:bg-[#122333] border-t border-[#647783]/25 dark:border-[#243B4E] px-5 pt-4 pb-20 space-y-5 shadow-2xl"
+              className="w-full max-h-[82vh] overflow-y-auto rounded-t-3xl lg-surface-elevated border-x-0 border-b-0 px-5 pt-4 pb-20 space-y-5"
             >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-[#173B59] dark:text-white">

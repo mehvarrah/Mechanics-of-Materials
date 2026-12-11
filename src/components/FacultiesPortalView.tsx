@@ -56,6 +56,7 @@ const EnglishCoreHub = lazy(() =>
   import('./EnglishCoreHub').then((m) => ({ default: m.EnglishCoreHub }))
 );
 import { FacultySidebarNav } from './FacultySidebarNav';
+import { UniversityGlassButton, UniversityGlassTabs } from './university-glass';
 import {
   FacultyCardHoverChrome,
   FacultyEmblemBadge,
@@ -1445,8 +1446,8 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
   // =========================================================================
   return (
     <div className="space-y-6">
-      {/* Calm University Faculties Header */}
-      <section className="uni-panel p-4 sm:p-6 lg:p-7 space-y-5">
+      {/* Liquid Glass University Faculties Header */}
+      <section className="lg-card rounded-[28px] p-5 sm:p-6 lg:p-7 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <h1 className="uni-h1">
@@ -1479,7 +1480,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
           const resumeTitleEn = rLesson?.titleEn || rSub?.titleEn || rFac.titleEn;
           const resumeTargetId = rLesson?.subtopicId || rSub?.lessonId || lastStudied.lessonId;
           return (
-            <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="lg-surface rounded-[20px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
                 <div className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
                   {t('ادامه آخرین مطالعه', 'Continue Reading')} · <span className="font-mono-tabular">{rFac.code}</span>
@@ -1488,20 +1489,22 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   {langMode === 'en' ? resumeTitleEn : resumeTitleFa}
                 </div>
               </div>
-              <button
-                type="button"
+              <UniversityGlassButton
+                material="tinted"
+                size="md"
+                icon={<Play className="w-3.5 h-3.5" />}
+                iconPosition="start"
                 onClick={() => onSelectFaculty(rFac.id, resumeTargetId)}
-                className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#C08630] text-[#0F273B] transition-colors shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-xs"
+                className="bg-[#D49A42] text-[#0F273B] shrink-0"
               >
-                <Play className="w-3.5 h-3.5" />
-                <span>{uiLang === 'fa' ? 'ادامه درس' : 'Resume'}</span>
-              </button>
+                {uiLang === 'fa' ? 'ادامه درس' : 'Resume'}
+              </UniversityGlassButton>
             </div>
           );
         })()}
 
-        {/* Search & Scrollable Filter Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-4 border-t border-[#647783]/15 dark:border-[#243B4E]">
+        {/* Search & Official Liquid Glass Filter Tabs */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-4 border-t border-[#647783]/15 dark:border-[#243B4E]">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-[#647783] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
             <input
@@ -1513,48 +1516,43 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                   ? 'جستجو در دانشکده‌ها و دروس (بتن، خاک، پل...)'
                   : 'Search faculties or topics (concrete, soil, bridge...)'
               }
-              className="w-full min-h-[44px] ps-10 pe-3.5 py-2 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-base sm:text-sm text-[#1A242D] dark:text-white focus:outline-none focus:border-[#D49A42]"
+              className="uni-input !ps-10 !pe-3.5 !rounded-full"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5">
-            {(
-              [
-                { id: 'all', fa: `همه (${stats.totalFaculties})`, en: `All (${stats.totalFaculties})` },
-                { id: 'active', fa: 'هسته فعال', en: 'Core Active' },
-                { id: 'partial', fa: 'ابزار مشترک', en: 'Shared Tools' },
-                { id: 'roadmap', fa: 'فازهای بعدی', en: 'Upcoming' },
-              ] as const
-            ).map((btn) => (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => setReadinessFilter(btn.id)}
-                className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                  readinessFilter === btn.id
-                    ? 'bg-[#173B59] border-[#173B59] text-white'
-                    : 'bg-white dark:bg-[#0B1722] border-[#647783]/25 dark:border-[#243B4E] text-[#647783] dark:text-[#CBD6DF] hover:border-[#D49A42]'
-                }`}
-              >
-                {uiLang === 'fa' ? btn.fa : btn.en}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2.5 max-w-full">
+            <div className="overflow-x-auto no-scrollbar max-w-full">
+              <UniversityGlassTabs<'all' | FacultyReadiness>
+                aria-label={uiLang === 'fa' ? 'فیلتر وضعیت دانشکده‌ها' : 'Filter faculty status'}
+                size="md"
+                value={readinessFilter}
+                onValueChange={setReadinessFilter}
+                options={[
+                  { value: 'all', label: uiLang === 'fa' ? `همه (${stats.totalFaculties})` : `All (${stats.totalFaculties})` },
+                  { value: 'active', label: uiLang === 'fa' ? 'هسته فعال' : 'Core Active' },
+                  { value: 'partial', label: uiLang === 'fa' ? 'ابزار مشترک' : 'Shared Tools' },
+                  { value: 'roadmap', label: uiLang === 'fa' ? 'فازهای بعدی' : 'Upcoming' },
+                ]}
+              />
+            </div>
 
-            <button
-              type="button"
+            <UniversityGlassButton
+              material="clear"
+              size="md"
+              icon={<Compass className="w-4 h-4 text-[#D49A42]" />}
+              iconPosition="start"
               onClick={onOpenAllChapters}
-              className="ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#182C3F] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="text-[#0F273B] dark:text-[#E6EDF3]"
             >
-              <Compass className="w-3.5 h-3.5 text-[#D49A42]" />
-              <span>{uiLang === 'fa' ? '۱۶ فصل مقاومت' : '16 Chapters'}</span>
-            </button>
+              {uiLang === 'fa' ? '۱۶ فصل مقاومت' : '16 Chapters'}
+            </UniversityGlassButton>
           </div>
         </div>
       </section>
 
-      {/* Architectural 12-Faculty Portal Grid */}
+      {/* Architectural Liquid Glass 13-Faculty Entry Grid */}
       {filteredFaculties.length === 0 ? (
-        <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl p-10 text-center text-sm text-[#647783] dark:text-[#94A8B6]">
+        <div className="lg-card rounded-[26px] p-10 text-center text-sm text-[#647783] dark:text-[#94A8B6]">
           {uiLang === 'fa' ? 'دانشکده یا سرفصلی مطابق جستجو یافت نشد.' : 'No matching faculty or subtopic found.'}
         </div>
       ) : (
@@ -1572,7 +1570,7 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 onClick={() => onSelectFaculty(fac.id)}
                 onPointerMove={handleIosCardPointerMove}
                 style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
-                className="ios-entry-card ios-card-enter group text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/75 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer shadow-xs"
+                className="lg-faculty-card ios-card-enter group text-start rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer"
               >
                 <FacultyCardHoverChrome isRtl={isRtl} />
 
@@ -1585,11 +1583,11 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                         <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
                           {String(fac.num).padStart(2, '0')} · {fac.code}
                         </span>
-                        <span className="text-[#647783] dark:text-[#94A8B6]">
+                        <span className="text-[#566C7B] dark:text-[#94A8B6]">
                           {connectedCount}/{totalLessons} {uiLang === 'fa' ? 'درس' : 'lessons'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] truncate">
+                      <div className="text-[11px] text-[#566C7B] dark:text-[#94A8B6] truncate">
                         {fac.readiness === 'active'
                           ? uiLang === 'fa' ? 'هسته فعال دانشگاهی' : 'Core Active Faculty'
                           : fac.readiness === 'partial'
@@ -1601,20 +1599,20 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
 
                   {/* Title, Subtitle & Description */}
                   <div className="space-y-1">
-                    <h2 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors duration-200 leading-snug">
+                    <h2 className="text-base font-bold text-[#0F273B] dark:text-white group-hover:text-[#173B59] dark:group-hover:text-[#ECC789] transition-colors duration-200 leading-snug">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </h2>
                     {langMode === 'bi' && (
-                      <div className="text-xs font-medium text-[#647783] dark:text-[#94A8B6] truncate" dir="ltr">
+                      <div className="text-xs font-medium text-[#566C7B] dark:text-[#94A8B6] truncate" dir="ltr">
                         {fac.titleEn}
                       </div>
                     )}
-                    <p className="text-[13px] sm:text-sm text-[#1A242D]/80 dark:text-[#CBD6DF] leading-[1.8] line-clamp-2 pt-0.5">
+                    <p className="text-[13px] sm:text-sm text-[#1A242D]/85 dark:text-[#D5E1EC] leading-[1.8] line-clamp-2 pt-0.5">
                       {langMode === 'en' ? fac.summaryEn : fac.summaryFa}
                     </p>
                   </div>
 
-                  <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed line-clamp-1">
+                  <p className="text-xs text-[#566C7B] dark:text-[#94A8B6] leading-relaxed line-clamp-1">
                     {fac.subtopics
                       .slice(0, 3)
                       .map((st) => (langMode === 'en' ? st.titleEn : st.titleFa))
@@ -1623,39 +1621,39 @@ export const FacultiesPortalView: React.FC<FacultiesPortalViewProps> = memo(({
                 </div>
 
                 {/* Bottom Action & Coverage Bar */}
-                <div className="relative z-10 space-y-3 pt-1">
+                <div className="relative z-10 space-y-3 pt-2 border-t border-[#0F273B]/8 dark:border-white/10">
                   <svg
-                    viewBox="0 0 100 2"
+                    viewBox="0 0 100 2.5"
                     preserveAspectRatio="none"
-                    className="w-full h-[2px] rounded-full overflow-hidden block"
+                    className="w-full h-[2.5px] rounded-full overflow-hidden block"
                     aria-hidden="true"
                   >
                     <rect
                       x="0"
                       y="0"
                       width="100"
-                      height="2"
-                      className="fill-[#647783]/15 dark:fill-[#243B4E]"
+                      height="2.5"
+                      className="fill-[#0F273B]/10 dark:fill-white/12"
                     />
                     <rect
                       x={isRtl ? 100 - Math.max(coveragePct, 12) : 0}
                       y="0"
                       width={Math.max(coveragePct, 12)}
-                      height="2"
-                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-300"
+                      height="2.5"
+                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-80 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </svg>
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
+                    <span className="text-xs text-[#566C7B] dark:text-[#94A8B6] font-mono-tabular">
                       {fac.canonicalAssets.length} {uiLang === 'fa' ? 'آزمایشگاه و منبع' : 'labs & assets'}
                     </span>
-                    <span className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#173B59] group-hover:bg-[#0F273B] dark:bg-[#1B4263] dark:group-hover:bg-[#D49A42] text-white dark:group-hover:text-[#0F273B] transition-colors duration-250 whitespace-nowrap shadow-xs">
+                    <span className="lg-btn-tinted min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-[#173B59] group-hover:bg-[#0F273B] dark:bg-[#1B4263] dark:group-hover:bg-[#D49A42] text-white dark:group-hover:text-[#0F273B] transition-colors duration-250 whitespace-nowrap">
                       <span>{uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}</span>
                       {isRtl ? (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] dark:group-hover:text-[#0F273B] ios-arrow-glide-rtl" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#ECC789] dark:group-hover:text-[#0F273B] ios-arrow-glide-rtl" />
                       ) : (
-                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] dark:group-hover:text-[#0F273B] ios-arrow-glide-ltr" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#ECC789] dark:group-hover:text-[#0F273B] ios-arrow-glide-ltr" />
                       )}
                     </span>
                   </div>

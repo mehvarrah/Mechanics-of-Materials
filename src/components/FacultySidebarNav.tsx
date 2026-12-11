@@ -142,7 +142,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
               type="button"
               onClick={onToggleCollapse}
               title={uiLang === 'fa' ? 'جمع‌کردن فهرست' : 'Collapse sidebar'}
-              className="p-1 rounded-md text-[#647783] hover:text-[#173B59] dark:hover:text-white hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] cursor-pointer"
+              className="lg-btn-clear w-8 h-8 rounded-full flex items-center justify-center text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
@@ -152,7 +152,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
               type="button"
               onClick={onCloseMobile}
               aria-label={uiLang === 'fa' ? 'بستن فهرست' : 'Close menu'}
-              className="ios-tab-press min-h-[44px] min-w-[44px] -me-2 flex items-center justify-center rounded-xl text-[#647783] hover:text-[#173B59] dark:hover:text-white hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] cursor-pointer"
+              className="lg-btn-clear min-h-[40px] min-w-[40px] -me-1 flex items-center justify-center rounded-full text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -165,7 +165,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
             aria-expanded={facultyDropdownOpen}
             aria-haspopup="listbox"
             onClick={() => setFacultyDropdownOpen((o) => !o)}
-            className="ios-tab-press w-full min-h-[46px] px-3 py-2 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#D49A42] text-start flex items-center justify-between gap-2 cursor-pointer transition-colors"
+            className="lg-btn-clear w-full min-h-[48px] px-3.5 py-2 rounded-2xl text-start flex items-center justify-between gap-2 cursor-pointer"
           >
             <div className="min-w-0">
               <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
@@ -179,7 +179,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           </button>
 
           {facultyDropdownOpen && (
-            <div className="absolute start-0 end-0 top-full mt-1.5 z-30 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] shadow-xl max-h-72 overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
+            <div className="absolute start-0 end-0 top-full mt-2 z-30 rounded-[22px] lg-surface-elevated max-h-72 overflow-y-auto overscroll-contain sidebar-scroll p-1.5 space-y-0.5">
               {UNIVERSITY_FACULTIES.map((fac) => {
                 const isCurr = fac.id === activeFaculty.id;
                 return (
@@ -191,10 +191,10 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
                       onSelectFaculty(fac.id);
                       onCloseMobile?.();
                     }}
-                    className={`w-full min-h-[42px] text-start px-3 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                    className={`w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       isCurr
-                        ? 'bg-[#173B59] text-white font-semibold'
-                        : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
+                        ? 'lg-btn-tinted bg-[#173B59] text-white font-semibold'
+                        : 'text-[#1A242D] dark:text-[#E6EDF3] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
                     }`}
                   >
                     <span className="truncate">
@@ -235,10 +235,10 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
             onSelectOverview();
             onCloseMobile?.();
           }}
-          className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-[13px] font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+          className={`w-full min-h-[42px] px-3.5 py-2 rounded-2xl text-[13px] font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
             activeNodeKey === 'overview' || !activeNodeKey
-              ? 'bg-[#F2F6FA] dark:bg-[#182C3F] text-[#173B59] dark:text-[#E1AE5F] border border-[#173B59]/25 dark:border-[#D49A42]/40'
-              : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
+              ? 'lg-btn-clear text-[#0F273B] dark:text-[#ECC789]'
+              : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
           }`}
         >
           <Building2 className="w-4 h-4 text-[#D49A42] shrink-0" />
@@ -327,7 +327,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
             type="button"
             onClick={onToggleCollapse}
             title={uiLang === 'fa' ? 'باز کردن فهرست دروس دانشکده' : 'Expand course outline'}
-            className="p-2.5 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#D49A42] cursor-pointer flex flex-col items-center gap-1.5 shadow-xs"
+            className="lg-btn-clear p-2.5 rounded-2xl text-[#0F273B] dark:text-[#E6EDF3] cursor-pointer flex flex-col items-center gap-1.5"
           >
             <PanelLeftOpen className="w-4 h-4 text-[#D49A42]" />
             <span className="text-[10px] font-semibold">
@@ -336,7 +336,7 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
           </button>
         </div>
       ) : (
-        <aside className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-2xl overflow-visible shadow-xs">
+        <aside className="hidden lg:flex lg:flex-col w-72 xl:w-80 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] lg-card rounded-[24px] overflow-visible">
           {renderBody(false)}
         </aside>
       )}
@@ -344,11 +344,11 @@ export const FacultySidebarNav: React.FC<FacultySidebarNavProps> = memo(({
       {/* Mobile / Tablet Slide-over Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-[#0C2133]/60 backdrop-blur-xs flex"
+          className="fixed inset-0 z-50 lg:hidden bg-[#0C2133]/55 backdrop-blur-sm flex"
           onClick={onCloseMobile}
         >
           <div
-            className="w-[310px] max-w-[88vw] h-full flex flex-col overflow-hidden bg-white dark:bg-[#122333] border-e border-[#647783]/25 dark:border-[#243B4E] shadow-2xl"
+            className="w-[310px] max-w-[88vw] h-full flex flex-col overflow-hidden lg-surface-elevated rounded-none"
             onClick={(e) => e.stopPropagation()}
           >
             {renderBody(true)}

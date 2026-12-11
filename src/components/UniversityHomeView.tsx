@@ -44,6 +44,11 @@ import heroCampusImg from '../assets/images/hero_civil_campus_1796553683826.webp
 import studioStructuralLabImg from '../assets/images/studio_structural_lab_1796553684402.webp';
 import studioBridgeViaductImg from '../assets/images/studio_bridge_viaduct_1796553684719.webp';
 import { getImageDeliveryAttrs } from '../lib/image_asset_policy';
+import {
+  UniversityGlassButton,
+  UniversityGlassPlate,
+  UniversityGlassTabs,
+} from './university-glass';
 
 export interface HomeChapterSummary {
   id: string;
@@ -418,12 +423,12 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
       <section
         ref={sectionRef}
         id="live-observatory"
-        className="scroll-mt-20 rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-5 sm:p-6 lg:p-7 shadow-xs space-y-5"
+        className="scroll-mt-20 rounded-[28px] lg-card p-5 sm:p-6 lg:p-7 space-y-5"
       >
-        {/* Top Observatory Header + 5-Discipline Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
+        {/* Top Observatory Header + Official Liquid Glass 5-Discipline Switcher */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#173B59]/10 dark:border-white/10">
           <div className="space-y-1">
-            <div className="text-xs font-semibold text-[#D49A42] dark:text-[#E1AE5F] flex items-center gap-2">
+            <div className="text-xs font-semibold text-[#9A600D] dark:text-[#E1AE5F] flex items-center gap-2">
               <Compass className="w-3.5 h-3.5 shrink-0" />
               <span>{t('میز شبیه‌سازی زنده دانشگاه', 'Live Interactive Engineering Bench')}</span>
               <span aria-hidden="true" className="text-[#647783]">
@@ -438,100 +443,88 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
             </h2>
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/18 dark:border-[#1E3549] overflow-x-auto no-scrollbar max-w-full">
-            {(
-              [
-                { id: 'structures', fa: 'سازه و FEM', en: 'Structures' },
-                { id: 'math', fa: 'آمار و ایمنی', en: 'Reliability' },
-                { id: 'seismic', fa: 'زلزله', en: 'Seismic' },
-                { id: 'infra', fa: 'خاک و آب', en: 'Infra' },
-                { id: 'special', fa: 'پل و خاص', en: 'Bridges' },
-              ] as const
-            ).map((tab) => {
-              const active = observatory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setObservatory(tab.id)}
-                  className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[#173B59] text-white shadow-xs'
-                      : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                  }`}
-                >
-                  {uiLang === 'fa' ? tab.fa : tab.en}
-                </button>
-              );
-            })}
+          <div className="overflow-x-auto no-scrollbar max-w-full">
+            <UniversityGlassTabs<ObservatoryDiscipline>
+              aria-label={uiLang === 'fa' ? 'انتخاب گرایش میز شبیه‌سازی' : 'Select simulation discipline'}
+              size="sm"
+              value={observatory}
+              onValueChange={setObservatory}
+              options={[
+                { value: 'structures', label: uiLang === 'fa' ? 'سازه و FEM' : 'Structures' },
+                { value: 'math', label: uiLang === 'fa' ? 'آمار و ایمنی' : 'Reliability' },
+                { value: 'seismic', label: uiLang === 'fa' ? 'زلزله' : 'Seismic' },
+                { value: 'infra', label: uiLang === 'fa' ? 'خاک و آب' : 'Infra' },
+                { value: 'special', label: uiLang === 'fa' ? 'پل و خاص' : 'Bridges' },
+              ]}
+            />
           </div>
         </div>
 
-        {/* Two-Zone Educational Simulation Split (Blueprint Stage + Interactive Control Deck) */}
+        {/* Two-Zone Educational Simulation Split (Adaptive Daylight Drafting Paper / Midnight Blueprint Stage) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
-          {/* Blueprint Simulation Canvas */}
-          <div className="lg:col-span-7 rounded-xl border border-[#243B4E] bg-[#0B1B2B] overflow-hidden relative flex flex-col justify-between">
+          {/* Adaptive Architectural Drafting Canvas */}
+          <div className="lg:col-span-7 rounded-[22px] lg-observatory-stage overflow-hidden relative flex flex-col justify-between">
             <svg viewBox="0 0 380 185" className="w-full h-52 sm:h-60 select-none" aria-label={obsData.titleEn}>
               <defs>
                 <pattern id="uni-obs-blueprint-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#6BA0C7" strokeOpacity="0.14" strokeWidth="0.7" />
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--obs-grid)" strokeWidth="0.7" />
                 </pattern>
               </defs>
               <rect width="380" height="185" fill="url(#uni-obs-blueprint-grid)" />
 
               {/* Subtle Golden Drafting Registration Marks */}
-              <path d="M 10 24 L 10 10 L 24 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-              <path d="M 370 24 L 370 10 L 356 10" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-              <path d="M 10 161 L 10 175 L 24 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
-              <path d="M 370 161 L 370 175 L 356 175" fill="none" stroke="#D49A42" strokeWidth="1" opacity="0.55" />
+              <path d="M 10 24 L 10 10 L 24 10" fill="none" stroke="var(--obs-accent-gold)" strokeWidth="1" opacity="0.65" />
+              <path d="M 370 24 L 370 10 L 356 10" fill="none" stroke="var(--obs-accent-gold)" strokeWidth="1" opacity="0.65" />
+              <path d="M 10 161 L 10 175 L 24 175" fill="none" stroke="var(--obs-accent-gold)" strokeWidth="1" opacity="0.65" />
+              <path d="M 370 161 L 370 175 L 356 175" fill="none" stroke="var(--obs-accent-gold)" strokeWidth="1" opacity="0.65" />
 
               {observatory === 'structures' && (
                 <g>
-                  <line x1="40" y1="154" x2="340" y2="154" stroke="#6BA0C7" strokeOpacity="0.6" strokeWidth="2" />
+                  <line x1="40" y1="154" x2="340" y2="154" stroke="var(--obs-accent-blue)" strokeOpacity="0.65" strokeWidth="2" />
                   {[75, 190, 305].map((bx) => (
                     <g key={bx}>
-                      <line x1={bx - 12} y1="154" x2={bx + 12} y2="154" stroke="#E1AE5F" strokeWidth="2.5" />
-                      <line x1={bx - 8} y1="154" x2={bx - 13} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
-                      <line x1={bx} y1="154" x2={bx - 5} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
-                      <line x1={bx + 8} y1="154" x2={bx + 3} y2="162" stroke="#6BA0C7" strokeWidth="1.2" />
+                      <line x1={bx - 12} y1="154" x2={bx + 12} y2="154" stroke="var(--obs-accent-gold)" strokeWidth="2.5" />
+                      <line x1={bx - 8} y1="154" x2={bx - 13} y2="162" stroke="var(--obs-accent-blue)" strokeWidth="1.2" />
+                      <line x1={bx} y1="154" x2={bx - 5} y2="162" stroke="var(--obs-accent-blue)" strokeWidth="1.2" />
+                      <line x1={bx + 8} y1="154" x2={bx + 3} y2="162" stroke="var(--obs-accent-blue)" strokeWidth="1.2" />
                     </g>
                   ))}
                   <path
                     d="M 75 154 L 75 60 L 305 60 L 305 154 M 190 154 L 190 60"
                     fill="none"
-                    stroke="#6BA0C7"
-                    strokeOpacity="0.24"
+                    stroke="var(--obs-accent-blue)"
+                    strokeOpacity="0.32"
                     strokeDasharray="3 3"
                     strokeWidth="1.5"
                   />
-                  <line x1="75" y1="154" x2={75 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
-                  <line x1="190" y1="154" x2={190 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
-                  <line x1="305" y1="154" x2={305 + obsData.sway * 0.55} y2="60" stroke="#E6EDF3" strokeWidth="3.8" />
+                  <line x1="75" y1="154" x2={75 + obsData.sway * 0.55} y2="60" stroke="var(--obs-ink)" strokeWidth="3.8" />
+                  <line x1="190" y1="154" x2={190 + obsData.sway * 0.55} y2="60" stroke="var(--obs-ink)" strokeWidth="3.8" />
+                  <line x1="305" y1="154" x2={305 + obsData.sway * 0.55} y2="60" stroke="var(--obs-ink)" strokeWidth="3.8" />
                   <line
                     x1={75 + obsData.sway * 0.55}
                     y1="60"
                     x2={305 + obsData.sway * 0.55}
                     y2="60"
-                    stroke="#E6EDF3"
+                    stroke="var(--obs-ink)"
                     strokeWidth="4.2"
                   />
                   <path
                     d={`M ${75 + obsData.sway * 0.55} 60 Q ${132 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${190 + obsData.sway * 0.55} 60 Q ${248 + obsData.sway * 0.55} ${60 + 34 * loadFactor} ${305 + obsData.sway * 0.55} 60`}
-                    fill="#72A8D1"
+                    fill="var(--obs-accent-blue)"
                     fillOpacity="0.22"
-                    stroke="#72A8D1"
+                    stroke="var(--obs-accent-blue)"
                     strokeWidth="2"
                   />
                   {[95, 130, 165, 215, 250, 285].map((xPos) => {
                     const arrowTop = Math.max(16, 46 - 14 * loadFactor);
                     return (
                       <g key={xPos} transform={`translate(${obsData.sway * 0.55}, 0)`}>
-                        <line x1={xPos} y1={arrowTop} x2={xPos} y2="51" stroke="#E1AE5F" strokeWidth="1.6" />
-                        <polygon points={`${xPos},55 ${xPos - 3.2},48 ${xPos + 3.2},48`} fill="#E1AE5F" />
+                        <line x1={xPos} y1={arrowTop} x2={xPos} y2="51" stroke="var(--obs-accent-gold)" strokeWidth="1.6" />
+                        <polygon points={`${xPos},55 ${xPos - 3.2},48 ${xPos + 3.2},48`} fill="var(--obs-accent-gold)" />
                       </g>
                     );
                   })}
-                  <text x="190" y="176" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                  <text x="190" y="176" textAnchor="middle" fill="var(--obs-ink-muted)" fontSize="9.5" fontWeight="600">
                     {uiLang === 'fa' ? 'تغییرمکان قاب و دیاگرام لنگر خمشی (FEM)' : '2D Portal Frame Drift & Bending Moment'}
                   </text>
                 </g>
@@ -539,38 +532,38 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
 
               {observatory === 'math' && (
                 <g>
-                  <line x1="26" y1="148" x2="354" y2="148" stroke="#6BA0C7" strokeWidth="1.4" />
-                  <line x1="26" y1="148" x2="26" y2="26" stroke="#6BA0C7" strokeWidth="1.2" opacity="0.65" />
-                  <path d={mathSvg.overlap} fill="#E05A47" fillOpacity="0.48" />
-                  <path d={mathSvg.sCurve} fill="none" stroke="#E6BA72" strokeWidth="2.4" />
-                  <path d={mathSvg.rCurve} fill="none" stroke="#72A8D1" strokeWidth="2.4" />
+                  <line x1="26" y1="148" x2="354" y2="148" stroke="var(--obs-accent-blue)" strokeWidth="1.4" />
+                  <line x1="26" y1="148" x2="26" y2="26" stroke="var(--obs-accent-blue)" strokeWidth="1.2" opacity="0.65" />
+                  <path d={mathSvg.overlap} fill="#E05A47" fillOpacity="0.45" />
+                  <path d={mathSvg.sCurve} fill="none" stroke="var(--obs-accent-gold)" strokeWidth="2.4" />
+                  <path d={mathSvg.rCurve} fill="none" stroke="var(--obs-accent-blue)" strokeWidth="2.4" />
                   <line
                     x1={mathSvg.sMeanPx}
                     y1="56"
                     x2={mathSvg.sMeanPx}
                     y2="148"
-                    stroke="#E6BA72"
+                    stroke="var(--obs-accent-gold)"
                     strokeDasharray="3 3"
                     strokeWidth="1.1"
-                    opacity="0.8"
+                    opacity="0.85"
                   />
                   <line
                     x1={mathSvg.rMeanPx}
                     y1="50"
                     x2={mathSvg.rMeanPx}
                     y2="148"
-                    stroke="#72A8D1"
+                    stroke="var(--obs-accent-blue)"
                     strokeDasharray="3 3"
                     strokeWidth="1.1"
-                    opacity="0.8"
+                    opacity="0.85"
                   />
-                  <text x={mathSvg.sMeanPx} y="44" textAnchor="middle" fill="#ECC789" fontSize="10" fontWeight="700">
+                  <text x={mathSvg.sMeanPx} y="44" textAnchor="middle" fill="var(--obs-accent-gold)" fontSize="10" fontWeight="700">
                     S (Load)
                   </text>
-                  <text x={mathSvg.rMeanPx} y="38" textAnchor="middle" fill="#9AC0DC" fontSize="10" fontWeight="700">
+                  <text x={mathSvg.rMeanPx} y="38" textAnchor="middle" fill="var(--obs-accent-blue)" fontSize="10" fontWeight="700">
                     R (Resistance)
                   </text>
-                  <text x="190" y="173" textAnchor="middle" fill="#C6D5E1" fontSize="9.5">
+                  <text x="190" y="173" textAnchor="middle" fill="var(--obs-ink-muted)" fontSize="9.5" fontWeight="600">
                     {uiLang === 'fa'
                       ? 'ناحیه همپوشانی قرمز: احتمال گسیختگی Pf = P(R < S)'
                       : 'Shaded Overlap Tail: Failure Probability Pf = P(R < S)'}
@@ -580,37 +573,37 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
 
               {observatory === 'seismic' && (
                 <g>
-                  <line x1="30" y1="156" x2="184" y2="156" stroke="#6BA0C7" strokeWidth="2" />
-                  <rect x="74" y="144" width="68" height="10" rx="2" fill="#D49A42" />
-                  <line x1="82" y1="144" x2={82 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1="134" y1="144" x2={134 + obsData.sway * 0.45} y2="108" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={78 + obsData.sway * 0.45} y1="108" x2={138 + obsData.sway * 0.45} y2="108" stroke="#72A8D1" strokeWidth="4" />
+                  <line x1="30" y1="156" x2="184" y2="156" stroke="var(--obs-accent-blue)" strokeWidth="2" />
+                  <rect x="74" y="144" width="68" height="10" rx="2" fill="var(--obs-accent-gold)" />
+                  <line x1="82" y1="144" x2={82 + obsData.sway * 0.45} y2="108" stroke="var(--obs-ink)" strokeWidth="3" />
+                  <line x1="134" y1="144" x2={134 + obsData.sway * 0.45} y2="108" stroke="var(--obs-ink)" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 0.45} y1="108" x2={138 + obsData.sway * 0.45} y2="108" stroke="var(--obs-accent-blue)" strokeWidth="4" />
 
-                  <line x1={82 + obsData.sway * 0.45} y1="108" x2={82 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={134 + obsData.sway * 0.45} y1="108" x2={134 + obsData.sway * 0.92} y2="72" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={78 + obsData.sway * 0.92} y1="72" x2={138 + obsData.sway * 0.92} y2="72" stroke="#72A8D1" strokeWidth="4" />
+                  <line x1={82 + obsData.sway * 0.45} y1="108" x2={82 + obsData.sway * 0.92} y2="72" stroke="var(--obs-ink)" strokeWidth="3" />
+                  <line x1={134 + obsData.sway * 0.45} y1="108" x2={134 + obsData.sway * 0.92} y2="72" stroke="var(--obs-ink)" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 0.92} y1="72" x2={138 + obsData.sway * 0.92} y2="72" stroke="var(--obs-accent-blue)" strokeWidth="4" />
 
-                  <line x1={82 + obsData.sway * 0.92} y1="72" x2={82 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={134 + obsData.sway * 0.92} y1="72" x2={134 + obsData.sway * 1.3} y2="36" stroke="#E6EDF3" strokeWidth="3" />
-                  <line x1={78 + obsData.sway * 1.3} y1="36" x2={138 + obsData.sway * 1.3} y2="36" stroke="#E6BA72" strokeWidth="4" />
+                  <line x1={82 + obsData.sway * 0.92} y1="72" x2={82 + obsData.sway * 1.3} y2="36" stroke="var(--obs-ink)" strokeWidth="3" />
+                  <line x1={134 + obsData.sway * 0.92} y1="72" x2={134 + obsData.sway * 1.3} y2="36" stroke="var(--obs-ink)" strokeWidth="3" />
+                  <line x1={78 + obsData.sway * 1.3} y1="36" x2={138 + obsData.sway * 1.3} y2="36" stroke="var(--obs-accent-gold)" strokeWidth="4" />
 
-                  <line x1="208" y1="144" x2="354" y2="144" stroke="#6BA0C7" strokeWidth="1.4" />
-                  <line x1="208" y1="144" x2="208" y2="32" stroke="#6BA0C7" strokeWidth="1.4" />
+                  <line x1="208" y1="144" x2="354" y2="144" stroke="var(--obs-accent-blue)" strokeWidth="1.4" />
+                  <line x1="208" y1="144" x2="208" y2="32" stroke="var(--obs-accent-blue)" strokeWidth="1.4" />
                   <path
                     d={`M 208 ${120 - 10 * loadFactor} L 230 ${Math.max(38, 92 - 26 * loadFactor)} L 278 ${Math.max(38, 92 - 26 * loadFactor)} Q 308 ${105 - 12 * loadFactor} 350 132`}
                     fill="none"
-                    stroke="#E6BA72"
+                    stroke="var(--obs-accent-gold)"
                     strokeWidth="2.4"
                   />
                   <circle
                     cx={254 + obsData.sway * 0.65}
                     cy={Math.max(38, 92 - 26 * loadFactor)}
                     r="4.5"
-                    fill="#0B1B2B"
-                    stroke="#E6BA72"
+                    fill="var(--obs-bg)"
+                    stroke="var(--obs-accent-gold)"
                     strokeWidth="2"
                   />
-                  <text x="282" y="166" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                  <text x="282" y="166" textAnchor="middle" fill="var(--obs-ink-muted)" fontSize="9.5" fontWeight="600">
                     Sa(T) Design Spectrum
                   </text>
                 </g>
@@ -618,28 +611,28 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
 
               {observatory === 'infra' && (
                 <g>
-                  <path d="M 28 60 L 58 140 L 154 140 L 184 60" fill="none" stroke="#C6D5E1" strokeWidth="3.5" />
+                  <path d="M 28 60 L 58 140 L 154 140 L 184 60" fill="none" stroke="var(--obs-ink)" strokeWidth="3.5" />
                   <path
                     d={`M ${48 - 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} L 58 140 L 154 140 L ${164 + 7 * loadFactor} ${124 - 22 * loadFactor + obsData.sway * 0.14} Z`}
-                    fill="#72A8D1"
-                    fillOpacity="0.34"
-                    stroke="#72A8D1"
+                    fill="var(--obs-accent-blue)"
+                    fillOpacity="0.32"
+                    stroke="var(--obs-accent-blue)"
                     strokeWidth="2"
                   />
-                  <path d="M 224 44 L 238 44 L 248 140 L 216 140 Z" fill="#94A8B6" />
-                  <line x1="204" y1="140" x2="356" y2="140" stroke="#6BA0C7" strokeWidth="2" />
+                  <path d="M 224 44 L 238 44 L 248 140 L 216 140 Z" fill="var(--obs-ink-muted)" />
+                  <line x1="204" y1="140" x2="356" y2="140" stroke="var(--obs-accent-blue)" strokeWidth="2" />
                   <polygon
                     points={`248,140 ${248 + 34 * loadFactor},140 248,62`}
-                    fill="#D49A42"
+                    fill="var(--obs-accent-gold)"
                     fillOpacity="0.28"
-                    stroke="#E6BA72"
+                    stroke="var(--obs-accent-gold)"
                     strokeWidth="1.8"
                   />
-                  <line x1="248" y1="62" x2="354" y2="62" stroke="#E6BA72" strokeWidth="1.4" strokeDasharray="4 3" />
-                  <text x="106" y="168" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                  <line x1="248" y1="62" x2="354" y2="62" stroke="var(--obs-accent-gold)" strokeWidth="1.4" strokeDasharray="4 3" />
+                  <text x="106" y="168" textAnchor="middle" fill="var(--obs-ink-muted)" fontSize="9.5" fontWeight="600">
                     {uiLang === 'fa' ? 'کانال هیدرولیکی' : 'Open Channel'}
                   </text>
-                  <text x="292" y="168" textAnchor="middle" fill="#ECC789" fontSize="9.5">
+                  <text x="292" y="168" textAnchor="middle" fill="var(--obs-accent-gold)" fontSize="9.5" fontWeight="600">
                     {uiLang === 'fa' ? 'فشار خاک رانکین' : 'Rankine Earth Pressure'}
                   </text>
                 </g>
@@ -647,77 +640,78 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
 
               {observatory === 'special' && (
                 <g>
-                  <line x1="108" y1="32" x2="108" y2="156" stroke="#C6D5E1" strokeWidth="4" />
-                  <line x1="272" y1="32" x2="272" y2="156" stroke="#C6D5E1" strokeWidth="4" />
+                  <line x1="108" y1="32" x2="108" y2="156" stroke="var(--obs-ink)" strokeWidth="4" />
+                  <line x1="272" y1="32" x2="272" y2="156" stroke="var(--obs-ink)" strokeWidth="4" />
                   {[42, 72, 144, 174].map((x) => (
-                    <line key={`l-${x}`} x1="108" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
+                    <line key={`l-${x}`} x1="108" y1="38" x2={x} y2="120" stroke="var(--obs-accent-gold)" strokeOpacity="0.82" strokeWidth="1.3" />
                   ))}
                   {[206, 236, 308, 338].map((x) => (
-                    <line key={`r-${x}`} x1="272" y1="38" x2={x} y2="120" stroke="#E6BA72" strokeOpacity="0.78" strokeWidth="1.3" />
+                    <line key={`r-${x}`} x1="272" y1="38" x2={x} y2="120" stroke="var(--obs-accent-gold)" strokeOpacity="0.82" strokeWidth="1.3" />
                   ))}
                   <path
                     d={`M 20 120 L 108 120 Q 190 ${120 + 6.5 * loadFactor} 272 120 L 360 120`}
                     fill="none"
-                    stroke="#72A8D1"
+                    stroke="var(--obs-accent-blue)"
                     strokeWidth="4"
                   />
                   <g transform={`translate(${182 + obsData.sway * 1.9}, ${105 + 2.2 * loadFactor})`}>
-                    <rect x="-18" y="0" width="36" height="11" rx="2" fill="#D49A42" />
-                    <circle cx="-11" cy="13" r="3" fill="#E6EDF3" />
-                    <circle cx="11" cy="13" r="3" fill="#E6EDF3" />
+                    <rect x="-18" y="0" width="36" height="11" rx="2" fill="var(--obs-accent-gold)" />
+                    <circle cx="-11" cy="13" r="3" fill="var(--obs-ink)" />
+                    <circle cx="11" cy="13" r="3" fill="var(--obs-ink)" />
                   </g>
-                  <text x="190" y="172" textAnchor="middle" fill="#9AC0DC" fontSize="9.5">
+                  <text x="190" y="172" textAnchor="middle" fill="var(--obs-ink-muted)" fontSize="9.5" fontWeight="600">
                     {uiLang === 'fa' ? 'پل کابلی تحت بار متحرک HL-93' : 'Cable-Stayed Deck under Moving HL-93 Load'}
                   </text>
                 </g>
               )}
             </svg>
 
-            {/* Live Tabular Numerical Readout Strip inside Blueprint Stage */}
-            <div className="bg-[#081522]/90 border-t border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            {/* Live Tabular Numerical Readout Strip inside Adaptive Observatory Stage */}
+            <div className="lg-observatory-bar px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                 <div>
-                  <span className="text-[#9AB1C2] me-1.5">
+                  <span className="text-[#52697A] dark:text-[#9AB1C2] me-1.5">
                     {uiLang === 'fa' ? obsData.metric1LabelFa : obsData.metric1LabelEn}:
                   </span>
-                  <span className="font-mono-tabular font-bold text-[#ECC789]" dir="ltr">
+                  <span className="font-mono-tabular font-bold text-[#9A600D] dark:text-[#ECC789]" dir="ltr">
                     {obsData.metric1Value}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#9AB1C2] me-1.5">
+                  <span className="text-[#52697A] dark:text-[#9AB1C2] me-1.5">
                     {uiLang === 'fa' ? obsData.metric2LabelFa : obsData.metric2LabelEn}:
                   </span>
-                  <span className="font-mono-tabular font-bold text-white" dir="ltr">
+                  <span className="font-mono-tabular font-bold text-[#0F273B] dark:text-white" dir="ltr">
                     {obsData.metric2Value}
                   </span>
                 </div>
               </div>
 
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                tint={0.45}
                 onClick={() => setIsObsPaused((p) => !p)}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/16 text-[#DCE6EE] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                icon={
+                  isObsPaused ? (
+                    <Play className="w-3 h-3 text-[#B67617] dark:text-[#ECC789]" />
+                  ) : (
+                    <Pause className="w-3 h-3 text-[#B67617] dark:text-[#ECC789]" />
+                  )
+                }
+                iconPosition="start"
               >
-                {isObsPaused ? (
-                  <>
-                    <Play className="w-3 h-3 text-[#ECC789]" />
-                    <span>{uiLang === 'fa' ? 'پخش' : 'Play'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="w-3 h-3 text-[#ECC789]" />
-                    <span>{uiLang === 'fa' ? 'توقف' : 'Pause'}</span>
-                  </>
-                )}
-              </button>
+                {isObsPaused
+                  ? uiLang === 'fa' ? 'پخش' : 'Play'
+                  : uiLang === 'fa' ? 'توقف' : 'Pause'}
+              </UniversityGlassButton>
             </div>
           </div>
 
           {/* Interactive Control & Governing Equation Deck */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-4">
             <div className="space-y-4">
-              <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] p-4 space-y-2.5">
+              <div className="rounded-2xl bg-[#F4F8FC] dark:bg-[#0B1722]/85 border border-[#173B59]/12 dark:border-white/10 p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <label
                     htmlFor="home-obs-load-slider"
@@ -753,34 +747,39 @@ const LiveEngineeringObservatory: React.FC<LiveObservatoryProps> = memo(
                 </div>
                 <div
                   dir="ltr"
-                  className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] px-3.5 py-3 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
+                  className="rounded-2xl bg-[#F4F8FC] dark:bg-[#0B1722]/85 border border-[#173B59]/12 dark:border-white/10 px-3.5 py-3 text-center text-[#173B59] dark:text-[#9AC0DC] overflow-x-auto"
                 >
                   <TextbookMath expr={obsData.eq} displayMode={false} size="xs" />
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+              <UniversityGlassButton
+                size="md"
+                material="clear"
+                tint={0.5}
                 onClick={obsData.onFaculty}
-                className="min-h-[42px] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                icon={
+                  isRtl ? (
+                    <ChevronLeft className="w-3.5 h-3.5 text-[#B67617] dark:text-[#ECC789]" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5 text-[#B67617] dark:text-[#ECC789]" />
+                  )
+                }
+                iconPosition="end"
               >
-                <span>{uiLang === 'fa' ? obsData.actionFa : obsData.actionEn}</span>
-                {isRtl ? (
-                  <ChevronLeft className="w-3.5 h-3.5 text-[#D49A42]" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-[#D49A42]" />
-                )}
-              </button>
+                {uiLang === 'fa' ? obsData.actionFa : obsData.actionEn}
+              </UniversityGlassButton>
 
-              <button
-                type="button"
+              <UniversityGlassButton
+                size="md"
+                material="tinted"
                 onClick={obsData.onLab}
-                className="ios-tab-press min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#173B59] hover:bg-[#102B42] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white cursor-pointer whitespace-nowrap"
+                className="bg-[#173B59] text-white dark:bg-[#1F4E75]"
               >
                 {uiLang === 'fa' ? obsData.labFa : obsData.labEn}
-              </button>
+              </UniversityGlassButton>
             </div>
           </div>
         </div>
@@ -915,39 +914,39 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
     <div className="space-y-12 lg:space-y-16 pb-8">
       {/* =================================================================== */}
       {/* 1. MONUMENTAL ARCHITECTURAL UNIVERSITY CAMPUS ENTRANCE              */}
+      {/* Daylight Pearl-Sky Architectural Glass (Light) / Twilight (Dark)    */}
       {/* =================================================================== */}
-      <section className="relative overflow-hidden -mx-4 sm:mx-0 -mt-5 sm:mt-0 rounded-none sm:rounded-[28px] bg-[#0B1C2C] border-b sm:border border-[#647783]/25 dark:border-[#243B4E] shadow-[0_24px_60px_-24px_rgba(11,28,44,0.45)]">
+      <section className="relative overflow-hidden -mx-4 sm:mx-0 -mt-5 sm:mt-0 rounded-none sm:rounded-[32px] bg-[#EBF2FA] dark:bg-[#0B1C2C] border-b sm:border border-[#173B59]/12 dark:border-white/14 shadow-[0_24px_60px_-28px_rgba(15,39,59,0.22)] dark:shadow-[0_28px_64px_-24px_rgba(0,0,0,0.65)]">
         {/* Crown Architectural Hairline Accent */}
         <div
-          className="h-[3px] w-full bg-gradient-to-l from-[#D49A42] via-[#ECC789] to-[#173B59]"
+          className="h-[3px] w-full bg-gradient-to-l from-[#D49A42] via-[#ECC789] to-[#2A6391]"
           aria-hidden="true"
         />
 
         {/* Mobile Full-Bleed Architectural Campus Crest (< lg) */}
-        <div className="relative lg:hidden h-64 sm:h-80 w-full overflow-hidden bg-[#0B1C2C]">
+        <div className="relative lg:hidden h-64 sm:h-80 w-full overflow-hidden bg-[#DCE8F5] dark:bg-[#0B1C2C]">
           {heroImgStage < 2 ? (
             <img
               src={heroSrc}
               alt={
                 uiLang === 'fa'
-                  ? 'نمای پانورامای پردیس مدرن دانشگاه دیجیتال مهندسی عمران و پل کابلی در گرگ‌ومیش'
-                  : 'Twilight architectural panorama of the Digital University of Civil Engineering campus and cable-stayed bridge'
+                  ? 'نمای پانورامای پردیس مدرن دانشگاه دیجیتال مهندسی عمران و پل کابلی'
+                  : 'Architectural panorama of the Digital University of Civil Engineering campus and cable-stayed bridge'
               }
               {...getImageDeliveryAttrs('hero', 'panorama_16_9')}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgStage((s) => (s === 0 ? 1 : 2))}
-              className="w-full h-full object-cover object-center hero-cinematic-drift"
+              className="w-full h-full object-cover object-center hero-cinematic-drift brightness-[1.16] saturate-[1.06] dark:brightness-100 dark:saturate-100"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+            <div className="w-full h-full bg-gradient-to-br from-[#DCEAF7] via-[#C3DBEE] to-[#A6CBE5] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#081522]" />
           )}
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0B1C2C] via-[#0B1C2C]/30 to-[#0B1C2C]/25"
+            className="absolute inset-0 bg-gradient-to-t from-[#EBF2FA] via-[#EBF2FA]/32 to-transparent dark:from-[#0B1C2C] dark:via-[#0B1C2C]/35 dark:to-[#0B1C2C]/20"
             aria-hidden="true"
           />
-          {/* Crisp Architectural Corner Registration Marks */}
           <svg
-            className="absolute inset-0 w-full h-full pointer-events-none opacity-55"
+            className="absolute inset-0 w-full h-full pointer-events-none opacity-65"
             viewBox="0 0 600 280"
             preserveAspectRatio="none"
             aria-hidden="true"
@@ -958,7 +957,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
         </div>
 
         {/* Main Hero Architectural Stage */}
-        <div className="relative lg:min-h-[530px] flex flex-col justify-between">
+        <div className="relative lg:min-h-[540px] flex flex-col justify-between">
           {/* Desktop Full-Bleed Atmospheric Photography Layer (lg+) */}
           <div className="hidden lg:block absolute inset-0 overflow-hidden" aria-hidden="true">
             {heroImgStage < 2 ? (
@@ -968,24 +967,25 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 {...getImageDeliveryAttrs('hero', 'panorama_16_9')}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgStage((s) => (s === 0 ? 1 : 2))}
-                className={`w-full h-full object-cover object-[35%_center] ${
+                className={`w-full h-full object-cover object-[35%_center] brightness-[1.18] contrast-[0.96] saturate-[1.05] dark:brightness-100 dark:contrast-100 dark:saturate-100 ${
                   isRtl ? 'hero-cinematic-drift' : 'hero-cinematic-drift-flip'
                 }`}
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+              <div className="w-full h-full bg-gradient-to-br from-[#E4EFFA] via-[#D2E4F4] to-[#B7D3EA] dark:from-[#173B59] dark:via-[#102B42] dark:to-[#081522]" />
             )}
 
-            {/* Measured Architectural Gradient Scrim:
-                Preserves crystal-clear golden pavilion & cable-stayed bridge while guaranteeing WCAG AA text contrast */}
+            {/* Adaptive Directional Architectural Veil:
+                Light Mode: Bright Pearl-Sky Glass Veil keeping the bridge vibrant on the open side & razor-sharp Navy ink on the text side.
+                Dark Mode: Midnight Obsidian Twilight Veil keeping white ink razor-sharp. */}
             <div
               className={`absolute inset-0 ${
                 isRtl
-                  ? 'bg-[linear-gradient(270deg,rgba(8,21,34,0.94)_0%,rgba(11,28,44,0.86)_36%,rgba(11,28,44,0.52)_56%,rgba(11,28,44,0.16)_76%,rgba(8,21,34,0.06)_100%)]'
-                  : 'bg-[linear-gradient(90deg,rgba(8,21,34,0.94)_0%,rgba(11,28,44,0.86)_36%,rgba(11,28,44,0.52)_56%,rgba(11,28,44,0.16)_76%,rgba(8,21,34,0.06)_100%)]'
+                  ? 'bg-[linear-gradient(270deg,rgba(246,250,255,0.97)_0%,rgba(242,248,254,0.90)_36%,rgba(235,244,252,0.56)_56%,rgba(235,244,252,0.16)_76%,rgba(235,244,252,0.04)_100%)] dark:bg-[linear-gradient(270deg,rgba(8,21,34,0.94)_0%,rgba(11,28,44,0.86)_36%,rgba(11,28,44,0.52)_56%,rgba(11,28,44,0.16)_76%,rgba(8,21,34,0.06)_100%)]'
+                  : 'bg-[linear-gradient(90deg,rgba(246,250,255,0.97)_0%,rgba(242,248,254,0.90)_36%,rgba(235,244,252,0.56)_56%,rgba(235,244,252,0.16)_76%,rgba(235,244,252,0.04)_100%)] dark:bg-[linear-gradient(90deg,rgba(8,21,34,0.94)_0%,rgba(11,28,44,0.86)_36%,rgba(11,28,44,0.52)_56%,rgba(11,28,44,0.16)_76%,rgba(8,21,34,0.06)_100%)]'
               }`}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/80 via-transparent to-[#081522]/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#EBF2FA]/70 via-transparent to-white/25 dark:from-[#081522]/78 dark:via-transparent dark:to-[#081522]/30" />
 
             {/* Subtle Architectural Blueprint Elevation Geometry Overlay */}
             <svg
@@ -998,8 +998,8 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   <path
                     d="M 44 0 L 0 0 0 44"
                     fill="none"
-                    stroke="#D49A42"
-                    strokeOpacity="0.065"
+                    stroke="#B67617"
+                    strokeOpacity="0.08"
                     strokeWidth="0.75"
                   />
                 </pattern>
@@ -1016,11 +1016,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
               <rect width="1280" height="540" fill="url(#hero-monograph-grid)" mask="url(#hero-monograph-mask)" />
 
-              {/* Precision Golden Corner Brackets & Compass Arcs */}
               <g stroke="#D49A42" fill="none">
                 <path d="M 32 76 L 32 32 L 76 32" strokeWidth="1.25" opacity="0.55" />
                 <path d="M 1248 76 L 1248 32 L 1204 32" strokeWidth="1.25" opacity="0.55" />
-                <circle cx="1175" cy="96" r="168" strokeWidth="0.85" strokeDasharray="3 6" opacity="0.2" />
+                <circle cx="1175" cy="96" r="168" strokeWidth="0.85" strokeDasharray="3 6" opacity="0.22" />
                 <circle cx="1175" cy="96" r="112" strokeWidth="0.75" opacity="0.18" />
                 <line x1="760" y1="32" x2="1190" y2="32" strokeWidth="0.7" opacity="0.22" />
                 <line x1="720" y1="504" x2="1248" y2="504" strokeWidth="0.85" opacity="0.25" />
@@ -1029,39 +1028,34 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </svg>
           </div>
 
-          {/* Foreground Hero Grid: Editorial Narrative + Open-Side Frosted Architectural Plate */}
-          <div className="relative z-10 px-5 sm:px-8 lg:px-12 pt-5 pb-7 sm:py-10 lg:py-14 flex-1 flex flex-col justify-center">
+          {/* Foreground Hero Grid: Editorial Narrative + Official Refracting GlassCard Spotlight */}
+          <div className="relative z-10 px-5 sm:px-8 lg:px-12 pt-5 pb-6 sm:py-10 lg:py-12 flex-1 flex flex-col justify-center">
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-end">
               {/* Primary Editorial Column */}
               <div className="lg:max-w-[58%] xl:max-w-none xl:col-span-7 space-y-6">
-                {/* Bespoke Architectural University Seal + Clean Unboxed Identity Line */}
+                {/* Bespoke Architectural University Crest Medallion + Clean Unboxed Identity Line */}
                 <div className="flex items-center gap-4">
                   <div
-                    className="w-12 h-12 rounded-2xl bg-[#122D45]/90 border border-[#D49A42]/50 flex items-center justify-center shrink-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]"
+                    className="w-13 h-13 rounded-2xl lg-hero-plate p-1 ring-1 ring-[#173B59]/14 dark:ring-[#ECC789]/45 flex items-center justify-center shrink-0 overflow-hidden"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 40 40" className="w-7 h-7">
-                      <circle cx="20" cy="20" r="16" fill="none" stroke="#D49A42" strokeWidth="0.9" strokeDasharray="2 2.5" opacity="0.65" />
-                      <path d="M 6 29 L 34 29" stroke="#D49A42" strokeWidth="2" strokeLinecap="round" />
-                      <path d="M 9 29 Q 20 14 31 29" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
-                      <path d="M 20 7 L 20 29" stroke="#D49A42" strokeWidth="2.1" strokeLinecap="round" />
-                      <path
-                        d="M 20 9.5 L 10 25 M 20 9.5 L 30 25 M 20 15 L 13.5 26 M 20 15 L 26.5 26"
-                        stroke="#ECC789"
-                        strokeWidth="1.15"
-                        strokeLinecap="round"
-                        opacity="0.9"
-                      />
-                    </svg>
+                    <img
+                      src="/images/university_crest.webp"
+                      alt=""
+                      width={44}
+                      height={44}
+                      decoding="async"
+                      className="w-full h-full rounded-xl object-cover"
+                    />
                   </div>
 
                   <div className="space-y-0.5 min-w-0">
-                    <div className="text-xs sm:text-[13px] font-bold text-[#ECC789]">
+                    <div className="text-xs sm:text-[13px] font-bold text-[#9A600D] dark:text-[#ECC789]">
                       {uiLang === 'fa'
                         ? 'دانشگاه دیجیتال مهندسی عمران'
                         : 'Digital University of Civil Engineering'}
                     </div>
-                    <div className="text-[11px] sm:text-xs text-[#C6D5E1] flex flex-wrap items-center gap-1.5">
+                    <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] flex flex-wrap items-center gap-1.5 font-medium">
                       <span>
                         {uiLang === 'fa'
                           ? `${stats.totalFaculties} دانشکده تخصصی`
@@ -1077,33 +1071,35 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
                 {/* Commanding Balanced Display Headline */}
                 <div className="space-y-3.5">
-                  <h1 className="text-[1.95rem] sm:text-[2.65rem] lg:text-[3.05rem] font-bold text-white leading-[1.24] ltr:tracking-tight [text-wrap:balance]">
+                  <h1 className="text-[1.95rem] sm:text-[2.65rem] lg:text-[3.05rem] font-bold text-[#0F273B] dark:text-white leading-[1.24] ltr:tracking-tight [text-wrap:balance]">
                     {langMode === 'en'
                       ? 'The Complete Interactive University of Civil Engineering'
                       : 'دانشگاه جامع و تعاملی مهندسی عمران'}
                   </h1>
 
                   {langMode === 'bi' && (
-                    <p className="text-sm font-medium text-[#B8CAD8]" dir="ltr">
+                    <p className="text-sm font-medium text-[#3D586D] dark:text-[#B8CAD8]" dir="ltr">
                       Civil Engineering Digital University · Architecture of Computation & Structure
                     </p>
                   )}
 
-                  <p className="text-[14.5px] sm:text-[16px] text-[#DCE6EE] leading-[1.95] max-w-xl">
+                  <p className="text-[14.5px] sm:text-[16px] text-[#284052] dark:text-[#DCE6EE] leading-[1.95] max-w-xl">
                     {langMode === 'en'
                       ? 'From foundational mathematics, statics, and mechanics of materials to 2D frame FEM, geotechnics, concrete, steel, seismic dynamics, and long-span bridges—crafted as one living engineering campus.'
                       : 'از نخستین معادلهٔ ریاضیات مهندسی، استاتیک و مقاومت مصالح تا تحلیل قاب FEM، مکانیک خاک، بتن‌آرمه، فولاد، دینامیک زلزله و پل‌های دهانه‌بلند — در یک پردیس دانشگاهی زنده و تعاملی.'}
                   </p>
                 </div>
 
-                {/* Focused Action Hierarchy: 1 Primary Gold CTA + 1 Glass Secondary + Live Lab Anchor */}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                  <button
-                    type="button"
+                {/* Official Liquid Glass CTA Row (10px spacing enables hold-and-drag liquid cohesion between buttons!) */}
+                <div className="relative isolate flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
+                  <UniversityGlassButton
+                    size="lg"
+                    material="tinted"
                     onClick={() => onOpenFaculties(null)}
-                    className="min-h-[48px] px-6 py-3 rounded-xl text-sm font-bold bg-[#D49A42] hover:bg-[#E1AE5F] text-[#0B1C2C] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_10px_28px_-10px_rgba(212,154,66,0.65)] whitespace-nowrap shrink-0"
+                    className="bg-[#D49A42] text-[#0B1C2C] font-bold"
+                    icon={<Building2 className="w-4 h-4 shrink-0" />}
+                    iconPosition="start"
                   >
-                    <Building2 className="w-4 h-4 shrink-0" />
                     <span>
                       {t(`ورود به ${stats.totalFaculties} دانشکده`, `Explore ${stats.totalFaculties} Faculties`)}
                     </span>
@@ -1112,179 +1108,206 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                     ) : (
                       <ArrowRight className="w-4 h-4 shrink-0" />
                     )}
-                  </button>
+                  </UniversityGlassButton>
 
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="lg"
+                    material="clear"
+                    tint={0.5}
                     onClick={onOpenCivilIntro}
-                    className="min-h-[48px] px-5 py-3 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/25 backdrop-blur-sm transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                    icon={<GraduationCap className="w-4 h-4 text-[#9A600D] dark:text-[#ECC789] shrink-0" />}
+                    iconPosition="start"
                   >
-                    <GraduationCap className="w-4 h-4 text-[#ECC789] shrink-0" />
-                    <span>{t('شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}</span>
-                  </button>
+                    {t('شروع از صفر (پیش‌فصل ۰)', 'Start From Zero (Pre-Ch. 0)')}
+                  </UniversityGlassButton>
 
-                  <button
-                    type="button"
+                  <UniversityGlassButton
+                    size="lg"
+                    material="clear"
+                    tint={0.35}
                     onClick={() => scrollToSection('live-observatory')}
-                    className="min-h-[44px] px-3 py-2 text-xs sm:text-[13px] font-semibold text-[#C6D5E1] hover:text-[#ECC789] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    icon={<ArrowDown className="w-3.5 h-3.5 text-[#B67617] dark:text-[#ECC789] shrink-0" />}
+                    iconPosition="end"
                   >
-                    <span>{t('تجربه آزمایشگاه زنده', 'Try Live Observatory')}</span>
-                    <ArrowDown className="w-3.5 h-3.5 text-[#D49A42]" />
-                  </button>
+                    {t('تجربه آزمایشگاه زنده', 'Try Live Observatory')}
+                  </UniversityGlassButton>
                 </div>
 
                 {/* Inline Resume Strip on Mobile / Tablet / Standard Desktop (< xl) */}
                 {lastStudied && lastStudiedFaculty && lastStudiedSubtopic && (
-                  <div className="xl:hidden pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0 text-[#C6D5E1]">
-                      <span className="font-semibold text-[#ECC789]">
+                  <div className="xl:hidden pt-3.5 border-t border-[#173B59]/12 dark:border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0 text-[#3B5468] dark:text-[#C6D5E1]">
+                      <span className="font-semibold text-[#9A600D] dark:text-[#ECC789]">
                         {uiLang === 'fa' ? 'ادامه آخرین مطالعه:' : 'Resume:'}{' '}
                       </span>
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-[#0F273B] dark:text-white">
                         {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
                       </span>
-                      <span className="text-[#9AB1C2] ms-1.5 font-mono-tabular">
+                      <span className="text-[#5B7384] dark:text-[#9AB1C2] ms-1.5 font-mono-tabular">
                         ({lastStudiedFaculty.code})
                       </span>
                     </div>
-                    <button
-                      type="button"
+                    <UniversityGlassButton
+                      size="sm"
+                      material="tinted"
+                      cssOnly
                       onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
-                      className="inline-flex items-center gap-1 font-bold text-[#ECC789] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
+                      className="bg-[#D49A42] text-[#0B1C2C] font-bold"
+                      icon={<Play className="w-3 h-3" />}
+                      iconPosition="start"
                     >
-                      <Play className="w-3 h-3 text-[#D49A42]" />
-                      <span>{uiLang === 'fa' ? 'ادامه درس' : 'Resume'}</span>
-                    </button>
+                      {uiLang === 'fa' ? 'ادامه درس' : 'Resume'}
+                    </UniversityGlassButton>
                   </div>
                 )}
               </div>
 
-              {/* XL Open-Side Architectural Spotlight Plate (Floats cleanly over dark reflecting canal, zero headline overlap) */}
+              {/* XL Open-Side Official Refracting GlassCard Spotlight (Adaptive Light White / Dark #282828 + White Hairline Rim) */}
               <div className="hidden xl:flex xl:col-span-5 justify-end">
                 {lastStudied && lastStudiedFaculty && lastStudiedSubtopic ? (
-                  <div className="w-full max-w-[330px] rounded-2xl bg-[#091826]/78 backdrop-blur-md border border-white/18 p-5 space-y-3.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)]">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#ECC789]">
+                  <UniversityGlassPlate
+                    role="group"
+                    aria-label={uiLang === 'fa' ? 'ادامه آخرین مطالعه شما' : 'Continue Where You Left Off'}
+                    className="w-full max-w-[340px] rounded-[28px] p-5 space-y-3.5 text-[#0F273B] dark:text-white"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#9A600D] dark:text-[#ECC789]">
                       <span>{uiLang === 'fa' ? 'ادامه آخرین مطالعه شما' : 'Continue Where You Left Off'}</span>
-                      <span className="font-mono-tabular text-[#A8B7C1]" dir="ltr">
+                      <span className="font-mono-tabular text-[#536B7D] dark:text-[#B4C6D4]" dir="ltr">
                         {lastStudiedFaculty.code}
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <div className="text-sm font-bold text-white leading-snug line-clamp-2">
+                      <div className="text-sm font-bold text-[#0F273B] dark:text-white leading-snug line-clamp-2">
                         {langMode === 'en' ? lastStudiedSubtopic.titleEn : lastStudiedSubtopic.titleFa}
                       </div>
-                      <div className="text-xs text-[#B4C6D4] truncate">
+                      <div className="text-xs text-[#3C5568] dark:text-[#C6D5E1] truncate">
                         {langMode === 'en' ? lastStudiedFaculty.titleEn : lastStudiedFaculty.titleFa}
                       </div>
                     </div>
-                    <button
-                      type="button"
+                    <UniversityGlassButton
+                      size="md"
+                      material="tinted"
                       onClick={() => onOpenFaculties(lastStudiedFaculty.id, lastStudied.lessonId)}
-                      className="w-full min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#D49A42] hover:bg-[#E1AE5F] text-[#0B1C2C] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                      className="w-full bg-[#D49A42] text-[#0B1C2C] font-bold"
+                      icon={<Play className="w-3.5 h-3.5 shrink-0" />}
+                      iconPosition="start"
                     >
-                      <Play className="w-3.5 h-3.5 shrink-0" />
-                      <span>{uiLang === 'fa' ? 'ورود مستقیم به درس' : 'Resume Lesson'}</span>
-                    </button>
-                  </div>
+                      {uiLang === 'fa' ? 'ورود مستقیم به درس' : 'Resume Lesson'}
+                    </UniversityGlassButton>
+                  </UniversityGlassPlate>
                 ) : (
-                  <div className="w-full max-w-[330px] rounded-2xl bg-[#091826]/76 backdrop-blur-md border border-white/18 p-5 space-y-3.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)]">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#ECC789]">
+                  <UniversityGlassPlate
+                    role="group"
+                    aria-label={uiLang === 'fa' ? 'ویژه دانشجویان جدید' : 'Featured Foundation Faculty'}
+                    className="w-full max-w-[340px] rounded-[28px] p-5 space-y-3.5 text-[#0F273B] dark:text-white"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#9A600D] dark:text-[#ECC789]">
                       <span>{uiLang === 'fa' ? 'ویژه دانشجویان جدید' : 'Featured Foundation Faculty'}</span>
-                      <span className="font-mono-tabular text-[#A8B7C1]" dir="ltr">
+                      <span className="font-mono-tabular text-[#536B7D] dark:text-[#B4C6D4]" dir="ltr">
                         CE-000
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <div className="text-sm font-bold text-white leading-snug">
+                      <div className="text-sm font-bold text-[#0F273B] dark:text-white leading-snug">
                         {uiLang === 'fa'
                           ? 'دانشکده ریاضیات و محاسبات مهندسی'
                           : 'Faculty of Civil Engineering Mathematics'}
                       </div>
-                      <div className="text-xs text-[#C6D5E1] leading-relaxed">
+                      <div className="text-xs text-[#3C5568] dark:text-[#C6D5E1] leading-relaxed">
                         {uiLang === 'fa'
                           ? `${fac12ActiveLessons} درسنامه جامع · ${activeMathLabsCount} آزمایشگاه تعاملی (حسابان، ماتریس، فوریه، مونت‌کارلو)`
                           : `${fac12ActiveLessons} full lessons · ${activeMathLabsCount} interactive labs (Calculus, Matrices, Fourier, Monte Carlo)`}
                       </div>
                     </div>
-                    <button
-                      type="button"
+                    <UniversityGlassButton
+                      size="md"
+                      material="tinted"
                       onClick={() => onOpenFaculties('fac12')}
-                      className="w-full min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-white/12 hover:bg-white/20 text-white border border-white/20 transition-colors inline-flex items-center justify-between gap-2 cursor-pointer whitespace-nowrap"
+                      className="w-full justify-between bg-[#173B59] text-white dark:bg-white/16"
+                      icon={
+                        isRtl ? (
+                          <ChevronLeft className="w-4 h-4 text-[#ECC789] shrink-0" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-[#ECC789] shrink-0" />
+                        )
+                      }
+                      iconPosition="end"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Sigma className="w-3.5 h-3.5 text-[#ECC789] shrink-0" />
                         <span>{uiLang === 'fa' ? 'مشاهده دانشکده پایه (CE-000)' : 'Explore Math Core (CE-000)'}</span>
                       </span>
-                      {isRtl ? (
-                        <ChevronLeft className="w-4 h-4 text-[#ECC789] shrink-0" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-[#ECC789] shrink-0" />
-                      )}
-                    </button>
-                  </div>
+                    </UniversityGlassButton>
+                  </UniversityGlassPlate>
                 )}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Integrated 4-Column Architectural Proof Plinth (100% Live Registry Numbers) */}
-        <div className="relative z-10 bg-[#081522]/92 border-t border-white/12 px-5 sm:px-8 lg:px-12 py-4 sm:py-5">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-6 lg:divide-x rtl:lg:divide-x-reverse lg:divide-white/12">
-            <button
-              type="button"
-              onClick={() => scrollToSection('faculties-directory')}
-              className="text-start group cursor-pointer lg:pe-4"
+          {/* Floating 4-Column Official Refracting GlassCard Proof Dock over Hero Panorama */}
+          <div className="relative z-10 px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6">
+            <UniversityGlassPlate
+              role="group"
+              aria-label={uiLang === 'fa' ? 'آمار زنده دانشگاه عمران' : 'University Live Statistics'}
+              className="rounded-[24px] px-5 sm:px-7 py-4 text-[#0F273B] dark:text-white"
             >
-              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-white group-hover:text-[#ECC789] transition-colors">
-                {stats.totalFaculties}
-              </div>
-              <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
-                {t('دانشکده تخصصی عمران', 'Specialized Faculties')}
-              </div>
-            </button>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-6 lg:divide-x rtl:lg:divide-x-reverse lg:divide-[#0F273B]/10 dark:lg:divide-white/14">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('faculties-directory')}
+                  className="text-start group cursor-pointer lg:pe-4"
+                >
+                  <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#0F273B] dark:text-white group-hover:text-[#B67617] dark:group-hover:text-[#ECC789] transition-colors">
+                    {stats.totalFaculties}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
+                    {t('دانشکده تخصصی عمران', 'Specialized Faculties')}
+                  </div>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenFaculties(null)}
-              className="text-start group cursor-pointer lg:px-5"
-            >
-              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-white group-hover:text-[#ECC789] transition-colors">
-                {stats.totalSubtopics}
-              </div>
-              <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
-                {t('سرفصل و درسنامه تخصصی', 'University Curriculum Topics')}
-              </div>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenFaculties(null)}
+                  className="text-start group cursor-pointer lg:px-5"
+                >
+                  <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#0F273B] dark:text-white group-hover:text-[#B67617] dark:group-hover:text-[#ECC789] transition-colors">
+                    {stats.totalSubtopics}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
+                    {t('سرفصل و درسنامه تخصصی', 'University Curriculum Topics')}
+                  </div>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenCalculators()}
-              className="text-start group cursor-pointer lg:px-5"
-            >
-              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#ECC789] group-hover:text-white transition-colors">
-                {totalInteractiveLabs}
-              </div>
-              <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
-                {t('آزمایشگاه محاسباتی، ریاضی و FEM', 'Interactive Solvers, Math & FEM Labs')}
-              </div>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenCalculators()}
+                  className="text-start group cursor-pointer lg:px-5"
+                >
+                  <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#9A600D] dark:text-[#ECC789] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors">
+                    {totalInteractiveLabs}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
+                    {t('آزمایشگاه محاسباتی، ریاضی و FEM', 'Interactive Solvers, Math & FEM Labs')}
+                  </div>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenFaculties('fac01')}
-              className="text-start group cursor-pointer lg:ps-5"
-            >
-              <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-white group-hover:text-[#ECC789] transition-colors">
-                {totalModulesCount}
+                <button
+                  type="button"
+                  onClick={() => onOpenFaculties('fac01')}
+                  className="text-start group cursor-pointer lg:ps-5"
+                >
+                  <div className="font-mono-tabular text-2xl sm:text-[1.75rem] font-bold text-[#0F273B] dark:text-white group-hover:text-[#B67617] dark:group-hover:text-[#ECC789] transition-colors">
+                    {totalModulesCount}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#455F72] dark:text-[#C6D5E1] mt-0.5 font-medium">
+                    {t(
+                      `ماژول مقاومت مصالح (${completedModulesCount} تکمیل‌شده)`,
+                      `Mechanics Modules (${completedModulesCount} completed)`
+                    )}
+                  </div>
+                </button>
               </div>
-              <div className="text-[11px] sm:text-xs text-[#B4C6D4] mt-0.5">
-                {t(
-                  `ماژول مقاومت مصالح (${completedModulesCount} تکمیل‌شده)`,
-                  `Mechanics Modules (${completedModulesCount} completed)`
-                )}
-              </div>
-            </button>
+            </UniversityGlassPlate>
           </div>
         </div>
       </section>
@@ -1332,10 +1355,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   type="button"
                   onClick={() => handleSelectRoadmapCluster(stage.cluster)}
                   onPointerMove={handleIosCardPointerMove}
-                  className={`ios-entry-card group text-start rounded-2xl p-5 border cursor-pointer flex flex-col justify-between gap-3 ${
+                  className={`ios-entry-card group text-start rounded-[24px] p-5 cursor-pointer flex flex-col justify-between gap-3 ${
                     isSelected
-                      ? 'bg-[#173B59] text-white border-[#173B59] shadow-md'
-                      : 'bg-white dark:bg-[#122333] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#D49A42]/80 dark:hover:border-[#E1AE5F]/70 shadow-xs'
+                      ? 'bg-gradient-to-br from-[#1C4A71] to-[#112F49] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_32px_-14px_rgba(15,39,59,0.5)]'
+                      : 'lg-card hover:border-[#D49A42]/75 dark:hover:border-[#E1AE5F]/70'
                   }`}
                 >
                   <span
@@ -1347,10 +1370,10 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   <div className="relative z-10 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`ios-emblem-spring w-9 h-9 rounded-xl font-mono-tabular text-sm font-bold flex items-center justify-center border ${
+                        className={`ios-emblem-spring w-9 h-9 rounded-full font-mono-tabular text-sm font-bold flex items-center justify-center border ${
                           isSelected
-                            ? 'bg-[#D49A42] text-[#0B1C2C] border-[#D49A42]'
-                            : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#ECC789] border-[#647783]/20 dark:border-[#243B4E] group-hover:border-[#D49A42]/60'
+                            ? 'bg-[#D49A42] text-[#0B1C2C] border-[#ECC789]'
+                            : 'bg-white/80 dark:bg-white/10 text-[#173B59] dark:text-[#ECC789] border-[#173B59]/14 dark:border-white/16 group-hover:border-[#D49A42]/60'
                         }`}
                       >
                         {stage.num}
@@ -1375,7 +1398,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
 
                     <p
                       className={`text-xs leading-[1.8] ${
-                        isSelected ? 'text-[#DCE6EE]' : 'text-[#647783] dark:text-[#94A8B6]'
+                        isSelected ? 'text-[#DCE6EE]' : 'text-[#52697A] dark:text-[#94A8B6]'
                       }`}
                     >
                       {uiLang === 'fa' ? stage.descFa : stage.descEn}
@@ -1389,7 +1412,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
       </section>
 
       {/* =================================================================== */}
-      {/* 4. ARCHITECTURAL 12-FACULTY DIRECTORY                               */}
+      {/* 4. ARCHITECTURAL 13-FACULTY LIQUID GLASS DIRECTORY                  */}
       {/* =================================================================== */}
       <section id="faculties-directory" className="scroll-mt-20 space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1405,34 +1428,25 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             </p>
           </div>
 
-          {/* Segmented Cluster Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] overflow-x-auto no-scrollbar max-w-full">
-            {(
-              [
-                { id: 'all', fa: `همه (${stats.totalFaculties})`, en: `All (${stats.totalFaculties})` },
-                { id: 'foundations', fa: 'پایه، ریاضی و زبان (۳)', en: 'Foundations (3)' },
-                { id: 'structures', fa: 'سازه و زلزله (۴)', en: 'Structures (4)' },
-                { id: 'infra', fa: 'خاک، راه و آب (۳)', en: 'Geo & Infra (3)' },
-                { id: 'mgmt_special', fa: 'اجرا و خاص (۳)', en: 'Mgmt & Special (3)' },
-              ] as const
-            ).map((btn) => (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => setFacultyCluster(btn.id)}
-                className={`ios-tab-press min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                  facultyCluster === btn.id
-                    ? 'bg-[#173B59] text-white shadow-xs'
-                    : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
-                }`}
-              >
-                {uiLang === 'fa' ? btn.fa : btn.en}
-              </button>
-            ))}
+          {/* Official Liquid Glass Sliding Segmented Cluster Filter */}
+          <div className="overflow-x-auto no-scrollbar max-w-full">
+            <UniversityGlassTabs<FacultyCluster>
+              aria-label={uiLang === 'fa' ? 'فیلتر گروه دانشکده‌ها' : 'Filter faculties by cluster'}
+              size="sm"
+              value={facultyCluster}
+              onValueChange={setFacultyCluster}
+              options={[
+                { value: 'all', label: uiLang === 'fa' ? `همه (${stats.totalFaculties})` : `All (${stats.totalFaculties})` },
+                { value: 'foundations', label: uiLang === 'fa' ? 'پایه، ریاضی و زبان (۳)' : 'Foundations (3)' },
+                { value: 'structures', label: uiLang === 'fa' ? 'سازه و زلزله (۴)' : 'Structures (4)' },
+                { value: 'infra', label: uiLang === 'fa' ? 'خاک، راه و آب (۳)' : 'Geo & Infra (3)' },
+                { value: 'mgmt_special', label: uiLang === 'fa' ? 'اجرا و خاص (۳)' : 'Mgmt & Special (3)' },
+              ]}
+            />
           </div>
         </div>
 
-        {/* Architectural Civil Engineering Faculty Entry Cards */}
+        {/* Bespoke Apple iOS 26 Liquid Glass Faculty Entry Cards («کارت ورود به دانشکده‌ها») */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {visibleFaculties.map((fac, idx) => {
             const activeLessons = fac.subtopics.filter((s) => s.status !== 'upcoming').length;
@@ -1449,7 +1463,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                 onFocus={() => onPrefetchFaculty?.(fac.id)}
                 onPointerMove={handleIosCardPointerMove}
                 style={{ '--ios-enter-delay': `${enterDelayMs}ms` } as React.CSSProperties}
-                className={`ios-entry-card ios-card-enter group text-start bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] ${UNIFIED_FACULTY_HOVER} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer shadow-xs`}
+                className={`ios-entry-card ios-card-enter lg-faculty-card group text-start ${UNIFIED_FACULTY_HOVER} rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer`}
               >
                 <FacultyCardHoverChrome isRtl={isRtl} />
 
@@ -1461,7 +1475,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                         <div className={`text-xs font-mono-tabular font-bold ${UNIFIED_FACULTY_CODE}`}>
                           {String(fac.num).padStart(2, '0')} · {fac.code}
                         </div>
-                        <div className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
+                        <div className="text-[11px] font-mono-tabular text-[#536B7D] dark:text-[#94A8B6]">
                           {totalLessons} {uiLang === 'fa' ? 'سرفصل درسی' : 'lessons'}
                           <span aria-hidden="true"> · </span>
                           {fac.canonicalAssets.length} {uiLang === 'fa' ? 'منبع' : 'assets'}
@@ -1471,47 +1485,47 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <h3 className="text-base font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors duration-200 leading-snug">
+                    <h3 className="text-base font-bold text-[#0F273B] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors duration-200 leading-snug">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </h3>
                     {langMode === 'bi' && (
-                      <div className="text-xs text-[#647783] dark:text-[#94A8B6] truncate" dir="ltr">
+                      <div className="text-xs text-[#556C7D] dark:text-[#94A8B6] truncate" dir="ltr">
                         {fac.titleEn}
                       </div>
                     )}
-                    <p className="text-[13px] sm:text-sm text-[#1A242D]/80 dark:text-[#CBD6DF] leading-[1.8] line-clamp-2 pt-0.5">
+                    <p className="text-[13px] sm:text-sm text-[#1F3445]/85 dark:text-[#CBD6DF] leading-[1.8] line-clamp-2 pt-0.5">
                       {langMode === 'en' ? fac.summaryEn : fac.summaryFa}
                     </p>
                   </div>
                 </div>
 
-                {/* Footer Action Strip with Subtle Readiness Line */}
+                {/* Footer Action Strip with Specular Liquid Glass Entry Pill */}
                 <div className="relative z-10 space-y-2.5 pt-1">
                   <svg
                     viewBox="0 0 100 2"
                     preserveAspectRatio="none"
-                    className="w-full h-[2px] rounded-full overflow-hidden block"
+                    className="w-full h-[2.5px] rounded-full overflow-hidden block"
                     aria-hidden="true"
                   >
-                    <rect x="0" y="0" width="100" height="2" className="fill-[#647783]/15 dark:fill-[#243B4E]" />
+                    <rect x="0" y="0" width="100" height="2" className="fill-[#173B59]/10 dark:fill-white/12" />
                     <rect
                       x={isRtl ? 100 - Math.max(readinessRatio, 12) : 0}
                       y="0"
                       width={Math.max(readinessRatio, 12)}
                       height="2"
-                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-75 group-hover:opacity-100 transition-opacity duration-300"
+                      className="fill-[#D49A42] dark:fill-[#E1AE5F] opacity-80 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </svg>
 
-                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-                    <span className="transition-colors duration-200 group-hover:text-[#0F273B] dark:group-hover:text-[#ECC789]">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0F273B] dark:text-[#ECC789]">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-white/10 border border-[#173B59]/12 dark:border-white/16 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] group-hover:border-[#D49A42]/65 transition-colors duration-200">
                       {uiLang === 'fa' ? 'ورود به دانشکده' : 'Open Faculty'}
                     </span>
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#F4F6F8] dark:bg-[#0D1C29] border border-[#647783]/18 dark:border-[#243B4E] group-hover:bg-[#173B59] group-hover:border-[#173B59] dark:group-hover:bg-[#D49A42] dark:group-hover:border-[#D49A42] transition-colors duration-250">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 border border-[#173B59]/14 dark:border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] group-hover:bg-[#173B59] group-hover:border-[#173B59] dark:group-hover:bg-[#D49A42] dark:group-hover:border-[#D49A42] transition-colors duration-250">
                       {isRtl ? (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] ios-arrow-glide-rtl" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#B67617] dark:text-[#ECC789] group-hover:text-white dark:group-hover:text-[#0F273B] ios-arrow-glide-rtl" />
                       ) : (
-                        <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] group-hover:text-white dark:group-hover:text-[#0F273B] ios-arrow-glide-ltr" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#B67617] dark:text-[#ECC789] group-hover:text-white dark:group-hover:text-[#0F273B] ios-arrow-glide-ltr" />
                       )}
                     </span>
                   </div>
@@ -1538,14 +1552,12 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </p>
         </div>
 
-        {/* Asymmetric Photographic Bento Pair (7 / 5 Desktop Split) */}
+        {/* Asymmetric Photographic Bento Pair (7 / 5 Desktop Split) with Official Refracting GlassCard Overlays */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Marquee Photographic Studio Card 1: Structural & SI Computational Labs */}
-          <button
-            type="button"
-            onClick={() => onOpenCalculators()}
+          <article
             onPointerMove={handleIosCardPointerMove}
-            className="ios-entry-card lg:col-span-7 group rounded-2xl border border-[#243B4E] hover:border-[#D49A42]/75 bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
+            className="ios-entry-card relative lg:col-span-7 group rounded-[28px] border border-[#173B59]/16 dark:border-white/16 hover:border-[#D49A42]/80 bg-[#DCE8F4] dark:bg-[#0B1C2C] text-start min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-4 sm:p-5 shadow-sm"
           >
             <span
               aria-hidden="true"
@@ -1562,36 +1574,35 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   {...getImageDeliveryAttrs('card', 'panorama_16_9')}
                   referrerPolicy="no-referrer"
                   onError={() => setLabImgFailed(true)}
-                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
+                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo brightness-[1.12] dark:brightness-100"
                 />
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#2B5D87] via-[#173B59] to-[#0B1C2C]" />
               )}
 
-              {/* Measured Scrim for WCAG AA Contrast */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F273B]/35 via-transparent to-transparent dark:from-[#081522]/65 dark:via-[#0B1C2C]/25 dark:to-transparent" />
               <span className="ios-card-spotlight pointer-events-none absolute inset-0" />
             </span>
 
-            <div className="relative z-10 space-y-2.5 max-w-lg">
-              <div className="text-xs font-semibold text-[#ECC789] flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-[#D49A42] shrink-0" />
+            <UniversityGlassPlate className="relative z-10 rounded-[22px] p-4 sm:p-5 space-y-2 max-w-lg text-[#0F273B] dark:text-white pointer-events-none">
+              <div className="text-xs font-semibold text-[#9A600D] dark:text-[#ECC789] flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-[#B87A1E] dark:text-[#D49A42] shrink-0" />
                 <span className="font-mono-tabular">
                   {uiLang === 'fa'
                     ? `${CALCULATORS.length} ماشین‌حساب SI · قاب FEM · استودیو چوپرا`
                     : `${CALCULATORS.length} SI Solvers · 2D Frame FEM · Chopra Studio`}
                 </span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+              <h3 className="text-lg sm:text-xl font-bold text-[#0F273B] dark:text-white leading-snug">
                 {t('مرکز آزمایشگاه‌های محاسباتی عمران', 'Computational Civil Engineering Labs')}
               </h3>
-              <p className="text-xs sm:text-sm text-[#DCE6EE] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#2B4153] dark:text-[#DCE6EE] leading-relaxed">
                 {t(
                   'تحلیل مستقیم قاب دوبعدی، طراحی تیر و ستون بتن و فولاد، ژئوتکنیک، زلزله و هیدرولیک با خروجی گام‌به‌گام.',
                   'Run 2D frame FEM, concrete & steel member checks, soil consolidation, seismic spectra, and open-channel flow.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors duration-200">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#9A600D] dark:text-[#ECC789] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'ورود به آزمایشگاه‌ها' : 'Open Engineering Labs'}</span>
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
@@ -1599,15 +1610,19 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   <ArrowRight className="w-3.5 h-3.5 ios-arrow-glide-ltr" />
                 )}
               </div>
-            </div>
-          </button>
+            </UniversityGlassPlate>
+            <button
+              type="button"
+              onClick={() => onOpenCalculators()}
+              aria-label={t('ورود به مرکز آزمایشگاه‌های محاسباتی عمران', 'Open Computational Civil Engineering Labs')}
+              className="absolute inset-0 z-20 cursor-pointer rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42]"
+            />
+          </article>
 
           {/* Marquee Photographic Studio Card 2: 3D Animation, Fracture & Bridges Studio */}
-          <button
-            type="button"
-            onClick={() => onOpenAnimations('tension_comp')}
+          <article
             onPointerMove={handleIosCardPointerMove}
-            className="ios-entry-card lg:col-span-5 group rounded-2xl border border-[#243B4E] hover:border-[#D49A42]/75 bg-[#0B1C2C] text-start min-h-[260px] sm:min-h-[290px] flex flex-col justify-end p-6 sm:p-7 cursor-pointer shadow-sm"
+            className="ios-entry-card relative lg:col-span-5 group rounded-[28px] border border-[#173B59]/16 dark:border-white/16 hover:border-[#D49A42]/80 bg-[#DCE8F4] dark:bg-[#0B1C2C] text-start min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-4 sm:p-5 shadow-sm"
           >
             <span
               aria-hidden="true"
@@ -1624,31 +1639,31 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   {...getImageDeliveryAttrs('card', 'panorama_16_9')}
                   referrerPolicy="no-referrer"
                   onError={() => setBridgeImgFailed(true)}
-                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo"
+                  className="absolute inset-0 w-full h-full object-cover object-center studio-card-photo brightness-[1.12] dark:brightness-100"
                 />
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#173B59] via-[#102B42] to-[#081522]" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#2B5D87] via-[#173B59] to-[#0B1C2C]" />
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/96 via-[#0B1C2C]/62 to-[#0B1C2C]/18" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F273B]/35 via-transparent to-transparent dark:from-[#081522]/65 dark:via-[#0B1C2C]/25 dark:to-transparent" />
               <span className="ios-card-spotlight pointer-events-none absolute inset-0" />
             </span>
 
-            <div className="relative z-10 space-y-2.5">
-              <div className="text-xs font-semibold text-[#ECC789] flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-[#D49A42] shrink-0" />
+            <UniversityGlassPlate className="relative z-10 rounded-[22px] p-4 sm:p-5 space-y-2 text-[#0F273B] dark:text-white pointer-events-none">
+              <div className="text-xs font-semibold text-[#9A600D] dark:text-[#ECC789] flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-[#B87A1E] dark:text-[#D49A42] shrink-0" />
                 <span>{uiLang === 'fa' ? 'شبیه‌ساز تعاملی ۳بعدی' : 'Interactive 3D WebGL Studio'}</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+              <h3 className="text-lg sm:text-xl font-bold text-[#0F273B] dark:text-white leading-snug">
                 {t('استودیو انیمیشن، شکست و کمانش', '3D Fracture, Buckling & Dynamics')}
               </h3>
-              <p className="text-xs sm:text-sm text-[#DCE6EE] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#2B4153] dark:text-[#DCE6EE] leading-relaxed">
                 {t(
                   'تست کشش و گلویی‌شدن فولاد، ترک ۴۵ درجه برشی تیر طره، کمانش اوئلر و منشور تنش سه‌بعدی.',
                   'Explore steel necking, cantilever shear cracks, Euler column buckling, and 3D stress prisms.'
                 )}
               </p>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC789] group-hover:text-white transition-colors duration-200">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#9A600D] dark:text-[#ECC789] group-hover:text-[#0F273B] dark:group-hover:text-white transition-colors duration-200">
                 <span>{uiLang === 'fa' ? 'اجرای استودیو ۳بعدی' : 'Launch 3D Studio'}</span>
                 {isRtl ? (
                   <ArrowLeft className="w-3.5 h-3.5 ios-arrow-glide-rtl" />
@@ -1656,16 +1671,22 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
                   <ArrowRight className="w-3.5 h-3.5 ios-arrow-glide-ltr" />
                 )}
               </div>
-            </div>
-          </button>
+            </UniversityGlassPlate>
+            <button
+              type="button"
+              onClick={() => onOpenAnimations('tension_comp')}
+              aria-label={t('اجرای استودیو انیمیشن، شکست و کمانش ۳بعدی', 'Launch 3D Fracture, Buckling & Dynamics Studio')}
+              className="absolute inset-0 z-20 cursor-pointer rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42]"
+            />
+          </article>
         </div>
 
-        {/* Hairline-Divided 3-Column Academic Utility Strip */}
-        <div className="rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#647783]/18 dark:divide-[#243B4E] overflow-hidden shadow-xs">
+        {/* Hairline-Divided 3-Column Academic Liquid Glass Vault Strip */}
+        <div className="rounded-[24px] lg-card grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#173B59]/10 dark:divide-white/10 overflow-hidden">
           <button
             type="button"
             onClick={() => onOpenAssignments('solved')}
-            className="text-start p-5 sm:p-6 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2 group"
+            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2 group"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
               <BookOpenCheck className="w-4 h-4 text-[#D49A42] shrink-0" />
@@ -1674,7 +1695,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
               {t('۳۴ مسئله حل‌شده تشریحی و ۵ آزمون', '34 Worked Problems & 5 Exams')}
             </div>
-            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
+            <p className="text-xs text-[#556C7D] dark:text-[#94A8B6] leading-relaxed">
               {t(
                 'حل گام‌به‌گام همراه با آزمون‌های استاندارد نمره‌دار برای سنجش تسلط.',
                 'Step-by-step worked solutions paired with interactive graded engineering exams.'
@@ -1685,7 +1706,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           <button
             type="button"
             onClick={onOpenAppendices}
-            className="text-start p-5 sm:p-6 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2 group"
+            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2 group"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
               <TableProperties className="w-4 h-4 text-[#D49A42] shrink-0" />
@@ -1694,7 +1715,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
               {t('ضمائم، پروفیل‌های فولادی W و خیز تیرها', 'Appendices, W-Shapes & Deflections')}
             </div>
-            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
+            <p className="text-xs text-[#556C7D] dark:text-[#94A8B6] leading-relaxed">
               {t(
                 'جداول مقاطع فولادی، خواص مکانیکی مصالح و فرمول‌های خیز استاندارد.',
                 'Structural steel section tables, material properties, and beam deflection charts.'
@@ -1705,7 +1726,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           <button
             type="button"
             onClick={onOpenAdvanced}
-            className="text-start p-5 sm:p-6 hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors cursor-pointer space-y-2 group"
+            className="text-start p-5 sm:p-6 hover:bg-white/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-2 group"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F]">
               <Layers className="w-4 h-4 text-[#D49A42] shrink-0" />
@@ -1714,7 +1735,7 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
             <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#ECC789] transition-colors">
               {t('۱۸ مبحث پیشرفته سازه و مکانیک محیط پیوسته', '18 Advanced Structural Topics')}
             </div>
-            <p className="text-xs text-[#647783] dark:text-[#94A8B6] leading-relaxed">
+            <p className="text-xs text-[#556C7D] dark:text-[#94A8B6] leading-relaxed">
               {t(
                 'خمش نامتقارن، تحلیل پلاستیک، روش انرژی و پایداری ارتجاعی سازه‌ها.',
                 'Unsymmetric bending, plastic analysis, energy methods, and elastic stability.'
@@ -1723,41 +1744,40 @@ export const UniversityHomeView: React.FC<UniversityHomeViewProps> = ({
           </button>
         </div>
 
-        {/* Quiet Quick-Access Links Row for Foundation Modules */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-1 text-xs text-[#647783] dark:text-[#94A8B6]">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <button
-              type="button"
-              onClick={() => onOpenFaculties('fac01')}
-              className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
-            >
-              {t('دانشکده ۱: استاتیک و مقاومت مصالح (۱۶ فصل)', 'Faculty 1: Statics & Mechanics (16 Ch.)')}
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onOpenChaptersOverview}
-              className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
-            >
-              {t('فهرست کامل فصل‌های مقاومت مصالح', 'All Mechanics Chapters')}
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onOpenIntro}
-              className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
-            >
-              {t('مقدمه حسی مصالح', 'Intro to Mechanics')}
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onOpenChapter('ch03')}
-              className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] font-medium cursor-pointer transition-colors"
-            >
-              {t('آزمایشگاه تنش–کرنش (σ–ε)', 'Stress-Strain Lab')}
-            </button>
-          </div>
+        {/* Liquid Glass Quick-Access Pill Row for Foundation Modules */}
+        <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
+          <UniversityGlassButton
+            size="sm"
+            material="clear"
+            cssOnly
+            onClick={() => onOpenFaculties('fac01')}
+          >
+            {t('دانشکده ۱: استاتیک و مقاومت مصالح (۱۶ فصل)', 'Faculty 1: Statics & Mechanics (16 Ch.)')}
+          </UniversityGlassButton>
+          <UniversityGlassButton
+            size="sm"
+            material="clear"
+            cssOnly
+            onClick={onOpenChaptersOverview}
+          >
+            {t('فهرست کامل فصل‌های مقاومت مصالح', 'All Mechanics Chapters')}
+          </UniversityGlassButton>
+          <UniversityGlassButton
+            size="sm"
+            material="clear"
+            cssOnly
+            onClick={onOpenIntro}
+          >
+            {t('مقدمه حسی مصالح', 'Intro to Mechanics')}
+          </UniversityGlassButton>
+          <UniversityGlassButton
+            size="sm"
+            material="clear"
+            cssOnly
+            onClick={() => onOpenChapter('ch03')}
+          >
+            {t('آزمایشگاه تنش–کرنش (σ–ε)', 'Stress-Strain Lab')}
+          </UniversityGlassButton>
         </div>
       </section>
     </div>

@@ -1700,9 +1700,9 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
       ) : null}
 
       {/* Unobstructed 3D Viewport + Collapsible Bottom Dock */}
-      <div className={`${selectedChapterAnim || activeScene === 'cantilever' ? 'hidden' : 'relative'} rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0B141A]`}>
-        {/* Minimal Top Spec Bar (No overlap with center model) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#0F1B20]/95 text-xs">
+      <div className={`${selectedChapterAnim || activeScene === 'cantilever' ? 'hidden' : 'relative'} rounded-2xl overflow-hidden border border-[#647783]/25 dark:border-[#243B4E] bg-slate-100 dark:bg-[#0B141A] shadow-xs`}>
+        {/* Minimal Top Spec Bar (Zero overlap with 3D WebGL canvas, crisp specular top edge) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#647783]/20 dark:border-[#243B4E] bg-white/96 dark:bg-[#102130]/96 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(186,224,255,0.08)] text-xs">
           <div className="flex flex-wrap items-center gap-3">
             {activeScene === 'tension_comp' && (
               <>

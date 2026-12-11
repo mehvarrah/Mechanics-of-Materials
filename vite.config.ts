@@ -37,6 +37,11 @@ export default defineConfig(() => {
             if (id.includes('node_modules/katex')) return 'vendor-katex';
             if (id.includes('node_modules/motion')) return 'vendor-motion';
             if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
+            if (
+              /[\\/]src[\\/]components[\\/]liquid-glass[\\/](engine|dom-snapshot|glass-sweep|glass-wave-renderer|glass-wave-model|glass-gather)\.ts$/.test(id)
+            ) {
+              return 'vendor-liquid-glass';
+            }
             // Split per-faculty lesson data into its own chunks so the Faculties
             // view downloads several parallel files instead of one 7 MB+ bundle.
             const lessonsMatch = id.match(/[\\/]src[\\/]data[\\/](fac\d{2}_[a-z0-9_]+_lessons)\.ts$/);

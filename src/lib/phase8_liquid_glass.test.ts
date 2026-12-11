@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { shouldEnableWebGLGlass } from './liquid_glass_policy';
+
+const ROOT = process.cwd();
+
+test('Phase 8 Liquid Glass Policy: enables WebGL2 glass only on capable desktop GPU clients', () => {
+  const capableDesktop = {
+    hasDom: true,
+    isReducedMotion: false,
+    isSoftwareWebGL: false,
+    viewportWidth: 1440,
+    deviceMemoryGb: 8,
+    saveData: false,
+  };
+  assert.equal(shouldEnableWebGLGlass(capableDesktop), true);
+
+  // SSR guard
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, hasDom: false }), false);
+
+  // Reduced motion guard
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, isReducedMotion: true }), false);
+
+  // Tablet/Desktop viewport gate (>= 768px enabled, mobile < 768px disabled)
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, viewportWidth: 768 }), true);
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, viewportWidth: 767 }), false);
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, viewportWidth: 390 }), false);
+
+  // Software WebGL / SwiftShader guard
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, isSoftwareWebGL: true }), false);
+
+  // Low-RAM & Save-Data guard
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, deviceMemoryGb: 2 }), false);
+  assert.equal(shouldEnableWebGLGlass({ ...capableDesktop, saveData: true }), false);
+});
+
+test('Phase 8 Brand Assets: custom Civil Engineering University favicon and WebP crest exist and are wired in index.html', () => {
+  const icoPublic = path.join(ROOT, 'public/favicon.ico');
+  const crestWebp = path.join(ROOT, 'public/images/university_crest.webp');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+  assert.equal(fs.existsSync(icoPublic), true, 'public/favicon.ico must exist');
+  assert.equal(fs.existsSync(crestWebp), true, 'public/images/university_crest.webp must exist');
+  assert.ok(fs.statSync(icoPublic).size > 1000, 'favicon.ico should be a valid non-empty icon');
+  assert.ok(fs.statSync(crestWebp).size > 1000, 'university_crest.webp should be a valid non-empty WebP');
+  assert.match(html, /href="\/favicon\.ico"/);
+  assert.match(html, /href="\/images\/university_crest\.webp"/);
+});
+
+test('Phase 8 Liquid Glass System: verbatim upstream bilalgursen/liquid-glass kit & readability-first CSS classes exist cleanly', () => {
+  const licensePath = path.join(ROOT, 'src/components/liquid-glass/LICENSE');
+  assert.equal(fs.existsSync(licensePath), true, 'MIT LICENSE from bilalgursen/liquid-glass must be preserved');
+  assert.match(fs.readFileSync(licensePath, 'utf8'), /MIT License/i);
+
+  for (const upstreamFile of [
+    'engine.ts',
+    'dom-snapshot.ts',
+    'glass-layer.tsx',
+    'glass-button.tsx',
+    'glass-card.tsx',
+    'glass-lens.tsx',
+    'glass-tabs.tsx',
+    'glass-dialog.tsx',
+    'glass-search.tsx',
+    'glass-select.tsx',
+    'index.ts',
+  ]) {
+    assert.equal(
+      fs.existsSync(path.join(ROOT, 'src/components/liquid-glass', upstreamFile)),
+      true,
+      `Verbatim upstream Liquid Glass file ${upstreamFile} must exist`
+    );
+  }
+
+  const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
+  for (const cls of [
+    '.lg-header',
+    '.lg-surface',
+    '.lg-surface-elevated',
+    '.lg-card',
+    '.lg-faculty-card',
+    '.lg-btn-clear',
+    '.lg-btn-tinted',
+    '.lg-observatory-stage',
+    '.lg-hero-plate',
+    '.lg-hero-plinth',
+    '.lg-segment-tray',
+    '.lg-mobile-dock',
+  ]) {
+    assert.ok(css.includes(cls), `src/index.css must define ${cls}`);
+  }
+  assert.ok(css.includes('--lg-header-bg'), 'src/index.css must define dual-theme Liquid Glass custom properties');
+  assert.ok(css.includes('@supports not'), 'src/index.css must include @supports fallback when backdrop-filter is unavailable');
+});

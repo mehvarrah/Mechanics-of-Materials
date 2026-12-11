@@ -246,7 +246,12 @@ const indexHtmlPath = path.resolve(process.cwd(), 'index.html');
 check('Root index.html exists', fs.existsSync(indexHtmlPath));
 if (fs.existsSync(indexHtmlPath)) {
   const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
-  check('index.html has MecMovies title & description', indexHtml.includes('MecMovies') && indexHtml.includes('name="description"'));
+  check(
+    'index.html has University title, description & custom favicon',
+    (indexHtml.includes('دانشگاه عمران') || indexHtml.includes('MecMovies')) &&
+      indexHtml.includes('name="description"') &&
+      indexHtml.includes('/favicon.ico')
+  );
   check('index.html has og:title & og:description', indexHtml.includes('og:title') && indexHtml.includes('og:description'));
 }
 
