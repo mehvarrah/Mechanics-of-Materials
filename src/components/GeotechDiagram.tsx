@@ -31,23 +31,23 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         {/* Phase Column Box */}
         <rect x="135" y="28" width="120" height={airH} fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
         <rect x="135" y={28 + airH} width="120" height={waterH} fill="#bae6fd" stroke="#0284c7" strokeWidth="1.5" />
-        <rect x="135" y={28 + voidH} width="120" height={solidH} fill="#fcd34d" fillOpacity="0.55" stroke="#b45309" strokeWidth="1.8" />
+        <rect x="135" y={28 + voidH} width="120" height={solidH} fill="#64B5FF" fillOpacity="0.55" stroke="#0066D6" strokeWidth="1.8" />
 
         {/* Labels */}
         {airH > 14 && <text x="195" y={28 + airH / 2 + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748b">Air (Va)</text>}
         {waterH > 14 && <text x="195" y={28 + airH + waterH / 2 + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0369a1">Water (Vw)</text>}
-        <text x="195" y={28 + voidH + solidH / 2 + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#92400e">Solids (Vs = 1)</text>
+        <text x="195" y={28 + voidH + solidH / 2 + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0066D6">Solids (Vs = 1)</text>
 
         {/* Left Dimension Brackets: Volumes */}
         <line x1="120" y1="28" x2="120" y2={28 + voidH} stroke="#0284c7" strokeWidth="1.8" />
         <text x="58" y={28 + voidH / 2 + 4} fontSize="10.5" fontWeight="700" fill="#0284c7">Vv = e ({e.toFixed(2)})</text>
-        <line x1="120" y1={28 + voidH} x2="120" y2={28 + totalPx} stroke="#b45309" strokeWidth="1.8" />
-        <text x="68" y={28 + voidH + solidH / 2 + 4} fontSize="10.5" fontWeight="700" fill="#b45309">Vs = 1.0</text>
+        <line x1="120" y1={28 + voidH} x2="120" y2={28 + totalPx} stroke="#0066D6" strokeWidth="1.8" />
+        <text x="68" y={28 + voidH + solidH / 2 + 4} fontSize="10.5" fontWeight="700" fill="#0066D6">Vs = 1.0</text>
 
         {/* Right Weights */}
         <text x="270" y={28 + airH / 2 + 4} fontSize="10" fill="#64748b">Wa = 0</text>
         <text x="270" y={28 + airH + waterH / 2 + 4} fontSize="10" fontWeight="700" fill="#0284c7">Ww = w·Ws</text>
-        <text x="270" y={28 + voidH + solidH / 2 + 4} fontSize="10" fontWeight="700" fill="#92400e">Ws = Gs·γw</text>
+        <text x="270" y={28 + voidH + solidH / 2 + 4} fontSize="10" fontWeight="700" fill="#0066D6">Ws = Gs·γw</text>
 
         <text x="20" y="190" fontSize="10.5" fontWeight="600" fill="#475569">
           {lang === 'fa'
@@ -71,7 +71,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <line x1="118" y1="168" x2="380" y2="54" stroke="#0f766e" strokeWidth="2.4" />
         <text x="295" y="72" fontSize="10" fontWeight="700" fill="#0f766e" transform="rotate(-23 295 72)">A-Line: PI = 0.73(LL-20)</text>
         {/* CL-ML box */}
-        <rect x="75" y="148" width="48" height="11" fill="#fef3c7" stroke="#d97706" strokeWidth="1" />
+        <rect x="75" y="148" width="48" height="11" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1" />
         <text x="150" y="96" fontSize="12" fontWeight="700" fill="#0284c7">CL</text>
         <text x="275" y="56" fontSize="12" fontWeight="700" fill="#0284c7">CH</text>
         <text x="165" y="150" fontSize="11" fontWeight="700" fill="#64748b">ML</text>
@@ -87,8 +87,8 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
       <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Upstream water & soil */}
         <rect x="25" y="34" width="175" height="36" fill="#bae6fd" fillOpacity="0.65" />
-        <rect x="25" y="70" width="370" height="106" fill="#fde68a" fillOpacity="0.35" />
-        <line x1="25" y1="70" x2="395" y2="70" stroke="#92400e" strokeWidth="2" />
+        <rect x="25" y="70" width="370" height="106" fill="#7CC4FF" fillOpacity="0.35" />
+        <line x1="25" y1="70" x2="395" y2="70" stroke="#0066D6" strokeWidth="2" />
         <line x1="25" y1="176" x2="395" y2="176" stroke="#334155" strokeWidth="3" />
         {/* Sheet pile wall */}
         <rect x="198" y="24" width="8" height="104" fill="#334155" />
@@ -112,10 +112,10 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     return (
       <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Soil layers */}
-        <rect x="25" y="34" width="165" height="54" fill="#fef3c7" stroke="#d97706" strokeWidth="1.4" />
+        <rect x="25" y="34" width="165" height="54" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1.4" />
         <rect x="25" y="88" width="165" height="82" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.4" />
         <line x1="20" y1="88" x2="195" y2="88" stroke="#0284c7" strokeWidth="2.2" strokeDasharray="5 3" />
-        <text x="108" y="64" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#92400e">H₁={H1}m (Moist)</text>
+        <text x="108" y="64" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0066D6">H₁={H1}m (Moist)</text>
         <text x="108" y="132" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0369a1">H₂={H2}m (Sat.)</text>
         <text x="150" y="83" fontSize="10" fontWeight="700" fill="#0284c7">GWT ▽</text>
 
@@ -134,12 +134,12 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     return (
       <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Left: Double-drained clay layer */}
-        <rect x="28" y="34" width="145" height="24" fill="#fde68a" stroke="#b45309" strokeWidth="1.2" />
+        <rect x="28" y="34" width="145" height="24" fill="#7CC4FF" stroke="#0066D6" strokeWidth="1.2" />
         <rect x="28" y="58" width="145" height="82" fill="#cbd5e1" stroke="#334155" strokeWidth="1.8" />
-        <rect x="28" y="140" width="145" height="24" fill="#fde68a" stroke="#b45309" strokeWidth="1.2" />
-        <text x="100" y="50" textAnchor="middle" fontSize="10" fontWeight="700" fill="#92400e">Sand (Drain)</text>
+        <rect x="28" y="140" width="145" height="24" fill="#7CC4FF" stroke="#0066D6" strokeWidth="1.2" />
+        <text x="100" y="50" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0066D6">Sand (Drain)</text>
         <text x="100" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a"><SvgSymText text="Clay (H_dr = H/2)" /></text>
-        <text x="100" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#92400e">Sand (Drain)</text>
+        <text x="100" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0066D6">Sand (Drain)</text>
 
         {/* Right: e - log sigma' curve */}
         <line x1="218" y1="30" x2="218" y2="165" stroke="#334155" strokeWidth="1.6" />
@@ -166,10 +166,10 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         {/* Cantilever Retaining Wall */}
         <polygon points="105,36 125,36 135,152 175,152 175,172 80,172 80,152 105,152" fill="#cbd5e1" stroke="#334155" strokeWidth="2" />
         {/* Backfill */}
-        <rect x="135" y="36" width="250" height="116" fill="#fef3c7" fillOpacity="0.55" />
-        <line x1="135" y1="36" x2="385" y2="36" stroke="#b45309" strokeWidth="2" />
+        <rect x="135" y="36" width="250" height="116" fill="#F2F8FF" fillOpacity="0.55" />
+        <line x1="135" y1="36" x2="385" y2="36" stroke="#0066D6" strokeWidth="2" />
         {/* Failure wedge line 45 + phi/2 */}
-        <line x1="135" y1="152" x2="255" y2="36" stroke="#b45309" strokeWidth="1.6" strokeDasharray="5 3" />
+        <line x1="135" y1="152" x2="255" y2="36" stroke="#0066D6" strokeWidth="1.6" strokeDasharray="5 3" />
         {/* Pressure diagram */}
         <polygon points="270,36 300,36 368,152 270,152" fill="#fecdd3" fillOpacity="0.6" stroke="#e11d48" strokeWidth="1.8" />
         {/* Resultant Pa */}
@@ -192,9 +192,9 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
           </marker>
         </defs>
         {/* Ground Surface & Soil */}
-        <rect x="20" y="54" width="380" height="128" fill="#fef3c7" fillOpacity="0.45" />
-        <line x1="20" y1="54" x2="155" y2="54" stroke="#92400e" strokeWidth="2" />
-        <line x1="265" y1="54" x2="400" y2="54" stroke="#92400e" strokeWidth="2" />
+        <rect x="20" y="54" width="380" height="128" fill="#F2F8FF" fillOpacity="0.45" />
+        <line x1="20" y1="54" x2="155" y2="54" stroke="#0066D6" strokeWidth="2" />
+        <line x1="265" y1="54" x2="400" y2="54" stroke="#0066D6" strokeWidth="2" />
         {/* Footing */}
         <rect x="196" y="18" width="28" height="44" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
         <rect x="155" y="62" width="110" height="24" fill="#64748b" stroke="#0f172a" strokeWidth="1.8" />
@@ -206,7 +206,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <path d="M 155 86 Q 110 148 56 54" fill="none" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
         <path d="M 265 86 Q 310 148 364 54" fill="none" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
         <text x="210" y="78" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ffffff">B = {B}m</text>
-        <text x="275" y="76" fontSize="10" fontWeight="700" fill="#92400e">Df = {Df}m</text>
+        <text x="275" y="76" fontSize="10" fontWeight="700" fill="#0066D6">Df = {Df}m</text>
         <text x="86" y="194" fontSize="10.5" fontWeight="600" fill="#0f766e"><SvgSymText text="q_u = s_c·c·N_c + γ·D_f·N_q + s_γ·0.5·γ·B·N_γ" /></text>
       </svg>
     );
@@ -221,8 +221,8 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
           </marker>
         </defs>
         {/* Slope Profile */}
-        <polygon points="20,175 110,175 235,55 395,55 395,175" fill="#fef3c7" fillOpacity="0.45" />
-        <polyline points="20,175 110,175 235,55 395,55" fill="none" stroke="#92400e" strokeWidth="2.2" />
+        <polygon points="20,175 110,175 235,55 395,55 395,175" fill="#F2F8FF" fillOpacity="0.45" />
+        <polyline points="20,175 110,175 235,55 395,55" fill="none" stroke="#0066D6" strokeWidth="2.2" />
 
         {/* Phreatic groundwater line */}
         <path d="M 110 175 Q 205 122 395 104" fill="none" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="5 3" />
@@ -257,7 +257,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
     return (
       <svg viewBox="0 0 420 205" className="w-full h-auto rounded-xl bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
         {/* Left: Untreated Liquefiable Zone */}
-        <rect x="20" y="54" width="175" height="24" fill="#fef3c7" fillOpacity="0.6" stroke="#d97706" strokeWidth="1.2" />
+        <rect x="20" y="54" width="175" height="24" fill="#F2F8FF" fillOpacity="0.6" stroke="#007AFF" strokeWidth="1.2" />
         <rect x="20" y="78" width="175" height="68" fill="#bae6fd" fillOpacity="0.55" stroke="#0284c7" strokeWidth="1.2" />
         <rect x="20" y="146" width="175" height="28" fill="#cbd5e1" stroke="#334155" strokeWidth="1.4" />
         <line x1="20" y1="78" x2="195" y2="78" stroke="#0284c7" strokeWidth="2" strokeDasharray="4 3" />
@@ -268,7 +268,7 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <text x="48" y="164" fontSize="9.5" fontWeight="700" fill="#334155">Bedrock (Vs,30)</text>
 
         {/* Right: Stone Columns Mitigation */}
-        <rect x="225" y="54" width="175" height="24" fill="#fef3c7" fillOpacity="0.6" stroke="#d97706" strokeWidth="1.2" />
+        <rect x="225" y="54" width="175" height="24" fill="#F2F8FF" fillOpacity="0.6" stroke="#007AFF" strokeWidth="1.2" />
         <rect x="225" y="78" width="175" height="68" fill="#d1fae5" fillOpacity="0.45" stroke="#059669" strokeWidth="1.2" />
         <rect x="225" y="146" width="175" height="28" fill="#cbd5e1" stroke="#334155" strokeWidth="1.4" />
         {/* Stone columns */}
@@ -325,8 +325,8 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         <rect x="226" y="68" width="168" height="20" rx="4" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1" />
         <text x="232" y="81" fontSize="8.5" fontWeight="700" fill="#0369a1">2. Deep Cut Anchors (PLAXIS HS)</text>
 
-        <rect x="226" y="92" width="168" height="20" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="1" />
-        <text x="232" y="105" fontSize="8.5" fontWeight="700" fill="#92400e">3. Dam Seepage + Slope (SEEP/W)</text>
+        <rect x="226" y="92" width="168" height="20" rx="4" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1" />
+        <text x="232" y="105" fontSize="8.5" fontWeight="700" fill="#0066D6">3. Dam Seepage + Slope (SEEP/W)</text>
 
         <rect x="226" y="116" width="168" height="20" rx="4" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1" />
         <text x="232" y="129" fontSize="8.5" fontWeight="700" fill="#5b21b6">4. Bridge Pile Group (GEC-12)</text>
@@ -350,9 +350,9 @@ export const GeotechDiagram: React.FC<GeotechDiagramProps> = ({
         </marker>
       </defs>
       <rect x="30" y="50" width="360" height="72" fill="#e2e8f0" fillOpacity="0.5" />
-      <rect x="30" y="122" width="360" height="58" fill="#fde68a" fillOpacity="0.55" />
+      <rect x="30" y="122" width="360" height="58" fill="#7CC4FF" fillOpacity="0.55" />
       <text x="42" y="90" fontSize="10" fill="#475569">Soft Clay (qs1)</text>
-      <text x="42" y="154" fontSize="10" fill="#92400e">Dense Bearing Sand (qp, qs2)</text>
+      <text x="42" y="154" fontSize="10" fill="#0066D6">Dense Bearing Sand (qp, qs2)</text>
 
       {/* Pile Cap + Shaft */}
       <rect x="165" y="34" width="90" height="18" fill="#64748b" stroke="#0f172a" strokeWidth="1.6" />

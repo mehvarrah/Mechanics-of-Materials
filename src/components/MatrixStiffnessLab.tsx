@@ -197,8 +197,8 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
           <div className="uni-kicker flex flex-wrap items-center gap-x-2">
             <span className="uni-kicker-code" dir="ltr">DSM · [K]</span>
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-              <Cpu className="w-3.5 h-3.5 text-[#D49A42]" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#64B5FF]">
+              <Cpu className="w-3.5 h-3.5 text-[#007AFF]" />
               <span>{t('آزمایشگاه ماتریس سختی، تبدیل مختصات و مونتاژ [K]', 'Direct Stiffness Matrix & Global [K] Assembly Lab')}</span>
             </span>
           </div>
@@ -213,7 +213,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
  tint={0.35}
  onClick={resetAll}
  >
-          <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
           <span>{uiLang === 'fa' ? 'بازنشانی مقادیر' : 'Reset'}</span>
         </UniversityGlassButton>
       </div>
@@ -715,7 +715,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                         <text x="64" y="48" fontSize="9.5" fontWeight="700" fill="#475569">B (Pin)</text>
                         <text x="322" y="142" fontSize="9.5" fontWeight="700" fill="#e11d48">C (Free DOF 5,6)</text>
                         {asKs > 0 && (
-                          <text x="310" y="176" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#d97706">
+                          <text x="310" y="176" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#007AFF">
                             Spring +k_s = {asKs} kN/m
                           </text>
                         )}
@@ -737,7 +737,7 @@ export const MatrixStiffnessLab: React.FC<MatrixStiffnessLabProps> = ({
                           <text x="160" y="90" textAnchor="middle" fontSize="9" fontWeight="700" fill="#be123c">w = {asW} kN/m</text>
                         )}
                         {asKs > 0 && (
-                          <text x="250" y="138" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#d97706">
+                          <text x="250" y="138" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#007AFF">
                             Spring +k_s = {asKs} kN/m (K₅₅)
                           </text>
                         )}

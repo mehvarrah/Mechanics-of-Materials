@@ -313,10 +313,10 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] overflow-hidden shadow-xs">
-      {/* Header Chrome — Navy #173B59 + Gold #D49A42 */}
+      {/* Header Chrome — Navy #173B59 + Gold #007AFF */}
       <div className="bg-[#173B59] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-xs text-[#E1AE5F] font-semibold">
+          <div className="flex items-center gap-2 text-xs text-[#64B5FF] font-semibold">
             <Layers className="w-4 h-4 shrink-0" />
             <span>
               {t(
@@ -353,11 +353,11 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-xs'
- : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
-              <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
+              <span className={active ? 'text-[#007AFF]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{t(tab.fa, tab.en)}</span>
             </button>
           );
@@ -379,8 +379,8 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
  onClick={() => setSysType(sys)}
  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  sysType === sys
- ? 'bg-[#0A6CFF] text-white'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
                     {sys}
@@ -391,7 +391,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                 <button
  type="button"
  onClick={() => setDesignMethod(designMethod === 'LRFD' ? 'ASD' : 'LRFD')}
- className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap shrink-0 cursor-pointer"
  >
                   {designMethod === 'LRFD' ? 'LRFD (α = 1.0)' : 'ASD (α = 1.6)'}
                 </button>
@@ -400,7 +400,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
  onClick={() => setApplyReduction((p) => !p)}
  className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
  applyReduction
- ? 'border-[#173B59] bg-[#0A6CFF] text-white'
+ ? 'border-[#173B59] bg-[#173B59] text-white'
  : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -412,7 +412,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Controls */}
               <div className="lg:col-span-5 space-y-3.5 bg-[#F4F6F8] dark:bg-[#0B1722] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
-                <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {lateralRes.meta.labelFa} · R={lateralRes.meta.R} · Ω₀={lateralRes.meta.Omega0} · Cd={lateralRes.meta.Cd}
                 </div>
                 <p className="text-[11px] text-[#647783] dark:text-slate-400 leading-relaxed">
@@ -422,7 +422,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('ارتفاع طبقه H (mm)', 'Story Height H (mm)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{storyHeightMm} mm</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{storyHeightMm} mm</span>
                   </div>
                   <input
                     type="range"
@@ -438,7 +438,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('عرض دهانه L (mm)', 'Bay Width L (mm)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{bayWidthMm} mm</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{bayWidthMm} mm</span>
                   </div>
                   <input
                     type="range"
@@ -454,7 +454,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('برش طبقه V (kN)', 'Story Shear V (kN)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{lateralShearKn} kN</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{lateralShearKn} kN</span>
                   </div>
                   <input
                     type="range"
@@ -463,14 +463,14 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                     step={25}
                     value={lateralShearKn}
                     onChange={(e) => setLateralShearKn(Number(e.target.value))}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('بار ثقلی کل طبقه Pstory (kN)', 'Total Story Gravity Pstory (kN)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{storyGravityKn} kN</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{storyGravityKn} kN</span>
                   </div>
                   <input
                     type="range"
@@ -487,7 +487,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   <label className="block space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-700 dark:text-slate-300">{t('سطح مقطع مهاربند Abr (mm²)', 'Brace Area Abr (mm²)')}</span>
-                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{braceAreaMm2} mm²</span>
+                      <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{braceAreaMm2} mm²</span>
                     </div>
                     <input
                       type="range"
@@ -505,7 +505,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   <label className="block space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-700 dark:text-slate-300">{t('لاغری مهاربند KL/r', 'Brace Slenderness KL/r')}</span>
-                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{braceSlenderness}</span>
+                      <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{braceSlenderness}</span>
                     </div>
                     <input
                       type="range"
@@ -514,7 +514,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                       step={5}
                       value={braceSlenderness}
                       onChange={(e) => setBraceSlenderness(Number(e.target.value))}
-                      className="w-full accent-[#D49A42]"
+                      className="w-full accent-[#007AFF]"
                     />
                   </label>
                 )}
@@ -523,7 +523,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   <label className="block space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-700 dark:text-slate-300">{t('طول تیر پیوند e (mm)', 'EBF Link Length e (mm)')}</span>
-                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{ebfLinkLenMm} mm</span>
+                      <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{ebfLinkLenMm} mm</span>
                     </div>
                     <input
                       type="range"
@@ -532,7 +532,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                       step={50}
                       value={ebfLinkLenMm}
                       onChange={(e) => setEbfLinkLenMm(Number(e.target.value))}
-                      className="w-full accent-[#D49A42]"
+                      className="w-full accent-[#007AFF]"
                     />
                   </label>
                 )}
@@ -570,9 +570,9 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                     {/* System-specific fuse rendering */}
                     {(sysType === 'SMF' || sysType === 'IMF' || sysType === 'OMF') && (
                       <>
-                        <circle cx={78 + visualSwayPx} cy="54" r="6" fill="#D49A42" fillOpacity="0.45" stroke="#D49A42" strokeWidth="2" />
-                        <circle cx={166 + visualSwayPx} cy="54" r="6" fill="#D49A42" fillOpacity="0.45" stroke="#D49A42" strokeWidth="2" />
-                        <text x={122 + visualSwayPx} y="76" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[8.5px] font-bold">
+                        <circle cx={78 + visualSwayPx} cy="54" r="6" fill="#007AFF" fillOpacity="0.45" stroke="#007AFF" strokeWidth="2" />
+                        <circle cx={166 + visualSwayPx} cy="54" r="6" fill="#007AFF" fillOpacity="0.45" stroke="#007AFF" strokeWidth="2" />
+                        <text x={122 + visualSwayPx} y="76" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8.5px] font-bold">
                           Flexural Plastic Hinges
                         </text>
                       </>
@@ -591,12 +591,12 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                           strokeDasharray="4 2"
                         />
                         {/* Unbalanced vertical chevron force */}
-                        <line x1={122 + visualSwayPx} y1="56" x2={122 + visualSwayPx} y2="82" stroke="#D49A42" strokeWidth="2.6" />
+                        <line x1={122 + visualSwayPx} y1="56" x2={122 + visualSwayPx} y2="82" stroke="#007AFF" strokeWidth="2.6" />
                         <polygon
                           points={`${122 + visualSwayPx},88 ${117 + visualSwayPx},79 ${127 + visualSwayPx},79`}
-                          fill="#D49A42"
+                          fill="#007AFF"
                         />
-                        <text x={122 + visualSwayPx} y="102" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[8.5px] font-bold">
+                        <text x={122 + visualSwayPx} y="102" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8.5px] font-bold">
                           Punb={fmt(lateralRes.chevronUnbalancedForceKn, 0)} kN
                         </text>
                       </>
@@ -606,10 +606,10 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                       <>
                         {/* Encased non-buckling BRB sleeves */}
                         <line x1="60" y1="184" x2={122 + visualSwayPx} y2="54" stroke="#647783" strokeWidth="7" strokeOpacity="0.45" />
-                        <line x1="60" y1="184" x2={122 + visualSwayPx} y2="54" stroke="#D49A42" strokeWidth="2.8" />
+                        <line x1="60" y1="184" x2={122 + visualSwayPx} y2="54" stroke="#007AFF" strokeWidth="2.8" />
                         <line x1="184" y1="184" x2={122 + visualSwayPx} y2="54" stroke="#647783" strokeWidth="7" strokeOpacity="0.45" />
-                        <line x1="184" y1="184" x2={122 + visualSwayPx} y2="54" stroke="#D49A42" strokeWidth="2.8" />
-                        <text x={122 + visualSwayPx} y="156" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[8px] font-bold">
+                        <line x1="184" y1="184" x2={122 + visualSwayPx} y2="54" stroke="#007AFF" strokeWidth="2.8" />
+                        <text x={122 + visualSwayPx} y="156" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[8px] font-bold">
                           No Buckling · Balanced Core
                         </text>
                       </>
@@ -619,8 +619,8 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                       <>
                         <line x1="60" y1="184" x2={106 + visualSwayPx} y2="54" stroke="#647783" strokeWidth="3.2" />
                         <line x1="184" y1="184" x2={138 + visualSwayPx} y2="54" stroke="#647783" strokeWidth="3.2" />
-                        <line x1={106 + visualSwayPx} y1="54" x2={138 + visualSwayPx} y2="54" stroke="#D49A42" strokeWidth="6.5" />
-                        <text x={122 + visualSwayPx} y="75" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[8.5px] font-bold">
+                        <line x1={106 + visualSwayPx} y1="54" x2={138 + visualSwayPx} y2="54" stroke="#007AFF" strokeWidth="6.5" />
+                        <text x={122 + visualSwayPx} y="75" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8.5px] font-bold">
                           Link e={ebfLinkLenMm} mm
                         </text>
                       </>
@@ -648,7 +648,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                             width={barW}
                             height="14"
                             rx="3"
-                            fill={isSel ? '#D49A42' : '#173B59'}
+                            fill={isSel ? '#007AFF' : '#173B59'}
                             fillOpacity={isSel ? 0.95 : 0.72}
                           />
                           <text x={298 + barW} y={y + 12} className="fill-[#647783] dark:fill-slate-300 text-[8.5px] font-bold">
@@ -719,7 +719,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('ضریب تشدید مرتبه دوم B₂', 'Amplifier B₂')}</div>
-                    <div className="font-bold text-[#D49A42] text-sm tabular-nums mt-0.5">
+                    <div className="font-bold text-[#007AFF] text-sm tabular-nums mt-0.5">
                       {lateralRes.isUnstable ? '∞ (Unstable)' : fmt(lateralRes.B2, 3)}
                     </div>
                   </div>
@@ -766,7 +766,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
  onClick={() => setFuseType(item.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  fuseType === item.id
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -793,13 +793,13 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               <div className="lg:col-span-5 space-y-3.5 bg-[#F4F6F8] dark:bg-[#0B1722] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
-                <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">{hystRes.labelFa}</div>
+                <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">{hystRes.labelFa}</div>
                 <p className="text-[11px] text-[#647783] dark:text-slate-400 leading-relaxed">{hystRes.pinchingSeverityFa}</p>
 
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('نیروی تسلیم Vy (kN)', 'Yield Force Vy (kN)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{yieldForceKn} kN</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{yieldForceKn} kN</span>
                   </div>
                   <input
                     type="range"
@@ -815,7 +815,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('تغییرمکان تسلیم Δy (mm)', 'Yield Displacement Δy (mm)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{yieldDispMm} mm</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{yieldDispMm} mm</span>
                   </div>
                   <input
                     type="range"
@@ -831,7 +831,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700 dark:text-slate-300">{t('شکل‌پذیری هدف μ = Δmax/Δy', 'Target Ductility μ')}</span>
-                    <span className="font-bold text-[#D49A42] tabular-nums">μ = {fmt(targetDuctility, 1)}</span>
+                    <span className="font-bold text-[#007AFF] tabular-nums">μ = {fmt(targetDuctility, 1)}</span>
                   </div>
                   <input
                     type="range"
@@ -840,7 +840,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                     step={0.5}
                     value={targetDuctility}
                     onChange={(e) => setTargetDuctility(Number(e.target.value))}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
@@ -848,7 +848,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   <label className="block space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-700 dark:text-slate-300">{t('لاغری مهاربند SCBF (KL/r)', 'SCBF Slenderness (KL/r)')}</span>
-                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{hystSlenderness}</span>
+                      <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{hystSlenderness}</span>
                     </div>
                     <input
                       type="range"
@@ -889,14 +889,14 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                     {/* Active Fuse Loop */}
                     <path
                       d={mapHystSvg(hystRes.loopPoints)}
-                      fill={fuseType === 'SCBF_BRACE' ? '#B91C1C' : '#D49A42'}
+                      fill={fuseType === 'SCBF_BRACE' ? '#B91C1C' : '#007AFF'}
                       fillOpacity="0.24"
                       stroke={fuseType === 'SCBF_BRACE' ? '#B91C1C' : '#173B59'}
                       strokeWidth="2.6"
                     />
 
                     {/* Legend */}
-                    <text x="26" y="24" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[8.5px] font-bold">
+                    <text x="26" y="24" className="fill-[#173B59] dark:fill-[#64B5FF] text-[8.5px] font-bold">
                       {fuseType} · ED = {fmt(hystRes.dissipatedEnergyKj, 1)} kJ · ζeq = {fmt(hystRes.equivalentDampingPct, 1)}%
                     </text>
                     {compareScbfOverlay && fuseType !== 'SCBF_BRACE' && (
@@ -917,7 +917,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('میرایی معادل ζeq', 'Eq. Damping ζeq')}</div>
-                    <div className="font-bold text-[#D49A42] text-sm tabular-nums mt-0.5">
+                    <div className="font-bold text-[#007AFF] text-sm tabular-nums mt-0.5">
                       {fmt(hystRes.equivalentDampingPct, 1)} %
                     </div>
                   </div>
@@ -945,7 +945,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
             {/* Panel A: EBF Link Classification (AISC 341 F3) */}
             <div className="space-y-4 p-4 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('الف) طبقه‌بندی تیر پیوند EBF (AISC 341 F3)', 'A) EBF Link Classifier (AISC 341 F3)')}
                 </h3>
                 <div className="flex gap-1">
@@ -973,7 +973,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               <label className="block space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700 dark:text-slate-300">{t('طول تیر پیوند e (mm)', 'Link Length e (mm)')}</span>
-                  <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{linkLengthMm} mm</span>
+                  <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{linkLengthMm} mm</span>
                 </div>
                 <input
                   type="range"
@@ -982,7 +982,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   step={50}
                   value={linkLengthMm}
                   onChange={(e) => setLinkLengthMm(Number(e.target.value))}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
@@ -1007,7 +1007,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               <svg viewBox="0 0 340 76" className="w-full h-auto" role="img" aria-label="EBF Link Ratio Scale">
                 {/* 3 zones along rho = 0..3.6 */}
                 <rect x="20" y="24" width="133" height="16" rx="3" fill="#059669" fillOpacity="0.28" stroke="#059669" />
-                <rect x="153" y="24" width="83" height="16" rx="3" fill="#D49A42" fillOpacity="0.32" stroke="#D49A42" />
+                <rect x="153" y="24" width="83" height="16" rx="3" fill="#007AFF" fillOpacity="0.32" stroke="#007AFF" />
                 <rect x="236" y="24" width="84" height="16" rx="3" fill="#B91C1C" fillOpacity="0.22" stroke="#B91C1C" />
                 <text x="86" y="35" textAnchor="middle" className="fill-emerald-900 dark:fill-emerald-200 text-[8px] font-bold">Shear ≤ 1.6</text>
                 <text x="194" y="35" textAnchor="middle" className="fill-amber-900 dark:fill-amber-200 text-[8px] font-bold">Interm.</text>
@@ -1020,8 +1020,8 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   return (
                     <g>
                       <line x1={pinX} y1="14" x2={pinX} y2="48" stroke="#173B59" strokeWidth="2.5" />
-                      <circle cx={pinX} cy="12" r="4" fill="#D49A42" stroke="#173B59" strokeWidth="1.4" />
-                      <text x={pinX} y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                      <circle cx={pinX} cy="12" r="4" fill="#007AFF" stroke="#173B59" strokeWidth="1.4" />
+                      <text x={pinX} y="62" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-bold">
                         ρ = {fmt(ebfRes.rhoLengthRatio, 2)}
                       </text>
                     </g>
@@ -1030,13 +1030,13 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               </svg>
 
               <div className="p-3 rounded-xl bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">{ebfRes.linkClassFa}</div>
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">{ebfRes.linkClassFa}</div>
                 <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] tabular-nums">
                   <div>Vp = <strong>{fmt(ebfRes.VpKn, 1)} kN</strong></div>
                   <div>Mp = <strong>{fmt(ebfRes.MpKnm, 1)} kN·m</strong></div>
                   <div>1.6 Mp/Vp = <strong>{fmt(ebfRes.shearLimitMm, 0)} mm</strong></div>
                   <div>γp,max = <strong>{fmt(ebfRes.maxInelasticRotationRad, 3)} rad</strong></div>
-                  <div className="col-span-2 text-[#B57D2A] dark:text-[#E1AE5F] font-bold">
+                  <div className="col-span-2 text-[#0066D6] dark:text-[#64B5FF] font-bold">
                     {t('برش طراحی ظرفیتی مهاربند (1.25·Ry·Vn):', 'Capacity Brace Shear (1.25·Ry·Vn):')}{' '}
                     {fmt(ebfRes.capacityDesignShearKn, 1)} kN · s_max ≈ {fmt(ebfRes.maxStiffenerSpacingMm, 0)} mm
                   </div>
@@ -1047,7 +1047,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
             {/* Panel B: Strong-Column / Weak-Beam (SCWB — AISC 341 E3.4a) */}
             <div className="space-y-4 p-4 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('ب) ضابطه ستون قوی ـ تیر ضعیف (SCWB)', 'B) Strong-Column / Weak-Beam (SCWB)')}
                 </h3>
                 <button
@@ -1062,7 +1062,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               <label className="block space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700 dark:text-slate-300">{t('اساس مقطع پلاستیک ستون Zc (cm³)', 'Column Zc (cm³)')}</span>
-                  <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{scwbColZcCm3} cm³</span>
+                  <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{scwbColZcCm3} cm³</span>
                 </div>
                 <input type="range" min={800} max={4500} step={50} value={scwbColZcCm3} onChange={(e) => setScwbColZcCm3(Number(e.target.value))} className="w-full accent-[#173B59]" />
               </label>
@@ -1070,15 +1070,15 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
               <label className="block space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700 dark:text-slate-300">{t('بار محوری فشاری ستون Puc (kN)', 'Column Axial Load Puc (kN)')}</span>
-                  <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{scwbColPucKn} kN ({fmt(scwbRes.colAxialRatioPct, 1)}% Fy)</span>
+                  <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{scwbColPucKn} kN ({fmt(scwbRes.colAxialRatioPct, 1)}% Fy)</span>
                 </div>
-                <input type="range" min={200} max={4200} step={50} value={scwbColPucKn} onChange={(e) => setScwbColPucKn(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={200} max={4200} step={50} value={scwbColPucKn} onChange={(e) => setScwbColPucKn(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </label>
 
               <label className="block space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700 dark:text-slate-300">{t('اساس مقطع پلاستیک تیر Zb (cm³)', 'Beam Zb (cm³)')}</span>
-                  <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{scwbBeamZbCm3} cm³</span>
+                  <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{scwbBeamZbCm3} cm³</span>
                 </div>
                 <input type="range" min={600} max={3200} step={50} value={scwbBeamZbCm3} onChange={(e) => setScwbBeamZbCm3(Number(e.target.value))} className="w-full accent-[#173B59]" />
               </label>
@@ -1114,13 +1114,13 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
             {/* Panel A: Appendix 6 Stability Bracing */}
             <div className="space-y-4 p-4 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('الف) مهاربندی پایداری ستون و تیر (AISC Appendix 6)', 'A) Stability Bracing (AISC Appendix 6)')}
                 </h3>
                 <button
  type="button"
  onClick={() => setBraceMethod(braceMethod === 'LRFD' ? 'ASD' : 'LRFD')}
- className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ className="px-2.5 py-1 rounded-md bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap shrink-0 cursor-pointer"
  >
                   {braceMethod}
                 </button>
@@ -1147,7 +1147,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   <span>{t('لنگر موردنیاز تیر Mr (kN·m)', 'Beam Moment Mr (kN·m)')}</span>
                   <span className="font-bold tabular-nums">{beamMrKnm} kN·m</span>
                 </div>
-                <input type="range" min={100} max={1200} step={20} value={beamMrKnm} onChange={(e) => setBeamMrKnm(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={100} max={1200} step={20} value={beamMrKnm} onChange={(e) => setBeamMrKnm(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </label>
 
               <div className="flex items-center justify-between text-xs">
@@ -1156,7 +1156,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
  type="button"
  onClick={() => setDoubleCurvature((p) => !p)}
  className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
- doubleCurvature ? 'bg-[#0A6CFF] text-white' : 'bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700'
+ doubleCurvature ? 'bg-[#173B59] text-white' : 'bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-700'
  }`}
  >
                   {doubleCurvature ? 'Cd = 2.0' : 'Cd = 1.0'}
@@ -1170,7 +1170,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                   <div className="tabular-nums">βbr = <strong>{fmt(stabRes.colNodalStiffnessKnPerMm, 2)} kN/mm</strong></div>
                 </div>
                 <div className="p-3 rounded-xl bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 space-y-1">
-                  <div className="text-[11px] font-bold text-[#B57D2A] dark:text-[#E1AE5F]">{t('مهار بال فشاری تیر (A-6.3.2)', 'Beam Nodal Brace')}</div>
+                  <div className="text-[11px] font-bold text-[#0066D6] dark:text-[#64B5FF]">{t('مهار بال فشاری تیر (A-6.3.2)', 'Beam Nodal Brace')}</div>
                   <div className="tabular-nums">Pbr = <strong>{fmt(stabRes.beamNodalStrengthKn, 1)} kN</strong></div>
                   <div className="tabular-nums">βbr = <strong>{fmt(stabRes.beamNodalStiffnessKnPerMm, 2)} kN/mm</strong></div>
                 </div>
@@ -1184,7 +1184,7 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
             {/* Panel B: Plan Stiffness & Torsional Irregularity (CM vs CR) */}
             <div className="space-y-4 p-4 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('ب) توزیع سختی در پلان و نامنظمی پیچشی (CM / CR)', 'B) Plan Stiffness & Torsional Irregularity')}
                 </h3>
                 <button
@@ -1251,8 +1251,8 @@ export const SteelSeismicFramesLab: React.FC<SteelSeismicFramesLabProps> = ({
                       <polygon points={`${crX},51 ${crX + 6},58 ${crX},65 ${crX - 6},58`} fill="#173B59" />
                       <text x={crX} y="45" textAnchor="middle" className="fill-[#173B59] dark:fill-[#93C0E0] text-[8px] font-bold">CR</text>
                       {/* CM Circle */}
-                      <circle cx={cmX} cy="58" r="5.5" fill="#D49A42" stroke="#173B59" strokeWidth="1.2" />
-                      <text x={cmX} y="76" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[8px] font-bold">CM</text>
+                      <circle cx={cmX} cy="58" r="5.5" fill="#007AFF" stroke="#173B59" strokeWidth="1.2" />
+                      <text x={cmX} y="76" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8px] font-bold">CM</text>
                       <text x={(cmX + crX) / 2} y="18" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[8.5px] font-bold">
                         ex = {fmt(Math.abs(torsionRes.eccentricityM), 2)} m ({fmt(torsionRes.eccentricityPctOfB, 1)}% B)
                       </text>

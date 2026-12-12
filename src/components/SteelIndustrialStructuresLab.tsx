@@ -227,10 +227,10 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] overflow-hidden shadow-xs">
-      {/* Header Chrome — Navy #173B59 + Gold #D49A42 */}
+      {/* Header Chrome — Navy #173B59 + Gold #007AFF */}
       <div className="bg-[#173B59] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-xs text-[#E1AE5F] font-semibold">
+          <div className="flex items-center gap-2 text-xs text-[#64B5FF] font-semibold">
             <Factory className="w-4 h-4 shrink-0" />
             <span>
               {t(
@@ -267,11 +267,11 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-xs'
- : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
-              <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
+              <span className={active ? 'text-[#007AFF]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{t(tab.fa, tab.en)}</span>
             </button>
           );
@@ -302,7 +302,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
  setPgShearKn(pr.v);
  setPgMomentKnm(pr.m);
  }}
- className="px-3 py-1.5 rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-xs font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65 text-xs font-bold text-[#173B59] dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
  >
                     {pr.label}
                   </button>
@@ -312,7 +312,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 <button
  type="button"
  onClick={() => setPgMethod(pgMethod === 'LRFD' ? 'ASD' : 'LRFD')}
- className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap shrink-0 cursor-pointer"
  >
                   {pgMethod}
                 </button>
@@ -320,7 +320,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
  type="button"
  onClick={() => setPgUseTfa((p) => !p)}
  className={`px-3 py-1.5 rounded-lg border font-bold whitespace-nowrap shrink-0 cursor-pointer ${
- pgUseTfa ? 'bg-[#0A6CFF] border-[#5AA9FF] text-white' : 'bg-white dark:bg-[#0B1722] border-slate-300 dark:border-slate-700 text-slate-600'
+ pgUseTfa ? 'bg-[#173B59] border-[#64B5FF] text-white' : 'bg-white dark:bg-[#0B1722] border-slate-300 dark:border-slate-700 text-slate-600'
  }`}
  >
                   {pgUseTfa ? t('میدان کششی TFA فعال', 'TFA Enabled') : t('بدون TFA (فقط G2.1)', 'No TFA (G2.1 Only)')}
@@ -343,7 +343,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span>{t('ارتفاع آزاد جان hw (mm)', 'Clear Web Depth hw (mm)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{pgHwMm} mm</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{pgHwMm} mm</span>
                   </div>
                   <input type="range" min={700} max={2400} step={50} value={pgHwMm} onChange={(e) => setPgHwMm(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -351,7 +351,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span>{t('ضخامت ورق جان tw (mm)', 'Web Thickness tw (mm)')}</span>
-                    <span className="font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">{pgTwMm} mm (hw/tw={fmt(pgRes.webSlendernessHwTw, 0)})</span>
+                    <span className="font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">{pgTwMm} mm (hw/tw={fmt(pgRes.webSlendernessHwTw, 0)})</span>
                   </div>
                   <input type="range" min={6} max={20} step={1} value={pgTwMm} onChange={(e) => setPgTwMm(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -359,11 +359,11 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span>{t('فاصله سخت‌کننده عرضی a (mm)', 'Stiffener Spacing a (mm)')}</span>
-                    <span className="font-bold text-[#D49A42] tabular-nums">
+                    <span className="font-bold text-[#007AFF] tabular-nums">
                       {pgSpacingAMm === 0 ? t('بدون سخت‌کننده', 'Unstiffened') : `${pgSpacingAMm} mm (a/hw=${fmt(pgRes.panelAspectRatioAHw ?? 0, 2)})`}
                     </span>
                   </div>
-                  <input type="range" min={0} max={4200} step={120} value={pgSpacingAMm} onChange={(e) => setPgSpacingAMm(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={0} max={4200} step={120} value={pgSpacingAMm} onChange={(e) => setPgSpacingAMm(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -429,10 +429,10 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                             <>
                               <polygon
                                 points={`${xStart + 4},44 ${xStart + 22},44 ${xEnd - 4},114 ${xEnd - 4},128 ${xEnd - 22},128 ${xStart + 4},58`}
-                                fill="#D49A42"
+                                fill="#007AFF"
                                 fillOpacity="0.30"
                               />
-                              <line x1={xStart + 8} y1="46" x2={xEnd - 8} y2="126" stroke="#D49A42" strokeWidth="2" strokeDasharray="4 2" />
+                              <line x1={xStart + 8} y1="46" x2={xEnd - 8} y2="126" stroke="#007AFF" strokeWidth="2" strokeDasharray="4 2" />
                             </>
                           )}
                           {idx > 0 && <rect x={xStart - 2.5} y="40" width="5" height="92" fill="#173B59" />}
@@ -485,11 +485,11 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('افزایش ظرفیت TFA', 'TFA Capacity Gain')}</div>
-                    <div className="font-bold text-[#D49A42] text-sm tabular-nums mt-0.5">+{fmt(pgRes.tfaBonusPct, 1)}%</div>
+                    <div className="font-bold text-[#007AFF] text-sm tabular-nums mt-0.5">+{fmt(pgRes.tfaBonusPct, 1)}%</div>
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('رژیم کمانش جان', 'Web Shear Regime')}</div>
-                    <div className="font-bold text-[#173B59] dark:text-[#E1AE5F] text-xs mt-1">{pgRes.shearRegime}</div>
+                    <div className="font-bold text-[#173B59] dark:text-[#64B5FF] text-xs mt-1">{pgRes.shearRegime}</div>
                   </div>
                 </div>
               </div>
@@ -509,7 +509,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
  onClick={() => setNumSagRods(n)}
  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
  numSagRods === n
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
  }`}
  >
@@ -520,7 +520,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
               <button
  type="button"
  onClick={() => setShedMethod(shedMethod === 'LRFD' ? 'ASD' : 'LRFD')}
- className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap shrink-0 cursor-pointer"
  >
                 {shedMethod}
               </button>
@@ -539,9 +539,9 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span>{t('شیب سقف سوله θ (درجه)', 'Roof Slope θ (deg)')}</span>
-                    <span className="font-bold text-[#D49A42] tabular-nums">{roofSlopeDeg}°</span>
+                    <span className="font-bold text-[#007AFF] tabular-nums">{roofSlopeDeg}°</span>
                   </div>
-                  <input type="range" min={5} max={28} step={1} value={roofSlopeDeg} onChange={(e) => setRoofSlopeDeg(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={5} max={28} step={1} value={roofSlopeDeg} onChange={(e) => setRoofSlopeDeg(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="block space-y-1">
@@ -584,8 +584,8 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                       <line x1="0" y1="-48" x2="0" y2="-24" stroke="#173B59" strokeWidth="2.4" />
                       <polygon points="0,-20 -4,-28 4,-28" fill="#173B59" />
                       {/* wx arrow (weak axis parallel to slope) */}
-                      <line x1="22" y1="0" x2="52" y2="0" stroke="#D49A42" strokeWidth="2.4" />
-                      <polygon points="58,0 49,-4 49,4" fill="#D49A42" />
+                      <line x1="22" y1="0" x2="52" y2="0" stroke="#007AFF" strokeWidth="2.4" />
+                      <polygon points="58,0 49,-4 49,4" fill="#007AFF" />
                     </g>
                     <text x="90" y="20" textAnchor="middle" className="fill-[#173B59] dark:fill-[#93C0E0] text-[9px] font-bold">
                       θ={roofSlopeDeg}° · wy={fmt(purlinRes.strongAxisLoadWyKnPerM, 2)} · wx={fmt(purlinRes.weakAxisLoadWxKnPerM, 2)} kN/m
@@ -605,8 +605,8 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                       const sx = 222 + ((i + 1) / (numSagRods + 1)) * 172;
                       return (
                         <g key={`sag-${i}`}>
-                          <line x1={sx} y1="42" x2={sx} y2="78" stroke="#D49A42" strokeWidth="2.5" />
-                          <circle cx={sx} cy="78" r="4.5" fill="#D49A42" stroke="#173B59" strokeWidth="1.2" />
+                          <line x1={sx} y1="42" x2={sx} y2="78" stroke="#007AFF" strokeWidth="2.5" />
+                          <circle cx={sx} cy="78" r="4.5" fill="#007AFF" stroke="#173B59" strokeWidth="1.2" />
                         </g>
                       );
                     })}
@@ -665,7 +665,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('لنگر محور ضعیف My', 'Weak-Axis My')}</div>
-                    <div className="font-bold text-[#D49A42] text-sm tabular-nums mt-0.5">{fmt(purlinRes.momentMyKnm, 2)} kN·m</div>
+                    <div className="font-bold text-[#007AFF] text-sm tabular-nums mt-0.5">{fmt(purlinRes.momentMyKnm, 2)} kN·m</div>
                   </div>
                 </div>
               </div>
@@ -685,7 +685,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
  onClick={() => setCraneClass(cls)}
  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
  craneClass === cls
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
  }`}
  >
@@ -696,7 +696,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
               <button
  type="button"
  onClick={() => setCraneMethod(craneMethod === 'LRFD' ? 'ASD' : 'LRFD')}
- className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap shrink-0 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1722] text-xs font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap shrink-0 cursor-pointer"
  >
                 {craneMethod}
               </button>
@@ -707,9 +707,9 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 <label className="block space-y-1">
                   <div className="flex justify-between text-xs">
                     <span>{t('ظرفیت باربرداری جرثقیل Q (تن)', 'Crane Rated Capacity Q (ton)')}</span>
-                    <span className="font-bold text-[#D49A42] tabular-nums">{craneCapTon} ton</span>
+                    <span className="font-bold text-[#007AFF] tabular-nums">{craneCapTon} ton</span>
                   </div>
-                  <input type="range" min={5} max={50} step={5} value={craneCapTon} onChange={(e) => setCraneCapTon(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={5} max={50} step={5} value={craneCapTon} onChange={(e) => setCraneCapTon(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="block space-y-1">
@@ -763,9 +763,9 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                       const x2 = 215 + swPx / 2;
                       return (
                         <g>
-                          <rect x={x1 - 14} y="54" width={swPx + 28} height="16" rx="3" fill="#D49A42" stroke="#173B59" strokeWidth="1.2" />
-                          <circle cx={x1} cy="79" r="8" fill="#173B59" stroke="#D49A42" strokeWidth="2" />
-                          <circle cx={x2} cy="79" r="8" fill="#173B59" stroke="#D49A42" strokeWidth="2" />
+                          <rect x={x1 - 14} y="54" width={swPx + 28} height="16" rx="3" fill="#007AFF" stroke="#173B59" strokeWidth="1.2" />
+                          <circle cx={x1} cy="79" r="8" fill="#173B59" stroke="#007AFF" strokeWidth="2" />
+                          <circle cx={x2} cy="79" r="8" fill="#173B59" stroke="#007AFF" strokeWidth="2" />
                           {/* Vertical Impact Arrows */}
                           <line x1={x1} y1="26" x2={x1} y2="49" stroke="#B91C1C" strokeWidth="2.4" />
                           <polygon points={`${x1},54 ${x1 - 4},46 ${x1 + 4},46`} fill="#B91C1C" />
@@ -811,7 +811,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('نیروی جانبی چرخ', 'Side Thrust (20%)')}</div>
-                    <div className="font-bold text-[#D49A42] text-sm tabular-nums mt-0.5">{fmt(craneRes.lateralSideThrustPerWheelKn, 1)} kN</div>
+                    <div className="font-bold text-[#007AFF] text-sm tabular-nums mt-0.5">{fmt(craneRes.lateralSideThrustPerWheelKn, 1)} kN</div>
                   </div>
                   <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
                     <div className="text-[11px] text-[#647783]">{t('DCR خمشی', 'Flexural DCR')}</div>
@@ -833,7 +833,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
             {/* Panel A: AISI S100 Cold-Formed Steel Winter Effective Width */}
             <div className="space-y-4 p-4 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <h3 className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('الف) عرض مؤثر ورق سردنوردشده (AISI S100 — وینتر)', 'A) Cold-Formed Steel Effective Width (AISI S100)')}
                 </h3>
                 <button
@@ -858,7 +858,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   <span>{t('ضخامت ورق سردنوردشده t (mm)', 'Sheet Thickness t (mm)')}</span>
                   <span className="font-bold tabular-nums">{fmt(cfsThickMm, 2)} mm</span>
                 </div>
-                <input type="range" min={0.8} max={3.0} step={0.1} value={cfsThickMm} onChange={(e) => setCfsThickMm(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={0.8} max={3.0} step={0.1} value={cfsThickMm} onChange={(e) => setCfsThickMm(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </label>
 
               {/* Visual Plate Strip Effective Width SVG */}
@@ -873,7 +873,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                     </>
                   );
                 })()}
-                <text x="160" y="16" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                <text x="160" y="16" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-bold">
                   λc = {fmt(cfsRes.lambdaC, 2)} · ρ = {fmt(cfsRes.rhoReductionFactor, 3)} · beff = {fmt(cfsRes.effectiveWidthBeffMm, 1)} / {cfsWidthMm} mm
                 </text>
                 <text x="160" y="68" textAnchor="middle" className="fill-[#647783] dark:fill-slate-300 text-[8.5px] font-semibold">
@@ -890,14 +890,14 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                 </div>
                 <div className="p-2.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700">
                   <div className="text-[11px] text-[#647783]">{t('ظرفیت مؤثر / ناخالص', 'Effective / Gross Cap')}</div>
-                  <div className="font-bold text-[#D49A42] tabular-nums">{fmt(cfsRes.effectiveCapacityKn, 1)} / {fmt(cfsRes.grossCapacityKn, 1)} kN</div>
+                  <div className="font-bold text-[#007AFF] tabular-nums">{fmt(cfsRes.effectiveCapacityKn, 1)} / {fmt(cfsRes.grossCapacityKn, 1)} kN</div>
                 </div>
               </div>
             </div>
 
             {/* Panel B: 6-Typology Special Steel Structures Explorer */}
             <div className="space-y-3.5 p-4 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-slate-200/80 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <h3 className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {t('ب) اطلس مقایسه‌ای سازه‌های صنعتی و خاص فولادی (موضوعات ۱۵۵ تا ۱۶۵)', 'B) Special & Industrial Steel Structures Atlas')}
               </h3>
 
@@ -909,8 +909,8 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
  onClick={() => setSelectedTypology(item.id)}
  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  selectedTypology === item.id
- ? 'bg-[#0A6CFF] text-white'
- : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
                     {item.id === 'INDUSTRIAL_SHED'
@@ -929,7 +929,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
               </div>
 
               <div className="p-4 rounded-xl bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F] text-sm">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF] text-sm">
                   {isFa ? activeTypologyMeta.titleFa : activeTypologyMeta.titleEn}
                 </div>
                 <div className="text-[11px] text-[#647783] dark:text-slate-400 font-semibold">
@@ -940,7 +940,7 @@ export const SteelIndustrialStructuresLab: React.FC<SteelIndustrialStructuresLab
                   {activeTypologyMeta.primaryLoadMechanismFa}
                 </p>
                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <strong className="text-[#B57D2A] dark:text-[#E1AE5F]">{t('کنترل‌های بحرانی طراحی:', 'Governing Checks:')}</strong>{' '}
+                  <strong className="text-[#0066D6] dark:text-[#64B5FF]">{t('کنترل‌های بحرانی طراحی:', 'Governing Checks:')}</strong>{' '}
                   {activeTypologyMeta.keyGoverningChecksFa}
                 </p>
               </div>

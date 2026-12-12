@@ -223,7 +223,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-[#647783] dark:text-slate-400">
-            <Wrench className="w-3.5 h-3.5 text-[#D49A42]" />
+            <Wrench className="w-3.5 h-3.5 text-[#007AFF]" />
             <span>{isFa ? 'آزمایشگاه مجازی فاز ۹ · AISC 303 / ISO 9223 / AISC App. 3 / EN 1993-1-2 / AWS D1.1' : 'Phase 9 Virtual Lab · AISC 303 / ISO 9223 / AISC App. 3 / EN 1993-1-2 / AWS D1.1'}</span>
           </div>
           <h3 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white">
@@ -253,7 +253,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
  onClick={() => setActiveTab(id)}
  className={`flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-sm'
+ ? 'bg-[#173B59] text-white shadow-sm'
  : 'text-[#647783] dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800/70'
  }`}
  >
@@ -305,7 +305,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                     }`}
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <span className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums shrink-0">
+                      <span className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums shrink-0">
                         {idx + 1}.
                       </span>
                       <div className="min-w-0">
@@ -360,7 +360,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                     <span className="text-[#647783] dark:text-slate-300">{isFa ? 'کجی اندازه‌گیری‌شده e' : 'Measured Out-of-Plumb e'}</span>
                     <span className="font-mono font-bold text-[#173B59] dark:text-white tabular-nums">{measuredPlumbMm} mm</span>
                   </div>
-                  <input type="range" min={2} max={65} step={1} value={measuredPlumbMm} onChange={(e) => setMeasuredPlumbMm(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={2} max={65} step={1} value={measuredPlumbMm} onChange={(e) => setMeasuredPlumbMm(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -368,19 +368,19 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                   <button
  type="button"
  onClick={() => setIsExteriorCol(true)}
- className={`px-2.5 py-1 rounded-md font-semibold text-[11px] ${isExteriorCol ? 'bg-[#0A6CFF] text-white' : 'bg-white dark:bg-[#122333] text-[#647783] border border-slate-200 dark:border-slate-700'}`}
+ className={`px-2.5 py-1 rounded-md font-semibold text-[11px] ${isExteriorCol ? 'bg-[#173B59] text-white' : 'bg-white dark:bg-[#122333] text-[#647783] border border-slate-200 dark:border-slate-700'}`}
  >
                     {isFa ? 'ستون پیرامونی (سقف 25mm)' : 'Exterior Col (25mm cap)'}
                   </button>
                   <button
  type="button"
  onClick={() => setIsExteriorCol(false)}
- className={`px-2.5 py-1 rounded-md font-semibold text-[11px] ${!isExteriorCol ? 'bg-[#0A6CFF] text-white' : 'bg-white dark:bg-[#122333] text-[#647783] border border-slate-200 dark:border-slate-700'}`}
+ className={`px-2.5 py-1 rounded-md font-semibold text-[11px] ${!isExteriorCol ? 'bg-[#173B59] text-white' : 'bg-white dark:bg-[#122333] text-[#647783] border border-slate-200 dark:border-slate-700'}`}
  >
                     {isFa ? 'ستون داخلی (سقف 50mm)' : 'Interior Col (50mm cap)'}
                   </button>
                 </div>
-                <div className="font-mono font-bold tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-mono font-bold tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                   {isFa ? 'حد مجاز:' : 'Limit:'} {erectionRes.governingPlumbLimitMm.toFixed(1)} mm ·{' '}
                   <span className={erectionRes.plumbPass ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}>
                     {erectionRes.plumbPass ? (isFa ? 'قبول (PASS)' : 'PASS') : (isFa ? 'مردود (FAIL)' : 'FAIL')}
@@ -440,7 +440,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                 {(() => {
                   const tilt = erectionRes.isSafeSequence ? 0 : 18;
                   const colColor = erectionRes.isSafeSequence ? '#173B59' : '#B91C1C';
-                  const braceColor = erectionRes.isSafeSequence ? '#D49A42' : '#DC2626';
+                  const braceColor = erectionRes.isSafeSequence ? '#007AFF' : '#DC2626';
                   return (
                     <g>
                       {/* Columns */}
@@ -500,8 +500,8 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
  onClick={() => setCorrosivity(cls)}
  className={`text-start px-3 py-2 rounded-lg border transition-colors flex items-center justify-between gap-2 ${
  active
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
                       <span className="font-semibold truncate">{isFa ? spec.labelFa : spec.labelEn}</span>
@@ -524,9 +524,9 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
               <label className="block space-y-1">
                 <div className="flex justify-between">
                   <span>{isFa ? 'عمر مفید پوشش رنگ/گالوانیزه (سال)' : 'Protective Coating Life (yr)'}</span>
-                  <span className="font-mono font-bold tabular-nums text-[#D49A42]">{coatingLifeYr} yr</span>
+                  <span className="font-mono font-bold tabular-nums text-[#007AFF]">{coatingLifeYr} yr</span>
                 </div>
-                <input type="range" min={0} max={25} step={1} value={coatingLifeYr} onChange={(e) => setCoatingLifeYr(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={0} max={25} step={1} value={coatingLifeYr} onChange={(e) => setCoatingLifeYr(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </label>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -612,7 +612,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
               </div>
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F4F6F8] dark:bg-[#0B1722] p-3">
                 <div className="text-[#647783] dark:text-slate-400">{isFa ? 'لنگر پلاستیک Mp' : 'Remaining Mp'}</div>
-                <div className="text-base font-bold font-mono text-[#B57D2A] dark:text-[#E1AE5F] tabular-nums mt-0.5">
+                <div className="text-base font-bold font-mono text-[#0066D6] dark:text-[#64B5FF] tabular-nums mt-0.5">
                   {corrosionRes.remainingMpKnm.toFixed(1)} kN·m
                 </div>
               </div>
@@ -635,7 +635,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                     return (
                       <g transform="translate(8, 14)">
                         {/* Original outline */}
-                        <path d="M 0 0 H 80 V 18 H 47 V 112 H 80 V 130 H 0 V 112 H 33 V 18 H 0 Z" fill="#D49A42" fillOpacity="0.35" stroke="#B57D2A" strokeDasharray="3 2" />
+                        <path d="M 0 0 H 80 V 18 H 47 V 112 H 80 V 130 H 0 V 112 H 33 V 18 H 0 Z" fill="#007AFF" fillOpacity="0.35" stroke="#0066D6" strokeDasharray="3 2" />
                         {/* Remaining core */}
                         {!corrosionRes.isPerforated && (
                           <>
@@ -670,7 +670,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                         <rect x="26" y="22" width={Math.max(0, mapX(coatingLifeYr) - 26)} height="116" fill="#059669" fillOpacity="0.1" />
                         <polyline points={areaPts} fill="none" stroke="#647783" strokeWidth="1.6" strokeDasharray="4 2" />
                         <polyline points={mpPts} fill="none" stroke="#173B59" strokeWidth="2.4" />
-                        <circle cx={curX} cy={curY} r="4.5" fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
+                        <circle cx={curX} cy={curY} r="4.5" fill="#007AFF" stroke="#173B59" strokeWidth="1.5" />
                         <text x="22" y="25" textAnchor="end" className="fill-[#647783] text-[7.5px]">100%</text>
                         <text x="22" y="82" textAnchor="end" className="fill-[#647783] text-[7.5px]">50%</text>
                         <text x="22" y="140" textAnchor="end" className="fill-[#647783] text-[7.5px]">0%</text>
@@ -706,7 +706,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
  onClick={() => setFatCat(cat)}
  className={`px-2.5 py-2 rounded-lg border font-bold text-center transition-colors ${
  active
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -732,9 +732,9 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
               <label className="block space-y-1">
                 <div className="flex justify-between">
                   <span>{isFa ? 'تعداد چرخه طراحی N (میلیون)' : 'Design Cycles N (Millions)'}</span>
-                  <span className="font-mono font-bold tabular-nums text-[#D49A42]">{designCyclesMillion.toFixed(1)}M</span>
+                  <span className="font-mono font-bold tabular-nums text-[#007AFF]">{designCyclesMillion.toFixed(1)}M</span>
                 </div>
-                <input type="range" min={0.2} max={20} step={0.2} value={designCyclesMillion} onChange={(e) => setDesignCyclesMillion(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={0.2} max={20} step={0.2} value={designCyclesMillion} onChange={(e) => setDesignCyclesMillion(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </label>
             </div>
           </div>
@@ -836,7 +836,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                   <span>{isFa ? 'نسبت بهره‌برداری بار در حریق μ₀' : 'Fire Load Ratio μ₀'}</span>
                   <span className="font-mono font-bold tabular-nums text-[#173B59] dark:text-white">{loadRatioMu0.toFixed(2)}</span>
                 </div>
-                <input type="range" min={0.2} max={0.85} step={0.05} value={loadRatioMu0} onChange={(e) => setLoadRatioMu0(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={0.2} max={0.85} step={0.05} value={loadRatioMu0} onChange={(e) => setLoadRatioMu0(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </label>
 
               <label className="block space-y-1">
@@ -862,7 +862,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
  onClick={() => setProtection(id)}
  className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold ${
  protection === id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-white dark:bg-[#122333] text-[#647783] dark:text-slate-300 border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -885,7 +885,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
  onClick={() => setSelectedNdt(m.code)}
  className={`flex-1 py-1.5 rounded-lg font-mono font-bold text-xs border ${
  selectedNdt === m.code
- ? 'bg-[#0A6CFF] text-white border-[#D49A42]'
+ ? 'bg-[#173B59] text-white border-[#007AFF]'
  : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -894,7 +894,7 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                 ))}
               </div>
               <div className="space-y-1 text-[11px] leading-relaxed">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {isFa ? activeNdtSpec.nameFa : activeNdtSpec.nameEn}
                 </div>
                 <p className="text-slate-700 dark:text-slate-300">
@@ -954,11 +954,11 @@ export const SteelFabricationDurabilityLab: React.FC<SteelFabricationDurabilityL
                   y1={fireCurveData.mapY(loadRatioMu0)}
                   x2="364"
                   y2={fireCurveData.mapY(loadRatioMu0)}
-                  stroke="#D49A42"
+                  stroke="#007AFF"
                   strokeWidth="1.6"
                   strokeDasharray="4 3"
                 />
-                <text x="360" y={fireCurveData.mapY(loadRatioMu0) - 4} textAnchor="end" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[8px] font-bold">
+                <text x="360" y={fireCurveData.mapY(loadRatioMu0) - 4} textAnchor="end" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8px] font-bold">
                   μ₀ = {loadRatioMu0.toFixed(2)}
                 </text>
 

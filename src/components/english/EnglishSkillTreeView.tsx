@@ -61,7 +61,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
  onClick={() => setTrackFilter(tab.id)}
  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
  }`}
  >
@@ -79,7 +79,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
               onChange={(e) => setQuery(e.target.value)}
               aria-label={isEnOnly ? 'Search skill tree' : 'جست‌وجو در نقشه مهارت‌ها'}
               placeholder={isEnOnly ? 'Filter by CEFR or domain...' : 'جست‌وجو (مثلاً B2، خاک، ارشد)...'}
-              className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42]"
+              className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#007AFF]"
             />
           </div>
         </div>
@@ -108,13 +108,13 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
                 key={node.id}
                 className={`bg-white dark:bg-[#122333] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
                   isRecommended
-                    ? 'border-[#D49A42] dark:border-[#E1AE5F]'
+                    ? 'border-[#007AFF] dark:border-[#64B5FF]'
                     : 'border-slate-200/80 dark:border-slate-800'
                 }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span dir="ltr" className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap">
+                    <span dir="ltr" className="font-mono font-semibold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap">
                       {node.code} · {node.cefrLevel}
                     </span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
@@ -147,7 +147,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
                         {isEnOnly ? 'Completed' : 'تکمیل شده'}
                       </span>
                     ) : isRecommended ? (
-                      <span className="font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                      <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                         {isInteractive
                           ? isEnOnly
                             ? 'Recommended · Ready Now'
@@ -189,7 +189,7 @@ export const EnglishSkillTreeView: React.FC<EnglishSkillTreeViewProps> = ({
                       <button
  type="button"
  onClick={() => onOpenLesson!(firstLessonId)}
- className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+ className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
  >
                         <Play className="w-3.5 h-3.5" />
                         <span>

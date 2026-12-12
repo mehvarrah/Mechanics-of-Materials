@@ -67,14 +67,14 @@ export const UniversityHubHeader: React.FC<UniversityHubHeaderProps> = ({
             <span aria-hidden="true" className="opacity-50">·</span>
           </>
         )}
-        <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+        <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
           {kickerLabel}
         </span>
         {reviewDate && (
           <>
             <span aria-hidden="true" className="opacity-50">·</span>
             <span className="inline-flex items-center gap-1">
-              <CalendarCheck className="w-3.5 h-3.5 text-[#D49A42] shrink-0" />
+              <CalendarCheck className="w-3.5 h-3.5 text-[#007AFF] shrink-0" />
               <span>
                 {reviewLabel ? `${reviewLabel}: ` : ''}
                 <span dir="ltr" className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#E6EDF3]">

@@ -62,7 +62,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Tunnel Rock Mass Support & Liner Diagram">
         <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Surrounding fractured rock mass */}
-        <rect x="36" y="26" width="348" height="156" rx="10" fill="#d97706" fillOpacity="0.1" stroke="#b45309" strokeWidth="1.2" strokeDasharray="5 3" />
+        <rect x="36" y="26" width="348" height="156" rx="10" fill="#007AFF" fillOpacity="0.1" stroke="#0066D6" strokeWidth="1.2" strokeDasharray="5 3" />
         {/* Tunnel arch opening + concrete liner */}
         <path d="M 140 165 L 140 105 A 70 65 0 0 1 280 105 L 280 165 Z" fill="#0d9488" fillOpacity="0.16" stroke="#0d9488" strokeWidth="6" />
         {/* Rock bolts radiating out */}
@@ -103,7 +103,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
         <rect x="170" y="34" width="42" height="142" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
         {/* Swayed tall tower with outrigger band */}
         <path d="M 170 176 Q 178 100 198 34 L 240 34 Q 220 100 212 176 Z" fill="#0d9488" fillOpacity="0.22" stroke="#0d9488" strokeWidth="2.2" />
-        <line x1="186" y1="88" x2="226" y2="88" stroke="#d97706" strokeWidth="4" />
+        <line x1="186" y1="88" x2="226" y2="88" stroke="#007AFF" strokeWidth="4" />
         {/* Lateral wind pressure arrows */}
         {[48, 78, 108, 138].map((y, idx) => (
           <g key={y}>
@@ -135,8 +135,8 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Offshore Monopile Airy Wave Morison Force">
         <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Seabed */}
-        <rect x="35" y="164" width="350" height="16" fill="#b45309" fillOpacity="0.25" />
-        <line x1="35" y1="164" x2="385" y2="164" stroke="#78350f" strokeWidth="2.5" />
+        <rect x="35" y="164" width="350" height="16" fill="#0066D6" fillOpacity="0.25" />
+        <line x1="35" y1="164" x2="385" y2="164" stroke="#0066D6" strokeWidth="2.5" />
         {/* Sinusoidal wave surface */}
         <path d="M 35 74 Q 90 42 145 74 T 255 74 T 365 74" fill="none" stroke="#0284c7" strokeWidth="2.8" />
         <line x1="35" y1="74" x2="385" y2="74" stroke="#94a3b8" strokeWidth="1" strokeDasharray="4 3" />
@@ -170,7 +170,7 @@ export const SpecialStructuresDiagram: React.FC<SpecialStructuresDiagramProps> =
       <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       {/* Left: Spherical thin dome + tension ring */}
       <path d="M 42 156 A 78 65 0 0 1 198 156" fill="#0d9488" fillOpacity="0.18" stroke="#0d9488" strokeWidth="3" />
-      <line x1="40" y1="156" x2="200" y2="156" stroke="#d97706" strokeWidth="3.5" />
+      <line x1="40" y1="156" x2="200" y2="156" stroke="#007AFF" strokeWidth="3.5" />
       <text x="120" y="174" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[9px] font-bold">
         Dome R={R}m · Tension Ring
       </text>

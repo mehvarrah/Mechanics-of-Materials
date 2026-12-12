@@ -295,7 +295,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
       {/* Header Bar */}
       <div className="bg-[#173B59] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#D49A42]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#007AFF]">
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
             <span>
               {isFa
@@ -320,7 +320,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
  onClick={() => setFormat(fmt)}
  className={`px-3 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
  format === fmt
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'text-slate-200 hover:text-white'
  }`}
  >
@@ -351,8 +351,8 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-xs'
- : 'bg-white dark:bg-[#162A3C] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white shadow-xs'
+ : 'bg-white dark:bg-[#162A3C] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#007AFF]/65'
  }`}
  >
               {tab.icon}
@@ -372,21 +372,21 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
             {/* Control Deck */}
             <div className="lg:col-span-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#647783]/20 dark:border-[#243B4E]">
-                <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <span className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {isFa ? 'پارامترهای ورق و اتصال پیچی' : 'Plate & Bolted End Connection'}
                 </span>
                 <div className="flex items-center gap-1.5 text-xs text-[#647783] dark:text-[#94A8B6]">
                   <button
  type="button"
  onClick={() => { setTenFy(240); setTenFu(370); }}
- className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 240 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 240 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
  >
                     ST37
                   </button>
                   <button
  type="button"
  onClick={() => { setTenFy(345); setTenFu(450); }}
- className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 345 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenFy === 345 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'}`}
  >
                     A992
                   </button>
@@ -415,7 +415,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'گام زیگزاگ s' : 'Stagger pitch s'}</span>
                     <span className="font-mono tabular-nums">{tenPitchS} mm</span>
                   </div>
-                  <input type="range" min={20} max={120} step={5} value={tenPitchS} onChange={(e) => setTenPitchS(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={20} max={120} step={5} value={tenPitchS} onChange={(e) => setTenPitchS(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -423,7 +423,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'فاصله عرضی g' : 'Gauge g'}</span>
                     <span className="font-mono tabular-nums">{tenGaugeG} mm</span>
                   </div>
-                  <input type="range" min={40} max={120} step={5} value={tenGaugeG} onChange={(e) => setTenGaugeG(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={40} max={120} step={5} value={tenGaugeG} onChange={(e) => setTenGaugeG(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -439,7 +439,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? `بار کششی (${format === 'LRFD' ? 'Tu' : 'Ta'})` : `Tension (${format === 'LRFD' ? 'Tu' : 'Ta'})`}</span>
                     <span className="font-mono tabular-nums">{tenDemand} kN</span>
                   </div>
-                  <input type="range" min={100} max={900} step={10} value={tenDemand} onChange={(e) => setTenDemand(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={100} max={900} step={10} value={tenDemand} onChange={(e) => setTenDemand(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
               </div>
 
@@ -464,14 +464,14 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                   <button
  type="button"
  onClick={() => setTenUbs(1.0)}
- className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 1.0 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 1.0 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
  >
                     Ubs=1.0
                   </button>
                   <button
  type="button"
  onClick={() => setTenUbs(0.5)}
- className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 0.5 ? 'bg-[#0A6CFF] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
+ className={`px-2 py-0.5 rounded font-mono font-bold cursor-pointer ${tenUbs === 0.5 ? 'bg-[#173B59] text-white' : 'bg-[#F4F6F8] dark:bg-[#0B1722]'}`}
  >
                     Ubs=0.5
                   </button>
@@ -498,7 +498,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <polygon points="12,97 24,91 24,103" fill="#173B59" />
                     <line x1="398" y1="97" x2="442" y2="97" stroke="#173B59" strokeWidth="3" />
                     <polygon points="448,97 436,91 436,103" fill="#173B59" />
-                    <text x="38" y="84" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-mono font-bold">
+                    <text x="38" y="84" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-mono font-bold">
                       {format === 'LRFD' ? 'Tu' : 'Ta'}={tenDemand}
                     </text>
 
@@ -508,9 +508,9 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       y="64"
                       width="135"
                       height="66"
-                      fill="#D49A42"
+                      fill="#007AFF"
                       fillOpacity={tensionRes.governingState === 'block_shear' ? 0.38 : 0.16}
-                      stroke="#D49A42"
+                      stroke="#007AFF"
                       strokeWidth={tensionRes.governingState === 'block_shear' ? 2.6 : 1.5}
                       strokeDasharray="5 3"
                     />
@@ -547,10 +547,10 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     ))}
 
                     {/* Dimensions & Path Callouts */}
-                    <text x="173" y="25" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-mono font-bold">
+                    <text x="173" y="25" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-mono font-bold">
                       s={tenPitchS} mm · g={tenGaugeG} mm
                     </text>
-                    <text x="322" y="100" textAnchor="middle" className="fill-[#8C5D18] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                    <text x="322" y="100" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9px] font-bold">
                       Block Shear (Anv / Ant)
                     </text>
                     <text x="230" y="186" textAnchor="middle" className="fill-[#647783] dark:fill-[#94A8B6] text-[9.5px] font-semibold">
@@ -588,7 +588,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                           key={card.key}
                           className={`p-3 rounded-xl border ${
                             isGov
-                              ? 'border-[#D49A42] bg-[#D49A42]/10 dark:bg-[#D49A42]/15'
+                              ? 'border-[#007AFF] bg-[#007AFF]/10 dark:bg-[#3291FF]/15'
                               : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722]'
                           }`}
                         >
@@ -599,7 +599,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                             {card.val.toFixed(1)} kN
                           </div>
                           {isGov && (
-                            <div className="text-[11px] font-bold text-[#8C5D18] dark:text-[#E1AE5F] mt-0.5">
+                            <div className="text-[11px] font-bold text-[#0066D6] dark:text-[#64B5FF] mt-0.5">
                               {isFa ? '▲ حالت حدی حاکم' : '▲ Governing Limit'}
                             </div>
                           )}
@@ -662,7 +662,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
             {/* Control Deck */}
             <div className="lg:col-span-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] block">
+                <label className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF] block">
                   {isFa ? 'انتخاب مقطع ستون (مقایسه مدهای خمشی، پیچشی و خمشی–پیچشی)' : 'Column Section Preset (Flexural vs. Torsional / FTB)'}
                 </label>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -673,8 +673,8 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
  onClick={() => setColPresetId(p.id)}
  className={`text-start px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
  colPresetId === p.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#007AFF]/65'
  }`}
  >
                       {isFa ? p.labelFa : p.labelEn}
@@ -705,7 +705,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'طول محور ضعیف Ly' : 'Length Ly'}</span>
                     <span className="font-mono tabular-nums">{colLy.toFixed(1)} m</span>
                   </div>
-                  <input type="range" min={1.5} max={10.0} step={0.5} value={colLy} onChange={(e) => setColLy(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={1.5} max={10.0} step={0.5} value={colLy} onChange={(e) => setColLy(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -713,7 +713,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'طول پیچشی Lz' : 'Torsional Lz'}</span>
                     <span className="font-mono tabular-nums">{colLz.toFixed(1)} m</span>
                   </div>
-                  <input type="range" min={1.5} max={10.0} step={0.5} value={colLz} onChange={(e) => setColLz(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={1.5} max={10.0} step={0.5} value={colLz} onChange={(e) => setColLz(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -729,7 +729,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? `بار فشاری (${format === 'LRFD' ? 'Pu' : 'Pa'})` : `Load (${format === 'LRFD' ? 'Pu' : 'Pa'})`}</span>
                     <span className="font-mono tabular-nums">{colDemand} kN</span>
                   </div>
-                  <input type="range" min={100} max={3200} step={25} value={colDemand} onChange={(e) => setColDemand(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={100} max={3200} step={25} value={colDemand} onChange={(e) => setColDemand(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
               </div>
             </div>
@@ -750,7 +750,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       y1="34"
                       x2={mapColX(columnRes.slendernessLimit)}
                       y2="198"
-                      stroke="#D49A42"
+                      stroke="#007AFF"
                       strokeWidth="1.4"
                       strokeDasharray="4 3"
                     />
@@ -758,7 +758,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       x={mapColX(columnRes.slendernessLimit)}
                       y="26"
                       textAnchor="middle"
-                      className="fill-[#8C5D18] dark:fill-[#E1AE5F] text-[8.5px] font-mono font-bold"
+                      className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8.5px] font-mono font-bold"
                     >
                       4.71√(E/Fy) = {columnRes.slendernessLimit.toFixed(0)}
                     </text>
@@ -773,7 +773,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       cx={mapColX(columnRes.slendernessGov)}
                       cy={mapColY(columnRes.Fcr_MPa)}
                       r="5.5"
-                      fill="#D49A42"
+                      fill="#007AFF"
                       stroke="#173B59"
                       strokeWidth="2"
                     />
@@ -781,7 +781,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       x={Math.min(395, Math.max(92, mapColX(columnRes.slendernessGov)))}
                       y={Math.max(46, mapColY(columnRes.Fcr_MPa) - 11)}
                       textAnchor="middle"
-                      className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-mono font-bold"
+                      className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-mono font-bold"
                     >
                       (KL/r={columnRes.slendernessGov.toFixed(1)}, Fcr={columnRes.Fcr_MPa.toFixed(0)} MPa)
                     </text>
@@ -831,7 +831,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                           key={m.mode}
                           className={`p-3 rounded-xl border ${
                             gov
-                              ? 'border-[#D49A42] bg-[#D49A42]/10 dark:bg-[#D49A42]/15'
+                              ? 'border-[#007AFF] bg-[#007AFF]/10 dark:bg-[#3291FF]/15'
                               : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722]'
                           }`}
                         >
@@ -901,7 +901,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 space-y-4">
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] block">
+                <span className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF] block">
                   {isFa ? 'پروفیل تیر فولادی' : 'Steel Beam Section'}
                 </span>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -912,8 +912,8 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
  onClick={() => setBeamPresetId(b.id)}
  className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
  beamPresetId === b.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E] hover:border-[#007AFF]/65'
  }`}
  >
                       {b.name}
@@ -923,7 +923,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] block">
+                <span className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF] block">
                   {isFa ? `الگوی لنگر و ضریب گرادیان (Cb = ${activeCb.toFixed(2)})` : `Moment Gradient Pattern (Cb = ${activeCb.toFixed(2)})`}
                 </span>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -941,7 +941,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
  onClick={() => setBeamCbMode(m.id)}
  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
  beamCbMode === m.id
- ? 'bg-[#0A6CFF] text-white border-[#5AA9FF]'
+ ? 'bg-[#173B59] text-white border-[#64B5FF]'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/20 dark:border-[#243B4E]'
  }`}
  >
@@ -957,7 +957,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'طول مهارنشده Lb' : 'Unbraced Lb'}</span>
                     <span className="font-mono tabular-nums">{beamLb.toFixed(1)} m</span>
                   </div>
-                  <input type="range" min={0.5} max={10.0} step={0.25} value={beamLb} onChange={(e) => setBeamLb(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={0.5} max={10.0} step={0.25} value={beamLb} onChange={(e) => setBeamLb(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -1027,12 +1027,12 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <path d={beamCbActPath} fill="none" stroke="#173B59" strokeWidth="3" />
 
                     {/* Active Lb Point */}
-                    <circle cx={mapBeamX(beamLb)} cy={mapBeamY(beamRes.Mn_kNm)} r="5.5" fill="#D49A42" stroke="#173B59" strokeWidth="2" />
+                    <circle cx={mapBeamX(beamLb)} cy={mapBeamY(beamRes.Mn_kNm)} r="5.5" fill="#007AFF" stroke="#173B59" strokeWidth="2" />
                     <text
                       x={Math.min(392, Math.max(96, mapBeamX(beamLb)))}
                       y={Math.max(46, mapBeamY(beamRes.Mn_kNm) - 11)}
                       textAnchor="middle"
-                      className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-mono font-bold"
+                      className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-mono font-bold"
                     >
                       Lb={beamLb.toFixed(1)}m · Mn={beamRes.Mn_kNm.toFixed(0)} kN·m
                     </text>
@@ -1118,21 +1118,21 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#647783]/20 dark:border-[#243B4E]">
-                <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <span className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {isFa ? 'نوع نیروی محوری و تقاضاها' : 'Axial Regime & Member Demands'}
                 </span>
                 <div className="flex items-center gap-1 p-0.5 bg-[#F4F6F8] dark:bg-[#0B1722] rounded-lg border border-[#647783]/20 dark:border-[#243B4E]">
                   <button
  type="button"
  onClick={() => setBcAxialMode('compression')}
- className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'compression' ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'}`}
+ className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'compression' ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'}`}
  >
                     {isFa ? 'فشار + خمش' : 'Comp + Bend'}
                   </button>
                   <button
  type="button"
  onClick={() => setBcAxialMode('tension')}
- className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'tension' ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'}`}
+ className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${bcAxialMode === 'tension' ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'}`}
  >
                     {isFa ? 'کشش + خمش' : 'Tens + Bend'}
                   </button>
@@ -1161,7 +1161,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'لنگر مهارشده Mnt,x' : 'No-Sway Mnt,x'}</span>
                     <span className="font-mono tabular-nums">{bcMnt} kN·m</span>
                   </div>
-                  <input type="range" min={0} max={260} step={5} value={bcMnt} onChange={(e) => setBcMnt(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={0} max={260} step={5} value={bcMnt} onChange={(e) => setBcMnt(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -1169,7 +1169,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     <span>{isFa ? 'لنگر جانبی Mlt,x' : 'Sway Mlt,x'}</span>
                     <span className="font-mono tabular-nums">{bcMlt} kN·m</span>
                   </div>
-                  <input type="range" min={0} max={260} step={5} value={bcMlt} onChange={(e) => setBcMlt(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={0} max={260} step={5} value={bcMlt} onChange={(e) => setBcMlt(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -1230,14 +1230,14 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       strokeWidth="2.6"
                     />
                     {/* Threshold Pr/Pc = 0.20 */}
-                    <line x1={mapPmX(0)} y1={mapPmY(0.2)} x2={mapPmX(0.9)} y2={mapPmY(0.2)} stroke="#D49A42" strokeWidth="1.4" strokeDasharray="4 3" />
+                    <line x1={mapPmX(0)} y1={mapPmY(0.2)} x2={mapPmX(0.9)} y2={mapPmY(0.2)} stroke="#007AFF" strokeWidth="1.4" strokeDasharray="4 3" />
 
                     {/* Operating Point */}
                     <circle
                       cx={mapPmX(bcRes.totalMomentRatio)}
                       cy={mapPmY(bcRes.axialRatio)}
                       r="6"
-                      fill={bcRes.isAdequate ? '#D49A42' : '#DC2626'}
+                      fill={bcRes.isAdequate ? '#007AFF' : '#DC2626'}
                       stroke="#173B59"
                       strokeWidth="2"
                     />
@@ -1245,14 +1245,14 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                       x={Math.min(365, Math.max(108, mapPmX(bcRes.totalMomentRatio)))}
                       y={Math.max(42, mapPmY(bcRes.axialRatio) - 11)}
                       textAnchor="middle"
-                      className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9px] font-mono font-bold"
+                      className="fill-[#173B59] dark:fill-[#64B5FF] text-[9px] font-mono font-bold"
                     >
                       ({bcRes.totalMomentRatio.toFixed(2)}, {bcRes.axialRatio.toFixed(2)}) · {bcRes.governingEquation}
                     </text>
 
                     {/* Axis labels */}
                     <text x="50" y={mapPmY(1.0) + 3} textAnchor="end" className="fill-[#173B59] dark:fill-slate-200 text-[8.5px] font-mono font-bold">1.0</text>
-                    <text x="50" y={mapPmY(0.2) + 3} textAnchor="end" className="fill-[#8C5D18] dark:fill-[#E1AE5F] text-[8.5px] font-mono font-bold">0.2</text>
+                    <text x="50" y={mapPmY(0.2) + 3} textAnchor="end" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[8.5px] font-mono font-bold">0.2</text>
                     <text x={mapPmX(1.0)} y="220" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[8.5px] font-mono font-bold">1.0</text>
                     <text x="235" y="238" textAnchor="middle" className="fill-[#647783] dark:fill-[#94A8B6] text-[9.5px] font-semibold">
                       Mrx / Mcx + Mry / Mcy
@@ -1280,7 +1280,7 @@ export const SteelMembersDesignLab: React.FC<SteelMembersDesignLabProps> = ({
                     </div>
                     <div className="p-3 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
                       <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">{isFa ? 'شاخه حاکم AISC' : 'Governing AISC Eq.'}</div>
-                      <div className="text-base font-extrabold font-mono text-[#173B59] dark:text-[#E1AE5F] mt-0.5">{bcRes.governingEquation}</div>
+                      <div className="text-base font-extrabold font-mono text-[#173B59] dark:text-[#64B5FF] mt-0.5">{bcRes.governingEquation}</div>
                       <div className="text-[11px] font-mono text-[#647783] dark:text-[#94A8B6]">Pr/Pc = {bcRes.axialRatio.toFixed(2)}</div>
                     </div>
                     <div className={`p-3 rounded-xl border ${bcRes.isAdequate ? 'border-[#173B59]/30 bg-[#173B59]/5 dark:bg-[#173B59]/30' : 'border-rose-400 bg-rose-50 dark:bg-rose-950/30'}`}>

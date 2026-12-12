@@ -595,7 +595,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {embeddedInWorkshop
                 ? t('کارگاه ۴ · تعدیل آحاد بهای پیمان‌ها', 'Workshop 4 · Contract Price Escalation')
                 : t('آزمایشگاه تعدیل آحاد بها (Track E)', 'Track E Interactive Escalation Lab')}
@@ -618,7 +618,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
             <button
  type="button"
  onClick={onOpenCalculatorMode}
- className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 bg-[#F4F6F8]/70 dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 transition-colors cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#64B5FF]/35 bg-[#F4F6F8]/70 dark:bg-[#0B1722] text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 transition-colors cursor-pointer whitespace-nowrap"
  >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه کنترل هزینه EVM', 'EVM Cost Lab')}</span>
@@ -628,8 +628,8 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
       </div>
 
       {/* Transparent Labeled-Data Disclaimer */}
-      <div className="rounded-xl border border-[#D49A42]/35 bg-[#D49A42]/10 px-4 py-3 text-xs text-[#6B4A14] dark:text-[#F4CA85] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#986921] dark:text-[#E1AE5F]" />
+      <div className="rounded-xl border border-[#007AFF]/35 bg-[#007AFF]/10 px-4 py-3 text-xs text-[#0066D6] dark:text-[#7CC4FF] flex items-start gap-2.5">
+        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#0066D6] dark:text-[#64B5FF]" />
         <p className="leading-relaxed">
           {t(
             'تضمین اصالت مقرراتی: ساختار کاربرگ بر پایه بخشنامه پایه «۱۰۱/۱۷۳۰۷۳» ابلاغی ۱۳۸۲/۰۹/۱۵ طراحی شده است. شماره بخشنامه‌های الحاقی یا شاخص‌های رسمی منتشرنشده جعل نشده‌اند و کلیه اعداد شاخص این ابزار صراحتاً «شاخص آموزشی فرضی» هستند.',
@@ -649,7 +649,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
  onClick={() => setActiveTab(tab.id)}
  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-xs'
+ ? 'bg-[#173B59] text-white shadow-xs'
  : 'text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -668,7 +668,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
             {/* Left Zone: Contract & Base Period Selector */}
             <div className="lg:col-span-5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-4">
               <div className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#D49A42]" />
+                <Lock className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('۱) احراز قرارداد و قفل دوره مبنا', '1) Contract Model & Base Quarter Lock')}</span>
               </div>
 
@@ -700,7 +700,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
  onClick={() => setContractModel(opt.id)}
  className={`text-start px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
  contractModel === opt.id
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white font-semibold'
  : 'border-[#647783]/20 dark:border-[#243B4E] text-[#4A6170] dark:text-[#94A8B6]'
  }`}
  >
@@ -721,7 +721,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   id="esc-bid-quarter"
                   value={bidQuarterId}
                   onChange={(e) => setBidQuarterId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#D49A42]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]"
                 >
                   {QUARTER_OPTIONS.map((q) => (
                     <option key={q.id} value={q.id}>
@@ -764,7 +764,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   </>
                 ) : (
                   <>
-                    <div className="text-xs font-bold text-[#986921] dark:text-[#E1AE5F] flex items-center gap-1.5">
+                    <div className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-1.5">
                       <ShieldAlert className="w-4 h-4 shrink-0" />
                       <span>{t(`تفکیک الزامی (مبنا: ${selectedQuarter.precedingFa})`, `Strict Carve-Out Required (Base: ${selectedQuarter.precedingEn})`)}</span>
                     </div>
@@ -839,7 +839,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-semibold text-[#173B59] dark:text-white">
                   <span>{t('ضریب پیمان (K = 1 − تخفیف)', 'Contract Factor (K)')}</span>
-                  <span dir="ltr" className="font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                  <span dir="ltr" className="font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {contractK.toFixed(2)}
                   </span>
                 </div>
@@ -850,14 +850,14 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   step={0.01}
                   value={contractK}
                   onChange={(e) => setContractK(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
                 />
               </div>
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-semibold text-[#173B59] dark:text-white">
                   <span>{t('ضریب کاهنده دستورالعمل نمونه (C_adj)', 'Sample Policy Factor (C_adj)')}</span>
-                  <span dir="ltr" className="font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                  <span dir="ltr" className="font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {reductionC.toFixed(3)}
                   </span>
                 </div>
@@ -868,7 +868,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   step={0.005}
                   value={reductionC}
                   onChange={(e) => setReductionC(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
                 />
               </div>
             </div>
@@ -885,7 +885,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
               <button
  type="button"
  onClick={handleExportCsv}
- className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#64B5FF]/35 bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer whitespace-nowrap"
  >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('خروجی CSV کاربرگ تعدیل', 'Download Worksheet CSV')}</span>
@@ -896,7 +896,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
  ws4Done
  ? 'bg-emerald-600 text-white'
- : 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ : 'bg-[#173B59] hover:bg-[#1F4E75] text-white'
  }`}
  >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -937,7 +937,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   >
                     <td className="p-2.5 min-w-[190px]">
                       <div className="font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                        <span className="font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                        <span className="font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                           {r.chapterCode}
                         </span>
                         <span>·</span>
@@ -1035,7 +1035,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                       className={`p-2.5 text-end font-mono-tabular font-bold ${
                         r.lineTotalEsc < 0
                           ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-[#173B59] dark:text-[#E1AE5F]'
+                          : 'text-[#173B59] dark:text-[#64B5FF]'
                       }`}
                     >
                       {r.eligible ? r.lineTotalEsc.toFixed(2) : '0.00'}
@@ -1060,7 +1060,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   <td dir="ltr" className="p-3 text-end font-mono-tabular">
                     {worksheetComputed.totalQ2Esc.toFixed(2)}
                   </td>
-                  <td dir="ltr" className="p-3 text-end font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                  <td dir="ltr" className="p-3 text-end font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {worksheetComputed.grandEsc.toFixed(2)}
                   </td>
                 </tr>
@@ -1086,8 +1086,8 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                 {worksheetComputed.totalQ2Esc.toFixed(2)} M-IRR
               </div>
             </div>
-            <div className="rounded-xl border border-[#D49A42]/35 bg-[#D49A42]/10 p-3.5">
-              <div className="text-[#986921] dark:text-[#E1AE5F] font-semibold">
+            <div className="rounded-xl border border-[#007AFF]/35 bg-[#007AFF]/10 p-3.5">
+              <div className="text-[#0066D6] dark:text-[#64B5FF] font-semibold">
                 {t('مجموع تعدیل تجمعی کاربرگ', 'Audited Total Cumulative Escalation')}
               </div>
               <div dir="ltr" className="text-base font-bold font-mono-tabular text-[#173B59] dark:text-white mt-0.5">
@@ -1140,7 +1140,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
  ? opt.isCorrect
  ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
  : 'border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200'
- : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                           {opt.id}. {uiLang === 'fa' ? opt.labelFa : opt.labelEn}
@@ -1178,7 +1178,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
           <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-4 flex flex-col justify-between space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#D49A42]" />
+                <TrendingUp className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('مقایسه بصری تعدیل علی‌الحساب، قطعی و سقف تأخیر غیرمجاز', 'Provisional vs. Final & Delay-Capped Reconciliation')}</span>
               </div>
               <span className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
@@ -1203,7 +1203,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                 {
                   label: uiLang === 'fa' ? 'تعدیل با شاخص قطعی دوره' : 'Final Index Uncapped',
                   val: reconCalc.eFinalRaw,
-                  color: '#D49A42',
+                  color: '#007AFF',
                   y: 102,
                 },
                 {
@@ -1285,7 +1285,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                 <div className="text-[#647783] dark:text-[#94A8B6]">
                   {t('اثر مسدودسازی شاخص در تأخیر غیرمجاز', 'Unexcused Delay Withholding Impact')}
                 </div>
-                <div dir="ltr" className="text-base font-bold font-mono-tabular text-[#173B59] dark:text-[#E1AE5F] mt-0.5">
+                <div dir="ltr" className="text-base font-bold font-mono-tabular text-[#173B59] dark:text-[#64B5FF] mt-0.5">
                   {reconCalc.delayWithheld.toFixed(2)} M-IRR
                 </div>
                 <div className="text-[11px] text-[#647783] dark:text-[#94A8B6] mt-0.5">
@@ -1300,7 +1300,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
           {/* Right Zone: Interactive Sliders */}
           <div className="lg:col-span-5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-4">
             <div className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-[#D49A42]" />
+              <FileSpreadsheet className="w-4 h-4 text-[#007AFF]" />
               <span>{t('تنظیم متغیرهای شبیه‌ساز تسویه', 'Reconciliation Controls')}</span>
             </div>
 
@@ -1317,7 +1317,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   step={250}
                   value={simBaseWork}
                   onChange={(e) => setSimBaseWork(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
                 />
               </div>
 
@@ -1333,7 +1333,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   step={5}
                   value={simI0}
                   onChange={(e) => setSimI0(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
                 />
               </div>
 
@@ -1349,7 +1349,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   step={2}
                   value={simIProv}
                   onChange={(e) => setSimIProv(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
                 />
               </div>
 
@@ -1365,7 +1365,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
                   step={2}
                   value={simIFinal}
                   onChange={(e) => setSimIFinal(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
                 />
               </div>
 
@@ -1379,7 +1379,7 @@ export const ConstructionEscalationLab: React.FC<ConstructionEscalationLabProps>
  onClick={() => setSimDelayState('authorized')}
  className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
  simDelayState === 'authorized'
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
  : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#B9C8D3]'
  }`}
  >

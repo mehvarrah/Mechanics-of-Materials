@@ -816,9 +816,9 @@ export const CantileverVideoReplica: React.FC<CantileverVideoReplicaProps> = ({
                   stroke="#10b981"
                   strokeWidth="2.2"
                 />
-                <line x1="90" y1="68" x2="188" y2="68" stroke="#fbbf24" strokeWidth="2.4" />
-                <polygon points="196,68 186,63 186,73" fill="#fbbf24" />
-                <text x="202" y="64" fontSize="10.5" fontWeight="700" fill="#fbbf24">τ_max at Neutral Axis</text>
+                <line x1="90" y1="68" x2="188" y2="68" stroke="#64B5FF" strokeWidth="2.4" />
+                <polygon points="196,68 186,63 186,73" fill="#64B5FF" />
+                <text x="202" y="64" fontSize="10.5" fontWeight="700" fill="#64B5FF">τ_max at Neutral Axis</text>
                 <text x="102" y="18" fontSize="10" fill="#94a3b8">τ = 0 at Surfaces</text>
                 <text x="102" y="128" fontSize="10" fill="#94a3b8">τ = 0 at Surfaces</text>
               </svg>

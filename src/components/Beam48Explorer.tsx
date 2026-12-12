@@ -628,7 +628,7 @@ export const Beam48Explorer: React.FC<Beam48ExplorerProps> = ({ langMode }) => {
  setProbeX(null);
  setActiveKeyIdx((i) => Math.min(solved.keyPoints.length - 1, i + 1));
  }}
- className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white disabled:opacity-40 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white disabled:opacity-40 cursor-pointer"
  >
                 {uiLang === 'fa' ? 'نقطه کلیدی بعدی' : 'Next Point'}
               </button>

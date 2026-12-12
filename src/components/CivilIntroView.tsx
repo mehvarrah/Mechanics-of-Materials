@@ -121,7 +121,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       {/* Breadcrumb & Quick Actions */}
       <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="uni-kicker flex items-center gap-2">
-          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
+          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer">
             {uiLang === 'fa' ? 'خانه دانشگاه' : 'University Home'}
           </button>
           <span aria-hidden="true">/</span>
@@ -134,7 +134,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
  size="md"
  material="tinted"
  onClick={() => onOpenFaculty('fac01')}
- className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
           <span>{t('شروع دانشکده ۱ (استاتیک و مصالح)', 'Start Faculty 1 (Statics & Materials)')}</span>
           {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
@@ -144,8 +144,8 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
       {/* Hero Narrative for High-School Graduates */}
       <section className="uni-panel p-5 sm:p-8 space-y-6">
         <div className="space-y-3 max-w-4xl">
-          <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
-            <GraduationCap className="w-4 h-4 text-[#D49A42]" />
+          <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#64B5FF]">
+            <GraduationCap className="w-4 h-4 text-[#007AFF]" />
             <span>
               {t(
                 'پیش‌فصل ورودی · راهنمای کامل برای دانشجویی که تازه از دبیرستان وارد شده است',
@@ -305,7 +305,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
  onClick={() => setSoilType('soft_clay')}
  className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
  soilType === 'soft_clay'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-600 text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] border-amber-600 text-white'
  : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
  }`}
  >
@@ -330,7 +330,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                 y="212"
                 width="460"
                 height="58"
-                fill={soilType === 'rock' ? '#475569' : '#B45309'}
+                fill={soilType === 'rock' ? '#475569' : '#0066D6'}
                 fillOpacity="0.22"
               />
               <line x1="20" y1="212" x2="440" y2="212" stroke="#64748B" strokeWidth="2.5" />
@@ -341,7 +341,7 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                   <rect x="148" y="218" width="12" height="44" fill="#64748B" rx="2" />
                   <rect x="224" y="218" width="12" height="44" fill="#64748B" rx="2" />
                   <rect x="300" y="218" width="12" height="44" fill="#64748B" rx="2" />
-                  <text x="382" y="246" fontSize="10" fontWeight="700" fill="#D97706">
+                  <text x="382" y="246" fontSize="10" fontWeight="700" fill="#007AFF">
                     Deep Piles
                   </text>
                 </g>
@@ -585,17 +585,17 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
  key={fac.id}
  type="button"
  onClick={() => onOpenFaculty(fac.id)}
- className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60/80 dark:hover:border-[#5AA9FF]/60/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
+ className="group relative overflow-hidden text-start rounded-2xl border border-[#647783]/22 dark:border-[#243B4E] hover:border-[#007AFF]/65/80 dark:hover:border-[#64B5FF]/60/75 bg-white dark:bg-[#0D1C29] p-4 sm:p-5 flex items-start justify-between gap-3.5 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,39,59,0.18)] dark:hover:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.48)] cursor-pointer motion-reduce:transform-none"
  >
                 <FacultyCardHoverChrome isRtl={isRtlCard} />
 
                 <div className="relative z-10 flex items-start gap-3 min-w-0">
                   <FacultyEmblemBadge facultyId={fac.id} size="sm" className="mt-0.5" />
                   <div className="space-y-1 min-w-0">
-                    <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <div className="text-[11px] font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {String(fac.num).padStart(2, '0')} · {fac.code}
                     </div>
-                    <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#E1AE5F] transition-colors">
+                    <div className="text-sm font-bold text-[#173B59] dark:text-white group-hover:text-[#1F4E75] dark:group-hover:text-[#64B5FF] transition-colors">
                       {langMode === 'en' ? fac.titleEn : fac.titleFa}
                     </div>
                     <p className="text-xs text-[#1A242D]/78 dark:text-[#CBD6DF] leading-relaxed">
@@ -604,12 +604,12 @@ export const CivilIntroView: React.FC<CivilIntroViewProps> = ({
                   </div>
                 </div>
 
-                <span className="relative z-10 shrink-0 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] mt-1 inline-flex items-center gap-1 whitespace-nowrap">
+                <span className="relative z-10 shrink-0 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] mt-1 inline-flex items-center gap-1 whitespace-nowrap">
                   <span>{uiLang === 'fa' ? 'ورود' : 'Open'}</span>
                   {isRtlCard ? (
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#D49A42] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#007AFF] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none" />
                   ) : (
-                    <ArrowRight className="w-3.5 h-3.5 text-[#D49A42] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#007AFF] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
                   )}
                 </span>
               </button>

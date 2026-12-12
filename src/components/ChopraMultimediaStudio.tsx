@@ -239,7 +239,7 @@ const InteractiveEngineeringChart: React.FC<{
                 y1={padT}
                 x2={mapX(chart.markerX)}
                 y2={padT + plotH}
-                stroke="#f59e0b"
+                stroke="#007AFF"
                 strokeWidth="1.6"
                 strokeDasharray="4 3"
               />
@@ -563,7 +563,7 @@ const Chopra2DLiveCanvas: React.FC<{
 
         // Restoring & inertial force arrows
         if (Math.abs(u) > 6) {
-          drawArrow(cx + u, roofY - 32, cx + u - Math.sign(u) * Math.min(58, Math.abs(u)), roofY - 32, '#f59e0b', 'fS');
+          drawArrow(cx + u, roofY - 32, cx + u - Math.sign(u) * Math.min(58, Math.abs(u)), roofY - 32, '#007AFF', 'fS');
         }
       } else if (scenarioId === 'continuous_fem_tower') {
         const mode = Math.max(1, Math.min(3, Math.round(p.beamMode)));
@@ -637,7 +637,7 @@ const Chopra2DLiveCanvas: React.FC<{
           for (let f = 1; f <= 4; f++) {
             const curX = baseX + ug + uBase + topU * (f / 4);
             const curY = baseY - f * stH;
-            ctx.strokeStyle = isolated ? '#10b981' : '#f59e0b';
+            ctx.strokeStyle = isolated ? '#10b981' : '#007AFF';
             ctx.lineWidth = 2.6;
             [-wB / 2, wB / 2].forEach((ox) => {
               ctx.beginPath();
@@ -645,7 +645,7 @@ const Chopra2DLiveCanvas: React.FC<{
               ctx.lineTo(curX + ox, curY);
               ctx.stroke();
             });
-            ctx.fillStyle = isolated ? '#059669' : '#d97706';
+            ctx.fillStyle = isolated ? '#059669' : '#007AFF';
             ctx.fillRect(curX - wB / 2 - 4, curY - 6, wB + 8, 8);
             prevX = curX;
             prevY = curY;

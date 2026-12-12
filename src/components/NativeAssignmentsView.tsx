@@ -321,7 +321,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
       <UniversityPageHeader
         breadcrumb={
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
+            <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer">
               {uiLang === 'fa' ? 'خانه' : 'Home'}
             </button>
             <span aria-hidden="true">/</span>
@@ -362,7 +362,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                 className="uni-panel p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <div className="uni-kicker font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="uni-kicker font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {uiLang === 'fa' ? `هفته ${wk.week} · ${FA_CHAPTERS[wk.chId]}` : `Week ${wk.week} · ${ch.title}`}
                   </div>
                   <h2 className="uni-h3">
@@ -384,10 +384,10 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
  className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
  done
  ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
- : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#0A6CFF]/60'
+ : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#E6EDF3] hover:border-[#007AFF]/65'
  }`}
  >
-                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3 h-3 text-[#D49A42]" />}
+                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3 h-3 text-[#007AFF]" />}
                         <span className="truncate max-w-[180px]">{getModTitle(ch.id, m, mIdx)}</span>
                       </button>
                     );
@@ -441,7 +441,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
  key={item.key}
  type="button"
  onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
- className="ios-tab-press text-start uni-panel hover:border-[#0A6CFF]/60 p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+ className="ios-tab-press text-start uni-panel hover:border-[#007AFF]/65 p-4 flex items-center justify-between gap-3 cursor-pointer transition-colors"
  >
                   <div className="min-w-0 space-y-1">
                     <div className="uni-kicker">
@@ -453,7 +453,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
                     {done && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
-                    <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#D49A42] text-[#0F273B]">
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#007AFF] text-white">
                       {uiLang === 'fa' ? 'حل تعاملی' : 'Solve'}
                     </span>
                   </div>
@@ -474,10 +474,10 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
  key={item.key}
  type="button"
  onClick={() => onOpenModule(item.chId, item.movie, item.idx, 3)}
- className="ios-tab-press text-start uni-panel hover:border-[#0A6CFF]/60 p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
+ className="ios-tab-press text-start uni-panel hover:border-[#007AFF]/65 p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer transition-colors"
  >
                 <div className="min-w-0 space-y-1">
-                  <div className="uni-kicker font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="uni-kicker font-semibold text-[#173B59] dark:text-[#64B5FF]">
                     {item.isGame ? (uiLang === 'fa' ? 'بازی آموزشی' : 'Engineering Game') : uiLang === 'fa' ? 'چک‌پوینت مفهومی' : 'Concept Checkpoint'} ·{' '}
                     {langMode === 'en' ? item.chTitleEn : item.chTitleFa}
                   </div>
@@ -504,7 +504,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
           <div className="uni-panel p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#FAF0DC] dark:bg-[#D49A42]/15 text-[#986921] dark:text-[#E1AE5F] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#E5F2FF] dark:bg-[#3291FF]/15 text-[#0066D6] dark:text-[#64B5FF] flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
@@ -532,7 +532,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
  tint={0.35}
  onClick={() => handleResetExam()}
  >
-                  <RefreshCw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                   <span>{uiLang === 'fa' ? 'تست جدید' : 'New Test'}</span>
                 </UniversityGlassButton>
 
@@ -541,7 +541,7 @@ export const NativeAssignmentsView: React.FC<NativeAssignmentsViewProps> = ({
  size="md"
  material="tinted"
  onClick={handleGradeExam}
- className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
                     {uiLang === 'fa' ? 'ثبت و صدور کارنامه' : 'Grade & Report Card'}
                   </UniversityGlassButton>

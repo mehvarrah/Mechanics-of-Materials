@@ -29,8 +29,8 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
         <line x1="85" y1="185" x2="185" y2="75" stroke="#dc2626" strokeWidth="3" strokeDasharray="6 3" />
         {/* Hypocenter & Epicenter */}
         <circle cx="112" cy="155" r="7" fill="#dc2626" />
-        <circle cx="112" cy="75" r="5" fill="#d97706" />
-        <line x1="112" y1="155" x2="112" y2="75" stroke="#d97706" strokeWidth="1.5" strokeDasharray="3 3" />
+        <circle cx="112" cy="75" r="5" fill="#007AFF" />
+        <line x1="112" y1="155" x2="112" y2="75" stroke="#007AFF" strokeWidth="1.5" strokeDasharray="3 3" />
         {/* Wavefronts */}
         {[35, 62, 92, 125].map((r, i) => (
           <path
@@ -178,7 +178,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
         {/* CM and CR */}
         <circle cx="190" cy="105" r="6" fill="#0284c7" />
         <circle cx="242" cy="105" r="6" fill="#dc2626" />
-        <line x1="190" y1="105" x2="242" y2="105" stroke="#d97706" strokeWidth="2.5" />
+        <line x1="190" y1="105" x2="242" y2="105" stroke="#007AFF" strokeWidth="2.5" />
         {/* Story shear arrow */}
         <line x1="190" y1="22" x2="190" y2="42" stroke="#0d9488" strokeWidth="3" />
         <polygon points="190,45 184,35 196,35" fill="#0d9488" />
@@ -203,8 +203,8 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
         {/* Left: Isolated building */}
         <rect x="35" y="40" width="90" height="100" fill="#334155" rx="3" />
         {/* LRB bearings */}
-        <rect x="42" y="142" width="22" height="14" fill="#d97706" stroke="#1e293b" strokeWidth="1.5" />
-        <rect x="96" y="142" width="22" height="14" fill="#d97706" stroke="#1e293b" strokeWidth="1.5" />
+        <rect x="42" y="142" width="22" height="14" fill="#007AFF" stroke="#1e293b" strokeWidth="1.5" />
+        <rect x="96" y="142" width="22" height="14" fill="#007AFF" stroke="#1e293b" strokeWidth="1.5" />
         <line x1="25" y1="158" x2="135" y2="158" stroke="#0f172a" strokeWidth="3" />
         <text x="80" y="94" textAnchor="middle" className="fill-white text-[10px] font-bold">Rigid Superstructure</text>
         <text x="80" y="176" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[9px] font-bold">LRB Isolators</text>
@@ -241,7 +241,7 @@ export const SeismicDiagram: React.FC<SeismicDiagramProps> = ({
         </React.Fragment>
       ))}
       {[75, 210, 345].map((cx) => (
-        <circle key={cx} cx={cx} cy="162" r="5.5" fill="#d97706" />
+        <circle key={cx} cx={cx} cy="162" r="5.5" fill="#007AFF" />
       ))}
       <text x="210" y="25" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[10px] font-bold">
         Beam Plastic Hinges (SCWB: ΣMc ≥ 1.2 ΣMb)

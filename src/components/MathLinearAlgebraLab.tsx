@@ -129,7 +129,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#173B59] text-[#E1AE5F] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#173B59] text-[#64B5FF] flex items-center justify-center shrink-0">
             <FlaskConical className="w-5 h-5" />
           </div>
           <div>
@@ -180,8 +180,8 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
  onClick={() => setTab(item.id)}
  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
  tab === item.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
             {uiLang === 'fa' ? item.fa : item.en}
@@ -206,7 +206,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
  onClick={() => applyPreset(p.id)}
  className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold border cursor-pointer transition-colors ${
  presetId === p.id
- ? 'bg-[#0A6CFF]/12 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
+ ? 'bg-[#173B59]/12 border-[#007AFF] text-[#173B59] dark:text-[#64B5FF]'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -219,7 +219,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
             {/* Controls */}
             <div className="lg:col-span-5 space-y-3 rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <span className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('درایه‌های ماتریس A (۲×۲)', 'Matrix A Entries (2×2)')}
                 </span>
                 <button
@@ -242,7 +242,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                   <div key={entry.label} className="space-y-1">
                     <div className="flex justify-between text-[11px] font-mono-tabular text-slate-600 dark:text-slate-300">
                       <span>{entry.label}</span>
-                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">{entry.val.toFixed(2)}</span>
+                      <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">{entry.val.toFixed(2)}</span>
                     </div>
                     <input
                       type="range"
@@ -270,7 +270,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                     step={0.1}
                     value={vx}
                     onChange={(e) => setVx(parseFloat(e.target.value))}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -285,7 +285,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                     step={0.1}
                     value={vy}
                     onChange={(e) => setVy(parseFloat(e.target.value))}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </div>
               </div>
@@ -296,7 +296,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                   <div
                     dir="ltr"
                     className={`font-mono-tabular font-extrabold text-sm ${
-                      matAnalysis.isInvertible ? 'text-[#173B59] dark:text-[#E1AE5F]' : 'text-rose-600 dark:text-rose-400'
+                      matAnalysis.isInvertible ? 'text-[#173B59] dark:text-[#64B5FF]' : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
                     det(A) = {matAnalysis.det.toFixed(3)}
@@ -347,7 +347,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#173B59" />
                   </marker>
                   <marker id="laArrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D49A42" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#007AFF" />
                   </marker>
                   <marker id="laArrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
@@ -421,11 +421,11 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                   y1={mapY(0)}
                   x2={mapX(vx)}
                   y2={mapY(vy)}
-                  stroke="#D49A42"
+                  stroke="#007AFF"
                   strokeWidth="2.4"
                   markerEnd="url(#laArrGold)"
                 />
-                <text x={mapX(vx) + 6} y={mapY(vy) - 4} fill="#B45309" fontSize="11" fontWeight="700">
+                <text x={mapX(vx) + 6} y={mapY(vy) - 4} fill="#0066D6" fontSize="11" fontWeight="700">
                   v
                 </text>
 
@@ -487,7 +487,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
 
           {showSteps && (
             <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs">
-              <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {t('حل گام‌به‌گام دستگاه Ax = b و مقادیر تکین:', 'Step-by-Step Linear System Ax = b & Singular Values:')}
               </div>
               <div className="overflow-x-auto">
@@ -502,7 +502,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                 />
               </div>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                <HelpCircle className="w-3.5 h-3.5 inline-block me-1 text-[#D49A42]" />
+                <HelpCircle className="w-3.5 h-3.5 inline-block me-1 text-[#007AFF]" />
                 {t(
                   'پرسش راهنما: سناریوی «مکانیزم ناپایدار» را انتخاب کنید و ببینید چرا متوازی‌الاضلاع به یک خط تک‌بعدی فرو می‌پاشد و بردار v=(1,1) دقیقاً به صفر نگاشت می‌شود (Av = 0).',
                   'Guiding question: Select the Singular Mechanism preset and watch the unit square collapse onto a 1D line while v=(1,1) maps straight to zero!'
@@ -525,7 +525,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
  onClick={() => setEigenSubMode('building_2dof')}
  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
  eigenSubMode === 'building_2dof'
- ? 'bg-[#0A6CFF]/12 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
+ ? 'bg-[#173B59]/12 border-[#007AFF] text-[#173B59] dark:text-[#64B5FF]'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -536,7 +536,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
  onClick={() => setEigenSubMode('principal_stress')}
  className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
  eigenSubMode === 'principal_stress'
- ? 'bg-[#0A6CFF]/12 border-[#D49A42] text-[#173B59] dark:text-[#E1AE5F]'
+ ? 'bg-[#173B59]/12 border-[#007AFF] text-[#173B59] dark:text-[#64B5FF]'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -549,7 +549,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                 <button
  type="button"
  onClick={() => setPlaying((p) => !p)}
- className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A6CFF] text-white cursor-pointer"
+ className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] text-white cursor-pointer"
  >
                   {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{playing ? t('توقف', 'Pause') : t('پخش مود', 'Play Mode')}</span>
@@ -584,7 +584,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
  onClick={() => setActiveMode(md)}
  className={`flex-1 py-2 rounded-lg text-xs font-bold border cursor-pointer ${
  activeMode === md
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -605,7 +605,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                     <div key={s.label} className="space-y-1">
                       <div className="flex justify-between text-[11px] font-mono-tabular text-slate-600 dark:text-slate-300">
                         <span>{s.label}</span>
-                        <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">{s.val}</span>
+                        <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">{s.val}</span>
                       </div>
                       <input
                         type="range"
@@ -623,7 +623,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                   <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 p-2.5">
                     <div className="text-[11px] text-slate-500">{t('مود ۱ (پایه)', 'Mode 1')}</div>
-                    <div dir="ltr" className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <div dir="ltr" className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                       T₁ = {modalRes.period1Sec.toFixed(3)} s ({modalRes.freq1Hz.toFixed(2)} Hz)
                     </div>
                     <div dir="ltr" className="font-mono-tabular text-[11px] text-slate-600 dark:text-slate-300">
@@ -708,7 +708,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                           width={halfW * 2 + 20}
                           height={14}
                           rx={4}
-                          fill="#D49A42"
+                          fill="#007AFF"
                         />
                         <text x={210 + dx2} y={y2 + 3} textAnchor="middle" fill="#122333" fontSize="10" fontWeight="800">
                           m₂ = {m2} t
@@ -749,7 +749,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
             /* 2D Symmetric Principal Stress Eigenproblem */
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               <div className="lg:col-span-5 space-y-3 rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-4">
-                <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('مؤلفه‌های تانسور تنش صفحه‌ای (MPa · داده آموزشی فرضی)', 'Plane Stress Tensor Components (MPa · Hypothetical)')}
                 </div>
                 {[
@@ -760,7 +760,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                   <div key={s.label} className="space-y-1" dir="ltr">
                     <div className="flex justify-between text-[11px] font-mono-tabular">
                       <span>{s.label}</span>
-                      <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">{s.val} MPa</span>
+                      <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">{s.val} MPa</span>
                     </div>
                     <input
                       type="range"
@@ -777,7 +777,7 @@ export const MathLinearAlgebraLab: React.FC<MathLinearAlgebraLabProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-xs pt-1" dir="ltr">
                   <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 p-2.5">
                     <div className="text-[11px] text-slate-500">σ₁ (λ₁)</div>
-                    <div className="font-mono-tabular font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+                    <div className="font-mono-tabular font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                       {stressRes.sigma1.toFixed(2)} MPa
                     </div>
                   </div>

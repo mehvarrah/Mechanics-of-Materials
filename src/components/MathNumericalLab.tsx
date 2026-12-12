@@ -232,8 +232,8 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
       {/* Top Header & Lab Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
-            <FlaskConical className="w-4 h-4 text-[#D49A42]" />
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
+            <FlaskConical className="w-4 h-4 text-[#007AFF]" />
             <span>
               {t(
                 'آزمایشگاه‌های مجازی ۹ و ۱۰ · محاسبات عددی و تحلیل خطا (مسیرهای G و J)',
@@ -256,7 +256,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
  onClick={() => setActiveTab('ode_numeric_lab')}
  className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
  activeTab === 'ode_numeric_lab'
- ? 'bg-[#0A6CFF] text-white shadow-xs'
+ ? 'bg-[#173B59] text-white shadow-xs'
  : 'text-slate-700 dark:text-slate-300 hover:text-[#173B59]'
  }`}
  >
@@ -268,7 +268,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
  onClick={() => setActiveTab('numeric_error_lab')}
  className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
  activeTab === 'numeric_error_lab'
- ? 'bg-[#0A6CFF] text-white shadow-xs'
+ ? 'bg-[#173B59] text-white shadow-xs'
  : 'text-slate-700 dark:text-slate-300 hover:text-[#173B59]'
  }`}
  >
@@ -304,7 +304,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
  onClick={() => handleSelectPreset(p.id)}
  className={`text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
  selected
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF]/[0.05] dark:bg-[#0A6CFF]/25'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59]/[0.05] dark:bg-[#1F4E75]/25'
  : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] hover:border-slate-300'
  }`}
  >
@@ -423,7 +423,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                     strokeDasharray="5 3"
                   />
                   {showHeun && (
-                    <path d={odeChart.heunPath} fill="none" stroke="#D97706" strokeWidth="1.8" />
+                    <path d={odeChart.heunPath} fill="none" stroke="#007AFF" strokeWidth="1.8" />
                   )}
                   <path d={odeChart.rk4Path} fill="none" stroke="#0D9488" strokeWidth="2.2" />
 
@@ -551,7 +551,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                     <span className="font-medium text-slate-700 dark:text-slate-300">
                       {t('اندازه گام زمانی h', 'Step Size h')}
                     </span>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {odeComp.h.toFixed(2)} {uiLang === 'fa' ? currentPreset.tUnitFa : currentPreset.tUnitEn} ({odeComp.stepsCount} {t('گام', 'steps')})
                     </span>
                   </div>
@@ -571,7 +571,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                     <span className="font-medium text-slate-700 dark:text-slate-300">
                       {t('نرخ واکنش/افت k', 'Decay / Relaxation Rate k')}
                     </span>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {odeK.toFixed(1)}
                     </span>
                   </div>
@@ -591,7 +591,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                     <span className="font-medium text-slate-700 dark:text-slate-300">
                       {t('مقدار اولیه y(0)', 'Initial Value y(0)')}
                     </span>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {odeY0.toFixed(1)} {uiLang === 'fa' ? currentPreset.yUnitFa : currentPreset.yUnitEn}
                     </span>
                   </div>
@@ -652,7 +652,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
 
               {/* Guiding Question */}
               <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F] inline-flex items-center gap-1.5">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF] inline-flex items-center gap-1.5">
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>{t('پرسش هدایتگر آزمایش', 'Guided Experiment Prompt')}</span>
                 </div>
@@ -764,7 +764,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                 />
 
                 {/* Forward & Central Error Curves */}
-                <path d={vCurveChart.fwdPath} fill="none" stroke="#D97706" strokeWidth="2" />
+                <path d={vCurveChart.fwdPath} fill="none" stroke="#007AFF" strokeWidth="2" />
                 <path d={vCurveChart.cenPath} fill="none" stroke="#0D9488" strokeWidth="2.4" />
 
                 {/* Selected h cursor */}
@@ -776,7 +776,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                   stroke="#173B59"
                   strokeWidth="1.5"
                 />
-                <circle cx={vCurveChart.selectedX} cy={vCurveChart.selectedForwardY} r="4" fill="#D97706" />
+                <circle cx={vCurveChart.selectedX} cy={vCurveChart.selectedForwardY} r="4" fill="#007AFF" />
                 <circle cx={vCurveChart.selectedX} cy={vCurveChart.selectedCentralY} r="4.5" fill="#0D9488" />
 
                 {/* X ticks */}
@@ -812,7 +812,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                   <span className="font-medium text-slate-700 dark:text-slate-300">
                     {t('توان لگاریتمی گام log₁₀(h)', 'Step Exponent log₁₀(h)')}
                   </span>
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     h = 10^({log10H.toFixed(1)})
                   </span>
                 </div>
@@ -832,7 +832,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                   <span className="font-medium text-slate-700 dark:text-slate-300">
                     {t('ارقام معنی‌دار شبیه‌سازی‌شده', 'Simulated Significant Digits')}
                   </span>
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {sigDigits >= 16 ? t('۱۶ رقم (Double)', '16 digits (Double)') : `${sigDigits} ${t('رقم', 'digits')}`}
                   </span>
                 </div>
@@ -862,7 +862,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-500">{t('گام بهینه مرکزی h*', 'Optimal Central h*')}</div>
-                  <div className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {fmtSci(fdAnalysis.optimalHCentral)}
                   </div>
                 </div>
@@ -884,7 +884,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
-                <Cpu className="w-4 h-4 text-[#D49A42]" />
+                <Cpu className="w-4 h-4 text-[#007AFF]" />
                 <span>
                   {t(
                     'بخش ب: بدشرطی ماتریس سختی سازه (دو فنر متوالی با نسبت سختی k₁/k₂)',
@@ -915,7 +915,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                   <span className="font-medium text-slate-700 dark:text-slate-300">
                     {t('نسبت سختی k₁/k₂ (عضو صلب به عضو نرم)', 'Stiffness Ratio k₁/k₂ (Rigid vs. Soft)')}
                   </span>
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     10^{log10Ratio} ({condAnalysis.ratio.toLocaleString()}×)
                   </span>
                 </div>
@@ -935,7 +935,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
                   <span className="font-medium text-slate-700 dark:text-slate-300">
                     {t('اختلال کوچک بار ورودی δF/F (%)', 'Tiny Load Perturbation δF/F (%)')}
                   </span>
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {perturbPct.toFixed(3)}%
                   </span>
                 </div>
@@ -954,7 +954,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
               <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-3">
                 <div className="text-[11px] text-slate-500">{t('عدد شرطی κ₂(K)', 'Condition Number κ₂(K)')}</div>
-                <div className="text-sm font-bold font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="text-sm font-bold font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">
                   {fmtSci(condAnalysis.conditionNumber)}
                 </div>
               </div>
@@ -986,7 +986,7 @@ export const MathNumericalLab: React.FC<MathNumericalLabProps> = ({
         <button
  type="button"
  onClick={() => setShowSteps((s) => !s)}
- className="inline-flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer hover:underline"
+ className="inline-flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-[#64B5FF] cursor-pointer hover:underline"
  >
           {showSteps ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           <span>

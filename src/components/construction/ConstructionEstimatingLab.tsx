@@ -423,7 +423,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {embeddedInWorkshop
                 ? t('کارگاه ۳ و آزمایشگاه برآورد و تجزیه‌بها', 'Workshop 3 & Estimating Studio')
                 : t('آزمایشگاه برآورد، تجزیه‌بها و تحلیل ریسک (Track C)', 'Track C Cost Estimating & Unit-Rate Lab')}
@@ -462,7 +462,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
             <button
  type="button"
  onClick={onOpenCalculatorMode}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors"
  >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه محاسباتی ساخت', 'Open Construction Lab')}</span>
@@ -510,7 +510,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-[#4A6170] dark:text-[#B9C8D3] hover:bg-white/70 dark:hover:bg-[#122333]'
  }`}
  >
@@ -530,7 +530,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
               <span className="font-semibold text-[#173B59] dark:text-white">
                 {t('مخروط دقت AACE RP 18R-97 (کلاس ۵ تا ۱)', 'AACE RP 18R-97 Accuracy Funnel (Classes 5 → 1)')}
               </span>
-              <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F]">
+              <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                 {t(`کلاس فعال: ${activeAace.cls}`, `Active: Class ${activeAace.cls}`)}
               </span>
             </div>
@@ -557,9 +557,9 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                       width="44"
                       height={barH}
                       rx="6"
-                      fill={isCur ? '#D49A42' : '#173B59'}
+                      fill={isCur ? '#007AFF' : '#173B59'}
                       fillOpacity={isCur ? 0.9 : 0.25}
-                      stroke={isCur ? '#986921' : '#647783'}
+                      stroke={isCur ? '#0066D6' : '#647783'}
                       strokeWidth={isCur ? 2 : 1}
                     />
                     <text
@@ -568,7 +568,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                       textAnchor="middle"
                       fontSize="9.5"
                       fontWeight="bold"
-                      fill={isCur ? '#986921' : '#647783'}
+                      fill={isCur ? '#0066D6' : '#647783'}
                     >
                       +{sp.highMax}%
                     </text>
@@ -578,7 +578,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                       textAnchor="middle"
                       fontSize="9.5"
                       fontWeight="bold"
-                      fill={isCur ? '#986921' : '#647783'}
+                      fill={isCur ? '#0066D6' : '#647783'}
                     >
                       {sp.lowMin}%
                     </text>
@@ -642,7 +642,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 <span className="font-semibold text-[#173B59] dark:text-white">
                   {t('درصد تکمیل نقشه‌ها و تعریف پروژه', 'Engineering Definition Maturity')}
                 </span>
-                <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F]">{definitionPct}%</span>
+                <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">{definitionPct}%</span>
               </div>
               <input
                 type="range"
@@ -651,7 +651,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 step={1}
                 value={definitionPct}
                 onChange={(e) => setDefinitionPct(Number(e.target.value))}
-                className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
               />
             </label>
 
@@ -671,7 +671,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 step={5000}
                 value={ownerEstimate}
                 onChange={(e) => setOwnerEstimate(Number(e.target.value))}
-                className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
               />
             </label>
 
@@ -691,7 +691,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 step={1000}
                 value={contractorBid}
                 onChange={(e) => setContractorBid(Number(e.target.value))}
-                className="w-full accent-[#173B59] dark:accent-[#D49A42] cursor-pointer"
+                className="w-full accent-[#173B59] dark:accent-[#007AFF] cursor-pointer"
               />
             </label>
 
@@ -715,7 +715,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
  onClick={() => applyPreset('concrete_col')}
  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
  presetMode === 'concrete_col'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
  }`}
  >
@@ -726,7 +726,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
  onClick={() => applyPreset('earth_haul')}
  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
  presetMode === 'earth_haul'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25 dark:border-[#243B4E] text-[#4A6170] dark:text-[#B9C8D3]'
  }`}
  >
@@ -745,7 +745,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 <span className="text-xs font-semibold text-[#647783] dark:text-[#94A8B6]">
                   {t('بهای مستقیم واحد (جدول ۵ — میلیون واحد فرضی)', 'Table 5 Direct Unit Rate (Hypothetical M-units)')}
                 </span>
-                <span className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
+                <span className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">
                   {unitRateRes.direct.toFixed(2)}
                 </span>
               </div>
@@ -789,7 +789,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] p-2.5 border border-[#647783]/15 dark:border-[#243B4E]">
-                  <div className="text-[#173B59] dark:text-[#E1AE5F] font-semibold">{t('جدول ۳ · مصالح با پرت', 'Table 3 · Material + Waste')}</div>
+                  <div className="text-[#173B59] dark:text-[#64B5FF] font-semibold">{t('جدول ۳ · مصالح با پرت', 'Table 3 · Material + Waste')}</div>
                   <div className="font-mono-tabular font-bold text-sm text-[#173B59] dark:text-white mt-0.5">
                     {unitRateRes.mat.toFixed(2)} ({unitRateRes.shares.mat.toFixed(1)}%)
                   </div>
@@ -818,7 +818,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <span className="font-semibold text-[#173B59] dark:text-white">{t('اکیپ کارگر با بیمه (/hr)', 'Burdened Crew (/hr)')}</span>
                   <span className="font-mono-tabular font-bold">{crewHourlyCost.toFixed(1)}</span>
                 </div>
-                <input type="range" min={2} max={35} step={0.5} value={crewHourlyCost} onChange={(e) => setCrewHourlyCost(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                <input type="range" min={2} max={35} step={0.5} value={crewHourlyCost} onChange={(e) => setCrewHourlyCost(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
               </label>
 
               <label className="space-y-1">
@@ -826,7 +826,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <span className="font-semibold text-[#173B59] dark:text-white">{t('هزینه ماشین‌آلات (/hr)', 'Equip. Rate (/hr)')}</span>
                   <span className="font-mono-tabular font-bold">{equipHourlyCost.toFixed(1)}</span>
                 </div>
-                <input type="range" min={2} max={60} step={1} value={equipHourlyCost} onChange={(e) => setEquipHourlyCost(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                <input type="range" min={2} max={60} step={1} value={equipHourlyCost} onChange={(e) => setEquipHourlyCost(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
               </label>
 
               <label className="space-y-1">
@@ -834,7 +834,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <span className="font-semibold text-[#173B59] dark:text-white">{t('راندمان کارگاهی (دقیقه/ساعت)', 'Job Eff. (min/hr)')}</span>
                   <span className="font-mono-tabular font-bold">{efficiencyMin} min</span>
                 </div>
-                <input type="range" min={35} max={60} step={1} value={efficiencyMin} onChange={(e) => setEfficiencyMin(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                <input type="range" min={35} max={60} step={1} value={efficiencyMin} onChange={(e) => setEfficiencyMin(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
               </label>
 
               <label className="space-y-1">
@@ -842,7 +842,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <span className="font-semibold text-[#173B59] dark:text-white">{t('نرخ پایه مصالح (فرضی)', 'Base Material Rate')}</span>
                   <span className="font-mono-tabular font-bold">{matNetRate.toFixed(1)}</span>
                 </div>
-                <input type="range" min={10} max={100} step={1} value={matNetRate} onChange={(e) => setMatNetRate(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                <input type="range" min={10} max={100} step={1} value={matNetRate} onChange={(e) => setMatNetRate(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
               </label>
 
               <label className="space-y-1">
@@ -851,8 +851,8 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <span className="font-mono-tabular font-bold">{matWastePct}% · {idealHourlyOut.toFixed(1)}/hr</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <input type="range" min={0} max={15} step={1} value={matWastePct} onChange={(e) => setMatWastePct(Number(e.target.value))} aria-label="Material Waste Percent" className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
-                  <input type="range" min={1} max={15} step={0.5} value={idealHourlyOut} onChange={(e) => setIdealHourlyOut(Number(e.target.value))} aria-label="Ideal Hourly Output" className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={0} max={15} step={1} value={matWastePct} onChange={(e) => setMatWastePct(Number(e.target.value))} aria-label="Material Waste Percent" className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
+                  <input type="range" min={1} max={15} step={0.5} value={idealHourlyOut} onChange={(e) => setIdealHourlyOut(Number(e.target.value))} aria-label="Ideal Hourly Output" className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </div>
               </label>
 
@@ -861,7 +861,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <span className="font-semibold text-[#173B59] dark:text-white">{t('مسافت حمل تا کارگاه / دپو (km)', 'Haul Distance (km)')}</span>
                   <span className="font-mono-tabular font-bold">{haulDistKm} km ({haulMassTon} t × {haulTariff})</span>
                 </div>
-                <input type="range" min={1} max={30} step={1} value={haulDistKm} onChange={(e) => setHaulDistKm(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                <input type="range" min={1} max={30} step={1} value={haulDistKm} onChange={(e) => setHaulDistKm(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
               </label>
             </div>
           </div>
@@ -869,7 +869,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
           {/* Workshop 3 Audit Challenge */}
           <div className="space-y-2.5 pt-3 border-t border-[#647783]/15 dark:border-[#243B4E]">
             <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-white">
-              <ShieldAlert className="w-4 h-4 text-[#D49A42]" />
+              <ShieldAlert className="w-4 h-4 text-[#007AFF]" />
               <span>{t('چالش ممیزی کارگاه ۳: تشخیص خطای تجزیه‌بهای ارائه‌شده', 'Workshop 3 Audit Challenge: Spot Circular 96/1232579 Violations')}</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -882,7 +882,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                     key={c.id}
                     className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-3.5 space-y-2.5 text-xs"
                   >
-                    <div className="font-mono-tabular text-[11px] text-[#986921] dark:text-[#E1AE5F] font-bold">
+                    <div className="font-mono-tabular text-[11px] text-[#0066D6] dark:text-[#64B5FF] font-bold">
                       {c.code}
                     </div>
                     <div className="font-bold text-[#173B59] dark:text-white">
@@ -968,7 +968,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                   <g>
                     <rect x={30} y={42} width={xMin - 30} height={18} rx={4} fill="#e11d48" fillOpacity={0.2} />
                     <rect x={xMin} y={42} width={xBase - xMin} height={18} fill="#10b981" fillOpacity={0.28} />
-                    <rect x={xBase} y={42} width={430 - xBase} height={18} rx={4} fill="#d49a42" fillOpacity={0.22} />
+                    <rect x={xBase} y={42} width={430 - xBase} height={18} rx={4} fill="#007AFF" fillOpacity={0.22} />
 
                     <line x1={xMin} y1={28} x2={xMin} y2={76} stroke="#059669" strokeWidth={2} />
                     <text x={xMin} y={21} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#059669">
@@ -1029,7 +1029,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
  onClick={() => setContractRegime('public_130')}
  className={`px-3 py-2 rounded-lg border text-start cursor-pointer ${
  contractRegime === 'public_130'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white font-bold'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white font-bold'
  : 'border-[#647783]/25 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
  }`}
  >
@@ -1040,7 +1040,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
  onClick={() => setContractRegime('nonpublic_141')}
  className={`px-3 py-2 rounded-lg border text-start cursor-pointer ${
  contractRegime === 'nonpublic_141'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white font-bold'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white font-bold'
  : 'border-[#647783]/25 bg-white dark:bg-[#122333] text-[#173B59] dark:text-white'
  }`}
  >
@@ -1063,7 +1063,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 step={2000}
                 value={directBaseTotal}
                 onChange={(e) => setDirectBaseTotal(Number(e.target.value))}
-                className="w-full accent-[#173B59] dark:accent-[#D49A42]"
+                className="w-full accent-[#173B59] dark:accent-[#007AFF]"
               />
             </label>
 
@@ -1081,7 +1081,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 step={0.01}
                 value={proposedOverhead}
                 onChange={(e) => setProposedOverhead(Number(e.target.value))}
-                className="w-full accent-[#173B59] dark:accent-[#D49A42]"
+                className="w-full accent-[#173B59] dark:accent-[#007AFF]"
               />
             </label>
           </div>
@@ -1094,7 +1094,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
           <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-4">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-[#D49A42]" />
+                <TrendingUp className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('نمودار تورنادو رتبه‌بندی نوسان بودجه', 'Tornado Sensitivity Ranking')}</span>
               </span>
               <span className="font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
@@ -1135,7 +1135,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
               </div>
               <div className="rounded-lg bg-white dark:bg-[#122333] p-3 border border-[#647783]/15 dark:border-[#243B4E]">
                 <div className="text-[#647783] dark:text-[#94A8B6]">{t(`ذخیره ریسک ${confidenceLevel} (شیفت میانگین + Zσ)`, `${confidenceLevel} Contingency (Skew Shift + Zσ)`)}</div>
-                <div className="font-mono-tabular font-bold text-sm text-[#986921] dark:text-[#E1AE5F] mt-0.5">
+                <div className="font-mono-tabular font-bold text-sm text-[#0066D6] dark:text-[#64B5FF] mt-0.5">
                   +{tornadoRes.contingency.toFixed(0)} ({tornadoRes.contingencyPct.toFixed(1)}%)
                 </div>
                 <div className="text-[10px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
@@ -1164,7 +1164,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
  onClick={() => setConfidenceLevel(lvl)}
  className={`px-3 py-1 rounded-md border font-mono-tabular font-bold cursor-pointer ${
  confidenceLevel === lvl
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF]'
  : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
  }`}
  >
@@ -1179,7 +1179,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 <span>{t('نوسان ریسک آرماتور و فولاد %', 'Rebar Swing %')}</span>
                 <span className="font-mono-tabular font-bold">{rebarSwingPct}% (Base {rebarBase.toLocaleString()})</span>
               </div>
-              <input type="range" min={5} max={45} step={1} value={rebarSwingPct} onChange={(e) => setRebarSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+              <input type="range" min={5} max={45} step={1} value={rebarSwingPct} onChange={(e) => setRebarSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
             </label>
 
             <label className="block space-y-1">
@@ -1187,7 +1187,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 <span>{t('نوسان ریسک تأسیسات MEP و نما %', 'MEP/Envelope Swing %')}</span>
                 <span className="font-mono-tabular font-bold">{mepSwingPct}% (Base {mepBase.toLocaleString()})</span>
               </div>
-              <input type="range" min={5} max={40} step={1} value={mepSwingPct} onChange={(e) => setMepSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+              <input type="range" min={5} max={40} step={1} value={mepSwingPct} onChange={(e) => setMepSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
             </label>
 
             <label className="block space-y-1">
@@ -1195,7 +1195,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 <span>{t('نوسان ریسک بتن و سیمان %', 'Concrete Swing %')}</span>
                 <span className="font-mono-tabular font-bold">{concSwingPct}% (Base {concBase.toLocaleString()})</span>
               </div>
-              <input type="range" min={5} max={35} step={1} value={concSwingPct} onChange={(e) => setConcSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+              <input type="range" min={5} max={35} step={1} value={concSwingPct} onChange={(e) => setConcSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
             </label>
 
             <label className="block space-y-1">
@@ -1203,7 +1203,7 @@ export const ConstructionEstimatingLab: React.FC<ConstructionEstimatingLabProps>
                 <span>{t('نوسان ریسک دستمزد و راندمان %', 'Crew/Output Swing %')}</span>
                 <span className="font-mono-tabular font-bold">{laborSwingPct}% (Base {laborBase.toLocaleString()})</span>
               </div>
-              <input type="range" min={5} max={40} step={1} value={laborSwingPct} onChange={(e) => setLaborSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+              <input type="range" min={5} max={40} step={1} value={laborSwingPct} onChange={(e) => setLaborSwingPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
             </label>
           </div>
         </div>

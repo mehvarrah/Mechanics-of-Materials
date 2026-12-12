@@ -1,0 +1,190 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CHOPRA_CH01_AUDIO_CHAPTERS,
+  CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC,
+  CHOPRA_CH01_AUDIO_EPISODE,
+  CHOPRA_CH01_AUDIO_URL,
+  CHOPRA_CH01_PLAYBACK_RATES,
+  CHOPRA_CH02_AUDIO_CHAPTERS,
+  CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC,
+  CHOPRA_CH02_AUDIO_EPISODE,
+  CHOPRA_CH02_AUDIO_URL,
+  CHOPRA_CH03_AUDIO_CHAPTERS,
+  CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC,
+  CHOPRA_CH03_AUDIO_EPISODE,
+  CHOPRA_CH03_AUDIO_URL,
+  CHOPRA_CH04_AUDIO_CHAPTERS,
+  CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC,
+  CHOPRA_CH04_AUDIO_EPISODE,
+  CHOPRA_CH04_AUDIO_URL,
+  clampAudioTime,
+  computeProgressRatio,
+  formatAudioTime,
+  generateWaveformBars,
+  getActiveAudioChapter,
+  getNextPlaybackRate,
+  stepAudioTime,
+} from './chopra_ch01_audio';
+
+test('audio chapters are ordered monotonically within episode duration', () => {
+  assert.equal(CHOPRA_CH01_AUDIO_CHAPTERS.length, 7);
+  assert.equal(CHOPRA_CH01_AUDIO_CHAPTERS[0].timeSec, 0);
+  for (let i = 1; i < CHOPRA_CH01_AUDIO_CHAPTERS.length; i++) {
+    const prev = CHOPRA_CH01_AUDIO_CHAPTERS[i - 1];
+    const curr = CHOPRA_CH01_AUDIO_CHAPTERS[i];
+    assert.ok(curr.timeSec > prev.timeSec, `Chapter ${curr.id} must start after ${prev.id}`);
+    assert.ok(
+      curr.timeSec < CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC,
+      `Chapter ${curr.id} must be inside duration`
+    );
+  }
+  assert.ok(CHOPRA_CH01_AUDIO_URL.endsWith('.m4a'));
+});
+
+test('Chapter 2 audio episode catalog has 7 verified monotonic chapters within 18:09', () => {
+  assert.equal(CHOPRA_CH02_AUDIO_CHAPTERS.length, 7);
+  assert.equal(CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC, 1089);
+  assert.equal(formatAudioTime(CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC), '18:09');
+  assert.equal(CHOPRA_CH02_AUDIO_CHAPTERS[0].timeSec, 0);
+  for (let i = 1; i < CHOPRA_CH02_AUDIO_CHAPTERS.length; i++) {
+    const prev = CHOPRA_CH02_AUDIO_CHAPTERS[i - 1];
+    const curr = CHOPRA_CH02_AUDIO_CHAPTERS[i];
+    assert.ok(curr.timeSec > prev.timeSec, `Ch2 ${curr.id} must start after ${prev.id}`);
+    assert.ok(
+      curr.timeSec < CHOPRA_CH02_AUDIO_DEFAULT_DURATION_SEC,
+      `Ch2 ${curr.id} must be inside duration`
+    );
+  }
+  assert.ok(CHOPRA_CH02_AUDIO_URL.endsWith('.m4a'));
+  assert.notEqual(CHOPRA_CH01_AUDIO_EPISODE.gradientId, CHOPRA_CH02_AUDIO_EPISODE.gradientId);
+  assert.notEqual(CHOPRA_CH01_AUDIO_EPISODE.testId, CHOPRA_CH02_AUDIO_EPISODE.testId);
+
+  assert.equal(getActiveAudioChapter(0, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch1');
+  assert.equal(getActiveAudioChapter(88, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch2');
+  assert.equal(getActiveAudioChapter(277, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch3');
+  assert.equal(getActiveAudioChapter(508, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch4');
+  assert.equal(getActiveAudioChapter(617, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch5');
+  assert.equal(getActiveAudioChapter(764, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch6');
+  assert.equal(getActiveAudioChapter(935, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch7');
+  assert.equal(getActiveAudioChapter(1050, CHOPRA_CH02_AUDIO_CHAPTERS).id, 'ch7');
+});
+
+test('Chapter 3 audio episode catalog has 7 verified monotonic chapters within 17:50', () => {
+  assert.equal(CHOPRA_CH03_AUDIO_CHAPTERS.length, 7);
+  assert.equal(CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC, 1070);
+  assert.equal(formatAudioTime(CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC), '17:50');
+  assert.equal(CHOPRA_CH03_AUDIO_CHAPTERS[0].timeSec, 0);
+  for (let i = 1; i < CHOPRA_CH03_AUDIO_CHAPTERS.length; i++) {
+    const prev = CHOPRA_CH03_AUDIO_CHAPTERS[i - 1];
+    const curr = CHOPRA_CH03_AUDIO_CHAPTERS[i];
+    assert.ok(curr.timeSec > prev.timeSec, `Ch3 ${curr.id} must start after ${prev.id}`);
+    assert.ok(
+      curr.timeSec < CHOPRA_CH03_AUDIO_DEFAULT_DURATION_SEC,
+      `Ch3 ${curr.id} must be inside duration`
+    );
+  }
+  assert.ok(CHOPRA_CH03_AUDIO_URL.endsWith('.m4a'));
+  assert.notEqual(CHOPRA_CH03_AUDIO_EPISODE.gradientId, CHOPRA_CH01_AUDIO_EPISODE.gradientId);
+  assert.notEqual(CHOPRA_CH03_AUDIO_EPISODE.gradientId, CHOPRA_CH02_AUDIO_EPISODE.gradientId);
+  assert.notEqual(CHOPRA_CH03_AUDIO_EPISODE.testId, CHOPRA_CH01_AUDIO_EPISODE.testId);
+  assert.notEqual(CHOPRA_CH03_AUDIO_EPISODE.testId, CHOPRA_CH02_AUDIO_EPISODE.testId);
+
+  assert.equal(getActiveAudioChapter(0, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch1');
+  assert.equal(getActiveAudioChapter(112, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch2');
+  assert.equal(getActiveAudioChapter(230, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch3');
+  assert.equal(getActiveAudioChapter(408, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch4');
+  assert.equal(getActiveAudioChapter(545, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch5');
+  assert.equal(getActiveAudioChapter(756, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch6');
+  assert.equal(getActiveAudioChapter(886, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch7');
+  assert.equal(getActiveAudioChapter(1050, CHOPRA_CH03_AUDIO_CHAPTERS).id, 'ch7');
+});
+
+test('Chapter 4 audio episode catalog has 7 verified monotonic chapters within 14:28', () => {
+  assert.equal(CHOPRA_CH04_AUDIO_CHAPTERS.length, 7);
+  assert.equal(CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC, 868);
+  assert.equal(formatAudioTime(CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC), '14:28');
+  assert.equal(CHOPRA_CH04_AUDIO_CHAPTERS[0].timeSec, 0);
+  for (let i = 1; i < CHOPRA_CH04_AUDIO_CHAPTERS.length; i++) {
+    const prev = CHOPRA_CH04_AUDIO_CHAPTERS[i - 1];
+    const curr = CHOPRA_CH04_AUDIO_CHAPTERS[i];
+    assert.ok(curr.timeSec > prev.timeSec, `Ch4 ${curr.id} must start after ${prev.id}`);
+    assert.ok(
+      curr.timeSec < CHOPRA_CH04_AUDIO_DEFAULT_DURATION_SEC,
+      `Ch4 ${curr.id} must be inside duration`
+    );
+  }
+  assert.ok(CHOPRA_CH04_AUDIO_URL.endsWith('.m4a'));
+
+  const episodes = [
+    CHOPRA_CH01_AUDIO_EPISODE,
+    CHOPRA_CH02_AUDIO_EPISODE,
+    CHOPRA_CH03_AUDIO_EPISODE,
+    CHOPRA_CH04_AUDIO_EPISODE,
+  ];
+  assert.equal(new Set(episodes.map((e) => e.gradientId)).size, episodes.length);
+  assert.equal(new Set(episodes.map((e) => e.testId)).size, episodes.length);
+  assert.equal(new Set(episodes.map((e) => e.id)).size, episodes.length);
+
+  assert.equal(getActiveAudioChapter(0, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch1');
+  assert.equal(getActiveAudioChapter(96, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch2');
+  assert.equal(getActiveAudioChapter(205, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch3');
+  assert.equal(getActiveAudioChapter(328, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch4');
+  assert.equal(getActiveAudioChapter(518, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch5');
+  assert.equal(getActiveAudioChapter(639, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch6');
+  assert.equal(getActiveAudioChapter(789, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch7');
+  assert.equal(getActiveAudioChapter(850, CHOPRA_CH04_AUDIO_CHAPTERS).id, 'ch7');
+});
+
+test('formatAudioTime formats mm:ss, handles edge cases and hours', () => {
+  assert.equal(formatAudioTime(0), '00:00');
+  assert.equal(formatAudioTime(-12), '00:00');
+  assert.equal(formatAudioTime(Number.NaN), '00:00');
+  assert.equal(formatAudioTime(153), '02:33');
+  assert.equal(formatAudioTime(461.9), '07:41');
+  assert.equal(formatAudioTime(1014), '16:54');
+  assert.equal(formatAudioTime(3665), '1:01:05');
+});
+
+test('clampAudioTime and stepAudioTime stay safely within [0, duration]', () => {
+  assert.equal(clampAudioTime(-5, 1014), 0);
+  assert.equal(clampAudioTime(Number.NaN, 1014), 0);
+  assert.equal(clampAudioTime(500, 1014), 500);
+  assert.equal(clampAudioTime(2500, 1014), 1014);
+
+  assert.equal(stepAudioTime(10, -15, 1014), 0);
+  assert.equal(stepAudioTime(100, 15, 1014), 115);
+  assert.equal(stepAudioTime(1005, 15, 1014), 1014);
+});
+
+test('getActiveAudioChapter resolves exact timestamps and mid-chapter positions', () => {
+  assert.equal(getActiveAudioChapter(0).id, 'ch1');
+  assert.equal(getActiveAudioChapter(152).id, 'ch1');
+  assert.equal(getActiveAudioChapter(153).id, 'ch2');
+  assert.equal(getActiveAudioChapter(461).id, 'ch4');
+  assert.equal(getActiveAudioChapter(460.85).id, 'ch4');
+  assert.equal(getActiveAudioChapter(777).id, 'ch6');
+  assert.equal(getActiveAudioChapter(999).id, 'ch7');
+});
+
+test('getNextPlaybackRate cycles cleanly through presets', () => {
+  assert.equal(getNextPlaybackRate(1), 1.25);
+  assert.equal(getNextPlaybackRate(1.5), 2);
+  assert.equal(getNextPlaybackRate(2), CHOPRA_CH01_PLAYBACK_RATES[0]);
+  assert.equal(getNextPlaybackRate(99), CHOPRA_CH01_PLAYBACK_RATES[0]);
+});
+
+test('computeProgressRatio and generateWaveformBars produce bounded deterministic values', () => {
+  assert.equal(computeProgressRatio(0, 1014), 0);
+  assert.equal(computeProgressRatio(507, 1014), 0.5);
+  assert.equal(computeProgressRatio(1200, 1014), 1);
+  assert.equal(computeProgressRatio(50, 0), 0);
+
+  const a = generateWaveformBars(64);
+  const b = generateWaveformBars(64);
+  assert.equal(a.length, 64);
+  assert.deepEqual(a, b);
+  for (const v of a) {
+    assert.ok(v >= 0.22 && v <= 1.0, `bar height ${v} out of range`);
+  }
+});

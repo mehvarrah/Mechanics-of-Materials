@@ -67,7 +67,7 @@ const MATERIALS: MaterialSpec[] = [
     nameEn: 'Structural Timber (Pine)',
     E_GPa: 11,
     sigmaY_MPa: 40,
-    color: '#B45309',
+    color: '#0066D6',
     descFa: 'سبک و در دسترس، ولی با تنش تسلیم و سختی بسیار پایین‌تر از فلزات',
     descEn: 'Lightweight natural material with lower strength and stiffness',
   },
@@ -140,8 +140,8 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
         }
       : lab.status === 'caution'
       ? {
-          rodFill: '#F59E0B',
-          rodStroke: '#B45309',
+          rodFill: '#007AFF',
+          rodStroke: '#0066D6',
           badgeClass:
             'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800',
           labelFa: 'نزدیک مرز تسلیم (ضریب اطمینان کمتر از ۱.۵)',
@@ -161,13 +161,13 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       {/* Breadcrumb */}
       <div className="uni-panel px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="uni-kicker flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
+          <button type="button" onClick={onBackHome} className="hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer">
             {isFa ? 'خانه' : 'Home'}
           </button>
           {onOpenFaculty1 && (
             <>
               <span aria-hidden="true">/</span>
-              <button type="button" onClick={onOpenFaculty1} className="hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer">
+              <button type="button" onClick={onOpenFaculty1} className="hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer">
                 {isFa ? 'دانشکده ۱ (استاتیک و مصالح)' : 'Faculty 1 (Statics & Mechanics)'}
               </button>
             </>
@@ -193,8 +193,8 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
       <section className="uni-panel p-5 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
-            <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
-              <BookOpen className="w-4 h-4 text-[#D49A42]" />
+            <div className="uni-kicker inline-flex items-center gap-2 font-bold text-[#173B59] dark:text-[#64B5FF]">
+              <BookOpen className="w-4 h-4 text-[#007AFF]" />
               <span>{t('فصل صفر · پیش‌نیاز و شهود مهندسی', 'Chapter 0 · Engineering Intuition & Foundations')}</span>
             </div>
 
@@ -205,7 +205,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
             </h1>
 
             {langMode === 'bi' && (
-              <p className="text-sm font-semibold text-[#173B59] dark:text-[#E1AE5F]" dir="ltr">
+              <p className="text-sm font-semibold text-[#173B59] dark:text-[#64B5FF]" dir="ltr">
                 What Is Mechanics of Materials? Understanding Internal Forces, Stress, Strain & Safe Design
               </p>
             )}
@@ -534,9 +534,9 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                 </text>
 
                 {/* Downward Load Arrow P */}
-                <line x1="160" y1="142" x2="160" y2="188" stroke="#D97706" strokeWidth="3" />
-                <polygon points="160,196 154,184 166,184" fill="#D97706" />
-                <text x="160" y="211" textAnchor="middle" fontSize="12" fontWeight="700" fill="#D97706">
+                <line x1="160" y1="142" x2="160" y2="188" stroke="#007AFF" strokeWidth="3" />
+                <polygon points="160,196 154,184 166,184" fill="#007AFF" />
+                <text x="160" y="211" textAnchor="middle" fontSize="12" fontWeight="700" fill="#007AFF">
                   P = {loadKN} kN
                 </text>
 
@@ -629,16 +629,16 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                   y1="142"
                   x2="214"
                   y2={142 + lab.visualStretchPx}
-                  stroke="#D97706"
+                  stroke="#007AFF"
                   strokeWidth="2"
                 />
-                <line x1="208" y1="142" x2="220" y2="142" stroke="#D97706" strokeWidth="1.5" />
+                <line x1="208" y1="142" x2="220" y2="142" stroke="#007AFF" strokeWidth="1.5" />
                 <line
                   x1="208"
                   y1={142 + lab.visualStretchPx}
                   x2="220"
                   y2={142 + lab.visualStretchPx}
-                  stroke="#D97706"
+                  stroke="#007AFF"
                   strokeWidth="1.5"
                 />
                 <text
@@ -646,7 +646,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                   y={142 + lab.visualStretchPx / 2 + 4}
                   fontSize="11"
                   fontWeight="700"
-                  fill="#D97706"
+                  fill="#007AFF"
                 >
                   δ = {lab.deltaMM.toFixed(2)} mm
                 </text>
@@ -657,12 +657,12 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                   y1={142 + lab.visualStretchPx}
                   x2="160"
                   y2={172 + lab.visualStretchPx}
-                  stroke="#D97706"
+                  stroke="#007AFF"
                   strokeWidth="3"
                 />
                 <polygon
                   points={`160,${180 + lab.visualStretchPx} 154,${168 + lab.visualStretchPx} 166,${168 + lab.visualStretchPx}`}
-                  fill="#D97706"
+                  fill="#007AFF"
                 />
                 <text
                   x="160"
@@ -670,7 +670,7 @@ export const MechanicsIntroView: React.FC<MechanicsIntroViewProps> = ({
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight="700"
-                  fill="#D97706"
+                  fill="#007AFF"
                 >
                   P = {loadKN} kN
                 </text>

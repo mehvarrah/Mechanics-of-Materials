@@ -893,7 +893,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             <div className="uni-kicker flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="uni-kicker-code" dir="ltr">SI LABS · {CALCULATORS.length}</span>
               <span aria-hidden="true" className="opacity-50">·</span>
-              <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+              <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
                 {uiLang === 'fa' ? 'مرکز آزمایشگاه‌های محاسباتی دانشگاه عمران' : 'Civil Engineering Computational Labs'}
               </span>
             </div>
@@ -928,13 +928,13 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             </select>
 
             <UniversityGlassButton
- size="md"
- material={showCalcRail ? 'tinted' : 'clear'}
- tint={showCalcRail ? undefined : 0.35}
- onClick={() => setShowCalcRail((v) => !v)}
- className={showCalcRail ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]' : ''}
- >
-              <PanelRight className={`w-4 h-4 ${showCalcRail ? 'text-white' : 'text-[#647783] dark:text-[#94A8B6]'}`} />
+              size="md"
+              material={showCalcRail ? 'tinted' : 'clear'}
+              tint={showCalcRail ? undefined : 0.35}
+              onClick={() => setShowCalcRail((v) => !v)}
+              className={showCalcRail ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold' : ''}
+            >
+              <PanelRight className={`w-4 h-4 ${showCalcRail ? 'text-current' : 'text-[#647783] dark:text-[#94A8B6]'}`} />
               <span>
                 {uiLang === 'fa'
                   ? showCalcRail
@@ -1018,29 +1018,29 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   const active = c.id === activeId;
                   return (
                     <button
- key={c.id}
- type="button"
- onClick={() => {
- handleSelectCalc(c.id);
- if (typeof window !== 'undefined' && window.innerWidth < 1024) {
- setShowCalcRail(false);
- }
- }}
- className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
- active
- ? 'bg-[#0A6CFF] text-white font-semibold dark:bg-[#0A6CFF]'
- : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
- }`}
- >
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        handleSelectCalc(c.id);
+                        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                          setShowCalcRail(false);
+                        }
+                      }}
+                      className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#173B59] text-white font-semibold dark:bg-[#1F4E75] border border-[#007AFF]/45 shadow-xs'
+                          : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#173B59]/[0.06] dark:hover:bg-white/[0.06]'
+                      }`}
+                    >
                       <span className="flex items-center gap-2 min-w-0">
-                        <span className={`font-mono-tabular text-xs shrink-0 ${active ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'}`}>
+                        <span className={`font-mono-tabular text-xs shrink-0 ${active ? 'text-[#7CC4FF]' : 'text-[#173B59] dark:text-[#64B5FF] font-bold'}`}>
                           {c.num}.
                         </span>
                         <span className="truncate">
                           {langMode === 'en' ? c.en : c.fa}
                         </span>
                       </span>
-                      <span className={`text-[11px] font-mono-tabular shrink-0 ${active ? 'text-white/75' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
+                      <span className={`text-[11px] font-mono-tabular shrink-0 ${active ? 'text-white/80' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                         {c.chapterRef}
                       </span>
                     </button>
@@ -1057,7 +1057,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             <Suspense
               fallback={
                 <div className="uni-panel p-10 text-center space-y-3">
-                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#D49A42] animate-spin" />
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#007AFF] animate-spin" />
                   <p className="text-sm text-[#4A6170] dark:text-[#B9C8D3]">
                     {uiLang === 'fa' ? 'در حال بارگذاری تحلیلگر قاب دوبعدی (FEM)...' : 'Loading 2D Frame FEM Analyzer...'}
                   </p>
@@ -1070,7 +1070,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             <Suspense
               fallback={
                 <div className="uni-panel p-10 text-center space-y-3">
-                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#D49A42] animate-spin" />
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#173B59]/25 border-t-[#007AFF] animate-spin" />
                   <p className="text-sm text-[#4A6170] dark:text-[#B9C8D3]">
                     {uiLang === 'fa' ? 'در حال بارگذاری استودیو دینامیک چوپرا...' : 'Loading Chopra Dynamics Studio...'}
                   </p>
@@ -1084,9 +1084,9 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             <div className="flex flex-wrap items-start justify-between gap-3 border-b uni-divider pb-4">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <Calculator className="w-4 h-4 text-[#D49A42] shrink-0" />
+                  <Calculator className="w-4 h-4 text-[#007AFF] shrink-0" />
                   <h2 className="uni-h2">
-                    <span className="font-mono-tabular text-[#D49A42] me-1.5" dir="ltr">{activeMeta.num}.</span>
+                    <span className="font-mono-tabular text-[#007AFF] me-1.5" dir="ltr">{activeMeta.num}.</span>
                     {langMode === 'bi' ? `${activeMeta.fa} · ${activeMeta.en}` : langMode === 'fa' ? activeMeta.fa : activeMeta.en}
                   </h2>
                 </div>
@@ -1104,7 +1104,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                   {copiedReport ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#0A6CFF] dark:text-[#5AA9FF]" />
+                    <Copy className="w-3.5 h-3.5 text-[#173B59] dark:text-[#173B59] dark:text-[#64B5FF]" />
                   )}
                   <span>
                     {copiedReport
@@ -1122,7 +1122,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
  tint={0.35}
  onClick={handleReset}
  >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+                  <RotateCcw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                   <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
                 </UniversityGlassButton>
               </div>
@@ -2494,8 +2494,8 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
             ) : (
               <div className="space-y-4">
                 {(uiLang === 'fa' ? output.warningsFa : output.warningsEn).map((w, i) => (
-                  <div key={i} className="uni-callout-gold flex items-start gap-2 text-xs text-[#714D17] dark:text-[#ECC789]">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D49A42]" />
+                  <div key={i} className="uni-callout-gold flex items-start gap-2 text-xs text-[#0066D6] dark:text-[#7CC4FF]">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#007AFF]" />
                     <span><RichMathText text={w} /></span>
                   </div>
                 ))}
@@ -2507,7 +2507,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       key={r.id}
                       className={`rounded-xl border p-3.5 ${
                         r.highlight
-                          ? 'bg-[#F2F6FA] dark:bg-[#173B59]/35 border-[#173B59]/25 dark:border-[#E1AE5F]/35'
+                          ? 'bg-[#F2F6FA] dark:bg-[#173B59]/35 border-[#173B59]/25 dark:border-[#64B5FF]/35'
                           : 'uni-kpi'
                       }`}
                     >
@@ -2519,7 +2519,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                           <RichMathText text={r.labelEn} />
                         </div>
                       )}
-                      <div dir="ltr" className={`text-lg font-bold font-mono-tabular mt-1 ${r.highlight ? 'text-[#173B59] dark:text-[#E1AE5F]' : 'text-[#1A242D] dark:text-white'}`}>
+                      <div dir="ltr" className={`text-lg font-bold font-mono-tabular mt-1 ${r.highlight ? 'text-[#173B59] dark:text-[#64B5FF]' : 'text-[#1A242D] dark:text-white'}`}>
                         {Number.isFinite(r.value) ? r.value.toFixed(r.decimals ?? 2) : '—'} {r.unit}
                       </div>
                     </div>
@@ -2528,7 +2528,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
 
                 {/* Live Engineering Schematic Matched to Active Calculator */}
                 <div className="uni-inset p-3.5">
-                  <div className="text-[11px] font-semibold text-[#173B59] dark:text-[#E1AE5F] mb-1.5">
+                  <div className="text-[11px] font-semibold text-[#173B59] dark:text-[#64B5FF] mb-1.5">
                     {uiLang === 'fa' ? 'نمای شماتیک هم‌زمان با ورودی‌ها' : 'Live Parameterized Schematic'}
                   </div>
                   <div className="max-w-md mx-auto">
@@ -2955,7 +2955,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                 {/* Step-by-Step KaTeX Substitution */}
                 <div className="space-y-2.5 pt-3 border-t uni-divider">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E6EDF3]">
-                    <Sigma className="w-3.5 h-3.5 text-[#D49A42]" />
+                    <Sigma className="w-3.5 h-3.5 text-[#007AFF]" />
                     <span>{uiLang === 'fa' ? 'حل تشریحی و جایگذاری عددی فرمول‌ها' : 'Step-by-Step Analytical Derivation'}</span>
                   </div>
                   {output.steps.map((st, idx) => (
@@ -2963,7 +2963,7 @@ export const EngineeringCalculatorsView: React.FC<EngineeringCalculatorsViewProp
                       <div className="text-xs font-semibold text-[#46555F] dark:text-[#CBD6DF]">
                         <RichMathText text={langMode === 'bi' ? `${st.labelFa} · ${st.labelEn}` : langMode === 'fa' ? st.labelFa : st.labelEn} />
                       </div>
-                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#E1AE5F]">
+                      <div dir="ltr" className="bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] rounded-lg px-3 py-2.5 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#64B5FF]">
                         <TextbookMath expr={st.eqLatex} displayMode size="sm" />
                       </div>
                     </div>

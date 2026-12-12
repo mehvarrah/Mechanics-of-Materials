@@ -90,13 +90,13 @@ const EngineeringDiagramSvg: React.FC<{
         <path
           d="M 64 178 Q 130 120, 178 114 L 292 112 L 512 111"
           fill="none"
-          stroke="#C27D1A"
+          stroke="#0066D6"
           strokeWidth="2.8"
           strokeDasharray="6 4"
         />
-        <circle cx="178" cy="114" r="4" fill="#C27D1A" />
-        <circle cx="512" cy="111" r="4" fill="#C27D1A" />
-        <text x="320" y="132" className="fill-[#9A6A1D] dark:fill-[#E1AE5F] text-[11px] font-semibold">
+        <circle cx="178" cy="114" r="4" fill="#0066D6" />
+        <circle cx="512" cy="111" r="4" fill="#0066D6" />
+        <text x="320" y="132" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-semibold">
           Air-Dried After Demolding (~55% plateau)
         </text>
       </svg>
@@ -150,7 +150,7 @@ const EngineeringDiagramSvg: React.FC<{
         { x: 488, y: 86, label: 'E (Fracture)', dx: -22, dy: 18 },
       ].map((pt) => (
         <g key={pt.label}>
-          <circle cx={pt.x} cy={pt.y} r="4" fill="#C27D1A" />
+          <circle cx={pt.x} cy={pt.y} r="4" fill="#0066D6" />
           <text
             x={pt.x + pt.dx}
             y={pt.y + pt.dy}
@@ -310,7 +310,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
       {/* Clean unboxed metadata header */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span dir="ltr" className="font-mono font-semibold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">
+          <span dir="ltr" className="font-mono font-semibold text-[#173B59] dark:text-[#64B5FF] tabular-nums">
             #{index + 1} · {exercise.cefrLevel}
           </span>
           <span aria-hidden="true">·</span>
@@ -318,7 +318,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             {isEnOnly ? typeLabel.en : typeLabel.fa}
           </span>
           <span aria-hidden="true">·</span>
-          <span dir="ltr" className="tabular-nums text-[#9A6A1D] dark:text-[#E1AE5F] font-semibold">
+          <span dir="ltr" className="tabular-nums text-[#0066D6] dark:text-[#64B5FF] font-semibold">
             +{exercise.xpReward} XP
           </span>
         </div>
@@ -377,7 +377,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  onClick={() =>
  speakEnglish(exercise.audioScriptEn!, { accent, rate: speechRate })
  }
- className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+ className="min-h-[42px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
  >
               <Volume2 className="w-4 h-4" />
               <span>
@@ -471,7 +471,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             const isWrongChosen = result && isSelected && !result.isCorrect;
 
             let tone =
-              'bg-slate-50/80 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]';
+              'bg-slate-50/80 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]';
             if (isCorrectOpt) {
               tone =
                 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-500 font-semibold';
@@ -480,7 +480,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-500 font-semibold';
             } else if (isSelected) {
               tone =
-                'bg-[#0A6CFF] text-white border-[#0A6CFF] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF] font-semibold';
+                'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF] font-semibold';
             }
 
             return (
@@ -521,7 +521,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             onChange={(e) => setTextInput(e.target.value)}
             aria-label={isEnOnly ? 'Fill in the blank answer' : 'پاسخ جای‌خالی'}
             placeholder={isEnOnly ? 'Type the missing word...' : 'واژه جای‌خالی را بنویسید یا از بانک زیر انتخاب کنید...'}
-            className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42] text-left"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#007AFF] text-left"
           />
           {exercise.wordBank && exercise.wordBank.length > 0 && (
             <div dir="ltr" className="flex flex-wrap items-center gap-2">
@@ -533,8 +533,8 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  onClick={() => setTextInput(word)}
  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
  textInput.trim().toLowerCase() === word.toLowerCase()
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
- : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF]'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  } ${result ? 'cursor-default' : 'cursor-pointer'}`}
  >
                   {word}
@@ -566,10 +566,10 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  onClick={() => setSelectedLeft(p.left)}
  className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm text-left flex items-center justify-between gap-2 transition-colors ${
  isActive
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white'
  : pairedVal
- ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-900 dark:text-slate-100 border-[#D49A42]/70'
- : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-900 dark:text-slate-100 border-[#007AFF]/70'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  } ${result ? 'cursor-default' : 'cursor-pointer'}`}
  >
                     <span className="font-semibold">{p.left}</span>
@@ -600,9 +600,9 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  }}
  className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm text-right transition-colors ${
  alreadyUsed
- ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-700 dark:text-slate-300 border-[#D49A42]/60'
+ ? 'bg-slate-100 dark:bg-[#172C3F] text-slate-700 dark:text-slate-300 border-[#007AFF]/60'
  : selectedLeft
- ? 'bg-white dark:bg-[#0D1C29] text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-600 hover:border-[#0A6CFF]/60 dark:hover:border-[#5AA9FF]/60 cursor-pointer'
+ ? 'bg-white dark:bg-[#0D1C29] text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-600 hover:border-[#007AFF]/65 dark:hover:border-[#64B5FF]/60 cursor-pointer'
  : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 cursor-not-allowed'
  }`}
  >
@@ -650,7 +650,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  onClick={() =>
  setOrderedIndices((prev) => prev.filter((_, pIdx) => pIdx !== pos))
  }
- className="min-h-[36px] px-3 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
+ className="min-h-[36px] px-3 py-1 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
  >
                   {exercise.tokens[tokenIdx]}
                 </button>
@@ -670,7 +670,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg border text-sm font-medium transition-colors whitespace-nowrap ${
  used
  ? 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed'
- : 'bg-white dark:bg-[#0D1C29] text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 cursor-pointer'
+ : 'bg-white dark:bg-[#0D1C29] text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 cursor-pointer'
  }`}
  >
                   {tok}
@@ -699,7 +699,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
             const isWrongPick = result && isSelected && !result.isCorrect;
 
             let tone =
-              'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#D49A42]';
+              'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]';
             if (isActualError) {
               tone =
                 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-500 font-semibold';
@@ -708,7 +708,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-500 font-semibold';
             } else if (isSelected) {
               tone =
-                'bg-[#0A6CFF] text-white border-[#0A6CFF] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF] font-semibold';
+                'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF] font-semibold';
             }
 
             return (
@@ -753,7 +753,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
                 ? 'Write a complete English sentence or brief response here...'
                 : 'پاسخ کامل انگلیسی خود را اینجا بنویسید...'
             }
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1C29] p-3.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42] text-left leading-relaxed"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1C29] p-3.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#007AFF] text-left leading-relaxed"
           />
         </div>
       )}
@@ -767,7 +767,7 @@ const SingleExerciseCard: React.FC<SingleExerciseCardProps> = ({
  onClick={handleCheck}
  className={`min-h-[42px] px-5 py-2 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
  canCheck
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer'
  : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
  }`}
  >
@@ -874,7 +874,7 @@ export const EnglishExerciseRunner: React.FC<EnglishExerciseRunnerProps> = ({
             ? 'Interactive Practice Drills (No heart locks — retry any mistake freely)'
             : 'تمرین‌های تعاملی درس (بدون محدودیت قلب — امکان تلاش مجدد آزاد روی هر خطا)'}
         </span>
-        <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">
+        <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">
           {answeredCount}/{exercises.length} · {correctCount}✓
         </span>
       </div>

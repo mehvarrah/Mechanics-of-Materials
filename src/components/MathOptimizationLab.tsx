@@ -116,7 +116,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
         // Discrete contour-band feel so level curves pop cleanly
         const band = Math.floor(norm * 8) / 8;
         const opacity = 0.08 + band * 0.56;
-        const fill = band < 0.25 ? '#D49A42' : band < 0.6 ? '#2A6391' : '#102B42';
+        const fill = band < 0.25 ? '#007AFF' : band < 0.6 ? '#2A6391' : '#102B42';
         tiles.push({
           key: `${ix}-${iy}`,
           x: padL + ix * cellW,
@@ -216,7 +216,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
       {/* Header + Segmented Lab Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#647783]/18 dark:border-[#243B4E]">
         <div className="space-y-0.5">
-          <div className="text-xs font-semibold text-[#D49A42] dark:text-[#E1AE5F] flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-[#007AFF] dark:text-[#64B5FF] flex items-center gap-1.5">
             <Compass className="w-3.5 h-3.5 shrink-0" />
             <span>{t('آزمایشگاه مجازی ۱۴ · بهینه‌سازی مهندسی', 'Virtual Lab 14 · Engineering Optimization')}</span>
           </div>
@@ -233,7 +233,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
  onClick={() => setTab('gd_contour_lab')}
  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
  tab === 'gd_contour_lab'
- ? 'bg-[#0A6CFF] text-white shadow-xs'
+ ? 'bg-[#173B59] text-white shadow-xs'
  : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -244,7 +244,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
  onClick={() => setTab('lp_simplex_lab')}
  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
  tab === 'lp_simplex_lab'
- ? 'bg-[#0A6CFF] text-white shadow-xs'
+ ? 'bg-[#173B59] text-white shadow-xs'
  : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -267,8 +267,8 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
  onClick={() => handleProblemChange(p.id)}
  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
  problemId === p.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#007AFF]/65'
  }`}
  >
                 {uiLang === 'fa' ? p.titleFa.split('(')[0].trim() : p.titleEn.split('(')[0].trim()}
@@ -368,7 +368,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                   />
 
                   {/* Gradient Descent Trajectory */}
-                  <path d={gdPlot.pathD} fill="none" stroke="#ECC789" strokeWidth="2.2" />
+                  <path d={gdPlot.pathD} fill="none" stroke="#7CC4FF" strokeWidth="2.2" />
 
                   {/* Intermediate step dots */}
                   {gdResult.steps.map((s, idx) => {
@@ -381,7 +381,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                         cx={gdPlot.toPx(cx)}
                         cy={gdPlot.toPy(cy)}
                         r="2.3"
-                        fill="#E6BA72"
+                        fill="#64B5FF"
                       />
                     );
                   })}
@@ -418,7 +418,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
               <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] p-3">
                 <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
                   <span className="font-semibold text-[#173B59] dark:text-[#CBD6DF] inline-flex items-center gap-1.5">
-                    <TrendingDown className="w-3.5 h-3.5 text-[#D49A42]" />
+                    <TrendingDown className="w-3.5 h-3.5 text-[#007AFF]" />
                     <span>{t('منحنی همگرایی تابع هدف f(xₖ)', 'Objective Convergence f(xₖ)')}</span>
                   </span>
                   <span className="font-mono-tabular text-[11px] text-[#647783] dark:text-[#94A8B6]" dir="ltr">
@@ -428,7 +428,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                 <svg viewBox={`0 0 ${gdPlot.convW} ${gdPlot.convH}`} className="w-full h-28 select-none">
                   <line x1="34" y1={gdPlot.convH - 22} x2={gdPlot.convW - 10} y2={gdPlot.convH - 22} stroke="#647783" strokeWidth="1" />
                   <line x1="34" y1="14" x2="34" y2={gdPlot.convH - 22} stroke="#647783" strokeWidth="1" />
-                  <path d={gdPlot.convPath} fill="none" stroke="#D49A42" strokeWidth="2.2" />
+                  <path d={gdPlot.convPath} fill="none" stroke="#007AFF" strokeWidth="2.2" />
                   <text x="30" y="20" textAnchor="end" fill="#647783" fontSize="8.5">
                     {gdPlot.fMax.toFixed(1)}
                   </text>
@@ -448,13 +448,13 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
               <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] p-4 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#173B59] dark:text-white inline-flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#D49A42]" />
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#007AFF]" />
                     <span>{t('کنترل پارامترهای الگوریتم', 'Algorithm Controls')}</span>
                   </span>
                   <button
  type="button"
  onClick={() => handleProblemChange(problemId)}
- className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+ className="text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline inline-flex items-center gap-1 cursor-pointer"
  >
                     <RotateCcw className="w-3 h-3" />
                     <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
@@ -467,7 +467,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="opt-alpha" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {t('نرخ گام (α)', 'Step Size (α)')}
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {alpha.toFixed(3)}
                     </span>
                   </div>
@@ -489,7 +489,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="opt-x0" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {t('نقطه شروع x₀', 'Start x₀')}
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {startX.toFixed(2)}
                     </span>
                   </div>
@@ -511,7 +511,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="opt-y0" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {t('نقطه شروع y₀', 'Start y₀')}
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {startY.toFixed(2)}
                     </span>
                   </div>
@@ -533,7 +533,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="opt-iter" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {t('حداکثر تکرار (N)', 'Max Iterations (N)')}
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {maxIter}
                     </span>
                   </div>
@@ -576,7 +576,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                   </div>
                   <div>
                     <div className="text-[#647783] dark:text-[#94A8B6]">{t('مقدار تابع هدف f*', 'Objective f*')}</div>
-                    <div className="font-mono-tabular font-bold text-[#D49A42] dark:text-[#ECC789] mt-0.5" dir="ltr">
+                    <div className="font-mono-tabular font-bold text-[#007AFF] dark:text-[#7CC4FF] mt-0.5" dir="ltr">
                       {gdResult.diverged ? '∞' : gdResult.finalPoint.f.toFixed(4)}
                     </div>
                   </div>
@@ -619,8 +619,8 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
  onClick={() => handleLpPresetChange(p.id)}
  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
  lpPresetId === p.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#007AFF]/65'
  }`}
  >
                 {uiLang === 'fa' ? p.titleFa : p.titleEn}
@@ -668,7 +668,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                 {lpResult.constraints.map((c, idx) => {
                   const seg = lpPlot.lineSegment(c.a1, c.a2, c.rhs);
                   if (!seg) return null;
-                  const colors = ['#E6BA72', '#72A8D1', '#A78BFA'];
+                  const colors = ['#64B5FF', '#72A8D1', '#A78BFA'];
                   return (
                     <line
                       key={c.id}
@@ -703,7 +703,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                       cx={lpPlot.toPx(v.x1)}
                       cy={lpPlot.toPy(v.x2)}
                       r={v.isOptimal ? 6 : 3.5}
-                      fill={v.isOptimal ? '#10B981' : '#E6BA72'}
+                      fill={v.isOptimal ? '#10B981' : '#64B5FF'}
                       stroke="#FFFFFF"
                       strokeWidth={v.isOptimal ? 2 : 1}
                     />
@@ -752,7 +752,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="lp-c1" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {t('ضریب هدف c₁', 'Objective Coefficient c₁')}
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {c1}
                     </span>
                   </div>
@@ -773,7 +773,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="lp-c2" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {t('ضریب هدف c₂', 'Objective Coefficient c₂')}
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {c2}
                     </span>
                   </div>
@@ -794,7 +794,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                     <label htmlFor="lp-rhs1" className="text-[#1A242D] dark:text-[#CBD6DF] font-medium">
                       {uiLang === 'fa' ? currentLpPreset.constraints[0].labelFa : currentLpPreset.constraints[0].labelEn} (b₁)
                     </label>
-                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#ECC789]" dir="ltr">
+                    <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#7CC4FF]" dir="ltr">
                       {rhs1}
                     </span>
                   </div>
@@ -826,7 +826,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                         <div className="text-[#647783] dark:text-[#94A8B6]">
                           {currentLpPreset.sense === 'max' ? t('مقدار بیشینه Z*', 'Max Z*') : t('مقدار کمینه Z*', 'Min Z*')}
                         </div>
-                        <div className="font-mono-tabular font-bold text-[#D49A42] dark:text-[#ECC789] mt-0.5" dir="ltr">
+                        <div className="font-mono-tabular font-bold text-[#007AFF] dark:text-[#7CC4FF] mt-0.5" dir="ltr">
                           {lpResult.optimal.z.toFixed(1)} {uiLang === 'fa' ? currentLpPreset.unitZFa : currentLpPreset.unitZEn}
                         </div>
                       </div>
@@ -846,7 +846,7 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
                           </span>
                           <span className="font-mono-tabular text-[11px] shrink-0" dir="ltr">
                             {st.binding ? (
-                              <span className="text-[#D49A42] dark:text-[#ECC789] font-bold">
+                              <span className="text-[#007AFF] dark:text-[#7CC4FF] font-bold">
                                 {uiLang === 'fa' ? 'فعال' : 'Active'} · λ={st.shadowPrice.toFixed(1)}
                               </span>
                             ) : (
@@ -881,9 +881,9 @@ export const MathOptimizationLab: React.FC<MathOptimizationLabProps> = ({
         <button
  type="button"
  onClick={() => setShowEqs((v) => !v)}
- className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
+ className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
  >
-          <Sigma className="w-3.5 h-3.5 text-[#D49A42]" />
+          <Sigma className="w-3.5 h-3.5 text-[#007AFF]" />
           <span>{showEqs ? t('بستن معادلات', 'Hide Equations') : t('مشاهده معادلات حاکم', 'Show Equations')}</span>
         </button>
       </div>

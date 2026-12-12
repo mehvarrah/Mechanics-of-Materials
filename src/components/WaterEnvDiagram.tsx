@@ -33,7 +33,7 @@ export const WaterEnvDiagram: React.FC<WaterEnvDiagramProps> = ({
         <line x1="77" y1="54" x2="380" y2="96" stroke="#dc2626" strokeWidth="2.4" />
         <line x1="77" y1="68" x2="380" y2="110" stroke="#0d9488" strokeWidth="2.2" strokeDasharray="5 3" />
         {/* Velocity head V^2/2g gap */}
-        <line x1="230" y1="75" x2="230" y2="89" stroke="#d97706" strokeWidth="2" />
+        <line x1="230" y1="75" x2="230" y2="89" stroke="#007AFF" strokeWidth="2" />
         <text x="236" y="84" textAnchor="start" className="fill-amber-700 dark:fill-amber-400 text-[9px] font-bold">V²/2g</text>
         <text x="150" y="56" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9px] font-bold">EGL (Total Energy)</text>
         <text x="315" y="118" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">HGL (P/γ + z)</text>

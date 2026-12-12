@@ -773,7 +773,7 @@ export const CastiglianoEnergyAnimator: React.FC<{
         {/* Right: P–Delta Linear Work Area = Strain Energy U */}
         <line x1="245" y1="118" x2="395" y2="118" className="stroke-slate-500" strokeWidth="1.4" />
         <line x1="245" y1="118" x2="245" y2="20" className="stroke-slate-500" strokeWidth="1.4" />
-        <polygon points={`245,118 ${pdX.toFixed(1)},118 ${pdX.toFixed(1)},${pdY.toFixed(1)}`} fill="rgba(212,154,66,0.28)" />
+        <polygon points={`245,118 ${pdX.toFixed(1)},118 ${pdX.toFixed(1)},${pdY.toFixed(1)}`} fill="rgba(0, 122, 255,0.28)" />
         <line x1="245" y1="118" x2="380" y2="32" className="stroke-slate-400" strokeWidth="1.2" strokeDasharray="3 3" />
         <line x1="245" y1="118" x2={pdX} y2={pdY} className="stroke-amber-600" strokeWidth="2.4" />
         <circle cx={pdX} cy={pdY} r="4.5" className="fill-rose-600 stroke-white" strokeWidth="1.5" />

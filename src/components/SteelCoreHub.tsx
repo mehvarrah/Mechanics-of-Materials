@@ -343,7 +343,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  size="md"
  material="tinted"
  onClick={() => onOpenLesson(lastLessonObj.subtopicId)}
- className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -358,7 +358,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  size="md"
  material="tinted"
  onClick={() => onOpenLesson(starterLesson.subtopicId)}
- className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>
@@ -387,7 +387,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  tint={0.35}
  onClick={() => onNavigateAsset({ kind: 'appendix', tab: 'steel_shapes' })}
  >
-                <Table2 className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+                <Table2 className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                 <span>{uiLang === 'fa' ? 'جدول مقاطع فولادی' : 'Steel Shapes Table'}</span>
               </UniversityGlassButton>
             )}
@@ -416,7 +416,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <article className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {t('۱. مهندسی فولاد چیست و چرا مهم است؟', '1. What Is Structural Steel Design?')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -427,7 +427,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
             </article>
 
             <article className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/70 dark:bg-[#0B1722] p-4 space-y-2">
-              <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <h3 className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {t('۲. چرخه ۷ مرحله‌ای تحلیل تا بازرسی', '2. 7-Stage Analysis-to-Inspection Cycle')}
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -504,7 +504,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   key={idx}
                   className="rounded-lg border border-[#647783]/22 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1"
                 >
-                  <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                     <RichMathText text={langMode === 'en' ? term.termEn : term.termFa} />
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -653,7 +653,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     <button
  type="button"
  onClick={() => onNavigateAsset(REMEDIAL_ASSET_TARGETS[activeRefresher.relatedAssetId!])}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/25 text-[#173B59] dark:text-[#E1AE5F] hover:border-teal-500 transition-colors cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/25 text-[#173B59] dark:text-[#64B5FF] hover:border-teal-500 transition-colors cursor-pointer"
  >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>{t('باز کردن ابزار مرتبط برای تمرین عمیق‌تر', 'Open Related Tool for Deeper Practice')}</span>
@@ -686,7 +686,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 <button
  type="button"
  onClick={() => setQuizChecked(true)}
- className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer"
+ className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white transition-colors cursor-pointer"
  >
                   {t('بررسی پاسخ‌ها', 'Check Answers')}
                 </button>
@@ -714,7 +714,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                     className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/50 dark:bg-[#0B1722] p-3.5 space-y-2.5"
                   >
                     <div className="text-xs font-bold text-slate-900 dark:text-white leading-relaxed">
-                      <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F] me-1.5">
+                      <span className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF] me-1.5">
                         {qIdx + 1}.
                       </span>
                       <RichMathText text={langMode === 'en' ? q.qEn : q.qFa} />
@@ -778,7 +778,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 <button
  type="button"
  onClick={() => jumpToRemedial('f6_pre_mechanics')}
- className="px-3 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold cursor-pointer"
+ className="px-3 py-1 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white font-semibold cursor-pointer"
  >
                   {t('رفتن به ایستگاه جبرانی', 'Jump to Remedial Station')}
                 </button>
@@ -822,7 +822,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  onClick={() => setRoadmapStage(f.id)}
  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
  roadmapStage === f.id
- ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ ? 'bg-[#173B59] border-[#173B59] text-white'
  : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
  }`}
  >
@@ -856,7 +856,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono-tabular font-bold px-2 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#1B466A]/60 text-[#173B59] dark:text-[#E1AE5F]">
+                        <span className="font-mono-tabular font-bold px-2 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#1B466A]/60 text-[#173B59] dark:text-[#64B5FF]">
                           {mod.code}
                         </span>
                         <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -916,7 +916,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  key={lid}
  type="button"
  onClick={() => onOpenLesson(lid)}
- className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer"
+ className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white transition-colors cursor-pointer"
  >
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>
@@ -974,7 +974,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  onClick={() => setLabFilter(f.id)}
  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
  labFilter === f.id
- ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ ? 'bg-[#173B59] border-[#173B59] text-white'
  : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
  }`}
  >
@@ -1000,7 +1000,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                      <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                         LAB #{String(lab.labNum).padStart(2, '0')}
                       </span>
                       <span
@@ -1052,7 +1052,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                       <button
  type="button"
  onClick={() => onOpenCalculatorMode(lab.calcId!, lab.steelMode)}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white transition-colors cursor-pointer"
  >
                         <FlaskConical className="w-3.5 h-3.5" />
                         <span>{uiLang === 'fa' ? 'اجرای آزمایشگاه' : 'Launch Lab'}</span>
@@ -1090,7 +1090,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  onClick={() => setGlossaryCategory(cat.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
  glossaryCategory === cat.id
- ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ ? 'bg-[#173B59] border-[#173B59] text-white'
  : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
  }`}
  >
@@ -1124,7 +1124,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   {item.symbol && (
                     <span
                       dir="ltr"
-                      className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#1B466A]/60 text-[#173B59] dark:text-[#E1AE5F] shrink-0"
+                      className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#1B466A]/60 text-[#173B59] dark:text-[#64B5FF] shrink-0"
                     >
                       <RichMathText text={`$${item.symbol}$`} />
                     </span>
@@ -1161,7 +1161,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   key={fam.id}
                   className="rounded-xl border border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0B1722] p-3.5 space-y-1.5"
                 >
-                  <div className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">{fam.codeFamily}</div>
+                  <div className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">{fam.codeFamily}</div>
                   <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                     {langMode === 'en' ? fam.jurisdictionEn : fam.jurisdictionFa}
                   </div>
@@ -1194,7 +1194,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  onClick={() => setLibTypeFilter(f.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
  libTypeFilter === f.id
- ? 'bg-[#0A6CFF] border-[#173B59] text-white'
+ ? 'bg-[#173B59] border-[#173B59] text-white'
  : 'bg-slate-50 dark:bg-[#0B1722] border-[#647783]/22 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-teal-500'
  }`}
  >
@@ -1224,7 +1224,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                      <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
                         {ref.sourceType} · {ref.level}
                       </span>
                       <span
@@ -1258,7 +1258,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                       href={ref.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline"
                     >
                       <span>{uiLang === 'fa' ? 'وبگاه رسمی ناشر / سازمان' : 'Official Source Portal'}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -1295,7 +1295,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                   <span className="text-slate-700 dark:text-slate-300">
                     {uiLang === 'fa' ? item.fa : item.en}
                   </span>
-                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {item.pts}
                   </span>
                 </div>
@@ -1315,7 +1315,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {t('دروس تکمیل‌شده فولاد', 'Completed Steel Lessons')}
               </div>
-              <div className="font-mono-tabular text-lg font-bold text-[#173B59] dark:text-[#E1AE5F] mt-0.5">
+              <div className="font-mono-tabular text-lg font-bold text-[#173B59] dark:text-[#64B5FF] mt-0.5">
                 {completed.length} / {fac06Lessons.length}
               </div>
             </div>
@@ -1323,7 +1323,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {t('دروس نشانک‌شده', 'Bookmarked Lessons')}
               </div>
-              <div className="font-mono-tabular text-lg font-bold text-[#173B59] dark:text-[#E1AE5F] mt-0.5">
+              <div className="font-mono-tabular text-lg font-bold text-[#173B59] dark:text-[#64B5FF] mt-0.5">
                 {bookmarks.length}
               </div>
             </div>
@@ -1350,7 +1350,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="font-mono-tabular text-xs font-bold text-[#173B59] dark:text-[#E1AE5F] me-2">
+                      <span className="font-mono-tabular text-xs font-bold text-[#173B59] dark:text-[#64B5FF] me-2">
                         {lesson.code}
                       </span>
                       <button
@@ -1381,7 +1381,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
  onClick={() => handleToggleBookmark(lesson.subtopicId)}
  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
  isBookmarked
- ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-500 text-[#173B59] dark:text-[#E1AE5F]'
+ ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-500 text-[#173B59] dark:text-[#64B5FF]'
  : 'bg-slate-50 dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-500'
  }`}
  >
@@ -1430,7 +1430,7 @@ export const SteelCoreHub: React.FC<SteelCoreHubProps> = ({
                         <button
  type="button"
  onClick={() => handleSaveInlineNote(lesson.subtopicId)}
- className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer"
+ className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer"
  >
                           {t('ذخیره یادداشت', 'Save Note')}
                         </button>

@@ -667,12 +667,12 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   <path d={shapePlotSvg.barN2} fill="none" stroke="#64748b" strokeWidth="1.6" strokeDasharray="4 3" />
                   <path d={shapePlotSvg.h1} fill="none" stroke="#0f766e" strokeWidth="2.2" />
                   <path d={shapePlotSvg.h3} fill="none" stroke="#0284c7" strokeWidth="2.2" />
-                  <path d={shapePlotSvg.h2} fill="none" stroke="#d97706" strokeWidth="1.8" />
+                  <path d={shapePlotSvg.h2} fill="none" stroke="#007AFF" strokeWidth="1.8" />
                   <circle cx={shapePlotSvg.xMap(shapeXi)} cy={shapePlotSvg.yMap(shapeVal.hermiteN1)} r="3.5" fill="#0f766e" />
                   <circle cx={shapePlotSvg.xMap(shapeXi)} cy={shapePlotSvg.yMap(shapeVal.hermiteN3)} r="3.5" fill="#0284c7" />
                   <text x={shapePlotSvg.padL + 6} y={shapePlotSvg.padT + 11} fontSize="9.5" fontWeight="700" fill="#0f766e">H₁(ξ)</text>
                   <text x={shapePlotSvg.padL + 46} y={shapePlotSvg.padT + 11} fontSize="9.5" fontWeight="700" fill="#0284c7">H₃(ξ)</text>
-                  <text x={shapePlotSvg.padL + 86} y={shapePlotSvg.padT + 11} fontSize="9.5" fontWeight="700" fill="#d97706">H₂/L</text>
+                  <text x={shapePlotSvg.padL + 86} y={shapePlotSvg.padT + 11} fontSize="9.5" fontWeight="700" fill="#007AFF">H₂/L</text>
                   <text x={shapePlotSvg.padL + 126} y={shapePlotSvg.padT + 11} fontSize="9.5" fill="#64748b">Linear N₁,N₂ (- -)</text>
                 </svg>
               </div>
@@ -957,9 +957,9 @@ export const FemSoftwareLab: React.FC<FemSoftwareLabProps> = ({
                   <line x1={beamConvSvg.padL} y1={beamConvSvg.padT} x2={beamConvSvg.padL} y2={beamConvSvg.H - beamConvSvg.padB} stroke="#94a3b8" strokeWidth="1" />
                   <line x1={beamConvSvg.xMap(beamRes.numElements)} y1={beamConvSvg.padT} x2={beamConvSvg.xMap(beamRes.numElements)} y2={beamConvSvg.H - beamConvSvg.padB} stroke="#0f766e" strokeDasharray="3 2" strokeWidth="1.2" />
                   <path d={beamConvSvg.dispPath} fill="none" stroke="#0284c7" strokeWidth="2.2" />
-                  <path d={beamConvSvg.momPath} fill="none" stroke="#d97706" strokeWidth="2.2" />
+                  <path d={beamConvSvg.momPath} fill="none" stroke="#007AFF" strokeWidth="2.2" />
                   <text x={beamConvSvg.padL + 6} y={beamConvSvg.padT + 12} fontSize="10" fontWeight="700" fill="#0284c7">Disp Err%</text>
-                  <text x={beamConvSvg.padL + 84} y={beamConvSvg.padT + 12} fontSize="10" fontWeight="700" fill="#d97706">Curvature M Err%</text>
+                  <text x={beamConvSvg.padL + 84} y={beamConvSvg.padT + 12} fontSize="10" fontWeight="700" fill="#007AFF">Curvature M Err%</text>
                   <text x={8} y={beamConvSvg.padT + 10} fontSize="9.5" fill="#64748b">{beamConvSvg.maxErr.toFixed(1)}%</text>
                   <text x={beamConvSvg.padL} y={beamConvSvg.H - 10} fontSize="9.5" fill="#64748b">N=1</text>
                   <text x={beamConvSvg.W - 44} y={beamConvSvg.H - 10} fontSize="9.5" fill="#64748b">N=20</text>

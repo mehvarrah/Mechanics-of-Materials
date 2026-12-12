@@ -77,7 +77,7 @@ export const UniversityGlassButton: React.FC<UniversityGlassButtonProps> = ({
   }, [cssOnly]);
 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full';
-  const fallbackClasses = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:shrink-0 ${FALLBACK_SIZES[size]} ${FALLBACK_MATERIALS[material]} ${className}`;
+  const fallbackClasses = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:shrink-0 ${FALLBACK_SIZES[size]} ${FALLBACK_MATERIALS[material]} ${className}`;
 
   const fallbackButton = (
     <button type={type} className={fallbackClasses} onClick={onClick} {...rest}>

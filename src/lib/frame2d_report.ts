@@ -189,7 +189,7 @@ export function generateFrame2DReportHtml(
     .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; font-size: 13px; margin: 12px 0; }
     .meta b { color: #334155; }
     .scope { font-size: 12.5px; background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
-    .warn { font-size: 12.5px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+    .warn { font-size: 12.5px; background: #fffbeb; border: 1px solid #7CC4FF; color: #0066D6; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
     .err { font-size: 13px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }

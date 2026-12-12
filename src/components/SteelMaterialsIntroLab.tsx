@@ -461,7 +461,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
       {/* Header Bar */}
       <div className="bg-[#173B59] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#D49A42]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#007AFF]">
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
             <span>
               {isFa
@@ -512,11 +512,11 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-xs'
- : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white shadow-xs'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#007AFF]/65'
  }`}
  >
-              <span className={active ? 'text-[#D49A42]' : 'text-[#647783]'}>{tab.icon}</span>
+              <span className={active ? 'text-[#007AFF]' : 'text-[#647783]'}>{tab.icon}</span>
               <span>{isFa ? tab.fa : tab.en}</span>
             </button>
           );
@@ -539,7 +539,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   <button
  type="button"
  onClick={handleResetTab1}
- className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer"
  >
                     <RotateCcw className="w-3.5 h-3.5" />
                     {isFa ? 'بازنشانی' : 'Reset'}
@@ -566,7 +566,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   </label>
 
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-[#B57D2A] dark:text-[#E1AE5F] block">
+                    <span className="font-bold text-[#0066D6] dark:text-[#64B5FF] block">
                       {isFa ? 'رده مقایسه (طلایی)' : 'Compare Grade (Gold)'}
                     </span>
                     <select
@@ -588,7 +588,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   <div>
                     <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                       <span>{isFa ? 'تنش تسلیم Fy' : 'Yield Stress Fy'}</span>
-                      <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                      <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF]">
                         {fyInput} MPa
                       </span>
                     </div>
@@ -611,7 +611,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   <div>
                     <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                       <span>{isFa ? 'تنش نهایی Fu' : 'Ultimate Stress Fu'}</span>
-                      <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                      <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF]">
                         {fuInput} MPa
                       </span>
                     </div>
@@ -647,7 +647,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                           setPrimaryGrade('CUSTOM');
                           setEInput(Number(e.target.value));
                         }}
-                        className="w-full accent-[#D49A42] cursor-pointer"
+                        className="w-full accent-[#007AFF] cursor-pointer"
                       />
                     </div>
                     <div>
@@ -667,7 +667,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                           setPrimaryGrade('CUSTOM');
                           setEpsFInput(Number(e.target.value));
                         }}
-                        className="w-full accent-[#D49A42] cursor-pointer"
+                        className="w-full accent-[#007AFF] cursor-pointer"
                       />
                     </div>
                   </div>
@@ -683,7 +683,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  type="button"
  onClick={() => setZoomElastic(false)}
  className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
- !zoomElastic ? 'bg-[#0A6CFF] text-white' : 'text-[#647783] dark:text-slate-300'
+ !zoomElastic ? 'bg-[#173B59] text-white' : 'text-[#647783] dark:text-slate-300'
  }`}
  >
                       {isFa ? 'کامل (0–28%)' : 'Full (0–28%)'}
@@ -692,7 +692,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  type="button"
  onClick={() => setZoomElastic(true)}
  className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
- zoomElastic ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white' : 'text-[#647783] dark:text-slate-300'
+ zoomElastic ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white' : 'text-[#647783] dark:text-slate-300'
  }`}
  >
                       {isFa ? 'زوم الاستیک (0–2%)' : 'Elastic Zoom (0–2%)'}
@@ -721,8 +721,8 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                           <span className="w-3 h-0.5 bg-[#173B59] dark:bg-sky-400 inline-block" />
                           {isFa ? 'اصلی' : 'Primary'} (Fy={primaryCurve.Fy_MPa})
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[#B57D2A] dark:text-[#E1AE5F]">
-                          <span className="w-3 h-0.5 bg-[#D49A42] inline-block" />
+                        <span className="inline-flex items-center gap-1.5 text-[#0066D6] dark:text-[#64B5FF]">
+                          <span className="w-3 h-0.5 bg-[#007AFF] inline-block" />
                           {comparePreset.id.replace('_', ' ')} (Fy={compareCurve.Fy_MPa})
                         </span>
                       </div>
@@ -811,7 +811,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       <path
                         d={buildCurvePath(compareCurve.points)}
                         fill="none"
-                        stroke="#D49A42"
+                        stroke="#007AFF"
                         strokeWidth="2.4"
                         strokeDasharray="6 3"
                       />
@@ -833,7 +833,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                             y1={mapY1(primaryCurve.Fy_MPa)}
                             x2={mapX1(primaryCurve.eps_y)}
                             y2={mapY1(primaryCurve.Fy_MPa)}
-                            stroke="#D49A42"
+                            stroke="#007AFF"
                             strokeWidth="1.2"
                             strokeDasharray="3 3"
                           />
@@ -841,7 +841,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                             cx={mapX1(primaryCurve.eps_y)}
                             cy={mapY1(primaryCurve.Fy_MPa)}
                             r="4.5"
-                            fill="#D49A42"
+                            fill="#007AFF"
                             stroke="#173B59"
                             strokeWidth="1.4"
                           />
@@ -919,7 +919,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                           className="bg-white dark:bg-[#122333] border border-[#647783]/20 rounded-lg px-2 py-1.5"
                         >
                           <div className="text-[10px] font-bold text-[#647783] dark:text-[#94A8B6]">{kpi.label}</div>
-                          <div dir="ltr" className="text-xs font-extrabold font-mono text-[#173B59] dark:text-[#E1AE5F]">
+                          <div dir="ltr" className="text-xs font-extrabold font-mono text-[#173B59] dark:text-[#64B5FF]">
                             {kpi.val}
                           </div>
                           <div className="text-[9.5px] text-[#647783] dark:text-slate-400 truncate">{kpi.sub}</div>
@@ -932,13 +932,13 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-start gap-2 ${
                         primaryCurve.meetsSeismicDuctility
                           ? 'bg-[#173B59]/5 dark:bg-[#173B59]/25 border-[#173B59]/25 text-[#173B59] dark:text-slate-100'
-                          : 'bg-amber-50 dark:bg-amber-950/30 border-[#D49A42] text-amber-950 dark:text-amber-200'
+                          : 'bg-amber-50 dark:bg-amber-950/30 border-[#007AFF] text-amber-950 dark:text-amber-200'
                       }`}
                     >
                       {primaryCurve.meetsSeismicDuctility ? (
-                        <CheckCircle2 className="w-4 h-4 text-[#173B59] dark:text-[#D49A42] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#173B59] dark:text-[#007AFF] shrink-0 mt-0.5" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 text-[#D49A42] shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-[#007AFF] shrink-0 mt-0.5" />
                       )}
                       <span>{isFa ? primaryCurve.seismicNoteFa : primaryCurve.seismicNoteEn}</span>
                     </div>
@@ -968,7 +968,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                 <label className="space-y-1">
                   <span className="font-bold text-slate-700 dark:text-slate-200 flex justify-between">
                     <span>Ag (mm²)</span>
-                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#E1AE5F]">{areaMm2}</span>
+                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#64B5FF]">{areaMm2}</span>
                   </span>
                   <input
                     type="range"
@@ -983,7 +983,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                 <label className="space-y-1">
                   <span className="font-bold text-slate-700 dark:text-slate-200 flex justify-between">
                     <span>L (m)</span>
-                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#E1AE5F]">{lengthM.toFixed(1)}</span>
+                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#64B5FF]">{lengthM.toFixed(1)}</span>
                   </span>
                   <input
                     type="range"
@@ -998,7 +998,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                 <label className="space-y-1">
                   <span className="font-bold text-slate-700 dark:text-slate-200 flex justify-between">
                     <span>{isFa ? 'بار بهره‌برداری' : 'Service P'} (kN)</span>
-                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#E1AE5F]">{pServiceKn}</span>
+                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#64B5FF]">{pServiceKn}</span>
                   </span>
                   <input
                     type="range"
@@ -1007,13 +1007,13 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     step={25}
                     value={pServiceKn}
                     onChange={(e) => setPServiceKn(Number(e.target.value))}
-                    className="w-full accent-[#D49A42] cursor-pointer"
+                    className="w-full accent-[#007AFF] cursor-pointer"
                   />
                 </label>
                 <label className="space-y-1">
                   <span className="font-bold text-slate-700 dark:text-slate-200 flex justify-between">
                     <span>{isFa ? 'بار ضریب‌دار Pu' : 'Factored Pu'} (kN)</span>
-                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#E1AE5F]">{pFactoredKn}</span>
+                    <span dir="ltr" className="font-mono text-[#173B59] dark:text-[#64B5FF]">{pFactoredKn}</span>
                   </span>
                   <input
                     type="range"
@@ -1022,7 +1022,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     step={25}
                     value={pFactoredKn}
                     onChange={(e) => setPFactoredKn(Number(e.target.value))}
-                    className="w-full accent-[#D49A42] cursor-pointer"
+                    className="w-full accent-[#007AFF] cursor-pointer"
                   />
                 </label>
               </div>
@@ -1053,7 +1053,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                             <td dir="ltr" className="py-2 px-2 text-center font-mono">
                               {row.preset.Fy_MPa} / {row.preset.Fu_MPa}
                             </td>
-                            <td dir="ltr" className="py-2 px-2 text-center font-mono font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                            <td dir="ltr" className="py-2 px-2 text-center font-mono font-bold text-[#173B59] dark:text-[#64B5FF]">
                               {row.elasticElongation_mm.toFixed(2)} mm
                             </td>
                             <td dir="ltr" className="py-2 px-2 text-center font-mono font-semibold">
@@ -1107,7 +1107,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  onClick={() => setTempC(p.t)}
  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold cursor-pointer ${
  tempC === p.t
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white'
  : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-300 border border-[#647783]/25'
  }`}
  >
@@ -1121,7 +1121,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   <label className="space-y-1">
                     <span className="font-bold text-slate-700 dark:text-slate-200 flex justify-between">
                       <span>{isFa ? 'دمای فولاد θ' : 'Steel Temperature θ'}</span>
-                      <span dir="ltr" className="font-mono font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+                      <span dir="ltr" className="font-mono font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                         {tempC} °C
                       </span>
                     </span>
@@ -1132,7 +1132,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       step={10}
                       value={tempC}
                       onChange={(e) => setTempC(Number(e.target.value))}
-                      className="w-full accent-[#D49A42] cursor-pointer"
+                      className="w-full accent-[#007AFF] cursor-pointer"
                     />
                   </label>
                   <label className="space-y-1">
@@ -1218,7 +1218,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   </text>
 
                   {/* Curves */}
-                  <path d={kEPath} fill="none" stroke="#D49A42" strokeWidth="2.5" strokeDasharray="5 3" />
+                  <path d={kEPath} fill="none" stroke="#007AFF" strokeWidth="2.5" strokeDasharray="5 3" />
                   <path d={kyPath} fill="none" stroke="#173B59" strokeWidth="3" className="dark:stroke-[#7BB4E0]" />
 
                   {/* Active cursor */}
@@ -1232,7 +1232,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     strokeWidth="1.4"
                   />
                   <circle cx={mapXT(tempC)} cy={mapYT(tempWeldResult.ky)} r="4.5" fill="#173B59" stroke="#FFFFFF" strokeWidth="1.5" />
-                  <circle cx={mapXT(tempC)} cy={mapYT(tempWeldResult.kE)} r="4.5" fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
+                  <circle cx={mapXT(tempC)} cy={mapYT(tempWeldResult.kE)} r="4.5" fill="#007AFF" stroke="#173B59" strokeWidth="1.5" />
 
                   <text
                     x={tPadL + tPlotW / 2}
@@ -1259,13 +1259,13 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   </div>
                   <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 rounded-lg p-2">
                     <div className="text-[10px] text-[#647783]">kE,θ</div>
-                    <div dir="ltr" className="text-sm font-extrabold font-mono text-[#B57D2A] dark:text-[#E1AE5F]">
+                    <div dir="ltr" className="text-sm font-extrabold font-mono text-[#0066D6] dark:text-[#64B5FF]">
                       {(tempWeldResult.kE * 100).toFixed(0)}%
                     </div>
                   </div>
                   <div className="bg-white dark:bg-[#122333] border border-[#647783]/20 rounded-lg p-2">
                     <div className="text-[10px] text-[#647783]">Eθ</div>
-                    <div dir="ltr" className="text-sm font-extrabold font-mono text-[#B57D2A] dark:text-[#E1AE5F]">
+                    <div dir="ltr" className="text-sm font-extrabold font-mono text-[#0066D6] dark:text-[#64B5FF]">
                       {tempWeldResult.E_temp_GPa.toFixed(0)} GPa
                     </div>
                   </div>
@@ -1281,7 +1281,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-[#173B59] dark:text-slate-100 flex items-center gap-1.5">
-                      <Wrench className="w-4 h-4 text-[#D49A42]" />
+                      <Wrench className="w-4 h-4 text-[#007AFF]" />
                       {isFa ? 'کربن معادل و جوش‌پذیری (IIW CEV)' : 'Carbon Equivalent & Weldability (IIW)'}
                     </span>
                   </div>
@@ -1298,7 +1298,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  key={pr.label}
  type="button"
  onClick={() => applyChemPreset(pr.c, pr.mn, pr.cmv, pr.nc)}
- className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/25 text-[11px] font-bold text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/25 text-[11px] font-bold text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 cursor-pointer"
  >
                         {pr.label}
                       </button>
@@ -1315,7 +1315,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       <div key={el.label}>
                         <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-200">
                           <span dir="ltr">{el.label}</span>
-                          <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                          <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF]">
                             {el.val.toFixed(2)}%
                           </span>
                         </div>
@@ -1341,7 +1341,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between">
-                    <span dir="ltr" className="text-2xl font-black font-mono text-[#173B59] dark:text-[#E1AE5F]">
+                    <span dir="ltr" className="text-2xl font-black font-mono text-[#173B59] dark:text-[#64B5FF]">
                       {tempWeldResult.cev.toFixed(3)}
                     </span>
                     <span
@@ -1349,7 +1349,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                         tempWeldResult.weldabilityClass === 'excellent'
                           ? 'bg-[#173B59] text-white'
                           : tempWeldResult.weldabilityClass === 'moderate_preheat'
-                          ? 'bg-[#D49A42] text-[#0F273B]'
+                          ? 'bg-[#007AFF] text-white'
                           : 'bg-rose-700 text-white'
                       }`}
                     >
@@ -1383,7 +1383,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
               <div className="lg:col-span-7 bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold text-[#173B59] dark:text-slate-100 flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-[#D49A42]" />
+                    <Layers className="w-4 h-4 text-[#007AFF]" />
                     {isFa
                       ? 'روی هر عضو اسکلت فولادی کلیک کنید تا نقش باربری و خطای رایج آن نمایش داده شود'
                       : 'Click any steel skeleton component to inspect load path, limit states & site pitfalls'}
@@ -1424,7 +1424,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                         width="14"
                         height="160"
                         rx="2"
-                        fill={selectedPartId === 'column' ? '#D49A42' : '#173B59'}
+                        fill={selectedPartId === 'column' ? '#007AFF' : '#173B59'}
                       />
                     </g>
                   ))}
@@ -1442,7 +1442,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                         width="44"
                         height="11"
                         rx="2"
-                        fill={selectedPartId === 'base_plate' ? '#D49A42' : '#647783'}
+                        fill={selectedPartId === 'base_plate' ? '#007AFF' : '#647783'}
                         stroke="#173B59"
                         strokeWidth="1.5"
                       />
@@ -1456,21 +1456,21 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       y="132"
                       width="156"
                       height="11"
-                      fill={selectedPartId === 'girder' ? '#D49A42' : '#173B59'}
+                      fill={selectedPartId === 'girder' ? '#007AFF' : '#173B59'}
                     />
                     <rect
                       x="262"
                       y="132"
                       width="156"
                       height="11"
-                      fill={selectedPartId === 'girder' ? '#D49A42' : '#173B59'}
+                      fill={selectedPartId === 'girder' ? '#007AFF' : '#173B59'}
                     />
                     <rect
                       x="92"
                       y="58"
                       width="326"
                       height="10"
-                      fill={selectedPartId === 'girder' ? '#D49A42' : '#173B59'}
+                      fill={selectedPartId === 'girder' ? '#007AFF' : '#173B59'}
                     />
                   </g>
 
@@ -1484,7 +1484,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                         width="10"
                         height="8"
                         rx="1.5"
-                        fill={selectedPartId === 'joist' ? '#D49A42' : '#647783'}
+                        fill={selectedPartId === 'joist' ? '#007AFF' : '#647783'}
                         stroke="#173B59"
                         strokeWidth="1"
                       />
@@ -1501,7 +1501,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                         width="18"
                         height="12"
                         rx="2"
-                        fill={selectedPartId === 'purlin' ? '#D49A42' : '#647783'}
+                        fill={selectedPartId === 'purlin' ? '#007AFF' : '#647783'}
                         stroke="#173B59"
                         strokeWidth="1.2"
                       />
@@ -1515,7 +1515,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       y1="214"
                       x2="340"
                       y2="143"
-                      stroke={selectedPartId === 'brace' ? '#D49A42' : '#647783'}
+                      stroke={selectedPartId === 'brace' ? '#007AFF' : '#647783'}
                       strokeWidth="6"
                       strokeLinecap="round"
                     />
@@ -1524,7 +1524,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       y1="214"
                       x2="340"
                       y2="143"
-                      stroke={selectedPartId === 'brace' ? '#D49A42' : '#647783'}
+                      stroke={selectedPartId === 'brace' ? '#007AFF' : '#647783'}
                       strokeWidth="6"
                       strokeLinecap="round"
                     />
@@ -1533,7 +1533,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       y1="132"
                       x2="340"
                       y2="68"
-                      stroke={selectedPartId === 'brace' ? '#D49A42' : '#647783'}
+                      stroke={selectedPartId === 'brace' ? '#007AFF' : '#647783'}
                       strokeWidth="6"
                       strokeLinecap="round"
                     />
@@ -1542,7 +1542,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       y1="132"
                       x2="340"
                       y2="68"
-                      stroke={selectedPartId === 'brace' ? '#D49A42' : '#647783'}
+                      stroke={selectedPartId === 'brace' ? '#007AFF' : '#647783'}
                       strokeWidth="6"
                       strokeLinecap="round"
                     />
@@ -1554,18 +1554,18 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       cx="92"
                       cy="137"
                       r="14"
-                      fill={selectedPartId === 'moment_conn' ? '#D49A42' : '#173B59'}
+                      fill={selectedPartId === 'moment_conn' ? '#007AFF' : '#173B59'}
                       fillOpacity={selectedPartId === 'moment_conn' ? '0.9' : '0.22'}
-                      stroke={selectedPartId === 'moment_conn' ? '#173B59' : '#D49A42'}
+                      stroke={selectedPartId === 'moment_conn' ? '#173B59' : '#007AFF'}
                       strokeWidth="2.4"
                     />
                     <circle
                       cx="248"
                       cy="137"
                       r="14"
-                      fill={selectedPartId === 'moment_conn' ? '#D49A42' : '#173B59'}
+                      fill={selectedPartId === 'moment_conn' ? '#007AFF' : '#173B59'}
                       fillOpacity={selectedPartId === 'moment_conn' ? '0.9' : '0.22'}
-                      stroke={selectedPartId === 'moment_conn' ? '#173B59' : '#D49A42'}
+                      stroke={selectedPartId === 'moment_conn' ? '#173B59' : '#007AFF'}
                       strokeWidth="2.4"
                     />
                   </g>
@@ -1580,7 +1580,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   <text x="170" y="158" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[9.5px] font-bold">
                     G1 (Girder) · MC-1
                   </text>
-                  <text x="340" y="198" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9.5px] font-bold">
+                  <text x="340" y="198" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[9.5px] font-bold">
                     BR-1 (CBF Brace)
                   </text>
                   <text x="52" y="182" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[9.5px] font-bold">
@@ -1602,8 +1602,8 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  onClick={() => setSelectedPartId(part.id)}
  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
- : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border border-[#647783]/25 hover:border-[#007AFF]/65'
  }`}
  >
                         <span dir="ltr" className="font-mono me-1 opacity-80">
@@ -1623,7 +1623,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                     <h4 className="text-sm font-extrabold text-[#173B59] dark:text-slate-100">
                       {isFa ? selectedPart.nameFa : selectedPart.nameEn}
                     </h4>
-                    <span dir="ltr" className="px-2 py-0.5 rounded-md bg-[#173B59] text-[#D49A42] text-[11px] font-mono font-bold">
+                    <span dir="ltr" className="px-2 py-0.5 rounded-md bg-[#173B59] text-[#007AFF] text-[11px] font-mono font-bold">
                       {selectedPart.code}
                     </span>
                   </div>
@@ -1642,7 +1642,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       <div className="font-bold text-[#647783] dark:text-[#94A8B6] mb-0.5">
                         {isFa ? 'مسیر انتقال بار:' : 'Load Path Role:'}
                       </div>
-                      <div className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                      <div className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
                         {isFa ? selectedPart.loadPathFa : selectedPart.loadPathEn}
                       </div>
                     </div>
@@ -1667,8 +1667,8 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   </div>
                 </div>
 
-                <div className="bg-amber-50 dark:bg-amber-950/30 border border-[#D49A42]/60 rounded-lg p-2.5 text-xs">
-                  <div className="font-extrabold text-[#8C5D18] dark:text-[#E1AE5F] flex items-center gap-1.5 mb-0.5">
+                <div className="bg-amber-50 dark:bg-amber-950/30 border border-[#007AFF]/60 rounded-lg p-2.5 text-xs">
+                  <div className="font-extrabold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-1.5 mb-0.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     {isFa ? 'خطای اجرایی رایج در کارگاه:' : 'Common Site Mistake:'}
                   </div>
@@ -1698,14 +1698,14 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   <button
  type="button"
  onClick={() => setSequenceChecked(true)}
- className="px-3.5 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-extrabold cursor-pointer"
+ className="px-3.5 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white text-xs font-extrabold cursor-pointer"
  >
                     {isFa ? 'بررسی ترتیب' : 'Check Order'}
                   </button>
                   <button
  type="button"
  onClick={solveStages}
- className="px-3 py-1.5 rounded-lg bg-[#0A6CFF] text-white text-xs font-bold cursor-pointer"
+ className="px-3 py-1.5 rounded-lg bg-[#173B59] text-white text-xs font-bold cursor-pointer"
  >
                     {isFa ? 'نمایش ترتیب صحیح' : 'Show Solution'}
                   </button>
@@ -1725,13 +1725,13 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                   className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 border ${
                     stageCorrectCount === LIFECYCLE_STAGES.length
                       ? 'bg-[#173B59] text-white border-[#173B59]'
-                      : 'bg-amber-50 dark:bg-amber-950/30 text-amber-950 dark:text-amber-200 border-[#D49A42]'
+                      : 'bg-amber-50 dark:bg-amber-950/30 text-amber-950 dark:text-amber-200 border-[#007AFF]'
                   }`}
                 >
                   {stageCorrectCount === LIFECYCLE_STAGES.length ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#D49A42] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#007AFF] shrink-0" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-[#D49A42] shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-[#007AFF] shrink-0" />
                   )}
                   <span>
                     {isFa
@@ -1760,7 +1760,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
                       }`}
                     >
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-[#173B59] text-[#D49A42] text-xs font-mono font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-6 h-6 rounded-lg bg-[#173B59] text-[#007AFF] text-xs font-mono font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <div className="min-w-0">
@@ -1785,7 +1785,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  onClick={() => moveStage(idx, -1)}
  disabled={idx === 0}
  aria-label="Move up"
- className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#0A6CFF]/60 disabled:opacity-35 cursor-pointer"
+ className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#007AFF]/65 disabled:opacity-35 cursor-pointer"
  >
                           <ArrowUp className="w-3.5 h-3.5 text-[#173B59] dark:text-slate-200" />
                         </button>
@@ -1794,7 +1794,7 @@ export const SteelMaterialsIntroLab: React.FC<SteelMaterialsIntroLabProps> = ({
  onClick={() => moveStage(idx, 1)}
  disabled={idx === stageOrder.length - 1}
  aria-label="Move down"
- className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#0A6CFF]/60 disabled:opacity-35 cursor-pointer"
+ className="p-1.5 rounded-lg border border-[#647783]/25 hover:border-[#007AFF]/65 disabled:opacity-35 cursor-pointer"
  >
                           <ArrowDown className="w-3.5 h-3.5 text-[#173B59] dark:text-slate-200" />
                         </button>

@@ -350,9 +350,9 @@ export const ConcreteDurabilitySpecialLab: React.FC<Props> = ({
                     return (
                       <>
                         {/* Carbonated zone tint */}
-                        <rect x="46" y="18" width={Math.max(0, xCarb - 46)} height="127" fill="#f59e0b" opacity="0.12" />
-                        <line x1={xCarb} y1="18" x2={xCarb} y2="145" stroke="#d97706" strokeWidth="1.3" strokeDasharray="3 3" />
-                        <text x={Math.min(380, xCarb + 4)} y="30" fill="#b45309" className="text-[7.5px] font-bold">
+                        <rect x="46" y="18" width={Math.max(0, xCarb - 46)} height="127" fill="#007AFF" opacity="0.12" />
+                        <line x1={xCarb} y1="18" x2={xCarb} y2="145" stroke="#007AFF" strokeWidth="1.3" strokeDasharray="3 3" />
+                        <text x={Math.min(380, xCarb + 4)} y="30" fill="#0066D6" className="text-[7.5px] font-bold">
                           CO₂: {durRes.carbonationDepthAtTarget_mm.toFixed(0)}mm
                         </text>
 

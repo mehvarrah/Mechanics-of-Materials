@@ -109,7 +109,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
       <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-3.5">
         <div className="space-y-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               <Sparkles className="w-4 h-4 shrink-0" />
               <span>
                 {isEnOnly
@@ -193,9 +193,9 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  aria-selected={mode === tab.id}
  tabIndex={mode === tab.id ? 0 : -1}
  onClick={() => setMode(tab.id)}
- className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D49A42] ${
+ className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] ${
  mode === tab.id
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
  }`}
  >
@@ -210,8 +210,8 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
         </div>
 
         {/* Honest Scope & Uncertainty Note */}
-        <div className="rounded-xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/35 px-4 py-2.5 flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
-          <ShieldCheck className="w-4 h-4 text-[#9A6A1D] dark:text-[#E1AE5F] mt-0.5 shrink-0" />
+        <div className="rounded-xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-4 py-2.5 flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
+          <ShieldCheck className="w-4 h-4 text-[#0066D6] dark:text-[#64B5FF] mt-0.5 shrink-0" />
           <span>
             {isEnOnly
               ? 'Scope transparency: This offline coach detects verified engineering grammar patterns, academic tone/hedging issues, and all 70 glossary terms reliably, but does not replace a human editor for subtle semantic nuance beyond rule-based patterns.'
@@ -254,7 +254,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Paste an English Civil Engineering sentence or paragraph here..."
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3.5 text-sm text-slate-900 dark:text-slate-100 text-left leading-relaxed focus:outline-none focus:border-[#D49A42]"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3.5 text-sm text-slate-900 dark:text-slate-100 text-left leading-relaxed focus:outline-none focus:border-[#007AFF]"
             />
 
             {/* Instant Metrics Bar */}
@@ -263,7 +263,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {isEnOnly ? 'Estimated CEFR Band' : 'سطح تخمینی متن (CEFR)'}
                 </div>
-                <div className="text-lg font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="text-lg font-bold text-[#173B59] dark:text-[#64B5FF]">
                   <span dir="ltr" className="inline-block">{analysisReport.overallCefr}</span>
                 </div>
               </div>
@@ -289,7 +289,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {isEnOnly ? 'Academic Words (AWL)' : 'واژگان آکادمیک (AWL)'}
                 </div>
-                <div className="text-lg font-bold text-[#9A6A1D] dark:text-[#E1AE5F] tabular-nums">
+                <div className="text-lg font-bold text-[#0066D6] dark:text-[#64B5FF] tabular-nums">
                   {analysisReport.uniqueAwlWords.length}
                 </div>
               </div>
@@ -304,7 +304,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {isEnOnly
                       ? `Sentence ${item.index} · ${item.wordCount} words · Level ${item.estimatedCefr}`
                       : `جمله ${item.index} · ${item.wordCount} کلمه · سطح تخمینی ${item.estimatedCefr}`}
@@ -329,7 +329,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 </p>
 
                 {item.densityTipFa && (
-                  <p className="text-xs text-[#9A6A1D] dark:text-[#E1AE5F] font-medium">
+                  <p className="text-xs text-[#0066D6] dark:text-[#64B5FF] font-medium">
                     {isEnOnly ? item.densityTipEn : item.densityTipFa}
                   </p>
                 )}
@@ -347,7 +347,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                           className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-3 space-y-1 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                            <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                               {isEnOnly ? st.labelEn : st.labelFa}
                             </span>
                             <span dir="ltr" className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -431,7 +431,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                         </div>
                         {item.awlWords.map((aw) => (
                           <div key={aw.word} className="text-slate-600 dark:text-slate-300">
-                            <span dir="ltr" className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                            <span dir="ltr" className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                               {aw.word}
                             </span>{' '}
                             — {isEnOnly ? aw.plainEn : `${aw.persian} (${aw.plainEn})`}
@@ -440,8 +440,8 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                       </div>
                     )}
                     {item.simplificationHints.length > 0 && (
-                      <div className="rounded-xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/30 p-3 space-y-1.5 text-xs">
-                        <div className="font-bold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                      <div className="rounded-xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/30 p-3 space-y-1.5 text-xs">
+                        <div className="font-bold text-[#0066D6] dark:text-[#64B5FF]">
                           {isEnOnly
                             ? 'Plain-English Reading Aid:'
                             : 'معادل ساده‌تر برای درک سریع‌تر متن:'}
@@ -517,7 +517,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
               value={draftText}
               onChange={(e) => setDraftText(e.target.value)}
               placeholder="Write your English paragraph here..."
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3.5 text-sm text-slate-900 dark:text-slate-100 text-left leading-relaxed focus:outline-none focus:border-[#D49A42]"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3.5 text-sm text-slate-900 dark:text-slate-100 text-left leading-relaxed focus:outline-none focus:border-[#007AFF]"
             />
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -543,7 +543,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {isEnOnly ? 'Academic Connectors' : 'ادات ربط انسجام'}
                 </div>
-                <div className="text-base font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">
+                <div className="text-base font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">
                   {writingReport.connectorCount}
                 </div>
               </div>
@@ -592,7 +592,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                         className={`font-bold inline-flex items-center gap-1.5 ${
                           issue.severity === 'error'
                             ? 'text-rose-700 dark:text-rose-400'
-                            : 'text-[#9A6A1D] dark:text-[#E1AE5F]'
+                            : 'text-[#0066D6] dark:text-[#64B5FF]'
                         }`}
                       >
                         <AlertTriangle className="w-3.5 h-3.5" />
@@ -667,7 +667,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  onClick={() => setRefSubMode('grammar')}
  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
  refSubMode === 'grammar'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-700 dark:text-slate-300'
  }`}
  >
@@ -678,7 +678,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  onClick={() => setRefSubMode('confusables')}
  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
  refSubMode === 'confusables'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-700 dark:text-slate-300'
  }`}
  >
@@ -703,7 +703,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                       ? 'Search consolidation, stress...'
                       : 'جست‌وجو (تحکیم، تنش، برش...)'
                 }
-                className="w-full min-h-[38px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42]"
+                className="w-full min-h-[38px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#007AFF]"
               />
             </div>
           </div>
@@ -719,7 +719,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span dir="ltr" className="font-mono font-bold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                        <span dir="ltr" className="font-mono font-bold text-[#0066D6] dark:text-[#64B5FF]">
                           CEFR {g.cefrRange}
                         </span>
                         {speechReady && (
@@ -728,7 +728,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  onClick={() =>
  speakEnglish(g.engineeringExampleEn, { accent, rate: speechRate })
  }
- className="inline-flex items-center gap-1 text-slate-500 hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
+ className="inline-flex items-center gap-1 text-slate-500 hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer"
  >
                             <Volume2 className="w-3.5 h-3.5" />
                             <span>{isEnOnly ? 'Example Audio' : 'تلفظ مثال'}</span>
@@ -742,7 +742,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
 
                       <div
                         dir="ltr"
-                        className="rounded-xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/35 px-3 py-2 text-xs font-mono text-[#173B59] dark:text-[#E1AE5F] text-left overflow-x-auto"
+                        className="rounded-xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-3 py-2 text-xs font-mono text-[#173B59] dark:text-[#64B5FF] text-left overflow-x-auto"
                       >
                         {g.formulaEn}
                       </div>
@@ -801,7 +801,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                       <div>
                         <div dir="ltr" className="text-sm sm:text-base font-bold text-[#173B59] dark:text-slate-100 text-left">
                           {pair.primaryTerm.term}{' '}
-                          <span className="text-[#9A6A1D] dark:text-[#E1AE5F]">vs.</span>{' '}
+                          <span className="text-[#0066D6] dark:text-[#64B5FF]">vs.</span>{' '}
                           {pair.confusableTermName}
                         </div>
                         <div dir="ltr" className="text-xs font-mono text-slate-500 dark:text-slate-400 text-left">
@@ -828,7 +828,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  type="button"
  onClick={() => onToggleFavoriteTerm(pair.primaryTerm)}
  aria-label={isSaved ? 'Saved' : 'Save to SM-2'}
- className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+ className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[#173B59] dark:text-[#64B5FF] cursor-pointer"
  >
                           {isSaved ? (
                             <BookmarkCheck className="w-3.5 h-3.5" />
@@ -839,7 +839,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                       </div>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/35 rounded-xl p-3 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 rounded-xl p-3 leading-relaxed">
                       {isEnOnly ? pair.differenceEn : pair.differenceFa}
                     </p>
 
@@ -871,7 +871,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  onClick={() => setSelectedScenarioId(sc.id)}
  className={`w-full text-right ltr:text-left p-3 rounded-xl border text-xs transition-colors cursor-pointer space-y-0.5 ${
  active
- ? 'border-[#173B59] bg-[#0A6CFF]/10 text-[#0A6CFF] dark:border-[#5AA9FF] dark:bg-[#0A6CFF]/15 dark:text-[#E1AE5F] font-bold'
+ ? 'border-[#173B59] bg-[#173B59]/10 text-[#173B59] dark:border-[#64B5FF] dark:bg-[#1F4E75]/15 dark:text-[#64B5FF] font-bold'
  : 'border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
  }`}
  >
@@ -900,7 +900,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  onClick={() => setSpeakingLevel('b1')}
  className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
  speakingLevel === 'b1'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -911,7 +911,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  onClick={() => setSpeakingLevel('c1')}
  className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
  speakingLevel === 'c1'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -927,7 +927,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                   key={i}
                   className="rounded-xl bg-slate-50 dark:bg-[#0D1C29] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1.5 text-xs"
                 >
-                  <div className="font-bold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                  <div className="font-bold text-[#0066D6] dark:text-[#64B5FF]">
                     {i + 1}. {isEnOnly ? mv.stepEn : mv.stepFa}
                   </div>
                   <div dir="ltr" className="text-sm font-medium text-slate-900 dark:text-slate-100 text-left">
@@ -941,9 +941,9 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
             </div>
 
             {/* Full Model Script + TTS Playback */}
-            <div className="rounded-2xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/40 p-4 space-y-2.5">
+            <div className="rounded-2xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/40 p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#9A6A1D] dark:text-[#E1AE5F] flex items-center gap-1.5">
+                <span className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>
                     {isEnOnly ? 'Complete Model Script (Listen & Shadow)' : 'متن الگوی کامل (بشنوید و تکرار کنید)'}
@@ -960,7 +960,7 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
  { accent, rate: speechRate }
  )
  }
- className="min-h-[34px] px-3 py-1 rounded-lg bg-[#0A6CFF] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+ className="min-h-[34px] px-3 py-1 rounded-lg bg-[#173B59] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
  >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>{isEnOnly ? 'Play Model Audio' : 'پخش صوتی الگو'}</span>
@@ -1017,13 +1017,13 @@ export const EnglishSmartCoachView: React.FC<EnglishSmartCoachViewProps> = ({
                 value={speakingDraft}
                 onChange={(e) => setSpeakingDraft(e.target.value)}
                 placeholder="Good morning everyone. Today I will present..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3 text-xs sm:text-sm text-slate-900 dark:text-slate-100 text-left focus:outline-none focus:border-[#D49A42]"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] p-3 text-xs sm:text-sm text-slate-900 dark:text-slate-100 text-left focus:outline-none focus:border-[#007AFF]"
               />
               <button
  type="button"
  disabled={!speakingDraft.trim()}
  onClick={sendSpeakingDraftToReviewer}
- className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+ className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
  >
                 {isEnOnly ? 'Check My Script in Writing Reviewer' : 'بررسی متن ارائه من در نقد نگارش'}
               </button>

@@ -667,7 +667,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {embeddedInWorkshop
                 ? t('کارگاه ۲ و کتابخانه فهرست‌بهای ۱۴۰۴', 'Workshop 2 & 1404 Price List Studio')
                 : t('کتابخانه تعاملی فهارس بهای واحد پایه ۱۴۰۴ (Track D)', 'Track D Interactive 1404 Iranian Price List Library')}
@@ -706,7 +706,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
             href="https://nezamfanni.ir"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#F4F6F8] dark:hover:bg-[#0B1722]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:bg-[#F4F6F8] dark:hover:bg-[#0B1722]"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>nezamfanni.ir</span>
@@ -715,7 +715,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
             <button
  type="button"
  onClick={onOpenCalculatorMode}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors"
  >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
@@ -743,7 +743,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-[#4A6170] dark:text-[#B9C8D3] hover:bg-white/70 dark:hover:bg-[#122333]'
  }`}
  >
@@ -768,8 +768,8 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
  onClick={() => setSelectedDisc(active ? 'ALL' : d.id)}
  className={`p-2.5 rounded-xl border text-start transition-colors cursor-pointer ${
  active
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
- : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60/60'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                   <div className="font-bold truncate">{uiLang === 'fa' ? d.titleFa : d.titleEn}</div>
@@ -797,7 +797,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                   'جست‌وجوی ردیف، فصل، کلیدواژه یا شرط مقدمه (مثلاً: ترانشه، آرماتور، آسفالت، سینی)...',
                   'Search item title, chapter, keyword or preamble rule...'
                 )}
-                className="w-full ps-8 pe-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-xs text-[#173B59] dark:text-white focus:outline-hidden focus:border-[#D49A42]"
+                className="w-full ps-8 pe-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-xs text-[#173B59] dark:text-white focus:outline-hidden focus:border-[#007AFF]"
               />
             </div>
             <select
@@ -836,7 +836,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#647783] dark:text-[#94A8B6]">
-                        <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F]">
+                        <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                           {it.sampleRefCode}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -858,14 +858,14 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                         <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
                           {t('واحد:', 'Unit:')} <strong>{it.unit}</strong>
                         </div>
-                        <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                        <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                           {it.hypotheticalRateM.toFixed(2)} {t('M-فرضی', 'M-hyp')}
                         </div>
                       </div>
                       <button
  type="button"
  onClick={() => handleAddToWs2(it)}
- className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:text-white text-white text-[11px] font-semibold cursor-pointer"
+ className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:text-white text-white text-[11px] font-semibold cursor-pointer"
  >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{t('کارگاه ۲', 'WS 2')}</span>
@@ -928,7 +928,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
             <button
  type="button"
  onClick={handleExportCsv}
- className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:text-white text-white text-xs font-bold cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:text-white text-white text-xs font-bold cursor-pointer"
  >
               <Download className="w-3.5 h-3.5" />
               <span>{t('خروجی جدول تمرینی (CSV)', 'Export Training BoQ (CSV)')}</span>
@@ -945,7 +945,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5 flex-1 min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                      <div className="flex items-center gap-2 text-[11px] font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                         <span>{row.item.sampleRefCode}</span>
                         <span aria-hidden="true">·</span>
                         <span>{row.item.unit}</span>
@@ -980,7 +980,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                           className="w-24 px-2 py-1 rounded-md border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] font-mono-tabular text-end text-[#173B59] dark:text-white"
                         />
                       </label>
-                      <div className="w-24 text-end font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                      <div className="w-24 text-end font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                         {subtotal.toFixed(1)} M
                       </div>
                       <button
@@ -1020,7 +1020,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                               prev.map((x) => (x.rowId === row.rowId ? { ...x, isStarred: checked } : x))
                             );
                           }}
-                          className="accent-[#D49A42]"
+                          className="accent-[#007AFF]"
                         />
                         <span>{t('ردیف ستاره‌دار (*)', 'Flag Starred (*)')}</span>
                       </label>
@@ -1044,7 +1044,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                 key={mc.id}
                 className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-4 space-y-3"
               >
-                <div className="flex items-center justify-between font-mono-tabular text-[11px] text-[#986921] dark:text-[#E1AE5F] font-bold">
+                <div className="flex items-center justify-between font-mono-tabular text-[11px] text-[#0066D6] dark:text-[#64B5FF] font-bold">
                   <span>{mc.code}</span>
                   <span>{uiLang === 'fa' ? mc.disciplineFa : mc.disciplineEn}</span>
                 </div>
@@ -1093,7 +1093,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
           <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <Lock className="w-4 h-4 text-[#D49A42]" />
+                <Lock className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('شبیه‌ساز قفل سال مبنا (`Base-Year Lock Enforcement`)', 'Base-Year Edition Locking Simulator')}</span>
               </span>
               <span
@@ -1173,7 +1173,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
  onClick={() => setContractBaseYear(y)}
  className={`flex-1 py-2 rounded-lg border font-mono-tabular font-bold cursor-pointer ${
  contractBaseYear === y
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF]'
  : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
  }`}
  >
@@ -1195,7 +1195,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
  onClick={() => setSelectedItemYear(y)}
  className={`flex-1 py-2 rounded-lg border font-mono-tabular font-bold cursor-pointer ${
  selectedItemYear === y
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF]'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF]'
  : 'bg-white dark:bg-[#122333] border-[#647783]/25 text-[#173B59] dark:text-white'
  }`}
  >
@@ -1219,7 +1219,7 @@ export const ConstructionPriceListLab: React.FC<ConstructionPriceListLabProps> =
                 step={0.02}
                 value={escalationMultiplier}
                 onChange={(e) => setEscalationMultiplier(Number(e.target.value))}
-                className="w-full accent-[#173B59] dark:accent-[#D49A42]"
+                className="w-full accent-[#173B59] dark:accent-[#007AFF]"
               />
             </label>
           </div>

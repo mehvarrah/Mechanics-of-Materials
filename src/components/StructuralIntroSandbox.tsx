@@ -725,11 +725,11 @@ export const StructuralIntroSandbox: React.FC<StructuralIntroSandboxProps> = ({ 
                   {/* UDL indicator */}
                   {udlWKNm > 0 && (
                     <>
-                      <rect x="56" y="64" width="320" height="22" fill="#fef3c7" fillOpacity="0.65" stroke="#d97706" strokeWidth="1.2" />
+                      <rect x="56" y="64" width="320" height="22" fill="#F2F8FF" fillOpacity="0.65" stroke="#007AFF" strokeWidth="1.2" />
                       {[80, 128, 176, 224, 272, 320, 356].map((ax) => (
-                        <line key={ax} x1={ax} y1="64" x2={ax} y2="85" stroke="#d97706" strokeWidth="1.5" markerEnd={`url(#${arrRed})`} />
+                        <line key={ax} x1={ax} y1="64" x2={ax} y2="85" stroke="#007AFF" strokeWidth="1.5" markerEnd={`url(#${arrRed})`} />
                       ))}
-                      <text x="216" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#b45309">
+                      <text x="216" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0066D6">
                         w = {udlWKNm.toFixed(1)} kN/m
                       </text>
                     </>

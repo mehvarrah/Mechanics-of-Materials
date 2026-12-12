@@ -179,7 +179,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-3 border-b border-[#647783]/20 dark:border-[#243B4E] flex items-center gap-3">
-          <Search className="w-4 h-4 text-[#D49A42] shrink-0" />
+          <Search className="w-4 h-4 text-[#007AFF] shrink-0" />
           <input
             ref={searchInputRef}
             type="text"
@@ -217,7 +217,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
             <>
               {globalFacultyResults.length > 0 && (
                 <div className="space-y-1">
-                  <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {uiLang === 'fa' ? 'دانشکده‌ها و دروس تخصصی' : 'Faculties & Academic Subtopics'}
                   </div>
                   {globalFacultyResults.slice(0, 8).map((hit, idx) => (
@@ -231,7 +231,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
  className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
  >
                       <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0">
-                        <Building2 className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F]" />
+                        <Building2 className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-[#1A242D] dark:text-white truncate">
@@ -248,7 +248,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
 
               {globalCalcResults.length > 0 && (
                 <div className="space-y-1">
-                  <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="px-2.5 pt-1 text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {uiLang === 'fa' ? 'آزمایشگاه‌ها و ماشین‌حساب‌ها (۲۸)' : 'Engineering Calculators (28)'}
                   </div>
                   {globalCalcResults.slice(0, 6).map((calc) => (
@@ -261,7 +261,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = memo(({
  }}
  className="w-full text-start p-2.5 rounded-xl hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F] transition-colors flex items-center gap-3 cursor-pointer"
  >
-                      <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0 font-mono-tabular text-xs font-bold text-[#D49A42]">
+                      <div className="w-10 h-10 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] flex items-center justify-center shrink-0 font-mono-tabular text-xs font-bold text-[#007AFF]">
                         {calc.num}
                       </div>
                       <div className="min-w-0 flex-1">

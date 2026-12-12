@@ -136,7 +136,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
             {t('امتیاز یادگیری واقعی (XP)', 'Verified Learning XP')}
           </div>
-          <div className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
+          <div className="text-2xl font-bold font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">
             {learning.earnedXp.toLocaleString()} XP
           </div>
           <div className="text-xs text-[#4A6170] dark:text-[#94A8B6]">
@@ -152,7 +152,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  type="button"
  aria-label={t('کاهش هدف روزانه', 'Decrease daily goal')}
  onClick={() => setFac10DailyGoalTarget(learning.dailyGoalTarget - 1)}
- className="p-1 rounded border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="p-1 rounded border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#007AFF]/65 cursor-pointer"
  >
                 <Minus className="w-3 h-3" />
               </button>
@@ -163,7 +163,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  type="button"
  aria-label={t('افزایش هدف روزانه', 'Increase daily goal')}
  onClick={() => setFac10DailyGoalTarget(learning.dailyGoalTarget + 1)}
- className="p-1 rounded border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="p-1 rounded border border-[#647783]/25 dark:border-[#243B4E] hover:border-[#007AFF]/65 cursor-pointer"
  >
                 <Plus className="w-3 h-3" />
               </button>
@@ -171,7 +171,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           </div>
           <div className="h-1.5 w-full rounded-full bg-[#E6ECF0] dark:bg-[#1B2F42] overflow-hidden">
             <div
-              className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-[width]"
+              className="h-full bg-[#173B59] dark:bg-[#0A84FF] transition-[width]"
               style={{ width: `${dailyPct}%` }}
             />
           </div>
@@ -193,7 +193,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           <button
  type="button"
  onClick={() => setSubView('recall')}
- className="text-xs font-semibold text-[#986921] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ className="text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:underline cursor-pointer"
  >
             {t('شروع جلسه مرور فاصله‌دار', 'Open SM-2 Review')}
           </button>
@@ -222,9 +222,9 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
 
       {/* 2. Soft-Prerequisite Recommended Next Step */}
       {recommendedNode && (
-        <div className="rounded-xl border border-[#173B59]/20 dark:border-[#D49A42]/35 bg-[#FDF9F1]/70 dark:bg-[#182633] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#173B59]/20 dark:border-[#007AFF]/35 bg-[#F2F8FF]/70 dark:bg-[#182633] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="text-xs text-[#986921] dark:text-[#E1AE5F] font-semibold flex items-center gap-1.5">
+            <div className="text-xs text-[#0066D6] dark:text-[#64B5FF] font-semibold flex items-center gap-1.5">
               <Target className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {t(
@@ -247,7 +247,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
             icon={<DirArrow className="w-3.5 h-3.5 shrink-0" />}
             iconPosition="end"
             onClick={() => handleOpenNodePrimary(recommendedNode.moduleCodes)}
-            className="shrink-0 bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold whitespace-nowrap"
+            className="shrink-0 bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold whitespace-nowrap"
           >
             {t('شروع این مهارت', 'Open Skill Module')}
           </UniversityGlassButton>
@@ -287,7 +287,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  onClick={() => setCompFilter('ALL')}
  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
  compFilter === 'ALL'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
  }`}
  >
@@ -300,7 +300,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  onClick={() => setCompFilter(c.id)}
  className={`px-2.5 py-1.5 rounded-lg text-xs font-mono-tabular font-semibold cursor-pointer ${
  compFilter === c.id
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
  }`}
  >
@@ -354,7 +354,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                         key={node.id}
                         className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                           isHighlighted
-                            ? 'border-[#D49A42] bg-[#FDF9F1]/60 dark:bg-[#182633]'
+                            ? 'border-[#007AFF] bg-[#F2F8FF]/60 dark:bg-[#182633]'
                             : isMastered
                             ? 'border-emerald-500/40 bg-emerald-50/20 dark:bg-emerald-950/15'
                             : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722]'
@@ -362,7 +362,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-                            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                               {node.code} · {node.competencyId}
                             </span>
                             <span
@@ -370,7 +370,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                                 isMastered
                                   ? 'text-emerald-700 dark:text-emerald-400'
                                   : isReady
-                                  ? 'text-[#986921] dark:text-[#E1AE5F]'
+                                  ? 'text-[#0066D6] dark:text-[#64B5FF]'
                                   : 'text-[#647783] dark:text-[#94A8B6]'
                               }`}
                             >
@@ -407,7 +407,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  key={pid}
  type="button"
  onClick={() => setHighlightedNodeId(pid)}
- className="font-mono-tabular underline underline-offset-2 hover:text-[#0A6CFF] dark:text-[#5AA9FF] cursor-pointer"
+ className="font-mono-tabular underline underline-offset-2 hover:text-[#173B59] dark:text-[#64B5FF] cursor-pointer"
  >
                                       {pNode.code}
                                     </button>
@@ -439,7 +439,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                             <button
  type="button"
  onClick={() => onOpenLesson(activeModule.existingLessonId!)}
- className="inline-flex items-center justify-between gap-2 flex-1 px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold cursor-pointer"
+ className="inline-flex items-center justify-between gap-2 flex-1 px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white text-xs font-semibold cursor-pointer"
  >
                               <span>{t('مطالعه درس فعال', 'Open Active Lesson')}</span>
                               <DirArrow className="w-3.5 h-3.5 shrink-0" />
@@ -448,7 +448,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                             <button
  type="button"
  onClick={() => handleOpenNodePrimary(node.moduleCodes)}
- className="flex-1 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#B9C8D3] hover:border-[#0A6CFF]/60 cursor-pointer text-start"
+ className="flex-1 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-[#B9C8D3] hover:border-[#007AFF]/65 cursor-pointer text-start"
  >
                               {t('مشاهده درس در نقشه', 'Inspect in Curriculum')}
                             </button>
@@ -458,7 +458,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                             <button
  type="button"
  onClick={() => onOpenCalculatorMode(calcModule.linkedConstructionMode)}
- className="px-2.5 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#986921] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="px-2.5 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
  >
                               {t('آزمایشگاه', 'Lab')}
                             </button>
@@ -495,15 +495,15 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  }}
  className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
  selected
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
- : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                   <div className="flex items-center justify-between text-[11px] font-mono-tabular">
-                    <span className={selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}>
+                    <span className={selected ? 'text-[#64B5FF]' : 'text-[#647783] dark:text-[#94A8B6]'}>
                       #{String(idx + 1).padStart(2, '0')} · {t('محور', 'Track')} {card.trackId}
                     </span>
-                    <span className={selected ? 'text-white' : isDue ? 'text-[#986921] dark:text-[#E1AE5F]' : 'text-emerald-700 dark:text-emerald-400'}>
+                    <span className={selected ? 'text-white' : isDue ? 'text-[#0066D6] dark:text-[#64B5FF]' : 'text-emerald-700 dark:text-emerald-400'}>
                       {isDue
                         ? t('سررسید مرور', 'Due')
                         : t(`${rec?.intervalDays ?? 1} روز بعد`, `In ${rec?.intervalDays ?? 1}d`)}
@@ -521,7 +521,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           <div className="lg:col-span-8 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-                <span className="font-mono-tabular font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                <span className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                   {t('بازیابی فعال (Active Recall · SM-2)', 'Active Recall · SM-2')} ·{' '}
                   {t('محور', 'Track')} {currentRecallCard.trackId}
                 </span>
@@ -538,7 +538,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  size="lg"
  material="tinted"
  onClick={() => setAnswerRevealed(true)}
- className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF] dark:text-white"
+ className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75] dark:text-white"
  >
                     {t('مشاهده پاسخ تشریحی و خطای رایج', 'Reveal Verified Answer & Trap')}
                   </UniversityGlassButton>
@@ -554,8 +554,8 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-[#D49A42]/30 bg-[#FDF9F1] dark:bg-[#182633] p-3.5 space-y-1">
-                    <div className="text-xs font-bold text-[#986921] dark:text-[#E1AE5F]">
+                  <div className="rounded-lg border border-[#007AFF]/30 bg-[#F2F8FF] dark:bg-[#182633] p-3.5 space-y-1">
+                    <div className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF]">
                       {t('دام رایج کارگاهی / آزمونی:', 'Common Field / Exam Trap:')}
                     </div>
                     <p className="text-xs sm:text-sm text-[#4A6170] dark:text-[#D5DFE6]">
@@ -585,7 +585,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
                   <button
  type="button"
  onClick={() => handleRecallGrade(3)}
- className="px-3 py-2 rounded-lg border border-[#D49A42]/40 bg-[#FDF9F1] dark:bg-[#182633] text-[#986921] dark:text-[#E1AE5F] text-xs font-bold cursor-pointer"
+ className="px-3 py-2 rounded-lg border border-[#007AFF]/40 bg-[#F2F8FF] dark:bg-[#182633] text-[#0066D6] dark:text-[#64B5FF] text-xs font-bold cursor-pointer"
  >
                     {t('سخت یادآوری شد (+۱۵ XP)', 'Hard (+15 XP)')}
                   </button>
@@ -618,7 +618,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           {/* Mistake Notebook */}
           <div className="lg:col-span-7 space-y-3">
             <h4 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#D49A42]" />
+              <AlertCircle className="w-4 h-4 text-[#007AFF]" />
               <span>{t('دفترچه اشتباهات فعال شما', 'Your Active Mistake Notebook')}</span>
             </h4>
 
@@ -659,7 +659,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
  setAnswerRevealed(false);
  setSubView('recall');
  }}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] text-white text-xs font-semibold cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] text-white text-xs font-semibold cursor-pointer"
  >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>{t('مرور مجدد در SM-2', 'Practice in SM-2')}</span>
@@ -682,7 +682,7 @@ export const ConstructionSkillTreePanel: React.FC<ConstructionSkillTreePanelProp
           {/* Achievements */}
           <div className="lg:col-span-5 space-y-3">
             <h4 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#D49A42]" />
+              <Award className="w-4 h-4 text-[#007AFF]" />
               <span>{t('دستاوردهای واقعی مهندسی ساخت', 'Earned Engineering Milestones')}</span>
             </h4>
             <div className="space-y-2.5">

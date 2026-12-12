@@ -28,7 +28,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
         {/* Level tripod in center */}
         <line x1="205" y1="86" x2="190" y2="142" stroke="#334155" strokeWidth="2" />
         <line x1="205" y1="86" x2="220" y2="142" stroke="#334155" strokeWidth="2" />
-        <rect x="193" y="76" width="24" height="10" fill="#d97706" rx="2" />
+        <rect x="193" y="76" width="24" height="10" fill="#007AFF" rx="2" />
         {/* Staff A & Staff B */}
         <rect x="65" y="70" width="8" height="86" fill="#0d9488" />
         <rect x="335" y="55" width="8" height="68" fill="#0284c7" />
@@ -109,8 +109,8 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Earthwork Prismoidal Section Volume">
         <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* End sections A1 and A2 */}
-        <polygon points="75,155 95,95 155,95 175,155" fill="#f59e0b" fillOpacity="0.28" stroke="#d97706" strokeWidth="2.2" />
-        <polygon points="245,155 268,62 342,62 365,155" fill="#f59e0b" fillOpacity="0.42" stroke="#d97706" strokeWidth="2.2" />
+        <polygon points="75,155 95,95 155,95 175,155" fill="#007AFF" fillOpacity="0.28" stroke="#007AFF" strokeWidth="2.2" />
+        <polygon points="245,155 268,62 342,62 365,155" fill="#007AFF" fillOpacity="0.42" stroke="#007AFF" strokeWidth="2.2" />
         <line x1="95" y1="95" x2="268" y2="62" stroke="#475569" strokeWidth="1.6" strokeDasharray="4 3" />
         <line x1="155" y1="95" x2="342" y2="62" stroke="#475569" strokeWidth="1.6" strokeDasharray="4 3" />
         <line x1="175" y1="155" x2="245" y2="155" stroke="#475569" strokeWidth="2" />
@@ -131,7 +131,7 @@ export const SurveyingDiagram: React.FC<SurveyingDiagramProps> = ({
       <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
       {/* Camera sensor + rays */}
       <rect x="175" y="34" width="70" height="12" fill="#0f172a" rx="2" />
-      <circle cx="210" cy="58" r="5" fill="#d97706" />
+      <circle cx="210" cy="58" r="5" fill="#007AFF" />
       <line x1="210" y1="58" x2="95" y2="162" stroke="#0284c7" strokeWidth="1.6" strokeDasharray="4 3" />
       <line x1="210" y1="58" x2="325" y2="162" stroke="#0284c7" strokeWidth="1.6" strokeDasharray="4 3" />
       {/* Ground & Tall building */}

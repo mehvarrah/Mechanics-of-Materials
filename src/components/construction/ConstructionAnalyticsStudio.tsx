@@ -169,7 +169,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
       {/* 1. Phase 16 Header & Honest Data Guarantee */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1">
-          <div className="text-xs font-semibold text-[#986921] dark:text-[#E1AE5F] flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-1.5">
             <BarChart3 className="w-4 h-4 shrink-0" />
             <span>
               {t(
@@ -188,7 +188,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
         <button
  type="button"
  onClick={handleExportAnalyticsReport}
- className="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#5AA9FF]/40 bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] transition-colors cursor-pointer whitespace-nowrap"
+ className="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#64B5FF]/40 bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] transition-colors cursor-pointer whitespace-nowrap"
  >
           <Download className="w-4 h-4 shrink-0" />
           <span>{t('خروجی گزارش عملکرد (MD)', 'Export Report (MD)')}</span>
@@ -219,7 +219,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
             {t('دقت بازیابی فعال (SM-2)', 'SM-2 Active Recall Accuracy')}
           </div>
-          <div dir="ltr" className="text-2xl font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F] inline-block">
+          <div dir="ltr" className="text-2xl font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF] inline-block">
             {learning.recallAccuracyPct === null ? '—' : `${learning.recallAccuracyPct}%`}
           </div>
           <div className="text-xs text-[#4A6170] dark:text-[#94A8B6]">
@@ -260,12 +260,12 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
         <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#D49A42]" />
+              <Award className="w-4 h-4 text-[#007AFF]" />
               <span>{t('روند ۷ روزه فعالیت یادگیری واقعی', '7-Day Verified Study Activity')}</span>
             </h3>
             <span className="text-xs font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
               {t('هدف روزانه:', 'Daily goal:')}{' '}
-              <span dir="ltr" className="inline-block font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <span dir="ltr" className="inline-block font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {learning.dailyGoalTarget}
               </span>{' '}
               · {t('مجموع هفته:', '7d sum:')}{' '}
@@ -297,7 +297,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                         metGoal
                           ? 'bg-emerald-600 dark:bg-emerald-400'
                           : pt.actions > 0
-                          ? 'bg-[#173B59] dark:bg-[#D49A42]'
+                          ? 'bg-[#173B59] dark:bg-[#0A84FF]'
                           : 'bg-[#647783]/20 dark:bg-[#243B4E]'
                       }`}
                       style={{ height: `${Math.max(pt.actions > 0 ? 12 : 4, barPct)}%` }}
@@ -320,7 +320,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#D49A42]" />
+                <AlertTriangle className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('تحلیل خطاهای پرتکرار', 'Frequent Mistake Analysis')}</span>
               </h3>
               <span className="text-xs font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
@@ -344,7 +344,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                     className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span dir="ltr" className="font-mono-tabular font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                      <span dir="ltr" className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                         {card ? `Track ${card.trackId}` : entry.cardId}
                       </span>
                       <span className="font-mono-tabular text-rose-700 dark:text-rose-400 font-semibold">
@@ -363,7 +363,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
           <button
  type="button"
  onClick={onOpenSkills}
- className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 transition-colors cursor-pointer"
+ className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-[#173B59]/25 dark:border-[#64B5FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 transition-colors cursor-pointer"
  >
             <span>{t('ورود به جلسه مرور SM-2 و رفع خطاها', 'Open SM-2 Review & Mistake Studio')}</span>
             <DirArrow className="w-3.5 h-3.5 shrink-0" />
@@ -375,7 +375,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
       <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Laptop className="w-4 h-4 text-[#D49A42]" />
+            <Laptop className="w-4 h-4 text-[#007AFF]" />
             <span>
               {t(
                 'ماتریس پیشرفت نرم‌افزارهای مدیریت ساخت (تجاری + جایگزین آزاد/رایگان)',
@@ -397,7 +397,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                 className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#122333]/60 p-3.5 space-y-2.5"
               >
                 <div className="space-y-0.5">
-                  <div className="text-[11px] font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                  <div className="text-[11px] font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                     {uiLang === 'fa' ? tool.categoryFa : tool.categoryEn}
                   </div>
                   <div className="text-sm font-bold text-[#173B59] dark:text-white">
@@ -424,8 +424,8 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
  onClick={() => setFac10SoftwareProficiency(tool.id, item.level)}
  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
- : 'bg-white dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
+ : 'bg-white dark:bg-[#0B1722] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#007AFF]/65'
  }`}
  >
                         {uiLang === 'fa' ? item.fa : item.en}
@@ -443,7 +443,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
       <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-[#D49A42]" />
+            <Briefcase className="w-4 h-4 text-[#007AFF]" />
             <span>
               {t(
                 'مقایسه آمادگی هر ۱۰ مسیر شغلی و اقدام بعدی پیشنهادی',
@@ -464,7 +464,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                 key={role.id}
                 className={`rounded-xl border p-4 space-y-3 transition-colors ${
                   isTarget
-                    ? 'border-[#173B59] dark:border-[#D49A42] bg-[#FDF9F1]/70 dark:bg-[#182633]'
+                    ? 'border-[#173B59] dark:border-[#007AFF] bg-[#F2F8FF]/70 dark:bg-[#182633]'
                     : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#122333]/50'
                 }`}
               >
@@ -475,7 +475,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                         {uiLang === 'fa' ? role.titleFa : role.titleEn}
                       </span>
                       {isTarget && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#173B59] dark:bg-[#D49A42] text-white dark:text-[#0B1722] shrink-0">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#173B59] dark:bg-[#0A84FF] text-white dark:text-[#0B1722] shrink-0">
                           {t('نقش هدف', 'Target')}
                         </span>
                       )}
@@ -502,7 +502,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                   </div>
                   <div
                     dir="ltr"
-                    className="text-lg font-bold font-mono-tabular text-[#173B59] dark:text-[#E1AE5F] shrink-0"
+                    className="text-lg font-bold font-mono-tabular text-[#173B59] dark:text-[#64B5FF] shrink-0"
                   >
                     {summary.overallReadinessPct}%
                   </div>
@@ -510,7 +510,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
 
                 <div className="h-1.5 w-full rounded-full bg-[#E6ECF0] dark:bg-[#1B2F42] overflow-hidden">
                   <div
-                    className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-[width]"
+                    className="h-full bg-[#173B59] dark:bg-[#0A84FF] transition-[width]"
                     style={{ width: `${summary.overallReadinessPct}%` }}
                   />
                 </div>
@@ -520,7 +520,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                     <button
  type="button"
  onClick={() => saveFac10ActiveRoleId(role.id)}
- className="text-xs font-semibold text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
+ className="text-xs font-semibold text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer"
  >
                       {t('تعیین به‌عنوان نقش هدف', 'Set as Target Role')}
                     </button>
@@ -535,7 +535,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                     <button
  type="button"
  onClick={() => onOpenLesson(summary.nextMissingLessonId!)}
- className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-semibold cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-semibold cursor-pointer"
  >
                       <Target className="w-3.5 h-3.5 shrink-0" />
                       <span>
@@ -566,7 +566,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
       <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#D49A42]" />
+            <Layers className="w-4 h-4 text-[#007AFF]" />
             <span>{t('پیشرفت تفکیکی ۱۳ محور درسی (A تا M)', 'Per-Track Mastery Breakdown (Tracks A–M)')}</span>
           </h3>
           <span className="text-xs text-[#647783] dark:text-[#94A8B6]">
@@ -584,11 +584,11 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
  key={tr.id}
  type="button"
  onClick={() => onFocusTrack(tr.id)}
- className="text-start rounded-lg border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#0A6CFF]/60 bg-[#F4F6F8]/50 dark:bg-[#122333]/60 p-3 space-y-1.5 transition-colors cursor-pointer"
+ className="text-start rounded-lg border border-[#647783]/20 dark:border-[#243B4E] hover:border-[#007AFF]/65 bg-[#F4F6F8]/50 dark:bg-[#122333]/60 p-3 space-y-1.5 transition-colors cursor-pointer"
  >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-[#173B59] dark:text-white truncate">
-                    <span dir="ltr" className="inline-block font-mono-tabular text-[#986921] dark:text-[#E1AE5F] me-1">
+                    <span dir="ltr" className="inline-block font-mono-tabular text-[#0066D6] dark:text-[#64B5FF] me-1">
                       {tr.id}
                     </span>
                     {uiLang === 'fa' ? tr.titleFa : tr.titleEn}
@@ -599,7 +599,7 @@ export const ConstructionAnalyticsStudio: React.FC<ConstructionAnalyticsStudioPr
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-[#E6ECF0] dark:bg-[#1B2F42] overflow-hidden">
                   <div
-                    className="h-full bg-[#173B59] dark:bg-[#D49A42] transition-[width]"
+                    className="h-full bg-[#173B59] dark:bg-[#0A84FF] transition-[width]"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

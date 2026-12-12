@@ -169,8 +169,8 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
       <section className="uni-panel p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="uni-kicker flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
-              <BookOpenCheck className="w-4 h-4 text-[#D49A42]" />
+            <div className="uni-kicker flex items-center gap-2 font-bold text-[#173B59] dark:text-[#64B5FF]">
+              <BookOpenCheck className="w-4 h-4 text-[#007AFF]" />
               <span>
                 {t(
                   'بانک مسائل حل‌شده استاندارد مقاومت مصالح',
@@ -192,13 +192,13 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
                 <span className="text-[#647783] dark:text-[#94A8B6]">
                   {uiLang === 'fa' ? 'پیشرفت حل' : 'Solved'}
                 </span>
-                <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]" dir="ltr">
+                <span className="font-bold text-[#173B59] dark:text-[#64B5FF]" dir="ltr">
                   {completedProblems.length} / {SOLVED_PROBLEMS_BANK.length} ({progressPct}%)
                 </span>
               </div>
               <div className="h-2 rounded-full bg-[#E8EEF2] dark:bg-[#182C3F] overflow-hidden">
                 <div
-                  className="h-full bg-[#D49A42] transition-[width] duration-300"
+                  className="h-full bg-[#007AFF] transition-[width] duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -573,7 +573,7 @@ export const SolvedProblemsBank: React.FC<SolvedProblemsBankProps> = ({
 
               <button
  type="submit"
- className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white transition-colors cursor-pointer"
+ className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white transition-colors cursor-pointer"
  >
                 {uiLang === 'fa' ? 'بررسی پاسخ (±۳٪)' : 'Check (±3%)'}
               </button>

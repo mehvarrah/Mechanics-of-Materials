@@ -1,22 +1,51 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
-  Building2,
+  Camera,
   CheckCircle2,
-  Compass,
+  Download,
   Expand,
-  Image as ImageIcon,
-  Layers,
   Pause,
   Play,
   RotateCcw,
-  Sigma,
+  Shuffle,
   SlidersHorizontal,
-  Waves,
+  Sparkles,
+  Target,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import type { LangMode } from './ChapterSandbox';
-import { TextbookMath } from './TextbookMath';
+import { RichMathText, TextbookMath } from './TextbookMath';
+import {
+  UniversityGlassButton,
+  UniversityGlassSlider,
+  UniversityGlassTabs,
+  notifyGlassToast,
+} from './university-glass';
+import {
+  CHOPRA_CH01_EPISODES,
+  CHOPRA_CH01_PRESETS,
+  CHOPRA_PART1_ROADMAP,
+  GRAVITY_IN_S2,
+  buildElCentroCsv,
+  buildResponseCsv,
+  clampNumber,
+  computeChopraCh01Simulation,
+  convertDisp,
+  convertForce,
+  convertStiffness,
+  getUnitLabels,
+  sampleSimulationAt,
+  type ChopraEpisodeDef,
+  type ExcitationMode,
+  type PresetId,
+  type UnitSystem,
+} from '../lib/chopra_ch01_lab_engine';
+import { ChopraCh01TimeCharts, ElCentroSparkline } from './ChopraCh01TimeCharts';
+import { ChopraCh01PushoverWidget } from './ChopraCh01PushoverWidget';
+import { ChopraCh01AudioPlayer } from './ChopraCh01AudioPlayer';
 
 // Vite-bundled bespoke high-resolution studio illustrations generated specifically for Chopra Ch. 1
 export const CH01_BESPOKE_PLATES = [
@@ -46,7 +75,7 @@ export const CH01_BESPOKE_PLATES = [
     secTag: 'Sec. 1.3 – 1.5',
     src: new URL('../assets/images/ch01_dalembert_equilibrium_1796384734317.webp', import.meta.url).href,
     titleFa: 'نگاره ۱.۲ · تعادل دینامیکی دالامبر، سختی خمشی و میراگر ویسکوز تحت جک دینامیکی',
-    titleEn: 'Plate 1.2 · d’Alembert Dynamic Equilibrium, Column Double-Curvature & Hydraulic Dashpot',
+    titleEn: "Plate 1.2 · d'Alembert Dynamic Equilibrium, Column Double-Curvature & Hydraulic Dashpot",
     captionFa:
       'آزمایشگاه دینامیک سازه: جک هیدرولیک نیروی p(t) را به دال سقف وارد می‌کند و در هر لحظه تعادل دقیق میان نیروی اینرسی f_I = mü، نیروی میرایی ویسکوز f_D = cu̇ و نیروی بازگرداننده ستون‌ها f_S = ku برقرار است.',
     captionEn:
@@ -75,12 +104,12 @@ export const CH01_BESPOKE_PLATES = [
     calloutsFa: [
       'شتاب کل بام (ü^t = ü + ü_g) عامل تولید نیروی اینرسی در تراز سقف است',
       'نیروهای داخلی ستون‌ها (f_S = ku) فقط تابع تغییرشکل نسبی u هستند نه u_g',
-      'هم‌ارزی طلایی فصل ۱: p_eff(t) = −m ü_g(t)',
+      'هم‌ارزی بنیادین فصل ۱: p_eff(t) = −m ü_g(t)',
     ],
     calloutsEn: [
       'Total roof acceleration (ü^t = ü + ü_g) mobilizes roof inertial force',
       'Column shear & bending depend strictly on relative drift u, never rigid-body u_g',
-      'Golden Ch. 1 equivalence: p_eff(t) = −m ü_g(t)',
+      'Core Ch. 1 equivalence: p_eff(t) = −m ü_g(t)',
     ],
   },
   {
@@ -90,9 +119,9 @@ export const CH01_BESPOKE_PLATES = [
     titleFa: 'نگاره ۱.۴ · مقایسه آزمایشگاهی ضرایب سختی خمشی ضمیمه ۱ (پای گیردار، مفصلی و تیر انعطاف‌پذیر)',
     titleEn: 'Plate 1.4 · Appendix 1 Flexural Stiffness Comparison: Fixed Base, Pinned Base & Flexible Girder',
     captionFa:
-      'سه نمونه قاب تحت جابه‌جایی جانبی برابر: (چپ) پای گیردار با تیر صلب و انحنای دوگانه (12EI/h³)، (وسط) پای مفصلی برنجی با انحنای تک‌گانه و سختی یک‌چهارم (3EI/h³)، و (راست) تیر انعطاف‌پذیر با دوران گره‌های فوقانی (تابع ρ).',
+      'سه نمونه قاب تحت جابه‌جایی جانبی برابر: (چپ) پای گیردار با تیر صلب و انحنای دوگانه (12EI/h³)، (وسط) پای مفصلی با انحنای تک‌گانه و سختی یک‌چهارم (3EI/h³)، و (راست) تیر انعطاف‌پذیر با دوران گره‌های فوقانی (تابع ρ).',
     captionEn:
-      'Three precision frame specimens under equal lateral sway: fixed-base double curvature (12EI/h³), brass-pinned single curvature (3EI/h³ — 4× softer), and flexible-girder joint rotation governed by ρ.',
+      'Three precision frame specimens under equal lateral sway: fixed-base double curvature (12EI/h³), pinned single curvature (3EI/h³ — 4× softer), and flexible-girder joint rotation governed by ρ.',
     calloutsFa: [
       'تبدیل پای گیردار به مفصلی، سختی جانبی قاب را دقیقاً به یک‌چهارم (۲۵٪) کاهش می‌دهد',
       'در قاب با تیر انعطاف‌پذیر، دوران گره بام نقطه عطف ستون را جابه‌جا و سختی را کم می‌کند',
@@ -106,1235 +135,2446 @@ export const CH01_BESPOKE_PLATES = [
   },
 ] as const;
 
-type Ch01SceneId = 'idealization' | 'fbd_dalembert' | 'earthquake_equiv' | 'springs_bmd' | 'appendix1_rho';
+type StudioSectionId = 'audio' | 'lab' | 'concepts' | 'pushover' | 'data' | 'plates';
 
 interface ChopraCh01MasteryStudioProps {
   langMode: LangMode;
 }
 
-function springCoilSvg(x1: number, y1: number, x2: number, y2: number, coils = 8, amp = 7): string {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len;
-  const uy = dy / len;
-  const nx = -uy;
-  const ny = ux;
-  const lead = Math.min(14, len * 0.14);
-  const body = Math.max(6, len - 2 * lead);
-  const segs: string[] = [`M ${x1.toFixed(1)} ${y1.toFixed(1)}`];
-  segs.push(`L ${(x1 + ux * lead).toFixed(1)} ${(y1 + uy * lead).toFixed(1)}`);
-  for (let i = 0; i < coils; i++) {
-    const f1 = (i + 0.25) / coils;
-    const f2 = (i + 0.75) / coils;
-    segs.push(
-      `L ${(x1 + ux * (lead + f1 * body) + nx * amp).toFixed(1)} ${(y1 + uy * (lead + f1 * body) + ny * amp).toFixed(1)}`
-    );
-    segs.push(
-      `L ${(x1 + ux * (lead + f2 * body) - nx * amp).toFixed(1)} ${(y1 + uy * (lead + f2 * body) - ny * amp).toFixed(1)}`
-    );
-  }
-  segs.push(`L ${(x2 - ux * lead).toFixed(1)} ${(y2 - uy * lead).toFixed(1)}`);
-  segs.push(`L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
-  return segs.join(' ');
+interface LabDisplayFlags {
+  ghost: boolean;
+  grid: boolean;
+  trail: boolean;
+  loop: boolean;
+  vS: boolean;
+  vD: boolean;
+  vI: boolean;
+  vP: boolean;
 }
 
-function forceArrow(
+interface DustParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+}
+
+function drawVectorArrow(
+  ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  dx: number,
+  len: number,
   color: string,
-  label: string,
-  labelOffsetY = -10
+  label: string
 ) {
-  const absDx = Math.abs(dx);
-  if (absDx < 3) return null;
-  const dir = dx >= 0 ? 1 : -1;
-  const x2 = x + dx;
-  const head = Math.min(9, absDx * 0.45);
-  return (
-    <g>
-      <line x1={x} y1={y} x2={x2} y2={y} stroke={color} strokeWidth="3.2" strokeLinecap="round" />
-      <polygon
-        points={`${x2},${y} ${x2 - dir * head},${y - 4.5} ${x2 - dir * head},${y + 4.5}`}
-        fill={color}
-      />
-      <text
-        x={(x + x2) / 2}
-        y={y + labelOffsetY}
-        textAnchor="middle"
-        fontSize="10"
-        fontWeight="700"
-        fill={color}
-        className="font-mono"
-      >
-        {label}
-      </text>
-    </g>
-  );
+  if (Math.abs(len) < 2.5) return;
+  const dir = Math.sign(len);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + len - dir * 7, y);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x + len, y);
+  ctx.lineTo(x + len - dir * 8.5, y - 4.5);
+  ctx.lineTo(x + len - dir * 8.5, y + 4.5);
+  ctx.closePath();
+  ctx.fill();
+
+  if (label) {
+    ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
+    ctx.textAlign = dir > 0 ? 'left' : 'right';
+    ctx.fillText(label, x + len + dir * 6, y + 3.5);
+  }
 }
 
+function triggerDownload(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+const EPISODE_ACCENT_STYLES: Record<
+  ChopraEpisodeDef['accent'],
+  { badge: string; border: string; topBar: string }
+> = {
+  blue: {
+    badge: 'text-[#0066D6] dark:text-[#64B5FF]',
+    border: 'hover:border-[#007AFF]/50 dark:hover:border-[#64B5FF]/45',
+    topBar: 'bg-[#007AFF] dark:bg-[#3291FF]',
+  },
+  cyan: {
+    badge: 'text-sky-700 dark:text-sky-300',
+    border: 'hover:border-sky-500/50 dark:hover:border-sky-400/45',
+    topBar: 'bg-sky-500 dark:bg-sky-400',
+  },
+  indigo: {
+    badge: 'text-indigo-700 dark:text-violet-300',
+    border: 'hover:border-indigo-500/50 dark:hover:border-violet-400/45',
+    topBar: 'bg-indigo-600 dark:bg-violet-400',
+  },
+  emerald: {
+    badge: 'text-emerald-700 dark:text-emerald-300',
+    border: 'hover:border-emerald-500/50 dark:hover:border-emerald-400/45',
+    topBar: 'bg-emerald-600 dark:bg-emerald-400',
+  },
+  rose: {
+    badge: 'text-rose-700 dark:text-rose-300',
+    border: 'hover:border-rose-500/50 dark:hover:border-rose-400/45',
+    topBar: 'bg-rose-600 dark:bg-rose-400',
+  },
+};
+
 export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = ({ langMode }) => {
-  const uiLang: 'fa' | 'en' = langMode === 'en' ? 'en' : 'fa';
-  const isRtl = langMode !== 'en';
-  const t = (fa: string, en: string) => (uiLang === 'fa' ? fa : en);
+  const isFa = langMode !== 'en';
+  const [isDark, setIsDark] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
 
-  const [activeScene, setActiveScene] = useState<Ch01SceneId>('earthquake_equiv');
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [simTime, setSimTime] = useState(0);
-  const [speed, setSpeed] = useState(1);
-
-  // Interactive Engineering Parameters for Chapter 1
-  const [idealModel, setIdealModel] = useState<'portal' | 'water_tank'>('portal');
-  const [massTon, setMassTon] = useState(60); // ton
-  const [stiffK, setStiffK] = useState(2400); // kN/m
-  const [zeta, setZeta] = useState(0.08);
-  const [p0kN, setP0kN] = useState(120);
-  const [driveFreqRatio, setDriveFreqRatio] = useState(0.75);
-  const [showGravityProof, setShowGravityProof] = useState(false);
-  const [eqAg0G, setEqAg0G] = useState(0.35);
-  const [eqFreqHz, setEqFreqHz] = useState(1.25);
-  const [springsTab, setSpringsTab] = useState<'springs' | 'bmd'>('springs');
-  const [k1, setK1] = useState(1800);
-  const [k2, setK2] = useState(900);
-  const [colBasePin, setColBasePin] = useState(false);
-  const [rhoRatio, setRhoRatio] = useState(0.5); // Beam-to-column stiffness ratio rho = (Ib/L)/(2*Ic/h)
-  const [zoomPlateId, setZoomPlateId] = useState<string | null>(null);
-
-  // Smooth 60fps animation clock
+  // Sync light/dark theme dynamically so all 2D canvases match the university shell
   useEffect(() => {
-    if (!isPlaying) return undefined;
+    if (typeof document === 'undefined') return;
+    const sync = () => setIsDark(document.documentElement.classList.contains('dark'));
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => obs.disconnect();
+  }, []);
+
+  const reducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      !!window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    []
+  );
+
+  // Core simulation state
+  const [activeNav, setActiveNav] = useState<StudioSectionId>('lab');
+  const [sc, setSc] = useState<ExcitationMode>('eq');
+  const [preset, setPreset] = useState<PresetId>('empty');
+  const [w, setW] = useState<number>(20.03);
+  const [Tn, setTn] = useState<number>(0.50);
+  const [zeta, setZeta] = useState<number>(2.76);
+  const [p0, setP0] = useState<number>(16.4);
+  const [u0, setU0] = useState<number>(2.0);
+  const [speed, setSpeed] = useState<number>(1.0);
+  const [exag, setExag] = useState<number>(8);
+  const [zoom, setZoom] = useState<number>(1.0);
+  const [units, setUnits] = useState<UnitSystem>('us');
+  const [playing, setPlaying] = useState<boolean>(!reducedMotion);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
+  const [zoomPlateId, setZoomPlateId] = useState<string | null>(null);
+  const [flags, setFlags] = useState<LabDisplayFlags>({
+    ghost: true,
+    grid: true,
+    trail: true,
+    loop: true,
+    vS: true,
+    vD: true,
+    vI: true,
+    vP: true,
+  });
+
+  // Compute verified Newmark response whenever structural/excitation inputs change
+  const sim = useMemo(
+    () => computeChopraCh01Simulation({ sc, preset, w, Tn, zeta, p0, u0 }),
+    [sc, preset, w, Tn, zeta, p0, u0]
+  );
+
+  const unitLabels = useMemo(() => getUnitLabels(units), [units]);
+
+  // Section refs for smooth navigation
+  const audioSecRef = useRef<HTMLDivElement | null>(null);
+  const labSecRef = useRef<HTMLDivElement | null>(null);
+  const conceptsSecRef = useRef<HTMLDivElement | null>(null);
+  const pushoverSecRef = useRef<HTMLDivElement | null>(null);
+  const dataSecRef = useRef<HTMLDivElement | null>(null);
+  const roadmapRef = useRef<HTMLDivElement | null>(null);
+  const platesSecRef = useRef<HTMLDivElement | null>(null);
+
+  // High-frequency mutable animation refs (zero React re-renders at 60Hz)
+  const stageWrapRef = useRef<HTMLDivElement | null>(null);
+  const stageCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const timeRef = useRef<number>(0);
+  const prevTRef = useRef<number>(0);
+  const pulseRef = useRef<number>(0);
+  const trailRef = useRef<Array<{ x: number; y: number }>>([]);
+  const dustRef = useRef<DustParticle[]>([]);
+  const isStageVisibleRef = useRef<boolean>(true);
+  const wasPlayingBeforeScrubRef = useRef<boolean>(false);
+  const cursorDrawersRef = useRef<Set<() => void>>(new Set());
+
+  // Direct DOM refs for 60Hz numeric HUD values
+  const hudTRef = useRef<HTMLElement | null>(null);
+  const hudURef = useRef<HTMLElement | null>(null);
+  const hudARef = useRef<HTMLElement | null>(null);
+  const trTRef = useRef<HTMLElement | null>(null);
+  const trRatioRef = useRef<HTMLElement | null>(null);
+  const exBadgeRef = useRef<HTMLDivElement | null>(null);
+
+  // Latest render config mirror for RAF loop
+  const liveCfgRef = useRef({
+    sim,
+    sc,
+    Tn,
+    speed,
+    exag,
+    zoom,
+    units,
+    playing,
+    isDark,
+    isFa,
+    soundEnabled,
+    flags,
+  });
+  liveCfgRef.current = {
+    sim,
+    sc,
+    Tn,
+    speed,
+    exag,
+    zoom,
+    units,
+    playing,
+    isDark,
+    isFa,
+    soundEnabled,
+    flags,
+  };
+
+  // Reset trail & clamp time when simulation recomputes
+  useEffect(() => {
+    timeRef.current = clampNumber(timeRef.current, 0, sim.dur);
+    prevTRef.current = timeRef.current;
+    trailRef.current = [];
+    dustRef.current = [];
+    pulseRef.current = 0;
+  }, [sim]);
+
+  // Optional Web Audio seismic rumble & excitation cue engine
+  const audioRef = useRef<{
+    ctx: AudioContext | null;
+    eqGain: GainNode | null;
+    comp: DynamicsCompressorNode | null;
+  }>({ ctx: null, eqGain: null, comp: null });
+
+  const ensureAudio = useCallback(() => {
+    if (audioRef.current.ctx) {
+      if (audioRef.current.ctx.state === 'suspended') {
+        void audioRef.current.ctx.resume().catch(() => {});
+      }
+      return true;
+    }
+    try {
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return false;
+      const ctx = new Ctx();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.ratio.value = 4;
+      comp.connect(ctx.destination);
+
+      const len = 2 * ctx.sampleRate;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let l = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        l = (l + 0.04 * white) / 1.04;
+        data[i] = clampNumber(l * 3.2 + white * 0.12, -1, 1);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 180;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 320;
+      bp.Q.value = 1.2;
+
+      const lpG = ctx.createGain();
+      lpG.gain.value = 0.85;
+      const bpG = ctx.createGain();
+      bpG.gain.value = 0.55;
+      const eqGain = ctx.createGain();
+      eqGain.gain.value = 0;
+
+      src.connect(lp);
+      lp.connect(lpG);
+      lpG.connect(eqGain);
+      src.connect(bp);
+      bp.connect(bpG);
+      bpG.connect(eqGain);
+      eqGain.connect(comp);
+      src.start();
+
+      audioRef.current = { ctx, eqGain, comp };
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const playCue = useCallback(
+    (type: 'step' | 'free') => {
+      if (!liveCfgRef.current.soundEnabled || document.hidden) return;
+      if (!ensureAudio()) return;
+      const { ctx, comp } = audioRef.current;
+      if (!ctx || !comp || ctx.state !== 'running') return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        if (type === 'step') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.28, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.22, now + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        }
+        osc.connect(g);
+        g.connect(comp);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } catch {
+        // ignore audio errors
+      }
+    },
+    [ensureAudio]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current.ctx) {
+        void audioRef.current.ctx.close().catch(() => {});
+        audioRef.current = { ctx: null, eqGain: null, comp: null };
+      }
+    };
+  }, []);
+
+  const registerCursorDrawer = useCallback((fn: () => void) => {
+    cursorDrawersRef.current.add(fn);
+    return () => {
+      cursorDrawersRef.current.delete(fn);
+    };
+  }, []);
+
+  // Paint one crisp frame of the live SDOF stage canvas + HUD + chart cursors
+  const drawStageFrame = useCallback(() => {
+    const cv = stageCanvasRef.current;
+    const wrap = stageWrapRef.current;
+    if (!cv || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const SW = rect.width;
+    const SH = rect.height;
+    const targetW = Math.round(SW * dpr);
+    const targetH = Math.round(SH * dpr);
+    if (cv.width !== targetW || cv.height !== targetH) {
+      cv.width = targetW;
+      cv.height = targetH;
+    }
+
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+
+    const cfg = liveCfgRef.current;
+    const curSim = cfg.sim;
+    const curT = clampNumber(timeRef.current, 0, curSim.dur);
+    const cur = sampleSimulationAt(curSim, curT);
+    const dark = cfg.isDark;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.direction = 'ltr';
+
+    // Dual-theme architectural drafting backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, SH);
+    if (dark) {
+      bgGrad.addColorStop(0, '#0C1524');
+      bgGrad.addColorStop(1, '#080F1A');
+    } else {
+      bgGrad.addColorStop(0, '#F6FAFE');
+      bgGrad.addColorStop(1, '#EBF2FA');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, SW, SH);
+
+    const glow = ctx.createRadialGradient(
+      SW * 0.5,
+      SH,
+      10,
+      SW * 0.5,
+      SH,
+      Math.max(SW, SH) * 0.65
+    );
+    glow.addColorStop(0, dark ? 'rgba(50, 145, 255, 0.11)' : 'rgba(0, 122, 255, 0.08)');
+    glow.addColorStop(1, 'rgba(0, 122, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, SW, SH);
+
+    const zm = cfg.zoom;
+    const groundY = SH * 0.8;
+    const L = SH * 0.52 * zm;
+    const cx = SW * 0.5;
+    const baseScale = ((Math.min(SW, SH) * 0.54 * zm) / 160) * cfg.exag;
+    const maxAllowed = SW * 0.42;
+    const rawPeakPx = curSim.dispPeak * baseScale;
+    const capped = rawPeakPx > maxAllowed && rawPeakPx > 1;
+    const ds = capped ? maxAllowed / curSim.dispPeak : baseScale;
+
+    if (exBadgeRef.current) {
+      const nextBadge = capped
+        ? cfg.isFa
+          ? `×${cfg.exag} (محدودشده)`
+          : `×${cfg.exag} (capped)`
+        : cfg.isFa
+          ? `×${cfg.exag} · مقیاس نمایشی`
+          : `×${cfg.exag} · visual scale`;
+      if (exBadgeRef.current.textContent !== nextBadge) {
+        exBadgeRef.current.textContent = nextBadge;
+      }
+    }
+
+    const gx = cx + cur.ug * ds;
+    const ux = cur.u * ds;
+    const topX = gx + ux;
+
+    // Engineering grid
+    if (cfg.flags.grid) {
+      ctx.strokeStyle = dark ? 'rgba(100, 181, 255, 0.07)' : 'rgba(23, 59, 89, 0.065)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < SW; x += 40) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, SH);
+      }
+      for (let y = 0; y < SH; y += 40) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(SW, y);
+      }
+      ctx.stroke();
+    }
+
+    // Center reference line
+    ctx.strokeStyle = dark ? 'rgba(226, 232, 240, 0.18)' : 'rgba(23, 59, 89, 0.2)';
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(cx, SH * 0.08);
+    ctx.lineTo(cx, groundY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Moving shake-table / ground slab with hatch
+    const gw = SW * 0.94;
+    ctx.fillStyle = dark ? '#16243A' : '#DCE7F3';
+    ctx.fillRect(gx - gw / 2, groundY, gw, SH * 0.14);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(gx - gw / 2, groundY, gw, SH * 0.14);
+    ctx.clip();
+    ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.3)' : 'rgba(23, 59, 89, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = gx - gw / 2 - 20; x < gx + gw / 2 + 20; x += 14) {
+      ctx.moveTo(x, groundY + SH * 0.14);
+      ctx.lineTo(x + 16, groundY);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = dark ? '#3B587A' : '#173B59';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx - gw / 2, groundY);
+    ctx.lineTo(gx + gw / 2, groundY);
+    ctx.stroke();
+
+    const tankW = 114 * zm;
+    const tankH = 58 * zm;
+    const tankTop = groundY - L - tankH;
+    const isFrameLike = curSim.struct === 'frame' || curSim.struct === 'braced';
+    const shape = (z: number) =>
+      curSim.struct === 'frame'
+        ? ux * (3 * z * z - 2 * z * z * z)
+        : curSim.struct === 'braced'
+          ? ux * z
+          : ux * (1.5 * z * z - 0.5 * z * z * z);
+
+    // Ghost undeformed outline
+    if (cfg.flags.ghost) {
+      ctx.strokeStyle = dark ? 'rgba(226, 232, 240, 0.24)' : 'rgba(23, 59, 89, 0.25)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.4;
+      if (isFrameLike) {
+        ctx.strokeRect(gx - 82 * zm, groundY - L - 16 * zm, 164 * zm, 16 * zm);
+        ctx.beginPath();
+        ctx.moveTo(gx - 68 * zm, groundY);
+        ctx.lineTo(gx - 68 * zm, groundY - L);
+        ctx.moveTo(gx + 68 * zm, groundY);
+        ctx.lineTo(gx + 68 * zm, groundY - L);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(gx - 12 * zm, groundY);
+        ctx.lineTo(gx - 9 * zm, groundY - L);
+        ctx.lineTo(gx + 9 * zm, groundY - L);
+        ctx.lineTo(gx + 12 * zm, groundY);
+        ctx.stroke();
+        ctx.strokeRect(gx - tankW / 2, tankTop, tankW, tankH);
+      }
+      ctx.setLineDash([]);
+    }
+
+    // Active structure geometry
+    let massY = tankTop + tankH / 2;
+    const primaryBlue = dark ? '#38BDF8' : '#007AFF';
+
+    if (isFrameLike) {
+      const colW = 10.5 * zm;
+      const by = groundY - L;
+      massY = by - 8 * zm;
+
+      if (curSim.struct === 'braced') {
+        const b1Tension = cur.u >= 0;
+        ctx.save();
+        ctx.lineWidth = b1Tension ? 2.7 * zm : 1.3 * zm;
+        ctx.strokeStyle = b1Tension
+          ? primaryBlue
+          : dark
+            ? 'rgba(148, 163, 184, 0.3)'
+            : 'rgba(100, 116, 139, 0.32)';
+        if (!b1Tension) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(gx - 68 * zm, groundY);
+        ctx.lineTo(topX + 68 * zm, by);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.lineWidth = !b1Tension ? 2.7 * zm : 1.3 * zm;
+        ctx.strokeStyle = !b1Tension
+          ? primaryBlue
+          : dark
+            ? 'rgba(148, 163, 184, 0.3)'
+            : 'rgba(100, 116, 139, 0.32)';
+        if (b1Tension) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(gx + 68 * zm, groundY);
+        ctx.lineTo(topX - 68 * zm, by);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const side of [-1, 1]) {
+        const bx = gx + side * 68 * zm;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const z = i / 24;
+          const x = bx + shape(z) - colW / 2;
+          const y = groundY - z * L;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = 24; i >= 0; i--) {
+          const z = i / 24;
+          ctx.lineTo(bx + shape(z) + colW / 2, groundY - z * L);
+        }
+        ctx.closePath();
+        const colGrad = ctx.createLinearGradient(bx - colW, 0, bx + colW, 0);
+        if (dark) {
+          colGrad.addColorStop(0, '#4E5D75');
+          colGrad.addColorStop(0.5, '#9BA9BF');
+          colGrad.addColorStop(1, '#3D4B63');
+        } else {
+          colGrad.addColorStop(0, '#334E68');
+          colGrad.addColorStop(0.5, '#627D98');
+          colGrad.addColorStop(1, '#243B53');
+        }
+        ctx.fillStyle = colGrad;
+        ctx.fill();
+      }
+
+      ctx.fillStyle = dark ? '#7C8FA9' : '#173B59';
+      ctx.fillRect(topX - 82 * zm, by - 16 * zm, 164 * zm, 16 * zm);
+      ctx.fillStyle = primaryBlue;
+      ctx.fillRect(topX - 28 * zm, by - 26 * zm, 56 * zm, 10 * zm);
+    } else {
+      // Tapered concrete shaft + elevated water tank
+      ctx.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const z = i / 26;
+        const x = gx + shape(z) - (13 - 4 * z) * zm;
+        const y = groundY - z * L;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = 26; i >= 0; i--) {
+        const z = i / 26;
+        ctx.lineTo(gx + shape(z) + (13 - 4 * z) * zm, groundY - z * L);
+      }
+      ctx.closePath();
+      const shaftGrad = ctx.createLinearGradient(gx - 14 * zm, 0, gx + 14 * zm, 0);
+      if (dark) {
+        shaftGrad.addColorStop(0, '#53627A');
+        shaftGrad.addColorStop(0.45, '#A3B1C6');
+        shaftGrad.addColorStop(1, '#414F66');
+      } else {
+        shaftGrad.addColorStop(0, '#486581');
+        shaftGrad.addColorStop(0.45, '#829AB1');
+        shaftGrad.addColorStop(1, '#334E68');
+      }
+      ctx.fillStyle = shaftGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = dark ? 'rgba(15, 23, 42, 0.35)' : 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1;
+      for (const z of [0.25, 0.5, 0.75]) {
+        ctx.beginPath();
+        ctx.moveTo(gx + shape(z) - (13 - 4 * z) * zm, groundY - z * L);
+        ctx.lineTo(gx + shape(z) + (13 - 4 * z) * zm, groundY - z * L);
+        ctx.stroke();
+      }
+
+      const tx = topX - tankW / 2;
+      const tankGrad = ctx.createLinearGradient(tx, 0, tx + tankW, 0);
+      if (dark) {
+        tankGrad.addColorStop(0, '#5C6C84');
+        tankGrad.addColorStop(0.4, '#B2C0D4');
+        tankGrad.addColorStop(1, '#4A5970');
+      } else {
+        tankGrad.addColorStop(0, '#627D98');
+        tankGrad.addColorStop(0.4, '#BCCCDC');
+        tankGrad.addColorStop(1, '#486581');
+      }
+      ctx.fillStyle = tankGrad;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(tx, tankTop, tankW, tankH, 7 * zm);
+      } else {
+        ctx.rect(tx, tankTop, tankW, tankH);
+      }
+      ctx.fill();
+
+      // Sloshing water inside tank
+      if (curSim.water > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(tx + 2, tankTop + 2, tankW - 4, tankH - 4);
+        ctx.clip();
+        const wl = tankTop + tankH * (1 - curSim.water);
+        const tilt = clampNumber(-(cur.a + cur.ag) / GRAVITY_IN_S2, -1, 1) * 0.14;
+        ctx.fillStyle = dark ? 'rgba(56, 189, 248, 0.48)' : 'rgba(0, 122, 255, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(tx, wl + (Math.tan(tilt) * tankW) / 2);
+        ctx.lineTo(tx + tankW, wl - (Math.tan(tilt) * tankW) / 2);
+        ctx.lineTo(tx + tankW, tankTop + tankH);
+        ctx.lineTo(tx, tankTop + tankH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Conical roof + Liquid Glass beacon
+      ctx.fillStyle = dark ? '#8294AD' : '#334E68';
+      ctx.beginPath();
+      ctx.moveTo(tx - 6 * zm, tankTop);
+      ctx.lineTo(topX, tankTop - 20 * zm);
+      ctx.lineTo(tx + tankW + 6 * zm, tankTop);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = primaryBlue;
+      ctx.fillRect(topX - 3 * zm, tankTop - 26 * zm, 6 * zm, 7 * zm);
+    }
+
+    // Motion trail
+    if (cfg.flags.trail && cfg.playing) {
+      trailRef.current.push({ x: topX, y: massY });
+      if (trailRef.current.length > 240) trailRef.current.shift();
+    }
+    if (cfg.flags.trail && trailRef.current.length > 1) {
+      const pts = trailRef.current;
+      for (let i = 1; i < pts.length; i++) {
+        const alpha = (i / pts.length) * (dark ? 0.42 : 0.34);
+        ctx.strokeStyle = dark
+          ? `rgba(56, 189, 248, ${alpha})`
+          : `rgba(0, 122, 255, ${alpha})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+        ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+      }
+    }
+
+    // Relative displacement vector u
+    const uY = isFrameLike ? groundY - L - 40 * zm : tankTop - 16 * zm;
+    if (Math.abs(ux) > 2.5) {
+      drawVectorArrow(ctx, gx, uY, ux, primaryBlue, 'u');
+    }
+
+    // D'Alembert FBD vectors (p/p_eff, fS, fD, fI)
+    const fScale = (Math.min(88, SW * 0.22) * zm) / curSim.fmax;
+    const rows: Array<[number, string, string, number]> = [];
+    if (cfg.flags.vP && Math.abs(cur.pe) > 1e-6) {
+      rows.push([
+        cur.pe,
+        dark ? '#E2E8F0' : '#0F273B',
+        cfg.sc === 'eq' ? 'p_eff' : 'p',
+        -30,
+      ]);
+    }
+    if (cfg.flags.vS) {
+      rows.push([-cur.fS, dark ? '#A78BFA' : '#6D28D9', 'fS', -10]);
+    }
+    if (cfg.flags.vD) {
+      rows.push([-cur.fD, dark ? '#34D399' : '#059669', 'fD', 10]);
+    }
+    if (cfg.flags.vI) {
+      rows.push([-cur.fI, dark ? '#F87171' : '#E11D48', 'fI', 30]);
+    }
+    for (const [val, col, lab, dy] of rows) {
+      drawVectorArrow(ctx, topX, massY + dy * zm, val * fScale, col, lab);
+    }
+
+    // Subtle ground dust during strong El Centro shaking
+    if (
+      !reducedMotion &&
+      cfg.sc === 'eq' &&
+      cfg.playing &&
+      Math.abs(cur.ag) / GRAVITY_IN_S2 > 0.1 &&
+      dustRef.current.length < 75
+    ) {
+      for (let i = 0; i < 2; i++) {
+        dustRef.current.push({
+          x: gx + (Math.random() - 0.5) * gw * 0.78,
+          y: groundY,
+          vx: (Math.random() - 0.5) * 30,
+          vy: -20 - Math.random() * 38,
+          life: 1,
+        });
+      }
+    }
+    for (let i = dustRef.current.length - 1; i >= 0; i--) {
+      const pt = dustRef.current[i];
+      pt.x += pt.vx * 0.016;
+      pt.y += pt.vy * 0.016;
+      pt.vy += 30 * 0.016;
+      pt.life -= 0.022;
+      if (pt.life <= 0) {
+        dustRef.current.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = dark
+        ? `rgba(148, 163, 184, ${pt.life * 0.34})`
+        : `rgba(23, 59, 89, ${pt.life * 0.2})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Peak response pulse ring
+    if (prevTRef.current < curSim.tp && curT >= curSim.tp && curSim.uo > 0.01) {
+      pulseRef.current = 1;
+    }
+    if (pulseRef.current > 0.02) {
+      ctx.strokeStyle = dark
+        ? `rgba(56, 189, 248, ${pulseRef.current})`
+        : `rgba(0, 122, 255, ${pulseRef.current})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(topX, massY, (1 - pulseRef.current) * 62 + 18, 0, Math.PI * 2);
+      ctx.stroke();
+      pulseRef.current *= 0.93;
+    }
+    prevTRef.current = curT;
+
+    // Update live HUD DOM spans directly (0 React re-renders)
+    if (hudTRef.current) hudTRef.current.textContent = curT.toFixed(2);
+    if (hudURef.current) hudURef.current.textContent = convertDisp(cur.u, cfg.units).toFixed(2);
+    if (hudARef.current) hudARef.current.textContent = (cur.ag / GRAVITY_IN_S2).toFixed(3);
+    if (trTRef.current) trTRef.current.textContent = curT.toFixed(2);
+    if (trRatioRef.current) trRatioRef.current.textContent = (curT / cfg.Tn).toFixed(2);
+
+    // Sync time-chart cursors
+    cursorDrawersRef.current.forEach((fn) => fn());
+
+    // Update Web Audio seismic rumble level if enabled
+    const { ctx: actx, eqGain } = audioRef.current;
+    if (actx && eqGain && actx.state === 'running') {
+      const mag = Math.abs(cur.ag) / GRAVITY_IN_S2;
+      const level = Math.pow(clampNumber(mag / 0.32, 0, 1), 0.72);
+      const targetGain =
+        !document.hidden && cfg.soundEnabled && cfg.playing && cfg.sc === 'eq' ? level * 0.58 : 0;
+      eqGain.gain.setTargetAtTime(targetGain, actx.currentTime, 0.045);
+    }
+  }, [reducedMotion]);
+
+  // Pause animation automatically when stage is off-screen or tab is hidden
+  useEffect(() => {
+    const el = stageWrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isStageVisibleRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Re-draw on resize or any static configuration change
+  useEffect(() => {
+    drawStageFrame();
+    const wrap = stageWrapRef.current;
+    if (!wrap || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => drawStageFrame());
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [drawStageFrame, sim, isDark, units, exag, zoom, flags]);
+
+  // Main animation loop — runs only while playing
+  useEffect(() => {
+    if (!playing) {
+      const { ctx: actx, eqGain } = audioRef.current;
+      if (actx && eqGain && actx.state === 'running') {
+        eqGain.gain.setTargetAtTime(0, actx.currentTime, 0.03);
+      }
+      drawStageFrame();
+      return;
+    }
+
     let rafId = 0;
-    let prev = performance.now();
-    const step = (now: number) => {
-      const dt = Math.min(0.05, (now - prev) / 1000);
-      prev = now;
-      setSimTime((cur) => cur + dt * speed);
-      rafId = requestAnimationFrame(step);
+    let last = performance.now();
+
+    const loop = (now: number) => {
+      const dtms = Math.min(50, Math.max(0, now - last));
+      last = now;
+
+      if (!document.hidden && isStageVisibleRef.current) {
+        const cfg = liveCfgRef.current;
+        let nextT = timeRef.current + (dtms / 1000) * cfg.speed;
+        if (nextT >= cfg.sim.dur) {
+          if (cfg.flags.loop) {
+            nextT = 0;
+            trailRef.current = [];
+          } else {
+            nextT = cfg.sim.dur;
+            timeRef.current = nextT;
+            drawStageFrame();
+            setPlaying(false);
+            return;
+          }
+        }
+        timeRef.current = nextT;
+        drawStageFrame();
+      }
+      rafId = requestAnimationFrame(loop);
     };
-    rafId = requestAnimationFrame(step);
+
+    rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, speed]);
+  }, [playing, drawStageFrame]);
 
-  // Derived SDOF physics for Scenes 1–4
-  const physics = useMemo(() => {
-    const wn = Math.sqrt(stiffK / Math.max(1, massTon));
-    const Tn = (2 * Math.PI) / wn;
-    const c = 2 * zeta * massTon * wn;
-    const wDrive = driveFreqRatio * wn;
-    const den = Math.sqrt((1 - driveFreqRatio ** 2) ** 2 + (2 * zeta * driveFreqRatio) ** 2);
-    const Rd = 1 / Math.max(0.05, den);
-    const phi = Math.atan2(2 * zeta * driveFreqRatio, 1 - driveFreqRatio ** 2);
-    const uAmpM = (p0kN / stiffK) * Rd;
+  // Preset & control helpers
+  const applyPreset = useCallback(
+    (key: PresetId, announce = false) => {
+      setPreset(key);
+      if (key !== 'custom') {
+        const p = CHOPRA_CH01_PRESETS[key];
+        setW(p.w);
+        setTn(p.Tn);
+        setZeta(p.zeta);
+        if (announce) {
+          notifyGlassToast(
+            isFa ? `سازه به «${p.labelFa}» تغییر یافت` : `Switched to ${p.labelEn}`
+          );
+        }
+      }
+    },
+    [isFa]
+  );
 
-    // Instantaneous harmonic steady-state values at simTime (exact ODE satisfaction: m*a + c*v + k*u === p(t))
-    const pNow = p0kN * Math.sin(wDrive * simTime);
-    const uNowM = uAmpM * Math.sin(wDrive * simTime - phi);
-    const vNowMs = uAmpM * wDrive * Math.cos(wDrive * simTime - phi);
-    const aNowMs2 = -uAmpM * wDrive * wDrive * Math.sin(wDrive * simTime - phi);
-    const fS = stiffK * uNowM;
-    const fD = c * vNowMs;
-    const fI = massTon * aNowMs2;
-    const balanceErr = Math.abs(fI + fD + fS - pNow);
+  const handleExcitationChange = useCallback(
+    (nextSc: ExcitationMode) => {
+      setSc(nextSc);
+      timeRef.current = 0;
+      trailRef.current = [];
+      if (nextSc === 'step') playCue('step');
+      else if (nextSc === 'free') playCue('free');
+      notifyGlassToast(
+        nextSc === 'eq'
+          ? isFa
+            ? 'رکورد واقعی زلزلهٔ El Centro 1940 NS اعمال شد'
+            : 'El Centro 1940 NS earthquake record applied'
+          : nextSc === 'step'
+            ? isFa
+              ? 'تحریک نیروی پلهٔ ناگهانی (مثال ۱.۸) فعال شد'
+              : 'Sudden step force (Ex. 1.8) active'
+            : isFa
+              ? 'آزمایش ارتعاش آزاد با رهاسازی ناگهانی (مثال ۲.۶) فعال شد'
+              : 'Free vibration release (Ex. 2.6) active'
+      );
+    },
+    [isFa, playCue]
+  );
 
-    // Earthquake harmonic ground motion u_g(t) for Scene 3 twin equivalence
-    const wg = 2 * Math.PI * eqFreqHz;
-    const agAmp = eqAg0G * 9.81; // m/s^2
-    const ugAmpM = agAmp / (wg * wg); // m
-    const agNow = agAmp * Math.sin(wg * simTime);
-    const ugNowM = -ugAmpM * Math.sin(wg * simTime); // d2/dt2(-A sin wt) = +A w^2 sin wt = agNow!
-    const pEffNow = -massTon * agNow; // kN
-    const bg = wg / wn;
-    const denG = Math.sqrt((1 - bg * bg) ** 2 + (2 * zeta * bg) ** 2);
-    const phiG = Math.atan2(2 * zeta * bg, 1 - bg * bg);
-    const uRelAmpM = (massTon * agAmp / stiffK) / Math.max(0.05, denG);
-    const uRelNowM = -uRelAmpM * Math.sin(wg * simTime - phiG);
-    const uTotNowM = ugNowM + uRelNowM;
+  const handleJumpPeak = useCallback(() => {
+    timeRef.current = sim.tp;
+    setPlaying(false);
+    drawStageFrame();
+    notifyGlassToast(
+      isFa
+        ? `توقف در لحظهٔ پیک پاسخ t* = ${sim.tp.toFixed(2)} s`
+        : `Paused at peak response t* = ${sim.tp.toFixed(2)} s`
+    );
+  }, [sim.tp, drawStageFrame, isFa]);
 
-    // Appendix 1 flexural stiffness ratio
-    const kRigidFactor = 1.0; // 24 EI_c / h^3
-    const kPinnedFactor = 0.25; // 6 EI_c / h^3
-    const kFlexFactor = (12 * rhoRatio + 1) / (12 * rhoRatio + 4);
-    const kParallel = k1 + k2;
-    const kSeries = (k1 * k2) / Math.max(1, k1 + k2);
+  const handleRestart = useCallback(() => {
+    timeRef.current = 0;
+    trailRef.current = [];
+    setPlaying(true);
+    if (sc === 'step') playCue('step');
+    else if (sc === 'free') playCue('free');
+    drawStageFrame();
+  }, [sc, playCue, drawStageFrame]);
 
-    return {
-      wn,
-      Tn,
-      c,
-      pNow,
-      uNowM,
-      uAmpM,
-      vNowMs,
-      aNowMs2,
-      fS,
-      fD,
-      fI,
-      balanceErr,
-      agNow,
-      ugNowM,
-      ugAmpM,
-      pEffNow,
-      uRelNowM,
-      uRelAmpM,
-      uTotNowM,
-      kRigidFactor,
-      kPinnedFactor,
-      kFlexFactor,
-      kParallel,
-      kSeries,
+  const handleResetAll = useCallback(() => {
+    setSc('eq');
+    setPreset('empty');
+    setW(20.03);
+    setTn(0.50);
+    setZeta(2.76);
+    setP0(16.4);
+    setU0(2.0);
+    setSpeed(1.0);
+    setExag(8);
+    setZoom(1.0);
+    setUnits('us');
+    setFlags({
+      ghost: true,
+      grid: true,
+      trail: true,
+      loop: true,
+      vS: true,
+      vD: true,
+      vI: true,
+      vP: true,
+    });
+    timeRef.current = 0;
+    trailRef.current = [];
+    setPlaying(!reducedMotion);
+    notifyGlassToast(
+      isFa ? 'تمام پارامترها به حالت پیش‌فرض کتاب بازنشانی شد' : 'Reset to verified Chopra 4e defaults'
+    );
+  }, [isFa, reducedMotion]);
+
+  const handleRandomize = useCallback(() => {
+    const scs: ExcitationMode[] = ['eq', 'step', 'free'];
+    const prs: Array<Exclude<PresetId, 'custom'>> = ['empty', 'full', 'bldgNS', 'bldgEW'];
+    const nextSc = scs[Math.floor(Math.random() * scs.length)];
+    const basePreset = CHOPRA_CH01_PRESETS[prs[Math.floor(Math.random() * prs.length)]];
+    setSc(nextSc);
+    setPreset('custom');
+    setW(basePreset.w);
+    setZeta(Math.round((1 + Math.random() * 7) * 20) / 20);
+    setTn(Math.round((0.15 + Math.random() * 1.25) * 100) / 100);
+    setExag(4 + Math.floor(Math.random() * 9));
+    timeRef.current = 0;
+    trailRef.current = [];
+    setPlaying(true);
+    notifyGlassToast(
+      isFa
+        ? 'چیدمان تصادفی اعمال شد — حل عددی نیومارک همچنان دقیق است'
+        : 'Randomized configuration solved with exact Newmark integration'
+    );
+  }, [isFa]);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        ensureAudio();
+        notifyGlassToast(
+          isFa ? 'صدای لرزش زمین وصل شد' : 'Seismic audio feedback enabled'
+        );
+      } else {
+        const { ctx, eqGain } = audioRef.current;
+        if (ctx && eqGain) eqGain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+        notifyGlassToast(isFa ? 'صدا قطع شد' : 'Audio muted');
+      }
+      return next;
+    });
+  }, [ensureAudio, isFa]);
+
+  const scrollToSection = useCallback((id: StudioSectionId | 'roadmap') => {
+    const map: Record<StudioSectionId | 'roadmap', React.RefObject<HTMLDivElement | null>> = {
+      audio: audioSecRef,
+      lab: labSecRef,
+      concepts: conceptsSecRef,
+      pushover: pushoverSecRef,
+      data: dataSecRef,
+      plates: platesSecRef,
+      roadmap: roadmapRef,
     };
-  }, [stiffK, massTon, zeta, driveFreqRatio, p0kN, simTime, eqFreqHz, eqAg0G, rhoRatio, k1, k2]);
+    if (id !== 'roadmap') setActiveNav(id);
+    map[id]?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
 
-  const activeZoomPlate = zoomPlateId ? CH01_BESPOKE_PLATES.find((p) => p.id === zoomPlateId) ?? null : null;
+  const handleRunEpisode = useCallback(
+    (ep: ChopraEpisodeDef) => {
+      if (ep.scrollTarget) {
+        scrollToSection(ep.scrollTarget);
+        return;
+      }
+      const cfg = ep.cfg;
+      if (!cfg) return;
+      const targetPreset = cfg.preset ?? 'empty';
+      const p = CHOPRA_CH01_PRESETS[targetPreset];
+      const nextW = p.w;
+      const nextTn = p.Tn;
+      const nextZeta = cfg.zeta !== undefined ? cfg.zeta : p.zeta;
+      const nextSc = cfg.sc ?? 'eq';
 
-  const SCENES: { id: Ch01SceneId; sec: string; fa: string; en: string; icon: React.FC<{ className?: string }> }[] = [
-    { id: 'idealization', sec: '1.1–1.2', fa: 'ایده‌آل‌سازی SDOF (سوله و برج آب)', en: 'SDOF Idealization', icon: Building2 },
-    { id: 'fbd_dalembert', sec: '1.3–1.5', fa: 'FBD و تعادل دالامبر', en: 'FBD & d’Alembert', icon: Activity },
-    { id: 'earthquake_equiv', sec: '1.7', fa: 'هم‌ارزی زلزله و −mü_g', en: 'Earthquake p_eff', icon: Waves },
-    { id: 'springs_bmd', sec: '1.6, 1.8', fa: 'فنر موازی/سری و لنگر ستون', en: 'Springs & Column BMD', icon: Layers },
-    { id: 'appendix1_rho', sec: 'App. 1', fa: 'ضمیمه ۱: سختی خمشی و ρ', en: 'App. 1 Stiffness & ρ', icon: Compass },
-  ];
+      setPreset(cfg.zeta !== undefined ? 'custom' : targetPreset);
+      setW(nextW);
+      setTn(nextTn);
+      setZeta(nextZeta);
+      setSc(nextSc);
+      setFlags((prev) => ({
+        ...prev,
+        ghost: cfg.ghost ?? prev.ghost,
+        grid: cfg.grid ?? prev.grid,
+        trail: cfg.trail ?? prev.trail,
+        vS: cfg.vS ?? prev.vS,
+        vD: cfg.vD ?? prev.vD,
+        vI: cfg.vI ?? prev.vI,
+        vP: cfg.vP ?? prev.vP,
+      }));
 
-  // Helper cubic S-curve column
-  const colSCurve = (bx: number, by: number, tx: number, ty: number) =>
-    `M ${bx.toFixed(1)} ${by.toFixed(1)} C ${bx.toFixed(1)} ${(by - (by - ty) * 0.42).toFixed(1)}, ${tx.toFixed(1)} ${(ty + (by - ty) * 0.42).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
-  // Helper single-curvature pinned-base column
-  const colPinCurve = (bx: number, by: number, tx: number, ty: number) =>
-    `M ${bx.toFixed(1)} ${by.toFixed(1)} Q ${(bx + (tx - bx) * 0.35).toFixed(1)} ${(ty + (by - ty) * 0.35).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+      // Compute immediate peak time when atPeak is requested
+      if (cfg.atPeak) {
+        const nextSim = computeChopraCh01Simulation({
+          sc: nextSc,
+          preset: targetPreset,
+          w: nextW,
+          Tn: nextTn,
+          zeta: nextZeta,
+          p0,
+          u0,
+        });
+        timeRef.current = nextSim.tp;
+        setPlaying(false);
+      } else {
+        timeRef.current = 0;
+        setPlaying(true);
+      }
+      trailRef.current = [];
+      if (nextSc === 'step') playCue('step');
+      else if (nextSc === 'free') playCue('free');
+
+      scrollToSection('lab');
+      notifyGlassToast(
+        isFa
+          ? `گام ${ep.id} روی آزمایشگاه زنده اعمال شد`
+          : `Episode ${ep.id} loaded in the live simulator`
+      );
+    },
+    [p0, u0, playCue, scrollToSection, isFa]
+  );
+
+  // Export handlers
+  const handleDownloadCsv = useCallback(() => {
+    triggerDownload('chopra-ch1-response.csv', buildResponseCsv(sim, units), 'text/csv;charset=utf-8');
+    notifyGlassToast(isFa ? 'فایل CSV تاریخچهٔ پاسخ دانلود شد' : 'Response CSV downloaded');
+  }, [sim, units, isFa]);
+
+  const handleDownloadPng = useCallback(() => {
+    const cv = stageCanvasRef.current;
+    if (!cv) return;
+    try {
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'chopra-ch1-stage.png';
+      a.click();
+      notifyGlassToast(isFa ? 'تصویر فریم فعلی صحنه دانلود شد' : 'Stage PNG downloaded');
+    } catch {
+      notifyGlassToast(isFa ? 'خروجی PNG در دسترس نیست' : 'PNG export unavailable');
+    }
+  }, [isFa]);
+
+  const handleDownloadElCentro = useCallback(() => {
+    triggerDownload('elcentro-1940-NS-0-11s.csv', buildElCentroCsv(), 'text/csv;charset=utf-8');
+    notifyGlassToast(isFa ? 'رکورد واقعی El Centro (0–11s) دانلود شد' : 'El Centro 1940 NS CSV downloaded');
+  }, [isFa]);
+
+  // Chart scrub callbacks
+  const handleScrubStart = useCallback(() => {
+    wasPlayingBeforeScrubRef.current = liveCfgRef.current.playing;
+    setPlaying(false);
+    trailRef.current = [];
+  }, []);
+
+  const handleScrubTime = useCallback(
+    (tSec: number) => {
+      timeRef.current = tSec;
+      drawStageFrame();
+    },
+    [drawStageFrame]
+  );
+
+  const handleScrubEnd = useCallback(() => {
+    if (wasPlayingBeforeScrubRef.current) setPlaying(true);
+  }, []);
+
+  // Derived display strings
+  const scenarioLabel = useMemo(() => {
+    const scName =
+      sc === 'eq'
+        ? isFa
+          ? 'زلزلهٔ El Centro 1940 NS'
+          : 'El Centro 1940 NS Earthquake'
+        : sc === 'step'
+          ? isFa
+            ? 'نیروی پله (مثال ۱.۸)'
+            : 'Sudden Step Force (Ex. 1.8)'
+          : isFa
+            ? 'ارتعاش آزاد (مثال ۲.۶)'
+            : 'Free Vibration (Ex. 2.6)';
+    const prName =
+      preset !== 'custom'
+        ? isFa
+          ? CHOPRA_CH01_PRESETS[preset].labelFa
+          : CHOPRA_CH01_PRESETS[preset].labelEn
+        : isFa
+          ? 'پیکربندی سفارشی'
+          : 'Custom SDOF';
+    return `${scName} · ${prName}`;
+  }, [sc, preset, isFa]);
+
+  const balText = sim.bal < 1e-14 ? '< 1e-14' : sim.bal.toExponential(1);
+  const activeZoomPlate = zoomPlateId
+    ? CH01_BESPOKE_PLATES.find((p) => p.id === zoomPlateId) ?? null
+    : null;
+
+  const navOptions = useMemo(
+    () => [
+      { value: 'audio' as const, label: isFa ? 'پادکست صوتی' : 'Audio Podcast' },
+      { value: 'lab' as const, label: isFa ? 'آزمایشگاه زنده' : 'Live Lab' },
+      { value: 'concepts' as const, label: isFa ? '۱۰ گام آموزشی' : '10 Episodes' },
+      { value: 'pushover' as const, label: isFa ? 'پسماند پلاستیک' : 'Hysteresis' },
+      { value: 'data' as const, label: isFa ? 'داده‌ها و QC' : 'Data & QC' },
+      { value: 'plates' as const, label: isFa ? 'نگاره‌های استودیویی' : 'Studio Plates' },
+    ],
+    [isFa]
+  );
 
   return (
     <section
-      className="bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] rounded-2xl overflow-hidden shadow-sm space-y-0"
-      dir={isRtl ? 'rtl' : 'ltr'}
+      className="space-y-6"
+      aria-label={
+        isFa
+          ? 'آزمایشگاه یکپارچه لیکویید گلس فصل ۱ کتاب چوپرا'
+          : 'Integrated Liquid Glass Chopra Chapter 1 Structural Dynamics Lab'
+      }
+      data-testid="chopra-ch01-studio"
     >
-      {/* ================================================================= */}
-      {/* HEADER BANNER — BESPOKE CHOPRA CHAPTER 1 VISUAL & ANIMATION LAB   */}
-      {/* ================================================================= */}
-      <div className="bg-gradient-to-l from-[#173B59] via-[#12304A] to-[#0D2337] text-white px-5 py-4 sm:px-6 sm:py-5 border-b border-[#D49A42]/40">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-[#E8BA6B]">
+      {/* 1. Hero Studio Header + Section Switcher */}
+      <div className="lg-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#007AFF]/25 dark:border-[#64B5FF]/30 bg-[#007AFF]/10 dark:bg-[#0A84FF]/15 px-3 py-1 text-[11px] font-bold text-[#0066D6] dark:text-[#7CC4FF]">
               <Activity className="w-3.5 h-3.5" />
-              <span>{t('استودیوی انیمیشن و نگاره‌های اختصاصی فصل ۱ چوپرا (بخش‌های 1.1 تا 1.11 + ضمیمه ۱)', 'Bespoke Chopra Chapter 1 Animation & Visual Plates Studio (Sec. 1.1–1.11 + App. 1)')}</span>
+              <span dir="ltr">CHOPRA 4E · CH. 1 · NEWMARK (β=1/4, γ=1/2)</span>
             </div>
-            <h3 className="text-base sm:text-lg font-bold leading-snug">
-              {t('آزمایشگاه زنده معادله حرکت، نیروی زلزله مؤثر و ضرایب سختی خمشی', 'Live Equation of Motion, Effective Earthquake Force & Flexural Stiffness Lab')}
-            </h3>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F273B] dark:text-white leading-snug">
+              {isFa ? (
+                <>
+                  آزمایشگاه دینامیک سازه فصل ۱ چوپرا —{' '}
+                  <span className="text-[#007AFF] dark:text-[#64B5FF]">
+                    ببینید، لمس کنید و عمیق بفهمید
+                  </span>
+                </>
+              ) : (
+                <>
+                  Chopra Ch. 1 Structural Dynamics Lab —{' '}
+                  <span className="text-[#007AFF] dark:text-[#64B5FF]">
+                    See, Touch &amp; Master SDOF Physics
+                  </span>
+                </>
+              )}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {isFa ? (
+                <>
+                  حل عددی واقعی معادله حرکت{' '}
+                  <span dir="ltr" className="inline-flex mx-1 align-middle">
+                    <TextbookMath expr="m\ddot{u} + c\dot{u} + ku = p(t)" size="xs" />
+                  </span>{' '}
+                  روی سازه‌های اصیل کتاب (مخزن آب هوایی مثال ۲.۶ و ۲.۷ و ساختمان صنعتی مثال ۱.۲ و ۲.۱) با شتاب‌نگاشت واقعی{' '}
+                  <span dir="ltr" className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+                    El Centro 1940 NS
+                  </span>{' '}
+                  و خطای تعادل لحظه‌ای کمتر از{' '}
+                  <span dir="ltr" className="font-mono-tabular">
+                    10⁻¹¹
+                  </span>
+                  .
+                </>
+              ) : (
+                <>
+                  Exact Newmark integration of{' '}
+                  <span dir="ltr" className="inline-flex mx-1 align-middle">
+                    <TextbookMath expr="m\ddot{u} + c\dot{u} + ku = p(t)" size="xs" />
+                  </span>{' '}
+                  on authentic Chopra 4th Ed. structures (Elevated Water Tank Ex. 2.6–2.7 &amp; Industrial Building Ex. 1.2/2.1) under the real{' '}
+                  <span dir="ltr" className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+                    El Centro 1940 NS
+                  </span>{' '}
+                  record.
+                </>
+              )}
+            </p>
           </div>
 
-          {/* Playback Controls */}
-          <div className="flex items-center gap-1.5">
-            <button
- type="button"
- onClick={() => setIsPlaying((p) => !p)}
- className="min-h-[34px] px-3 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
- >
-              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isPlaying ? t('توقف', 'Pause') : t('پخش انیمیشن', 'Play')}</span>
-            </button>
-            <div className="flex items-center rounded-lg border border-white/20 overflow-hidden text-[11px] font-mono" dir="ltr">
-              {[0.5, 1, 1.8].map((sp) => (
-                <button
- key={sp}
- type="button"
- onClick={() => setSpeed(sp)}
- className={`px-2 py-1 cursor-pointer ${
- speed === sp ? 'bg-white/25 text-white font-bold' : 'text-white/70 hover:bg-white/10'
- }`}
- >
-                  {sp}×
-                </button>
-              ))}
-            </div>
-            <button
- type="button"
- onClick={() => setSimTime(0)}
- title={t('شروع مجدد زمان', 'Reset time')}
- className="min-h-[34px] px-2 py-1 rounded-lg border border-white/20 text-white/85 hover:bg-white/10 cursor-pointer"
- >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <UniversityGlassButton
+              size="sm"
+              material="clear"
+              cssOnly
+              onClick={handleToggleSound}
+              aria-pressed={soundEnabled}
+              aria-label={isFa ? 'قطع یا وصل صدای شبیه‌سازی' : 'Toggle simulation audio'}
+              icon={soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              iconPosition="start"
+            >
+              {isFa ? (soundEnabled ? 'صدا وصل' : 'صدا قطع') : soundEnabled ? 'Audio On' : 'Audio Off'}
+            </UniversityGlassButton>
+            <UniversityGlassButton
+              size="sm"
+              material="tinted"
+              cssOnly
+              onClick={() => {
+                setPlaying(true);
+                scrollToSection('lab');
+              }}
+              icon={<Play className="w-3.5 h-3.5" />}
+              iconPosition="start"
+            >
+              {isFa ? 'اجرای شبیه‌سازی' : 'Run Lab'}
+            </UniversityGlassButton>
           </div>
         </div>
 
-        {/* 5 Chapter-1 Scene Selector Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 mt-4">
-          {SCENES.map((sc) => {
-            const Icon = sc.icon;
-            const active = activeScene === sc.id;
+        {/* Liquid Glass Section Switcher + Key Physics Chips */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/75 dark:border-white/10">
+          <div className="overflow-x-auto max-w-full pb-0.5">
+            <UniversityGlassTabs
+              options={navOptions}
+              value={activeNav}
+              onValueChange={(val) => scrollToSection(val)}
+              aria-label={isFa ? 'بخش‌های آزمایشگاه فصل ۱' : 'Chapter 1 lab sections'}
+              size="sm"
+              cssOnly
+            />
+          </div>
+
+          <div dir="ltr" className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-tabular">
+            <span className="lg-surface rounded-full px-2.5 py-1 text-[#0F273B] dark:text-slate-200">
+              Tn = {Tn.toFixed(Tn < 0.3 && Math.round(Tn * 1000) % 10 !== 0 ? 3 : 2)} s
+            </span>
+            <span className="lg-surface rounded-full px-2.5 py-1 text-[#0F273B] dark:text-slate-200">
+              ζ = {zeta.toFixed(2)}%
+            </span>
+            <span className="lg-surface rounded-full px-2.5 py-1 text-[#0066D6] dark:text-[#7CC4FF] font-semibold">
+              PGA = 0.319g
+            </span>
+            <span className="lg-surface rounded-full px-2.5 py-1 text-[#0F273B] dark:text-slate-200">
+              Δt = 4 ms
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 1.5. Liquid Glass Deep-Dive Audio Podcast Player */}
+      <div ref={audioSecRef} className="scroll-mt-24">
+        <ChopraCh01AudioPlayer isDark={isDark} isFa={isFa} />
+      </div>
+
+      {/* 2. Live Lab Section */}
+      <div ref={labSecRef} className="space-y-4 scroll-mt-24">
+        {/* Quick Structural Preset Bar */}
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label={isFa ? 'انتخاب سریع سازه' : 'Quick structure presets'}
+        >
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 me-1">
+            {isFa ? 'انتخاب سریع سازه:' : 'Quick Preset:'}
+          </span>
+          {(['empty', 'full', 'bldgNS', 'bldgEW'] as const).map((key) => {
+            const item = CHOPRA_CH01_PRESETS[key];
+            const active = preset === key;
             return (
               <button
- key={sc.id}
- type="button"
- onClick={() => setActiveScene(sc.id)}
- className={`text-start px-3 py-2 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col gap-0.5 ${
- active
- ? 'bg-white text-[#173B59] border-white shadow-sm'
- : 'bg-white/8 hover:bg-white/14 text-white border-white/15'
- }`}
- >
-                <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className={active ? 'text-[#B57D24] font-bold' : 'text-[#E8BA6B]'}>Sec. {sc.sec}</span>
-                  <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#173B59]' : 'text-[#E8BA6B]'}`} />
-                </div>
-                <span className="text-[11px] font-bold leading-snug truncate">{uiLang === 'fa' ? sc.fa : sc.en}</span>
+                key={key}
+                type="button"
+                data-testid={`preset-btn-${key}`}
+                aria-pressed={active}
+                onClick={() => applyPreset(key, true)}
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
+                  active
+                    ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm dark:bg-[#0A84FF] dark:border-[#64B5FF]/60'
+                    : 'lg-surface text-[#173B59] dark:text-slate-200 border-slate-300/70 dark:border-white/15 hover:border-[#007AFF]/60 dark:hover:border-[#64B5FF]/50'
+                }`}
+              >
+                <span>{isFa ? item.shortFa : item.shortEn}</span>
+                <span
+                  dir="ltr"
+                  className={`font-mono-tabular text-[10px] ${
+                    active ? 'text-white/85' : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {item.refTag}
+                </span>
               </button>
             );
           })}
         </div>
-      </div>
 
-      {/* ================================================================= */}
-      {/* INTERACTIVE ANIMATION STAGE + LIVE CONTROLS                       */}
-      {/* ================================================================= */}
-      <div className="p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_310px] gap-4 items-start">
-        {/* LIVE SVG ENGINEERING ANIMATION STAGE */}
-        <div className="space-y-3 min-w-0">
-          {/* SCENE 1: REAL STRUCTURE -> SDOF IDEALIZATION (Sec. 1.1–1.2) */}
-          {activeScene === 'idealization' && (
-            <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#091521] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#0E1E2E] text-xs">
-                <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                  {t('انیمیشن ۱ · نگاشت همزمان سازه واقعی به مدل ریاضی SDOF (فصل ۱.۱ و ۱.۲)', 'Scene 1 · Live Mapping: Real Civil Structure → Equivalent SDOF Model')}
-                </span>
-                <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums" dir="ltr">
-                  Tₙ = {physics.Tn.toFixed(2)} s · ωₙ = {physics.wn.toFixed(2)} rad/s
-                </span>
+        {/* Main 2-Column Lab Layout */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {/* Left: Stage + Transport + Dual Time Charts */}
+          <div className="xl:col-span-8 lg-card rounded-2xl overflow-hidden min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200/75 dark:border-white/10">
+              <div className="flex items-center gap-2 font-bold text-sm text-[#0F273B] dark:text-white">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF] shadow-xs" />
+                <span>{isFa ? 'صحنهٔ شبیه‌سازی زنده SDOF' : 'Live SDOF Simulation Stage'}</span>
               </div>
-
-              <svg viewBox="0 0 680 300" className="w-full h-[265px] sm:h-[300px] block select-none">
-                <defs>
-                  <pattern id="ch01Grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" className="text-slate-300/45 dark:text-slate-700/35" strokeWidth="0.7" />
-                  </pattern>
-                </defs>
-                <rect width="680" height="300" fill="url(#ch01Grid)" />
-
-                {(() => {
-                  const uPx = Math.max(-44, Math.min(44, (physics.uNowM / Math.max(0.01, physics.uAmpM)) * 38));
-                  const leftCx = 175;
-                  const baseY = 248;
-                  return (
-                    <>
-                      {/* LEFT HALF: Real Structure (Portal Frame OR Elevated Water Tower) */}
-                      <text x={leftCx} y={24} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-[#173B59] dark:fill-sky-300">
-                        {idealModel === 'portal'
-                          ? t('سازه واقعی: قاب یک‌طبقه با سقف سنگین', 'Real Structure: One-Story Portal Frame')
-                          : t('سازه واقعی: برج مخزن آب هوایی (چوپرا شکل 1.1.3)', 'Real Structure: Elevated Water Tower (Fig. 1.1.3)')}
-                      </text>
-                      <rect x={60} y={baseY} width={230} height={14} rx={3} className="fill-slate-700 dark:fill-slate-600" />
-                      <line x1={leftCx} y1={42} x2={leftCx} y2={baseY} stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1" />
-
-                      {idealModel === 'portal' ? (
-                        <g>
-                          {/* Ghost undeformed */}
-                          <path d={`M ${leftCx - 64} ${baseY} L ${leftCx - 64} 112 L ${leftCx + 64} 112 L ${leftCx + 64} ${baseY}`} fill="none" stroke="#94a3b8" strokeOpacity="0.35" strokeDasharray="4 4" strokeWidth="2" />
-                          {/* Deformed Columns */}
-                          <path d={colSCurve(leftCx - 64, baseY, leftCx - 64 + uPx, 112)} fill="none" stroke="#1F4E75" className="dark:stroke-sky-400" strokeWidth="6" strokeLinecap="round" />
-                          <path d={colSCurve(leftCx + 64, baseY, leftCx + 64 + uPx, 112)} fill="none" stroke="#1F4E75" className="dark:stroke-sky-400" strokeWidth="6" strokeLinecap="round" />
-                          {/* Heavy Concrete Roof Mass Slab */}
-                          <rect x={leftCx - 78 + uPx} y={92} width={156} height={24} rx={4} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]" strokeWidth="2" />
-                          <text x={leftCx + uPx} y={108} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff" className="font-mono">
-                            m = {massTon} t (Rigid Roof)
-                          </text>
-                        </g>
-                      ) : (
-                        <g>
-                          {/* Slender Cantilever Tower Shaft */}
-                          <line x1={leftCx} y1={baseY} x2={leftCx} y2={108} stroke="#94a3b8" strokeOpacity="0.35" strokeDasharray="4 4" strokeWidth="2" />
-                          <path
-                            d={`M ${leftCx - 16} ${baseY} Q ${leftCx - 16 + uPx * 0.25} 180, ${leftCx - 12 + uPx} 118`}
-                            fill="none"
-                            stroke="#1F4E75"
-                            className="dark:stroke-sky-400"
-                            strokeWidth="5"
-                          />
-                          <path
-                            d={`M ${leftCx + 16} ${baseY} Q ${leftCx + 16 + uPx * 0.25} 180, ${leftCx + 12 + uPx} 118`}
-                            fill="none"
-                            stroke="#1F4E75"
-                            className="dark:stroke-sky-400"
-                            strokeWidth="5"
-                          />
-                          {/* Diagonal bracing lines */}
-                          <line x1={leftCx - 15 + uPx * 0.1} y1={210} x2={leftCx + 14 + uPx * 0.45} y2={162} stroke="#64748b" strokeWidth="1.6" />
-                          <line x1={leftCx + 15 + uPx * 0.1} y1={210} x2={leftCx - 14 + uPx * 0.45} y2={162} stroke="#64748b" strokeWidth="1.6" />
-                          {/* Concrete Cylindrical Water Tank with sloshing water */}
-                          <g transform={`translate(${leftCx + uPx}, 86) rotate(${(uPx * 0.14).toFixed(1)})`}>
-                            <rect x={-48} y={-28} width={96} height={58} rx={10} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]" strokeWidth="2.2" />
-                            {/* Water fill inside cutaway */}
-                            <path
-                              d={`M -42 ${-2 - uPx * 0.12} Q 0 ${-6 + uPx * 0.08} 42 ${-2 + uPx * 0.12} L 42 24 L -42 24 Z`}
-                              fill="#0ea5e9"
-                              fillOpacity="0.45"
-                            />
-                            <text x={0} y={8} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" className="font-mono">
-                              m = {massTon} t
-                            </text>
-                          </g>
-                        </g>
-                      )}
-
-                      {/* Displacement u(t) dimension arrow */}
-                      {forceArrow(leftCx, 48, uPx, '#D49A42', `u(t) = ${(physics.uNowM * 1000).toFixed(0)} mm`, -8)}
-
-                      {/* CENTER EQUIVALENCE ARROW */}
-                      <g>
-                        <line x1={318} y1={155} x2={362} y2={155} stroke="#D49A42" strokeWidth="3" />
-                        <polygon points="366,155 356,149 356,161" fill="#D49A42" />
-                        <text x={340} y={142} textAnchor="middle" fontSize="10" fontWeight="700" className="fill-[#B57D24] dark:fill-[#E8BA6B] font-mono">
-                          SDOF
-                        </text>
-                      </g>
-
-                      {/* RIGHT HALF: Precision Mass-Spring-Damper Model on Frictionless Rollers */}
-                      <text x={522} y={24} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-teal-700 dark:fill-teal-400">
-                        {t('مدل ایده‌آل چوپرا (بخش ۱.۶): جرم، فنر و میراگر', 'Idealized Chopra Model (Sec. 1.6): m – k – c')}
-                      </text>
-                      {/* Fixed wall */}
-                      <rect x={386} y={90} width={12} height={128} className="fill-slate-700 dark:fill-slate-500" />
-                      {/* Frictionless Rail */}
-                      <line x1={398} y1={218} x2={654} y2={218} stroke="#64748b" strokeWidth="3" />
-
-                      {/* Spring k */}
-                      <path d={springCoilSvg(398, 126, 512 + uPx, 126, 8, 9)} fill="none" stroke="#0d9488" strokeWidth="2.8" />
-                      <text x={455 + uPx * 0.4} y={108} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-teal-700 dark:fill-teal-400 font-mono">
-                        k = {stiffK} kN/m
-                      </text>
-
-                      {/* Viscous Damper c */}
-                      <line x1={398} y1={174} x2={446} y2={174} stroke="#64748b" strokeWidth="2.4" />
-                      <rect x={446} y={160} width={44} height={28} rx={2} fill="#f59e0b" fillOpacity="0.18" stroke="#d97706" strokeWidth="2.2" />
-                      <line x1={512 + uPx} y1={174} x2={468 + uPx * 0.45} y2={174} stroke="#d97706" strokeWidth="3" />
-                      <line x1={468 + uPx * 0.45} y1={164} x2={468 + uPx * 0.45} y2={184} stroke="#d97706" strokeWidth="4" />
-                      <text x={455 + uPx * 0.25} y={204} textAnchor="middle" fontSize="10" fontWeight="700" className="fill-amber-700 dark:fill-amber-400 font-mono">
-                        c = {physics.c.toFixed(1)} kN·s/m
-                      </text>
-
-                      {/* Lumped Mass Block on Rollers */}
-                      <rect x={512 + uPx} y={104} width={78} height={96} rx={7} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]" strokeWidth="2.4" />
-                      <text x={551 + uPx} y={148} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" className="font-mono">
-                        m
-                      </text>
-                      <text x={551 + uPx} y={166} textAnchor="middle" fontSize="10" fill="#E8BA6B" className="font-mono">
-                        {massTon} ton
-                      </text>
-                      <circle cx={528 + uPx} cy={209} r={7.5} fill="#94a3b8" stroke="#173B59" strokeWidth="2" />
-                      <circle cx={574 + uPx} cy={209} r={7.5} fill="#94a3b8" stroke="#173B59" strokeWidth="2" />
-
-                      {/* Identical u(t) marker */}
-                      <line x1={551} y1={60} x2={551} y2={104} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
-                      {forceArrow(551, 72, uPx, '#D49A42', `u(t) = ${(physics.uNowM * 1000).toFixed(0)} mm`, -8)}
-
-                      {/* Footer note */}
-                      <text x={340} y={286} textAnchor="middle" fontSize="10.5" className="fill-slate-600 dark:fill-slate-300 font-semibold">
-                        {t('هر دو سازه در هر لحظه t تغییرمکان یکسان u(t) و معادله حرکت یکسان mü + cu̇ + ku = p(t) دارند.', 'Both real and idealized systems share identical displacement u(t) and EOM: mü + cu̇ + ku = p(t).')}
-                      </text>
-                    </>
-                  );
-                })()}
-              </svg>
+              <span
+                dir="ltr"
+                className="font-mono-tabular text-[10.5px] text-slate-500 dark:text-slate-400"
+              >
+                NEWMARK · β=1/4, γ=1/2
+              </span>
             </div>
-          )}
 
-          {/* SCENE 2: LIVE FREE-BODY DIAGRAM & D'ALEMBERT DYNAMIC EQUILIBRIUM (Sec. 1.3–1.5) */}
-          {activeScene === 'fbd_dalembert' && (
-            <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#091521] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#0E1E2E] text-xs">
-                <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                  {showGravityProof
-                    ? t('اثبات خنثی‌شدن وزن W = mg در ارتعاش قائم از تعادل استاتیکی (بخش ۱.۵.۲)', 'Gravity Weight Cancellation Proof in Vertical SDOF (Sec. 1.5.2)')
-                    : t('نمودار جسم آزاد زنده (FBD) و تعادل دینامیکی دالامبر در هر لحظه (بخش ۱.۵)', 'Live Free-Body Diagram (FBD) & d’Alembert Dynamic Equilibrium (Sec. 1.5)')}
-                </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400" dir="ltr">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  ΣF = {physics.balanceErr.toFixed(3)} kN
-                </span>
-              </div>
+            {/* Canvas Stage */}
+            <div
+              ref={stageWrapRef}
+              className="relative h-[320px] sm:h-[400px] lg:h-[430px] overflow-hidden"
+              data-testid="chopra-ch01-stage"
+            >
+              <canvas ref={stageCanvasRef} className="absolute inset-0 w-full h-full block" />
 
-              <svg viewBox="0 0 680 305" className="w-full h-[270px] sm:h-[305px] block select-none">
-                <rect width="680" height="305" fill="url(#ch01Grid)" />
-
-                {showGravityProof ? (
-                  (() => {
-                    const uPy = Math.max(-30, Math.min(30, (physics.uNowM / Math.max(0.01, physics.uAmpM)) * 28));
-                    const wForce = massTon * 9.81;
-                    const deltaStMm = (wForce / stiffK) * 1000;
-                    return (
-                      <>
-                        {/* Panel 1: Unstretched */}
-                        <text x={125} y={24} textAnchor="middle" fontSize="11" fontWeight="700" className="fill-slate-600 dark:fill-slate-300">
-                          {t('۱. فنر بدون بار', '1. Unstretched')}
-                        </text>
-                        <rect x={85} y={36} width={80} height={10} className="fill-slate-700 dark:fill-slate-500" />
-                        <path d={springCoilSvg(125, 46, 125, 132, 7, 8)} fill="none" stroke="#0d9488" strokeWidth="2.5" />
-                        <line x1={125} y1={132} x2={560} y2={132} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1" />
-
-                        {/* Panel 2: Static Equilibrium k*delta_st = mg */}
-                        <text x={335} y={24} textAnchor="middle" fontSize="11" fontWeight="700" className="fill-teal-700 dark:fill-teal-400">
-                          {t('۲. تعادل استاتیکی (kΔ_st = mg)', '2. Static Equil. (kΔ_st = mg)')}
-                        </text>
-                        <rect x={295} y={36} width={80} height={10} className="fill-slate-700 dark:fill-slate-500" />
-                        <path d={springCoilSvg(335, 46, 335, 178, 7, 8)} fill="none" stroke="#0d9488" strokeWidth="2.5" />
-                        <rect x={303} y={178} width={64} height={44} rx={5} className="fill-[#173B59] stroke-[#D49A42]" strokeWidth="2" />
-                        <text x={335} y={204} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff" className="font-mono">W=mg</text>
-                        <line x1={335} y1={178} x2={560} y2={178} stroke="#D49A42" strokeDasharray="4 3" strokeWidth="1.3" />
-                        <text x={252} y={160} textAnchor="end" fontSize="10" fontWeight="700" className="fill-[#B57D24] dark:fill-[#E8BA6B] font-mono">
-                          Δ_st = {deltaStMm.toFixed(0)} mm
-                        </text>
-
-                        {/* Panel 3: Dynamic Oscillation Measured from Static Equilibrium */}
-                        <text x={545} y={24} textAnchor="middle" fontSize="11" fontWeight="700" className="fill-rose-600 dark:fill-rose-400">
-                          {t('۳. نوسان دینامیکی u(t)', '3. Dynamic Motion u(t)')}
-                        </text>
-                        <rect x={505} y={36} width={80} height={10} className="fill-slate-700 dark:fill-slate-500" />
-                        <path d={springCoilSvg(545, 46, 545, 178 + uPy, 7, 8)} fill="none" stroke="#0d9488" strokeWidth="2.5" />
-                        <rect x={513} y={178 + uPy} width={64} height={44} rx={5} className="fill-[#173B59] stroke-rose-400" strokeWidth="2" />
-                        <text x={545} y={204 + uPy} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff" className="font-mono">m</text>
-
-                        <rect x={48} y={246} width={584} height={46} rx={8} className="fill-white/90 dark:fill-[#0E1E2E] stroke-slate-200 dark:stroke-[#243B4E]" />
-                        <text x={340} y={266} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-[#173B59] dark:fill-slate-100 font-mono">
-                          k(Δ_st + u) − mg = kΔ_st + ku − mg = ku  ⇒  mü + cu̇ + ku = p(t)
-                        </text>
-                        <text x={340} y={283} textAnchor="middle" fontSize="10" className="fill-teal-700 dark:fill-teal-400">
-                          {t('چون W = kΔ_st در تعادل استاتیکی خنثی می‌شود، وزن mg در معادله دینامیکی ظاهر نمی‌گردد!', 'Because W = kΔ_st cancels at static equilibrium, gravity vanishes from the dynamic EOM!')}
-                        </text>
-                      </>
-                    );
-                  })()
-                ) : (
-                  (() => {
-                    const maxF = Math.max(10, p0kN, Math.abs(physics.fS), Math.abs(physics.fI), Math.abs(physics.fD)) * 1.15;
-                    const scaleF = (f: number) => Math.max(-105, Math.min(105, (f / maxF) * 98));
-                    const uPx = Math.max(-36, Math.min(36, (physics.uNowM / Math.max(0.01, physics.uAmpM)) * 32));
-                    const cx = 335 + uPx;
-                    const cy = 128;
-
-                    return (
-                      <>
-                        {/* Cut-Free Mass Block (FBD) */}
-                        <rect
-                          x={cx - 64}
-                          y={cy - 44}
-                          width={128}
-                          height={88}
-                          rx={10}
-                          className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]"
-                          strokeWidth="2.8"
-                        />
-                        <text x={cx} y={cy - 6} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" className="font-mono">
-                          FBD · m={massTon}t
-                        </text>
-                        <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10" fill="#E8BA6B" className="font-mono">
-                          u = {(physics.uNowM * 1000).toFixed(1)} mm
-                        </text>
-                        <text x={cx} y={cy + 30} textAnchor="middle" fontSize="9.5" fill="#94a3b8" className="font-mono">
-                          v = {(physics.vNowMs * 1000).toFixed(0)} mm/s
-                        </text>
-
-                        {/* 4 LIVE FORCE VECTORS */}
-                        {/* External Force p(t) on RIGHT */}
-                        {forceArrow(cx + 68, cy - 16, scaleF(physics.pNow), '#2563eb', `p(t) = ${physics.pNow.toFixed(0)} kN`, -9)}
-
-                        {/* Resisting Forces acting opposite to motion: -f_S, -f_D, -f_I */}
-                        {forceArrow(cx - 68, cy - 26, scaleF(-physics.fS), '#0d9488', `f_S = ku = ${physics.fS.toFixed(0)} kN`, -9)}
-                        {forceArrow(cx - 68, cy + 4, scaleF(-physics.fD), '#d97706', `f_D = cu̇ = ${physics.fD.toFixed(0)} kN`, -9)}
-                        {forceArrow(cx - 68, cy + 34, scaleF(-physics.fI), '#e11d48', `f_I = mü = ${physics.fI.toFixed(0)} kN`, 15)}
-
-                        {/* LIVE EQUILIBRIUM METER AT BOTTOM */}
-                        <rect x={36} y={224} width={608} height={68} rx={10} className="fill-white/95 dark:fill-[#0E1E2E] stroke-slate-200 dark:stroke-[#243B4E]" />
-                        <text x={340} y={244} textAnchor="middle" fontSize="11" fontWeight="700" className="fill-[#173B59] dark:fill-[#E1AE5F] font-mono">
-                          d&apos;Alembert Check:  f_I ({physics.fI.toFixed(1)}) + f_D ({physics.fD.toFixed(1)}) + f_S ({physics.fS.toFixed(1)}) = {(physics.fI + physics.fD + physics.fS).toFixed(1)} kN  ≡  p(t) = {physics.pNow.toFixed(1)} kN
-                        </text>
-
-                        {/* Visual Stacked Contribution Bar */}
-                        {[
-                          { lbl: 'f_I (Inertia)', val: Math.abs(physics.fI), color: '#e11d48', x: 56 },
-                          { lbl: 'f_D (Damping)', val: Math.abs(physics.fD), color: '#d97706', x: 248 },
-                          { lbl: 'f_S (Spring)', val: Math.abs(physics.fS), color: '#0d9488', x: 440 },
-                        ].map((b) => {
-                          const wBar = Math.min(165, (b.val / maxF) * 165);
-                          return (
-                            <g key={b.lbl}>
-                              <text x={b.x} y={266} fontSize="9.5" fontWeight="700" fill={b.color} className="font-mono">
-                                {b.lbl}
-                              </text>
-                              <rect x={b.x} y={272} width={165} height={8} rx={3} className="fill-slate-200 dark:fill-slate-800" />
-                              <rect x={b.x} y={272} width={Math.max(3, wBar)} height={8} rx={3} fill={b.color} />
-                            </g>
-                          );
-                        })}
-                      </>
-                    );
-                  })()
-                )}
-              </svg>
-            </div>
-          )}
-
-          {/* SCENE 3: EARTHQUAKE SHAKING BASE === FIXED BASE + p_eff(t) = -m*a_g(t) (Sec. 1.7) */}
-          {activeScene === 'earthquake_equiv' && (
-            <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#091521] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#0E1E2E] text-xs">
-                <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                  {t('انیمیشن طلایی بخش ۱.۷ · هم‌ارزی زلزله زمین (چپ) با سازه پایه‌ثابت + نیروی −mü_g(t) (راست)', 'Sec. 1.7 Master Equivalence · Shaking Ground (Left) ≡ Fixed Base + p_eff(t) = −mü_g(t) (Right)')}
-                </span>
-                <span className="font-mono text-[11px] font-bold text-rose-600 dark:text-rose-400 tabular-nums" dir="ltr">
-                  p_eff(t) = {physics.pEffNow.toFixed(0)} kN
-                </span>
-              </div>
-
-              <svg viewBox="0 0 680 308" className="w-full h-[275px] sm:h-[308px] block select-none">
-                <rect width="680" height="308" fill="url(#ch01Grid)" />
-                <line x1={340} y1={16} x2={340} y2={288} stroke="#94a3b8" strokeDasharray="5 4" strokeWidth="1.2" />
-
-                {(() => {
-                  const maxShift = Math.max(0.01, physics.ugAmpM + physics.uRelAmpM);
-                  const ugPx = Math.max(-34, Math.min(34, (physics.ugNowM / maxShift) * 44));
-                  const uRelPx = Math.max(-44, Math.min(44, (physics.uRelNowM / maxShift) * 52));
-                  const uTotPx = ugPx + uRelPx;
-                  const baseY = 236;
-                  const roofY = 114;
-                  const lx = 170;
-                  const rx = 510;
-                  const halfSpan = 54;
-                  const pEffPx = Math.max(-68, Math.min(68, (physics.pEffNow / Math.max(10, massTon * eqAg0G * 9.81)) * 62));
-
-                  return (
-                    <>
-                      {/* LEFT: REAL EARTHQUAKE GROUND MOTION u_g(t) */}
-                      <text x={lx} y={24} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-rose-600 dark:fill-rose-400">
-                        {t('۱. مسئله واقعی زلزله (حرکت زمین u_g)', '1. Real Earthquake (Moving Ground u_g)')}
-                      </text>
-                      {/* Fixed World Reference Axis */}
-                      <line x1={lx} y1={36} x2={lx} y2={baseY + 28} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.1" />
-                      {/* Moving Ground Reference Axis */}
-                      <line x1={lx + ugPx} y1={56} x2={lx + ugPx} y2={baseY} stroke="#0d9488" strokeDasharray="3 3" strokeWidth="1.1" />
-
-                      {/* Shake-table plinth moving by ugPx */}
-                      <rect x={lx - 86 + ugPx} y={baseY} width={172} height={15} rx={3} className="fill-slate-700 dark:fill-slate-500" />
-                      <circle cx={lx - 58 + ugPx} cy={baseY + 21} r={5} fill="#D49A42" />
-                      <circle cx={lx + ugPx} cy={baseY + 21} r={5} fill="#D49A42" />
-                      <circle cx={lx + 58 + ugPx} cy={baseY + 21} r={5} fill="#D49A42" />
-                      <line x1={48} y1={baseY + 27} x2={292} y2={baseY + 27} stroke="#64748b" strokeWidth="2" />
-
-                      {/* Flexing Columns: Base at ugPx, Top at uTotPx = ugPx + uRelPx */}
-                      <path d={colSCurve(lx - halfSpan + ugPx, baseY, lx - halfSpan + uTotPx, roofY)} fill="none" stroke="#1F4E75" className="dark:stroke-sky-400" strokeWidth="5.5" strokeLinecap="round" />
-                      <path d={colSCurve(lx + halfSpan + ugPx, baseY, lx + halfSpan + uTotPx, roofY)} fill="none" stroke="#1F4E75" className="dark:stroke-sky-400" strokeWidth="5.5" strokeLinecap="round" />
-                      <rect x={lx - halfSpan - 12 + uTotPx} y={roofY - 18} width={halfSpan * 2 + 24} height={24} rx={4} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]" strokeWidth="2" />
-                      <text x={lx + uTotPx} y={roofY - 2} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" className="font-mono">
-                        m · ü^t
-                      </text>
-
-                      {/* 3 Crystal-Clear Dimension Arrows: u_g, u (relative), u^t (total) */}
-                      {forceArrow(lx, baseY + 44, ugPx, '#d97706', `u_g = ${(physics.ugNowM * 1000).toFixed(0)}mm`, 13)}
-                      {forceArrow(lx + ugPx, roofY - 34, uRelPx, '#0d9488', `u = ${(physics.uRelNowM * 1000).toFixed(0)}mm`, -8)}
-                      {forceArrow(lx, 54, uTotPx, '#e11d48', `u^t = u_g + u = ${(physics.uTotNowM * 1000).toFixed(0)}mm`, -8)}
-
-                      {/* CENTER EQUIVALENCE SYMBOL */}
-                      <circle cx={340} cy={166} r={18} className="fill-[#173B59] stroke-[#D49A42]" strokeWidth="2" />
-                      <text x={340} y={171} textAnchor="middle" fontSize="16" fontWeight="800" fill="#E8BA6B">
-                        ≡
-                      </text>
-
-                      {/* RIGHT: FIXED-BASE MODEL + EFFECTIVE EARTHQUAKE FORCE p_eff(t) = -m*a_g(t) */}
-                      <text x={rx} y={24} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-teal-700 dark:fill-teal-400">
-                        {t('۲. مدل معادل چوپرا (پایه ثابت + p_eff)', '2. Equivalent Fixed-Base + p_eff(t)')}
-                      </text>
-                      <line x1={rx} y1={56} x2={rx} y2={baseY} stroke="#0d9488" strokeDasharray="3 3" strokeWidth="1.1" />
-                      {/* Fixed motionless base */}
-                      <rect x={rx - 86} y={baseY} width={172} height={15} rx={3} className="fill-slate-700 dark:fill-slate-500" />
-                      {Array.from({ length: 10 }).map((_, i) => (
-                        <line key={i} x1={rx - 76 + i * 17} y1={baseY + 15} x2={rx - 83 + i * 17} y2={baseY + 23} stroke="#64748b" strokeWidth="1.2" />
-                      ))}
-                      <text x={rx} y={baseY + 42} textAnchor="middle" fontSize="10" fontWeight="700" className="fill-slate-500 dark:fill-slate-400 font-mono">
-                        Fixed Base (u_g = 0)
-                      </text>
-
-                      {/* Columns deform by EXACT SAME uRelPx! */}
-                      <path d={colSCurve(rx - halfSpan, baseY, rx - halfSpan + uRelPx, roofY)} fill="none" stroke="#0d9488" strokeWidth="5.5" strokeLinecap="round" />
-                      <path d={colSCurve(rx + halfSpan, baseY, rx + halfSpan + uRelPx, roofY)} fill="none" stroke="#0d9488" strokeWidth="5.5" strokeLinecap="round" />
-                      <rect x={rx - halfSpan - 12 + uRelPx} y={roofY - 18} width={halfSpan * 2 + 24} height={24} rx={4} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-teal-400" strokeWidth="2" />
-                      <text x={rx + uRelPx} y={roofY - 2} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" className="font-mono">
-                        m · ü
-                      </text>
-
-                      {/* Effective Force Arrow p_eff(t) = -m*a_g(t) */}
-                      {forceArrow(rx + halfSpan + 16 + uRelPx, roofY - 6, pEffPx, '#e11d48', `p_eff = −mü_g`, -10)}
-                      {forceArrow(rx, roofY - 34, uRelPx, '#0d9488', `u = ${(physics.uRelNowM * 1000).toFixed(0)}mm (IDENTICAL!)`, -8)}
-
-                      <text x={340} y={299} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-[#173B59] dark:fill-[#E1AE5F]">
-                        {t('انحنای ستون‌ها و تغییرشکل نسبی u(t) در هر دو شکل در تمام لحظات ۱۰۰٪ یکسان است!', 'Column bending curvature & relative drift u(t) are 100% identical in both frames at every instant!')}
-                      </text>
-                    </>
-                  );
-                })()}
-              </svg>
-            </div>
-          )}
-
-          {/* SCENE 4: PARALLEL vs SERIES SPRINGS (1.6) & LIVE COLUMN BMD/SFD (1.8) */}
-          {activeScene === 'springs_bmd' && (
-            <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#091521] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#0E1E2E] text-xs">
-                <div className="flex items-center gap-1.5">
-                  <button
- type="button"
- onClick={() => setSpringsTab('springs')}
- className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
- springsTab === 'springs' ? 'bg-[#0A6CFF] text-white' : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800'
- }`}
- >
-                    {t('بخش ۱.۶: فنرهای موازی و سری', 'Sec. 1.6: Parallel vs. Series')}
-                  </button>
-                  <button
- type="button"
- onClick={() => setSpringsTab('bmd')}
- className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
- springsTab === 'bmd' ? 'bg-[#0A6CFF] text-white' : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800'
- }`}
- >
-                    {t('بخش ۱.۸: نیروی معادل f_S و دیاگرام لنگر ستون‌ها', 'Sec. 1.8: Equivalent f_S & Live Column BMD')}
-                  </button>
+              {/* Floating Frosted HUD */}
+              <div className="absolute top-3 end-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+                <div
+                  dir="ltr"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 backdrop-blur-md shadow-xs"
+                >
+                  <span className="text-slate-500 dark:text-slate-400">t =</span>
+                  <strong ref={hudTRef} className="text-[#0066D6] dark:text-[#64B5FF]">
+                    0.00
+                  </strong>
+                  <span>s</span>
                 </div>
-                <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300" dir="ltr">
-                  {springsTab === 'springs'
-                    ? `k_par=${physics.kParallel} | k_ser=${physics.kSeries.toFixed(0)} kN/m`
-                    : `V_b = f_S = ${physics.fS.toFixed(0)} kN`}
-                </span>
+                <div
+                  dir="ltr"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 backdrop-blur-md shadow-xs"
+                >
+                  <span className="text-slate-500 dark:text-slate-400">u =</span>
+                  <strong ref={hudURef} className="text-[#0066D6] dark:text-[#64B5FF]">
+                    0.00
+                  </strong>
+                  <span>{unitLabels.disp}</span>
+                </div>
+                <div
+                  dir="ltr"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-mono-tabular text-[#0F273B] dark:text-slate-100 backdrop-blur-md shadow-xs"
+                >
+                  <span className="text-slate-500 dark:text-slate-400">üg =</span>
+                  <strong ref={hudARef} className="text-rose-600 dark:text-rose-400">
+                    0.000
+                  </strong>
+                  <span>g</span>
+                </div>
               </div>
 
-              <svg viewBox="0 0 680 296" className="w-full h-[265px] sm:h-[296px] block select-none">
-                <rect width="680" height="296" fill="url(#ch01Grid)" />
-
-                {springsTab === 'springs' ? (
-                  (() => {
-                    const osc = Math.sin(simTime * 3.0);
-                    const fTest = 100 * osc; // kN
-                    const uParPx = (fTest / physics.kParallel) * 420;
-                    const u1SerPx = (fTest / k1) * 260;
-                    const u2SerPx = (fTest / k2) * 260;
-                    const uTotSerPx = Math.max(-52, Math.min(52, u1SerPx + u2SerPx));
-                    const uMidSerPx = Math.max(-34, Math.min(34, u1SerPx));
-
-                    return (
-                      <>
-                        {/* TOP ROW: PARALLEL SPRINGS */}
-                        <text x={340} y={24} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-teal-700 dark:fill-teal-400">
-                          {t(`۱. فنرهای موازی (ستون‌های یک طبقه): تغییرمکان برابر u₁ = u₂ = u  ⇒  k_eq = k₁ + k₂ = ${physics.kParallel} kN/m`, `1. Parallel Springs (Columns in a Story): u₁ = u₂ = u  ⇒  k_eq = k₁ + k₂ = ${physics.kParallel} kN/m`)}
-                        </text>
-                        <rect x={90} y={40} width={12} height={82} className="fill-slate-700 dark:fill-slate-500" />
-                        <path d={springCoilSvg(102, 62, 340 + uParPx, 62, 9, 7)} fill="none" stroke="#0d9488" strokeWidth="2.5" />
-                        <path d={springCoilSvg(102, 102, 340 + uParPx, 102, 9, 7)} fill="none" stroke="#2563eb" strokeWidth="2.5" />
-                        <text x={220} y={50} textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-teal-700 dark:fill-teal-400 font-mono">k₁ = {k1}</text>
-                        <text x={220} y={118} textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-blue-600 dark:fill-blue-400 font-mono">k₂ = {k2}</text>
-                        <rect x={340 + uParPx} y={44} width={64} height={74} rx={6} className="fill-[#173B59] stroke-[#D49A42]" strokeWidth="2" />
-                        <text x={372 + uParPx} y={85} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff" className="font-mono">F={fTest.toFixed(0)}</text>
-                        {forceArrow(408 + uParPx, 81, osc * 48, '#D49A42', `u = ${((fTest / physics.kParallel) * 1000).toFixed(0)}mm`, -9)}
-
-                        <line x1={30} y1={146} x2={650} y2={146} stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1" />
-
-                        {/* BOTTOM ROW: SERIES SPRINGS */}
-                        <text x={340} y={172} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-rose-600 dark:fill-rose-400">
-                          {t(`۲. فنرهای سری (ستون + خاک زیر پی): نیروی برابر و u = u₁ + u₂  ⇒  k_eq = ${physics.kSeries.toFixed(0)} kN/m`, `2. Series Springs (Column + Soil): Same Force, u = u₁ + u₂  ⇒  k_eq = ${physics.kSeries.toFixed(0)} kN/m`)}
-                        </text>
-                        <rect x={90} y={190} width={12} height={74} className="fill-slate-700 dark:fill-slate-500" />
-                        <path d={springCoilSvg(102, 226, 250 + uMidSerPx, 226, 7, 8)} fill="none" stroke="#0d9488" strokeWidth="2.5" />
-                        <circle cx={250 + uMidSerPx} cy={226} r={5.5} fill="#D49A42" />
-                        <path d={springCoilSvg(255 + uMidSerPx, 226, 415 + uTotSerPx, 226, 7, 8)} fill="none" stroke="#2563eb" strokeWidth="2.5" />
-                        <text x={176} y={208} textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-teal-700 dark:fill-teal-400 font-mono">k₁ = {k1}</text>
-                        <text x={335 + uMidSerPx * 0.5} y={208} textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-blue-600 dark:fill-blue-400 font-mono">k₂ = {k2}</text>
-                        <rect x={415 + uTotSerPx} y={194} width={64} height={64} rx={6} className="fill-[#173B59] stroke-rose-400" strokeWidth="2" />
-                        <text x={447 + uTotSerPx} y={230} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff" className="font-mono">F={fTest.toFixed(0)}</text>
-                        {forceArrow(483 + uTotSerPx, 226, osc * 48, '#e11d48', `u = ${((fTest / physics.kSeries) * 1000).toFixed(0)}mm`, -9)}
-                      </>
-                    );
-                  })()
-                ) : (
-                  (() => {
-                    const uPx = Math.max(-36, Math.min(36, (physics.uNowM / Math.max(0.01, physics.uAmpM)) * 32));
-                    const fS = physics.fS;
-                    const vCol = fS / 2;
-                    const hM = 4.0;
-                    const mTop = colBasePin ? vCol * hM : (vCol * hM) / 2;
-                    const mBot = colBasePin ? 0 : -(vCol * hM) / 2;
-                    const mScale = 34 / Math.max(20, (p0kN * 2 * hM) / 4);
-                    const mTopPx = Math.max(-44, Math.min(44, mTop * mScale));
-                    const mBotPx = Math.max(-44, Math.min(44, mBot * mScale));
-                    const baseY = 244;
-                    const roofY = 98;
-                    const cx = 340;
-                    const span = 180;
-                    const lx = cx - span / 2;
-                    const rx = cx + span / 2;
-
-                    return (
-                      <>
-                        <text x={cx} y={24} textAnchor="middle" fontSize="11.5" fontWeight="700" className="fill-[#173B59] dark:fill-[#E1AE5F]">
-                          {t('تبدیل تغییرمکان u(t) به نیروی استاتیکی معادل f_S = ku و دیاگرام زنده لنگر خمشی (BMD) ستون‌ها', 'Equivalent Static Force f_S(t) = ku(t) → Live Column Bending Moment Diagram (BMD)')}
-                        </text>
-
-                        <rect x={lx - 45} y={baseY} width={span + 90} height={14} rx={3} className="fill-slate-700 dark:fill-slate-600" />
-                        {/* Columns */}
-                        <path
-                          d={colBasePin ? colPinCurve(lx, baseY, lx + uPx, roofY) : colSCurve(lx, baseY, lx + uPx, roofY)}
-                          fill="none"
-                          stroke="#1F4E75"
-                          className="dark:stroke-sky-400"
-                          strokeWidth="5"
-                        />
-                        <path
-                          d={colBasePin ? colPinCurve(rx, baseY, rx + uPx, roofY) : colSCurve(rx, baseY, rx + uPx, roofY)}
-                          fill="none"
-                          stroke="#1F4E75"
-                          className="dark:stroke-sky-400"
-                          strokeWidth="5"
-                        />
-
-                        {/* Pin Hinges if pinned base */}
-                        {colBasePin && (
-                          <>
-                            <circle cx={lx} cy={baseY - 2} r={6} fill="#D49A42" stroke="#173B59" strokeWidth="1.6" />
-                            <circle cx={rx} cy={baseY - 2} r={6} fill="#D49A42" stroke="#173B59" strokeWidth="1.6" />
-                          </>
-                        )}
-
-                        {/* LIVE BENDING MOMENT DIAGRAM SHADING ON BOTH COLUMNS */}
-                        {[lx, rx].map((bx, i) => {
-                          const tx = bx + uPx;
-                          return (
-                            <polygon
-                              key={i}
-                              points={`${bx},${baseY} ${bx + mBotPx},${baseY} ${tx + mTopPx},${roofY} ${tx},${roofY}`}
-                              fill="#e11d48"
-                              fillOpacity="0.28"
-                              stroke="#e11d48"
-                              strokeWidth="1.8"
-                            />
-                          );
-                        })}
-
-                        {/* Roof Beam */}
-                        <rect x={lx - 14 + uPx} y={roofY - 18} width={span + 28} height={22} rx={4} className="fill-[#173B59] stroke-[#D49A42]" strokeWidth="2" />
-                        <text x={cx + uPx} y={roofY - 3} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" className="font-mono">
-                          f_S(t) = ku = {fS.toFixed(0)} kN
-                        </text>
-
-                        {forceArrow(rx + 20 + uPx, roofY - 7, Math.max(-65, Math.min(65, (fS / Math.max(40, p0kN * 1.5)) * 55)), '#e11d48', `f_S = ${fS.toFixed(0)} kN`, -10)}
-
-                        {/* Moment Readouts */}
-                        <text x={rx + 56} y={roofY + 26} fontSize="10" fontWeight="700" className="fill-rose-600 dark:fill-rose-400 font-mono">
-                          M_top = {Math.abs(mTop).toFixed(1)} kN·m
-                        </text>
-                        <text x={rx + 56} y={baseY - 12} fontSize="10" fontWeight="700" className="fill-rose-600 dark:fill-rose-400 font-mono">
-                          M_bot = {Math.abs(mBot).toFixed(1)} kN·m
-                        </text>
-                        <text x={cx} y={282} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-slate-600 dark:fill-slate-300 font-mono">
-                          V_col = f_S/2 = {vCol.toFixed(1)} kN | h = {hM.toFixed(1)} m | {colBasePin ? 'Pinned Base: M_top = V·h, M_bot = 0' : 'Fixed Base: M_top = M_bot = V·h/2 (Inflection at h/2)'}
-                        </text>
-                      </>
-                    );
-                  })()
-                )}
-              </svg>
-            </div>
-          )}
-
-          {/* SCENE 5: APPENDIX 1 — FLEXURAL STIFFNESS 12EI/h³, 3EI/h³ & GIRDER FLEXIBILITY ρ */}
-          {activeScene === 'appendix1_rho' && (
-            <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#091521] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#0E1E2E] text-xs">
-                <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
-                  {t('ضمیمه ۱ چوپرا · مقایسه زنده ۳ سیستم خمشی و اثر نسبت سختی تیر به ستون ρ', 'Chopra Appendix 1 · Live 3-Frame Stiffness Comparison & Girder Ratio ρ')}
-                </span>
-                <span className="font-mono text-[11px] font-bold text-teal-700 dark:text-teal-400" dir="ltr">
-                  k(ρ={rhoRatio.toFixed(2)}) = {(physics.kFlexFactor * 100).toFixed(1)}% of Rigid
-                </span>
+              {/* Bottom Stage Info Bar */}
+              <div className="absolute bottom-2.5 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div className="rounded-xl border border-slate-300/70 dark:border-white/15 bg-white/85 dark:bg-[#0B1524]/85 px-2.5 py-1 text-[11px] font-semibold text-[#0F273B] dark:text-slate-100 backdrop-blur-md">
+                  {scenarioLabel}
+                </div>
+                <div
+                  ref={exBadgeRef}
+                  dir="ltr"
+                  className="rounded-xl border border-[#007AFF]/35 dark:border-[#64B5FF]/35 bg-[#007AFF]/12 dark:bg-[#0A84FF]/20 px-2.5 py-1 text-[10.5px] font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF] backdrop-blur-md"
+                >
+                  ×{exag} · {isFa ? 'مقیاس نمایشی' : 'visual scale'}
+                </div>
               </div>
-
-              <svg viewBox="0 0 680 310" className="w-full h-[275px] sm:h-[310px] block select-none">
-                <rect width="680" height="310" fill="url(#ch01Grid)" />
-
-                {(() => {
-                  const osc = Math.sin(simTime * 2.5);
-                  // Apply SAME lateral force to all 3 frames -> stiffer frame moves less, softer frame moves 4x more!
-                  const baseY = 212;
-                  const roofY = 92;
-                  const uRigid = 14 * osc;
-                  const uPinned = Math.max(-44, Math.min(44, uRigid / 0.25)); // 4x larger drift!
-                  const uFlex = Math.max(-44, Math.min(44, uRigid / physics.kFlexFactor));
-                  const jointRot = (1 - physics.kFlexFactor) * uFlex * 0.55; // visible beam curvature!
-
-                  const frames = [
-                    {
-                      cx: 112,
-                      u: uRigid,
-                      title: t('۱. پای گیردار + تیر صلب', '1. Fixed + Rigid'),
-                      formula: 'k = 24EI / h³ (100%)',
-                      color: '#0d9488',
-                      kind: 'fixed' as const,
-                    },
-                    {
-                      cx: 340,
-                      u: uPinned,
-                      title: t('۲. پای مفصلی + تیر صلب', '2. Pinned + Rigid'),
-                      formula: 'k = 6EI / h³ (25%)',
-                      color: '#e11d48',
-                      kind: 'pinned' as const,
-                    },
-                    {
-                      cx: 568,
-                      u: uFlex,
-                      title: t(`۳. تیر انعطاف‌پذیر (ρ=${rhoRatio.toFixed(2)})`, `3. Flexible Girder (ρ=${rhoRatio.toFixed(2)})`),
-                      formula: `k = ${(physics.kFlexFactor * 24).toFixed(1)}EI/h³ (${(physics.kFlexFactor * 100).toFixed(0)}%)`,
-                      color: '#D49A42',
-                      kind: 'flex' as const,
-                    },
-                  ];
-
-                  return (
-                    <>
-                      {frames.map((fr) => {
-                        const hw = 42;
-                        const lx = fr.cx - hw;
-                        const rx = fr.cx + hw;
-                        return (
-                          <g key={fr.kind}>
-                            <text x={fr.cx} y={24} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={fr.color}>
-                              {fr.title}
-                            </text>
-                            <rect x={fr.cx - 64} y={baseY} width={128} height={11} rx={2} className="fill-slate-700 dark:fill-slate-600" />
-                            <line x1={fr.cx} y1={42} x2={fr.cx} y2={baseY} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1" />
-
-                            {/* Columns */}
-                            {fr.kind === 'pinned' ? (
-                              <>
-                                <path d={colPinCurve(lx, baseY, lx + fr.u, roofY)} fill="none" stroke={fr.color} strokeWidth="4.5" strokeLinecap="round" />
-                                <path d={colPinCurve(rx, baseY, rx + fr.u, roofY)} fill="none" stroke={fr.color} strokeWidth="4.5" strokeLinecap="round" />
-                                <circle cx={lx} cy={baseY - 2} r={5.5} fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
-                                <circle cx={rx} cy={baseY - 2} r={5.5} fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
-                              </>
-                            ) : (
-                              <>
-                                <path d={colSCurve(lx, baseY, lx + fr.u, roofY)} fill="none" stroke={fr.color} strokeWidth="4.5" strokeLinecap="round" />
-                                <path d={colSCurve(rx, baseY, rx + fr.u, roofY)} fill="none" stroke={fr.color} strokeWidth="4.5" strokeLinecap="round" />
-                              </>
-                            )}
-
-                            {/* Roof Girder (Rigid block vs Flexing S-curved girder!) */}
-                            {fr.kind === 'flex' ? (
-                              <path
-                                d={`M ${lx + fr.u} ${roofY} C ${lx + fr.u + 28} ${roofY + jointRot}, ${rx + fr.u - 28} ${roofY - jointRot}, ${rx + fr.u} ${roofY}`}
-                                fill="none"
-                                stroke="#D49A42"
-                                strokeWidth="6"
-                                strokeLinecap="round"
-                              />
-                            ) : (
-                              <rect
-                                x={lx - 6 + fr.u}
-                                y={roofY - 12}
-                                width={hw * 2 + 12}
-                                height={14}
-                                rx={3}
-                                className="fill-[#173B59] dark:fill-[#1F4E75]"
-                                stroke={fr.color}
-                                strokeWidth="1.6"
-                              />
-                            )}
-
-                            {/* Drift indicator */}
-                            <text x={fr.cx} y={baseY + 28} textAnchor="middle" fontSize="9.8" fontWeight="700" className="fill-slate-700 dark:fill-slate-200 font-mono">
-                              {fr.formula}
-                            </text>
-                          </g>
-                        );
-                      })}
-
-                      {/* Mini Continuous Curve: k(rho)/k_rigid vs rho */}
-                      <rect x={44} y={252} width={592} height={48} rx={8} className="fill-white/95 dark:fill-[#0E1E2E] stroke-slate-200 dark:stroke-[#243B4E]" />
-                      <text x={340} y={271} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-[#173B59] dark:fill-slate-100 font-mono">
-                        Chopra App. 1:  ρ = (I_b / L) / (2 I_c / h) = {rhoRatio.toFixed(2)}  ⇒  k / k_rigid = (12ρ + 1) / (12ρ + 4) = {(physics.kFlexFactor * 100).toFixed(1)}%
-                      </text>
-                      <text x={340} y={289} textAnchor="middle" fontSize="10" className="fill-slate-500 dark:fill-slate-400">
-                        {t('با نیروی جانبی برابر، قاب پای‌مفصلی ۴ برابر بیشتر از پای‌گیردار تغییرمکان می‌دهد؛ کاهش ρ باعث دوران گره تیر و نرم‌شدن قاب می‌شود.', 'Under equal lateral force, the pinned-base frame sways 4× farther than fixed-base; lowering ρ induces girder bending and softens the frame.')}
-                      </text>
-                    </>
-                  );
-                })()}
-              </svg>
             </div>
-          )}
 
-          {/* LIVE SYNCED KATEX FORMULA CARD */}
-          <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
-              <Sigma className="w-4 h-4 shrink-0" />
-              <span>{t('رابطه حاکم صحنه فعال:', 'Active Scene Governing Law:')}</span>
-            </div>
-            <div dir="ltr" className="overflow-x-auto text-teal-800 dark:text-teal-300">
-              <TextbookMath
+            {/* Transport Controls Bar */}
+            <div className="flex flex-wrap items-center gap-2 px-3.5 py-2.5 border-t border-slate-200/75 dark:border-white/10 bg-white/55 dark:bg-[#0B1524]/60">
+              <UniversityGlassButton
                 size="sm"
-                expr={
-                  activeScene === 'idealization'
-                    ? `m\\ddot{u} + c\\dot{u} + k u = p(t), \\quad \\omega_n = \\sqrt{\\frac{k}{m}} = ${physics.wn.toFixed(2)}\\,\\text{rad/s}`
-                    : activeScene === 'fbd_dalembert'
-                    ? showGravityProof
-                      ? `k(\\Delta_{\\text{st}} + u) - mg = k u \\implies m\\ddot{u} + c\\dot{u} + k u = p(t)`
-                      : `f_I + f_D + f_S = p(t) \\;\\;\\Longrightarrow\\;\\; (${physics.fI.toFixed(0)}) + (${physics.fD.toFixed(0)}) + (${physics.fS.toFixed(0)}) = ${physics.pNow.toFixed(0)}\\,\\text{kN}`
-                    : activeScene === 'earthquake_equiv'
-                    ? `u^t(t) = u_g(t) + u(t), \\quad m\\ddot{u} + c\\dot{u} + k u = -m\\ddot{u}_g(t) = p_{\\text{eff}}(t)`
-                    : activeScene === 'springs_bmd'
-                    ? springsTab === 'springs'
-                      ? `k_{\\parallel} = k_1 + k_2 = ${physics.kParallel}, \\quad k_{\\text{ser}} = \\frac{k_1 k_2}{k_1 + k_2} = ${physics.kSeries.toFixed(0)}\\,\\text{kN/m}`
-                      : `f_S(t) = k u(t) = ${physics.fS.toFixed(0)}\\,\\text{kN}, \\quad V_c = \\frac{f_S}{2}, \\quad M_{\\text{fix}} = \\frac{V_c h}{2}`
-                    : `k(\\rho) = \\frac{24EI_c}{h^3}\\cdot\\frac{12\\rho + 1}{12\\rho + 4} = ${(physics.kFlexFactor * 100).toFixed(1)}\\%\\,k_{\\text{rigid}}`
-                }
-              />
+                material="tinted"
+                cssOnly
+                aria-label={isFa ? (playing ? 'توقف شبیه‌سازی' : 'پخش شبیه‌سازی') : playing ? 'Pause' : 'Play'}
+                onClick={() => {
+                  setPlaying((prev) => {
+                    const next = !prev;
+                    if (next && timeRef.current >= sim.dur - 1e-6) {
+                      timeRef.current = 0;
+                    }
+                    return next;
+                  });
+                }}
+                icon={playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                iconPosition="start"
+              >
+                {isFa ? (playing ? 'توقف' : 'پخش') : playing ? 'Pause' : 'Play'}
+              </UniversityGlassButton>
+
+              <UniversityGlassButton
+                size="sm"
+                material="clear"
+                cssOnly
+                onClick={handleRestart}
+                icon={<RotateCcw className="w-3.5 h-3.5" />}
+                iconPosition="start"
+              >
+                {isFa ? 'از ابتدا' : 'Restart'}
+              </UniversityGlassButton>
+
+              <div
+                dir="ltr"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/70 dark:border-white/15 bg-white/80 dark:bg-[#0B1524]/80 px-3 py-1.5 text-[11.5px] font-mono-tabular text-[#0F273B] dark:text-slate-100"
+              >
+                <span className="text-slate-500 dark:text-slate-400">t =</span>
+                <strong ref={trTRef} className="text-[#0066D6] dark:text-[#64B5FF]">
+                  0.00
+                </strong>
+                <span>s · t/Tn =</span>
+                <span ref={trRatioRef}>0.00</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 ms-auto">
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  cssOnly
+                  onClick={handleJumpPeak}
+                  icon={<Target className="w-3.5 h-3.5" />}
+                  iconPosition="start"
+                >
+                  {isFa ? 'پرش به پیک' : 'Jump Peak'}
+                </UniversityGlassButton>
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  cssOnly
+                  onClick={handleDownloadCsv}
+                  icon={<Download className="w-3.5 h-3.5" />}
+                  iconPosition="start"
+                >
+                  CSV
+                </UniversityGlassButton>
+                <UniversityGlassButton
+                  size="sm"
+                  material="clear"
+                  cssOnly
+                  onClick={handleDownloadPng}
+                  icon={<Camera className="w-3.5 h-3.5" />}
+                  iconPosition="start"
+                >
+                  PNG
+                </UniversityGlassButton>
+              </div>
             </div>
+
+            {/* Dual Interactive Scrubbable Time-History Charts */}
+            <ChopraCh01TimeCharts
+              sim={sim}
+              units={units}
+              isDark={isDark}
+              isFa={isFa}
+              timeRef={timeRef}
+              registerCursorDrawer={registerCursorDrawer}
+              onScrubStart={handleScrubStart}
+              onScrubTime={handleScrubTime}
+              onScrubEnd={handleScrubEnd}
+            />
           </div>
+
+          {/* Right: Live Controls Sidebar */}
+          <aside className="xl:col-span-4 lg-card rounded-2xl overflow-hidden min-w-0">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200/75 dark:border-white/10">
+              <div className="flex items-center gap-2 font-bold text-sm text-[#0F273B] dark:text-white">
+                <SlidersHorizontal className="w-4 h-4 text-[#007AFF] dark:text-[#64B5FF]" />
+                <span>{isFa ? 'تنظیمات و پارامترها' : 'Live Parameters'}</span>
+              </div>
+              <span
+                dir="ltr"
+                className="font-mono-tabular text-[10px] font-bold text-[#0066D6] dark:text-[#7CC4FF]"
+              >
+                LIVE UPDATE
+              </span>
+            </div>
+
+            <div className="p-3.5 space-y-3.5">
+              {/* Excitation Selector */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-[#0B1524]/55 p-3 space-y-2.5">
+                <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF]" />
+                  <span>{isFa ? 'نوع تحریک (EXCITATION)' : 'EXCITATION MODE'}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'eq', fa: 'زلزله', en: 'Earthquake', sub: 'El Centro' },
+                      { id: 'step', fa: 'نیروی پله', en: 'Step Load', sub: 'Ex 1.8' },
+                      { id: 'free', fa: 'ارتعاش آزاد', en: 'Free Vib.', sub: 'Ex 2.6' },
+                    ] as const
+                  ).map((item) => {
+                    const active = sc === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-testid={`excitation-btn-${item.id}`}
+                        aria-pressed={active}
+                        onClick={() => handleExcitationChange(item.id)}
+                        className={`rounded-xl px-2 py-2 text-center border transition-colors duration-150 cursor-pointer ${
+                          active
+                            ? 'bg-[#007AFF]/14 dark:bg-[#0A84FF]/22 border-[#007AFF] dark:border-[#64B5FF] text-[#0066D6] dark:text-[#7CC4FF]'
+                            : 'bg-white/70 dark:bg-[#112035]/70 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#007AFF]/50'
+                        }`}
+                      >
+                        <div className="text-[11.5px] font-bold leading-tight">
+                          {isFa ? item.fa : item.en}
+                        </div>
+                        <div dir="ltr" className="font-mono-tabular text-[9.5px] opacity-75 mt-0.5">
+                          {item.sub}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Structural System Parameters */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-[#0B1524]/55 p-3 space-y-2.5">
+                <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF]" />
+                  <span>{isFa ? 'سیستم سازه‌ای (SYSTEM)' : 'STRUCTURAL SYSTEM'}</span>
+                </div>
+
+                <select
+                  aria-label={isFa ? 'انتخاب سیستم سازه‌ای' : 'Select structural system'}
+                  value={preset}
+                  onChange={(e) => applyPreset(e.target.value as PresetId, true)}
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-white/15 bg-white/90 dark:bg-[#0E1A2D] px-2.5 py-2 text-xs font-medium text-[#0F273B] dark:text-slate-100 outline-none focus:border-[#007AFF]"
+                >
+                  <option value="empty">
+                    {isFa
+                      ? 'مخزن آب خالی — مثال ۲.۶ (Tn=0.50s, ζ=2.76%, w=20.03k)'
+                      : 'Water Tank Empty — Ex. 2.6 (Tn=0.50s, ζ=2.76%)'}
+                  </option>
+                  <option value="full">
+                    {isFa
+                      ? 'مخزن آب پر — مثال ۲.۷ (Tn=1.12s, ζ=1.23%, w=100.03k)'
+                      : 'Water Tank Full — Ex. 2.7 (Tn=1.12s, ζ=1.23%)'}
+                  </option>
+                  <option value="bldgNS">
+                    {isFa
+                      ? 'ساختمان صنعتی N–S (قاب خمشی) — مثال ۱.۲ و ۲.۱ (Tn=0.219s)'
+                      : 'Industrial Bldg N–S (Frame) — Ex. 1.2 & 2.1 (0.219s)'}
+                  </option>
+                  <option value="bldgEW">
+                    {isFa
+                      ? 'ساختمان صنعتی E–W (مهاربند کششی) — مثال ۱.۲ و ۲.۱ (Tn=0.124s)'
+                      : 'Industrial Bldg E–W (Braced) — Ex. 1.2 & 2.1 (0.124s)'}
+                  </option>
+                  <option value="custom">
+                    {isFa ? 'پیکربندی سفارشی (Custom)' : 'Custom Configuration'}
+                  </option>
+                </select>
+
+                {/* Sliders: Tn, zeta, w */}
+                <div className="space-y-2.5">
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-0.5">
+                      <label htmlFor="ch01-slider-tn" className="text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
+                        <span>{isFa ? 'دورهٔ تناوب' : 'Period'}</span>
+                        <span dir="ltr"><TextbookMath expr="T_n" size="xs" /></span>
+                      </label>
+                      <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                        {Tn.toFixed(Tn < 0.3 && Math.round(Tn * 1000) % 10 !== 0 ? 3 : 2)} s
+                      </output>
+                    </div>
+                    <UniversityGlassSlider
+                      id="ch01-slider-tn"
+                      min={0.1}
+                      max={2.5}
+                      step={0.001}
+                      value={Tn}
+                      onChange={(val) => {
+                        setTn(val);
+                        setPreset('custom');
+                      }}
+                      ariaLabel={isFa ? 'دوره تناوب طبیعی Tn' : 'Natural period Tn'}
+                      cssOnly
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-0.5">
+                      <label htmlFor="ch01-slider-zeta" className="text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
+                        <span>{isFa ? 'نسبت میرایی' : 'Damping'}</span>
+                        <span dir="ltr"><TextbookMath expr="\zeta" size="xs" /></span>
+                      </label>
+                      <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                        {zeta.toFixed(2)} %
+                      </output>
+                    </div>
+                    <UniversityGlassSlider
+                      id="ch01-slider-zeta"
+                      min={0}
+                      max={20}
+                      step={0.01}
+                      value={zeta}
+                      onChange={(val) => {
+                        setZeta(val);
+                        setPreset('custom');
+                      }}
+                      ariaLabel={isFa ? 'نسبت میرایی زتا' : 'Damping ratio zeta'}
+                      cssOnly
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-0.5">
+                      <label htmlFor="ch01-slider-w" className="text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
+                        <span>{isFa ? 'وزن سازه' : 'Weight'}</span>
+                        <span dir="ltr"><TextbookMath expr="w" size="xs" /></span>
+                      </label>
+                      <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                        {convertForce(w, units).toFixed(units === 'us' ? 2 : 1)} {unitLabels.forceShort}
+                      </output>
+                    </div>
+                    <UniversityGlassSlider
+                      id="ch01-slider-w"
+                      min={5}
+                      max={200}
+                      step={0.01}
+                      value={w}
+                      onChange={(val) => {
+                        setW(val);
+                        setPreset('custom');
+                      }}
+                      ariaLabel={isFa ? 'وزن سازه w' : 'Structural weight w'}
+                      cssOnly
+                    />
+                  </div>
+                </div>
+
+                {/* Derived k, c, m, fn */}
+                <div dir="ltr" className="grid grid-cols-2 gap-1.5 pt-1 text-[10.5px] font-mono-tabular">
+                  <div className="rounded-lg border border-slate-200/80 dark:border-white/10 bg-slate-50/85 dark:bg-[#08101C] px-2.5 py-1.5">
+                    <span className="text-slate-500 dark:text-slate-400">k</span>
+                    <div className="font-bold text-[#0F273B] dark:text-slate-100">
+                      {convertStiffness(sim.k, units).toFixed(units === 'us' ? 2 : 1)} {unitLabels.stiff}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 dark:border-white/10 bg-slate-50/85 dark:bg-[#08101C] px-2.5 py-1.5">
+                    <span className="text-slate-500 dark:text-slate-400">c</span>
+                    <div className="font-bold text-[#0F273B] dark:text-slate-100">
+                      {convertStiffness(sim.c, units).toFixed(3)} {unitLabels.damp}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 dark:border-white/10 bg-slate-50/85 dark:bg-[#08101C] px-2.5 py-1.5">
+                    <span className="text-slate-500 dark:text-slate-400">m</span>
+                    <div className="font-bold text-[#0F273B] dark:text-slate-100">
+                      {units === 'us'
+                        ? `${sim.m.toFixed(4)} ${unitLabels.mass}`
+                        : `${((w * 4.44822) / 9.80665).toFixed(2)} Mg`}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 dark:border-white/10 bg-slate-50/85 dark:bg-[#08101C] px-2.5 py-1.5">
+                    <span className="text-slate-500 dark:text-slate-400">fn</span>
+                    <div className="font-bold text-[#0F273B] dark:text-slate-100">
+                      {(1 / Tn).toFixed(2)} Hz
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Conditional Amplitude Slider (Step or Free) */}
+              {sc !== 'eq' && (
+                <div className="rounded-xl border border-[#007AFF]/30 dark:border-[#64B5FF]/30 bg-[#007AFF]/6 dark:bg-[#0A84FF]/10 p-3 space-y-2">
+                  <div className="text-[11px] font-bold text-[#0066D6] dark:text-[#7CC4FF]">
+                    {isFa ? 'دامنهٔ تحریک' : 'EXCITATION AMPLITUDE'}
+                  </div>
+                  {sc === 'step' ? (
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-0.5">
+                        <label htmlFor="ch01-slider-p0" className="text-slate-700 dark:text-slate-200 inline-flex items-center gap-1">
+                          <span>{isFa ? 'نیروی پله' : 'Step Force'}</span>
+                          <span dir="ltr"><TextbookMath expr="p_0" size="xs" /></span>
+                        </label>
+                        <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                          {convertForce(p0, units).toFixed(1)} {unitLabels.forceShort}
+                        </output>
+                      </div>
+                      <UniversityGlassSlider
+                        id="ch01-slider-p0"
+                        min={1}
+                        max={50}
+                        step={0.1}
+                        value={p0}
+                        onChange={setP0}
+                        ariaLabel={isFa ? 'نیروی پله p0' : 'Step force p0'}
+                        cssOnly
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-0.5">
+                        <label htmlFor="ch01-slider-u0" className="text-slate-700 dark:text-slate-200 inline-flex items-center gap-1">
+                          <span>{isFa ? 'کشش اولیه' : 'Initial Pull'}</span>
+                          <span dir="ltr"><TextbookMath expr="u_0" size="xs" /></span>
+                        </label>
+                        <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                          {convertDisp(u0, units).toFixed(2)} {unitLabels.disp}
+                        </output>
+                      </div>
+                      <UniversityGlassSlider
+                        id="ch01-slider-u0"
+                        min={0.2}
+                        max={5.0}
+                        step={0.05}
+                        value={u0}
+                        onChange={setU0}
+                        ariaLabel={isFa ? 'جابه‌جایی اولیه u0' : 'Initial displacement u0'}
+                        cssOnly
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Playback & Visual Scale */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-[#0B1524]/55 p-3 space-y-2">
+                <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF]" />
+                  <span>{isFa ? 'پخش و مقیاس نمایش' : 'PLAYBACK & SCALE'}</span>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-0.5">
+                    <label htmlFor="ch01-slider-spd" className="text-slate-600 dark:text-slate-300">
+                      {isFa ? 'سرعت پخش' : 'Playback Speed'}
+                    </label>
+                    <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                      {speed.toFixed(2)}×
+                    </output>
+                  </div>
+                  <UniversityGlassSlider
+                    id="ch01-slider-spd"
+                    min={0.1}
+                    max={2.0}
+                    step={0.05}
+                    value={speed}
+                    onChange={setSpeed}
+                    ariaLabel={isFa ? 'سرعت پخش' : 'Playback speed'}
+                    cssOnly
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-0.5">
+                    <label htmlFor="ch01-slider-exag" className="text-slate-600 dark:text-slate-300">
+                      {isFa ? 'مقیاس تغییرشکل' : 'Deformation Scale'}
+                    </label>
+                    <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                      ×{exag}
+                    </output>
+                  </div>
+                  <UniversityGlassSlider
+                    id="ch01-slider-exag"
+                    min={1}
+                    max={16}
+                    step={1}
+                    value={exag}
+                    onChange={(v) => {
+                      setExag(Math.round(v));
+                      trailRef.current = [];
+                    }}
+                    ariaLabel={isFa ? 'مقیاس نمایش تغییرشکل' : 'Deformation exaggeration'}
+                    cssOnly
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-0.5">
+                    <label htmlFor="ch01-slider-zoom" className="text-slate-600 dark:text-slate-300">
+                      {isFa ? 'بزرگ‌نمایی دوربین' : 'Camera Zoom'}
+                    </label>
+                    <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
+                      {zoom.toFixed(2)}×
+                    </output>
+                  </div>
+                  <UniversityGlassSlider
+                    id="ch01-slider-zoom"
+                    min={0.7}
+                    max={1.4}
+                    step={0.05}
+                    value={zoom}
+                    onChange={(v) => {
+                      setZoom(v);
+                      trailRef.current = [];
+                    }}
+                    ariaLabel={isFa ? 'بزرگ‌نمایی دوربین' : 'Camera zoom'}
+                    cssOnly
+                  />
+                </div>
+              </div>
+
+              {/* Layers & D'Alembert FBD Toggles */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-[#0B1524]/55 p-3 space-y-2">
+                <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF]" />
+                  <span>{isFa ? 'لایه‌ها و بردارهای دالامبر' : "LAYERS & D'ALEMBERT FBD"}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(
+                    [
+                      { key: 'ghost', fa: 'حالت اولیه', en: 'Ghost Shape' },
+                      { key: 'grid', fa: 'شبکه مهندسی', en: 'Grid' },
+                      { key: 'trail', fa: 'مسیر حرکت', en: 'Motion Trail' },
+                      { key: 'loop', fa: 'پخش پیوسته', en: 'Loop' },
+                      { key: 'vS', fa: 'fS = ku', en: 'fS = ku', tone: 'text-indigo-700 dark:text-violet-300' },
+                      { key: 'vD', fa: 'fD = cu̇', en: 'fD = cu̇', tone: 'text-emerald-700 dark:text-emerald-300' },
+                      { key: 'vI', fa: 'fI = mü', en: 'fI = mü', tone: 'text-rose-700 dark:text-rose-300' },
+                      { key: 'vP', fa: 'p / p_eff', en: 'p / p_eff', tone: 'text-[#0F273B] dark:text-slate-100' },
+                    ] as Array<{ key: keyof LabDisplayFlags; fa: string; en: string; tone?: string }>
+                  ).map((item) => {
+                    const checked = flags[item.key];
+                    return (
+                      <label
+                        key={item.key}
+                        className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[11px] font-semibold cursor-pointer select-none transition-colors duration-150 ${
+                          checked
+                            ? 'border-[#007AFF]/45 dark:border-[#64B5FF]/45 bg-[#007AFF]/8 dark:bg-[#0A84FF]/15 text-[#0F273B] dark:text-white'
+                            : 'border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const val = e.target.checked;
+                            setFlags((prev) => ({ ...prev, [item.key]: val }));
+                            if (item.key === 'trail') trailRef.current = [];
+                          }}
+                          className="accent-[#007AFF] w-3.5 h-3.5 rounded"
+                        />
+                        <span className={item.tone ?? ''}>{isFa ? item.fa : item.en}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Units & Utility Actions */}
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-[#0B1524]/55 p-3 space-y-2.5">
+                <div className="grid grid-cols-2 gap-1.5" dir="ltr">
+                  {(['us', 'si'] as const).map((uKey) => {
+                    const active = units === uKey;
+                    return (
+                      <button
+                        key={uKey}
+                        type="button"
+                        data-testid={`unit-btn-${uKey}`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setUnits(uKey);
+                          notifyGlassToast(
+                            uKey === 'us'
+                              ? isFa
+                                ? 'دستگاه یکاها به US (kips / in) تغییر یافت'
+                                : 'Units switched to US (kips / in)'
+                              : isFa
+                                ? 'دستگاه یکاها به SI (kN / cm) تغییر یافت'
+                                : 'Units switched to SI (kN / cm)'
+                          );
+                        }}
+                        className={`rounded-xl py-1.5 text-xs font-mono-tabular font-bold border transition-colors duration-150 cursor-pointer ${
+                          active
+                            ? 'bg-[#007AFF] text-white border-[#007AFF] dark:bg-[#0A84FF]'
+                            : 'bg-white/80 dark:bg-[#112035] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {uKey === 'us' ? 'US · kips/in' : 'SI · kN/cm'}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  <UniversityGlassButton
+                    size="sm"
+                    material="clear"
+                    cssOnly
+                    onClick={handleResetAll}
+                    icon={<RotateCcw className="w-3.5 h-3.5" />}
+                    iconPosition="start"
+                    className="w-full !rounded-xl text-[11px]"
+                  >
+                    {isFa ? 'بازنشانی' : 'Reset'}
+                  </UniversityGlassButton>
+                  <UniversityGlassButton
+                    size="sm"
+                    material="clear"
+                    cssOnly
+                    onClick={handleRandomize}
+                    icon={<Shuffle className="w-3.5 h-3.5" />}
+                    iconPosition="start"
+                    className="w-full !rounded-xl text-[11px]"
+                  >
+                    {isFa ? 'تصادفی' : 'Randomize'}
+                  </UniversityGlassButton>
+                  <UniversityGlassButton
+                    size="sm"
+                    material="clear"
+                    cssOnly
+                    onClick={handleDownloadElCentro}
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    iconPosition="start"
+                    className="col-span-2 w-full !rounded-xl text-[11px]"
+                  >
+                    {isFa ? 'دانلود رکورد واقعی El Centro 1940 NS' : 'Download El Centro 1940 NS CSV'}
+                  </UniversityGlassButton>
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
 
-        {/* RIGHT INTERACTIVE PARAMETER CONTROLS */}
-        <div className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-3.5 space-y-3.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-white border-b border-slate-200 dark:border-[#243B4E] pb-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#D49A42]" />
-            <span>{t('تنظیمات تعاملی صحنه فعال', 'Interactive Scene Controls')}</span>
+        {/* 6 Live Quality-Control Metric Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
+          <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-[#007AFF] dark:border-t-[#38BDF8]">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {isFa ? 'بیشینهٔ جابه‌جایی نسبی' : 'Peak Relative Drift'}{' '}
+              <span dir="ltr"><TextbookMath expr="u_o" size="xs" /></span>
+            </div>
+            <div
+              dir="ltr"
+              data-testid="qc-peak-u"
+              className="font-mono-tabular text-lg font-extrabold text-[#0066D6] dark:text-[#64B5FF] my-1"
+            >
+              {convertDisp(sim.uo, units).toFixed(2)} {unitLabels.disp}
+            </div>
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              {isFa ? 'عامل خمش ستون‌ها تنها u نسبی است' : 'Only relative u bends columns'}
+            </div>
           </div>
 
-          {activeScene === 'idealization' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-1.5">
-                {(
-                  [
-                    { id: 'portal', fa: 'قاب یک‌طبقه', en: 'Portal Frame' },
-                    { id: 'water_tank', fa: 'برج مخزن آب', en: 'Water Tower' },
-                  ] as const
-                ).map((opt) => (
-                  <button
- key={opt.id}
- type="button"
- onClick={() => setIdealModel(opt.id)}
- className={`py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
- idealModel === opt.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
- }`}
- >
-                    {uiLang === 'fa' ? opt.fa : opt.en}
-                  </button>
-                ))}
-              </div>
-              <ControlRange label={t('جرم سقف / مخزن m', 'Lumped Mass m')} value={massTon} min={20} max={200} step={5} unit="ton" onChange={setMassTon} />
-              <ControlRange label={t('سختی جانبی ستون‌ها k', 'Lateral Stiffness k')} value={stiffK} min={600} max={8000} step={100} unit="kN/m" onChange={setStiffK} />
-              <ControlRange label={t('نسبت میرایی ζ', 'Damping Ratio ζ')} value={zeta} min={0.01} max={0.35} step={0.01} onChange={setZeta} />
+          <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-sky-500 dark:border-t-sky-400">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {isFa ? 'لحظهٔ وقوع پیک' : 'Peak Time'}{' '}
+              <span dir="ltr"><TextbookMath expr="t^*" size="xs" /></span>
             </div>
-          )}
-
-          {activeScene === 'fbd_dalembert' && (
-            <div className="space-y-3">
-              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#122333] p-2.5 rounded-lg border border-slate-200 dark:border-[#243B4E] cursor-pointer">
-                <span>{t('نمایش اثبات خنثی‌شدن وزن W=mg', 'Show Gravity Weight Proof')}</span>
-                <input type="checkbox" checked={showGravityProof} onChange={(e) => setShowGravityProof(e.target.checked)} className="accent-[#173B59]" />
-              </label>
-              <ControlRange label={t('دامنه نیروی خارجی p₀', 'External Force p₀')} value={p0kN} min={30} max={300} step={10} unit="kN" onChange={setP0kN} />
-              <ControlRange label={t('نسبت فرکانس تحریک ω/ωₙ', 'Freq Ratio ω/ωₙ')} value={driveFreqRatio} min={0.2} max={1.8} step={0.05} onChange={setDriveFreqRatio} />
-              <ControlRange label={t('نسبت میرایی ζ', 'Damping Ratio ζ')} value={zeta} min={0.02} max={0.4} step={0.02} onChange={setZeta} />
-              <ControlRange label={t('جرم m', 'Mass m')} value={massTon} min={20} max={200} step={5} unit="ton" onChange={setMassTon} />
+            <div
+              dir="ltr"
+              data-testid="qc-peak-t"
+              className="font-mono-tabular text-lg font-extrabold text-sky-700 dark:text-sky-300 my-1"
+            >
+              {sim.tp.toFixed(2)} s
             </div>
-          )}
-
-          {activeScene === 'earthquake_equiv' && (
-            <div className="space-y-3">
-              <ControlRange label={t('بیشینه شتاب زمین a_g0', 'Peak Ground Accel a_g0')} value={eqAg0G} min={0.1} max={0.8} step={0.05} unit="g" onChange={setEqAg0G} />
-              <ControlRange label={t('فرکانس موج زلزله f_g', 'Ground Wave Freq f_g')} value={eqFreqHz} min={0.4} max={2.5} step={0.05} unit="Hz" onChange={setEqFreqHz} />
-              <ControlRange label={t('جرم سقف m', 'Roof Mass m')} value={massTon} min={20} max={200} step={5} unit="ton" onChange={setMassTon} />
-              <ControlRange label={t('سختی جانبی قاب k', 'Frame Stiffness k')} value={stiffK} min={600} max={8000} step={100} unit="kN/m" onChange={setStiffK} />
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              {isFa ? 'زمان بحرانی نیروی استاتیکی معادل' : 'Critical equivalent-static instant'}
             </div>
-          )}
+          </div>
 
-          {activeScene === 'springs_bmd' && (
-            <div className="space-y-3">
-              {springsTab === 'springs' ? (
-                <>
-                  <ControlRange label={t('سختی فنر اول k₁', 'Spring 1 Stiffness k₁')} value={k1} min={400} max={4000} step={100} unit="kN/m" onChange={setK1} />
-                  <ControlRange label={t('سختی فنر دوم k₂', 'Spring 2 Stiffness k₂')} value={k2} min={400} max={4000} step={100} unit="kN/m" onChange={setK2} />
-                </>
-              ) : (
-                <>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
- type="button"
- onClick={() => setColBasePin(false)}
- className={`py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
- !colBasePin ? 'bg-[#0A6CFF] text-white border-[#173B59]' : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
- }`}
- >
-                      {t('پای گیردار (Fixed)', 'Fixed Base')}
-                    </button>
-                    <button
- type="button"
- onClick={() => setColBasePin(true)}
- className={`py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
- colBasePin ? 'bg-[#0A6CFF] text-white border-[#173B59]' : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
- }`}
- >
-                      {t('پای مفصلی (Pinned)', 'Pinned Base')}
-                    </button>
-                  </div>
-                  <ControlRange label={t('دامنه نیرو p₀', 'Force Amplitude p₀')} value={p0kN} min={40} max={300} step={10} unit="kN" onChange={setP0kN} />
-                  <ControlRange label={t('سختی جانبی k', 'Lateral Stiffness k')} value={stiffK} min={800} max={6000} step={100} unit="kN/m" onChange={setStiffK} />
-                </>
-              )}
+          <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-indigo-600 dark:border-t-violet-400">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {isFa ? 'بیشینهٔ نیروی فنر' : 'Peak Restoring'}{' '}
+              <span dir="ltr"><TextbookMath expr="f_{S,\max}" size="xs" /></span>
             </div>
-          )}
-
-          {activeScene === 'appendix1_rho' && (
-            <div className="space-y-3">
-              <ControlRange label={t('نسبت سختی تیر به ستون ρ', 'Beam-to-Column Ratio ρ')} value={rhoRatio} min={0.02} max={5.0} step={0.02} onChange={setRhoRatio} />
-              <div className="grid grid-cols-3 gap-1">
-                {[
-                  { r: 0.02, lbl: 'ρ≈0 (تیر نرم)' },
-                  { r: 0.5, lbl: 'ρ=0.5 (متعارف)' },
-                  { r: 5.0, lbl: 'ρ=5 (تیر صلب)' },
-                ].map((pr) => (
-                  <button
- key={pr.r}
- type="button"
- onClick={() => setRhoRatio(pr.r)}
- className="py-1.5 px-1 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-slate-700 dark:text-slate-200 cursor-pointer"
- >
-                    {pr.lbl}
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t(
-                  'وقتی ρ → 0 (تیر بسیار نرم)، سختی قاب به یک‌چهارم (25%) حالت تیر صلب می‌رسد؛ یعنی مشابه ستون مفصلی عمل می‌کند!',
-                  'As ρ → 0 (very flexible girder), frame stiffness drops to 25% of the rigid-girder limit — matching a pinned-top shear frame!'
-                )}
-              </p>
+            <div
+              dir="ltr"
+              data-testid="qc-peak-fs"
+              className="font-mono-tabular text-lg font-extrabold text-indigo-700 dark:text-violet-300 my-1"
+            >
+              {convertForce(sim.fSmax, units).toFixed(1)} {unitLabels.force}
             </div>
-          )}
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              ≈ {((sim.fSmax / w) * 100).toFixed(0)}% {isFa ? 'وزن سازه' : 'of weight'}
+            </div>
+          </div>
 
-          {/* Mini Key Takeaway Box */}
-          <div className="rounded-lg bg-white dark:bg-[#122333] border border-[#D49A42]/35 p-2.5 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-            <strong className="text-[#173B59] dark:text-[#E1AE5F] block mb-0.5">
-              {t('نکته کلیدی امتحانی فصل ۱:', 'Chapter 1 Exam Insight:')}
-            </strong>
-            {activeScene === 'idealization'
-              ? t('جرم سقف m و سختی ستون‌ها k دوره تناوب طبیعی Tₙ = 2π√(m/k) را تعیین می‌کنند.', 'Roof mass m and column stiffness k fix the natural period Tₙ = 2π√(m/k).')
-              : activeScene === 'fbd_dalembert'
-              ? t('نیروی اینرسی f_I = mü همیشه در خلاف جهت شتاب است و در لحظه اوج تغییرمکان (v=0)، نیروی میرایی صفر می‌شود.', 'Inertia force f_I = mü opposes acceleration; at peak displacement (v=0), viscous damping vanishes.')
-              : activeScene === 'earthquake_equiv'
-              ? t('در زلزله، سختی و میرایی به تغییرشکل نسبی u وابسته‌اند ولی اینرسی تابع شتاب کل ü^t = ü + ü_g است.', 'In earthquakes, stiffness and damping depend on relative drift u, while inertia depends on total acceleration ü^t.')
-              : activeScene === 'springs_bmd'
-              ? t('ستون‌های یک طبقه همواره موازی‌اند (سختی جمع می‌شود) اما اتصال پی انعطاف‌پذیر با ستون سری است.', 'Columns in a story act in parallel (stiffnesses add), whereas foundation soil flexibility acts in series.')
-              : t('در قاب یک‌دهانه پای‌گیردار، ضریب (12ρ+1)/(12ρ+4) دقیقاً میزان افت سختی ناشی از خمش تیر سقف را می‌دهد.', 'The factor (12ρ+1)/(12ρ+4) quantifies exact lateral stiffness loss from roof girder flexure.')}
+          <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-[#173B59] dark:border-t-slate-300">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {sc === 'eq'
+                ? isFa
+                  ? 'بیشینهٔ نیروی مؤثر زلزله'
+                  : 'Peak Effective Seismic'
+                : sc === 'step'
+                  ? isFa
+                    ? 'نیروی پلهٔ واردشده'
+                    : 'Applied Step Force'
+                  : isFa
+                    ? 'نیروی کشش اولیه'
+                    : 'Initial Pull Force'}
+            </div>
+            <div
+              dir="ltr"
+              className="font-mono-tabular text-lg font-extrabold text-[#0F273B] dark:text-white my-1"
+            >
+              {convertForce(sc === 'free' ? sim.k * u0 : sim.pmax, units).toFixed(2)} {unitLabels.force}
+            </div>
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              {sc === 'eq'
+                ? isFa
+                  ? 'p_eff = -m·ü_g (متناسب با جرم)'
+                  : 'p_eff = -m·ü_g ∝ mass'
+                : sc === 'step'
+                  ? isFa
+                    ? 'بار ثابت ناگهانی (مثال ۱.۸)'
+                    : 'Sudden constant load'
+                  : isFa
+                    ? 'پیش از برش کابل (p=0 برای t>0)'
+                    : 'Before cable release'}
+            </div>
+          </div>
+
+          <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-emerald-600 dark:border-t-emerald-400">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {isFa ? 'خطای تعادل عددی' : 'Equilibrium Residual'}
+            </div>
+            <div
+              dir="ltr"
+              data-testid="qc-balance"
+              className="font-mono-tabular text-lg font-extrabold text-emerald-700 dark:text-emerald-400 my-1"
+            >
+              {balText}
+            </div>
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <span>{isFa ? 'تعادل دالامبر در تمام گام‌ها' : 'Exact at every step'}</span>
+            </div>
+          </div>
+
+          <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-rose-600 dark:border-t-rose-400">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {isFa ? 'شتاب بیشینهٔ زمین (PGA)' : 'Peak Ground Accel.'}
+            </div>
+            <div
+              dir="ltr"
+              className="font-mono-tabular text-lg font-extrabold text-rose-600 dark:text-rose-400 my-1"
+            >
+              0.319 g
+            </div>
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              <span dir="ltr" className="font-mono-tabular">t = 2.02 s</span> · El Centro NS
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ================================================================= */}
-      {/* BESPOKE HIGH-RESOLUTION VISUAL PLATES GALLERY (4 STUDIO RENDERS)  */}
-      {/* ================================================================= */}
-      <div className="border-t border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 sm:p-5 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ImageIcon className="w-4 h-4 text-[#D49A42]" />
-            <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
-              {t('گالری ۴ نگاره مهندسی اختصاصی فصل ۱ چوپرا (کلیک برای بزرگ‌نمایی)', '4 Bespoke Studio Engineering Plates for Chopra Chapter 1 (Click to Inspect)')}
-            </h4>
+      {/* 3. Ten Interactive Chapter 1 Educational Episodes (E01–E10) */}
+      <div ref={conceptsSecRef} className="space-y-4 scroll-mt-24 pt-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
+              {isFa ? 'ده گام آموزشی فصل ۱ چوپرا' : 'Ten Interactive Chapter 1 Concepts'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              {isFa
+                ? 'با کلیک روی دکمهٔ هر کارت، آزمایشگاه زنده با تنظیمات دقیق همان بخش کتاب (§1.1 تا §1.11 و ضمیمه ۱) اجرا می‌شود.'
+                : 'Click any card to configure the live simulator to the exact Chopra section (§1.1–1.11 & Appendix 1).'}
+            </p>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            Sec. 1.1 → Appendix 1
+          <span dir="ltr" className="font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+            EQUATIONS OF MOTION · §1.1–1.11 + APP. 1
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {CH01_BESPOKE_PLATES.map((plate) => (
-            <div
-              key={plate.id}
-              className="group rounded-xl border border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#122333] overflow-hidden shadow-xs flex flex-col"
-            >
-              <button
- type="button"
- onClick={() => setZoomPlateId(plate.id)}
- className="relative aspect-video w-full overflow-hidden bg-[#0B1722] cursor-pointer text-start"
- >
-                <img
-                  src={plate.src}
-                  alt={uiLang === 'fa' ? plate.titleFa : plate.titleEn}
-                  width={1376}
-                  height={768}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-                <div className="absolute top-2.5 start-2.5 px-2.5 py-1 rounded-md bg-[#0F273B]/85 backdrop-blur-xs border border-[#D49A42]/50 text-[10px] font-mono font-bold text-[#E8BA6B]" dir="ltr">
-                  {plate.secTag}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          {CHOPRA_CH01_EPISODES.map((ep) => {
+            const tone = EPISODE_ACCENT_STYLES[ep.accent];
+            return (
+              <article
+                key={ep.id}
+                className={`lg-card rounded-2xl p-4 flex flex-col gap-2.5 relative overflow-hidden border transition-colors duration-200 ${tone.border}`}
+              >
+                <div className={`absolute top-0 inset-x-0 h-[3px] ${tone.topBar} opacity-80`} />
+                <div dir="ltr" className="flex items-center justify-between text-[11px] font-mono-tabular">
+                  <span className={`font-extrabold ${tone.badge}`}>{ep.id}</span>
+                  <span className="text-slate-500 dark:text-slate-400">{ep.sectionTag}</span>
                 </div>
-                <div className="absolute bottom-2.5 end-2.5 w-8 h-8 rounded-lg bg-[#0F273B]/80 text-white flex items-center justify-center opacity-85 group-hover:opacity-100">
-                  <Expand className="w-4 h-4" />
+                <div>
+                  <h4 className="text-sm font-bold text-[#0F273B] dark:text-white leading-snug">
+                    {isFa ? ep.titleFa : ep.titleEn}
+                  </h4>
+                  {isFa && (
+                    <div dir="ltr" className="font-mono-tabular text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      {ep.titleEn}
+                    </div>
+                  )}
                 </div>
-              </button>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex-1">
+                  <RichMathText text={isFa ? ep.descFa : ep.descEn} />
+                </p>
+                <div
+                  dir="ltr"
+                  className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#08101C]/85 px-3 py-2 text-center overflow-x-auto text-[#0F273B] dark:text-slate-100"
+                >
+                  <TextbookMath expr={ep.formulaLatex} displayMode size="sm" defer />
+                </div>
+                <div className="pt-1">
+                  <UniversityGlassButton
+                    size="sm"
+                    material="clear"
+                    cssOnly
+                    data-testid={`episode-go-${ep.id}`}
+                    onClick={() => handleRunEpisode(ep)}
+                    className="!rounded-xl text-xs"
+                  >
+                    {isFa ? ep.actionFa : ep.actionEn}
+                  </UniversityGlassButton>
+                </div>
+              </article>
+            );
+          })}
+        </div>
 
-              <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
-                <div className="space-y-1">
-                  <h5 className="text-xs sm:text-[13px] font-bold text-[#173B59] dark:text-white leading-snug">
-                    {uiLang === 'fa' ? plate.titleFa : plate.titleEn}
-                  </h5>
-                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {uiLang === 'fa' ? plate.captionFa : plate.captionEn}
-                  </p>
-                </div>
-                <ul className="space-y-1 pt-2 border-t border-slate-100 dark:border-[#243B4E] text-[11px] text-slate-600 dark:text-slate-300">
-                  {(uiLang === 'fa' ? plate.calloutsFa : plate.calloutsEn).map((c, idx) => (
-                    <li key={idx} className="flex items-start gap-1.5">
-                      <span className="text-[#D49A42] font-bold mt-0.5">▸</span>
-                      <span>{c}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+        {/* Part I Chapter Roadmap */}
+        <div
+          ref={roadmapRef}
+          className="lg-card rounded-2xl p-4 flex flex-wrap items-center gap-2 scroll-mt-24"
+        >
+          <span className="text-xs font-bold text-[#0F273B] dark:text-white inline-flex items-center gap-1.5 me-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64B5FF]" />
+            <span>{isFa ? 'نقشه راه بخش اول کتاب (§1.11):' : 'Part I Roadmap (§1.11):'}</span>
+          </span>
+          {CHOPRA_PART1_ROADMAP.map((rm) => (
+            <span
+              key={rm.ch}
+              className="lg-surface rounded-full px-3 py-1 text-[11.5px] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5"
+            >
+              <strong dir="ltr" className="font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#64B5FF]">
+                {rm.ch}
+              </strong>
+              <span>{isFa ? rm.fa : rm.en}</span>
+            </span>
           ))}
         </div>
       </div>
 
-      {/* LIGHTBOX MODAL FOR FULL-RESOLUTION PLATE INSPECTION */}
+      {/* 4. Interactive Elastoplastic Pushover & Hysteresis Widget (§1.3) */}
+      <div ref={pushoverSecRef} className="space-y-3 scroll-mt-24 pt-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
+              {isFa
+                ? 'ویجت تعاملی: رابطهٔ نیرو–تغییرشکل و حلقهٔ پسماند'
+                : 'Interactive Widget: Force–Deformation & Elastoplastic Hysteresis'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              <RichMathText
+                text={
+                  isFa
+                    ? 'اسلایدر را جابه‌جا کنید یا مستقیماً روی نمودار بکشید ($[-3u_y, +3u_y]$) تا تسلیم، باربرداری موازی شیب $k$ و تغییرشکل ماندگار $u_p$ را مشاهده کنید.'
+                    : 'Drag directly across the chart or move the slider ($[-3u_y, +3u_y]$) to explore yielding, parallel unloading along $k$, permanent set $u_p$, and hysteretic energy.'
+                }
+              />
+            </p>
+          </div>
+          <span dir="ltr" className="font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+            §1.3 · ELASTOPLASTIC HYSTERESIS
+          </span>
+        </div>
+
+        <ChopraCh01PushoverWidget isDark={isDark} isFa={isFa} />
+      </div>
+
+      {/* 5. Verified Chopra 4e Parameters, El Centro Sparkline & Numerical QC */}
+      <div ref={dataSecRef} className="space-y-3 scroll-mt-24 pt-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
+              {isFa ? 'داده‌های راستی‌آزمایی‌شدهٔ کتاب و کنترل کیفیت عددی' : 'Verified Chopra 4e Parameters & Numerical QC'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              {isFa
+                ? 'تمامی پارامترها مستقیماً با ویرایش چهارم کتاب Dynamics of Structures تطبیق داده شده‌اند.'
+                : 'All benchmark parameters match Anil K. Chopra, Dynamics of Structures (4th Edition).'}
+            </p>
+          </div>
+          <span dir="ltr" className="font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+            GROUND-TRUTH VERIFICATION
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          {/* Verified Book Parameters Table */}
+          <div className="lg-card rounded-2xl p-4 space-y-3">
+            <h4 className="text-sm font-bold text-[#0F273B] dark:text-white flex items-center gap-2">
+              <span className="w-2 h-2 rounded-xs bg-[#007AFF] dark:bg-[#64B5FF]" />
+              <span>{isFa ? 'پارامترهای واقعی مثال‌های کتاب' : 'Verified Textbook Examples'}</span>
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[11.5px] border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-white/15 text-slate-500 dark:text-slate-400">
+                    <th className="py-1.5 text-start font-semibold">{isFa ? 'سازه' : 'System'}</th>
+                    <th className="py-1.5 text-start font-semibold">{isFa ? 'پارامترها' : 'Parameters'}</th>
+                    <th className="py-1.5 text-end font-semibold">{isFa ? 'مرجع' : 'Ref'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 dark:divide-white/10 text-slate-700 dark:text-slate-300">
+                  <tr>
+                    <td className="py-2 font-semibold">{isFa ? 'مخزن آب خالی' : 'Tank Empty'}</td>
+                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      k=8.2 k/in, w=20.03k, Tn=0.50s, ζ=2.76%
+                    </td>
+                    <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 2.6</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold">{isFa ? 'مخزن آب پر' : 'Tank Full'}</td>
+                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      w=100.03k, m=0.2591, Tn=1.12s, ζ=1.23%
+                    </td>
+                    <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 2.7</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold">{isFa ? 'ساختمان صنعتی' : 'Ind. Bldg'}</td>
+                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      w=18k, k_NS=38.58 (0.219s), k_EW=119.6 (0.124s)
+                    </td>
+                    <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 1.2, 2.1</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold">{isFa ? 'قاب یک‌دهانه' : 'Portal Frame'}</td>
+                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      L=2h, EIb=EIc, ρ=¼ ⇒ k=(96/7)EIc/h³
+                    </td>
+                    <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 1.1</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold">{isFa ? 'پل جعبه‌ای' : 'Box Bridge'}</td>
+                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      w=6,919k, k=25,880 k/ft ⇒ Tn=0.573s
+                    </td>
+                    <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 1.3, 2.2</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-semibold">{isFa ? 'مدل پلکسی‌گلس' : 'Plexiglas'}</td>
+                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      TD=0.273s, ζ=3.96%
+                    </td>
+                    <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 2.5</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* El Centro 1940 NS Sparkline Card */}
+          <div className="lg-card rounded-2xl p-4 space-y-3">
+            <h4 className="text-sm font-bold text-[#0F273B] dark:text-white flex items-center gap-2">
+              <span className="w-2 h-2 rounded-xs bg-rose-600 dark:bg-rose-400" />
+              <span>{isFa ? 'شتاب‌نگاشت واقعی El Centro 1940 NS' : 'Authentic El Centro 1940 NS'}</span>
+            </h4>
+            <ElCentroSparkline isDark={isDark} />
+            <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1">
+                <span className="font-semibold">{isFa ? 'شتاب بیشینه (PGA)' : 'Peak Ground Accel.'}</span>
+                <span dir="ltr" className="font-mono-tabular text-[#0066D6] dark:text-[#7CC4FF] font-bold">
+                  0.319 g @ t = 2.02 s
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1">
+                <span className="font-semibold">{isFa ? 'پنجره زمانی' : 'Time Window'}</span>
+                <span dir="ltr" className="font-mono-tabular">0–11.00 s (551 pts, Δt=0.02s)</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold">{isFa ? 'مرجع داده' : 'Source'}</span>
+                <span dir="ltr" className="font-mono-tabular">Chopra App. 6 · Table A6.1</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Numerical QC & References Card */}
+          <div className="lg-card rounded-2xl p-4 space-y-3">
+            <h4 className="text-sm font-bold text-[#0F273B] dark:text-white flex items-center gap-2">
+              <span className="w-2 h-2 rounded-xs bg-emerald-600 dark:bg-emerald-400" />
+              <span>{isFa ? 'کنترل کیفیت عددی (QC) و منابع' : 'Numerical QC & Sources'}</span>
+            </h4>
+            <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1.5">
+                <span className="font-semibold">{isFa ? 'الگوریتم انتگرال‌گیری' : 'Integrator'}</span>
+                <span dir="ltr" className="font-mono-tabular text-[#0066D6] dark:text-[#7CC4FF]">
+                  Newmark β=¼, γ=½, Δt=4ms
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1.5">
+                <span className="font-semibold">{isFa ? 'اتحاد سینماتیکی' : 'Kinematic Identity'}</span>
+                <span dir="ltr" className="font-mono-tabular text-emerald-700 dark:text-emerald-400">
+                  uᵗ = u + ug ✓
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1.5">
+                <span className="font-semibold">{isFa ? 'باقیمانده تعادل نیرو' : 'Balance Residual'}</span>
+                <span dir="ltr" className="font-mono-tabular text-emerald-700 dark:text-emerald-400 font-bold">
+                  {balText} ✓
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold">{isFa ? 'اصل برهم‌نهی (§1.9)' : 'Superposition (§1.9)'}</span>
+                <span>{isFa ? 'فقط سیستم خطی الاستیک' : 'Linear elastic only'}</span>
+              </div>
+            </div>
+            <ul className="space-y-1 text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/70 dark:border-white/10">
+              <li>• Anil K. Chopra, Dynamics of Structures (4th Ed.) — Ch. 1, App. 1 &amp; App. 6</li>
+              <li>
+                •{' '}
+                {isFa
+                  ? 'مخزن بتنی الهام‌بخش مثال ۲.۶: برج ۴۰ فوتی نزدیک فرودگاه والدیویا، شیلی (شکل 1.1.2)'
+                  : 'Elevated RC tank inspiration: 40-ft shaft tower near Valdivia Airport, Chile (Fig. 1.1.2)'}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* 6. Bespoke Chapter 1 Studio Plates (Liquid Glass Visual Gallery) */}
+      <div ref={platesSecRef} className="space-y-3 scroll-mt-24 pt-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#0F273B] dark:text-white">
+              {isFa ? 'نگاره‌های مهندسی استودیویی فصل ۱' : 'Chapter 1 Architectural Studio Plates'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              {isFa
+                ? 'چهار نگارهٔ اختصاصی با کیفیت بالا برای تثبیت شهود فیزیکی ایده‌آل‌سازی SDOF، تعادل دالامبر، میز لرزه و ضرایب سختی ضمیمه ۱.'
+                : 'Four bespoke high-resolution illustrations anchoring SDOF idealization, d’Alembert balance, shake-table excitation, and Appendix 1 stiffness.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {CH01_BESPOKE_PLATES.map((plate) => (
+            <figure
+              key={plate.id}
+              className="lg-card rounded-2xl overflow-hidden flex flex-col"
+            >
+              <div className="relative aspect-[16/9] bg-slate-100 dark:bg-[#08101C] overflow-hidden">
+                <img
+                  src={plate.src}
+                  alt={isFa ? plate.titleFa : plate.titleEn}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+                <span
+                  dir="ltr"
+                  className="absolute top-2.5 start-2.5 rounded-full border border-white/30 bg-[#0F273B]/75 px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white backdrop-blur-md"
+                >
+                  {plate.secTag}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoomPlateId(plate.id)}
+                  aria-label={isFa ? `بزرگ‌نمایی ${plate.titleFa}` : `Zoom ${plate.titleEn}`}
+                  className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full border border-white/35 bg-[#0F273B]/75 hover:bg-[#007AFF] px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md transition-colors duration-150 cursor-pointer"
+                >
+                  <Expand className="w-3.5 h-3.5" />
+                  <span>{isFa ? 'بزرگ‌نمایی' : 'Expand'}</span>
+                </button>
+              </div>
+              <figcaption className="p-4 space-y-2 flex-1 flex flex-col">
+                <h4 className="text-xs sm:text-sm font-bold text-[#0F273B] dark:text-white leading-snug">
+                  {isFa ? plate.titleFa : plate.titleEn}
+                </h4>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {isFa ? plate.captionFa : plate.captionEn}
+                </p>
+                <ul className="space-y-1 pt-1.5 border-t border-slate-200/70 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-300">
+                  {(isFa ? plate.calloutsFa : plate.calloutsEn).map((c, idx) => (
+                    <li key={idx} className="flex items-start gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF] mt-1.5 shrink-0" />
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      {/* Lightbox Modal for Studio Plates */}
       {activeZoomPlate && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+          className="fixed inset-0 z-50 bg-[#08101C]/80 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setZoomPlateId(null)}
         >
           <div
-            className="max-w-5xl w-full bg-white dark:bg-[#122333] rounded-2xl border border-[#D49A42]/50 overflow-hidden shadow-2xl"
+            className="lg-card rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-[#243B4E]">
-              <div className="text-xs sm:text-sm font-bold text-[#173B59] dark:text-white">
-                {uiLang === 'fa' ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200/75 dark:border-white/10">
+              <div className="text-sm font-bold text-[#0F273B] dark:text-white truncate">
+                {isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
               </div>
               <button
- type="button"
- onClick={() => setZoomPlateId(null)}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
- >
+                type="button"
+                onClick={() => setZoomPlateId(null)}
+                aria-label={isFa ? 'بستن پنجره بزرگ‌نمایی' : 'Close lightbox'}
+                className="w-8 h-8 rounded-full inline-flex items-center justify-center bg-slate-200/80 dark:bg-white/10 text-[#0F273B] dark:text-white hover:bg-[#007AFF] hover:text-white transition-colors duration-150 cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <img
               src={activeZoomPlate.src}
-              alt={uiLang === 'fa' ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
-              width={1376}
-              height={768}
-              decoding="async"
-              className="w-full max-h-[70vh] object-contain bg-[#091521]"
+              alt={isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+              className="w-full max-h-[72vh] object-contain bg-slate-100 dark:bg-[#08101C]"
             />
-            <div className="p-4 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-              {uiLang === 'fa' ? activeZoomPlate.captionFa : activeZoomPlate.captionEn}
+            <div className="p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {isFa ? activeZoomPlate.captionFa : activeZoomPlate.captionEn}
             </div>
           </div>
         </div>
@@ -1342,32 +2582,3 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
     </section>
   );
 };
-
-const ControlRange: React.FC<{
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  unit?: string;
-  onChange: (v: number) => void;
-}> = ({ label, value, min, max, step, unit, onChange }) => (
-  <div className="space-y-1">
-    <div className="flex items-center justify-between text-[11px]">
-      <span className="font-semibold text-slate-700 dark:text-slate-200">{label}</span>
-      <span className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums" dir="ltr">
-        {step < 1 ? value.toFixed(2) : value.toFixed(0)}
-        {unit ? ` ${unit}` : ''}
-      </span>
-    </div>
-    <input
-      type="range"
-      min={min}
-      max={max}
-      step={step}
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full accent-[#173B59] dark:accent-[#D49A42] h-1.5 cursor-pointer"
-    />
-  </div>
-);

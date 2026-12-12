@@ -185,7 +185,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
       <div className="relative rounded-xl border border-slate-200 dark:border-[#243B4E] bg-slate-50/90 dark:bg-[#091521] overflow-hidden">
         {/* Top Live Telemetry Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white/80 dark:bg-[#0E1E2E]/90">
-          <span className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+          <span className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
             {wb === 'inelastic_sdof'
               ? uiLang === 'fa'
                 ? 'شبیه‌ساز زنده قاب غیرالاستیک SDOF و مفاصل پلاستیک'
@@ -252,9 +252,9 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
             {/* Ground Rollers for Shake Table */}
             {(wb === 'eq_spectra' || wb === 'inelastic_sdof' || state.harmonicType === 'base_accel') && (
               <>
-                <circle cx={gx - 105} cy={baseY + 22} r={5.5} className="fill-[#D49A42]" />
-                <circle cx={gx} cy={baseY + 22} r={5.5} className="fill-[#D49A42]" />
-                <circle cx={gx + 105} cy={baseY + 22} r={5.5} className="fill-[#D49A42]" />
+                <circle cx={gx - 105} cy={baseY + 22} r={5.5} className="fill-[#007AFF]" />
+                <circle cx={gx} cy={baseY + 22} r={5.5} className="fill-[#007AFF]" />
+                <circle cx={gx + 105} cy={baseY + 22} r={5.5} className="fill-[#007AFF]" />
                 <line x1={80} y1={baseY + 28} x2={560} y2={baseY + 28} className="stroke-slate-400 dark:stroke-slate-600" strokeWidth="2" />
               </>
             )}
@@ -305,7 +305,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                   cx={hx}
                   cy={hy}
                   r={isYieldingNow ? 9 : 5.5}
-                  fill={isYieldingNow ? '#f43f5e' : '#f59e0b'}
+                  fill={isYieldingNow ? '#f43f5e' : '#007AFF'}
                   fillOpacity={isYieldingNow ? 0.85 : 0.45}
                   stroke="#fff"
                   strokeWidth="1.5"
@@ -327,13 +327,13 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
             {/* Viscous Dashpot below spring */}
             <line x1={gx - 150} y1={roofY + 24} x2={gx - 110} y2={roofY + 24} stroke="#64748b" strokeWidth="2" />
             <rect x={gx - 112} y={roofY + 17} width={22} height={14} fill="none" stroke="#64748b" strokeWidth="2" />
-            <line x1={topLx - 4} y1={roofY + 24} x2={gx - 101 + dispPx * 0.25} y2={roofY + 24} stroke="#D49A42" strokeWidth="2.4" />
+            <line x1={topLx - 4} y1={roofY + 24} x2={gx - 101 + dispPx * 0.25} y2={roofY + 24} stroke="#007AFF" strokeWidth="2.4" />
             <line
               x1={gx - 101 + dispPx * 0.25}
               y1={roofY + 19}
               x2={gx - 101 + dispPx * 0.25}
               y2={roofY + 29}
-              stroke="#D49A42"
+              stroke="#007AFF"
               strokeWidth="3"
             />
             <text x={gx - 146} y={roofY - 16} fontSize="10" className="fill-teal-700 dark:fill-teal-400 font-mono">
@@ -349,7 +349,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
               width={colSpan + 20}
               height={26}
               rx={5}
-              className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]"
+              className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#007AFF]"
               strokeWidth="2"
             />
             <text
@@ -374,7 +374,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                 y1={roofY - 36}
                 x2={gx + dispPx}
                 y2={roofY - 36}
-                stroke="#D49A42"
+                stroke="#007AFF"
                 strokeWidth="2.4"
               />
               <polygon
@@ -383,7 +383,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                     ? `${gx + dispPx},${roofY - 36} ${gx + dispPx - 7},${roofY - 40} ${gx + dispPx - 7},${roofY - 32}`
                     : `${gx + dispPx},${roofY - 36} ${gx + dispPx + 7},${roofY - 40} ${gx + dispPx + 7},${roofY - 32}`
                 }
-                fill="#D49A42"
+                fill="#007AFF"
               />
               <text
                 x={gx + dispPx / 2}
@@ -391,7 +391,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                 textAnchor="middle"
                 fontSize="11"
                 fontWeight="700"
-                className="fill-[#B57D24] dark:fill-[#E8BA6B] font-mono"
+                className="fill-[#0066D6] dark:fill-[#64B5FF] font-mono"
               >
                 u = {curU_mm.toFixed(1)} mm
               </text>
@@ -506,7 +506,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
     return (
       <div className="relative rounded-xl border border-slate-200 dark:border-[#243B4E] bg-slate-50/90 dark:bg-[#091521] overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white/80 dark:bg-[#0E1E2E]/90">
-          <span className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+          <span className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
             {uiLang === 'fa'
               ? 'میز لرزه همزمان سه‌گانه: مقایسه پایه‌ثابت، جداساز پایه و TMD (فصل ۲۰ چوپرا)'
               : 'Simultaneous 3-Twin Shake Table: Fixed vs. Base-Isolated vs. Roof TMD (Ch. 20)'}
@@ -605,8 +605,8 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                       const xTmd = xRoof - superPx * 1.45;
                       return (
                         <>
-                          <path d={springPath(xRoof - 22, yRoof - 12, xTmd - 10, yRoof - 12, 4, 4)} fill="none" stroke="#D49A42" strokeWidth="1.8" />
-                          <rect x={xTmd - 12} y={yRoof - 22} width={24} height={15} rx={3} fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
+                          <path d={springPath(xRoof - 22, yRoof - 12, xTmd - 10, yRoof - 12, 4, 4)} fill="none" stroke="#007AFF" strokeWidth="1.8" />
+                          <rect x={xTmd - 12} y={yRoof - 22} width={24} height={15} rx={3} fill="#007AFF" stroke="#173B59" strokeWidth="1.5" />
                           <text x={xTmd} y={yRoof - 11.5} textAnchor="middle" fontSize="8" fontWeight="700" fill="#0f273b">
                             TMD
                           </text>
@@ -666,7 +666,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
     return (
       <div className="relative rounded-xl border border-slate-200 dark:border-[#243B4E] bg-slate-50/90 dark:bg-[#091521] overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white/80 dark:bg-[#0E1E2E]/90">
-          <span className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+          <span className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
             {uiLang === 'fa'
               ? 'تیر پیوسته اویلر-برنولی و اندرکنش خاک-سازه (فصول ۸، ۱۷ و ۲۳ چوپرا)'
               : 'Continuous Beam Modes (Ch. 8, 17) & Soil-Structure Interaction (Ch. 23)'}
@@ -686,7 +686,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
           </text>
           <rect x={115} y={baseY} width={100} height={12} rx={2} className="fill-slate-700 dark:fill-slate-600" />
           <line x1={165} y1={baseY} x2={165} y2={beamTopY} stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1.2" />
-          <polyline points={ptsRayleigh} fill="none" stroke="#D49A42" strokeWidth="2.4" strokeDasharray="5 3" />
+          <polyline points={ptsRayleigh} fill="none" stroke="#007AFF" strokeWidth="2.4" strokeDasharray="5 3" />
           <polyline points={ptsExact} fill="none" stroke="#0d9488" strokeWidth="4" strokeLinecap="round" />
           <text x={165} y={268} textAnchor="middle" fontSize="10" className="fill-slate-600 dark:fill-slate-300 font-mono">
             ω_Rayleigh err: +{Math.abs(ssi.rayleighErrorPct).toFixed(2)}% (Upper Bound)
@@ -697,18 +697,18 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
             {uiLang === 'fa' ? 'مدل گهواره‌ای و انتقالی خاک-سازه (SSI)' : 'Veletsos Flexible-Base SSI Rocking'}
           </text>
           {/* Soft soil half-space */}
-          <rect x={355} y={baseY + 2} width={226} height={36} rx={6} fill="#b45309" fillOpacity="0.16" stroke="#d97706" strokeOpacity="0.4" />
+          <rect x={355} y={baseY + 2} width={226} height={36} rx={6} fill="#0066D6" fillOpacity="0.16" stroke="#007AFF" strokeOpacity="0.4" />
           {/* Soil springs k_x and k_theta */}
-          <path d={springPath(370, baseY - 2, ssiCx - 48 + swayPx, baseY - 2, 5, 4)} fill="none" stroke="#d97706" strokeWidth="1.8" />
-          <path d={springPath(ssiCx - 35, baseY + 24, ssiCx - 35 + swayPx, baseY + 4, 4, 4)} fill="none" stroke="#d97706" strokeWidth="1.8" />
-          <path d={springPath(ssiCx + 35, baseY + 24, ssiCx + 35 + swayPx, baseY + 4, 4, 4)} fill="none" stroke="#d97706" strokeWidth="1.8" />
+          <path d={springPath(370, baseY - 2, ssiCx - 48 + swayPx, baseY - 2, 5, 4)} fill="none" stroke="#007AFF" strokeWidth="1.8" />
+          <path d={springPath(ssiCx - 35, baseY + 24, ssiCx - 35 + swayPx, baseY + 4, 4, 4)} fill="none" stroke="#007AFF" strokeWidth="1.8" />
+          <path d={springPath(ssiCx + 35, baseY + 24, ssiCx + 35 + swayPx, baseY + 4, 4, 4)} fill="none" stroke="#007AFF" strokeWidth="1.8" />
 
           {/* Rocking Foundation + Superstructure */}
           <g transform={`translate(${ssiCx + swayPx}, ${baseY}) rotate(${rockDeg})`}>
             <rect x={-50} y={-8} width={100} height={12} rx={2} className="fill-slate-700 dark:fill-slate-500" />
             <line x1={-28} y1={-8} x2={-28} y2={-130} stroke="#1F4E75" className="dark:stroke-sky-400" strokeWidth="4" />
             <line x1={28} y1={-8} x2={28} y2={-130} stroke="#1F4E75" className="dark:stroke-sky-400" strokeWidth="4" />
-            <rect x={-36} y={-144} width={72} height={22} rx={4} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#D49A42]" strokeWidth="2" />
+            <rect x={-36} y={-144} width={72} height={22} rx={4} className="fill-[#173B59] dark:fill-[#1F4E75] stroke-[#007AFF]" strokeWidth="2" />
             <text x={0} y={-129} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" className="font-mono">
               T̃={ssi.tFlexible_s.toFixed(2)}s
             </text>
@@ -774,7 +774,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
   return (
     <div className="relative rounded-xl border border-slate-200 dark:border-[#243B4E] bg-slate-50/90 dark:bg-[#091521] overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-[#243B4E] bg-white/80 dark:bg-[#0E1E2E]/90">
-        <span className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+        <span className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
           {wb === 'mdof_modal'
             ? uiLang === 'fa'
               ? 'نمای تعاملی ساختمان و انیمیشن شکل مود (برای ویرایش روی هر طبقه کلیک کنید)'
@@ -832,11 +832,11 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
 
           let colColor = '#1F4E75';
           if (wb === 'mdof_rha_rsa') {
-            colColor = driftPct > 2.0 ? '#e11d48' : driftPct > 1.0 ? '#d97706' : '#0d9488';
+            colColor = driftPct > 2.0 ? '#e11d48' : driftPct > 1.0 ? '#007AFF' : '#0d9488';
           } else if (isYielded) {
             colColor = '#e11d48';
           } else if (isSelected) {
-            colColor = '#D49A42';
+            colColor = '#007AFF';
           }
 
           const colCurve = (bx: number, tx: number) =>
@@ -854,7 +854,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                 y={yTop}
                 width={halfW * 2 + Math.abs(xTop - xBot) + 12}
                 height={storyH}
-                fill={isSelected ? '#D49A42' : 'transparent'}
+                fill={isSelected ? '#007AFF' : 'transparent'}
                 fillOpacity={isSelected ? 0.12 : 0}
               />
 
@@ -879,8 +879,8 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                 width={halfW * 2 + 12}
                 height={10}
                 rx={2.5}
-                className={isSelected ? 'fill-[#D49A42]' : 'fill-[#173B59] dark:fill-[#1F4E75]'}
-                stroke={isSelected ? '#fff' : '#D49A42'}
+                className={isSelected ? 'fill-[#007AFF]' : 'fill-[#173B59] dark:fill-[#1F4E75]'}
+                stroke={isSelected ? '#fff' : '#007AFF'}
                 strokeWidth={isSelected ? 1.5 : 0.8}
               />
 
@@ -919,8 +919,8 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
               const tmdX = cx + dofDispsPx[tmdIdx];
               return (
                 <>
-                  <path d={springPath(roofX - 42, roofY - 14, tmdX - 14, roofY - 14, 5, 4)} fill="none" stroke="#D49A42" strokeWidth="2" />
-                  <rect x={tmdX - 18} y={roofY - 24} width={36} height={18} rx={3} fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
+                  <path d={springPath(roofX - 42, roofY - 14, tmdX - 14, roofY - 14, 5, 4)} fill="none" stroke="#007AFF" strokeWidth="2" />
+                  <rect x={tmdX - 18} y={roofY - 24} width={36} height={18} rx={3} fill="#007AFF" stroke="#173B59" strokeWidth="1.5" />
                   <text x={tmdX} y={roofY - 12} textAnchor="middle" fontSize="9" fontWeight="700" fill="#0f273b" className="font-mono">
                     TMD
                   </text>
@@ -940,7 +940,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
             rx={10}
             className="fill-white/85 dark:fill-[#0E1E2E]/85 stroke-slate-200 dark:stroke-[#243B4E]"
           />
-          <text x={524} y={38} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-[#173B59] dark:fill-[#E1AE5F]">
+          <text x={524} y={38} textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-[#173B59] dark:fill-[#64B5FF]">
             {wb === 'mdof_modal'
               ? uiLang === 'fa'
                 ? `پروفیل شکل مود φ_${activeMode.mode}`
@@ -978,7 +978,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                     <polyline points={pts.join(' ')} fill="none" stroke="#0d9488" strokeWidth="2.8" />
                     {dots.map((d, idx) => (
                       <g key={idx}>
-                        <circle cx={d.x} cy={d.y} r={4} fill="#D49A42" stroke="#173B59" strokeWidth="1.2" />
+                        <circle cx={d.x} cy={d.y} r={4} fill="#007AFF" stroke="#173B59" strokeWidth="1.2" />
                         <text
                           x={d.x + (d.val >= 0 ? 7 : -7)}
                           y={d.y + 3}
@@ -1014,7 +1014,7 @@ export const ChopraDynamicsSvgViewport: React.FC<ChopraViewportProps> = ({
                     : val > 2.0
                     ? '#e11d48'
                     : val > 1.0
-                    ? '#d97706'
+                    ? '#007AFF'
                     : '#0d9488';
                 return (
                   <g key={st.id}>

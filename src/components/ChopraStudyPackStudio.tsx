@@ -58,7 +58,7 @@ const CATEGORY_META: Record<FlashcardCategory, { fa: string; en: string; badge: 
   formula: {
     fa: 'فرمولی',
     en: 'Formula',
-    badge: 'bg-[#FDF9F0] dark:bg-[#D49A42]/15 text-[#986921] dark:text-[#E1AE5F] border-[#D49A42]/35 dark:border-[#E1AE5F]/35',
+    badge: 'bg-[#F2F8FF] dark:bg-[#3291FF]/15 text-[#0066D6] dark:text-[#64B5FF] border-[#007AFF]/35 dark:border-[#64B5FF]/35',
   },
   definition: {
     fa: 'تعریفی',
@@ -68,7 +68,7 @@ const CATEGORY_META: Record<FlashcardCategory, { fa: string; en: string; badge: 
   comparison: {
     fa: 'مقایسه‌ای',
     en: 'Comparison',
-    badge: 'bg-[#FAF0DC] dark:bg-[#D49A42]/15 text-[#714D17] dark:text-[#ECC789] border-[#D49A42]/35 dark:border-[#E1AE5F]/35',
+    badge: 'bg-[#E5F2FF] dark:bg-[#3291FF]/15 text-[#0066D6] dark:text-[#7CC4FF] border-[#007AFF]/35 dark:border-[#64B5FF]/35',
   },
 };
 
@@ -344,8 +344,8 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
             <div className="uni-kicker flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="uni-kicker-code" dir="ltr">{pack.chapterLabelEn}</span>
               <span aria-hidden="true" className="opacity-50">·</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-                <BookMarked className="w-3.5 h-3.5 text-[#D49A42]" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#64B5FF]">
+                <BookMarked className="w-3.5 h-3.5 text-[#007AFF]" />
                 <span>{isEnOnly ? 'Complete Study Pack & Exam Studio' : 'بسته یادگیری کامل و آمادگی امتحان'}</span>
               </span>
               <span aria-hidden="true" className="opacity-50">·</span>
@@ -362,7 +362,7 @@ export const ChopraStudyPackStudio: React.FC<ChopraStudyPackStudioProps> = ({
             <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
               {isEnOnly ? 'Book Flashcards Mastered' : 'تسلط کل فلش‌کارت‌ها'}
             </div>
-            <div className="font-mono-tabular text-sm font-bold text-[#173B59] dark:text-[#E1AE5F] mt-0.5" dir="ltr">
+            <div className="font-mono-tabular text-sm font-bold text-[#173B59] dark:text-[#64B5FF] mt-0.5" dir="ltr">
               {totalBookMasteredCount} / {ALL_CHOPRA_FLASHCARDS.length}
             </div>
           </div>

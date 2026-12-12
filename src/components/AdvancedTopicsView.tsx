@@ -606,7 +606,7 @@ export const AdvancedTopicsView: React.FC<{
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="uni-kicker-code" dir="ltr">M.SC. · {topic.num}/18</span>
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
               {uiLang === 'fa'
                 ? 'مباحث تکمیلی و پیشرفته (۱۸ مبحث دانشگاهی)'
                 : 'Advanced Graduate Curriculum Track (18 University Topics)'}
@@ -643,7 +643,7 @@ export const AdvancedTopicsView: React.FC<{
         >
           <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#647783] dark:text-[#94A8B6] flex items-center justify-between border-b uni-divider mb-1">
             <span className="flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#D49A42]" />
+              <Layers className="w-3.5 h-3.5 text-[#007AFF]" />
               <span>{uiLang === 'fa' ? 'فهرست مباحث پیشرفته' : 'Topics Directory'}</span>
             </span>
             <span className="font-mono-tabular">{visibleTopics.length}</span>
@@ -657,13 +657,13 @@ export const AdvancedTopicsView: React.FC<{
  onClick={() => setSelectedId(item.id)}
  className={`ios-tab-press w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] text-white font-semibold dark:bg-[#0A6CFF]'
+ ? 'bg-[#173B59] text-white font-semibold dark:bg-[#1F4E75]'
  : 'text-[#1A242D] dark:text-[#CBD6DF] hover:bg-[#F4F6F8] dark:hover:bg-[#182C3F]'
  }`}
  >
                 <span
                   className={`font-mono-tabular text-[11px] shrink-0 ${
-                    active ? 'text-[#ECC789]' : 'text-[#173B59] dark:text-[#E1AE5F] font-bold'
+                    active ? 'text-[#7CC4FF]' : 'text-[#173B59] dark:text-[#64B5FF] font-bold'
                   }`}
                 >
                   {item.num}.
@@ -704,7 +704,7 @@ export const AdvancedTopicsView: React.FC<{
 
             {/* Assumptions Box */}
             <div className="uni-callout-gold space-y-1">
-              <div className="text-xs font-bold text-[#986921] dark:text-[#E1AE5F] flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'محدوده اعتبار و فرضیات مدل' : 'Model Assumptions & Boundaries'}</span>
               </div>
@@ -716,7 +716,7 @@ export const AdvancedTopicsView: React.FC<{
             {/* Governing Equations */}
             <div className="space-y-2.5">
               <div className="text-xs font-bold text-[#173B59] dark:text-[#E6EDF3] flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-[#D49A42]" />
+                <BookOpen className="w-3.5 h-3.5 text-[#007AFF]" />
                 <span>{uiLang === 'fa' ? 'روابط و معادلات حاکم' : 'Governing Equations'}</span>
               </div>
               <div className="space-y-2">
@@ -724,7 +724,7 @@ export const AdvancedTopicsView: React.FC<{
                   <div
                     key={idx}
                     dir="ltr"
-                    className="uni-inset px-4 py-3 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#E1AE5F]"
+                    className="uni-inset px-4 py-3 flex justify-center overflow-x-auto text-[#173B59] dark:text-[#64B5FF]"
                   >
                     <TextbookMath expr={eq} displayMode size="sm" />
                   </div>

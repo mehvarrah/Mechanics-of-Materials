@@ -388,10 +388,10 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
               </div>
               <svg viewBox="0 0 420 74" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">
                 <rect x="20" y="22" width="120" height="18" rx="4" fill="#d1fae5" stroke="#059669" />
-                <rect x="140" y="22" width="120" height="18" fill="#fef3c7" stroke="#d97706" />
+                <rect x="140" y="22" width="120" height="18" fill="#F2F8FF" stroke="#007AFF" />
                 <rect x="260" y="22" width="140" height="18" rx="4" fill="#fee2e2" stroke="#dc2626" />
                 <text x="80" y="34" textAnchor="middle" fill="#065f46" fontSize="8" fontWeight="700">0–0.50 Low</text>
-                <text x="200" y="34" textAnchor="middle" fill="#92400e" fontSize="8" fontWeight="700">0.50–1.00 Caution</text>
+                <text x="200" y="34" textAnchor="middle" fill="#0066D6" fontSize="8" fontWeight="700">0.50–1.00 Caution</text>
                 <text x="330" y="34" textAnchor="middle" fill="#991b1b" fontSize="8" fontWeight="700">≥ 1.00 High Risk</text>
                 {/* Marker */}
                 {(() => {
@@ -556,12 +556,12 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
                 <line x1="46" y1={pctToY(100)} x2="392" y2={pctToY(100)} stroke="#cbd5e1" strokeWidth="1.1" strokeDasharray="3 3" />
                 <text x="6" y={pctToY(100) + 3} fontSize="8" fill="#475569" fontFamily="monospace">100%</text>
                 {/* 70% stripping line */}
-                <line x1="46" y1={pctToY(70)} x2="392" y2={pctToY(70)} stroke="#f59e0b" strokeWidth="1" strokeDasharray="3 3" />
-                <text x="6" y={pctToY(70) + 3} fontSize="8" fill="#b45309" fontFamily="monospace">70%</text>
+                <line x1="46" y1={pctToY(70)} x2="392" y2={pctToY(70)} stroke="#007AFF" strokeWidth="1" strokeDasharray="3 3" />
+                <text x="6" y={pctToY(70) + 3} fontSize="8" fill="#0066D6" fontFamily="monospace">70%</text>
 
                 <polyline fill="none" stroke="#10b981" strokeWidth="1.6" strokeDasharray="4 2" points={makeCurvePoints('continuousMoistPct')} />
                 <polyline fill="none" stroke="#0284c7" strokeWidth="1.4" points={makeCurvePoints('moist7dPct')} />
-                <polyline fill="none" stroke="#d97706" strokeWidth="1.4" points={makeCurvePoints('moist3dPct')} />
+                <polyline fill="none" stroke="#007AFF" strokeWidth="1.4" points={makeCurvePoints('moist3dPct')} />
                 <polyline fill="none" stroke="#ef4444" strokeWidth="1.4" strokeDasharray="3 2" points={makeCurvePoints('airDryPct')} />
                 <polyline fill="none" stroke="#0f766e" strokeWidth="2.8" points={makeCurvePoints('activeRegimePct')} />
 
@@ -730,7 +730,7 @@ export const ConcreteExecutionQcLab: React.FC<ConcreteExecutionQcLabProps> = ({
                     cx={qcX(i)}
                     cy={qcY(s.value_MPa)}
                     r="3.4"
-                    fill={s.failsIndividual ? '#dc2626' : s.value_MPa < qcRes.fcSpecified_MPa ? '#f59e0b' : '#0f766e'}
+                    fill={s.failsIndividual ? '#dc2626' : s.value_MPa < qcRes.fcSpecified_MPa ? '#007AFF' : '#0f766e'}
                   />
                 ))}
 

@@ -445,7 +445,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
             <span>{t('داده‌های شبیه‌ساز: فرضی و آموزشی', 'Simulation Inputs: Hypothetical / Educational')}</span>
           </div>
           <h3 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#D49A42]" />
+            <ShieldCheck className="w-4 h-4 text-[#007AFF]" />
             <span>{t('آزمایشگاه هزینه، جریان نقدی، ریسک ISO 31000، کیفیت و HSE کارگاه', 'Cost, Cash Flow, ISO 31000 Risk, QA/QC & Site HSE Lab')}</span>
           </h3>
         </div>
@@ -453,7 +453,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
           <button
  type="button"
  onClick={() => onOpenCalculatorMode(activeTab === 'cost_cashflow_lcca' ? 'earned_value' : 'safety_qc')}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#5AA9FF]/35 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#F2F5F7] dark:hover:bg-[#0B1722] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173B59]/25 dark:border-[#64B5FF]/35 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:bg-[#F2F5F7] dark:hover:bg-[#0B1722] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
  >
             <Calculator className="w-3.5 h-3.5" />
             <span>{t('آزمایشگاه ساخت (EVM / QC / HSE)', 'Construction Lab (EVM / QC)')}</span>
@@ -472,7 +472,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  isActive
- ? 'bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white shadow-sm'
+ ? 'bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white shadow-sm'
  : 'text-[#647783] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -748,7 +748,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
  type="button"
  onClick={() => setSelectedRiskCell(isSel ? null : { l: lik, i: imp })}
  className={`h-10 rounded border text-xs font-bold flex flex-col items-center justify-center cursor-pointer transition-transform ${cellBg} ${
- isSel ? 'ring-2 ring-[#173B59] dark:ring-[#D49A42]' : ''
+ isSel ? 'ring-2 ring-[#173B59] dark:ring-[#007AFF]' : ''
  }`}
  >
                           <span>{score}</span>
@@ -769,13 +769,13 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
             <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                  <BarChart3 className="w-4 h-4 text-[#D49A42]" />
+                  <BarChart3 className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('شبیه‌ساز ۱٬۰۰۰تکراری مونت‌کارلو هزینه (آموزشی)', '1,000-Trial Cost Monte Carlo Histogram')}</span>
                 </h4>
                 <button
  type="button"
  onClick={() => setMcSeed((s) => s + 17)}
- className="px-2.5 py-1 rounded bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-semibold cursor-pointer"
+ className="px-2.5 py-1 rounded bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-semibold cursor-pointer"
  >
                   {t('اجرای مجدد مونت‌کارلو', 'Re-Sample 1,000x')}
                 </button>
@@ -805,7 +805,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                     const h = (b.count / monteCarloStats.maxBin) * 120;
                     const y = 150 - h;
                     const mid = (b.lo + b.hi) / 2;
-                    const fill = mid > monteCarloStats.p80 ? '#E11D48' : mid > monteCarloStats.p50 ? '#D97706' : '#0284C7';
+                    const fill = mid > monteCarloStats.p80 ? '#E11D48' : mid > monteCarloStats.p50 ? '#007AFF' : '#0284C7';
                     return (
                       <g key={idx}>
                         <rect x={x} y={y} width={barW} height={h} rx="2" fill={fill} fillOpacity="0.82" />
@@ -973,8 +973,8 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
                         <text x={xFc - 4} y="20" textAnchor="end" fontSize="10" fill="#E11D48" fontWeight="bold">
                           f&apos;c={fcDesign}
                         </text>
-                        <line x1={xFcr} y1="25" x2={xFcr} y2="165" stroke="#D97706" strokeWidth="2" strokeDasharray="4 3" />
-                        <text x={xFcr + 4} y="32" fontSize="10" fill="#D97706" fontWeight="bold">
+                        <line x1={xFcr} y1="25" x2={xFcr} y2="165" stroke="#007AFF" strokeWidth="2" strokeDasharray="4 3" />
+                        <text x={xFcr + 4} y="32" fontSize="10" fill="#007AFF" fontWeight="bold">
                           f&apos;cr={qcStats.fcr.toFixed(1)}
                         </text>
                         <line x1={xMean} y1="40" x2={xMean} y2="165" stroke="#059669" strokeWidth="2" />
@@ -1099,7 +1099,7 @@ export const ConstructionCostRiskSafetyLab: React.FC<ConstructionCostRiskSafetyL
             {/* OSHA Calculator */}
             <div className="lg:col-span-6 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3">
               <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-[#D49A42]" />
+                <ShieldAlert className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('محاسبه‌گر شاخص‌های ایمنی OSHA (TRIR & LTIFR)', 'OSHA Incident Frequency Calculator (TRIR & LTIFR)')}</span>
               </h4>
               <div className="grid grid-cols-2 gap-3 text-xs">

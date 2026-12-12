@@ -299,7 +299,7 @@ const PAVEMENT_LAYERS_FLEX: LayerSpec[] = [
     nameEn: '6. Compacted Natural / Stabilized Subgrade',
     depthLabel: '> 57 cm',
     thicknessCm: 'Top 30 cm Compacted',
-    colorHex: '#b45309',
+    colorHex: '#0066D6',
     plainFa: 'زمین واقعی زیر تمام این لایه‌هاست؛ نهایتاً کل وزن بزرگراه و ترافیک را زمین می‌گیرد. اگر خاک زمین نرم باشد (CBR زیر ۴٪) باید آن را با آهک/سیمان تثبیت کرد یا لایه‌های بالایی را ضخیم‌تر ساخت.',
     plainEn: 'The native earth foundation carrying everything above. If weak clay (CBR < 4%), stabilize it with lime/cement or add thicker subbase.',
     ifSkippedFa: 'نشست غیرهمگن و موج‌دار شدن جاده، تخریب شانه و شکست کامل سازه در اولین فصل بارندگی.',
@@ -512,24 +512,24 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                 {/* Sky / Horizon line */}
                 <line x1="16" y1="172" x2="444" y2="172" stroke="#94a3b8" strokeWidth="1.5" />
                 {/* Ground subgrade base */}
-                <rect x="16" y="172" width="428" height="40" rx="4" fill="#92400e" fillOpacity="0.22" />
+                <rect x="16" y="172" width="428" height="40" rx="4" fill="#0066D6" fillOpacity="0.22" />
 
                 {selectedMachineId === 'excavator' && (
                   <g>
                     {/* Cut face on right */}
-                    <polygon points="300,172 330,108 444,108 444,172" fill="#b45309" fillOpacity="0.35" />
+                    <polygon points="300,172 330,108 444,108 444,172" fill="#0066D6" fillOpacity="0.35" />
                     {/* Tracks */}
                     <rect x="120" y="152" width="110" height="20" rx="10" fill="#1e293b" />
                     <circle cx="134" cy="162" r="6" fill="#64748b" />
                     <circle cx="216" cy="162" r="6" fill="#64748b" />
                     {/* Upper Cab */}
-                    <rect x="132" y="116" width="84" height="36" rx="5" fill="#f59e0b" />
+                    <rect x="132" y="116" width="84" height="36" rx="5" fill="#007AFF" />
                     <rect x="176" y="122" width="32" height="22" rx="3" fill="#0ea5e9" fillOpacity="0.7" />
                     {/* Animated Boom + Stick + Bucket */}
                     <g transform={`translate(202, 134) rotate(${-14 + cycleSin * 12})`}>
-                      <line x1="0" y1="0" x2="72" y2="-46" stroke="#d97706" strokeWidth="10" strokeLinecap="round" />
+                      <line x1="0" y1="0" x2="72" y2="-46" stroke="#007AFF" strokeWidth="10" strokeLinecap="round" />
                       <g transform={`translate(72, -46) rotate(${22 - cycleSin * 18})`}>
-                        <line x1="0" y1="0" x2="48" y2="52" stroke="#b45309" strokeWidth="8" strokeLinecap="round" />
+                        <line x1="0" y1="0" x2="48" y2="52" stroke="#0066D6" strokeWidth="8" strokeLinecap="round" />
                         <path d="M 42 46 L 64 56 L 54 70 L 36 60 Z" fill="#334155" />
                       </g>
                     </g>
@@ -552,7 +552,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                           {/* Crawler Tracks */}
                           <rect x="64" y="150" width="98" height="22" rx="10" fill="#1e293b" />
                           {/* Body & Cab */}
-                          <rect x="74" y="114" width="76" height="34" rx="5" fill="#eab308" />
+                          <rect x="74" y="114" width="76" height="34" rx="5" fill="#007AFF" />
                           <rect x="88" y="96" width="38" height="22" rx="3" fill="#0284c7" fillOpacity="0.65" />
                           {/* Rear Ripper */}
                           <path d="M 64 142 L 42 152 L 38 172" fill="none" stroke="#334155" strokeWidth="5" strokeLinecap="round" />
@@ -560,7 +560,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                           <line x1="146" y1="154" x2="182" y2="154" stroke="#334155" strokeWidth="6" />
                           <path d="M 182 126 Q 192 148 184 170" fill="none" stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
                           {/* Pushed Earth Mound */}
-                          <polygon points="186,172 204,138 232,172" fill="#92400e" fillOpacity="0.7" />
+                          <polygon points="186,172 204,138 232,172" fill="#0066D6" fillOpacity="0.7" />
                         </g>
                       );
                     })()}
@@ -583,8 +583,8 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                           <circle cx="86" cy="158" r="14" fill="#1e293b" />
                           <circle cx="206" cy="158" r="13" fill="#1e293b" />
                           {/* Long arched frame */}
-                          <path d="M 46 138 L 96 116 L 204 128 L 206 154" fill="none" stroke="#eab308" strokeWidth="10" strokeLinejoin="round" />
-                          <rect x="64" y="96" width="38" height="32" rx="4" fill="#ca8a04" />
+                          <path d="M 46 138 L 96 116 L 204 128 L 206 154" fill="none" stroke="#007AFF" strokeWidth="10" strokeLinejoin="round" />
+                          <rect x="64" y="96" width="38" height="32" rx="4" fill="#007AFF" />
                           {/* Center Moldboard Blade */}
                           <rect x="130" y={154 + bladeDrop} width="38" height="14" rx="2" fill="#0f172a" transform={`rotate(-14 148 ${160 + bladeDrop})`} />
                         </g>
@@ -614,12 +614,12 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                           <rect x="256" y="114" width="24" height="16" rx="2" fill="#bae6fd" />
                           {/* Tipping Bed */}
                           <g transform={`rotate(${tipAngle} 122 142)`}>
-                            <polygon points="116,104 234,104 234,140 116,140" fill="#eab308" />
-                            <polygon points="122,104 178,86 226,104" fill="#78350f" />
+                            <polygon points="116,104 234,104 234,140 116,140" fill="#007AFF" />
+                            <polygon points="122,104 178,86 226,104" fill="#0066D6" />
                           </g>
                           {/* Flowing dump pile */}
                           {tipAngle > 8 && (
-                            <polygon points="92,172 118,136 146,172" fill="#92400e" fillOpacity="0.8" />
+                            <polygon points="92,172 118,136 146,172" fill="#0066D6" fillOpacity="0.8" />
                           )}
                         </g>
                       );
@@ -638,7 +638,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                       return (
                         <g>
                           {/* Soil / Asphalt lift being compacted */}
-                          <rect x="24" y="156" width="412" height="16" fill={rollerType === 'pneumatic' ? '#334155' : '#d97706'} fillOpacity="0.45" />
+                          <rect x="24" y="156" width="412" height="16" fill={rollerType === 'pneumatic' ? '#334155' : '#007AFF'} fillOpacity="0.45" />
                           <g transform={`translate(${rx}, 0)`}>
                             {/* Front Drum / Tires */}
                             <circle cx="62" cy="144" r="22" fill={drumColor} />
@@ -654,7 +654,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                             )}
                             {/* Rear Drive Wheel & Cab */}
                             <circle cx="144" cy="146" r="20" fill="#1e293b" />
-                            <rect x="78" y="108" width="76" height="28" rx="4" fill="#f59e0b" />
+                            <rect x="78" y="108" width="76" height="28" rx="4" fill="#007AFF" />
                             <rect x="112" y="88" width="32" height="22" rx="3" fill="#0ea5e9" fillOpacity="0.7" />
                           </g>
                         </g>
@@ -681,7 +681,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                             <rect x="14" y="152" width="28" height="14" fill="#dc2626" />
                             {/* Paver body & tracks */}
                             <rect x="42" y="148" width="76" height="18" rx="6" fill="#0f172a" />
-                            <rect x="46" y="114" width="68" height="34" rx="4" fill="#eab308" />
+                            <rect x="46" y="114" width="68" height="34" rx="4" fill="#007AFF" />
                             {/* Front Hopper receiving HMA */}
                             <polygon points="114,118 144,118 136,144 114,144" fill="#334155" />
                             <polygon points="118,118 130,104 142,118" fill="#0f172a" />
@@ -943,7 +943,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                           <text x="36" y="93" className="fill-slate-100 text-[9.5px] font-bold">Binder (HMA) 7 cm</text>
 
                           {/* Tack / Prime glue highlight line */}
-                          <line x1="24" y1="102" x2="416" y2="102" stroke="#eab308" strokeWidth="2.5" strokeDasharray="6 3" onClick={() => setSelectedLayerId('tack_prime')} className="cursor-pointer" />
+                          <line x1="24" y1="102" x2="416" y2="102" stroke="#007AFF" strokeWidth="2.5" strokeDasharray="6 3" onClick={() => setSelectedLayerId('tack_prime')} className="cursor-pointer" />
 
                           <rect x="24" y="103" width="392" height="36" fill="#64748b" onClick={() => setSelectedLayerId('base')} className="cursor-pointer" />
                           <text x="36" y="125" className="fill-white text-[9.5px] font-bold">Crushed Base (اساس) 20 cm</text>
@@ -965,7 +965,7 @@ export const HighwayVisualStudio: React.FC<HighwayVisualStudioProps> = ({
                       )}
 
                       {/* Subgrade Soil */}
-                      <rect x="24" y="179" width="392" height="42" fill={isSubgradeOverstressed ? '#dc2626' : '#b45309'} fillOpacity="0.28" onClick={() => setSelectedLayerId('subgrade')} className="cursor-pointer" />
+                      <rect x="24" y="179" width="392" height="42" fill={isSubgradeOverstressed ? '#dc2626' : '#0066D6'} fillOpacity="0.28" onClick={() => setSelectedLayerId('subgrade')} className="cursor-pointer" />
                       <text x="36" y="203" className="fill-slate-900 dark:fill-slate-100 text-[9.5px] font-bold">
                         {`Subgrade Soil (بستر) · CBR=${subgradeCbr}% · Stress=${subgradeStressKpa} kPa`}
                       </text>

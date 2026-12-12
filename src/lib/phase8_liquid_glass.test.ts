@@ -94,3 +94,32 @@ test('Phase 8 Liquid Glass System: verbatim upstream bilalgursen/liquid-glass ki
   assert.ok(css.includes('--lg-header-bg'), 'src/index.css must define dual-theme Liquid Glass custom properties');
   assert.ok(css.includes('@supports not'), 'src/index.css must include @supports fallback when backdrop-filter is unavailable');
 });
+
+test('Phase 8 Unified Architecture: lazy university-glass wrappers exist, no eager liquid-glass imports, and unified Navy/Gold palette', () => {
+  for (const wrapper of [
+    'UniversityGlassButton.tsx',
+    'UniversityGlassPlate.tsx',
+    'UniversityGlassTabs.tsx',
+    'UniversityGlassActionButton.tsx',
+    'UniversityGlassSlider.tsx',
+    'UniversityGlassDropdown.tsx',
+    'UniversityGlassToaster.tsx',
+    'index.ts',
+  ]) {
+    assert.equal(
+      fs.existsSync(path.join(ROOT, 'src/components/university-glass', wrapper)),
+      true,
+      `Lazy wrapper ${wrapper} must exist`
+    );
+  }
+
+  const homeSrc = fs.readFileSync(path.join(ROOT, 'src/components/UniversityHomeView.tsx'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
+
+  assert.doesNotMatch(homeSrc, /from ['"]\.\/liquid-glass/, 'UniversityHomeView must never eagerly import ./liquid-glass');
+  assert.doesNotMatch(appSrc, /from ['"]\.\/components\/liquid-glass/, 'App.tsx must never eagerly import ./components/liquid-glass');
+  assert.doesNotMatch(homeSrc, /#0A6CFF/i, 'UniversityHomeView must not use clashing neon blue');
+  assert.doesNotMatch(cssSrc, /#0A6CFF/i, 'src/index.css must not use clashing neon blue');
+});
+

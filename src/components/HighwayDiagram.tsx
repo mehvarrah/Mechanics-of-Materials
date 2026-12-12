@@ -33,7 +33,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         <path d="M 92 127 Q 210 56 328 127" fill="none" stroke="#0f766e" strokeWidth="4" />
         {/* Long Chord & Middle Ordinate */}
         <line x1="92" y1="127" x2="328" y2="127" stroke="#0284c7" strokeWidth="1.6" strokeDasharray="4 3" />
-        <line x1="210" y1="91" x2="210" y2="127" stroke="#f59e0b" strokeWidth="2" />
+        <line x1="210" y1="91" x2="210" y2="127" stroke="#007AFF" strokeWidth="2" />
         {/* External distance E */}
         <line x1="210" y1="42" x2="210" y2="91" stroke="#e11d48" strokeWidth="2" />
         {/* Radii to Center O */}
@@ -86,7 +86,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
             <line x1="40" y1="65" x2="210" y2="160" stroke="#64748b" strokeWidth="1.8" strokeDasharray="5 4" />
             <line x1="210" y1="160" x2="380" y2="70" stroke="#64748b" strokeWidth="1.8" strokeDasharray="5 4" />
             <path d="M 75 84 Q 210 158 345 88" fill="none" stroke="#0f766e" strokeWidth="4" />
-            <line x1="115" y1="98" x2="295" y2="112" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 3" />
+            <line x1="115" y1="98" x2="295" y2="112" stroke="#007AFF" strokeWidth="2" strokeDasharray="3 3" />
             <circle cx="210" cy="160" r="4" className="fill-rose-600" />
             <text x="210" y="177" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[11px] font-bold">
               PVI (Sag: g₁={g1.toFixed(1)}%, g₂={g2.toFixed(1)}%)
@@ -131,13 +131,13 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
           Granular Subbase (a₃, m₃, D₃ = {D3.toFixed(0)} cm)
         </text>
         {/* Subgrade */}
-        <rect x="45" y="156" width="330" height="42" fill="#d97706" fillOpacity="0.28" stroke="#d97706" strokeDasharray="4 3" />
+        <rect x="45" y="156" width="330" height="42" fill="#007AFF" fillOpacity="0.28" stroke="#007AFF" strokeDasharray="4 3" />
         <text x="210" y="180" textAnchor="middle" className="fill-amber-900 dark:fill-amber-300 text-[11px] font-bold">
           Natural Subgrade (M_R, CBR)
         </text>
         {/* Load dispersion lines */}
-        <line x1="185" y1="56" x2="105" y2="156" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="4 3" />
-        <line x1="235" y1="56" x2="315" y2="156" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1="185" y1="56" x2="105" y2="156" stroke="#007AFF" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1="235" y1="56" x2="315" y2="156" stroke="#007AFF" strokeWidth="1.6" strokeDasharray="4 3" />
         <text x="210" y="212" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
           {lang === 'fa' ? 'پخش تنش چرخ از رویه با مدول بالا به بستر خاک' : 'Wheel stress dispersion from stiff surface to subgrade'}
         </text>
@@ -169,7 +169,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         <line x1="210" y1="55" x2="210" y2="175" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4 3" />
         <circle cx="210" cy="55" r="4" className="fill-sky-600" />
         {/* Shockwave chord example */}
-        <line x1="125" y1="100" x2={px} y2={py} stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="3 2" />
+        <line x1="125" y1="100" x2={px} y2={py} stroke="#007AFF" strokeWidth="1.6" strokeDasharray="3 2" />
         {/* Operating point */}
         <circle cx={px} cy={py} r="5.5" className="fill-rose-600" />
         <text x="137" y="42" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-semibold">
@@ -212,7 +212,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         {/* Datum / Grade Line */}
         <line x1="30" y1="115" x2="390" y2="115" stroke="#475569" strokeWidth="1.8" />
         {/* Cut hill + Fill valley */}
-        <path d="M 40 115 Q 120 42 200 115" fill="#d97706" fillOpacity="0.28" stroke="#d97706" strokeWidth="2.4" />
+        <path d="M 40 115 Q 120 42 200 115" fill="#007AFF" fillOpacity="0.28" stroke="#007AFF" strokeWidth="2.4" />
         <path d="M 200 115 Q 288 175 378 115" fill="#0284c7" fillOpacity="0.22" stroke="#0284c7" strokeWidth="2.4" />
         {/* Free haul vs Overhaul bracket */}
         <line x1="150" y1="95" x2="250" y2="95" stroke="#0f766e" strokeWidth="2.2" />
@@ -293,7 +293,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Zone bands */}
         <rect x="55" y="40" width="325" height="39" fill="#10b981" fillOpacity="0.10" />
-        <rect x="55" y="79" width="325" height="40" fill="#f59e0b" fillOpacity="0.10" />
+        <rect x="55" y="79" width="325" height="40" fill="#007AFF" fillOpacity="0.10" />
         <rect x="55" y="119" width="325" height="53" fill="#e11d48" fillOpacity="0.10" />
         <line x1="55" y1="175" x2="380" y2="175" stroke="#64748b" strokeWidth="1.8" />
         <line x1="55" y1="175" x2="55" y2="30" stroke="#64748b" strokeWidth="1.8" />
@@ -353,8 +353,8 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         <rect x="284" y="18" width="122" height="162" rx="8" className="fill-white dark:fill-[#122333]" stroke="#cbd5e1" strokeWidth="1" />
         <line x1="345" y1="36" x2="345" y2="152" stroke="#334155" strokeWidth="12" />
         <line x1="295" y1="94" x2="395" y2="94" stroke="#0284c7" strokeWidth="14" />
-        <path d="M 308 94 Q 345 48 345 56" fill="none" stroke="#f59e0b" strokeWidth="3.5" />
-        <path d="M 345 132 Q 345 136 382 94" fill="none" stroke="#f59e0b" strokeWidth="3.5" />
+        <path d="M 308 94 Q 345 48 345 56" fill="none" stroke="#007AFF" strokeWidth="3.5" />
+        <path d="M 345 132 Q 345 136 382 94" fill="none" stroke="#007AFF" strokeWidth="3.5" />
         <line x1="295" y1="112" x2="395" y2="112" stroke="#10b981" strokeWidth="2.5" strokeDasharray="3 2" />
         <text x="345" y="168" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9.5px] font-bold">
           {lang === 'fa' ? 'غیرهم‌سطح + مسیر دوچرخه/عابر' : 'Interchange + Bike/Ped'}
@@ -432,13 +432,13 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         {/* Treated Subbase */}
         <rect x="35" y="98" width="350" height="24" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
         {/* Winkler Subgrade Springs */}
-        <rect x="35" y="122" width="350" height="58" fill="#d97706" fillOpacity="0.18" stroke="#d97706" strokeDasharray="4 3" />
+        <rect x="35" y="122" width="350" height="58" fill="#007AFF" fillOpacity="0.18" stroke="#007AFF" strokeDasharray="4 3" />
         {[70, 125, 180, 235, 290, 345].map((sx) => (
           <polyline
             key={sx}
             points={`${sx},122 ${sx - 6},132 ${sx + 6},140 ${sx - 6},148 ${sx + 6},156 ${sx},166`}
             fill="none"
-            stroke="#b45309"
+            stroke="#0066D6"
             strokeWidth="1.8"
           />
         ))}
@@ -479,17 +479,17 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         {/* HMA layer */}
         <rect x="40" y="54" width="340" height="42" fill="#334155" />
         {/* Bottom-up fatigue tensile strain arrows */}
-        <line x1="175" y1="90" x2="145" y2="90" stroke="#facc15" strokeWidth="2.2" />
-        <polygon points="142,90 150,86 150,94" fill="#facc15" />
-        <line x1="245" y1="90" x2="275" y2="90" stroke="#facc15" strokeWidth="2.2" />
-        <polygon points="278,90 270,86 270,94" fill="#facc15" />
+        <line x1="175" y1="90" x2="145" y2="90" stroke="#64B5FF" strokeWidth="2.2" />
+        <polygon points="142,90 150,86 150,94" fill="#64B5FF" />
+        <line x1="245" y1="90" x2="275" y2="90" stroke="#64B5FF" strokeWidth="2.2" />
+        <polygon points="278,90 270,86 270,94" fill="#64B5FF" />
         {/* Cracks initiating bottom-up */}
         <polyline points="205,96 208,82 203,72 209,62" fill="none" stroke="#fb7185" strokeWidth="2" />
         <polyline points="215,96 213,84 218,74" fill="none" stroke="#fb7185" strokeWidth="1.8" />
         {/* Base / Subbase */}
         <rect x="40" y="96" width="340" height="46" fill="#94a3b8" />
         {/* Subgrade */}
-        <rect x="40" y="142" width="340" height="44" fill="#d97706" fillOpacity="0.22" stroke="#d97706" strokeDasharray="4 3" />
+        <rect x="40" y="142" width="340" height="44" fill="#007AFF" fillOpacity="0.22" stroke="#007AFF" strokeDasharray="4 3" />
         {/* Vertical compressive strain at top of subgrade */}
         <line x1="210" y1="126" x2="210" y2="152" stroke="#0284c7" strokeWidth="2.8" />
         <polygon points="210,156 205,146 215,146" fill="#0284c7" />
@@ -526,7 +526,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         <polyline points="42,162 85,134 135,96 175,54 205,36" fill="none" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 2" />
         <polyline points="42,168 85,152 135,120 175,78 205,46" fill="none" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 2" />
         {/* Fuller 0.45 max density line */}
-        <line x1="42" y1="166" x2="205" y2="38" stroke="#f59e0b" strokeWidth="1.4" strokeDasharray="4 3" />
+        <line x1="42" y1="166" x2="205" y2="38" stroke="#007AFF" strokeWidth="1.4" strokeDasharray="4 3" />
         {/* Job Mix Formula gradation curve */}
         <path d="M 42 165 Q 100 144 135 108 T 205 40" fill="none" stroke="#0d9488" strokeWidth="2.4" />
         {/* Superpave Restricted Zone box */}
@@ -539,7 +539,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Right panel: CBR Mold + Penetration Piston */}
-        <rect x="255" y="72" width="128" height="96" fill="#d97706" fillOpacity="0.22" stroke="#78350f" strokeWidth="2" />
+        <rect x="255" y="72" width="128" height="96" fill="#007AFF" fillOpacity="0.22" stroke="#0066D6" strokeWidth="2" />
         {/* Surcharge weights */}
         <rect x="262" y="64" width="42" height="8" fill="#64748b" />
         <rect x="334" y="64" width="42" height="8" fill="#64748b" />
@@ -686,7 +686,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Step 3: Mode Choice */}
-        <rect x="216" y="64" width="84" height="58" rx="8" fill="#d97706" fillOpacity="0.14" stroke="#d97706" strokeWidth="1.5" />
+        <rect x="216" y="64" width="84" height="58" rx="8" fill="#007AFF" fillOpacity="0.14" stroke="#007AFF" strokeWidth="1.5" />
         <text x="258" y="82" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[9px] font-bold">
           {lang === 'fa' ? '۳. انتخاب شیوه' : '3. Mode Split'}
         </text>
@@ -837,7 +837,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
     const bars = [
       { x: 56, val: N_obs, color: '#e11d48', fa: 'مشاهده‌ای (Obs)', en: 'Observed' },
       { x: 146, val: nPredTot, color: '#0284c7', fa: 'میانگین SPF', en: 'SPF Baseline' },
-      { x: 236, val: nEB, color: '#d97706', fa: 'بیز تجربی (EB)', en: 'EB Expected' },
+      { x: 236, val: nEB, color: '#007AFF', fa: 'بیز تجربی (EB)', en: 'EB Expected' },
       { x: 326, val: nAfter, color: '#059669', fa: 'پس از اصلاح CMF', en: 'After CMF' },
     ];
 
@@ -916,9 +916,9 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Bottom Panel: 4-Area Work Zone Taper Plan */}
-        <rect x="18" y="118" width="384" height="74" rx="8" className="fill-amber-50/40 dark:fill-amber-950/15" stroke="#f59e0b" strokeWidth="1" />
+        <rect x="18" y="118" width="384" height="74" rx="8" className="fill-amber-50/40 dark:fill-amber-950/15" stroke="#007AFF" strokeWidth="1" />
         <rect x="28" y="138" width="76" height="34" fill="#334155" fillOpacity="0.18" />
-        <polygon points="104,138 192,155 192,172 104,172" fill="#f59e0b" fillOpacity="0.35" stroke="#d97706" strokeWidth="1.5" />
+        <polygon points="104,138 192,155 192,172 104,172" fill="#007AFF" fillOpacity="0.35" stroke="#007AFF" strokeWidth="1.5" />
         <rect x="192" y="138" width="138" height="17" fill="#e11d48" fillOpacity="0.25" stroke="#e11d48" strokeWidth="1.2" />
         <rect x="192" y="155" width="138" height="17" fill="#0d9488" fillOpacity="0.16" />
         <polygon points="330,155 390,138 390,172 330,172" fill="#0284c7" fillOpacity="0.18" />
@@ -962,7 +962,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Culvert Hydraulics and Riprap Scour Protection">
         <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Roadway Embankment Trapezoid */}
-        <polygon points="105,165 145,56 275,56 315,165" fill="#d97706" fillOpacity="0.22" stroke="#b45309" strokeWidth="1.5" />
+        <polygon points="105,165 145,56 275,56 315,165" fill="#007AFF" fillOpacity="0.22" stroke="#0066D6" strokeWidth="1.5" />
         {/* Pavement + Subsurface OGDB underdrain layer at crest */}
         <rect x="145" y="48" width="130" height="8" fill="#334155" />
         <rect x="148" y="56" width="124" height="7" fill="#0f766e" fillOpacity="0.35" stroke="#0f766e" strokeWidth="0.9" />
@@ -1021,9 +1021,9 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
       <svg viewBox="0 0 420 220" className="w-full h-auto" role="img" aria-label="Highway Construction Fleet and Paving Train">
         <rect x="0" y="0" width="420" height="220" rx="12" className="fill-slate-50 dark:fill-[#0B1722]" />
         {/* Stage 1: Excavator / Loader */}
-        <rect x="20" y="42" width="112" height="118" rx="8" className="fill-amber-50 dark:fill-amber-950/30" stroke="#d97706" strokeWidth="1.5" />
-        <rect x="44" y="88" width="52" height="26" rx="4" fill="#d97706" />
-        <path d="M 94 94 L 116 66 L 124 80" fill="none" stroke="#b45309" strokeWidth="4" />
+        <rect x="20" y="42" width="112" height="118" rx="8" className="fill-amber-50 dark:fill-amber-950/30" stroke="#007AFF" strokeWidth="1.5" />
+        <rect x="44" y="88" width="52" height="26" rx="4" fill="#007AFF" />
+        <path d="M 94 94 L 116 66 L 124 80" fill="none" stroke="#0066D6" strokeWidth="4" />
         <text x="76" y="132" textAnchor="middle" className="fill-amber-900 dark:fill-amber-300 text-[9.5px] font-bold">
           {lang === 'fa' ? '۱. بیل مکانیکی / لودر' : '1. Excavator / Loader'}
         </text>
@@ -1105,7 +1105,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
           {lang === 'fa' ? `اشباع ایستگاه v/c = ${vc.toFixed(2)}` : `Station Saturation v/c = ${vc.toFixed(2)}`}
         </text>
         <rect x="34" y="146" width="190" height="12" rx="3" fill="#e2e8f0" />
-        <rect x="34" y="146" width={Math.min(190, barW)} height="12" rx="3" fill={vc > 1 ? '#dc2626' : vc > 0.85 ? '#d97706' : '#0d9488'} />
+        <rect x="34" y="146" width={Math.min(190, barW)} height="12" rx="3" fill={vc > 1 ? '#dc2626' : vc > 0.85 ? '#007AFF' : '#0d9488'} />
         <line x1="174" y1="143" x2="174" y2="161" stroke="#334155" strokeWidth="1.5" strokeDasharray="2 2" />
         {/* Fleet Summary Box */}
         <rect x="246" y="124" width="150" height="46" rx="6" className="fill-sky-50 dark:fill-sky-950/30" stroke="#0284c7" />
@@ -1240,7 +1240,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         {/* Baseline */}
         <line x1="35" y1="158" x2="220" y2="158" stroke="#64748b" strokeWidth="1.5" />
         {/* PV Cost vs PV Benefit Bars */}
-        <rect x="55" y={158 - hCost} width="54" height={hCost} rx="4" fill="#d97706" opacity="0.88" />
+        <rect x="55" y={158 - hCost} width="54" height={hCost} rx="4" fill="#007AFF" opacity="0.88" />
         <rect x="135" y={158 - hBen} width="54" height={hBen} rx="4" fill="#0d9488" opacity="0.9" />
         <text x="82" y={158 - hCost - 7} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[9.5px] font-bold">
           {`PVC: ${pvc.toFixed(1)}M`}
@@ -1361,7 +1361,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
         </text>
 
         {/* Right Card: Climate Flood Resilience */}
-        <rect x="220" y="34" width="174" height="128" rx="8" className="fill-white dark:fill-[#122333]" stroke={riskHigh ? '#d97706' : '#0284c7'} strokeWidth="1.5" />
+        <rect x="220" y="34" width="174" height="128" rx="8" className="fill-white dark:fill-[#122333]" stroke={riskHigh ? '#007AFF' : '#0284c7'} strokeWidth="1.5" />
         <text x="307" y="56" textAnchor="middle" className="fill-sky-800 dark:fill-sky-300 text-[10px] font-bold">
           {lang === 'fa' ? 'تاب‌آوری سیلاب اقلیمی' : 'Climate Flood Resilience'}
         </text>
@@ -1424,7 +1424,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
           QGIS · Eclipse SUMO · Python · LibreOffice
         </text>
 
-        <rect x="216" y="126" width="187" height="52" rx="8" className="fill-amber-50 dark:fill-amber-950/30" stroke="#d97706" strokeWidth="1.2" />
+        <rect x="216" y="126" width="187" height="52" rx="8" className="fill-amber-50 dark:fill-amber-950/30" stroke="#007AFF" strokeWidth="1.2" />
         <text x="309" y="146" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[9.5px] font-bold">
           {lang === 'fa' ? 'تجاری / لایسنس‌دار (Commercial)' : 'Commercial / Licensed Suite'}
         </text>
@@ -1494,7 +1494,7 @@ export const HighwayDiagram: React.FC<HighwayDiagramProps> = ({
       <rect x="120" y="106" width="90" height="18" fill="#334155" />
       <rect x="210" y="106" width="90" height="18" fill="#334155" />
       <rect x="300" y="108" width="45" height="16" fill="#94a3b8" />
-      <line x1="210" y1="106" x2="210" y2="124" stroke="#facc15" strokeWidth="2.5" strokeDasharray="3 2" />
+      <line x1="210" y1="106" x2="210" y2="124" stroke="#64B5FF" strokeWidth="2.5" strokeDasharray="3 2" />
       <text x="165" y="96" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-bold">Lane (3.65m)</text>
       <text x="255" y="96" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-bold">Lane (3.65m)</text>
       <text x="97" y="140" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9px]">Shoulder</text>

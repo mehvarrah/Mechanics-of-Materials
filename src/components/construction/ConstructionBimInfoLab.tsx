@@ -571,7 +571,7 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
           <div className="uni-kicker flex flex-wrap items-center gap-x-2">
             <span className="uni-kicker-code" dir="ltr">ISO 19650 · 4D/5D</span>
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
               {embeddedInWorkshop
                 ? t('میز کار کارگاه ۱۰ · BIM 4D/5D و آشتی مقادیر', 'Workshop 10 Workbench · 4D/5D BIM & QTO Audit')
                 : t('آزمایشگاه BIM و مدیریت اطلاعات', 'BIM & Information Management Lab')}
@@ -610,7 +610,7 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
             <div className="lg:col-span-7 uni-inset p-4 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-white">
-                  <FolderGit2 className="w-4 h-4 text-[#D49A42]" />
+                  <FolderGit2 className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('دروازه‌های کانتینر ISO 19650 CDE', 'ISO 19650 CDE Container Lifecycle')}</span>
                 </div>
                 <span className="text-xs text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
@@ -1009,10 +1009,10 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
 
                   {/* Shoring Props (Weeks 5-8 only) */}
                   {week4D >= 5 && week4D <= 8 && (
-                    <g stroke="#d97706" strokeWidth="2" strokeDasharray="3 2">
+                    <g stroke="#007AFF" strokeWidth="2" strokeDasharray="3 2">
                       <line x1="160" y1="104" x2="160" y2="190" />
                       <line x1="280" y1="104" x2="280" y2="190" />
-                      <text x="220" y="148" fontSize="9" fill="#b45309" textAnchor="middle">
+                      <text x="220" y="148" fontSize="9" fill="#0066D6" textAnchor="middle">
                         Temp Shoring Props (W5–W8)
                       </text>
                     </g>
@@ -1049,14 +1049,14 @@ export const ConstructionBimInfoLab: React.FC<ConstructionBimInfoLabProps> = ({
                         y="148"
                         width="14"
                         height="14"
-                        fill={fixSoftClash ? '#10b981' : '#f59e0b'}
-                        stroke={fixSoftClash ? '#047857' : '#b45309'}
+                        fill={fixSoftClash ? '#10b981' : '#007AFF'}
+                        stroke={fixSoftClash ? '#047857' : '#0066D6'}
                       />
                       <text
                         x={fixSoftClash ? 265 : 334}
                         y="178"
                         fontSize="8"
-                        fill={fixSoftClash ? '#047857' : '#b45309'}
+                        fill={fixSoftClash ? '#047857' : '#0066D6'}
                         fontWeight="700"
                         textAnchor="middle"
                       >

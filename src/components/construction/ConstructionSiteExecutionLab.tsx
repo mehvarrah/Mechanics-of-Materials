@@ -508,7 +508,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {t('آزمایشگاه مهندسی کارگاه، اجرا و تحویل (محورهای I و M)', 'Site Execution, Lean & Commissioning Lab (Tracks I & M)')}
             </span>
             <span aria-hidden="true">·</span>
@@ -543,7 +543,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
             <button
  type="button"
  onClick={() => onOpenCalculatorMode('equipment_prod')}
- className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
  >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span>{t('آزمایشگاه ناوگان ماشین‌آلات', 'Fleet Productivity Lab')}</span>
@@ -577,7 +577,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
  active
- ? 'bg-white dark:bg-[#0A6CFF] text-[#173B59] dark:text-white shadow-xs'
+ ? 'bg-white dark:bg-[#1F4E75] text-[#173B59] dark:text-white shadow-xs'
  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -598,7 +598,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
             <div className="xl:col-span-6 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-[#D49A42]" />
+                  <Compass className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('نقشه تعاملی جانمایی کارگاه (برای بازبینی هر زون کلیک کنید)', 'Interactive Site Mobilization Plan (Click Any Zone)')}</span>
                 </div>
               </div>
@@ -615,7 +615,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     cy="145"
                     r="110"
                     fill={selectedZone === 'crane' ? 'rgba(217, 119, 6, 0.14)' : 'rgba(14, 165, 233, 0.06)'}
-                    stroke="#D97706"
+                    stroke="#007AFF"
                     strokeDasharray="5 4"
                     strokeWidth={selectedZone === 'crane' ? 2.2 : 1.2}
                     onClick={() => setSelectedZone('crane')}
@@ -628,7 +628,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     width="170"
                     height="120"
                     rx="6"
-                    fill={selectedZone === 'excavation' ? '#FDE68A' : '#E2E8F0'}
+                    fill={selectedZone === 'excavation' ? '#7CC4FF' : '#E2E8F0'}
                     stroke="#0F172A"
                     strokeWidth={selectedZone === 'excavation' ? 2.4 : 1.4}
                     onClick={() => setSelectedZone('excavation')}
@@ -643,7 +643,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
 
                   {/* Crane Mast Marker */}
                   <g onClick={() => setSelectedZone('crane')} style={{ cursor: 'pointer' }}>
-                    <circle cx="250" cy="175" r="11" fill="#D97706" stroke="#FFFFFF" strokeWidth="2" />
+                    <circle cx="250" cy="175" r="11" fill="#007AFF" stroke="#FFFFFF" strokeWidth="2" />
                     <text x="250" y="179" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#FFFFFF">TC</text>
                   </g>
 
@@ -701,7 +701,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     width="115"
                     height="68"
                     rx="6"
-                    fill={selectedZone === 'office' ? '#FEF3C7' : '#F1F5F9'}
+                    fill={selectedZone === 'office' ? '#F2F8FF' : '#F1F5F9'}
                     stroke="#475569"
                     strokeWidth={selectedZone === 'office' ? 2.4 : 1.3}
                     onClick={() => setSelectedZone('office')}
@@ -717,7 +717,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
               </div>
 
               <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3.5 space-y-1.5 text-xs">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {uiLang === 'fa' ? activeZoneObj.titleFa : activeZoneObj.titleEn}
                 </div>
                 <p className="text-[#4A6170] dark:text-[#D5DFE6] leading-relaxed">
@@ -743,7 +743,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('حجم باکت Cb', 'Bucket Cb')}</span>
                     <span className="font-mono-tabular">{bucketCb.toFixed(1)} m³</span>
                   </span>
-                  <input type="range" min={0.6} max={3.0} step={0.1} value={bucketCb} onChange={(e) => setBucketCb(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={0.6} max={3.0} step={0.1} value={bucketCb} onChange={(e) => setBucketCb(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -751,7 +751,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('ضریب پرشدگی Ff', 'Fill Factor')}</span>
                     <span className="font-mono-tabular">{fillFactor.toFixed(2)}</span>
                   </span>
-                  <input type="range" min={0.65} max={1.1} step={0.05} value={fillFactor} onChange={(e) => setFillFactor(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={0.65} max={1.1} step={0.05} value={fillFactor} onChange={(e) => setFillFactor(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -759,7 +759,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('سیکل بیل tc', 'Cycle tc')}</span>
                     <span className="font-mono-tabular">{cycleSec} s</span>
                   </span>
-                  <input type="range" min={14} max={40} step={1} value={cycleSec} onChange={(e) => setCycleSec(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={14} max={40} step={1} value={cycleSec} onChange={(e) => setCycleSec(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -767,7 +767,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('راندمان کارگاه E', 'Efficiency')}</span>
                     <span className="font-mono-tabular">{effMin} m/h</span>
                   </span>
-                  <input type="range" min={35} max={58} step={1} value={effMin} onChange={(e) => setEffMin(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={35} max={58} step={1} value={effMin} onChange={(e) => setEffMin(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -775,7 +775,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('تورم خاک s', 'Swell %')}</span>
                     <span className="font-mono-tabular">{swellPct}%</span>
                   </span>
-                  <input type="range" min={10} max={45} step={1} value={swellPct} onChange={(e) => setSwellPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={10} max={45} step={1} value={swellPct} onChange={(e) => setSwellPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -783,7 +783,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('ظرفیت کامیون', 'Truck Cap')}</span>
                     <span className="font-mono-tabular">{truckVolLcm.toFixed(1)} m³</span>
                   </span>
-                  <input type="range" min={8} max={26} step={0.6} value={truckVolLcm} onChange={(e) => setTruckVolLcm(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={8} max={26} step={0.6} value={truckVolLcm} onChange={(e) => setTruckVolLcm(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -791,15 +791,15 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('حمل رفت‌وبرگشت', 'Haul Cycle')}</span>
                     <span className="font-mono-tabular">{haulRoundMin.toFixed(1)} m</span>
                   </span>
-                  <input type="range" min={6} max={35} step={0.6} value={haulRoundMin} onChange={(e) => setHaulRoundMin(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={6} max={35} step={0.6} value={haulRoundMin} onChange={(e) => setHaulRoundMin(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
-                  <span className="flex justify-between font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                  <span className="flex justify-between font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                     <span>{t('تعداد کامیون فعال', 'Trucks Active')}</span>
                     <span className="font-mono-tabular font-bold">{dispatchedTrucks}</span>
                   </span>
-                  <input type="range" min={1} max={12} step={1} value={dispatchedTrucks} onChange={(e) => setDispatchedTrucks(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                  <input type="range" min={1} max={12} step={1} value={dispatchedTrucks} onChange={(e) => setDispatchedTrucks(Number(e.target.value))} className="w-full accent-[#007AFF]" />
                 </label>
 
                 <label className="space-y-1">
@@ -820,7 +820,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                 </div>
                 <div className="rounded-lg bg-[#F4F6F8] dark:bg-[#122333] p-2.5">
                   <div className="text-[#647783] dark:text-[#94A8B6]">{t('نقطه بالانس N*', 'Balanced N*')}</div>
-                  <div className="text-sm font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                  <div className="text-sm font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {fleetModel.nStar.toFixed(2)} {t('دستگاه', 'trucks')}
                   </div>
                 </div>
@@ -863,7 +863,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
       {/* ================================================================= */}
       {activeTab === 'site_methods_pub55' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-[#D49A42]/35 bg-[#FDF9F1] dark:bg-[#182633] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="rounded-xl border border-[#007AFF]/35 bg-[#F2F8FF] dark:bg-[#182633] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="space-y-1">
               <div className="font-bold text-[#173B59] dark:text-white">
                 {t(
@@ -901,7 +901,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
  onClick={() => setActiveTrade(tr.id)}
  className={`px-3 py-1 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap ${
  activeTrade === tr.id
- ? 'bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white'
+ ? 'bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white'
  : 'bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/25'
  }`}
  >
@@ -975,7 +975,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
  onClick={() => setStripMember(m.id)}
  className={`px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${
  stripMember === m.id
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF]/10 text-[#173B59] dark:text-[#E1AE5F]'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59]/10 text-[#173B59] dark:text-[#64B5FF]'
  : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
  }`}
  >
@@ -989,7 +989,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('مقاومت نمونه هم‌شرایط کارگاه (% از طرح)', 'Field-Cured Cylinder Strength (% f′c)')}</span>
                     <span className="font-mono-tabular font-bold">{fieldStrengthPct}%</span>
                   </span>
-                  <input type="range" min={10} max={105} value={fieldStrengthPct} onChange={(e) => setFieldStrengthPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={10} max={105} value={fieldStrengthPct} onChange={(e) => setFieldStrengthPct(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <label className="block space-y-1">
@@ -997,7 +997,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                     <span>{t('دمای محیط کارگاه (°C)', 'Ambient Temperature (°C)')}</span>
                     <span className="font-mono-tabular font-bold">{ambientTempC}°C</span>
                   </span>
-                  <input type="range" min={2} max={42} value={ambientTempC} onChange={(e) => setAmbientTempC(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#D49A42]" />
+                  <input type="range" min={2} max={42} value={ambientTempC} onChange={(e) => setAmbientTempC(Number(e.target.value))} className="w-full accent-[#173B59] dark:accent-[#007AFF]" />
                 </label>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -1033,7 +1033,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                       `Max active wet pour front before initial set: ${strippingEval.maxSafeFrontArea.toFixed(1)} m²`
                     )}
                   </div>
-                  <div className="text-[#173B59] dark:text-[#E1AE5F] font-mono-tabular pt-1 border-t border-[#647783]/15 dark:border-[#243B4E]">
+                  <div className="text-[#173B59] dark:text-[#64B5FF] font-mono-tabular pt-1 border-t border-[#647783]/15 dark:border-[#243B4E]">
                     {t(
                       `فشار جانبی قالب دیوار (ACI 347R · H=3.2m، R=${strippingEval.riseRateMPerHr.toFixed(1)} m/hr): ${strippingEval.aci347PressureKpa.toFixed(1)} kPa (سقف هیدرواستاتیک ${strippingEval.hydrostaticKpa.toFixed(1)} kPa)`,
                       `ACI 347R Wall Formwork Pressure (H=3.2m, R=${strippingEval.riseRateMPerHr.toFixed(1)} m/hr): ${strippingEval.aci347PressureKpa.toFixed(1)} kPa (Hydrostatic cap ${strippingEval.hydrostaticKpa.toFixed(1)} kPa)`
@@ -1052,7 +1052,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
       {activeTab === 'site_workshop9_lean' && (
         <div className="space-y-6">
           {/* Toolbar */}
-          <div className="rounded-xl border border-[#D49A42]/35 bg-[#FDF9F1] dark:bg-[#182633] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+          <div className="rounded-xl border border-[#007AFF]/35 bg-[#F2F8FF] dark:bg-[#182633] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
             <div className="space-y-1">
               <div className="font-bold text-[#173B59] dark:text-white">
                 {t('کارگاه ۹ (ws_09_site) · تابلوی تعهد هفتگی ساخت ناب (Lean PPC) و مدیریت عدم انطباق (NCR) — داده فرضی', 'Workshop 9 (`ws_09_site`) · Weekly Lean PPC Board & NCR Closure Log (Hypothetical)')}
@@ -1068,7 +1068,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
               <button
  type="button"
  onClick={handleExportWs9Csv}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white font-bold cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white font-bold cursor-pointer whitespace-nowrap"
  >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('خروجی CSV کارگاه ۹', 'Export WS 9 CSV')}</span>
@@ -1174,7 +1174,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
                           <text x="5" y={y + 11} fontSize="10" fill="#475569" fontWeight="bold">
                             {cat}
                           </text>
-                          <rect x="68" y={y + 2} width={Math.max(4, barW)} height="12" rx="3" fill={count > 0 ? '#D97706' : '#E2E8F0'} />
+                          <rect x="68" y={y + 2} width={Math.max(4, barW)} height="12" rx="3" fill={count > 0 ? '#007AFF' : '#E2E8F0'} />
                           <text x={74 + Math.max(4, barW)} y={y + 11} fontSize="10" fill="#0F172A" fontWeight="bold">
                             {count}
                           </text>
@@ -1187,7 +1187,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
 
               <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2.5">
                 <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                  <ClipboardCheck className="w-4 h-4 text-[#D49A42]" />
+                  <ClipboardCheck className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('ثبت و بستن گزارش عدم انطباق کارگاه (NCR Disposition)', 'Field NCR Register & Closure')}</span>
                 </div>
                 {ws9Ncrs.map((ncr) => (
@@ -1206,7 +1206,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
  className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer shrink-0 ${
  ncr.closed
  ? 'bg-emerald-600 text-white'
- : 'bg-[#0A6CFF] hover:bg-[#005CE6]/20 text-amber-800 dark:text-amber-300 border border-amber-500/40'
+ : 'bg-[#173B59] hover:bg-[#1F4E75]/20 text-amber-800 dark:text-amber-300 border border-amber-500/40'
  }`}
  >
                       {ncr.closed ? t('بسته‌شده ✓', 'Closed ✓') : t('باز (تایید بستن)', 'Open · Close')}
@@ -1227,7 +1227,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
           {/* 5-Gate Commissioning Flow + TAB Check */}
           <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-4">
             <div className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#D49A42]" />
+              <ShieldCheck className="w-4 h-4 text-[#007AFF]" />
               <span>{t('زنجیره ۵ دروازه راه‌اندازی مهندسی (Commissioning) و کنترل بالانس هوا/آب (TAB)', '5-Gate Engineering Commissioning & TAB Flow Tolerance Check')}</span>
             </div>
 
@@ -1291,7 +1291,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
  className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
  snagsDone
  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
- : 'border-amber-500/40 bg-[#0A6CFF] hover:bg-[#005CE6]/10 text-amber-700 dark:text-amber-300'
+ : 'border-amber-500/40 bg-[#173B59] hover:bg-[#1F4E75]/10 text-amber-700 dark:text-amber-300'
  }`}
  >
                   {snagsDone ? t('۱. تحویل موقت + رفع نقائص + قطعی تکمیل ✓', '1. Cl.39 + Snags + Final Acct ✓') : t('۱. لیست نقائص موقت باز است', '1. Provisional Snags Open')}
@@ -1328,7 +1328,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
             {/* RICS NRM 3 30-Year Asset Lifecycle Trade-off */}
             <div className="xl:col-span-6 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-3 text-xs">
               <div className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#D49A42]" />
+                <Layers className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('تحلیل ۳۰ ساله دارایی بر پایه RICS NRM 3 (ساخت در برابر جایگزینی و O&M)', '30-Year Whole-Life Asset Trade-Off (RICS NRM 3 · Nominal Screen)')}</span>
               </div>
 
@@ -1383,7 +1383,7 @@ export const ConstructionSiteExecutionLab: React.FC<ConstructionSiteExecutionLab
               {SITE_CLOSEOUT_SOFTWARE.map((sw) => (
                 <div key={sw.name} className="rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3.5 space-y-1.5">
                   <div className="font-bold text-[#173B59] dark:text-white">{sw.name}</div>
-                  <div className="text-[#986921] dark:text-[#E1AE5F] font-semibold">
+                  <div className="text-[#0066D6] dark:text-[#64B5FF] font-semibold">
                     {uiLang === 'fa' ? sw.roleFa : sw.roleEn}
                   </div>
                   <p className="text-[#4A6170] dark:text-[#B9C8D3]">

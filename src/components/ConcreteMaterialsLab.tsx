@@ -1179,7 +1179,7 @@ export const ConcreteMaterialsLab: React.FC<ConcreteMaterialsLabProps> = ({
                           <rect x={0} y={4} width={500} height={32} rx={6} className="fill-slate-100 dark:fill-slate-800" />
                           <rect x={0} y={4} width={w1} height={32} rx={0} fill="#059669" />
                           <rect x={w1} y={4} width={w2} height={32} fill="#0284c7" />
-                          <rect x={w1 + w2} y={4} width={w3} height={32} fill="#d97706" />
+                          <rect x={w1 + w2} y={4} width={w3} height={32} fill="#007AFF" />
                           <rect x={w1 + w2 + w3} y={4} width={w4} height={32} fill="#64748b" />
                         </svg>
                       );

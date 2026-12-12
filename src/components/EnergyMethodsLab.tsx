@@ -625,7 +625,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
  material="tinted"
  cssOnly
  onClick={() => setBmQuizChecked(true)}
- className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF]"
+ className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
  >
                         {uiLang === 'fa' ? 'بررسی پاسخ' : 'Check'}
                       </UniversityGlassButton>
@@ -809,7 +809,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
  material="tinted"
  cssOnly
  onClick={() => setTrQuizChecked(true)}
- className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF]"
+ className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
  >
                     {uiLang === 'fa' ? 'بررسی' : 'Check'}
                   </UniversityGlassButton>
@@ -874,8 +874,8 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
                         <text x="238" y="176" fontSize="10" fontWeight="700" fill="#e11d48">P = {trP} kN</text>
                         {trFh > 0 && (
                           <>
-                            <line x1="185" y1="45" x2="222" y2="45" stroke="#d97706" strokeWidth="2.2" markerEnd={`url(#trRed_${uid})`} />
-                            <text x="148" y="39" fontSize="9.5" fontWeight="700" fill="#d97706">Fh={trFh}</text>
+                            <line x1="185" y1="45" x2="222" y2="45" stroke="#007AFF" strokeWidth="2.2" markerEnd={`url(#trRed_${uid})`} />
+                            <text x="148" y="39" fontSize="9.5" fontWeight="700" fill="#007AFF">Fh={trFh}</text>
                           </>
                         )}
                         {/* Node Labels */}
@@ -1069,7 +1069,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
 
               {/* Curves */}
               <path d={peSvgData.uPath} fill="none" stroke="#0f766e" strokeWidth="1.8" strokeDasharray="5 3" />
-              <path d={peSvgData.omPath} fill="none" stroke="#d97706" strokeWidth="1.8" strokeDasharray="5 3" />
+              <path d={peSvgData.omPath} fill="none" stroke="#007AFF" strokeWidth="1.8" strokeDasharray="5 3" />
               <path d={peSvgData.piPath} fill="none" stroke="#7c3aed" strokeWidth="2.8" />
 
               {/* Equilibrium Minimum */}
@@ -1115,7 +1115,7 @@ export const EnergyMethodsLab: React.FC<EnergyMethodsLabProps> = ({
               {/* Legend */}
               <text x="64" y="18" fontSize="9.5" fontWeight="700" fill="#7c3aed">― Π(v) = U + Ω</text>
               <text x="176" y="18" fontSize="9.5" fontWeight="700" fill="#0f766e">-- U(v) = ½Kv²</text>
-              <text x="288" y="18" fontSize="9.5" fontWeight="700" fill="#d97706">-- Ω(v) = -Pv</text>
+              <text x="288" y="18" fontSize="9.5" fontWeight="700" fill="#007AFF">-- Ω(v) = -Pv</text>
               <text x="52" y="236" fontSize="9.2" fontWeight="600" fill="#475569">
                 {uiLang === 'fa'
                   ? 'در تمام مقادیر دیگر، Π(v_trial) ≥ Π_min و نیروی نامتوازن Kv - P ≠ 0 وجود دارد.'

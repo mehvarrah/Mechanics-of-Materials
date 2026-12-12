@@ -168,13 +168,13 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
           <div className="w-full lg:w-76 uni-inset p-4 space-y-3">
             <div className="flex items-center justify-between text-xs font-bold text-[#173B59] dark:text-white">
               <span>{t('پیشرفت درس جامع چوپرا', 'Chopra Course Progress')}</span>
-              <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">
+              <span className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">
                 {courseProgress.completedTotal} / {courseProgress.totalCanonicalNodes} ({courseProgress.overallPercent}%)
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-[#E8EEF2] dark:bg-[#1E3549] overflow-hidden">
               <div
-                className="h-full bg-[#D49A42] transition-[width] duration-300"
+                className="h-full bg-[#007AFF] transition-[width] duration-300"
                 style={{ width: `${courseProgress.overallPercent}%` }}
               />
             </div>
@@ -187,7 +187,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
  size="md"
  material="tinted"
  onClick={() => onOpenLesson(lastLessonId)}
- className="w-full justify-between bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ className="w-full justify-between bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
                 <span className="truncate">
                   {t(`ادامه: ${lastLessonMeta.code}`, `Resume: ${lastLessonMeta.code}`)}
@@ -204,7 +204,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               <span className="truncate">
                 {t('استودیوی تعاملی دینامیک چوپرا (فصل ۱–۲۳)', 'Chopra Dynamics Studio (Ch. 1–23)')}
               </span>
-              {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#E8BA6B] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#E8BA6B] shrink-0" />}
+              {isRtl ? <ArrowLeft className="w-3.5 h-3.5 text-[#64B5FF] shrink-0" /> : <ArrowRight className="w-3.5 h-3.5 text-[#64B5FF] shrink-0" />}
             </UniversityGlassButton>
           </div>
         }
@@ -245,7 +245,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={uiLang === 'fa' ? 'جست‌وجوی فصل یا مبحث...' : 'Filter chapter or topic...'}
-                className="w-full min-h-[42px] ps-9 pe-3 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-xs text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none focus:border-[#D49A42]"
+                className="w-full min-h-[42px] ps-9 pe-3 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-xs text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none focus:border-[#007AFF]"
               />
             </div>
           </div>
@@ -260,12 +260,12 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               return (
                 <div
                   key={ch.lessonId}
-                  className="uni-inset p-4 flex flex-col justify-between gap-3 hover:border-[#D49A42] transition-colors"
+                  className="uni-inset p-4 flex flex-col justify-between gap-3 hover:border-[#007AFF] transition-colors"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded-md bg-[#173B59]/10 dark:bg-[#182C3F] text-[#173B59] dark:text-[#E1AE5F]">
+                        <span className="font-mono-tabular text-xs font-bold px-2 py-0.5 rounded-md bg-[#173B59]/10 dark:bg-[#182C3F] text-[#173B59] dark:text-[#64B5FF]">
                           {ch.code}
                         </span>
                         <span className="text-[11px] text-[#647783] dark:text-[#94A8B6] font-mono-tabular">
@@ -278,7 +278,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                           isDone
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : isFull
-                            ? 'text-[#173B59] dark:text-[#E1AE5F]'
+                            ? 'text-[#173B59] dark:text-[#64B5FF]'
                             : 'text-[#647783] dark:text-[#94A8B6]'
                         }`}
                       >
@@ -295,7 +295,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                     </h3>
 
                     {ch.chapterAppendix && (
-                      <div className="text-[11px] text-[#986921] dark:text-[#E1AE5F] font-medium">
+                      <div className="text-[11px] text-[#0066D6] dark:text-[#64B5FF] font-medium">
                         + {ch.chapterAppendix}
                       </div>
                     )}
@@ -307,7 +307,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
  key={`${ch.lessonId}-${lnk.facultyId}-${lnk.lessonId}`}
  type="button"
  onClick={() => onOpenCrossFacultyLesson(lnk.facultyId, lnk.lessonId)}
- className="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] text-[#46555F] dark:text-[#CBD6DF] hover:border-[#0A6CFF]/60 hover:text-[#173B59] dark:hover:text-[#E1AE5F] cursor-pointer"
+ className="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] text-[#46555F] dark:text-[#CBD6DF] hover:border-[#007AFF]/65 hover:text-[#173B59] dark:hover:text-[#64B5FF] cursor-pointer"
  title={lnk.relationFa}
  >
                             ↔ {lnk.facultyId.toUpperCase()}: {lnk.lessonId}
@@ -369,9 +369,9 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                   <button
  type="button"
  onClick={() => onOpenCrossFacultyLesson(grp.targetFacultyId, grp.targetLessonId)}
- className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+ className="text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline inline-flex items-center gap-1 cursor-pointer"
  >
-                    <Compass className="w-3.5 h-3.5 text-[#D49A42]" />
+                    <Compass className="w-3.5 h-3.5 text-[#007AFF]" />
                     <span>{grp.targetLessonId}</span>
                   </button>
                 </div>
@@ -390,7 +390,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
  key={`${grp.id}-${chId}`}
  type="button"
  onClick={() => onOpenLesson(chId)}
- className="text-[11px] font-mono-tabular px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#E1AE5F] hover:bg-[#0A6CFF] hover:text-white cursor-pointer transition-colors"
+ className="text-[11px] font-mono-tabular px-2 py-0.5 rounded-md bg-white dark:bg-[#122333] border border-[#647783]/25 dark:border-[#243B4E] text-[#173B59] dark:text-[#64B5FF] hover:bg-[#173B59] hover:text-white cursor-pointer transition-colors"
  >
                       {chId.replace('f7_', '').toUpperCase()}
                     </button>
@@ -419,7 +419,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               value={matrixQuery}
               onChange={(e) => setMatrixQuery(e.target.value)}
               placeholder={uiLang === 'fa' ? 'فیلتر زیربخش...' : 'Filter subsection...'}
-              className="w-full sm:w-56 min-h-[42px] px-3 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-xs text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none focus:border-[#D49A42]"
+              className="w-full sm:w-56 min-h-[42px] px-3 rounded-xl border border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-xs text-[#1A242D] dark:text-[#E6EDF3] focus:outline-none focus:border-[#007AFF]"
             />
           </div>
 
@@ -437,7 +437,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
               <tbody className="divide-y divide-[#647783]/18 dark:divide-[#243B4E]">
                 {filteredMatrixRows.map((r) => (
                   <tr key={r.topicId} className="hover:bg-[#F4F6F8]/70 dark:hover:bg-[#182C3F]/40">
-                    <td className="p-2.5 font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap">
+                    <td className="p-2.5 font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap">
                       {r.subsectionNumber}
                     </td>
                     <td className="p-2.5">
@@ -453,7 +453,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
                       <button
  type="button"
  onClick={() => onOpenLesson(r.targetLessonId)}
- className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ className="font-mono-tabular font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer"
  >
                         {r.targetLessonId}
                       </button>
@@ -476,7 +476,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
         <div className="space-y-5">
           <div className="space-y-2.5">
             <h3 className="uni-h3 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#D49A42]" />
+              <Layers className="w-4 h-4 text-[#007AFF]" />
               <span>
                 {t(
                   'دروس کاربردی دانشکده زلزله (۱۱ درس با پیوند مستقیم به فصل‌های چوپرا)',
@@ -523,7 +523,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
  key={`${rec.existingLessonId}-${cid}`}
  type="button"
  onClick={() => onOpenLesson(cid)}
- className="text-[11px] font-mono-tabular px-2 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="text-[11px] font-mono-tabular px-2 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
  >
                           → {cid.replace('f7_', '').toUpperCase()}
                         </button>
@@ -537,7 +537,7 @@ export const SeismicCoreHub: React.FC<SeismicCoreHubProps> = ({
 
           <div className="space-y-2.5">
             <h3 className="uni-h3 flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-[#D49A42]" />
+              <Calculator className="w-4 h-4 text-[#007AFF]" />
               <span>{t('ابزارهای محاسباتی و آزمایشگاه‌های مشترک (بدون نسخه تکراری)', 'Shared Computational Tools & Virtual Labs')}</span>
             </h3>
             <div className="flex flex-wrap gap-2">

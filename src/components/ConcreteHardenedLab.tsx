@@ -907,7 +907,7 @@ export const ConcreteHardenedLab: React.FC<ConcreteHardenedLabProps> = ({
                         y1={ssSvg.padT + ssSvg.plotH}
                         x2={ssSvg.secX}
                         y2={ssSvg.secY}
-                        stroke="#f59e0b"
+                        stroke="#007AFF"
                         strokeWidth="1.5"
                         strokeDasharray="3 2"
                       />
@@ -1141,7 +1141,7 @@ export const ConcreteHardenedLab: React.FC<ConcreteHardenedLabProps> = ({
                         strokeDasharray="4 3"
                       />
                       {/* Drying shrinkage curve */}
-                      <path d={timeSvg.shPath} fill="none" stroke="#d97706" strokeWidth="2" />
+                      <path d={timeSvg.shPath} fill="none" stroke="#007AFF" strokeWidth="2" />
                       {/* Total strain curve (elastic + creep + shrinkage) */}
                       <path d={timeSvg.totalPath} fill="none" stroke="#0284c7" strokeWidth="2.5" />
                       {/* Current duration marker */}

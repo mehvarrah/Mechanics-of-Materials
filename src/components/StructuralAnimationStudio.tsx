@@ -1518,9 +1518,9 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             <line x1="28" y1="14" x2="28" y2="116" stroke="#64748b" strokeWidth="1.4" />
             <line x1="28" y1="116" x2="204" y2="116" stroke="#64748b" strokeWidth="1.4" />
             <path d={steelCurve} fill="none" stroke="#06b6d4" strokeWidth="2.6" />
-            <path d={concCurve} fill="none" stroke="#f97316" strokeWidth="2.6" strokeDasharray={progress > 0.72 ? '0' : '4 2'} />
+            <path d={concCurve} fill="none" stroke="#007AFF" strokeWidth="2.6" strokeDasharray={progress > 0.72 ? '0' : '4 2'} />
             <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="4.5" fill="#06b6d4" stroke="#fff" strokeWidth="1.5" />
-            <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4.5" fill="#f97316" stroke="#fff" strokeWidth="1.5" />
+            <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4.5" fill="#007AFF" stroke="#fff" strokeWidth="1.5" />
             <text x="12" y="18" fontSize="9" fontWeight="700" fill="#64748b">
               σ
             </text>
@@ -1530,7 +1530,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             <text x="116" y="24" fontSize="8.5" fontWeight="700" fill="#0891b2">
               Ductile Necking
             </text>
-            <text x="66" y="52" fontSize="8.5" fontWeight="700" fill="#ea580c">
+            <text x="66" y="52" fontSize="8.5" fontWeight="700" fill="#0066D6">
               Brittle Shear Snap
             </text>
           </svg>
@@ -1596,8 +1596,8 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           <div className="uni-kicker flex flex-wrap items-center gap-x-2">
             <span className="uni-kicker-code" dir="ltr">3D FEM</span>
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#E1AE5F]">
-              <Cpu className="w-3.5 h-3.5 text-[#D49A42]" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#173B59] dark:text-[#64B5FF]">
+              <Cpu className="w-3.5 h-3.5 text-[#007AFF]" />
               <span>{t('استودیو انیمیشن‌های سه‌بعدی و مکانیک شکست', '3D FEM Mechanics & Fracture Animation Studio')}</span>
             </span>
           </div>
@@ -1611,22 +1611,22 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
 
         <div className="flex items-center gap-2">
           <UniversityGlassButton
- size="sm"
- material="tinted"
- onClick={() => setIsPlaying((v) => !v)}
- className="bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]"
- >
-            {isPlaying ? <Pause className="w-3.5 h-3.5 text-white" /> : <Play className="w-3.5 h-3.5 text-white" />}
+            size="sm"
+            material="tinted"
+            onClick={() => setIsPlaying((v) => !v)}
+            className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#0A84FF] dark:hover:bg-[#3291FF] dark:text-white font-bold"
+          >
+            {isPlaying ? <Pause className="w-3.5 h-3.5 text-current" /> : <Play className="w-3.5 h-3.5 text-current" />}
             <span>{isPlaying ? t('توقف', 'Pause') : t('پخش انیمیشن', 'Play')}</span>
           </UniversityGlassButton>
           <UniversityGlassButton
- size="sm"
- material="clear"
- tint={0.35}
- onClick={handleResetCamera}
- title={t('بازنشانی دوربین', 'Reset Camera')}
- >
-            <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+            size="sm"
+            material="clear"
+            tint={0.35}
+            onClick={handleResetCamera}
+            title={t('بازنشانی دوربین', 'Reset Camera')}
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#7CC4FF]" />
             <span className="hidden sm:inline">{t('زاویه دوربین', 'Reset View')}</span>
           </UniversityGlassButton>
         </div>
@@ -1638,20 +1638,20 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
           const active = !selectedChapterAnim && activeScene === tab.id;
           return (
             <button
- key={tab.id}
- type="button"
- onClick={() => {
- setSelectedChapterAnim(null);
- setActiveScene(tab.id);
- }}
- className={`ios-tab-press min-h-[56px] text-start px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
- active
- ? 'border-[#173B59] bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1] dark:border-[#5AA9FF]/50'
- : 'border-[#647783]/22 dark:border-[#243B4E] bg-[#F4F6F8]/75 dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-[#E6EDF3]'
- }`}
- >
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setSelectedChapterAnim(null);
+                setActiveScene(tab.id);
+              }}
+              className={`ios-tab-press min-h-[58px] text-start px-3.5 py-2.5 rounded-2xl border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-gradient-to-br from-[#173B59] to-[#0F273B] border-[#007AFF]/60 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_10px_24px_-12px_rgba(15,39,59,0.45)]'
+                  : 'lg-card hover:border-[#007AFF]/60 text-[#173B59] dark:text-[#E6EDF3]'
+              }`}
+            >
               <div className="text-xs font-bold truncate">{langMode === 'en' ? tab.en : tab.fa}</div>
-              <div className={`text-[11px] truncate mt-0.5 ${active ? 'text-[#ECC789]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
+              <div className={`text-[11px] truncate mt-0.5 ${active ? 'text-[#7CC4FF]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                 {langMode === 'en' ? tab.tagEn : tab.tagFa}
               </div>
             </button>
@@ -1667,7 +1667,7 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             <button
  type="button"
  onClick={() => setSelectedChapterAnim(null)}
- className="text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer"
+ className="text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer"
  >
               {t('بازگشت به نمای ویژه', 'Back to Featured Showcase')}
             </button>
@@ -1679,15 +1679,15 @@ export const StructuralAnimationStudio: React.FC<StructuralAnimationStudioProps>
             const isSel = selectedChapterAnim === tid;
             return (
               <button
- key={tid}
- type="button"
- onClick={() => setSelectedChapterAnim(tid)}
- className={`ios-tab-press min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
- isSel
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:border-[#5AA9FF]/50'
- : 'bg-white dark:bg-[#122333] text-[#46555F] dark:text-[#CBD6DF] border-[#647783]/22 dark:border-[#243B4E] hover:border-[#0A6CFF]/60'
- }`}
- >
+                key={tid}
+                type="button"
+                onClick={() => setSelectedChapterAnim(tid)}
+                className={`ios-tab-press min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  isSel
+                    ? 'bg-[#173B59] text-white border-[#007AFF]/60 dark:bg-[#0A84FF] dark:text-white dark:border-[#7CC4FF]'
+                    : 'bg-white/85 dark:bg-white/[0.06] text-[#46555F] dark:text-[#CBD6DF] border-[#173B59]/14 dark:border-white/12 hover:border-[#007AFF]/60'
+                }`}
+              >
                 {langMode === 'en' ? m.en.split(':')[0] : m.fa.split(':')[0]}
               </button>
             );

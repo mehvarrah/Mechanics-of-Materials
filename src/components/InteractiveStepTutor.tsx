@@ -193,8 +193,8 @@ export const BeforeYouStartDiagnostics: React.FC<BeforeYouStartDiagnosticsProps>
  }
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
  st === 'need_review'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-600 text-white'
- : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 hover:bg-[#0A6CFF] hover:bg-[#005CE6] hover:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] border-amber-600 text-white'
+ : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 hover:bg-[#173B59] hover:bg-[#1F4E75] hover:text-white'
  }`}
  >
                     {uiLang === 'fa' ? 'نیاز به مرور جبرانی' : 'Need Quick Refresher'}
@@ -626,7 +626,7 @@ export const InteractiveStepTutor: React.FC<InteractiveStepTutorProps> = ({
  onClick={() => toggleAux(currentStep.id, 'remedial')}
  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
  currentAux.remedial
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-600 text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] border-amber-600 text-white'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
  }`}
  >

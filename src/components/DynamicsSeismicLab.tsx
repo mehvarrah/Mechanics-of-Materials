@@ -556,13 +556,13 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   <polyline fill="none" stroke="#94a3b8" strokeWidth="1.3" strokeDasharray="4 3" points={dafPolyFor('daf0')} />
                   <polyline fill="none" stroke="#0284c7" strokeWidth="1.6" points={dafPolyFor('daf2')} />
                   <polyline fill="none" stroke="#0f766e" strokeWidth="1.8" points={dafPolyFor('daf5')} />
-                  <polyline fill="none" stroke="#d97706" strokeWidth="1.6" points={dafPolyFor('daf20')} />
+                  <polyline fill="none" stroke="#007AFF" strokeWidth="1.6" points={dafPolyFor('daf20')} />
                   <polyline fill="none" stroke="#e11d48" strokeWidth="2.5" points={dafPolyFor('dafCurrent')} />
                   <circle cx={currBetaX} cy={currDafY} r="4.5" fill="#e11d48" stroke="#fff" strokeWidth="1.5" />
 
                   <text x="218" y="38" fontSize="8" fontWeight="700" fill="#0284c7">ζ=2%</text>
                   <text x="260" y="38" fontSize="8" fontWeight="700" fill="#0f766e">ζ=5%</text>
-                  <text x="302" y="38" fontSize="8" fontWeight="700" fill="#d97706">ζ=20%</text>
+                  <text x="302" y="38" fontSize="8" fontWeight="700" fill="#007AFF">ζ=20%</text>
                   <text x="348" y="38" fontSize="8" fontWeight="700" fill="#e11d48">Active</text>
                 </svg>
               </div>
@@ -912,7 +912,7 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   <polyline fill="none" stroke="#0f766e" strokeWidth="2.3" points={specPolyFor(5)} />
                   <polyline fill="none" stroke="#0284c7" strokeWidth="1.6" strokeDasharray="4 2" points={specPolyFor(10)} />
                   <line x1={structMarkerX} y1="28" x2={structMarkerX} y2="186" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 3" />
-                  <circle cx={structMarkerX} cy={structMarkerY} r="4.5" fill="#d97706" stroke="#fff" strokeWidth="1.5" />
+                  <circle cx={structMarkerX} cy={structMarkerY} r="4.5" fill="#007AFF" stroke="#fff" strokeWidth="1.5" />
                   <text x="235" y="38" fontSize="8" fontWeight="700" fill="#e11d48">ζ=2%</text>
                   <text x="278" y="38" fontSize="8" fontWeight="700" fill="#0f766e">ζ=5%</text>
                   <text x="320" y="38" fontSize="8" fontWeight="700" fill="#0284c7">ζ=10%</text>

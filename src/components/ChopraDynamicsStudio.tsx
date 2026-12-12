@@ -110,7 +110,7 @@ const SliderField: React.FC<SliderFieldProps> = ({ label, value, min, max, step,
   <div className="space-y-1">
     <div className="flex items-center justify-between gap-2 text-[11px]">
       <span className="font-semibold text-slate-700 dark:text-slate-200">{label}</span>
-      <span className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums" dir="ltr">
+      <span className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums" dir="ltr">
         {Number.isFinite(value) ? (step < 0.01 ? value.toFixed(3) : step < 1 ? value.toFixed(2) : value.toFixed(0)) : '—'}
         {unit ? ` ${unit}` : ''}
       </span>
@@ -122,7 +122,7 @@ const SliderField: React.FC<SliderFieldProps> = ({ label, value, min, max, step,
       step={step}
       value={Number.isFinite(value) ? value : min}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full accent-[#173B59] dark:accent-[#D49A42] h-1.5 cursor-pointer"
+      className="w-full accent-[#173B59] dark:accent-[#007AFF] h-1.5 cursor-pointer"
     />
   </div>
 );
@@ -578,8 +578,8 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
       <div className="uni-panel p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#173B59] dark:bg-[#1F4E75] border border-[#D49A42]/50 flex items-center justify-center shrink-0">
-              <Activity className="w-5 h-5 text-[#E8BA6B]" />
+            <div className="w-10 h-10 rounded-xl bg-[#173B59] dark:bg-[#1F4E75] border border-[#007AFF]/50 flex items-center justify-center shrink-0">
+              <Activity className="w-5 h-5 text-[#64B5FF]" />
             </div>
             <div className="min-w-0">
               <h2 className="uni-h2 text-base sm:text-lg truncate">
@@ -619,7 +619,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  }}
  className={showPresets ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white dark:bg-[#0284C7] dark:hover:bg-[#0369A1]' : ''}
  >
-              <BookOpen className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+              <BookOpen className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
               <span>{t('مثال‌های کتاب چوپرا (۱۰)', 'Chopra Presets (10)')}</span>
             </UniversityGlassButton>
 
@@ -631,9 +631,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  setShowChallenges((v) => !v);
  setShowPresets(false);
  }}
- className={showChallenges ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold' : ''}
+ className={showChallenges ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold' : ''}
  >
-              <Award className={`w-3.5 h-3.5 ${showChallenges ? 'text-[#0F273B]' : 'text-[#0A6CFF] dark:text-[#5AA9FF]'}`} />
+              <Award className={`w-3.5 h-3.5 ${showChallenges ? 'text-[#0F273B]' : 'text-[#173B59] dark:text-[#64B5FF]'}`} />
               <span>
                 {t('چالش‌های تسلط', 'Mastery Labs')} ({solvedChallengesCount}/{CHOPRA_MASTERY_CHALLENGES.length})
               </span>
@@ -646,7 +646,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  showToast('ok', t('فایل JSON مدل ذخیره شد.', 'Model JSON exported.'));
  }}
  title={t('خروجی JSON', 'Export JSON')}
- className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+ className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
  >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">JSON</span>
@@ -656,7 +656,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  type="button"
  onClick={() => fileInputRef.current?.click()}
  title={t('ورود JSON', 'Import JSON')}
- className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+ className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
  >
               <Upload className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t('ورود', 'Load')}</span>
@@ -678,7 +678,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  showToast('ok', t('جدول CSV با موفقیت ذخیره شد.', 'CSV table exported.'));
  }}
  title={t('خروجی اکسل CSV', 'Export CSV')}
- className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+ className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
  >
               <FileSpreadsheet className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span className="hidden sm:inline">CSV</span>
@@ -692,9 +692,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  showToast('ok', t('گزارش محاسباتی HTML آماده و دانلود شد.', 'HTML calculation report downloaded.'));
  }}
  title={t('گزارش محاسباتی HTML', 'HTML Report')}
- className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+ className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
  >
-              <FileText className="w-3.5 h-3.5 text-[#D49A42]" />
+              <FileText className="w-3.5 h-3.5 text-[#007AFF]" />
               <span className="hidden sm:inline">{t('گزارش', 'Report')}</span>
             </button>
 
@@ -716,7 +716,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  type="button"
  onClick={() => setIsFullscreen((f) => !f)}
  title={t('تمام‌صفحه', 'Fullscreen')}
- className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200 cursor-pointer"
+ className="min-h-[34px] px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200 cursor-pointer"
  >
               {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
@@ -738,15 +738,15 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  }}
  className={`text-start px-2.5 py-2 rounded-xl border transition-[background-color,border-color,color,box-shadow] cursor-pointer flex flex-col gap-0.5 ${
  active
- ? 'bg-[#0A6CFF] border-[#173B59] text-white shadow-xs'
- : 'bg-[#F8FAFC] dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-700 dark:text-slate-200 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] border-[#173B59] text-white shadow-xs'
+ : 'bg-[#F8FAFC] dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-700 dark:text-slate-200 hover:border-[#007AFF]/65'
  }`}
  >
                 <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
-                  <span className={active ? 'text-[#E8BA6B] font-bold' : 'text-[#647783] dark:text-[#94A8B6]'}>
+                  <span className={active ? 'text-[#64B5FF] font-bold' : 'text-[#647783] dark:text-[#94A8B6]'}>
                     P.{wb.part} · {wb.ch}
                   </span>
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#E8BA6B]' : 'text-[#173B59] dark:text-sky-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#64B5FF]' : 'text-[#173B59] dark:text-sky-400'}`} />
                 </div>
                 <span className="text-[11px] font-bold leading-snug truncate">{uiLang === 'fa' ? wb.fa : wb.en}</span>
               </button>
@@ -756,9 +756,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
 
         {/* COLLAPSIBLE PRESETS LIBRARY */}
         {showPresets && (
-          <div className="rounded-xl border border-[#D49A42]/40 bg-[#FDFBF7] dark:bg-[#0B1722] p-3 space-y-2">
+          <div className="rounded-xl border border-[#007AFF]/40 bg-[#FDFBF7] dark:bg-[#0B1722] p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
+              <span className="text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                 {t('کتابخانه ۱۰ مثال کلاسیک و پروژه‌های کتاب چوپرا (بارگذاری با یک کلیک)', '10 Classic Chopra Textbook Examples (1-Click Load)')}
               </span>
               <button type="button" onClick={() => setShowPresets(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
@@ -776,9 +776,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  setShowPresets(false);
  showToast('ok', `${t('بارگذاری شد:', 'Loaded:')} ${uiLang === 'fa' ? pr.nameFa : pr.nameEn}`);
  }}
- className="text-start p-2.5 rounded-lg border border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 transition-colors cursor-pointer space-y-1"
+ className="text-start p-2.5 rounded-lg border border-slate-200 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#007AFF]/65 transition-colors cursor-pointer space-y-1"
  >
-                  <div className="text-[10px] font-mono font-bold text-[#B57D24] dark:text-[#E8BA6B]">{pr.chapterTag}</div>
+                  <div className="text-[10px] font-mono font-bold text-[#0066D6] dark:text-[#64B5FF]">{pr.chapterTag}</div>
                   <div className="text-[11px] font-bold text-[#173B59] dark:text-white leading-snug">
                     {uiLang === 'fa' ? pr.nameFa : pr.nameEn}
                   </div>
@@ -816,7 +816,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-mono font-bold text-[#173B59] dark:text-[#E1AE5F]">{challenge.chapter}</span>
+                    <span className="text-[10px] font-mono font-bold text-[#173B59] dark:text-[#64B5FF]">{challenge.chapter}</span>
                     {passed ? (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -895,7 +895,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
               <button
  type="button"
  onClick={() => setIsPlaying((p) => !p)}
- className="min-h-[34px] px-3 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+ className="min-h-[34px] px-3 py-1 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
  >
                 {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 <span>{isPlaying ? t('توقف', 'Pause') : t('پخش زنده', 'Play')}</span>
@@ -906,7 +906,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  setTimeIdx(0);
  setAnimPhase(0);
  }}
- className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#243B4E] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#243B4E] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#007AFF]/65 cursor-pointer"
  >
                 t = 0
               </button>
@@ -918,7 +918,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => setSpeed(sp)}
  className={`px-2 py-1 cursor-pointer ${
  speed === sp
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold'
  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
  }`}
  >
@@ -940,9 +940,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   max={pushover.curve.length - 1}
                   value={pushoverStepIdx}
                   onChange={(e) => setPushoverStepIdx(Number(e.target.value))}
-                  className="w-full accent-[#D49A42] h-1.5 cursor-pointer"
+                  className="w-full accent-[#007AFF] h-1.5 cursor-pointer"
                 />
-                <span className="font-mono text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] shrink-0 tabular-nums" dir="ltr">
+                <span className="font-mono text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF] shrink-0 tabular-nums" dir="ltr">
                   {pushover.curve[pushoverStepIdx]?.uRoof_mm.toFixed(0)} mm
                 </span>
               </div>
@@ -961,7 +961,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                     setIsPlaying(false);
                     setTimeIdx(Number(e.target.value));
                   }}
-                  className="w-full accent-[#D49A42] h-1.5 cursor-pointer"
+                  className="w-full accent-[#007AFF] h-1.5 cursor-pointer"
                 />
               </div>
             ) : (
@@ -976,7 +976,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => patchState({ selectedModeIndex: idx })}
  className={`px-2 py-1 rounded-md text-[11px] font-mono font-bold cursor-pointer border ${
  state.selectedModeIndex === idx
- ? 'bg-[#0A6CFF] border-[#5AA9FF] text-white'
+ ? 'bg-[#173B59] border-[#64B5FF] text-white'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -1026,7 +1026,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                     ? [{ name: 'u_free(t)', color: '#0d9488', x: sdof.t, y: sdof.uFree_mm, fillArea: true }]
                     : [
                         { name: 'u_total(t)', color: '#1F4E75', x: sdof.t, y: sdof.uHarmTotal_mm, strokeWidth: 2.2 },
-                        { name: 'u_steady(t)', color: '#D49A42', x: sdof.t, y: sdof.uHarmSteady_mm, dashed: true, strokeWidth: 1.6 },
+                        { name: 'u_steady(t)', color: '#007AFF', x: sdof.t, y: sdof.uHarmSteady_mm, dashed: true, strokeWidth: 1.6 },
                       ]
                 }
               />
@@ -1054,7 +1054,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                 highlightPoint={{
                   x: sdof.uFree_mm[Math.min(timeIdx, sdof.t.length - 1)] || 0,
                   y: (sdof.vFree_mms[Math.min(timeIdx, sdof.t.length - 1)] || 0) / Math.max(0.1, sdof.wn),
-                  color: '#D49A42',
+                  color: '#007AFF',
                 }}
                 series={[
                   {
@@ -1106,7 +1106,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   x: pulse.tdOverTn,
                   y: pulse.RdRef,
                   label: `R_d=${pulse.RdRef.toFixed(2)}`,
-                  color: '#D49A42',
+                  color: '#007AFF',
                 }}
                 series={[
                   {
@@ -1127,7 +1127,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   height={165}
                   cursorX={currentT_s}
                   onScrubX={scrubToTime}
-                  series={[{ name: 'p(t)', color: '#D49A42', x: pulse.tRef, y: pulse.pRef_kN, fillArea: true, strokeWidth: 2 }]}
+                  series={[{ name: 'p(t)', color: '#007AFF', x: pulse.tRef, y: pulse.pRef_kN, fillArea: true, strokeWidth: 2 }]}
                 />
               </div>
             </div>
@@ -1170,7 +1170,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => setSpectrumView(sv.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
  spectrumView === sv.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -1188,7 +1188,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   highlightPoint={{ x: state.eqTn_s, y: eq.activeSa_g, label: `S_a=${eq.activeSa_g.toFixed(2)}g`, color: '#e11d48' }}
                   series={[
                     { name: t('طیف الاستیک رکورد', 'Record Elastic S_a'), color: '#0d9488', x: eq.spectra.map((s) => s.T), y: eq.spectra.map((s) => s.Sa_g), strokeWidth: 2.3 },
-                    { name: `${t('طیف طرح خاک', 'Design Soil')} ${state.soilClass}`, color: '#D49A42', x: eq.spectra.map((s) => s.T), y: eq.spectra.map((s) => s.SaDesign_g), dashed: true, strokeWidth: 2.1 },
+                    { name: `${t('طیف طرح خاک', 'Design Soil')} ${state.soilClass}`, color: '#007AFF', x: eq.spectra.map((s) => s.T), y: eq.spectra.map((s) => s.SaDesign_g), dashed: true, strokeWidth: 2.1 },
                   ]}
                 />
               )}
@@ -1218,7 +1218,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   xLabel="Frequency f (Hz)"
                   yLabel="FAS (m/s)"
                   height={230}
-                  refVerticalX={[{ x: 1 / Math.max(0.1, state.eqTn_s), label: `fₙ=${(1 / state.eqTn_s).toFixed(2)}Hz`, color: '#D49A42' }]}
+                  refVerticalX={[{ x: 1 / Math.max(0.1, state.eqTn_s), label: `fₙ=${(1 / state.eqTn_s).toFixed(2)}Hz`, color: '#007AFF' }]}
                   series={[{ name: 'Fourier |A(f)|', color: '#7c3aed', x: eq.fourier.map((f) => f.freq_Hz), y: eq.fourier.map((f) => f.amp), fillArea: true, strokeWidth: 2 }]}
                 />
               )}
@@ -1238,7 +1238,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                 highlightPoint={{
                   x: inel.uInelastic_mm[Math.min(timeIdx, inel.t.length - 1)] || 0,
                   y: inel.fsOverW[Math.min(timeIdx, inel.t.length - 1)] || 0,
-                  color: '#D49A42',
+                  color: '#007AFF',
                 }}
                 series={[{ name: 'Hysteresis', color: '#e11d48', x: inel.uInelastic_mm, y: inel.fsOverW, strokeWidth: 1.7 }]}
               />
@@ -1269,11 +1269,11 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                 title={t('طیف‌های غیرالاستیک با شکل‌پذیری ثابت (μ = 1, 2, 4, 6 — شکل 7.8.1)', 'Constant-Ductility Inelastic Spectra (μ = 1, 2, 4, 6)')}
                 xLabel="Period T (s)"
                 yLabel="S_a,inel (g)"
-                refVerticalX={[{ x: state.eqTn_s, label: `Tₙ=${state.eqTn_s.toFixed(2)}s`, color: '#D49A42' }]}
+                refVerticalX={[{ x: state.eqTn_s, label: `Tₙ=${state.eqTn_s.toFixed(2)}s`, color: '#007AFF' }]}
                 series={[
                   { name: 'μ=1 (Elastic)', color: '#173B59', x: inel.ductilitySpectrum.map((d) => d.T), y: inel.ductilitySpectrum.map((d) => d.mu1), strokeWidth: 2.1 },
                   { name: 'μ=2', color: '#0d9488', x: inel.ductilitySpectrum.map((d) => d.T), y: inel.ductilitySpectrum.map((d) => d.mu2), strokeWidth: 1.8 },
-                  { name: 'μ=4', color: '#D49A42', x: inel.ductilitySpectrum.map((d) => d.T), y: inel.ductilitySpectrum.map((d) => d.mu4), strokeWidth: 1.8 },
+                  { name: 'μ=4', color: '#007AFF', x: inel.ductilitySpectrum.map((d) => d.T), y: inel.ductilitySpectrum.map((d) => d.mu4), strokeWidth: 1.8 },
                   { name: 'μ=6', color: '#e11d48', x: inel.ductilitySpectrum.map((d) => d.T), y: inel.ductilitySpectrum.map((d) => d.mu6), strokeWidth: 1.8 },
                 ]}
               />
@@ -1306,7 +1306,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                 series={[
                   {
                     name: 'Rayleigh ζ(ω)%',
-                    color: '#D49A42',
+                    color: '#007AFF',
                     x: modal.rayleighCurve.map((p) => p.omega),
                     y: modal.rayleighCurve.map((p) => p.zeta * 100),
                     strokeWidth: 2.4,
@@ -1336,7 +1336,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                     ? [{ name: 'Mode 1', color: '#0d9488', x: rha.t, y: rha.roofModalContrib_mm[0], dashed: true, strokeWidth: 1.5 }]
                     : []),
                   ...(rha.roofModalContrib_mm[1]
-                    ? [{ name: 'Mode 2', color: '#D49A42', x: rha.t, y: rha.roofModalContrib_mm[1], strokeWidth: 1.4 }]
+                    ? [{ name: 'Mode 2', color: '#007AFF', x: rha.t, y: rha.roofModalContrib_mm[1], strokeWidth: 1.4 }]
                     : []),
                 ]}
               />
@@ -1348,7 +1348,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   values: [
                     { name: 'RHA', val: e.rhaShear_kN, color: '#173B59' },
                     { name: 'CQC', val: e.cqcShear_kN, color: '#0d9488' },
-                    { name: 'SRSS', val: e.srssShear_kN, color: '#D49A42' },
+                    { name: 'SRSS', val: e.srssShear_kN, color: '#007AFF' },
                     { name: 'ABS', val: e.abssumShear_kN, color: '#e11d48' },
                   ],
                 }))}
@@ -1393,7 +1393,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                     }}
                     series={[
                       { name: t('طیف ظرفیت سازه', 'Capacity Curve'), color: '#0d9488', x: pushover.curve.map((c) => c.sd_mm), y: pushover.curve.map((c) => c.sa_g), strokeWidth: 2.3 },
-                      { name: t('طیف تقاضای زلزله', 'Demand Spectrum'), color: '#D49A42', x: pushover.demandAdrs.map((d) => d.sd_mm), y: pushover.demandAdrs.map((d) => d.sa_g), dashed: true, strokeWidth: 2.0 },
+                      { name: t('طیف تقاضای زلزله', 'Demand Spectrum'), color: '#007AFF', x: pushover.demandAdrs.map((d) => d.sd_mm), y: pushover.demandAdrs.map((d) => d.sa_g), dashed: true, strokeWidth: 2.0 },
                     ]}
                   />
                 </>
@@ -1431,7 +1431,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                     title={t('مقایسه بسامد طبیعی تیر پیوسته (فصل ۱۷) و روش رایلی (فصل ۸)', 'Continuous Beam Exact Modes vs. Rayleigh Quotient')}
                     yUnit="rad/s"
                     groups={[
-                      { label: 'Rayleigh', values: [{ name: 'ω', val: ssi.wRayleigh, color: '#D49A42' }] },
+                      { label: 'Rayleigh', values: [{ name: 'ω', val: ssi.wRayleigh, color: '#007AFF' }] },
                       ...ssi.continuousModes.map((m) => ({
                         label: `Exact M${m.mode}`,
                         values: [{ name: 'ω', val: m.omega, color: '#0d9488' }],
@@ -1467,7 +1467,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => setBottomTab(tab.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
  bottomTab === tab.id
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'
  }`}
  >
@@ -1534,11 +1534,11 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                             onClick={() => patchState({ selectedModeIndex: idx })}
                             className={`border-b border-slate-100 dark:border-slate-800/80 cursor-pointer ${
                               state.selectedModeIndex === idx
-                                ? 'bg-[#D49A42]/15 dark:bg-[#D49A42]/15'
+                                ? 'bg-[#007AFF]/15 dark:bg-[#3291FF]/15'
                                 : 'hover:bg-slate-50 dark:hover:bg-[#0E1E2E]'
                             }`}
                           >
-                            <td className="p-2 text-center font-bold text-[#173B59] dark:text-[#E1AE5F]">M{m.mode}</td>
+                            <td className="p-2 text-center font-bold text-[#173B59] dark:text-[#64B5FF]">M{m.mode}</td>
                             <td className="p-2 text-end font-bold text-slate-900 dark:text-white">{m.period_s.toFixed(3)}</td>
                             <td className="p-2 text-end text-slate-600 dark:text-slate-300">{m.freq_Hz.toFixed(3)}</td>
                             <td className="p-2 text-end text-slate-600 dark:text-slate-300">{m.omega.toFixed(2)}</td>
@@ -1560,7 +1560,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
               {bottomTab === 'matrices' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-x-auto" dir="ltr">
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <div className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                       Stiffness Matrix K (×10³ kN/m)
                     </div>
                     <table className="w-full text-[10px] font-mono tabular-nums border border-slate-200 dark:border-[#243B4E]">
@@ -1584,7 +1584,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <div className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                       Der Kiureghian CQC Correlation Matrix ρ_in
                     </div>
                     <table className="w-full text-[10px] font-mono tabular-nums border border-slate-200 dark:border-[#243B4E]">
@@ -1615,7 +1615,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   {activeFormulas.map((f, idx) => (
                     <div key={idx} className="rounded-xl border border-slate-200 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-3 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-[#173B59] dark:text-slate-200">
-                        <Sigma className="w-3.5 h-3.5 text-[#D49A42]" />
+                        <Sigma className="w-3.5 h-3.5 text-[#007AFF]" />
                         <span>{f.label}</span>
                       </div>
                       <div dir="ltr" className="overflow-x-auto py-1 text-teal-800 dark:text-teal-300">
@@ -1635,7 +1635,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
         <aside className="rounded-2xl border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-4 space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#243B4E] pb-2.5">
             <span className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-              <SlidersHorizontal className="w-4 h-4 text-[#D49A42]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#007AFF]" />
               <span>{t('کنترل پارامترها و مدل‌ساز', 'Parameters & Model Inspector')}</span>
             </span>
             <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">SI (kN, m, ton, s)</span>
@@ -1652,7 +1652,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => setSdofModeView(m)}
  className={`py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
  sdofModeView === m
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -1793,7 +1793,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => patchState({ soilClass: sc })}
  className={`py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer ${
  state.soilClass === sc
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -1833,7 +1833,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => patchState({ advancedSubLab: sl.id })}
  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
  state.advancedSubLab === sl.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -1846,7 +1846,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
               {/* Continuous Beam & SSI dedicated controls */}
               {state.workbench === 'pushover_control_ssi' && state.advancedSubLab === 'continuous_ssi' ? (
                 <div className="space-y-3">
-                  <div className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {t('تیر طره‌ای پیوسته و روش رایلی (فصول ۸ و ۱۷)', 'Continuous Cantilever & Rayleigh (Ch. 8 & 17)')}
                   </div>
                   <select
@@ -1862,7 +1862,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                   <SliderField label={t('ارتفاع تیر طره‌ای L', 'Beam Height L')} value={state.beamLength_m} min={4} max={30} step={1} unit="m" onChange={(v) => patchState({ beamLength_m: v })} />
                   <SliderField label={t('صلبیت خمشی EI', 'Flexural Rigidity EI')} value={state.beamEI_kNm2} min={20000} max={500000} step={10000} unit="kN·m²" onChange={(v) => patchState({ beamEI_kNm2: v })} />
 
-                  <div className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] pt-2 border-t border-slate-100 dark:border-[#243B4E]">
+                  <div className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF] pt-2 border-t border-slate-100 dark:border-[#243B4E]">
                     {t('اندرکنش خاک-سازه ولتسوس (فصل ۲۳)', 'Veletsos Soil-Structure Interaction (Ch. 23)')}
                   </div>
                   <SliderField label={t('سرعت موج برشی خاک V_s', 'Soil Shear Wave V_s')} value={state.ssiVs_ms} min={80} max={600} step={10} unit="m/s" onChange={(v) => patchState({ ssiVs_ms: v })} />
@@ -1956,7 +1956,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                         <button
  type="button"
  onClick={() => patchState({ useRayleighDamping: !state.useRayleighDamping })}
- className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F] underline cursor-pointer"
+ className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF] underline cursor-pointer"
  >
                           {state.useRayleighDamping ? 'Rayleigh C = a₀M+a₁K' : 'Uniform Modal ζ'}
                         </button>
@@ -1981,7 +1981,7 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
                       <button
  type="button"
  onClick={addStory}
- className="px-2 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+ className="px-2 py-1 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
  >
                         <Plus className="w-3 h-3" />
                         <span>{t('افزودن طبقه', 'Add Floor')}</span>
@@ -1990,9 +1990,9 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
 
                     {/* Selected Story Quick Sliders */}
                     {state.stories[selectedStoryIdx] && (
-                      <div className="rounded-xl border border-[#D49A42]/50 bg-[#FDFBF7] dark:bg-[#0B1722] p-2.5 space-y-2">
+                      <div className="rounded-xl border border-[#007AFF]/50 bg-[#FDFBF7] dark:bg-[#0B1722] p-2.5 space-y-2">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-bold text-[#B57D24] dark:text-[#E8BA6B]">
+                          <span className="font-bold text-[#0066D6] dark:text-[#64B5FF]">
                             {t(`ویرایش سریع طبقه ${selectedStoryIdx + 1}`, `Quick Edit Floor ${selectedStoryIdx + 1}`)}
                           </span>
                           {state.stories.length > 1 && (
@@ -2048,8 +2048,8 @@ export const ChopraDynamicsStudio: React.FC<ChopraDynamicsStudioProps> = ({ lang
  onClick={() => setSelectedStoryIdx(idx)}
  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer ${
  selectedStoryIdx === idx
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-slate-50 dark:bg-[#0B1722] border-slate-200 dark:border-[#243B4E] text-slate-700 dark:text-slate-300 hover:border-[#007AFF]/65'
  }`}
  dir="ltr"
  >

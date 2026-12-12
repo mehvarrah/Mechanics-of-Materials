@@ -93,7 +93,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
         <rect x="85" y="48" width="256" height="16" fill="#0284c7" />
         <line x1="75" y1="158" x2="350" y2="158" stroke="#334155" strokeWidth="3" />
         {/* Formwork casing outline */}
-        <rect x="82" y="45" width="262" height="22" fill="none" stroke="#d97706" strokeWidth="1.8" strokeDasharray="4 2" />
+        <rect x="82" y="45" width="262" height="22" fill="none" stroke="#007AFF" strokeWidth="1.8" strokeDasharray="4 2" />
         <text x="210" y="36" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[9px] font-bold">Formwork Contact Area + Rebar kg/m³</text>
         <text x="210" y="176" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[9px] font-bold">Columns ({nCols}x) & Beams Net Volume</text>
         <text x="210" y="203" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
@@ -111,7 +111,7 @@ export const ConstructionDiagram: React.FC<ConstructionDiagramProps> = ({
         {/* Closed cycle loop */}
         <ellipse cx="210" cy="105" rx="135" ry="52" fill="none" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="6 3" />
         {/* Excavator station */}
-        <rect x="42" y="88" width="66" height="34" rx="6" fill="#d97706" />
+        <rect x="42" y="88" width="66" height="34" rx="6" fill="#007AFF" />
         <text x="75" y="109" textAnchor="middle" className="fill-white text-[9px] font-bold">Excavator</text>
         {/* Dump site */}
         <rect x="312" y="88" width="66" height="34" rx="6" fill="#0d9488" />

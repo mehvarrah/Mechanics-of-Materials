@@ -981,11 +981,11 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
           <line x1="24" y1="10" x2="24" y2="88" stroke="#475569" strokeWidth="1.2" />
           <line x1="24" y1="88" x2="210" y2="88" stroke="#475569" strokeWidth="1.2" />
           <path d="M 24 88 L 60 32 L 74 32 Q 112 18 140 18 Q 160 20 176 38" fill="none" stroke="#06b6d4" strokeWidth="2.4" />
-          <path d="M 24 88 Q 48 48 70 44 L 78 62" fill="none" stroke="#f97316" strokeWidth="2.4" />
+          <path d="M 24 88 Q 48 48 70 44 L 78 62" fill="none" stroke="#007AFF" strokeWidth="2.4" />
           <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="4" fill="#06b6d4" stroke="#fff" strokeWidth="1.2" />
-          <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4" fill="#f97316" stroke="#fff" strokeWidth="1.2" />
+          <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4" fill="#007AFF" stroke="#fff" strokeWidth="1.2" />
           <text x="112" y="14" fontSize="8.5" fill="#22d3ee" fontWeight="700">Steel 520 kN (Ductile)</text>
-          <text x="82" y="58" fontSize="8.5" fill="#fb923c" fontWeight="700">Concrete 300 kN (45° Crush)</text>
+          <text x="82" y="58" fontSize="8.5" fill="#64B5FF" fontWeight="700">Concrete 300 kN (45° Crush)</text>
         </svg>
       );
     }
@@ -998,10 +998,10 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
           <line x1="20" y1="49" x2="210" y2="49" stroke="#475569" strokeWidth="1.1" />
           <line x1="115" y1="8" x2="115" y2="90" stroke="#475569" strokeWidth="1.1" />
           <circle cx="115" cy="49" r="36" fill="rgba(6,182,212,0.12)" stroke="#06b6d4" strokeWidth="2" />
-          <line x1="115" y1="49" x2={px.toFixed(1)} y2={py.toFixed(1)} stroke="#f97316" strokeWidth="2" />
-          <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="4.2" fill="#f97316" stroke="#fff" strokeWidth="1.2" />
+          <line x1="115" y1="49" x2={px.toFixed(1)} y2={py.toFixed(1)} stroke="#007AFF" strokeWidth="2" />
+          <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="4.2" fill="#007AFF" stroke="#fff" strokeWidth="1.2" />
           <text x="158" y="44" fontSize="8.5" fill="#22d3ee" fontWeight="700">σ₁ = σ_avg + R</text>
-          <text x="158" y="60" fontSize="8.5" fill="#fb923c" fontWeight="700">2θ = {((ang * 180) / Math.PI).toFixed(0)}°</text>
+          <text x="158" y="60" fontSize="8.5" fill="#64B5FF" fontWeight="700">2θ = {((ang * 180) / Math.PI).toFixed(0)}°</text>
         </svg>
       );
     }
@@ -1010,7 +1010,7 @@ const TopicWebGLStage: React.FC<TopicAnimationPlayerProps> = ({
     return (
       <svg viewBox="0 0 230 68" className="w-full h-16" direction="ltr">
         <rect x="20" y="22" width="190" height="14" rx="4" fill="#0f1b24" stroke="#334155" strokeWidth="1" />
-        <rect x="20" y="22" width={barW.toFixed(1)} height="14" rx="4" fill={p > 0.72 ? '#f97316' : '#06b6d4'} />
+        <rect x="20" y="22" width={barW.toFixed(1)} height="14" rx="4" fill={p > 0.72 ? '#007AFF' : '#06b6d4'} />
         <text x="20" y="15" fontSize="9.5" fill="#94a3b8" fontWeight="700">{meta.eq}</text>
         <text x="20" y="54" fontSize="9.5" fill="#38bdf8" fontWeight="700">
           Load / Phase Intensity: {Math.round(p * 100)}%

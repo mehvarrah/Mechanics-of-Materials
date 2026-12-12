@@ -2841,7 +2841,7 @@ export function generateChopraReportHtml(
 <title>${title}</title>
 <style>
   body { font-family: Tahoma, system-ui, sans-serif; color: #1A242D; background: #fff; margin: 28px; line-height: 1.65; }
-  h1 { color: #173B59; border-bottom: 2px solid #D49A42; padding-bottom: 8px; font-size: 20px; }
+  h1 { color: #173B59; border-bottom: 2px solid #007AFF; padding-bottom: 8px; font-size: 20px; }
   h2 { color: #173B59; margin-top: 22px; font-size: 15px; }
   .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
   .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }

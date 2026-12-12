@@ -86,7 +86,7 @@ export function UniversityGlassTabs<T extends string>({
  onPointerEnter={opt.onPrefetch}
  onFocus={opt.onPrefetch}
  onClick={() => onValueChange(opt.value)}
- className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#D49A42] [&_svg]:shrink-0 ${FALLBACK_ITEM_SIZES[size]} ${
+ className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#007AFF] [&_svg]:shrink-0 ${FALLBACK_ITEM_SIZES[size]} ${
  selected
  ? 'text-[#0F273B] dark:text-white'
  : 'text-[#4B6170] hover:text-[#0F273B] dark:text-[#A8BDCC] dark:hover:text-white'

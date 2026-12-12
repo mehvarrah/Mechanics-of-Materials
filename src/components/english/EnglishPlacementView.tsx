@@ -81,7 +81,7 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
         <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-[#9A6A1D] dark:text-[#E1AE5F]">
+              <p className="text-xs font-medium text-[#0066D6] dark:text-[#64B5FF]">
                 {isEnOnly
                   ? 'Calibrated CEFR & Civil ESP Placement Result'
                   : 'نتیجه آزمون تعیین سطح استاندارد CEFR و آمادگی انگلیسی عمران'}
@@ -103,7 +103,7 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
               <button
  type="button"
  onClick={onJumpToSkillTree}
- className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+ className="min-h-[42px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
  >
                 {isEnOnly ? 'Open Skill Tree' : 'مشاهده مسیر در نقشه مهارت‌ها'}
               </button>
@@ -148,13 +148,13 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
                     <span className="text-lg font-bold text-[#173B59] dark:text-slate-100 tabular-nums">
                       {s.correct}/{s.total}
                     </span>
-                    <span className="text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F] tabular-nums">
+                    <span className="text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF] tabular-nums">
                       {pct}%
                     </span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full bg-[#173B59] dark:bg-[#E1AE5F] rounded-full"
+                      className="h-full bg-[#173B59] dark:bg-[#0A84FF] rounded-full"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -239,7 +239,7 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
     <div className="space-y-6">
       <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
             <Compass className="w-4 h-4" />
             <span>
               {isEnOnly
@@ -253,7 +253,7 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
               : 'به هر ۱۶ سؤال سطح‌بندی‌شده بدون فشار زمانی پاسخ دهید تا سطح CEFR، تحلیل چهاربخش و مسیر پیشنهادی شما ثبت شود.'}
           </p>
         </div>
-        <div className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">
+        <div className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">
           {answeredCount} / {totalCount}
         </div>
       </div>
@@ -316,8 +316,8 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
  aria-pressed={isActive}
  className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors cursor-pointer ${
  isActive
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white dark:border-[#5AA9FF] font-semibold'
- : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white dark:border-[#64B5FF] font-semibold'
+ : 'bg-slate-50/70 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
                       <span className="font-mono text-xs opacity-75 mr-2">
@@ -349,7 +349,7 @@ export const EnglishPlacementView: React.FC<EnglishPlacementViewProps> = ({
  onClick={handleSubmit}
  className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
  canSubmit
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer'
  : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
  }`}
  >

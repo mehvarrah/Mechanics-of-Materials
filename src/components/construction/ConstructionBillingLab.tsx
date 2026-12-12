@@ -521,7 +521,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
       <div className="px-5 py-4 bg-[#F4F6F8] dark:bg-[#0B1722] border-b border-[#647783]/20 dark:border-[#243B4E] flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
               CM-601 · CM-602 · ws_05_billing
             </span>
             <span aria-hidden="true">·</span>
@@ -530,7 +530,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
             </span>
           </div>
           <h3 className="text-base sm:text-lg font-extrabold text-[#173B59] dark:text-white flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-[#D49A42] shrink-0" />
+            <FileSpreadsheet className="w-5 h-5 text-[#007AFF] shrink-0" />
             <span>
               {t('استودیوی تعاملی صورت‌وضعیت‌نویسی و حسابرسی پیمان (کارگاه ۵)', 'Interactive Progress Billing & Cover-Sheet Studio (Workshop 5)')}
             </span>
@@ -560,7 +560,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
             <button
  type="button"
  onClick={onOpenCalculatorMode}
- className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#64B5FF]/40 text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
  >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}</span>
@@ -580,7 +580,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
  onClick={() => setActiveTab(tb.id)}
  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -600,7 +600,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
             <div className="lg:col-span-6 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                  <ClipboardCheck className="w-4 h-4 text-[#D49A42]" />
+                  <ClipboardCheck className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('گیت ۴ مدرک پشتیبان صورت‌وضعیت موقت', '4-Document IPC Audit Gate')}</span>
                 </h4>
                 <span
@@ -838,7 +838,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
               <button
  type="button"
  onClick={handleExportCsv}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-bold cursor-pointer"
  >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('دانلود CSV صورت‌وضعیت', 'Export Audit CSV')}</span>
@@ -861,7 +861,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                   <tbody>
                     {lines.map((row) => (
                       <tr key={row.id} className="border-b border-[#647783]/15 dark:border-[#243B4E]/70">
-                        <td dir="ltr" className="py-2.5 px-3 font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                        <td dir="ltr" className="py-2.5 px-3 font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                           {row.code}
                         </td>
                         <td className="py-2.5 px-3">
@@ -1066,7 +1066,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
 
             {/* Right: Financial Cover Sheet Waterfall Card */}
             <div className="xl:col-span-5 space-y-4">
-              <div className="rounded-xl border border-[#173B59]/20 dark:border-[#D49A42]/30 bg-[#F4F6F8]/80 dark:bg-[#0B1722] p-4 space-y-3 text-xs">
+              <div className="rounded-xl border border-[#173B59]/20 dark:border-[#007AFF]/30 bg-[#F4F6F8]/80 dark:bg-[#0B1722] p-4 space-y-3 text-xs">
                 <div className="flex items-center justify-between border-b border-[#647783]/20 dark:border-[#243B4E] pb-2">
                   <span className="font-extrabold text-sm text-[#173B59] dark:text-white">
                     {t('روکش مالی صورت‌وضعیت دوره جاری', 'IPC Financial Cover Sheet')}
@@ -1111,7 +1111,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                     <span className="font-bold text-[#173B59] dark:text-white">
                       {t('کارکرد ناخالص این دوره (ΔG_k)', 'Period Gross Increment (ΔG_k)')}
                     </span>
-                    <span dir="ltr" className="font-mono-tabular font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+                    <span dir="ltr" className="font-mono-tabular font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                       {fmtNum(ws5Summary.periodGross, 1)}
                     </span>
                   </div>
@@ -1155,12 +1155,12 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                       <div className="text-[11px] text-white/80">
                         {t('خالص مبلغ قابل پرداخت دوره (Net Cash)', 'Net Cash Payable This IPC')}
                       </div>
-                      <div className="text-[10px] font-mono-tabular text-[#E1AE5F]">
+                      <div className="text-[10px] font-mono-tabular text-[#64B5FF]">
                         {t('مانده پیش‌پرداخت بعد از سند:', 'Remaining Advance:')}{' '}
                         {fmtNum(Math.max(0, totalAdvancePaid - ws5Summary.newAdvAmortizedTotal), 1)}
                       </div>
                     </div>
-                    <div dir="ltr" className="text-xl font-black font-mono-tabular text-[#E1AE5F]">
+                    <div dir="ltr" className="text-xl font-black font-mono-tabular text-[#64B5FF]">
                       {fmtNum(ws5Summary.netCashPayable, 1)}
                     </div>
                   </div>
@@ -1183,7 +1183,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                     Adv: -{fmtNum(ws5Summary.actualAdvDeduction, 0)}
                   </text>
 
-                  <rect x="8" y="54" width={`${wfScale(ws5Summary.retentionDeduction) * 2.2}`} height="12" rx="3" fill="#D49A42" />
+                  <rect x="8" y="54" width={`${wfScale(ws5Summary.retentionDeduction) * 2.2}`} height="12" rx="3" fill="#007AFF" />
                   <text x="245" y="64" fontSize="10" fill="currentColor" className="text-amber-700 dark:text-amber-300 font-mono-tabular">
                     Ret 10%: -{fmtNum(ws5Summary.retentionDeduction, 0)}
                   </text>
@@ -1213,7 +1213,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
             {/* Clause 37 Materials on Site */}
             <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-4">
               <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <PackageCheck className="w-4 h-4 text-[#D49A42]" />
+                <PackageCheck className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('شبیه‌ساز مصالح پای‌کار و قانون صفرشدن (ماده ۳۷)', 'Materials on Site Lifecycle & Anti-Double-Count (Clause 37)')}</span>
               </h4>
 
@@ -1305,7 +1305,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/20 dark:border-[#243B4E] p-2.5">
                   <div className="text-[10px] text-[#647783] dark:text-[#94A8B6]">{t('اعتبار پای‌کار', 'MOS Credit')}</div>
-                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#D49A42]">
+                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#007AFF]">
                     {fmtNum(simRetention.mosCredit, 0)}
                   </div>
                 </div>
@@ -1322,7 +1322,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
             {/* Clause 35 5% + 5% Retention Timeline */}
             <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-4">
               <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#D49A42]" />
+                <Lock className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('مسیر آزادسازی سپرده حسن انجام کار ۱۰٪ (۵٪ + ۵٪ · ماده ۳۵)', 'Clause 35 Performance Retention (5% + 5%) Release Timeline')}</span>
               </h4>
 
@@ -1349,11 +1349,11 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                   <text x="55" y="25" fontSize="10" textAnchor="middle" fill="currentColor" className="text-[#173B59] dark:text-slate-200 font-bold">
                     IPC Hold 10%
                   </text>
-                  <text x="55" y="72" fontSize="10" textAnchor="middle" fill="currentColor" className="text-[#173B59] dark:text-[#E1AE5F] font-mono-tabular font-bold">
+                  <text x="55" y="72" fontSize="10" textAnchor="middle" fill="currentColor" className="text-[#173B59] dark:text-[#64B5FF] font-mono-tabular font-bold">
                     {fmtNum(simRetention.total10Pct, 0)}
                   </text>
 
-                  <circle cx="195" cy="45" r="9" fill="#D49A42" />
+                  <circle cx="195" cy="45" r="9" fill="#007AFF" />
                   <text x="195" y="25" fontSize="10" textAnchor="middle" fill="currentColor" className="text-[#173B59] dark:text-slate-200 font-bold">
                     Provisional + Final Acct
                   </text>
@@ -1380,7 +1380,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                   <div className="font-bold text-[#173B59] dark:text-white">
                     {t('مرحله اول آزادسازی (۵٪)', '1st Half Release (5%)')}
                   </div>
-                  <div dir="ltr" className="text-base font-black font-mono-tabular text-[#D49A42]">
+                  <div dir="ltr" className="text-base font-black font-mono-tabular text-[#007AFF]">
                     {fmtNum(simRetention.releaseProv5, 0)}
                   </div>
                   <p className="text-[11px] text-[#647783] dark:text-[#94A8B6] mt-0.5">
@@ -1411,10 +1411,10 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
         <div className="p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#D49A42]" />
+              <AlertTriangle className="w-4 h-4 text-[#007AFF]" />
               <span>{t('ممیزی ۴ پرونده واقعی صورت‌وضعیت و کشف مغایرت‌های پنهان', 'Audit 4 Real-World IPC Files & Catch Billing Traps')}</span>
             </h4>
-            <div className="text-xs font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <div className="text-xs font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
               {t('امتیاز ممیزی:', 'Audit Score:')} {trapScore.correct} / {trapScore.total}
             </div>
           </div>
@@ -1437,7 +1437,7 @@ export const ConstructionBillingLab: React.FC<ConstructionBillingLabProps> = ({
                     </p>
                   </div>
 
-                  <div className="text-[11px] font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {uiLang === 'fa' ? tc.trapLabelFa : tc.trapLabelEn}
                   </div>
 

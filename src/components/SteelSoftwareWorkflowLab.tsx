@@ -232,7 +232,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
               : 'Virtual Lab #23 · Hand-vs-Software Audit, Global Sanity Checks & Steel BIM Workflow'}
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-[#D49A42] shrink-0" />
+            <Cpu className="w-4 h-4 text-[#007AFF] shrink-0" />
             <span>
               {isFa
                 ? 'استودیوی ممیزی نرم‌افزارهای سازه‌های فولادی و کنترل مستقل دستی'
@@ -284,7 +284,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
  onClick={() => setActiveTab(tab.id)}
  className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] text-white shadow-sm'
+ ? 'bg-[#173B59] text-white shadow-sm'
  : 'text-[#173B59] dark:text-slate-300 hover:bg-white dark:hover:bg-[#122333]'
  }`}
  >
@@ -307,28 +307,28 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
             <button
  type="button"
  onClick={() => applyAuditPreset('unsafe_lb')}
- className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 font-medium whitespace-nowrap cursor-pointer"
  >
               {isFa ? 'تیر IPE 360 با خطای Lb=0 (قبولی کاذب!)' : 'IPE 360 False Lb=0 (False Pass!)'}
             </button>
             <button
  type="button"
  onClick={() => applyAuditPreset('unsafe_sway_k')}
- className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 font-medium whitespace-nowrap cursor-pointer"
  >
               {isFa ? 'ستون قاب خمشی با خطای K=1.0' : 'Sway Column Default K=1.0 Bug'}
             </button>
             <button
  type="button"
  onClick={() => applyAuditPreset('girder_pin_bug')}
- className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 font-medium whitespace-nowrap cursor-pointer"
  >
               {isFa ? 'تیر قاب W310 با آزادسازی اشتباه M33' : 'Moment Girder Accidental Pin Release'}
             </button>
             <button
  type="button"
  onClick={() => applyAuditPreset('clean_match')}
- className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 font-medium whitespace-nowrap cursor-pointer"
+ className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 font-medium whitespace-nowrap cursor-pointer"
  >
               {isFa ? 'مدل سالم تأییدشده (< 1%)' : 'Clean Verified Model (< 1%)'}
             </button>
@@ -399,7 +399,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
                     y1="36"
                     x2={limitX}
                     y2="142"
-                    stroke="#D49A42"
+                    stroke="#007AFF"
                     strokeWidth="2"
                     strokeDasharray="4 3"
                   />
@@ -407,7 +407,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
                     x={limitX}
                     y="156"
                     textAnchor="middle"
-                    className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[9.5px] font-bold"
+                    className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9.5px] font-bold"
                   >
                     DCR = 1.00 ({isFa ? 'مرز ایمنی' : 'Code Limit'})
                   </text>
@@ -446,7 +446,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
                       auditRes.auditVerdict === 'VERIFIED_MATCH'
                         ? '#0F766E'
                         : auditRes.auditVerdict === 'UNSAFE_MODEL_ERROR'
-                          ? '#D97706'
+                          ? '#007AFF'
                           : '#647783'
                     }
                   />
@@ -582,8 +582,8 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
  }}
  className={`text-start px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
  memberKind === opt.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  }`}
  >
                       {isFa ? opt.fa : opt.en}
@@ -1017,7 +1017,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
  onClick={() => setArchetype(opt.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
  archetype === opt.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -1030,7 +1030,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F4F6F8] dark:bg-[#0B1722] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#D49A42]" />
+                <Layers className="w-4 h-4 text-[#007AFF]" />
                 <span>
                   {isFa ? 'زنجیره ابزار پیشنهادی: ' : 'Recommended Stack: '}
                   {stackRec.primaryAnalysisTool} + {stackRec.secondaryOrDetailingTool}
@@ -1136,7 +1136,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
             <button
  type="button"
  onClick={selectAllGates}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] text-white text-xs font-semibold hover:bg-[#005CE6] whitespace-nowrap cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] text-white text-xs font-semibold hover:bg-[#1F4E75] whitespace-nowrap cursor-pointer"
  >
               <ClipboardCheck className="w-3.5 h-3.5" />
               <span>{isFa ? 'تأیید تمام ۱۰ دروازه' : 'Check All 10 Gates'}</span>
@@ -1184,7 +1184,7 @@ export const SteelSoftwareWorkflowLab: React.FC<SteelSoftwareWorkflowLabProps> =
           </div>
 
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3.5 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
-            <Wrench className="w-4 h-4 text-[#D49A42] shrink-0 mt-0.5" />
+            <Wrench className="w-4 h-4 text-[#007AFF] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               {isFa
                 ? 'مرز مسئولیت مهندسی: نرم‌افزار ابزار تسریع محاسبه ماتریسی است نه مرجع تأیید ایمنی. هر دفترچه محاسبات حرفه‌ای باید شامل نسخه نرم‌افزار، آیین‌نامه فعال، کنترل تعادل کلی، حل دستی مستقل اعضای بحرانی و امضای مهندس دارای صلاحیت باشد.'

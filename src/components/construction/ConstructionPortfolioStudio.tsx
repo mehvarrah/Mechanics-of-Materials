@@ -264,7 +264,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
       {/* Studio Banner + Export Actions */}
       <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/70 dark:bg-[#0B1722] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#986921] dark:text-[#E1AE5F]">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
             <FolderKanban className="w-4 h-4 shrink-0" />
             <span>
               {t(
@@ -291,7 +291,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
           <button
  type="button"
  onClick={handleExportMarkdownDossier}
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
+ className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white dark:text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
  >
             <Download className="w-4 h-4 shrink-0" />
             <span>{t('خروجی پرونده (.md)', 'Export Dossier (.md)')}</span>
@@ -299,7 +299,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
           <button
  type="button"
  onClick={handleExportJsonBackup}
- className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors whitespace-nowrap"
+ className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#007AFF]/65 text-[#173B59] dark:text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors whitespace-nowrap"
  >
             <FileCode2 className="w-4 h-4 shrink-0" />
             <span>{t('پشتیبان JSON', 'JSON Backup')}</span>
@@ -353,7 +353,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
           <div className="text-xs text-[#647783] dark:text-[#94A8B6]">
             {t('نمونه‌کار شغلی آماده مصاحبه', 'Role Artifacts Ready')}
           </div>
-          <div className="text-xl font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+          <div className="text-xl font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
             {snapshot.readyRoleArtifactCount}{' '}
             <span className="text-xs font-normal text-[#647783] dark:text-[#94A8B6]">
               / {FAC10_CAREER_ROLES.length}
@@ -378,7 +378,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-[#D49A42]" />
+            <Wrench className="w-4 h-4 text-[#007AFF]" />
             <span>
               {t(
                 'بخش ۱ · پروژه‌های جامع ۳گانه (تلفیق چندکارگاهی با برچسب آموزشی/فرضی)',
@@ -402,13 +402,13 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
  onClick={() => setSelectedCapstoneId(cap.id)}
  className={`text-start rounded-xl border p-4 transition-colors cursor-pointer space-y-1.5 ${
  selected
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
- : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                 <div
                   className={`flex items-center justify-between text-xs font-mono-tabular ${
-                    selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'
+                    selected ? 'text-[#64B5FF]' : 'text-[#647783] dark:text-[#94A8B6]'
                   }`}
                 >
                   <span className="font-bold">{cap.code}</span>
@@ -434,7 +434,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
         {/* Selected Capstone Workbench */}
         <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-5 space-y-5">
           <div className="space-y-2 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#986921] dark:text-[#E1AE5F] font-semibold">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#0066D6] dark:text-[#64B5FF] font-semibold">
               <span>{uiLang === 'fa' ? selectedCapstone.badgeFa : selectedCapstone.badgeEn}</span>
               <span className="font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
                 {selectedCapstone.linkedWorkshopIds.length}{' '}
@@ -479,7 +479,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
  className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
  wsDone
  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
- : 'border-[#173B59]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60'
+ : 'border-[#173B59]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65'
  }`}
  >
                         {t(`کارگاه ${ws.num}`, `WS ${ws.num}`)}
@@ -504,7 +504,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                 >
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-                      <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                      <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
                         {t(`گام ${step.stageNum}`, `Stage ${step.stageNum}`)}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -524,7 +524,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                       {uiLang === 'fa' ? step.deliverableFa : step.deliverableEn}
                     </p>
 
-                    <p className="text-xs text-[#986921] dark:text-[#E1AE5F] leading-relaxed">
+                    <p className="text-xs text-[#0066D6] dark:text-[#64B5FF] leading-relaxed">
                       <span className="font-semibold">
                         {t('کنترل ممیزی QA:', 'QA Gate:')}{' '}
                       </span>
@@ -539,7 +539,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
  checked
  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
- : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -553,7 +553,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                     <button
  type="button"
  onClick={() => onOpenWorkshop(step.workshopId)}
- className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white dark:text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
  >
                       <span>{t('اجرای کارگاه', 'Open Workshop')}</span>
                       <DirArrow className="w-3.5 h-3.5 shrink-0" />
@@ -563,7 +563,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                       <button
  type="button"
  onClick={() => onOpenLesson(step.lessonId)}
- className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:border-[#007AFF]/65 cursor-pointer whitespace-nowrap"
  >
                         <BookOpen className="w-3.5 h-3.5 shrink-0" />
                         <span>{t('درسنامه', 'Lesson')}</span>
@@ -574,7 +574,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                       <button
  type="button"
  onClick={() => onOpenCalculatorMode(step.calculatorMode)}
- className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-xs font-semibold text-[#4A6170] dark:text-[#B9C8D3] hover:border-[#007AFF]/65 cursor-pointer whitespace-nowrap"
  >
                         <Calculator className="w-3.5 h-3.5 shrink-0" />
                         <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
@@ -594,7 +594,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
         <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#647783]/15 dark:border-[#243B4E]">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#986921] dark:text-[#E1AE5F]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                 <Briefcase className="w-4 h-4 shrink-0" />
                 <span>
                   {t(
@@ -612,7 +612,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
               aria-label={t('انتخاب نقش شغلی برای پورتفولیو', 'Select role for portfolio artifact')}
               value={activeRole.id}
               onChange={(e) => saveFac10ActiveRoleId(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#D49A42] cursor-pointer"
+              className="px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs font-semibold text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007AFF] cursor-pointer"
             >
               {FAC10_CAREER_ROLES.map((r, idx) => {
                 const art = portfolio.roleArtifacts[r.id];
@@ -646,7 +646,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                   ? activeRole.softwarePaidAndFreeFa
                   : activeRole.softwarePaidAndFreeEn}
               </p>
-              <div className="text-[11px] font-mono-tabular text-[#986921] dark:text-[#E1AE5F] pt-0.5">
+              <div className="text-[11px] font-mono-tabular text-[#0066D6] dark:text-[#64B5FF] pt-0.5">
                 {t('دروس نقش:', 'Role Courses:')} {roleCourseStats.done}/{roleCourseStats.total} (
                 {snapshot.roleReadinessPct}%)
               </div>
@@ -676,7 +676,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                   'مثال: LibreOffice Calc + Bonsai IFC + آزمایشگاه محاسباتی ساخت',
                   'e.g. LibreOffice Calc + Bonsai IFC + Construction Lab'
                 )}
-                className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs sm:text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#D49A42]"
+                className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs sm:text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]"
               />
             </div>
 
@@ -702,7 +702,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                   'ثبت کنید کدام فایل‌ها یا کاربرگ‌ها را ساخته‌اید (مثلاً: تفکیک بتن خالص از پرت سفارش، استناد ردیف ابنیه ۱۴۰۴، نرخ تعدیل فرضی آموزشی و کنترل مغایرت 5D)...',
                   'Document your deliverable scope, base year 1404 references, hypothetical data boundaries, and key reconciliation metrics...'
                 )}
-                className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs sm:text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#D49A42]"
+                className="w-full px-3 py-2 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-xs sm:text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]"
               />
             </div>
 
@@ -711,7 +711,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
                 <button
  type="button"
  onClick={() => handleSaveRoleDraft()}
- className="px-4 py-2 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold cursor-pointer"
+ className="px-4 py-2 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white text-xs font-semibold cursor-pointer"
  >
                   {t('ذخیره یادداشت در مرورگر', 'Save Artifact Notes')}
                 </button>
@@ -721,7 +721,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
  activeRoleArtifact.readyForReview
  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
- : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ : 'border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                   <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
@@ -746,7 +746,7 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
         <div className="lg:col-span-5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-5 space-y-3">
           <div className="space-y-1 pb-2 border-b border-[#647783]/15 dark:border-[#243B4E]">
             <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-white">
-              <ShieldCheck className="w-4 h-4 text-[#D49A42] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#007AFF] shrink-0" />
               <span>
                 {t(
                   'چک‌لیست ۵گانه راستی‌آزمایی و ممیزی پورتفولیو',
@@ -773,11 +773,11 @@ export const ConstructionPortfolioStudio: React.FC<ConstructionPortfolioStudioPr
  className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1 ${
  checked
  ? 'border-emerald-500/40 bg-emerald-500/10'
- : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#122333] hover:border-[#0A6CFF]/60'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#122333] hover:border-[#007AFF]/65'
  }`}
  >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F]">
+                    <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                       {qa.code}
                     </span>
                     <span

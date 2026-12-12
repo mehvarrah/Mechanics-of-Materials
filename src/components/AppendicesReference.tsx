@@ -157,7 +157,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
           <span className="inline-flex flex-wrap items-center gap-x-2">
             <span className="uni-kicker-code" dir="ltr">SI APPENDICES</span>
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
               {uiLang === 'fa' ? 'ضمائم مهندسی و جداول مرجع استاندارد' : 'Engineering Appendices & Standard Reference Tables'}
             </span>
           </span>
@@ -196,7 +196,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
           <section className="uni-panel p-4 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b uni-divider pb-4">
               <div className="flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-[#D49A42]" />
+                <Calculator className="w-4 h-4 text-[#007AFF]" />
                 <h2 className="uni-h2">
                   {langMode === 'en'
                     ? 'Live Beam Deflection & Slope Calculator'
@@ -223,7 +223,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
                 </div>
                 <div
                   dir="ltr"
-                  className="uni-inset p-3 flex flex-col items-center gap-2 overflow-x-auto text-[#173B59] dark:text-[#E1AE5F]"
+                  className="uni-inset p-3 flex flex-col items-center gap-2 overflow-x-auto text-[#173B59] dark:text-[#64B5FF]"
                 >
                   <TextbookMath expr={selectedBeam.maxDeflectionEq} displayMode size="sm" />
                   <TextbookMath expr={selectedBeam.slopeEq} displayMode size="xs" />
@@ -413,7 +413,7 @@ export const AppendicesReference: React.FC<AppendicesReferenceProps> = ({
  setSelectedBeamId(beam.id);
  window.scrollTo({ top: 120, behavior: 'smooth' });
  }}
- className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white shrink-0 cursor-pointer"
+ className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white shrink-0 cursor-pointer"
  >
                       {uiLang === 'fa' ? 'محاسبه عددی' : 'Calculate'}
                     </button>

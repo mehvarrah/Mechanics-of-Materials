@@ -252,7 +252,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
     const epsYMarker = mat.behavior === 'ductile_plateau' ? epsPL * 1.25 : mat.sigmaY_MPa / E_MPa + 0.002;
     const markers = [
       { id: 'PL', eps: epsPL, sig: mat.sigmaPL_MPa, label: 'σ_PL', color: '#0d9488' },
-      { id: 'Y', eps: epsYMarker, sig: mat.sigmaY_MPa, label: 'σ_Y', color: '#d97706' },
+      { id: 'Y', eps: epsYMarker, sig: mat.sigmaY_MPa, label: 'σ_Y', color: '#007AFF' },
       { id: 'U', eps: mat.epsU, sig: mat.sigmaU_MPa, label: 'σ_U', color: '#e11d48' },
       { id: 'F', eps: mat.epsF, sig: mat.sigmaF_MPa, label: 'σ_f', color: '#64748b' },
     ].filter((m) => m.eps <= xMaxPlot * 1.01);
@@ -336,7 +336,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
  disabled={eps <= 0.0001}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 ${
  isUnloaded
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white border-amber-500 font-bold'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white border-amber-500 font-bold'
  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500'
  }`}
  >
@@ -449,9 +449,9 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
                   <path d="M0,0 L6,3 L0,6 Z" className="fill-amber-600 dark:fill-amber-400" />
                 </marker>
                 <linearGradient id="specMetal" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={matId === 'annealed_copper' ? '#d97706' : matId === 'gray_cast_iron' ? '#475569' : '#0f766e'} stopOpacity="0.45" />
-                  <stop offset="50%" stopColor={matId === 'annealed_copper' ? '#fbbf24' : matId === 'gray_cast_iron' ? '#94a3b8' : '#2dd4bf'} stopOpacity="0.22" />
-                  <stop offset="100%" stopColor={matId === 'annealed_copper' ? '#b45309' : matId === 'gray_cast_iron' ? '#334155' : '#0f766e'} stopOpacity="0.5" />
+                  <stop offset="0%" stopColor={matId === 'annealed_copper' ? '#007AFF' : matId === 'gray_cast_iron' ? '#475569' : '#0f766e'} stopOpacity="0.45" />
+                  <stop offset="50%" stopColor={matId === 'annealed_copper' ? '#64B5FF' : matId === 'gray_cast_iron' ? '#94a3b8' : '#2dd4bf'} stopOpacity="0.22" />
+                  <stop offset="100%" stopColor={matId === 'annealed_copper' ? '#0066D6' : matId === 'gray_cast_iron' ? '#334155' : '#0f766e'} stopOpacity="0.5" />
                 </linearGradient>
               </defs>
 
@@ -824,7 +824,7 @@ export const StressStrainLab: React.FC<StressStrainLabProps> = ({ langMode, comp
  onClick={() => jumpToStage(st.id)}
  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
  loadedState.regime === st.id
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold'
  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
  }`}
  >

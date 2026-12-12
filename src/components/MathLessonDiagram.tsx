@@ -55,7 +55,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#173B59" />
           </marker>
           <marker id="mathArrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#D49A42" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#007AFF" />
           </marker>
           <marker id="mathArrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
@@ -93,8 +93,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               strokeWidth="3"
             />
             {/* Key points D10, D30, D60 */}
-            <circle cx="245" cy="186" r="4.5" fill="#D49A42" />
-            <text x="253" y="198" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <circle cx="245" cy="186" r="4.5" fill="#007AFF" />
+            <text x="253" y="198" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               <SvgSymText text="D_10 (10%)" />
             </text>
             <circle cx="356" cy="116" r="4.5" fill="#0F766E" />
@@ -122,17 +122,17 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Horizontal component Fx */}
             <line x1="120" y1="215" x2="430" y2="215" stroke="#0F766E" strokeWidth="2.8" markerEnd="url(#mathArrowTeal)" />
             {/* Vertical component Fy */}
-            <line x1="430" y1="215" x2="430" y2="75" stroke="#D49A42" strokeWidth="2.8" strokeDasharray="6 4" markerEnd="url(#mathArrowGold)" />
+            <line x1="430" y1="215" x2="430" y2="75" stroke="#007AFF" strokeWidth="2.8" strokeDasharray="6 4" markerEnd="url(#mathArrowGold)" />
             {/* Angle arc */}
-            <path d="M 185 215 A 65 65 0 0 0 179 188" fill="none" stroke="#D49A42" strokeWidth="2" />
-            <text x="196" y="205" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[12px] font-bold">θ = 30°</text>
+            <path d="M 185 215 A 65 65 0 0 0 179 188" fill="none" stroke="#007AFF" strokeWidth="2" />
+            <text x="196" y="205" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[12px] font-bold">θ = 30°</text>
             <text x="260" y="130" className="fill-[#173B59] dark:fill-slate-100 text-[12.5px] font-bold">
               F = 100 kN
             </text>
             <text x="275" y="236" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[12px] font-bold">
               <SvgSymText text="F_x = F cos(θ) = 86.6 kN" />
             </text>
-            <text x="445" y="150" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[12px] font-bold">
+            <text x="445" y="150" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[12px] font-bold">
               <SvgSymText text="F_y = F sin(θ) = 50.0 kN" />
             </text>
             <text x="108" y="60" className="fill-slate-500 text-[11px] font-mono">y</text>
@@ -157,9 +157,9 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               0 ≤ ε ≤ 0.002
             </text>
             {/* Function machine */}
-            <line x1="200" y1="120" x2="245" y2="120" stroke="#D49A42" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
+            <line x1="200" y1="120" x2="245" y2="120" stroke="#007AFF" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
             <rect x="250" y="65" width="145" height="110" rx="14" fill="#173B59" />
-            <text x="322" y="103" textAnchor="middle" className="fill-[#E1AE5F] text-[12px] font-bold">
+            <text x="322" y="103" textAnchor="middle" className="fill-[#64B5FF] text-[12px] font-bold">
               {isFa ? 'قاعده تابع (قانون هوک)' : 'Function Rule'}
             </text>
             <text x="322" y="128" textAnchor="middle" className="fill-white text-[14px] font-mono font-bold">
@@ -168,7 +168,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="322" y="152" textAnchor="middle" className="fill-slate-200 text-[10.5px] font-mono">
               E = 200,000 MPa
             </text>
-            <line x1="395" y1="120" x2="440" y2="120" stroke="#D49A42" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
+            <line x1="395" y1="120" x2="440" y2="120" stroke="#007AFF" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
             {/* Output box */}
             <rect x="445" y="75" width="155" height="90" rx="12" fill="#CCFBF1" className="dark:fill-teal-950/60" stroke="#0F766E" strokeWidth="1.5" />
             <text x="522" y="106" textAnchor="middle" className="fill-teal-900 dark:fill-teal-200 text-[12px] font-bold">
@@ -181,7 +181,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               1 MPa = 1000 kN/m²
             </text>
             {/* Unit strip */}
-            <rect x="85" y="200" width="470" height="44" rx="10" fill="#FEF3C7" className="dark:fill-amber-950/40" stroke="#D49A42" strokeWidth="1.2" />
+            <rect x="85" y="200" width="470" height="44" rx="10" fill="#F2F8FF" className="dark:fill-amber-950/40" stroke="#007AFF" strokeWidth="1.2" />
             <text x="320" y="226" textAnchor="middle" className="fill-amber-900 dark:fill-amber-200 text-[11.5px] font-semibold">
               {isFa ? 'کنترل ابعادی: [MPa] × [بی‌بعد] = [MPa] ✓  |  هرگز kN را با N یا m را با mm بدون تبدیل مخلوط نکنید!' : 'Dimensional check: [MPa] × [1] = [MPa] ✓ | Never mix kN/N or m/mm without explicit conversion!'}
             </text>
@@ -198,12 +198,12 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Parabola M(x) */}
             <path d="M 90 220 Q 320 15, 550 220" fill="none" stroke="#173B59" strokeWidth="3" />
             {/* Secant line */}
-            <line x1="170" y1="156" x2="410" y2="116" stroke="#D49A42" strokeWidth="2" strokeDasharray="6 4" />
+            <line x1="170" y1="156" x2="410" y2="116" stroke="#007AFF" strokeWidth="2" strokeDasharray="6 4" />
             {/* Tangent line at x0 */}
             <line x1="125" y1="196" x2="310" y2="68" stroke="#0F766E" strokeWidth="2.5" />
             {/* Points */}
             <circle cx="195" cy="147" r="5" fill="#0F766E" />
-            <circle cx="370" cy="123" r="5" fill="#D49A42" />
+            <circle cx="370" cy="123" r="5" fill="#007AFF" />
             <text x="195" y="134" textAnchor="end" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-bold">P(x₀, M(x₀))</text>
             <text x="378" y="114" className="fill-amber-700 dark:fill-amber-300 text-[11px] font-bold">Q(x₀+Δx)</text>
             <text x="480" y="75" className="fill-teal-700 dark:fill-teal-300 text-[11.5px] font-bold">
@@ -226,7 +226,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <line x1="90" y1="95" x2="550" y2="95" stroke="#64748B" strokeWidth="1.2" />
             <path d="M 110 55 L 530 135" fill="none" stroke="#0F766E" strokeWidth="2.8" />
             <polygon points="110,95 110,55 320,95" fill="#0F766E" fillOpacity="0.14" />
-            <polygon points="320,95 530,95 530,135" fill="#D49A42" fillOpacity="0.16" />
+            <polygon points="320,95 530,95 530,135" fill="#007AFF" fillOpacity="0.16" />
             <circle cx="320" cy="95" r="4.5" fill="#DC2626" />
             <text x="115" y="50" className="fill-teal-700 dark:fill-teal-300 text-[11px] font-bold">V(x) = +20 kN</text>
             <text x="528" y="148" textAnchor="end" className="fill-amber-700 dark:fill-amber-300 text-[11px] font-bold">V(x) = -20 kN</text>
@@ -308,9 +308,9 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <circle cx="185" cy="142" r="42" fill="#FFFFFF" className="dark:fill-[#0B1722]" stroke="#173B59" strokeWidth="2.6" />
             <line x1="90" y1="142" x2="285" y2="142" stroke="#94A3B8" strokeWidth="1.2" />
             <line x1="185" y1="50" x2="185" y2="232" stroke="#94A3B8" strokeWidth="1.2" />
-            <line x1="185" y1="142" x2="245" y2="94" stroke="#D49A42" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
-            <circle cx="245" cy="94" r="4" fill="#D49A42" />
-            <text x="252" y="88" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">(r, θ)</text>
+            <line x1="185" y1="142" x2="245" y2="94" stroke="#007AFF" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
+            <circle cx="245" cy="94" r="4" fill="#007AFF" />
+            <text x="252" y="88" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">(r, θ)</text>
             <text x="185" y="250" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px]">
               x = r cosθ , y = r sinθ
             </text>
@@ -360,9 +360,9 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <path d="M 110 105 C 215 112, 340 116, 495 110" fill="none" stroke="#0F766E" strokeWidth="2.6" markerEnd="url(#mathArrowTeal)" />
             <path d="M 105 170 C 215 178, 340 176, 485 168" fill="none" stroke="#0F766E" strokeWidth="2.6" markerEnd="url(#mathArrowTeal)" />
             {/* +grad h arrow pointing opposite */}
-            <line x1="304" y1="114" x2="232" y2="112" stroke="#D49A42" strokeWidth="3" markerEnd="url(#mathArrowGold)" />
-            <circle cx="304" cy="114" r="4.5" fill="#D49A42" />
-            <text x="245" y="96" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11.5px] font-bold">
+            <line x1="304" y1="114" x2="232" y2="112" stroke="#007AFF" strokeWidth="3" markerEnd="url(#mathArrowGold)" />
+            <circle cx="304" cy="114" r="4.5" fill="#007AFF" />
+            <text x="245" y="96" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11.5px] font-bold">
               +∇h ({isFa ? 'بیشترین افزایش هد' : 'steepest rise'})
             </text>
             <text x="418" y="98" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[11.5px] font-bold">
@@ -379,16 +379,16 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Reference element -> Physical distorted element */}
             <rect x="55" y="85" width="90" height="90" fill="#173B59" fillOpacity="0.12" stroke="#173B59" strokeWidth="2" />
             <text x="100" y="134" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-mono">dξ dη</text>
-            <line x1="155" y1="130" x2="205" y2="130" stroke="#D49A42" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
-            <text x="180" y="118" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">det(J)</text>
+            <line x1="155" y1="130" x2="205" y2="130" stroke="#007AFF" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
+            <text x="180" y="118" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">det(J)</text>
             <polygon points="220,92 315,75 300,180 212,168" fill="#0F766E" fillOpacity="0.16" stroke="#0F766E" strokeWidth="2" />
             <text x="262" y="134" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[11px] font-mono">dx dy = |J|dξdη</text>
 
             {/* Right: Control volume Gauss Divergence */}
             <rect x="415" y="80" width="120" height="100" rx="14" fill="#0284C7" fillOpacity="0.14" stroke="#173B59" strokeWidth="2.2" />
             <line x1="365" y1="130" x2="410" y2="130" stroke="#0F766E" strokeWidth="2.5" markerEnd="url(#mathArrowTeal)" />
-            <line x1="538" y1="130" x2="588" y2="130" stroke="#D49A42" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
-            <line x1="475" y1="78" x2="475" y2="48" stroke="#D49A42" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
+            <line x1="538" y1="130" x2="588" y2="130" stroke="#007AFF" strokeWidth="2.5" markerEnd="url(#mathArrowGold)" />
+            <line x1="475" y1="78" x2="475" y2="48" stroke="#007AFF" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
             <text x="475" y="134" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[12px] font-bold">
               ∭ (∇·F) dV
             </text>
@@ -406,13 +406,13 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Left: 2-spring axial assembly */}
             <rect x="42" y="75" width="12" height="110" fill="#173B59" />
             <polyline points="54,130 72,130 80,115 92,145 104,115 116,145 124,130 142,130" fill="none" stroke="#173B59" strokeWidth="2.4" />
-            <circle cx="152" cy="130" r="12" fill="#D49A42" stroke="#173B59" strokeWidth="2" />
+            <circle cx="152" cy="130" r="12" fill="#007AFF" stroke="#173B59" strokeWidth="2" />
             <text x="152" y="134" textAnchor="middle" fill="#122333" fontSize="11" fontWeight="800">u₁</text>
             <polyline points="164,130 182,130 190,115 202,145 214,115 226,145 234,130 252,130" fill="none" stroke="#0F766E" strokeWidth="2.4" />
             <circle cx="262" cy="130" r="12" fill="#0F766E" stroke="#173B59" strokeWidth="2" />
             <text x="262" y="134" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800">u₂</text>
-            <line x1="274" y1="130" x2="316" y2="130" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
-            <text x="298" y="116" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">F₂</text>
+            <line x1="274" y1="130" x2="316" y2="130" stroke="#007AFF" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+            <text x="298" y="116" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">F₂</text>
             <text x="98" y="102" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-300 text-[11px] font-mono">k₁</text>
             <text x="208" y="102" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[11px] font-mono">k₂</text>
             <text x="175" y="210" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-mono">
@@ -422,8 +422,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Right: Unit square -> parallelogram area |det(A)| */}
             <rect x="375" y="115" width="60" height="60" fill="#94A3B8" fillOpacity="0.2" stroke="#64748B" strokeDasharray="4 3" strokeWidth="1.5" />
             <text x="405" y="150" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10.5px]">Area = 1</text>
-            <line x1="444" y1="145" x2="480" y2="145" stroke="#D49A42" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
-            <text x="462" y="135" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">A</text>
+            <line x1="444" y1="145" x2="480" y2="145" stroke="#007AFF" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
+            <text x="462" y="135" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">A</text>
             <polygon points="495,175 568,162 595,95 522,108" fill="#173B59" fillOpacity="0.18" stroke="#173B59" strokeWidth="2.2" />
             <text x="546" y="140" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-bold">
               Area = |det A|
@@ -457,8 +457,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               {isFa ? 'مکانیزم / کمبود تکیه‌گاه (رتبه ناقص)' : 'Mechanism / Rigid-Body Mode (Rank Deficient)'}
             </text>
             <polygon points="400,180 435,105 550,105 515,180" fill="none" stroke="#E11D48" strokeWidth="2.6" strokeDasharray="5 3" />
-            <line x1="490" y1="95" x2="545" y2="95" stroke="#D49A42" strokeWidth="2.6" markerEnd="url(#mathArrowGold)" />
-            <text x="515" y="88" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-bold">u ∈ Null(K)</text>
+            <line x1="490" y1="95" x2="545" y2="95" stroke="#007AFF" strokeWidth="2.6" markerEnd="url(#mathArrowGold)" />
+            <text x="515" y="88" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10.5px] font-bold">u ∈ Null(K)</text>
             <text x="475" y="214" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[11px] font-mono">
               K u = 0 (u ≠ 0) · det(K) = 0
             </text>
@@ -474,8 +474,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <line x1="80" y1="215" x2="180" y2="215" stroke="#173B59" strokeWidth="3" />
             <line x1="130" y1="65" x2="130" y2="215" stroke="#94A3B8" strokeDasharray="4 4" strokeWidth="1.3" />
             <polyline points="130,215 156,145 174,78" fill="none" stroke="#173B59" strokeWidth="3" />
-            <circle cx="156" cy="145" r="5" fill="#D49A42" />
-            <circle cx="174" cy="78" r="5" fill="#D49A42" />
+            <circle cx="156" cy="145" r="5" fill="#007AFF" />
+            <circle cx="174" cy="78" r="5" fill="#007AFF" />
             <text x="130" y="238" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">
               Mode 1 (φ₁ = [0.618, 1]ᵀ)
             </text>
@@ -493,12 +493,12 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Right: Principal Stress Orthogonal Eigenvectors */}
             <g transform="translate(505,138) rotate(-25)">
               <rect x="-34" y="-34" width="68" height="68" fill="#173B59" fillOpacity="0.12" stroke="#173B59" strokeWidth="2" />
-              <line x1="36" y1="0" x2="72" y2="0" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
-              <line x1="-36" y1="0" x2="-72" y2="0" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+              <line x1="36" y1="0" x2="72" y2="0" stroke="#007AFF" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+              <line x1="-36" y1="0" x2="-72" y2="0" stroke="#007AFF" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
               <line x1="0" y1="-36" x2="0" y2="-66" stroke="#0F766E" strokeWidth="2.4" markerEnd="url(#mathArrowTeal)" />
               <line x1="0" y1="36" x2="0" y2="66" stroke="#0F766E" strokeWidth="2.4" markerEnd="url(#mathArrowTeal)" />
             </g>
-            <text x="505" y="238" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11.5px] font-bold">
+            <text x="505" y="238" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11.5px] font-bold">
               σ₁ ⊥ σ₂ (v₁·v₂ = 0)
             </text>
           </>
@@ -512,11 +512,11 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Left: Orthogonal projection onto Col(A) */}
             <polygon points="45,195 190,145 305,185 160,235" fill="#173B59" fillOpacity="0.12" stroke="#173B59" strokeWidth="1.8" />
             <text x="242" y="196" className="fill-[#173B59] dark:fill-slate-200 text-[11px] font-bold">Col(A)</text>
-            <line x1="120" y1="190" x2="215" y2="75" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+            <line x1="120" y1="190" x2="215" y2="75" stroke="#007AFF" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
             <line x1="120" y1="190" x2="215" y2="178" stroke="#0F766E" strokeWidth="2.8" markerEnd="url(#mathArrowTeal)" />
             <line x1="215" y1="178" x2="215" y2="78" stroke="#E11D48" strokeWidth="2" strokeDasharray="4 3" />
             <rect x="205" y="168" width="10" height="10" fill="none" stroke="#E11D48" strokeWidth="1.4" />
-            <text x="155" y="118" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[12px] font-bold">b</text>
+            <text x="155" y="118" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[12px] font-bold">b</text>
             <text x="172" y="205" className="fill-teal-700 dark:fill-teal-300 text-[11.5px] font-bold">p = Ax̂</text>
             <text x="234" y="128" className="fill-rose-600 dark:fill-rose-400 text-[11px] font-bold">e ⊥ Col(A)</text>
 
@@ -526,8 +526,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="442" y="126" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[15px] font-bold">=</text>
             <polygon points="460,90 460,150 520,150" fill="#0F766E" fillOpacity="0.22" stroke="#0F766E" strokeWidth="2" />
             <text x="480" y="138" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[12px] font-bold">L</text>
-            <polygon points="535,90 595,90 595,150" fill="#D49A42" fillOpacity="0.25" stroke="#D49A42" strokeWidth="2" />
-            <text x="576" y="112" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[12px] font-bold">U</text>
+            <polygon points="535,90 595,90 595,150" fill="#007AFF" fillOpacity="0.25" stroke="#007AFF" strokeWidth="2" />
+            <text x="576" y="112" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[12px] font-bold">U</text>
             <text x="480" y="185" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
               Ly = b → Ux = y
             </text>
@@ -544,8 +544,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <line x1="65" y1="225" x2="585" y2="225" stroke="#64748B" strokeWidth="1.6" />
             <line x1="65" y1="45" x2="65" y2="225" stroke="#64748B" strokeWidth="1.6" />
-            <line x1="65" y1="130" x2="585" y2="130" stroke="#D49A42" strokeWidth="1.8" strokeDasharray="6 4" />
-            <text x="580" y="122" textAnchor="end" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <line x1="65" y1="130" x2="585" y2="130" stroke="#007AFF" strokeWidth="1.8" strokeDasharray="6 4" />
+            <text x="580" y="122" textAnchor="end" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'تراز تعادل y∞ = q/k' : 'Steady State y∞ = q/k'}
             </text>
             {/* Decay curve from above */}
@@ -559,7 +559,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               <g key={tx}>
                 <line x1={tx - 8} y1="74" x2={tx + 8} y2="84" stroke="#94A3B8" strokeWidth="1.5" />
                 <line x1={tx - 8} y1="186" x2={tx + 8} y2="176" stroke="#94A3B8" strokeWidth="1.5" />
-                <line x1={tx - 8} y1="130" x2={tx + 8} y2="130" stroke="#D49A42" strokeWidth="1.5" />
+                <line x1={tx - 8} y1="130" x2={tx + 8} y2="130" stroke="#007AFF" strokeWidth="1.5" />
               </g>
             ))}
             <text x="325" y="250" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
@@ -578,7 +578,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Underdamped oscillating curve */}
             <path d="M 65 65 Q 115 215, 165 145 T 265 145 T 365 145 T 465 145 T 565 145" fill="none" stroke="#173B59" strokeWidth="2.8" />
             {/* Decay envelope */}
-            <path d="M 65 65 Q 200 112, 565 142" fill="none" stroke="#D49A42" strokeWidth="1.5" strokeDasharray="5 4" />
+            <path d="M 65 65 Q 200 112, 565 142" fill="none" stroke="#007AFF" strokeWidth="1.5" strokeDasharray="5 4" />
             {/* Critically damped */}
             <path d="M 65 65 C 125 68, 175 138, 320 144 L 565 145" fill="none" stroke="#0F766E" strokeWidth="2.6" />
             {/* Overdamped */}
@@ -609,13 +609,13 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               {isFa ? 'کمانش اویلر (BVP با مقادیر ویژه)' : 'Euler Buckling (BVP Eigenvalues)'}
             </text>
             <line x1="125" y1="88" x2="125" y2="205" stroke="#94A3B8" strokeDasharray="4 4" strokeWidth="1.4" />
-            <path d="M 125 88 Q 185 146, 125 205" fill="none" stroke="#D49A42" strokeWidth="3" />
+            <path d="M 125 88 Q 185 146, 125 205" fill="none" stroke="#007AFF" strokeWidth="3" />
             <circle cx="125" cy="88" r="4" fill="#173B59" />
             <circle cx="125" cy="205" r="4" fill="#173B59" />
             <text x="225" y="135" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10.5px] font-mono">
               EI y″ + P y = 0
             </text>
-            <text x="225" y="155" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-mono font-bold">
+            <text x="225" y="155" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10.5px] font-mono font-bold">
               P_cr = π²EI / (KL)²
             </text>
             <text x="167" y="226" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
@@ -629,7 +629,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <rect x="355" y="92" width="100" height="44" rx="8" fill="#FFFFFF" stroke="#173B59" strokeWidth="1.5" />
             <text x="405" y="118" textAnchor="middle" className="fill-[#173B59] text-[11px] font-bold">ODE: y(t)</text>
-            <line x1="457" y1="114" x2="490" y2="114" stroke="#D49A42" strokeWidth="2.4" markerEnd="url(#mathArrowGold)" />
+            <line x1="457" y1="114" x2="490" y2="114" stroke="#007AFF" strokeWidth="2.4" markerEnd="url(#mathArrowGold)" />
             <rect x="494" y="92" width="96" height="44" rx="8" fill="#FFFFFF" stroke="#0F766E" strokeWidth="1.5" />
             <text x="542" y="118" textAnchor="middle" className="fill-teal-800 text-[11px] font-bold">Y(s) = H(s)F(s)</text>
             <text x="470" y="172" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-mono">
@@ -655,7 +655,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="285" y="143" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[10.5px] font-bold">Re(z)</text>
             <text x="182" y="60" className="fill-slate-600 dark:fill-slate-300 text-[10.5px] font-bold">Im(z)</text>
             <text x="236" y="98" className="fill-[#173B59] dark:fill-white text-[11.5px] font-bold">z = r e^(iθ)</text>
-            <text x="200" y="142" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-bold">θ</text>
+            <text x="200" y="142" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10.5px] font-bold">θ</text>
             <text x="175" y="252" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px] font-mono">
               e^(iθ) = cos θ + i sin θ
             </text>
@@ -671,7 +671,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="467" y="156" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[11px]">
               {isFa ? 'اندازه |H(ω)| = دامنه پاسخ پایدار' : 'Magnitude |H(ω)| = Steady amplitude'}
             </text>
-            <text x="467" y="182" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px]">
+            <text x="467" y="182" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px]">
               {isFa ? 'زاویه arg H(ω) = تأخیر فاز نسبت به بار' : 'Angle arg H(ω) = Phase lag behind load'}
             </text>
           </>
@@ -694,8 +694,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
 
             {/* Arrow */}
-            <line x1="296" y1="138" x2="342" y2="138" stroke="#D49A42" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
-            <text x="319" y="126" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">FFT</text>
+            <line x1="296" y1="138" x2="342" y2="138" stroke="#007AFF" strokeWidth="2.8" markerEnd="url(#mathArrowGold)" />
+            <text x="319" y="126" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">FFT</text>
 
             {/* Right: Frequency spectrum */}
             <rect x="350" y="52" width="255" height="175" rx="10" fill="#0F766E" fillOpacity="0.06" stroke="#0F766E" strokeWidth="1.5" />
@@ -719,10 +719,10 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
                 width="16"
                 height={bar.h}
                 rx="2"
-                fill={idx === 2 ? '#D49A42' : '#0F766E'}
+                fill={idx === 2 ? '#007AFF' : '#0F766E'}
               />
             ))}
-            <text x="452" y="86" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10px] font-bold">
+            <text x="452" y="86" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10px] font-bold">
               {isFa ? 'فرکانس غالب ω_dom' : 'Dominant ω_dom'}
             </text>
             <text x="477" y="214" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
@@ -745,7 +745,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               ∂u/∂t = c_v ∂²u/∂z²
             </text>
             <path d="M 48 195 Q 119 125, 190 195" fill="none" stroke="#173B59" strokeWidth="2.4" />
-            <path d="M 48 195 Q 119 158, 190 195" fill="none" stroke="#D49A42" strokeWidth="2" strokeDasharray="4 3" />
+            <path d="M 48 195 Q 119 158, 190 195" fill="none" stroke="#007AFF" strokeWidth="2" strokeDasharray="4 3" />
             <text x="119" y="224" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
               {isFa ? 'تحکیم ترزاقی / گرمای بتن' : 'Terzaghi / Mass Concrete'}
             </text>
@@ -764,8 +764,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
 
             {/* Box 3: Elliptic (Laplace) */}
-            <rect x="428" y="54" width="186" height="186" rx="10" fill="#D49A42" fillOpacity="0.10" stroke="#D49A42" strokeWidth="1.6" />
-            <text x="521" y="76" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11.5px] font-bold">
+            <rect x="428" y="54" width="186" height="186" rx="10" fill="#007AFF" fillOpacity="0.10" stroke="#007AFF" strokeWidth="1.6" />
+            <text x="521" y="76" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11.5px] font-bold">
               {isFa ? '۳. بیضوی (لاپلاس/نشت)' : '3. Elliptic (Laplace)'}
             </text>
             <text x="521" y="102" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[11px] font-mono font-bold">
@@ -773,7 +773,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <path d="M 455 135 Q 521 205, 587 135" fill="none" stroke="#173B59" strokeWidth="2" />
             <path d="M 472 135 Q 521 182, 570 135" fill="none" stroke="#173B59" strokeWidth="2" />
-            <line x1="521" y1="125" x2="521" y2="195" stroke="#D49A42" strokeWidth="1.8" strokeDasharray="3 3" />
+            <line x1="521" y1="125" x2="521" y2="195" stroke="#007AFF" strokeWidth="1.8" strokeDasharray="3 3" />
             <text x="521" y="224" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
               {isFa ? 'شبکه جریان نشت زیر سد' : 'Steady Dam Seepage'}
             </text>
@@ -793,27 +793,27 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <line x1="54" y1="212" x2="296" y2="212" stroke="#64748B" strokeWidth="1.3" />
             <line x1="54" y1="78" x2="54" y2="212" stroke="#64748B" strokeWidth="1.3" />
             <path d="M 74 96 L 166 190 L 280 94" fill="none" stroke="#0F766E" strokeWidth="2.6" />
-            <line x1="166" y1="84" x2="166" y2="212" stroke="#D49A42" strokeWidth="1.5" strokeDasharray="4 3" />
-            <circle cx="166" cy="190" r="4.5" fill="#D49A42" />
+            <line x1="166" y1="84" x2="166" y2="212" stroke="#007AFF" strokeWidth="1.5" strokeDasharray="4 3" />
+            <circle cx="166" cy="190" r="4.5" fill="#007AFF" />
             <text x="108" y="114" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[9.5px] font-bold">
               {isFa ? 'غالبیت گردکردن' : 'Round-off'}
             </text>
             <text x="235" y="114" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[9.5px] font-bold">
               {isFa ? 'غالبیت برش' : 'Truncation'}
             </text>
-            <text x="166" y="229" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">
+            <text x="166" y="229" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10px] font-mono font-bold">
               h* (optimal)
             </text>
 
             {/* Right: Ill-conditioned 2-spring system */}
-            <rect x="332" y="42" width="284" height="205" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.4" />
-            <text x="474" y="62" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <rect x="332" y="42" width="284" height="205" rx="10" fill="#007AFF" fillOpacity="0.08" stroke="#007AFF" strokeWidth="1.4" />
+            <text x="474" y="62" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'بدشرطی در سازه: نسبت سختی k₁/k₂ = 10⁶' : 'Ill-Conditioned Structure: k₁/k₂ = 10⁶'}
             </text>
             <rect x="352" y="102" width="16" height="52" fill="#475569" rx="2" />
             <rect x="368" y="116" width="84" height="24" rx="4" fill="#173B59" />
             <text x="410" y="132" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">k₁ = 10⁸</text>
-            <circle cx="462" cy="128" r="7" fill="#D49A42" />
+            <circle cx="462" cy="128" r="7" fill="#007AFF" />
             <path d="M 469 128 L 484 118 L 498 138 L 512 118 L 526 138 L 540 128" fill="none" stroke="#0F766E" strokeWidth="2.2" />
             <circle cx="546" cy="128" r="7" fill="#0F766E" />
             <text x="505" y="156" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[10px] font-mono font-bold">k₂ = 10²</text>
@@ -839,8 +839,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <line x1="44" y1="186" x2="296" y2="186" stroke="#64748B" strokeWidth="1.4" />
             <path d="M 60 218 Q 165 182, 272 78" fill="none" stroke="#173B59" strokeWidth="2.4" />
             {/* Tangent from x0 */}
-            <line x1="252" y1="98" x2="184" y2="186" stroke="#D49A42" strokeWidth="2" strokeDasharray="4 2" />
-            <circle cx="252" cy="98" r="4" fill="#D49A42" />
+            <line x1="252" y1="98" x2="184" y2="186" stroke="#007AFF" strokeWidth="2" strokeDasharray="4 2" />
+            <circle cx="252" cy="98" r="4" fill="#007AFF" />
             <circle cx="184" cy="186" r="4" fill="#0F766E" />
             <circle cx="132" cy="186" r="4.5" fill="#DC2626" />
             <text x="252" y="204" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">x₀</text>
@@ -857,12 +857,12 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <line x1="354" y1="190" x2="594" y2="190" stroke="#64748B" strokeWidth="1.4" />
             <path d="M 366 190 L 366 140 Q 473 72, 580 132 L 580 190 Z" fill="#0F766E" fillOpacity="0.16" stroke="#0F766E" strokeWidth="2" />
-            <line x1="428" y1="110" x2="428" y2="190" stroke="#D49A42" strokeWidth="2" strokeDasharray="3 3" />
-            <line x1="518" y1="108" x2="518" y2="190" stroke="#D49A42" strokeWidth="2" strokeDasharray="3 3" />
-            <circle cx="428" cy="110" r="4.5" fill="#D49A42" />
-            <circle cx="518" cy="108" r="4.5" fill="#D49A42" />
-            <text x="428" y="206" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[9.5px] font-mono">ξ₁=-1/√3</text>
-            <text x="518" y="206" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[9.5px] font-mono">ξ₂=+1/√3</text>
+            <line x1="428" y1="110" x2="428" y2="190" stroke="#007AFF" strokeWidth="2" strokeDasharray="3 3" />
+            <line x1="518" y1="108" x2="518" y2="190" stroke="#007AFF" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="428" cy="110" r="4.5" fill="#007AFF" />
+            <circle cx="518" cy="108" r="4.5" fill="#007AFF" />
+            <text x="428" y="206" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9.5px] font-mono">ξ₁=-1/√3</text>
+            <text x="518" y="206" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9.5px] font-mono">ξ₂=+1/√3</text>
             <text x="473" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
               ∫ f(ξ)dξ ≈ Σ wᵢ f(ξᵢ)
             </text>
@@ -899,7 +899,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <line x1="413" y1="142" x2="533" y2="142" stroke="#173B59" strokeWidth="2" />
             <line x1="473" y1="88" x2="473" y2="196" stroke="#173B59" strokeWidth="2" />
-            <circle cx="473" cy="142" r="10" fill="#D49A42" />
+            <circle cx="473" cy="142" r="10" fill="#007AFF" />
             <circle cx="413" cy="142" r="7" fill="#0F766E" />
             <circle cx="533" cy="142" r="7" fill="#0F766E" />
             <circle cx="473" cy="88" r="7" fill="#0F766E" />
@@ -909,7 +909,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="566" y="146" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i+1,j</text>
             <text x="473" y="76" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i,j+1</text>
             <text x="473" y="213" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">i,j-1</text>
-            <text x="473" y="234" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">
+            <text x="473" y="234" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[10px] font-mono font-bold">
               hᵢ,ⱼ = ¼(hᵢ₊₁,ⱼ + hᵢ₋₁,ⱼ + hᵢ,ⱼ₊₁ + hᵢ,ⱼ₋₁)
             </text>
           </>
@@ -923,7 +923,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {[
               { x: 30, titleFa: '۱. حل دستی و تخمین', titleEn: '1. Hand Check', subFa: 'تعادل، ابعاد، مرتبه بزرگی', subEn: 'Equilibrium & units', color: '#173B59' },
               { x: 180, titleFa: '۲. صفحه‌گسترده', titleEn: '2. Spreadsheet', subFa: 'جدول طراحی تکراری', subEn: 'Tabular checks', color: '#0F766E' },
-              { x: 330, titleFa: '۳. اسکریپت علمی', titleEn: '3. Octave / Python', subFa: 'ماتریس، ODE، داده', subEn: 'Matrices, ODE, stats', color: '#B45309' },
+              { x: 330, titleFa: '۳. اسکریپت علمی', titleEn: '3. Octave / Python', subFa: 'ماتریس، ODE، داده', subEn: 'Matrices, ODE, stats', color: '#0066D6' },
               { x: 480, titleFa: '۴. نرم‌افزار FEM', titleEn: '4. Commercial FEM', subFa: 'مدل سه‌بعدی کامل', subEn: 'Full 3D models', color: '#475569' },
             ].map((b, i) => (
               <g key={i}>
@@ -935,12 +935,12 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
                   {isFa ? b.subFa : b.subEn}
                 </text>
                 {i < 3 && (
-                  <line x1={b.x + 132} y1={117} x2={b.x + 150} y2={117} stroke="#D49A42" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
+                  <line x1={b.x + 132} y1={117} x2={b.x + 150} y2={117} stroke="#007AFF" strokeWidth="2.2" markerEnd="url(#mathArrowGold)" />
                 )}
               </g>
             ))}
             <rect x="64" y="196" width="512" height="44" rx="8" fill="#173B59" fillOpacity="0.06" stroke="#173B59" strokeWidth="1.2" strokeDasharray="4 3" />
-            <text x="320" y="222" textAnchor="middle" className="fill-[#173B59] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <text x="320" y="222" textAnchor="middle" className="fill-[#173B59] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa
                 ? 'اصل طلایی: ابزار پیچیده‌تر هرگز جایگزین کنترل دستی، تحلیل ابعادی و آزمون حالت مرزی نیست!'
                 : 'Golden Rule: Complex solvers never replace hand checks, unit audits & benchmark verification!'}
@@ -979,13 +979,13 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="474" y="122" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px]">
               {isFa ? 'حل ODE/بهینه‌سازی، جبر نمادین و داده آزمایشگاهی' : 'ODE/optimization, symbolic checks & lab data'}
             </text>
-            <text x="474" y="144" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10px] font-semibold">
+            <text x="474" y="144" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10px] font-semibold">
               {isFa ? 'مناسب دفترچه‌های محاسباتی بازتولیدپذیر' : 'Ideal for reproducible calculation notebooks'}
             </text>
 
             {/* Bottom verification bar */}
-            <rect x="28" y="182" width="584" height="62" rx="10" fill="#D49A42" fillOpacity="0.10" stroke="#D49A42" strokeWidth="1.5" />
-            <text x="320" y="204" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <rect x="28" y="182" width="584" height="62" rx="10" fill="#007AFF" fillOpacity="0.10" stroke="#007AFF" strokeWidth="1.5" />
+            <text x="320" y="204" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'چهار قفل بازتولیدپذیری و کنترل خطای کد مهندسی' : 'Four Pillars of Reproducible Engineering Code QA'}
             </text>
             <text x="320" y="228" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10.5px]">
@@ -1008,8 +1008,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <line x1="36" y1="188" x2="196" y2="188" stroke="#64748B" strokeWidth="1.2" />
             <path d="M 42 186 C 68 184, 88 86, 116 86 C 144 86, 164 184, 190 186" fill="#173B59" fillOpacity="0.14" stroke="#173B59" strokeWidth="2.2" />
-            <line x1="88" y1="112" x2="88" y2="188" stroke="#D49A42" strokeWidth="1.8" strokeDasharray="3 2" />
-            <text x="88" y="206" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[9.5px] font-mono font-bold">
+            <line x1="88" y1="112" x2="88" y2="188" stroke="#007AFF" strokeWidth="1.8" strokeDasharray="3 2" />
+            <text x="88" y="206" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9.5px] font-mono font-bold">
               5% (f′c)
             </text>
             <text x="116" y="228" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px]">
@@ -1031,7 +1031,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               { x: 358, h: 44 },
               { x: 378, h: 22 },
             ].map((b, i) => (
-              <rect key={i} x={b.x - 6} y={188 - b.h} width="12" height={b.h} rx="2" fill={i === 3 ? '#D49A42' : '#0F766E'} />
+              <rect key={i} x={b.x - 6} y={188 - b.h} width="12" height={b.h} rx="2" fill={i === 3 ? '#007AFF' : '#0F766E'} />
             ))}
             <text x="320" y="206" textAnchor="middle" className="fill-teal-800 dark:fill-teal-300 text-[9.5px] font-mono font-bold">
               P(k) = λ^k e^(-λ) / k!
@@ -1041,12 +1041,12 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
 
             {/* Panel 3: Gumbel Extreme Value */}
-            <rect x="430" y="42" width="188" height="202" rx="10" fill="#D49A42" fillOpacity="0.09" stroke="#D49A42" strokeWidth="1.4" />
-            <text x="524" y="62" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <rect x="430" y="42" width="188" height="202" rx="10" fill="#007AFF" fillOpacity="0.09" stroke="#007AFF" strokeWidth="1.4" />
+            <text x="524" y="62" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'گامبل (مقادیر حدی)' : 'Gumbel (Extreme Value)'}
             </text>
             <line x1="444" y1="188" x2="604" y2="188" stroke="#64748B" strokeWidth="1.2" />
-            <path d="M 450 186 C 464 184, 474 90, 494 90 C 516 90, 540 166, 600 184" fill="#D49A42" fillOpacity="0.22" stroke="#B45309" strokeWidth="2.2" />
+            <path d="M 450 186 C 464 184, 474 90, 494 90 C 516 90, 540 166, 600 184" fill="#007AFF" fillOpacity="0.22" stroke="#0066D6" strokeWidth="2.2" />
             <line x1="566" y1="145" x2="566" y2="188" stroke="#DC2626" strokeWidth="1.8" strokeDasharray="3 2" />
             <text x="566" y="206" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-mono font-bold">
               Q₁₀₀ (T=100yr)
@@ -1077,7 +1077,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               { y: 182, hw: 22, label: 'n = 144' },
             ].map((row, idx) => (
               <g key={idx}>
-                <line x1={167 - row.hw} y1={row.y} x2={167 + row.hw} y2={row.y} stroke="#D49A42" strokeWidth="4" strokeLinecap="round" />
+                <line x1={167 - row.hw} y1={row.y} x2={167 + row.hw} y2={row.y} stroke="#007AFF" strokeWidth="4" strokeLinecap="round" />
                 <circle cx="167" cy={row.y} r="4" fill="#173B59" />
                 <text x="50" y={row.y + 4} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[9.5px] font-mono font-bold">
                   {row.label}
@@ -1086,8 +1086,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             ))}
 
             {/* Right: OLS Regression + Residuals */}
-            <rect x="330" y="42" width="286" height="202" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.4" />
-            <text x="473" y="62" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <rect x="330" y="42" width="286" height="202" rx="10" fill="#007AFF" fillOpacity="0.08" stroke="#007AFF" strokeWidth="1.4" />
+            <text x="473" y="62" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'رگرسیون کمترین مربعات: τ_f = c + σ_n tan(φ)' : 'OLS Fit: τ_f = c + σ_n tan(φ)'}
             </text>
             <line x1="358" y1="205" x2="594" y2="205" stroke="#64748B" strokeWidth="1.3" />
@@ -1102,7 +1102,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             ].map((pt, i) => (
               <g key={i}>
                 <line x1={pt.x} y1={pt.y} x2={pt.x} y2={pt.yhat} stroke="#DC2626" strokeWidth="1.6" strokeDasharray="2.5 2" />
-                <circle cx={pt.x} cy={pt.y} r="4.5" fill="#D49A42" stroke="#FFFFFF" strokeWidth="1.2" />
+                <circle cx={pt.x} cy={pt.y} r="4.5" fill="#007AFF" stroke="#FFFFFF" strokeWidth="1.2" />
               </g>
             ))}
             <text x="473" y="226" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10px] font-mono">
@@ -1123,10 +1123,10 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <line x1="40" y1="196" x2="296" y2="196" stroke="#64748B" strokeWidth="1.3" />
             {/* S bell */}
-            <path d="M 46 195 C 74 192, 92 94, 122 94 C 152 94, 170 192, 198 195" fill="#D49A42" fillOpacity="0.22" stroke="#D49A42" strokeWidth="2.2" />
+            <path d="M 46 195 C 74 192, 92 94, 122 94 C 152 94, 170 192, 198 195" fill="#007AFF" fillOpacity="0.22" stroke="#007AFF" strokeWidth="2.2" />
             {/* R bell */}
             <path d="M 134 195 C 162 192, 182 94, 212 94 C 242 94, 260 192, 288 195" fill="#173B59" fillOpacity="0.20" stroke="#173B59" strokeWidth="2.2" />
-            <text x="115" y="88" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-bold">S</text>
+            <text x="115" y="88" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10.5px] font-bold">S</text>
             <text x="218" y="88" textAnchor="middle" className="fill-[#173B59] dark:fill-sky-300 text-[10.5px] font-bold">R</text>
             <text x="166" y="182" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
               {isFa ? 'تداخل (R < S)' : 'Overlap'}
@@ -1150,8 +1150,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Mean M line */}
             <line x1="488" y1="84" x2="488" y2="196" stroke="#173B59" strokeWidth="1.5" strokeDasharray="3 3" />
             {/* Beta arrow */}
-            <line x1="414" y1="126" x2="486" y2="126" stroke="#D49A42" strokeWidth="2.2" />
-            <text x="450" y="118" textAnchor="middle" className="fill-[#B45309] dark:fill-[#E1AE5F] text-[10.5px] font-mono font-bold">
+            <line x1="414" y1="126" x2="486" y2="126" stroke="#007AFF" strokeWidth="2.2" />
+            <text x="450" y="118" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10.5px] font-mono font-bold">
               β·σ_M
             </text>
             <text x="386" y="182" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-bold">P_f</text>
@@ -1177,7 +1177,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Feasible region polygon */}
             <polygon points="56,220 220,220 250,152 178,98 56,120" fill="#173B59" fillOpacity="0.22" stroke="#173B59" strokeWidth="2" />
             {/* Constraint lines */}
-            <line x1="56" y1="120" x2="322" y2="74" stroke="#D49A42" strokeWidth="1.6" strokeDasharray="5 3" />
+            <line x1="56" y1="120" x2="322" y2="74" stroke="#007AFF" strokeWidth="1.6" strokeDasharray="5 3" />
             <line x1="130" y1="62" x2="292" y2="184" stroke="#0F766E" strokeWidth="1.6" strokeDasharray="5 3" />
             <line x1="210" y1="234" x2="285" y2="72" stroke="#64748B" strokeWidth="1.5" strokeDasharray="4 3" />
             {/* Iso-objective line at optimal corner (178, 98) */}
@@ -1189,7 +1189,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
               [250, 152],
               [56, 120],
             ].map(([vx, vy], i) => (
-              <circle key={i} cx={vx} cy={vy} r="4" fill="#D49A42" stroke="#FFFFFF" strokeWidth="1.2" />
+              <circle key={i} cx={vx} cy={vy} r="4" fill="#007AFF" stroke="#FFFFFF" strokeWidth="1.2" />
             ))}
             <circle cx="178" cy="98" r="6" fill="#10B981" stroke="#FFFFFF" strokeWidth="2" />
             <text x="190" y="90" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-bold">
@@ -1202,8 +1202,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="46" y="64" textAnchor="end" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">x₂</text>
 
             {/* Right Panel: Simplex Concept & Sensitivity */}
-            <rect x="372" y="40" width="248" height="212" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.3" />
-            <text x="496" y="64" textAnchor="middle" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <rect x="372" y="40" width="248" height="212" rx="10" fill="#007AFF" fillOpacity="0.08" stroke="#007AFF" strokeWidth="1.3" />
+            <text x="496" y="64" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'منطق سیمپلکس و قیمت سایه' : 'Simplex Logic & Shadow Price'}
             </text>
             <text x="496" y="92" textAnchor="middle" className="fill-[#173B59] dark:fill-white text-[10.5px] font-mono">
@@ -1212,7 +1212,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <text x="496" y="114" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
               A·x ≤ b,   x ≥ 0
             </text>
-            <line x1="392" y1="130" x2="600" y2="130" stroke="#D49A42" strokeOpacity="0.4" strokeWidth="1" />
+            <line x1="392" y1="130" x2="600" y2="130" stroke="#007AFF" strokeOpacity="0.4" strokeWidth="1" />
             <text x="496" y="152" textAnchor="middle" className="fill-[#173B59] dark:fill-slate-200 text-[10px]">
               {isFa ? '۱. بهینه سراسری همیشه در یک رأس است' : '1. Optimum always lies on a vertex'}
             </text>
@@ -1242,12 +1242,12 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
             <ellipse cx="172" cy="154" rx="108" ry="62" fill="none" stroke="#6BA0C7" strokeWidth="1.2" opacity="0.55" />
             <ellipse cx="172" cy="154" rx="72" ry="40" fill="none" stroke="#6BA0C7" strokeWidth="1.4" opacity="0.75" />
-            <ellipse cx="172" cy="154" rx="36" ry="20" fill="#D49A42" fillOpacity="0.14" stroke="#D49A42" strokeWidth="1.6" />
+            <ellipse cx="172" cy="154" rx="36" ry="20" fill="#007AFF" fillOpacity="0.14" stroke="#007AFF" strokeWidth="1.6" />
             {/* Zig-zag descent trajectory */}
             <polyline
               points="74,116 112,182 138,136 156,164 166,149 172,154"
               fill="none"
-              stroke="#D49A42"
+              stroke="#007AFF"
               strokeWidth="2.4"
             />
             <circle cx="74" cy="116" r="4.5" fill="#173B59" stroke="#FFFFFF" strokeWidth="1.5" />
@@ -1299,13 +1299,13 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <polygon points="116,126 148,96 228,96 196,126" fill="#2A6391" fillOpacity="0.22" stroke="#173B59" strokeWidth="1.8" />
             <polygon points="196,126 228,96 228,168 196,198" fill="#0F273B" fillOpacity="0.22" stroke="#173B59" strokeWidth="1.8" />
             {/* Normal stress arrows */}
-            <line x1="172" y1="110" x2="172" y2="74" stroke="#D49A42" strokeWidth="2.4" />
-            <polygon points="172,70 167,79 177,79" fill="#D49A42" />
-            <text x="184" y="82" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">σ₂₂</text>
+            <line x1="172" y1="110" x2="172" y2="74" stroke="#007AFF" strokeWidth="2.4" />
+            <polygon points="172,70 167,79 177,79" fill="#007AFF" />
+            <text x="184" y="82" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10px] font-mono font-bold">σ₂₂</text>
 
-            <line x1="212" y1="148" x2="256" y2="148" stroke="#D49A42" strokeWidth="2.4" />
-            <polygon points="260,148 251,143 251,153" fill="#D49A42" />
-            <text x="266" y="152" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">σ₁₁</text>
+            <line x1="212" y1="148" x2="256" y2="148" stroke="#007AFF" strokeWidth="2.4" />
+            <polygon points="260,148 251,143 251,153" fill="#007AFF" />
+            <text x="266" y="152" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10px] font-mono font-bold">σ₁₁</text>
 
             {/* Shear arrows */}
             <line x1="212" y1="138" x2="212" y2="108" stroke="#0F766E" strokeWidth="2" />
@@ -1316,8 +1316,8 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             </text>
 
             {/* Right: Minimum Potential Energy Bowl */}
-            <rect x="328" y="40" width="292" height="212" rx="10" fill="#D49A42" fillOpacity="0.08" stroke="#D49A42" strokeWidth="1.3" />
-            <text x="474" y="60" textAnchor="middle" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[11px] font-bold">
+            <rect x="328" y="40" width="292" height="212" rx="10" fill="#007AFF" fillOpacity="0.08" stroke="#007AFF" strokeWidth="1.3" />
+            <text x="474" y="60" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-bold">
               {isFa ? 'اصل حداقل انرژی پتانسیل کل (Π = U − W)' : 'Minimum Total Potential Energy (Π = U − W)'}
             </text>
             <line x1="354" y1="202" x2="594" y2="202" stroke="#64748B" strokeWidth="1.3" />
@@ -1354,7 +1354,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             <line x1="42" y1="184" x2="292" y2="184" stroke="#64748B" strokeWidth="1.5" />
             {/* Hat functions */}
             <polyline points="56,112 126,184" fill="none" stroke="#6BA0C7" strokeWidth="1.8" strokeDasharray="4 3" />
-            <polygon points="56,184 126,112 196,184" fill="#D49A42" fillOpacity="0.2" stroke="#D49A42" strokeWidth="2.4" />
+            <polygon points="56,184 126,112 196,184" fill="#007AFF" fillOpacity="0.2" stroke="#007AFF" strokeWidth="2.4" />
             <polyline points="126,184 196,112 266,184" fill="none" stroke="#0F766E" strokeWidth="2" />
             {[
               [56, 'x₁'],
@@ -1369,7 +1369,7 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
                 </text>
               </g>
             ))}
-            <text x="126" y="102" textAnchor="middle" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[10px] font-mono font-bold">N₂(x)=1</text>
+            <text x="126" y="102" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[10px] font-mono font-bold">N₂(x)=1</text>
             <text x="166" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
               uₕ(x) = Σ uᵢ Nᵢ(x) ⇒ [K]&#123;u&#125; = &#123;F&#125;
             </text>
@@ -1387,9 +1387,9 @@ export const MathLessonDiagram: React.FC<MathLessonDiagramProps> = ({ type, lang
             {/* Limit state surface g(u) = 0 */}
             <path d="M 412 86 Q 486 106 544 188" fill="none" stroke="#DC2626" strokeWidth="2.2" />
             {/* Shortest distance β to MPP u* */}
-            <line x1="464" y1="154" x2="498" y2="120" stroke="#D49A42" strokeWidth="2.6" />
+            <line x1="464" y1="154" x2="498" y2="120" stroke="#007AFF" strokeWidth="2.6" />
             <circle cx="498" cy="120" r="5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.5" />
-            <text x="488" y="148" className="fill-[#996A22] dark:fill-[#E1AE5F] text-[11px] font-mono font-bold">β</text>
+            <text x="488" y="148" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[11px] font-mono font-bold">β</text>
             <text x="514" y="114" className="fill-rose-700 dark:fill-rose-400 text-[9.5px] font-mono font-bold">u* (MPP)</text>
             <text x="474" y="232" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
               β = min ||u||  s.t. g(u)=0  |  Π = n − k

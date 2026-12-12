@@ -390,7 +390,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {embeddedInWorkshop
                 ? t('کارگاه عملی ۱ · متره کامل ساختمان', 'Workshop 1 · Full Building Quantity Take-Off')
                 : t('آزمایشگاه تعاملی مسیر B · متره و نقشه‌خوانی', 'Interactive Track B Lab · Blueprints & QTO')}
@@ -413,7 +413,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
             <button
  type="button"
  onClick={onOpenCalculatorMode}
- className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#173B59]/25 dark:border-[#64B5FF]/40 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer whitespace-nowrap"
  >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span>{t('آزمایشگاه متره بتن و میلگرد', 'Open Take-Off Lab')}</span>
@@ -449,7 +449,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  onClick={() => setActiveTab(tab.id)}
  className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
  isActive
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white shadow-xs'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white shadow-xs'
  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -468,7 +468,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
           <div className="lg:col-span-7 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 flex flex-col justify-between space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-[#D49A42]" />
+                <Compass className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('پلان هماهنگ آموزشی: آکس‌های A-C × ۱-۲', 'Educational Coordinated Grid Plan: Axes A–C × 1–2')}</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -488,7 +488,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  onClick={() => setLayerArch((v) => !v)}
  className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
  layerArch
- ? 'border-amber-600/40 bg-[#0A6CFF] hover:bg-[#005CE6]/10 text-amber-800 dark:text-amber-300'
+ ? 'border-[#007AFF]/45 bg-[#007AFF]/12 hover:bg-[#007AFF]/18 text-amber-800 dark:text-amber-300'
  : 'border-[#647783]/25 text-[#647783]'
  }`}
  >
@@ -537,8 +537,8 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               {/* Architectural Masonry Walls + Window Opening W1 */}
               {layerArch && (
                 <g opacity={0.9}>
-                  <rect x={90} y={71} width={380} height={8} fill="#F59E0B" fillOpacity={0.28} stroke="#D97706" strokeWidth={1} />
-                  <rect x={90} y={216} width={110} height={8} fill="#F59E0B" fillOpacity={0.28} stroke="#D97706" strokeWidth={1} />
+                  <rect x={90} y={71} width={380} height={8} fill="#007AFF" fillOpacity={0.28} stroke="#007AFF" strokeWidth={1} />
+                  <rect x={90} y={216} width={110} height={8} fill="#007AFF" fillOpacity={0.28} stroke="#007AFF" strokeWidth={1} />
                   {/* Window W1 */}
                   <rect
                     x={200}
@@ -554,7 +554,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   <text x={235} y={244} textAnchor="middle" fontSize={10} fontWeight="bold" fill="#0369A1">
                     W1 (1.80×1.50 m)
                   </text>
-                  <rect x={270} y={216} width={200} height={8} fill="#F59E0B" fillOpacity={0.28} stroke="#D97706" strokeWidth={1} />
+                  <rect x={270} y={216} width={200} height={8} fill="#007AFF" fillOpacity={0.28} stroke="#007AFF" strokeWidth={1} />
                 </g>
               )}
 
@@ -627,7 +627,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  onClick={() => setSelectedClashPoint('beam_sleeve')}
  className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
  selectedClashPoint === 'beam_sleeve'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25'
  }`}
  >
@@ -638,7 +638,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  onClick={() => setSelectedClashPoint('window_lintel')}
  className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
  selectedClashPoint === 'window_lintel'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25'
  }`}
  >
@@ -649,7 +649,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  onClick={() => setSelectedClashPoint('footing_pad')}
  className={`px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
  selectedClashPoint === 'footing_pad'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25'
  }`}
  >
@@ -661,7 +661,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
           {/* Right Deck: Diagnostic Explanation & Dimensional Hygiene */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
             <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-2.5">
-              <div className="text-xs font-bold text-[#986921] dark:text-[#E1AE5F] flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[#0066D6] dark:text-[#64B5FF] flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>
                   {selectedClashPoint === 'beam_sleeve' &&
@@ -695,7 +695,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
             <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                  <Ruler className="w-4 h-4 text-[#D49A42]" />
+                  <Ruler className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('تحلیل ابعادی و تبدیل واحد سریع دفتر فنی', 'Technical Office Dimensional Unit Checker')}</span>
                 </span>
               </div>
@@ -713,7 +713,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   step={0.1}
                   value={unitMeters}
                   onChange={(e) => setUnitMeters(Number(e.target.value))}
-                  className="w-full accent-[#173B59] dark:accent-[#D49A42]"
+                  className="w-full accent-[#173B59] dark:accent-[#007AFF]"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2 text-center font-mono-tabular">
@@ -751,7 +751,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
             <div className="lg:col-span-5 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-[#D49A42]" />
+                  <Layers className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('ابعاد طبقه آموزشی و پارامترهای خاک', 'Educational Story Geometry & Soil Inputs')}</span>
                 </span>
               </div>
@@ -859,7 +859,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                     type="checkbox"
                     checked={deductJointOverlaps}
                     onChange={(e) => setDeductJointOverlaps(e.target.checked)}
-                    className="w-4 h-4 accent-[#173B59] dark:accent-[#D49A42]"
+                    className="w-4 h-4 accent-[#173B59] dark:accent-[#007AFF]"
                   />
                 </label>
                 <div>
@@ -874,7 +874,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                     step={0.5}
                     value={concreteWastePct}
                     onChange={(e) => setConcreteWastePct(Number(e.target.value))}
-                    className="w-full accent-[#173B59] dark:accent-[#D49A42]"
+                    className="w-full accent-[#173B59] dark:accent-[#007AFF]"
                   />
                 </div>
               </div>
@@ -922,7 +922,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                 <div className="grid grid-cols-2 gap-2 font-mono-tabular pt-1">
                   <div className="p-2 rounded bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">
                     <div className="text-[11px] text-[#647783]">{t('سست (برای حمل)', 'Loose (LCM)')}</div>
-                    <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">{concreteCalc.lcmM3.toFixed(1)} LCM</div>
+                    <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">{concreteCalc.lcmM3.toFixed(1)} LCM</div>
                   </div>
                   <div className="p-2 rounded bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">
                     <div className="text-[11px] text-[#647783]">{t('کوبیده‌شده (خاکریز)', 'Compacted (CCM)')}</div>
@@ -980,7 +980,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                       <tr className="bg-[#F4F6F8]/80 dark:bg-[#122333]">
                         <td className="py-2 pe-3 font-sans font-bold text-[#173B59] dark:text-white">{t('جمع بتن خالص نقشه‌ای (Net)', 'Total Net Blueprint Concrete')}</td>
                         <td className="py-2 px-3 text-[#647783]">m³</td>
-                        <td className="py-2 ps-3 text-end font-bold text-[#173B59] dark:text-[#E1AE5F]">{concreteCalc.netTotalM3.toFixed(2)}</td>
+                        <td className="py-2 ps-3 text-end font-bold text-[#173B59] dark:text-[#64B5FF]">{concreteCalc.netTotalM3.toFixed(2)}</td>
                       </tr>
                       <tr>
                         <td className="py-2 pe-3 font-sans text-[#4A6170] dark:text-[#B9C8D3]">{t(`سفارش کارخانه با ${concreteWastePct}% پرت`, `Batching Order (+${concreteWastePct}% waste)`)}</td>
@@ -1008,7 +1008,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   <span className="text-xs font-bold text-[#173B59] dark:text-white">
                     {t('لیست‌وفر آرماتور (BBS) با قلاب مبحث ۹ و تفکیک فصل ۰۷', 'Rebar BBS with ACI 318 / Code 9 Hooks & Ch. 07 Split')}
                   </span>
-                  <span className="text-xs font-mono-tabular text-[#986921] dark:text-[#E1AE5F] font-semibold">
+                  <span className="text-xs font-mono-tabular text-[#0066D6] dark:text-[#64B5FF] font-semibold">
                     w = {concreteCalc.unitMassKgM.toFixed(3)} kg/m ·{' '}
                     {concreteCalc.chapter07Tier === 'light_le10'
                       ? t('فصل ۰۷ سایز سبک (≤10mm)', 'Ch. 07 Light (≤10mm)')
@@ -1113,7 +1113,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#F4F6F8] dark:bg-[#122333]">
                     <div className="text-[11px] text-[#647783]">{t('وزن کل قلم', 'Total Steel')}</div>
-                    <div className="text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <div className="text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {(concreteCalc.bbsTotalKg / 1000).toFixed(2)} ton
                     </div>
                   </div>
@@ -1132,7 +1132,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
           <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <ShieldAlert className="w-4 h-4 text-[#D49A42]" />
+                <ShieldAlert className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('چالش کنترل مستقل و کشف مغایرت در ریزمتره پیمانکار (کارگاه ۱)', 'Workshop 1 Independent Audit: Spot Discrepancies in Submitted QTO Lines')}</span>
               </div>
             </div>
@@ -1174,7 +1174,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  }
  className={`flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer ${
  choice === 'flagged_error'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
  }`}
  >
@@ -1187,7 +1187,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
  }
  className={`flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer ${
  choice === 'marked_ok'
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25 text-[#4A6170] dark:text-[#94A8B6]'
  }`}
  >
@@ -1219,7 +1219,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
           {/* Steel Plate & Fabrication Waste */}
           <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3.5">
             <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-              <Wrench className="w-4 h-4 text-[#D49A42]" />
+              <Wrench className="w-4 h-4 text-[#007AFF]" />
               <span>{t('متره ورق اتصالات اسکلت فلزی (چگالی 7850 kg/m³ و پرت برش)', 'Steel Connection Plates (7850 kg/m³ & Fabrication Scrap)')}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1293,7 +1293,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               </div>
               <div className="p-2.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">
                 <div className="text-[11px] text-[#647783]">{t('با پرت خرید', 'Order Mass')}</div>
-                <div className="text-sm font-bold text-[#986921] dark:text-[#E1AE5F]">
+                <div className="text-sm font-bold text-[#0066D6] dark:text-[#64B5FF]">
                   {steelArchCalc.totalPlateGrossKg.toFixed(0)} kg
                 </div>
               </div>
@@ -1303,7 +1303,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
           {/* Architectural Masonry & Opening Deductions */}
           <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F8FAFC] dark:bg-[#0B1722] p-4 space-y-3.5">
             <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[#D49A42]" />
+              <Building2 className="w-4 h-4 text-[#007AFF]" />
               <span>{t('متره دیوارچینی/نازک‌کاری، کسورات بازشوها و پرت کارگاهی', 'Masonry / Finishes Take-Off, Opening Deductions & Waste')}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1385,7 +1385,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
                   type="checkbox"
                   checked={deductOpenings}
                   onChange={(e) => setDeductOpenings(e.target.checked)}
-                  className="w-4 h-4 accent-[#173B59] dark:accent-[#D49A42]"
+                  className="w-4 h-4 accent-[#173B59] dark:accent-[#007AFF]"
                 />
               </label>
 
@@ -1429,7 +1429,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               </div>
               <div className="p-2.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">
                 <div className="text-[11px] text-[#647783]">{t('سفارش مصالح', 'Order Area')}</div>
-                <div className="text-sm font-bold text-[#986921] dark:text-[#E1AE5F]">
+                <div className="text-sm font-bold text-[#0066D6] dark:text-[#64B5FF]">
                   {steelArchCalc.orderWallM2.toFixed(1)} m²
                 </div>
               </div>
@@ -1508,7 +1508,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               </div>
               <div className="p-2.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">
                 <div className="text-[11px] text-[#647783]">{t('تناژ آسفالت', 'Asphalt Ton')}</div>
-                <div className="text-sm font-bold text-[#986921] dark:text-[#E1AE5F]">{infraMepCalc.asphaltTons.toFixed(1)} ton</div>
+                <div className="text-sm font-bold text-[#0066D6] dark:text-[#64B5FF]">{infraMepCalc.asphaltTons.toFixed(1)} ton</div>
               </div>
             </div>
           </div>
@@ -1577,7 +1577,7 @@ export const ConstructionTakeoffLab: React.FC<ConstructionTakeoffLabProps> = ({
               </div>
               <div className="p-2.5 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E]">
                 <div className="text-[11px] text-[#647783]">{t('وزن با پرت', 'Order Weight')}</div>
-                <div className="text-sm font-bold text-[#986921] dark:text-[#E1AE5F]">{infraMepCalc.ductOrderKg.toFixed(0)} kg</div>
+                <div className="text-sm font-bold text-[#0066D6] dark:text-[#64B5FF]">{infraMepCalc.ductOrderKg.toFixed(0)} kg</div>
               </div>
             </div>
           </div>

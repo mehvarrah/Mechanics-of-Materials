@@ -400,7 +400,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
       {/* Header */}
       <div className="bg-gradient-to-l from-[#173B59] via-[#1C496D] to-[#0F2A40] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#E8C07D]">
+          <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#64B5FF]">
             <Layers className="w-4 h-4" />
             <span>{t('آزمایشگاه مجازی ۱۵ · مسیر K (پل جامع به ۱۱ دانشکده عمران)', 'Virtual Lab 15 · Track K (Unified Bridge to All 11 Civil Faculties)')}</span>
           </div>
@@ -414,7 +414,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
  onClick={() => setShowEqs((v) => !v)}
  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-colors"
  >
-            <Sigma className="w-3.5 h-3.5 text-[#E8C07D]" />
+            <Sigma className="w-3.5 h-3.5 text-[#64B5FF]" />
             <span>{showEqs ? t('بستن معادلات', 'Hide Equations') : t('معادلات و کنترل SI', 'Equations & SI Audit')}</span>
           </button>
           <button
@@ -459,7 +459,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
  onClick={() => setTab(item.id)}
  className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-t-xl border-x border-t transition-colors ${
  active
- ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E8C07D] border-slate-200 dark:border-slate-700 -mb-px'
+ ? 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF] border-slate-200 dark:border-slate-700 -mb-px'
  : 'bg-transparent text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white'
  }`}
  >
@@ -479,10 +479,10 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
               className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-3 space-y-1"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-[#173B59] dark:text-[#E8C07D]">
+                <span className="text-[11px] font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {uiLang === 'fa' ? stage.titleFa : stage.titleEn}
                 </span>
-                <span className="text-[10px] font-mono-tabular px-1.5 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#E8C07D]/15 text-[#173B59] dark:text-[#E8C07D] font-bold">
+                <span className="text-[10px] font-mono-tabular px-1.5 py-0.5 rounded bg-[#173B59]/10 dark:bg-[#64B5FF]/15 text-[#173B59] dark:text-[#64B5FF] font-bold">
                   {stage.step}
                 </span>
               </div>
@@ -540,7 +540,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Controls */}
             <div className="lg:col-span-5 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E8C07D]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>{t('پارامترهای فیزیکی تیر و گسسته‌سازی عددی (SI)', 'Physical Beam & Numerical Mesh Parameters (SI)')}</span>
               </div>
@@ -549,7 +549,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('دهانه تیر L', 'Beam Span L')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{spanL.toFixed(1)} m</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{spanL.toFixed(1)} m</span>
                   </div>
                   <input
                     type="range"
@@ -565,7 +565,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('بار گسترده یکنواخت w', 'Uniform Load w')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{loadW.toFixed(0)} kN/m</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{loadW.toFixed(0)} kN/m</span>
                   </div>
                   <input
                     type="range"
@@ -581,7 +581,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('سختی خمشی EI', 'Flexural Rigidity EI')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{rigidityEI.toFixed(0)} MN·m²</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{rigidityEI.toFixed(0)} MN·m²</span>
                   </div>
                   <input
                     type="range"
@@ -641,7 +641,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2.5">
                   <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('تقریب ۱جمله‌ای ریلی–ریتز', '1-Term Rayleigh-Ritz')}</div>
-                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#B47B2B] dark:text-[#E8C07D]">
+                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {beamRes.maxDeflectionRitzMm.toFixed(2)} mm
                   </div>
                   <div dir="ltr" className="text-[10px] font-mono-tabular text-slate-500">
@@ -681,7 +681,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                   {/* Exact analytical curve */}
                   <polyline points={beamSvg.exactPoly} fill="none" stroke="#173B59" strokeWidth={2.6} />
                   {/* 1-term Rayleigh-Ritz dashed curve */}
-                  <polyline points={beamSvg.ritzPoly} fill="none" stroke="#D49A42" strokeWidth={1.8} strokeDasharray="5 3" />
+                  <polyline points={beamSvg.ritzPoly} fill="none" stroke="#007AFF" strokeWidth={1.8} strokeDasharray="5 3" />
                   {/* FDM piecewise polyline + nodes */}
                   <polyline points={beamSvg.fdmPoly} fill="none" stroke="#0D9488" strokeWidth={1.6} />
                   {beamRes.points.map((pt, i) => (
@@ -700,8 +700,8 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 </div>
                 <svg viewBox={`0 0 ${beamSvg.w} ${beamSvg.mh}`} className="w-full h-auto" role="img" aria-label="Bending moment diagram">
                   <line x1={beamSvg.padL} y1={beamSvg.mPadT} x2={beamSvg.w - beamSvg.padR} y2={beamSvg.mPadT} stroke="currentColor" className="text-slate-300 dark:text-slate-700" strokeWidth={1.5} />
-                  <polygon points={beamSvg.mArea} fill="#D49A42" fillOpacity={0.2} />
-                  <polyline points={beamSvg.mLine} fill="none" stroke="#C28329" strokeWidth={2.2} />
+                  <polygon points={beamSvg.mArea} fill="#007AFF" fillOpacity={0.2} />
+                  <polyline points={beamSvg.mLine} fill="none" stroke="#0066D6" strokeWidth={2.2} />
                   <text x={beamSvg.padL + beamSvg.plotW / 2} y={beamSvg.mh - 6} textAnchor="middle" className="fill-slate-500 text-[10px] font-mono-tabular">
                     {`M(L/2) = wL²/8 = ${beamRes.maxMomentKnm.toFixed(1)} kN·m   |   V_max = ${beamRes.maxShearKn.toFixed(1)} kN`}
                   </text>
@@ -718,7 +718,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Controls */}
             <div className="lg:col-span-5 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E8C07D]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>{t('پارامترهای کانال باز ذوزنقه‌ای (SI)', 'Trapezoidal Open-Channel Parameters (SI)')}</span>
               </div>
@@ -727,7 +727,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('دبی طراحی Q', 'Design Discharge Q')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{dischargeQ.toFixed(1)} m³/s</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{dischargeQ.toFixed(1)} m³/s</span>
                   </div>
                   <input type="range" min={2} max={60} step={1} value={dischargeQ} onChange={(e) => setDischargeQ(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -735,7 +735,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('عرض کف کانال b', 'Bed Width b')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{bedWidthB.toFixed(1)} m</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{bedWidthB.toFixed(1)} m</span>
                   </div>
                   <input type="range" min={1.5} max={10} step={0.5} value={bedWidthB} onChange={(e) => setBedWidthB(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -743,7 +743,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('شیب جانبی z (افقی به قائم)', 'Side Slope z (H:1V)')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{sideSlopeZ.toFixed(2)} : 1</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{sideSlopeZ.toFixed(2)} : 1</span>
                   </div>
                   <input type="range" min={0} max={2.5} step={0.25} value={sideSlopeZ} onChange={(e) => setSideSlopeZ(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -751,7 +751,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('شیب طولی کف S₀', 'Longitudinal Slope S₀')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{(bedSlopeS0 * 1000).toFixed(2)} ‰</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{(bedSlopeS0 * 1000).toFixed(2)} ‰</span>
                   </div>
                   <input type="range" min={0.0005} max={0.01} step={0.0005} value={bedSlopeS0} onChange={(e) => setBedSlopeS0(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -800,7 +800,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2.5">
                   <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('دبی مدل آزمایشگاهی 1:25 (باکینگهام)', '1:25 Froude Model Q_m')}</div>
-                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#B47B2B] dark:text-[#E8C07D]">
+                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {channelRes.modelScale1To25QmLs.toFixed(2)} L/s
                   </div>
                   <div dir="ltr" className="text-[10px] font-mono-tabular text-slate-500">
@@ -820,7 +820,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                   {/* Water polygon */}
                   <polygon
                     points={channelSvg.waterPolygon}
-                    fill={channelRes.regime === 'supercritical' ? '#F59E0B' : '#0EA5E9'}
+                    fill={channelRes.regime === 'supercritical' ? '#007AFF' : '#0EA5E9'}
                     fillOpacity={0.28}
                   />
                   {/* Water surface line */}
@@ -829,7 +829,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                     y1={channelSvg.waterY}
                     x2={channelSvg.cx + channelSvg.waterHalfTop}
                     y2={channelSvg.waterY}
-                    stroke={channelRes.regime === 'supercritical' ? '#D97706' : '#0284C7'}
+                    stroke={channelRes.regime === 'supercritical' ? '#007AFF' : '#0284C7'}
                     strokeWidth={2.4}
                   />
                   {/* Critical depth dashed line */}
@@ -875,7 +875,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                   <tbody>
                     {channelRes.iterations.slice(0, 6).map((row) => (
                       <tr key={row.iter} className="border-b border-slate-100 dark:border-slate-800/70">
-                        <td className="py-1 px-2 font-bold text-[#173B59] dark:text-[#E8C07D]">{row.iter}</td>
+                        <td className="py-1 px-2 font-bold text-[#173B59] dark:text-[#64B5FF]">{row.iter}</td>
                         <td className="py-1 px-2 text-right text-slate-800 dark:text-slate-200">{row.y.toFixed(5)}</td>
                         <td className="py-1 px-2 text-right text-slate-700 dark:text-slate-300">{row.qEst.toFixed(5)}</td>
                         <td className="py-1 px-2 text-right text-teal-700 dark:text-teal-300">{row.residual.toExponential(2)}</td>
@@ -895,7 +895,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Controls */}
             <div className="lg:col-span-5 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1722] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E8C07D]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>{t('پارامترهای لایه رس اشباع و شبکه PDE (SI)', 'Saturated Clay Layer & PDE Mesh Parameters (SI)')}</span>
               </div>
@@ -904,7 +904,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('سربار اولیه u₀ = Δσ', 'Initial Surcharge u₀ = Δσ')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{surchargeU0} kPa</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{surchargeU0} kPa</span>
                   </div>
                   <input type="range" min={40} max={250} step={10} value={surchargeU0} onChange={(e) => setSurchargeU0(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -912,7 +912,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('طول مسیر زهکشی H_dr (ضخامت کل 2H_dr)', 'Drainage Path H_dr (Thickness 2H_dr)')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{drainageHdr.toFixed(1)} m</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{drainageHdr.toFixed(1)} m</span>
                   </div>
                   <input type="range" min={1.5} max={8.0} step={0.5} value={drainageHdr} onChange={(e) => setDrainageHdr(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -920,7 +920,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 <label className="block space-y-1">
                   <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                     <span>{t('ضریب تحکیم c_v', 'Consolidation Coeff. c_v')}</span>
-                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#E8C07D]">{coeffCv.toFixed(1)} m²/yr</span>
+                    <span dir="ltr" className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{coeffCv.toFixed(1)} m²/yr</span>
                   </div>
                   <input type="range" min={0.5} max={6.0} step={0.5} value={coeffCv} onChange={(e) => setCoeffCv(Number(e.target.value))} className="w-full accent-[#173B59]" />
                 </label>
@@ -967,7 +967,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2.5">
                   <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('حد پایداری صریح Δt_max', 'Explicit FTCS Δt_max')}</div>
-                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#B47B2B] dark:text-[#E8C07D]">
+                  <div dir="ltr" className="text-sm font-extrabold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                     {consRes.explicitStableDtYr.toFixed(3)} yr
                   </div>
                   <div dir="ltr" className="text-[10px] font-mono-tabular text-slate-500">
@@ -988,7 +988,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                   <line x1={consSvg.padL} y1={consSvg.padT} x2={consSvg.w - consSvg.padR} y2={consSvg.padT} stroke="#0D9488" strokeWidth={2} strokeDasharray="4 2" />
                   <line x1={consSvg.padL} y1={consSvg.h - consSvg.padB} x2={consSvg.w - consSvg.padR} y2={consSvg.h - consSvg.padB} stroke="#0D9488" strokeWidth={2} strokeDasharray="4 2" />
                   {/* Initial u0 reference line */}
-                  <line x1={consSvg.toUX(consSvg.uMax)} y1={consSvg.padT} x2={consSvg.toUX(consSvg.uMax)} y2={consSvg.h - consSvg.padB} stroke="#D49A42" strokeWidth={1.4} strokeDasharray="4 3" />
+                  <line x1={consSvg.toUX(consSvg.uMax)} y1={consSvg.padT} x2={consSvg.toUX(consSvg.uMax)} y2={consSvg.h - consSvg.padB} stroke="#007AFF" strokeWidth={1.4} strokeDasharray="4 3" />
                   {/* Left axis (u=0) */}
                   <line x1={consSvg.padL} y1={consSvg.padT} x2={consSvg.padL} y2={consSvg.h - consSvg.padB} stroke="currentColor" className="text-slate-400" strokeWidth={1.5} />
                   {/* Shaded pore pressure remaining */}
@@ -1029,7 +1029,7 @@ export const MathCivilModelingLab: React.FC<MathCivilModelingLabProps> = ({
                     cx={consSvg.toTvX(consRes.timeFactorTv)}
                     cy={consSvg.toUPctY(consRes.avgConsolidationExactPct)}
                     r={5.5}
-                    fill="#D49A42"
+                    fill="#007AFF"
                     stroke="#ffffff"
                     strokeWidth={1.8}
                   />

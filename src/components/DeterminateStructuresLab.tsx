@@ -583,12 +583,12 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                           y="48"
                           width={beamWidthPx}
                           height="16"
-                          fill="#fef3c7"
+                          fill="#F2F8FF"
                           fillOpacity="0.65"
-                          stroke="#d97706"
+                          stroke="#007AFF"
                           strokeWidth="1"
                         />
-                        <text x={xLeft + 10} y="59" fontSize="8.8" fontWeight="700" fill="#b45309">
+                        <text x={xLeft + 10} y="59" fontSize="8.8" fontWeight="700" fill="#0066D6">
                           w = {beamRes.udlW_kNm.toFixed(1)} kN/m
                         </text>
                       </>
@@ -1033,7 +1033,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     style={{ cursor: 'pointer' }}
                   >
                     {isSel && (
-                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fbbf24" strokeWidth="9" strokeOpacity="0.6" strokeLinecap="round" />
+                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#64B5FF" strokeWidth="9" strokeOpacity="0.6" strokeLinecap="round" />
                     )}
                     <line
                       x1={x1}
@@ -1074,7 +1074,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                       </text>
                     )}
                     {j.fx_kN > 0.1 && (
-                      <text x={jx + 10} y={jy + 4} fontSize="9" fontWeight="700" fill="#d97706">
+                      <text x={jx + 10} y={jy + 4} fontSize="9" fontWeight="700" fill="#007AFF">
                         →{j.fx_kN.toFixed(0)}kN
                       </text>
                     )}
@@ -1303,7 +1303,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     y1="195"
                     x2="120"
                     y2="78"
-                    stroke={activeFaMember?.id === 'left_col' ? '#d97706' : '#0f766e'}
+                    stroke={activeFaMember?.id === 'left_col' ? '#007AFF' : '#0f766e'}
                     strokeWidth={activeFaMember?.id === 'left_col' ? 5 : 3.5}
                     onClick={() => setSelectedFaMemberId('left_col')}
                     style={{ cursor: 'pointer' }}
@@ -1313,7 +1313,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     y1="78"
                     x2="270"
                     y2="78"
-                    stroke={activeFaMember?.id === 'left_girder' ? '#d97706' : '#0284c7'}
+                    stroke={activeFaMember?.id === 'left_girder' ? '#007AFF' : '#0284c7'}
                     strokeWidth={activeFaMember?.id === 'left_girder' ? 5 : 3.5}
                     onClick={() => setSelectedFaMemberId('left_girder')}
                     style={{ cursor: 'pointer' }}
@@ -1323,7 +1323,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     y1="78"
                     x2="420"
                     y2="78"
-                    stroke={activeFaMember?.id === 'right_girder' ? '#d97706' : '#0284c7'}
+                    stroke={activeFaMember?.id === 'right_girder' ? '#007AFF' : '#0284c7'}
                     strokeWidth={activeFaMember?.id === 'right_girder' ? 5 : 3.5}
                     onClick={() => setSelectedFaMemberId('right_girder')}
                     style={{ cursor: 'pointer' }}
@@ -1333,7 +1333,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     y1="78"
                     x2="420"
                     y2="195"
-                    stroke={activeFaMember?.id === 'right_col' ? '#d97706' : '#0f766e'}
+                    stroke={activeFaMember?.id === 'right_col' ? '#007AFF' : '#0f766e'}
                     strokeWidth={activeFaMember?.id === 'right_col' ? 5 : 3.5}
                     onClick={() => setSelectedFaMemberId('right_col')}
                     style={{ cursor: 'pointer' }}
@@ -1353,7 +1353,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   <text x="270" y="65" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#e11d48">C (Mc=0)</text>
                   <text x="424" y="68" fontSize="9.5" fontWeight="700" fill="#0f766e">D</text>
                   {faSecondLoad > 0 && (
-                    <text x="58" y="81" fontSize="9.5" fontWeight="700" fill="#d97706">
+                    <text x="58" y="81" fontSize="9.5" fontWeight="700" fill="#007AFF">
                       Fh={faSecondLoad.toFixed(0)}kN →
                     </text>
                   )}
@@ -1369,7 +1369,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   <path
                     d="M 90 192 Q 180 62 270 86"
                     fill="none"
-                    stroke={activeFaMember?.id === 'arch_left' ? '#d97706' : '#0284c7'}
+                    stroke={activeFaMember?.id === 'arch_left' ? '#007AFF' : '#0284c7'}
                     strokeWidth={activeFaMember?.id === 'arch_left' ? 5 : 3.8}
                     onClick={() => setSelectedFaMemberId('arch_left')}
                     style={{ cursor: 'pointer' }}
@@ -1377,7 +1377,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                   <path
                     d="M 270 86 Q 360 62 450 192"
                     fill="none"
-                    stroke={activeFaMember?.id === 'arch_right' ? '#d97706' : '#0284c7'}
+                    stroke={activeFaMember?.id === 'arch_right' ? '#007AFF' : '#0284c7'}
                     strokeWidth={activeFaMember?.id === 'arch_right' ? 5 : 3.8}
                     onClick={() => setSelectedFaMemberId('arch_right')}
                     style={{ cursor: 'pointer' }}
@@ -1389,7 +1389,7 @@ export const DeterminateStructuresLab: React.FC<DeterminateStructuresLabProps> =
                     C (Mc=0) {faP > 0 ? `| P=${faP.toFixed(0)}kN` : ''}
                   </text>
                   {faSecondLoad > 0 && (
-                    <text x="270" y="44" textAnchor="middle" fontSize="9" fontWeight="700" fill="#d97706">
+                    <text x="270" y="44" textAnchor="middle" fontSize="9" fontWeight="700" fill="#007AFF">
                       UDL w = {faSecondLoad.toFixed(0)} kN/m
                     </text>
                   )}

@@ -459,7 +459,7 @@ export const ConstructionPlanningControlLab: React.FC<
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {t('آزمایشگاه برنامه‌ریزی و کنترل پروژه (محور H)', 'Planning & Project Control Lab (Track H)')}
             </span>
             <span aria-hidden="true">·</span>
@@ -494,7 +494,7 @@ export const ConstructionPlanningControlLab: React.FC<
             <button
  type="button"
  onClick={() => onOpenCalculatorMode(activeTab === 'plan_cpm_pert' ? 'cpm_pert' : 'earned_value')}
- className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap"
  >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span>{t('آزمایشگاه محاسباتی ساخت', 'Construction Lab')}</span>
@@ -528,7 +528,7 @@ export const ConstructionPlanningControlLab: React.FC<
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
  active
- ? 'bg-white dark:bg-[#0A6CFF] text-[#173B59] dark:text-white shadow-xs'
+ ? 'bg-white dark:bg-[#1F4E75] text-[#173B59] dark:text-white shadow-xs'
  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -552,7 +552,7 @@ export const ConstructionPlanningControlLab: React.FC<
                   {t('نمودار زنده شبکه پیش‌نیازی گره‌ای (PDM / AON)', 'Live Precedence Network Diagram (PDM / AON)')}
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs text-[#647783] dark:text-[#94A8B6]">
-                  <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F]">
+                  <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                     {t('مدت کل:', 'Project Dur:')} {cpmResult.totalDur} d
                   </span>
                   <button
@@ -560,7 +560,7 @@ export const ConstructionPlanningControlLab: React.FC<
  onClick={() => setUseSsLag((v) => !v)}
  className={`px-2.5 py-1 rounded-md border text-xs font-semibold cursor-pointer ${
  useSsLag
- ? 'border-[#D49A42] bg-[#0A6CFF]/12 text-[#986921] dark:text-[#E1AE5F]'
+ ? 'border-[#007AFF] bg-[#007AFF]/12 text-[#0066D6] dark:text-[#64B5FF]'
  : 'border-[#647783]/30 text-[#4A6170] dark:text-[#94A8B6]'
  }`}
  >
@@ -579,7 +579,7 @@ export const ConstructionPlanningControlLab: React.FC<
                 >
                   <defs>
                     <marker id="arrowCrit" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                      <path d="M0,1 L7,4 L0,7 Z" fill="#D97706" />
+                      <path d="M0,1 L7,4 L0,7 Z" fill="#007AFF" />
                     </marker>
                     <marker id="arrowNorm" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                       <path d="M0,1 L7,4 L0,7 Z" fill="#64748B" />
@@ -601,7 +601,7 @@ export const ConstructionPlanningControlLab: React.FC<
                         y1={edge.y1}
                         x2={edge.x2}
                         y2={edge.y2}
-                        stroke={edge.crit ? '#D97706' : '#64748B'}
+                        stroke={edge.crit ? '#007AFF' : '#64748B'}
                         strokeWidth={edge.crit ? 2.4 : 1.5}
                         strokeDasharray={edge.lbl.startsWith('SS') ? '4 3' : undefined}
                         markerEnd={edge.crit ? 'url(#arrowCrit)' : 'url(#arrowNorm)'}
@@ -611,7 +611,7 @@ export const ConstructionPlanningControlLab: React.FC<
                         y={(edge.y1 + edge.y2) / 2 - 6}
                         textAnchor="middle"
                         fontSize="10"
-                        fill={edge.crit ? '#B45309' : '#64748B'}
+                        fill={edge.crit ? '#0066D6' : '#64748B'}
                         fontWeight="bold"
                       >
                         {edge.lbl}
@@ -633,8 +633,8 @@ export const ConstructionPlanningControlLab: React.FC<
                         width="110"
                         height="70"
                         rx="8"
-                        fill={node.critical ? '#FEF3C7' : '#FFFFFF'}
-                        stroke={node.critical ? '#D97706' : '#64748B'}
+                        fill={node.critical ? '#F2F8FF' : '#FFFFFF'}
+                        stroke={node.critical ? '#007AFF' : '#64748B'}
                         strokeWidth={node.critical ? 2.2 : 1.3}
                       />
                       <line x1="0" y1="22" x2="110" y2="22" stroke="#CBD5E1" />
@@ -648,7 +648,7 @@ export const ConstructionPlanningControlLab: React.FC<
                       <text x="98" y="15" textAnchor="end" fontSize="10" fill="#1E293B" fontFamily="monospace">
                         EF:{node.ef}
                       </text>
-                      <text x="55" y="39" textAnchor="middle" fontSize="12" fontWeight="bold" fill={node.critical ? '#B45309' : '#173B59'}>
+                      <text x="55" y="39" textAnchor="middle" fontSize="12" fontWeight="bold" fill={node.critical ? '#0066D6' : '#173B59'}>
                         {node.id} {node.critical ? '★' : ''}
                       </text>
                       <text x="12" y="63" fontSize="10" fill="#475569" fontFamily="monospace">
@@ -690,7 +690,7 @@ export const ConstructionPlanningControlLab: React.FC<
                     <label key={item.id} className="space-y-1 text-xs">
                       <span className="font-semibold text-[#4A6170] dark:text-[#B9C8D3] flex justify-between">
                         <span>{t('فعالیت', 'Task')} {item.id}</span>
-                        <span className="font-mono-tabular text-[#173B59] dark:text-[#E1AE5F]">{item.val}d</span>
+                        <span className="font-mono-tabular text-[#173B59] dark:text-[#64B5FF]">{item.val}d</span>
                       </span>
                       <input
                         type="range"
@@ -698,7 +698,7 @@ export const ConstructionPlanningControlLab: React.FC<
                         max={15}
                         value={item.val}
                         onChange={(e) => item.set(Number(e.target.value))}
-                        className="w-full accent-[#173B59] dark:accent-[#D49A42]"
+                        className="w-full accent-[#173B59] dark:accent-[#007AFF]"
                       />
                     </label>
                   ))}
@@ -737,7 +737,7 @@ export const ConstructionPlanningControlLab: React.FC<
                   </div>
                   <div>
                     <div className="text-[11px] text-[#647783] dark:text-[#94A8B6]">Z-Score</div>
-                    <div className="text-sm font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                    <div className="text-sm font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                       {pertStats.z >= 0 ? `+${pertStats.z.toFixed(2)}` : pertStats.z.toFixed(2)}
                     </div>
                   </div>
@@ -826,7 +826,7 @@ export const ConstructionPlanningControlLab: React.FC<
                   max={10}
                   value={crewCap}
                   onChange={(e) => setCrewCap(Number(e.target.value))}
-                  className="accent-[#173B59] dark:accent-[#D49A42]"
+                  className="accent-[#173B59] dark:accent-[#007AFF]"
                 />
                 <span className="font-mono-tabular px-2 py-1 rounded bg-white dark:bg-[#122333] border border-[#647783]/25">
                   {crewCap} {t('نفر/روز', 'w/d')}
@@ -962,7 +962,7 @@ export const ConstructionPlanningControlLab: React.FC<
       {activeTab === 'plan_workshop6_evm' && (
         <div className="space-y-6">
           {/* Scenario Toolbar & Hypothetical Warning */}
-          <div className="rounded-xl border border-[#D49A42]/35 bg-[#FDF9F1] dark:bg-[#182633] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="rounded-xl border border-[#007AFF]/35 bg-[#F2F8FF] dark:bg-[#182633] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="space-y-1 text-xs">
               <div className="font-bold text-[#173B59] dark:text-white">
                 {t('کارگاه ۶ (ws_06_control) · پروژه آموزشی ۱۴ فعالیتی کنترل پروژه (داده فرضی)', 'Workshop 6 · 14-Activity Educational EVM & Recovery Simulation (Hypothetical)')}
@@ -984,7 +984,7 @@ export const ConstructionPlanningControlLab: React.FC<
               <button type="button" onClick={() => applyWs6Preset('crisis')} className="px-2.5 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer">
                 {t('بحرانی', 'Crisis')}
               </button>
-              <button type="button" onClick={handleExportWs6Csv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer">
+              <button type="button" onClick={handleExportWs6Csv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-bold cursor-pointer">
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('خروجی CSV', 'Export CSV')}</span>
               </button>
@@ -998,7 +998,7 @@ export const ConstructionPlanningControlLab: React.FC<
               { label: 'EV / AC (W10)', val: `${ws6Metrics.ev.toFixed(0)} / ${ws6Metrics.ac.toFixed(0)}`, color: 'text-[#173B59] dark:text-white' },
               { label: 'CPI (EV / AC)', val: ws6Metrics.cpi.toFixed(3), color: ws6Metrics.cpi >= 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400' },
               { label: 'SPI (EV / PV)', val: ws6Metrics.spi.toFixed(3), color: ws6Metrics.spi >= 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300' },
-              { label: 'EAC (BAC / CPI)', val: `${ws6Metrics.eacTyp.toFixed(0)} M`, color: 'text-[#986921] dark:text-[#E1AE5F]' },
+              { label: 'EAC (BAC / CPI)', val: `${ws6Metrics.eacTyp.toFixed(0)} M`, color: 'text-[#0066D6] dark:text-[#64B5FF]' },
               {
                 label: ws6Metrics.bacExhausted ? 'TCPI_EAC / VAC' : 'TCPI_BAC / VAC',
                 val: `${ws6Metrics.tcpiValue !== null ? ws6Metrics.tcpiValue.toFixed(2) : 'N/A'} / ${ws6Metrics.vac.toFixed(0)}`,
@@ -1046,20 +1046,20 @@ export const ConstructionPlanningControlLab: React.FC<
                         <line x1="55" y1="20" x2="55" y2="190" stroke="#94A3B8" strokeWidth="1.2" />
                         <line x1="55" y1="190" x2="565" y2="190" stroke="#94A3B8" strokeWidth="1.2" />
                         {/* Data Date vertical marker at W10 (idx=2) */}
-                        <line x1={mapX(2)} y1="22" x2={mapX(2)} y2="190" stroke="#D97706" strokeWidth="1.2" strokeDasharray="4 4" />
-                        <text x={mapX(2)} y="15" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#B45309">
+                        <line x1={mapX(2)} y1="22" x2={mapX(2)} y2="190" stroke="#007AFF" strokeWidth="1.2" strokeDasharray="4 4" />
+                        <text x={mapX(2)} y="15" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0066D6">
                           Data Date (W10)
                         </text>
 
                         <polyline fill="none" stroke="#0284C7" strokeWidth="2.5" points={pvPts} />
                         <polyline fill="none" stroke="#059669" strokeWidth="2.5" points={evPts} />
                         <polyline fill="none" stroke="#DC2626" strokeWidth="2.5" points={acPts} />
-                        <polyline fill="none" stroke="#D97706" strokeWidth="2.2" strokeDasharray="6 4" points={eacLine} />
+                        <polyline fill="none" stroke="#007AFF" strokeWidth="2.2" strokeDasharray="6 4" points={eacLine} />
 
                         <circle cx={mapX(2)} cy={mapY(ws6Metrics.pv)} r="4" fill="#0284C7" />
                         <circle cx={mapX(2)} cy={mapY(ws6Metrics.ev)} r="4" fill="#059669" />
                         <circle cx={mapX(2)} cy={mapY(ws6Metrics.ac)} r="4" fill="#DC2626" />
-                        <circle cx={mapX(4)} cy={mapY(ws6Metrics.eacTyp)} r="4" fill="#D97706" />
+                        <circle cx={mapX(4)} cy={mapY(ws6Metrics.eacTyp)} r="4" fill="#007AFF" />
 
                         {['W0', 'W5', 'W10', 'W15', 'W20'].map((w, i) => (
                           <text key={w} x={mapX(i)} y="208" textAnchor="middle" fontSize="11" fill="#64748B">
@@ -1069,7 +1069,7 @@ export const ConstructionPlanningControlLab: React.FC<
                         <text x="558" y={mapY(ws6Metrics.bac) + 3} fontSize="10" fill="#0284C7" fontFamily="monospace">
                           BAC:{ws6Metrics.bac}
                         </text>
-                        <text x="558" y={mapY(ws6Metrics.eacTyp) - 4} fontSize="10" fill="#B45309" fontFamily="monospace">
+                        <text x="558" y={mapY(ws6Metrics.eacTyp) - 4} fontSize="10" fill="#0066D6" fontFamily="monospace">
                           EAC:{ws6Metrics.eacTyp.toFixed(0)}
                         </text>
                       </>
@@ -1092,7 +1092,7 @@ export const ConstructionPlanningControlLab: React.FC<
                 <div className="text-sm font-bold text-[#173B59] dark:text-white">
                   {t('طراحی برنامه جبرانی (اولویت کمترین Cost Slope)', 'Recovery Schedule Crashing Optimizer')}
                 </div>
-                <span className="font-mono-tabular text-xs font-bold text-[#986921] dark:text-[#E1AE5F]">
+                <span className="font-mono-tabular text-xs font-bold text-[#0066D6] dark:text-[#64B5FF]">
                   +{ws6Metrics.recoveredDays}d / +{ws6Metrics.extraCrashCost} M
                 </span>
               </div>
@@ -1108,7 +1108,7 @@ export const ConstructionPlanningControlLab: React.FC<
                           <span className="font-semibold text-[#173B59] dark:text-white">
                             {act.id} · {uiLang === 'fa' ? act.nameFa : act.nameEn}
                           </span>
-                          <span className="font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                          <span className="font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                             {act.crashSlopePerDay} M/d
                           </span>
                         </div>
@@ -1124,7 +1124,7 @@ export const ConstructionPlanningControlLab: React.FC<
                                 [act.id]: Number(e.target.value),
                               }))
                             }
-                            className="flex-1 accent-[#173B59] dark:accent-[#D49A42]"
+                            className="flex-1 accent-[#173B59] dark:accent-[#007AFF]"
                           />
                           <span className="font-mono-tabular w-16 text-end">
                             {chosen}/{act.crashDaysMax}d
@@ -1141,7 +1141,7 @@ export const ConstructionPlanningControlLab: React.FC<
  className={`w-full py-2 rounded-lg border text-xs font-bold cursor-pointer transition-colors ${
  wsDone
  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
- : 'border-[#173B59] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ : 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  }`}
  >
                   {wsDone ? t('کارگاه ۶ تکمیل و ثبت شد', 'Workshop 6 Completed') : t('ثبت اتمام تمرین کارگاه ۶', 'Complete Workshop 6')}
@@ -1280,7 +1280,7 @@ export const ConstructionPlanningControlLab: React.FC<
           {/* Official Software Licensing & Free Alternatives */}
           <div className="space-y-3">
             <h4 className="text-sm sm:text-base font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#D49A42]" />
+              <Layers className="w-4 h-4 text-[#007AFF]" />
               <span>{t('مقایسه رسمی نرم‌افزارهای برنامه‌ریزی و جایگزین‌های رایگان/آزاد', 'Official Software Stack, Licensing & Free Open Alternatives')}</span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
@@ -1288,7 +1288,7 @@ export const ConstructionPlanningControlLab: React.FC<
                 <div key={sw.name} className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-[#173B59] dark:text-white">{sw.name}</span>
-                    <span className="text-[#986921] dark:text-[#E1AE5F] font-semibold">
+                    <span className="text-[#0066D6] dark:text-[#64B5FF] font-semibold">
                       {uiLang === 'fa' ? sw.tierFa : sw.tierEn}
                     </span>
                   </div>

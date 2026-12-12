@@ -536,7 +536,7 @@ export const Frame2DQuickGeneratorModal: React.FC<Frame2DQuickGeneratorModalProp
  onGenerate(previewModel);
  onClose();
  }}
- className="bg-[#0A6CFF] text-white font-bold dark:bg-[#0A6CFF]"
+ className="bg-[#173B59] text-white font-bold dark:bg-[#1F4E75]"
  >
             {uiLang === 'fa' ? 'ساخت و بارگذاری روی بوم' : 'Generate & Load on Canvas'}
           </UniversityGlassButton>

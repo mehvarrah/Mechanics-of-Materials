@@ -219,7 +219,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  onClick={() => setSubMode(m.id)}
  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
  }`}
  >
@@ -238,7 +238,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  onClick={() => handleDomainChange('all')}
  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
  domain === 'all'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
  }`}
  >
@@ -254,7 +254,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  onClick={() => handleDomainChange(domId)}
  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-slate-100 dark:bg-[#0D1C29] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
  }`}
  >
@@ -281,7 +281,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                   ? 'Search English/Persian term, collocation, or topic...'
                   : 'جست‌وجوی فارسی یا انگلیسی (مثلاً buckling، تحکیم، شیارافتادگی)...'
               }
-              className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42]"
+              className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#007AFF]"
             />
           </div>
 
@@ -292,7 +292,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
               setCardIndex(0);
             }}
             aria-label={isEnOnly ? 'Filter by topic' : 'فیلتر موضوعی'}
-            className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#D49A42]"
+            className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#007AFF]"
           >
             <option value="all">{isEnOnly ? 'All Topics' : 'همه موضوعات'}</option>
             {topicTags.map((tag) => (
@@ -311,7 +311,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  }}
  className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
  confusableOnly
- ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ ? 'bg-[#F2F8FF] dark:bg-[#1A2D3F] border-[#007AFF] text-[#0066D6] dark:text-[#64B5FF]'
  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -328,7 +328,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  }}
  className={`min-h-[40px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
  favoritesOnly
- ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ ? 'bg-[#F2F8FF] dark:bg-[#1A2D3F] border-[#007AFF] text-[#0066D6] dark:text-[#64B5FF]'
  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -402,7 +402,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  aria-label={isSaved ? `Remove ${item.term} from saved` : `Save ${item.term} to SRS`}
  className={`min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
  isSaved
- ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ ? 'bg-[#F2F8FF] dark:bg-[#1A2D3F] border-[#007AFF] text-[#0066D6] dark:text-[#64B5FF]'
  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
  }`}
  >
@@ -430,7 +430,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                         className="rounded-xl bg-slate-50 dark:bg-[#0D1C29] border border-slate-200/70 dark:border-slate-800 p-3.5 text-left space-y-1.5 text-xs sm:text-sm"
                       >
                         <p className="text-slate-800 dark:text-slate-200 leading-relaxed">
-                          <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">Plain: </span>
+                          <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">Plain: </span>
                           {item.simpleDefEn}
                         </p>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -443,7 +443,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                       {item.formulaLatex && (
                         <div
                           dir="ltr"
-                          className="rounded-lg bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/35 px-3 py-1.5 text-xs font-mono text-[#173B59] dark:text-[#E1AE5F] text-left"
+                          className="rounded-lg bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-3 py-1.5 text-xs font-mono text-[#173B59] dark:text-[#64B5FF] text-left"
                         >
                           {formatCleanFormula(item.formulaLatex)}
                         </div>
@@ -561,7 +561,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
           </div>
 
           <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 text-center">
-            <div dir="ltr" className="text-xs font-mono font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+            <div dir="ltr" className="text-xs font-mono font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {CIVIL_DOMAIN_META[currentCard.civilDomain].code} · {currentCard.cefrLevel} · {currentCard.topicTag}
             </div>
 
@@ -589,7 +589,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
                 <button
  type="button"
  onClick={() => setCardFlipped(true)}
- className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+ className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
  >
                   <RotateCw className="w-4 h-4" />
                   <span>{isEnOnly ? 'Reveal Meaning & Example' : 'نمایش معادل فارسی و مثال تخصصی'}</span>
@@ -664,9 +664,9 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
           </div>
 
           {quizResult && (
-            <div className="bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/60 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/60 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="text-base font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="text-base font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {isEnOnly
                     ? `Quiz Score: ${quizResult.correct}/${quizResult.total} (${quizResult.percent}%)`
                     : `نتیجه آزمون واژگان: ${quizResult.correct} از ${quizResult.total} (${quizResult.percent}٪)`}
@@ -684,7 +684,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
               <button
  type="button"
  onClick={handleNewQuiz}
- className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap"
+ className="min-h-[40px] px-4 py-2 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap"
  >
                 {isEnOnly ? 'Try Another Set' : 'آزمون بعدی'}
               </button>
@@ -753,8 +753,8 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  : showRed
  ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200'
  : active
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white font-semibold'
- : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white font-semibold'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  } ${isChecked ? 'cursor-default' : 'cursor-pointer'}`}
  >
                         {opt}
@@ -780,7 +780,7 @@ export const EnglishGlossaryView: React.FC<EnglishGlossaryViewProps> = ({
  onClick={handleSubmitQuiz}
  className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
  canSubmitQuiz
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer'
  : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
  }`}
  >

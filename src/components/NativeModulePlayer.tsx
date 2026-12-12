@@ -554,7 +554,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
  onClick={() => goToSlide(idx)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
  idx === slideIdx
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold'
  : 'bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-600'
  }`}
  >
@@ -830,7 +830,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                     <button
  type="button"
  onClick={() => setSceneIdx(1)}
- className="px-5 py-2 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white flex items-center gap-1.5 cursor-pointer"
+ className="px-5 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white flex items-center gap-1.5 cursor-pointer"
  >
                       <span>{t('شروع مثال عددی و تمرین', 'Go to Worked Example')}</span>
                       {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -978,7 +978,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                 <button
  type="button"
  onClick={() => setSceneIdx(2)}
- className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer"
+ className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer"
  >
                   {t('خودتان امتحان کنید (Try One)', 'Launch Try One')}
                 </button>
@@ -1171,7 +1171,7 @@ export const NativeModulePlayer: React.FC<NativeModulePlayerProps> = ({
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
  type="submit"
- className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer"
+ className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer"
  >
                       {t('بررسی پاسخ', 'Check Answers')}
                     </button>

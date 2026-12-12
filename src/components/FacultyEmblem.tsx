@@ -12,14 +12,14 @@ interface FacultyEmblemProps {
 /**
  * Custom architectural line-art emblems for all 12 Civil Engineering faculties.
  * Uses dual-tone engineering ink (currentColor = Petroleum Navy / Light Ice)
- * paired with Engineering Gold (#D49A42 / #E1AE5F) focal geometry.
+ * paired with Engineering Gold (#007AFF / #64B5FF) focal geometry.
  */
 export const FacultyEmblemSvg: React.FC<FacultyEmblemProps> = ({
   facultyId,
   className = 'w-7 h-7',
 }) => {
-  const goldStroke = 'stroke-[#D49A42] dark:stroke-[#E1AE5F]';
-  const goldFill = 'fill-[#D49A42] dark:fill-[#E1AE5F]';
+  const goldStroke = 'stroke-[#007AFF] dark:stroke-[#64B5FF]';
+  const goldFill = 'fill-[#007AFF] dark:fill-[#64B5FF]';
 
   switch (facultyId) {
     // fac01: Statics & Mechanics of Materials — Simply-supported beam, point load & elastic curve
@@ -439,7 +439,7 @@ export const FacultyEmblemBadge: React.FC<FacultyEmblemBadgeProps> = ({
     <div
       className={`relative shrink-0 ${dim.box} flex items-center justify-center bg-[#F4F6F8] dark:bg-[#0D1C29] border border-[#647783]/22 dark:border-[#243B4E] text-[#173B59] dark:text-[#E6EDF3] overflow-hidden ${
         interactive
-          ? 'ios-emblem-spring group-hover:border-[#D49A42]/80 dark:group-hover:border-[#E1AE5F]/75 group-hover:bg-[#FDF9F0] dark:group-hover:bg-[#152B3E]'
+          ? 'ios-emblem-spring group-hover:border-[#007AFF]/80 dark:group-hover:border-[#64B5FF]/75 group-hover:bg-[#F2F8FF] dark:group-hover:bg-[#152B3E]'
           : ''
       } ${className}`}
       aria-hidden="true"
@@ -468,7 +468,7 @@ export const FacultyCardHoverChrome: React.FC<{ isRtl?: boolean }> = ({ isRtl = 
   >
     {/* Top architectural gold reveal hairline */}
     <span
-      className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#173B59] via-[#D49A42] to-[#E1AE5F] scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#173B59] via-[#007AFF] to-[#64B5FF] scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isRtl ? 'origin-right' : 'origin-left'
       } motion-reduce:transition-none`}
     />
@@ -490,12 +490,12 @@ export const FacultyCardHoverChrome: React.FC<{ isRtl?: boolean }> = ({ isRtl = 
     <span
       className={`ios-cad-tick pointer-events-none absolute top-2.5 ${
         isRtl ? 'left-2.5 border-t border-l' : 'right-2.5 border-t border-r'
-      } w-2.5 h-2.5 border-[#D49A42]/65 dark:border-[#E1AE5F]/65`}
+      } w-2.5 h-2.5 border-[#007AFF]/65 dark:border-[#64B5FF]/65`}
     />
     <span
       className={`ios-cad-tick pointer-events-none absolute bottom-2.5 ${
         isRtl ? 'right-2.5 border-b border-r' : 'left-2.5 border-b border-l'
-      } w-2.5 h-2.5 border-[#D49A42]/65 dark:border-[#E1AE5F]/65`}
+      } w-2.5 h-2.5 border-[#007AFF]/65 dark:border-[#64B5FF]/65`}
     />
   </span>
 );

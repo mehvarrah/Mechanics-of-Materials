@@ -4223,7 +4223,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  title={uiLang === 'fa' ? 'رسم عضو، گره و مفصل' : 'Draw Members, Nodes & Hinges'}
  className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
  isDrawGroupActive || toolGroup === 'draw'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white shadow-sm'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white shadow-sm'
  : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
  }`}
  >
@@ -4349,7 +4349,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  onClick={() => selectCadTool(item.id)}
  className={`min-h-[38px] px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white shadow-sm'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white shadow-sm'
  : 'bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
  }`}
  >
@@ -4695,7 +4695,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  onClick={() => setWSpanRange(sp.range)}
  className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white'
  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
  }`}
  >
@@ -4919,7 +4919,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  supportAngleDeg: next === -180 ? 180 : next,
  });
  }}
- className="px-2.5 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6]/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 font-mono-tabular text-xs font-bold hover:bg-[#0A6CFF] hover:bg-[#005CE6]/25 cursor-pointer"
+ className="px-2.5 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75]/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 font-mono-tabular text-xs font-bold hover:bg-[#173B59] hover:bg-[#1F4E75]/25 cursor-pointer"
  >
                           +45°
                         </button>
@@ -5194,7 +5194,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                           <button
  type="button"
  onClick={() => updateMember(activeMember.id, { kind: 'frame', releaseStart: false, releaseEnd: false })}
- className="px-2 py-1 rounded bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+ className="px-2 py-1 rounded bg-[#173B59] hover:bg-[#1F4E75] text-white text-[10px] font-semibold cursor-pointer whitespace-nowrap"
  >
                             {uiLang === 'fa' ? 'تبدیل به قابی (Frame)' : 'Convert to Frame'}
                           </button>
@@ -6149,7 +6149,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
                 <button
  type="button"
  onClick={handleRestoreDraft}
- className="px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-semibold cursor-pointer"
+ className="px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white font-semibold cursor-pointer"
  >
                   {uiLang === 'fa' ? 'بازیابی پیش‌نویس' : 'Restore Draft'}
                 </button>
@@ -6169,7 +6169,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
               <div className="uni-kicker flex flex-wrap items-center gap-x-2">
                 <span className="uni-kicker-code" dir="ltr">FEM / DSM</span>
                 <span aria-hidden="true" className="opacity-50">·</span>
-                <span className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+                <span className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
                   {uiLang === 'fa'
                     ? 'ایستگاه CAD تحلیل سازه دوبعدی'
                     : '2D Structural CAD & FEA Workstation'}
@@ -6188,7 +6188,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  material="tinted"
  onClick={() => setShowGeneratorModal(true)}
  title={uiLang === 'fa' ? 'سازنده پارامتریک قاب، خرپا و تیر (G)' : 'Parametric Structure Builder (G)'}
- className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white font-bold"
+ className="bg-[#173B59] hover:bg-[#1F4E75] text-white font-bold"
  >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{uiLang === 'fa' ? 'سازنده سریع' : 'Builder'}</span>
@@ -6217,7 +6217,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  tint={0.35}
  onClick={handleReset}
  >
-                <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+                <RotateCcw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
                 <span>{uiLang === 'fa' ? 'بازنشانی' : 'Reset'}</span>
               </UniversityGlassButton>
               <UniversityGlassButton
@@ -8959,7 +8959,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  supportAngleDeg: next === -180 ? 180 : next,
  });
  }}
- className="min-h-[34px] px-2 py-1 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6]/15 text-amber-700 dark:text-amber-300 border border-amber-400/50 font-mono-tabular font-bold flex items-center gap-1 cursor-pointer"
+ className="min-h-[34px] px-2 py-1 rounded-lg bg-[#173B59] hover:bg-[#1F4E75]/15 text-amber-700 dark:text-amber-300 border border-amber-400/50 font-mono-tabular font-bold flex items-center gap-1 cursor-pointer"
  dir="ltr"
  >
                         <RotateCw className="w-3 h-3" />
@@ -9040,7 +9040,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  onClick={() => updateMember(activeMember.id, { releaseStart: !activeMember.releaseStart })}
  className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
  activeMember.releaseStart
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-500 text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] border-amber-500 text-white'
  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
  }`}
  title={uiLang === 'fa' ? 'مفصل ابتدا' : 'Start Hinge'}
@@ -9052,7 +9052,7 @@ export const Frame2DAnalyzer: React.FC<Frame2DAnalyzerProps> = ({
  onClick={() => updateMember(activeMember.id, { releaseEnd: !activeMember.releaseEnd })}
  className={`min-h-[34px] px-2 py-1 rounded border font-mono-tabular cursor-pointer ${
  activeMember.releaseEnd
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] border-amber-500 text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] border-amber-500 text-white'
  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
  }`}
  title={uiLang === 'fa' ? 'مفصل انتها' : 'End Hinge'}

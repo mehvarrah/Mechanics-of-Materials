@@ -217,8 +217,8 @@ export function solveSdofFree(params: SimParams) {
         yLabelEn: 'Displacement u(t) (cm)',
         series: [
           { id: 'u', labelFa: 'پاسخ u(t)', labelEn: 'Response u(t)', color: '#2563eb', points: dispPts },
-          { id: 'ep', labelFa: 'پوش +ρ e^(-ζωt)', labelEn: '+Envelope', color: '#f59e0b', dashed: true, points: envPos },
-          { id: 'en', labelFa: 'پوش منفی', labelEn: '-Envelope', color: '#f59e0b', dashed: true, points: envNeg },
+          { id: 'ep', labelFa: 'پوش +ρ e^(-ζωt)', labelEn: '+Envelope', color: '#007AFF', dashed: true, points: envPos },
+          { id: 'en', labelFa: 'پوش منفی', labelEn: '-Envelope', color: '#007AFF', dashed: true, points: envNeg },
         ],
       },
       {
@@ -506,7 +506,7 @@ export function solveNewmarkAndSpectra(params: SimParams) {
         markerLabel: `Tn=${Tn.toFixed(2)}s`,
         series: [
           { id: 'el', labelFa: 'طیف الاستیک (μ=1)', labelEn: 'Elastic Spectrum', color: '#2563eb', points: specElastic },
-          { id: 'inel', labelFa: `طیف غیرالاستیک (Ry=${Ry.toFixed(1)})`, labelEn: `Inelastic (Ry=${Ry.toFixed(1)})`, color: '#f59e0b', points: specInelastic },
+          { id: 'inel', labelFa: `طیف غیرالاستیک (Ry=${Ry.toFixed(1)})`, labelEn: `Inelastic (Ry=${Ry.toFixed(1)})`, color: '#007AFF', points: specInelastic },
         ],
       },
     ] as ChartSpec[],
@@ -624,7 +624,7 @@ export function solveMdofAndTorsion(params: SimParams) {
         series: [
           { id: 'ray', labelFa: 'میرایی کل رایلی', labelEn: 'Total Rayleigh ζ(ω)', color: '#2563eb', points: rayleighPts },
           { id: 'mp', labelFa: 'متناسب با جرم', labelEn: 'Mass-Prop', color: '#10b981', dashed: true, points: massPropPts },
-          { id: 'sp', labelFa: 'متناسب با سختی', labelEn: 'Stiffness-Prop', color: '#f59e0b', dashed: true, points: stiffPropPts },
+          { id: 'sp', labelFa: 'متناسب با سختی', labelEn: 'Stiffness-Prop', color: '#007AFF', dashed: true, points: stiffPropPts },
         ],
       },
       {
@@ -740,7 +740,7 @@ export function solveNonclassical(params: SimParams) {
         yLabelEn: 'Floor Displacement u(t)',
         series: [
           { id: 'u2e', labelFa: 'بام u₂ (غیرکلاسیک دقیق)', labelEn: 'Roof u₂ (Exact)', color: '#2563eb', points: u2Exact },
-          { id: 'u2c', labelFa: 'بام u₂ (تقریب کلاسیک)', labelEn: 'Roof u₂ (Classical)', color: '#f59e0b', dashed: true, points: u2Class },
+          { id: 'u2c', labelFa: 'بام u₂ (تقریب کلاسیک)', labelEn: 'Roof u₂ (Classical)', color: '#007AFF', dashed: true, points: u2Class },
           { id: 'u1e', labelFa: 'طبقه ۱ u₁ (با میراگر)', labelEn: 'Floor 1 u₁ (Damper)', color: '#10b981', points: u1Exact },
         ],
       },
@@ -912,7 +912,7 @@ export function solveContinuousAndFem(params: SimParams) {
         series: [
           { id: 'm1', labelFa: 'مود ۱ (β₁L=1.875)', labelEn: 'Mode 1', color: '#2563eb', points: m1Pts },
           { id: 'm2', labelFa: 'مود ۲ (β₂L=4.694)', labelEn: 'Mode 2', color: '#10b981', points: m2Pts },
-          { id: 'm3', labelFa: 'مود ۳ (β₃L=7.855)', labelEn: 'Mode 3', color: '#f59e0b', points: m3Pts },
+          { id: 'm3', labelFa: 'مود ۳ (β₃L=7.855)', labelEn: 'Mode 3', color: '#007AFF', points: m3Pts },
         ],
       },
       {
@@ -1129,7 +1129,7 @@ export function solveBaseIsolationAndCodes(params: SimParams) {
         yLabelEn: 'Story Level',
         series: [
           { id: 'asce', labelFa: `ASCE 7 / IBC (k=${kExp.toFixed(2)})`, labelEn: `ASCE 7 (k=${kExp.toFixed(2)})`, color: '#2563eb', points: ascePts },
-          { id: 'nbcc', labelFa: `NBCC (Ft=${(Ft * 100).toFixed(0)}%)`, labelEn: `NBCC (Ft=${(Ft * 100).toFixed(0)}%)`, color: '#f59e0b', dashed: true, points: nbccPts },
+          { id: 'nbcc', labelFa: `NBCC (Ft=${(Ft * 100).toFixed(0)}%)`, labelEn: `NBCC (Ft=${(Ft * 100).toFixed(0)}%)`, color: '#007AFF', dashed: true, points: nbccPts },
           { id: 'ec8', labelFa: 'Eurocode 8 (خطی)', labelEn: 'Eurocode 8 (Linear)', color: '#64748b', dashed: true, points: ec8Pts },
         ],
       },

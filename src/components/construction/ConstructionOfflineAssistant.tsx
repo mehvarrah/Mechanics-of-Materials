@@ -320,7 +320,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
       {/* Top Offline Architecture Header */}
       <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/70 dark:bg-[#0B1722] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#986921] dark:text-[#E1AE5F]">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
             <Cpu className="w-4 h-4 shrink-0" />
             <span>
               {t(
@@ -344,7 +344,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
         </div>
 
         <div className="shrink-0 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] px-4 py-3 text-xs space-y-1">
-          <div className="font-semibold text-[#173B59] dark:text-[#E1AE5F]">
+          <div className="font-semibold text-[#173B59] dark:text-[#64B5FF]">
             {t('موتور محلی مستقل', 'Standalone Local Engine')}
           </div>
           <div className="font-mono-tabular text-[#4A6170] dark:text-[#B9C8D3]">
@@ -367,9 +367,9 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
  key={qp.id}
  type="button"
  onClick={() => runQuery(uiLang === 'fa' ? qp.qFa : qp.qEn, true)}
- className="px-3 py-1.5 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] hover:border-[#0A6CFF]/60 text-xs font-medium text-[#173B59] dark:text-[#D5DFE6] cursor-pointer transition-colors text-start flex items-center gap-1.5"
+ className="px-3 py-1.5 rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] hover:border-[#007AFF]/65 text-xs font-medium text-[#173B59] dark:text-[#D5DFE6] cursor-pointer transition-colors text-start flex items-center gap-1.5"
  >
-                <span className="text-[10px] font-bold text-[#986921] dark:text-[#E1AE5F]">
+                <span className="text-[10px] font-bold text-[#0066D6] dark:text-[#64B5FF]">
                   {uiLang === 'fa' ? qp.tagFa : qp.tagEn}
                 </span>
                 <span className="text-[#647783]/40">·</span>
@@ -387,7 +387,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               <button
  type="button"
  onClick={handleResetThread}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#007AFF]/65 text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer"
  >
                 <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('گفت‌وگوی جدید', 'New Thread')}</span>
@@ -395,7 +395,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               <button
  type="button"
  onClick={handleExportThreadMd}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-[#E1AE5F] cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#007AFF]/65 text-xs font-semibold text-[#173B59] dark:text-[#64B5FF] cursor-pointer"
  >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('خروجی گفت‌وگو (.md)', 'Export Thread .md')}</span>
@@ -425,7 +425,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                   <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/45 dark:bg-[#0B1722] p-5 space-y-4">
                     <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#647783]/15 dark:border-[#243B4E]">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#986921] dark:text-[#E1AE5F]">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                           {r.mode === 'solver' ? (
                             <Calculator className="w-4 h-4 shrink-0" />
                           ) : (
@@ -455,7 +455,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
  headlineEn: r.headlineEn,
  })
  }
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer shrink-0"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] bg-white dark:bg-[#122333] hover:border-[#007AFF]/65 text-xs font-semibold text-[#173B59] dark:text-white cursor-pointer shrink-0"
  >
                         <Bookmark className="w-3.5 h-3.5 shrink-0" />
                         <span>{t('ذخیره یادداشت', 'Save Note')}</span>
@@ -464,7 +464,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
 
                     {/* Live Calculation Breakdown Box (when mode === 'solver') */}
                     {r.calculation && (
-                      <div className="rounded-xl border border-[#173B59]/20 dark:border-[#D49A42]/35 bg-white dark:bg-[#122333] p-4 space-y-3">
+                      <div className="rounded-xl border border-[#173B59]/20 dark:border-[#007AFF]/35 bg-white dark:bg-[#122333] p-4 space-y-3">
                         <div className="overflow-x-auto py-1 text-center">
                           <TextbookMath expr={r.calculation.formulaLatex} size="sm" />
                         </div>
@@ -525,7 +525,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
  key={`${turn.id}_sug_${sIdx}`}
  type="button"
  onClick={() => runQuery(sug, true)}
- className="px-2.5 py-1 rounded-lg border border-[#173B59]/20 dark:border-[#5AA9FF]/35 bg-white dark:bg-[#122333] hover:border-[#0A6CFF]/60 text-[11px] font-medium text-[#173B59] dark:text-[#E1AE5F] cursor-pointer transition-colors"
+ className="px-2.5 py-1 rounded-lg border border-[#173B59]/20 dark:border-[#64B5FF]/35 bg-white dark:bg-[#122333] hover:border-[#007AFF]/65 text-[11px] font-medium text-[#173B59] dark:text-[#64B5FF] cursor-pointer transition-colors"
  >
                               {sug}
                             </button>
@@ -537,7 +537,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                     {isLatest && (
                       <div className="rounded-xl border border-[#173B59]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                         <div className="text-[#4A6170] dark:text-[#B9C8D3] leading-relaxed">
-                          <span className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                          <span className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                             {t('پیشنهاد مطالعه شخصی‌سازی‌شده:', 'Personalized Study Tip:')}{' '}
                           </span>
                           {uiLang === 'fa' ? r.personalizedTipFa : r.personalizedTipEn}
@@ -546,7 +546,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                           <button
  type="button"
  onClick={() => onOpenCalculatorMode(r.recommendedCalculatorMode)}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white font-semibold shrink-0 cursor-pointer whitespace-nowrap"
  >
                             <Calculator className="w-3.5 h-3.5 shrink-0" />
                             <span>{t('بازکردن آزمایشگاه محاسباتی ساخت', 'Open Construction Lab')}</span>
@@ -569,7 +569,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                             >
                               <div className="space-y-1">
                                 <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
-                                  <span className="font-bold text-[#986921] dark:text-[#E1AE5F]">
+                                  <span className="font-bold text-[#0066D6] dark:text-[#64B5FF]">
                                     {cit.code}
                                   </span>
                                   <span>
@@ -597,7 +597,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                                   <button
  type="button"
  onClick={() => onOpenLesson(cit.lessonId!)}
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A6CFF] text-white text-[11px] font-semibold cursor-pointer"
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#173B59] text-white text-[11px] font-semibold cursor-pointer"
  >
                                     <BookOpen className="w-3 h-3 shrink-0" />
                                     <span>{t('ورود به درس', 'Open Lesson')}</span>
@@ -607,7 +607,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                                   <button
  type="button"
  onClick={() => onOpenWorkshop(cit.workshopId!)}
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-[11px] font-semibold cursor-pointer"
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-[11px] font-semibold cursor-pointer"
  >
                                     <Wrench className="w-3 h-3 shrink-0" />
                                     <span>{t('اجرای کارگاه', 'Run Workshop')}</span>
@@ -618,7 +618,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                                     href={cit.officialUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-[11px] font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:border-[#D49A42]"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-[11px] font-semibold text-[#173B59] dark:text-[#7DB4DD] hover:border-[#007AFF]"
                                   >
                                     <span>{t('سایت مرجع', 'Official Portal')}</span>
                                     <ExternalLink className="w-3 h-3 shrink-0" />
@@ -628,7 +628,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                                   <button
  type="button"
  onClick={() => onOpenCalculatorMode(cit.calculatorMode)}
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-[11px] font-semibold text-[#986921] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#647783]/25 dark:border-[#243B4E] text-[11px] font-semibold text-[#0066D6] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
  >
                                     <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
                                     <DirArrow className="w-3 h-3 shrink-0" />
@@ -659,12 +659,12 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                   'سؤال فنی یا مسئله عددی بنویسید (مثلاً: وزن میلگرد ۱۶ طول ۱۲ متر ۲۰ شاخه | EV=800 AC=1000 PV=900 | بالاسری ۱.۱۵ مجازه؟ | شناوری آزاد CPM)...',
                   'Ask a technical question or inline calculation (e.g., Rebar 16mm 12m 20 bars | EV=800 AC=1000 PV=900 | overhead 1.15)...'
                 )}
-                className="w-full ps-10 pe-4 py-3 rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#D49A42]"
+                className="w-full ps-10 pe-4 py-3 rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] text-sm text-[#173B59] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]"
               />
             </div>
             <button
  type="submit"
- className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] text-white dark:text-white text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
+ className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] text-white dark:text-white text-sm font-bold cursor-pointer transition-colors whitespace-nowrap"
  >
               <Send className="w-4 h-4 shrink-0" />
               <span>{t('ارسال و تحلیل آفلاین', 'Send & Analyze')}</span>
@@ -675,9 +675,9 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
         {/* Right Column: Saved Offline History & Inline Solver Cheat Sheet */}
         <div className="lg:col-span-4 space-y-4">
           {/* Live Inline Solver Capability Guide */}
-          <div className="rounded-xl border border-[#173B59]/20 dark:border-[#243B4E] bg-[#FDF9F1]/70 dark:bg-[#122333] p-4 space-y-2.5 text-xs">
-            <div className="flex items-center gap-2 font-bold text-[#173B59] dark:text-[#E1AE5F]">
-              <Sparkles className="w-4 h-4 shrink-0 text-[#D49A42]" />
+          <div className="rounded-xl border border-[#173B59]/20 dark:border-[#243B4E] bg-[#F2F8FF]/70 dark:bg-[#122333] p-4 space-y-2.5 text-xs">
+            <div className="flex items-center gap-2 font-bold text-[#173B59] dark:text-[#64B5FF]">
+              <Sparkles className="w-4 h-4 shrink-0 text-[#007AFF]" />
               <span>{t('۷ حلگر عددی مستقیم درون متن پرسش', '7 Inline Natural-Language Solvers')}</span>
             </div>
             <p className="text-[#4A6170] dark:text-[#B9C8D3] leading-relaxed">
@@ -701,7 +701,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
           <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#0B1722] p-4 space-y-3 h-fit">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#647783]/15 dark:border-[#243B4E]">
               <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-white">
-                <History className="w-4 h-4 text-[#D49A42] shrink-0" />
+                <History className="w-4 h-4 text-[#007AFF] shrink-0" />
                 <span>{t('تاریخچه و پین‌های آفلاین', 'Saved Offline Queries')}</span>
               </div>
               {savedHistory.length > 0 && (
@@ -732,7 +732,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                     <button
  type="button"
  onClick={() => runQuery(item.query, false)}
- className="w-full text-start text-xs font-bold text-[#173B59] dark:text-white hover:text-[#986921] dark:hover:text-[#E1AE5F] cursor-pointer leading-snug"
+ className="w-full text-start text-xs font-bold text-[#173B59] dark:text-white hover:text-[#0066D6] dark:hover:text-[#64B5FF] cursor-pointer leading-snug"
  >
                       {item.query}
                     </button>
@@ -745,7 +745,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
  onClick={() => toggleFac10AssistantPin(item.id)}
  className={`cursor-pointer ${
  item.pinned
- ? 'text-[#986921] dark:text-[#E1AE5F]'
+ ? 'text-[#0066D6] dark:text-[#64B5FF]'
  : 'text-[#647783] dark:text-[#94A8B6]'
  }`}
  >
@@ -773,7 +773,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
       <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/40 dark:bg-[#0B1722] p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#647783]/15 dark:border-[#243B4E]">
           <div className="space-y-1">
-            <div className="text-xs font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <div className="text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {t('محاسبه‌گر سریع قطعی درون دستیار (آفلاین · متصل به هسته مهندسی)', 'Built-In Deterministic Quick-Check Solvers')}
             </div>
             <h4 className="text-base font-bold text-[#173B59] dark:text-white">
@@ -801,7 +801,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
  onClick={() => setActiveSolver(s.id)}
  className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
  activeSolver === s.id
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-white dark:bg-[#122333] text-[#4A6170] dark:text-[#94A8B6] border border-[#647783]/20 dark:border-[#243B4E]'
  }`}
  >
@@ -1034,7 +1034,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                 <span className="text-[#647783] dark:text-[#94A8B6]">
                   {t('تعدیل خالص آموزشی:', 'Net Training Escalation:')}{' '}
                 </span>
-                <span className="font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                <span className="font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                   {escResult.netEscalationAmount.toFixed(2)} units
                 </span>
               </div>
@@ -1098,7 +1098,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               </div>
               <div className="rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3">
                 <div className="text-[#647783] dark:text-[#94A8B6]">EAC (BAC/CPI)</div>
-                <div className="text-base font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                <div className="text-base font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                   {evmResult.eac.toFixed(1)}
                 </div>
               </div>
@@ -1173,7 +1173,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
               </div>
               <div>
                 <div className="text-[#647783] dark:text-[#94A8B6]">{t('تناژ خالص', 'Net Tons')}</div>
-                <div className="text-sm font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                <div className="text-sm font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                   {rebarResult.totalTons.toFixed(3)} t
                 </div>
               </div>
@@ -1236,7 +1236,7 @@ export const ConstructionOfflineAssistant: React.FC<ConstructionOfflineAssistant
                     ? t('حالت n < 15 (حاشیه ثابت جدول ACI 318)', 'n < 15 (ACI 318 Fixed Table Margin)')
                     : `${t('ضریب حجم نمونه:', 'Sample Factor:')} ${aciResult.sampleSizeFactor.toFixed(3)} · s_s = ${aciResult.modifiedStdDev.toFixed(2)} MPa`}
                 </div>
-                <div className="text-lg font-bold font-mono-tabular text-[#986921] dark:text-[#E1AE5F]">
+                <div className="text-lg font-bold font-mono-tabular text-[#0066D6] dark:text-[#64B5FF]">
                   f′cr = {aciResult.requiredFcr.toFixed(2)} MPa
                 </div>
               </div>

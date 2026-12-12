@@ -72,7 +72,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
           </marker>
           <marker id="vecAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706" />
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#007AFF" />
           </marker>
           <marker id="vecRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
@@ -84,12 +84,12 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         <text x={ox + 6} y="25" fontSize="11" fill="#64748b">+y</text>
 
         {f1 > 0 && <line x1={ox} y1={oy} x2={x1} y2={y1} stroke="#0284c7" strokeWidth="2.4" markerEnd="url(#vecSky)" />}
-        {f2 > 0 && <line x1={ox} y1={oy} x2={x2} y2={y2} stroke="#d97706" strokeWidth="2.4" markerEnd="url(#vecAmber)" />}
+        {f2 > 0 && <line x1={ox} y1={oy} x2={x2} y2={y2} stroke="#007AFF" strokeWidth="2.4" markerEnd="url(#vecAmber)" />}
         {f3 > 0 && <line x1={ox} y1={oy} x2={x3} y2={y3} stroke="#7c3aed" strokeWidth="2.0" markerEnd="url(#vecSky)" />}
         <line x1={ox} y1={oy} x2={rx} y2={ry} stroke="#e11d48" strokeWidth="3" markerEnd="url(#vecRose)" />
 
         {f1 > 0 && <text x={x1 + 5} y={y1 - 4} fontSize="11" fontWeight="700" fill="#0284c7">F₁</text>}
-        {f2 > 0 && <text x={x2 - 14} y={y2 - 5} fontSize="11" fontWeight="700" fill="#d97706">F₂</text>}
+        {f2 > 0 && <text x={x2 - 14} y={y2 - 5} fontSize="11" fontWeight="700" fill="#007AFF">F₂</text>}
         <text x={rx + 6} y={ry - 4} fontSize="12" fontWeight="700" fill="#e11d48">R = ΣF</text>
         <circle cx={ox} cy={oy} r="3.5" fill="#0f172a" />
       </svg>
@@ -121,8 +121,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         <text x={px + 6} y={py + 42} fontSize="11" fontWeight="700" fill="#e11d48">Fy</text>
         <circle cx="110" cy="148" r="4.5" fill="#0f172a" />
         <text x="92" y="164" fontSize="12" fontWeight="700" fill="#0f172a">O</text>
-        <path d="M 134 134 A 26 26 0 1 1 92 126" fill="none" stroke="#d97706" strokeWidth="2" markerEnd="url(#momRed)" />
-        <text x="20" y="34" fontSize="11" fontWeight="600" fill="#d97706"><SvgSymText text="M_O = x·Fy − y·Fx" /></text>
+        <path d="M 134 134 A 26 26 0 1 1 92 126" fill="none" stroke="#007AFF" strokeWidth="2" markerEnd="url(#momRed)" />
+        <text x="20" y="34" fontSize="11" fontWeight="600" fill="#007AFF"><SvgSymText text="M_O = x·Fy − y·Fx" /></text>
       </svg>
     );
   }
@@ -173,8 +173,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         </defs>
         {/* Truss Members */}
         <line x1="70" y1="150" x2="350" y2="150" stroke="#0284c7" strokeWidth="4" />
-        <line x1="70" y1="150" x2="210" y2="55" stroke="#d97706" strokeWidth="4" />
-        <line x1="350" y1="150" x2="210" y2="55" stroke="#d97706" strokeWidth="4" />
+        <line x1="70" y1="150" x2="210" y2="55" stroke="#007AFF" strokeWidth="4" />
+        <line x1="350" y1="150" x2="210" y2="55" stroke="#007AFF" strokeWidth="4" />
         <line x1="210" y1="55" x2="210" y2="150" stroke="#94a3b8" strokeWidth="2.2" strokeDasharray="4 3" />
         {/* Section cut */}
         <line x1="152" y1="45" x2="152" y2="178" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="5 4" />
@@ -190,7 +190,7 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
           </g>
         ))}
         <text x="242" y="142" fontSize="10.5" fontWeight="700" fill="#0284c7">Tension (T)</text>
-        <text x="92" y="90" fontSize="10.5" fontWeight="700" fill="#d97706">Comp. (C)</text>
+        <text x="92" y="90" fontSize="10.5" fontWeight="700" fill="#007AFF">Comp. (C)</text>
       </svg>
     );
   }
@@ -211,13 +211,13 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         {/* Beam AB */}
         <line x1="70" y1="62" x2="320" y2="62" stroke="#0284c7" strokeWidth="7" strokeLinecap="round" />
         {/* Two-force strut CB */}
-        <line x1="70" y1="162" x2="320" y2="62" stroke="#d97706" strokeWidth="5" strokeLinecap="round" />
+        <line x1="70" y1="162" x2="320" y2="62" stroke="#007AFF" strokeWidth="5" strokeLinecap="round" />
         {/* Load P */}
         <line x1="195" y1="16" x2="195" y2="54" stroke="#e11d48" strokeWidth="2.8" markerEnd="url(#frLoad)" />
         <text x="204" y="34" fontSize="11.5" fontWeight="700" fill="#e11d48">P = 30 kN</text>
         {/* Strut compression force */}
         <line x1="278" y1="86" x2="314" y2="70" stroke="#0f766e" strokeWidth="2.4" markerEnd="url(#frArr)" />
-        <text x="210" y="138" fontSize="11" fontWeight="700" fill="#d97706"><SvgSymText text="F_BC (Two-Force Strut)" /></text>
+        <text x="210" y="138" fontSize="11" fontWeight="700" fill="#007AFF"><SvgSymText text="F_BC (Two-Force Strut)" /></text>
         <circle cx="70" cy="62" r="5" fill="#fff" stroke="#0f172a" strokeWidth="2" />
         <circle cx="320" cy="62" r="5" fill="#fff" stroke="#0f172a" strokeWidth="2" />
         <circle cx="70" cy="162" r="5" fill="#fff" stroke="#0f172a" strokeWidth="2" />
@@ -251,8 +251,8 @@ export const StaticsLessonDiagram: React.FC<StaticsLessonDiagramProps> = ({
         <line x1="143" y1="-22" x2="143" y2="-84" stroke="#0f766e" strokeWidth="2.4" markerEnd="url(#fricTeal)" />
         <text x="150" y="-76" fontSize="11.5" fontWeight="700" fill="#0f766e">N</text>
         {/* Uphill friction f */}
-        <line x1="176" y1="-6" x2="232" y2="-6" stroke="#d97706" strokeWidth="2.4" markerEnd="url(#fricTeal)" />
-        <text x="218" y="-14" fontSize="11.5" fontWeight="700" fill="#d97706">f ≤ μsN</text>
+        <line x1="176" y1="-6" x2="232" y2="-6" stroke="#007AFF" strokeWidth="2.4" markerEnd="url(#fricTeal)" />
+        <text x="218" y="-14" fontSize="11.5" fontWeight="700" fill="#007AFF">f ≤ μsN</text>
         {/* Uphill pull P */}
         <line x1="176" y1="-28" x2="242" y2="-28" stroke="#0284c7" strokeWidth="2.4" markerEnd="url(#fricTeal)" />
         <text x="234" y="-34" fontSize="11.5" fontWeight="700" fill="#0284c7">P</text>

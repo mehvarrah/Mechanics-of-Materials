@@ -746,8 +746,8 @@ export const ConcreteRcMembersLab: React.FC<Props> = ({
                 {/* Factored Design Envelope */}
                 <polyline points={pmSvg.facPts} fill="rgba(13,148,136,0.12)" stroke="#0d9488" strokeWidth="2.5" />
                 {/* Balanced Point */}
-                <circle cx={pmSvg.balX} cy={pmSvg.balY} r="4" fill="#d97706" />
-                <text x={pmSvg.balX + 6} y={pmSvg.balY + 3} fill="#b45309" className="text-[8px] font-bold">
+                <circle cx={pmSvg.balX} cy={pmSvg.balY} r="4" fill="#007AFF" />
+                <text x={pmSvg.balX + 6} y={pmSvg.balY + 3} fill="#0066D6" className="text-[8px] font-bold">
                   Balanced ({res13.phiMb_kNm.toFixed(0)}, {res13.phiPb_kN.toFixed(0)})
                 </text>
                 {/* Demand Point (Mcx, Pu) */}

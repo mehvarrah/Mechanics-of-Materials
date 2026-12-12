@@ -477,7 +477,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
       <div className="px-5 py-4 bg-[#F4F6F8] dark:bg-[#0B1722] border-b border-[#647783]/20 dark:border-[#243B4E] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#E1AE5F]">
+            <span className="font-mono-tabular font-bold text-[#173B59] dark:text-[#64B5FF]">
               CM-701 · CM-702 · CM-703 · ws_07_tender & ws_08_claims
             </span>
             <span aria-hidden="true">·</span>
@@ -486,7 +486,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
             </span>
           </div>
           <h3 className="text-base sm:text-lg font-extrabold text-[#173B59] dark:text-white flex items-center gap-2">
-            <Scale className="w-5 h-5 text-[#D49A42] shrink-0" />
+            <Scale className="w-5 h-5 text-[#007AFF] shrink-0" />
             <span>
               {t('استودیوی قراردادها، مناقصات و مدیریت ادعاها (کارگاه‌های ۷ و ۸)', 'Contracts, Tendering & Claims Forensic Studio (Workshops 7 & 8)')}
             </span>
@@ -526,7 +526,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
             <button
  type="button"
  onClick={onOpenCalculatorMode}
- className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#5AA9FF]/40 text-[#173B59] dark:text-[#E1AE5F] hover:border-[#0A6CFF]/60 cursor-pointer"
+ className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#173B59]/25 dark:border-[#64B5FF]/40 text-[#173B59] dark:text-[#64B5FF] hover:border-[#007AFF]/65 cursor-pointer"
  >
               <Calculator className="w-3.5 h-3.5" />
               <span>{t('آزمایشگاه ساخت', 'Construction Lab')}</span>
@@ -546,7 +546,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
  onClick={() => setActiveTab(tb.id)}
  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -568,7 +568,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                 key={dm.id}
                 className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-2 text-xs"
               >
-                <div className="font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                   {uiLang === 'fa' ? dm.nameFa : dm.nameEn}
                 </div>
                 <div>
@@ -590,7 +590,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
           </div>
 
           {/* Workshop 7 Two-Envelope Audit Workbench */}
-          <div className="rounded-xl border border-[#173B59]/20 dark:border-[#D49A42]/30 bg-white dark:bg-[#0B1722] p-4 sm:p-5 space-y-4">
+          <div className="rounded-xl border border-[#173B59]/20 dark:border-[#007AFF]/30 bg-white dark:bg-[#0B1722] p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
@@ -612,7 +612,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                 <button
  type="button"
  onClick={exportWs7Csv}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-bold cursor-pointer"
  >
                   <Download className="w-3.5 h-3.5" />
                   <span>{t('خروجی CSV مناقصه', 'Export Bid CSV')}</span>
@@ -752,7 +752,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                             </div>
                           )}
                         </td>
-                        <td dir="ltr" className="py-2.5 px-2 text-end font-mono-tabular font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+                        <td dir="ltr" className="py-2.5 px-2 text-end font-mono-tabular font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                           {b.compliant ? b.totalScore.toFixed(2) : '—'}
                         </td>
                       </tr>
@@ -782,7 +782,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
               <tbody>
                 {REGIME_COMPARE_ROWS.map((r, i) => (
                   <tr key={i} className="border-b border-[#647783]/15 dark:border-[#243B4E]/60">
-                    <td className="py-2.5 px-3 font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <td className="py-2.5 px-3 font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {uiLang === 'fa' ? r.topicFa : r.topicEn}
                     </td>
                     <td className="py-2.5 px-3 text-[#4A6170] dark:text-[#B9C8D3] leading-relaxed">
@@ -801,7 +801,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-6 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-2.5 text-xs">
               <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <Gavel className="w-4 h-4 text-[#D49A42]" />
+                <Gavel className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('سلسله‌مراتب متعارف اسناد پیمان (اولویت بالا به پایین)', 'Contractual Order of Precedence (High to Low)')}</span>
               </h4>
               {PRECEDENCE_ORDER.map((item) => (
@@ -879,7 +879,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
  onClick={() => setFidicBook(k)}
  className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
  fidicBook === k
- ? 'border-[#0A6CFF] bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:border-[#5AA9FF] dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'border-[#173B59] bg-[#173B59] hover:bg-[#1F4E75] text-white dark:border-[#64B5FF] dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'border-[#647783]/25 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200'
  }`}
  >
@@ -890,7 +890,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-6 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-3 text-xs">
-              <h4 className="text-sm font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+              <h4 className="text-sm font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                 {uiLang === 'fa' ? FIDIC_BOOKS[fidicBook].titleFa : FIDIC_BOOKS[fidicBook].titleEn}
               </h4>
               <div className="space-y-2">
@@ -921,7 +921,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
             {/* 28-Day / 84-Day Clock Simulator */}
             <div className="lg:col-span-6 rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] p-4 space-y-4 text-xs">
               <h4 className="text-sm font-bold text-[#173B59] dark:text-white flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#D49A42]" />
+                <Clock className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('شبیه‌ساز مهلت اخطار ۲۸ روزه (`20.2.1`) و تفصیلی ۸۴ روزه (`20.2.4`)', 'FIDIC 2017 Claim Notice (28d) & Fully Detailed Claim (84d) Clock')}</span>
               </h4>
 
@@ -1041,7 +1041,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
               <button
  type="button"
  onClick={exportWs8Csv}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A6CFF] dark:bg-[#0A6CFF] text-white dark:text-white text-xs font-bold cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173B59] dark:bg-[#1F4E75] text-white dark:text-white text-xs font-bold cursor-pointer"
  >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t('خروجی CSV لایحه EOT', 'Export EOT Dossier CSV')}</span>
@@ -1211,13 +1211,13 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                       width={Math.max(4, toX(delayStats.overlapEnd) - toX(delayStats.overlapStart))}
                       height="46"
                       rx="3"
-                      fill="#D49A42"
+                      fill="#007AFF"
                       opacity="0.38"
-                      stroke="#D49A42"
+                      stroke="#007AFF"
                       strokeWidth="1.5"
                     />
                   )}
-                  <text x="24" y="108" fontSize="9.5" fill="currentColor" className="text-[#D49A42] font-bold font-mono-tabular">
+                  <text x="24" y="108" fontSize="9.5" fill="currentColor" className="text-[#007AFF] font-bold font-mono-tabular">
                     Concurrent Overlap = {delayStats.concurrentDays}d (Time Only / No Prolongation $)
                   </text>
                 </svg>
@@ -1232,7 +1232,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                 </div>
                 <div className="rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E] p-3">
                   <div className="text-[10px] text-[#647783] dark:text-[#94A8B6]">{t('هم‌زمانی (بدون پول)', 'Concurrent (Time)')}</div>
-                  <div dir="ltr" className="text-lg font-black font-mono-tabular text-[#D49A42]">
+                  <div dir="ltr" className="text-lg font-black font-mono-tabular text-[#007AFF]">
                     {delayStats.concurrentDays} d
                   </div>
                 </div>
@@ -1244,7 +1244,7 @@ export const ConstructionContractsLab: React.FC<ConstructionContractsLabProps> =
                 </div>
                 <div className="rounded-xl bg-[#173B59] dark:bg-[#1E476A] text-white p-3">
                   <div className="text-[10px] text-white/80">{t('تراز مالی (بالاسری − جریمه ۵۰)', 'Net Settlement (Claim − LD)')}</div>
-                  <div dir="ltr" className="text-lg font-black font-mono-tabular text-[#E1AE5F]">
+                  <div dir="ltr" className="text-lg font-black font-mono-tabular text-[#64B5FF]">
                     {delayStats.netFinancialSettlement >= 0 ? '+' : ''}
                     {delayStats.netFinancialSettlement.toLocaleString('en-US')} M
                   </div>

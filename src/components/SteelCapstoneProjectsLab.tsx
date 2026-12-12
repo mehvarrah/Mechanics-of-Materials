@@ -282,7 +282,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
       {/* Header Bar */}
       <div className="bg-[#173B59] text-white px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-[#E1AE5F] font-bold">
+          <div className="text-[11px] uppercase tracking-wider text-[#64B5FF] font-bold">
             {isFa ? 'ماژول ST-19 · فاز ۱۲ (نهایی دانشکده فولاد)' : 'Module ST-19 · Phase 12 (Steel Faculty Capstone)'}
           </div>
           <h3 className="text-base sm:text-lg font-extrabold mt-0.5">
@@ -300,7 +300,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => setMethod(m)}
  className={`px-3 py-1 rounded-md text-xs font-bold transition-colors ${
  method === m
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'text-slate-200 hover:text-white'
  }`}
  >
@@ -322,8 +322,8 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors border ${
  isActive
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#173B59] dark:text-slate-200 border-[#647783]/25 hover:border-[#007AFF]/65'
  }`}
  >
               {tab.icon}
@@ -346,8 +346,8 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => setCategoryFilter(cat)}
  className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold border transition-colors ${
  categoryFilter === cat
- ? 'bg-[#0A6CFF] text-white border-[#5AA9FF]'
- : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#64B5FF]'
+ : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-300 border-[#647783]/25 hover:border-[#007AFF]/65'
  }`}
  >
                   {isFa ? CATEGORY_LABELS[cat].fa : CATEGORY_LABELS[cat].en}
@@ -357,7 +357,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             <button
  type="button"
  onClick={resetTab1}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#122333] border border-[#647783]/30 text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-[#122333] border border-[#647783]/30 text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65"
  >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
@@ -375,8 +375,8 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => selectProject(p.id)}
  className={`text-start p-2.5 rounded-xl border transition-colors ${
  selected
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 border-[#647783]/25 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-slate-800 dark:text-slate-200 border-[#647783]/25 hover:border-[#007AFF]/65'
  }`}
  >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums opacity-85">
@@ -395,7 +395,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Control Zone (4 cols) */}
             <div className="lg:col-span-4 bg-white dark:bg-[#122333] rounded-xl border border-[#647783]/25 p-4 space-y-4">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                 <Sliders className="w-4 h-4" />
                 <span>{isFa ? 'پارامترهای آزمودن مقطع (Section Trial)' : 'Section Trial Controls'}</span>
               </div>
@@ -437,7 +437,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-bold">
                   <span>{isFa ? 'طول عضو / دهانه L' : 'Member Span / Height L'}</span>
-                  <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                  <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                     {lengthM.toFixed(2)} m
                   </span>
                 </div>
@@ -455,7 +455,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-bold">
                   <span>{isFa ? 'ضریب تشدید بار تقاضا' : 'Demand Scale Multiplier'}</span>
-                  <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                  <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                     {demandScale.toFixed(2)}×
                   </span>
                 </div>
@@ -466,14 +466,14 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                   step={0.05}
                   value={demandScale}
                   onChange={(e) => setDemandScale(Number(e.target.value))}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </div>
 
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-bold">
                   <span>{isFa ? 'نسبت طول مهارنشده جانبی Lb / L' : 'Unbraced Ratio Lb / L'}</span>
-                  <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                  <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                     {unbracedRatio.toFixed(2)}
                   </span>
                 </div>
@@ -489,7 +489,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               </div>
 
               <div className="pt-3 border-t border-[#647783]/20 text-xs space-y-1.5">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {isFa ? 'مبنای آیین‌نامه‌ای پروژه:' : 'Code Basis:'}
                 </div>
                 <div dir="ltr" className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
@@ -523,7 +523,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">
                       {isFa ? 'بیشینه DCR بحرانی' : 'Governing Max DCR'}
                     </div>
-                    <div dir="ltr" className="text-lg font-extrabold font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F] mt-0.5">
+                    <div dir="ltr" className="text-lg font-extrabold font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF] mt-0.5">
                       {trial.maxDcr.toFixed(3)}
                     </div>
                   </div>
@@ -556,7 +556,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
 
               {/* Live SVG Multi-Limit-State DCR Envelope */}
               <div className="bg-white dark:bg-[#122333] rounded-xl border border-[#647783]/25 p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="flex items-center justify-between text-xs font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                   <span>
                     {isFa
                       ? 'نمودار زنده نسبت تقاضا به ظرفیت حالات حدی (DCR ≤ 1.00)'
@@ -613,7 +613,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                     const barFill = !chk.passed
                       ? '#B91C1C'
                       : normRatio > 0.9
-                      ? '#D49A42'
+                      ? '#007AFF'
                       : '#173B59';
                     return (
                       <g key={chk.id}>
@@ -641,7 +641,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                           className={`text-[10px] font-mono font-bold ${
                             !chk.passed
                               ? 'fill-rose-700 dark:fill-rose-400'
-                              : 'fill-[#173B59] dark:fill-[#E1AE5F]'
+                              : 'fill-[#173B59] dark:fill-[#64B5FF]'
                           }`}
                         >
                           {(chk.dcr / chk.limit).toFixed(2)}
@@ -703,7 +703,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
 
                 {/* Optimization Guidance */}
                 <div className="rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/25 p-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">
                     {isFa ? 'تحلیل بهینه‌سازی مهندسی: ' : 'Engineering Optimization Guidance: '}
                   </strong>
                   {isFa ? trial.optimizationHintFa : trial.optimizationHintEn}
@@ -725,7 +725,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => switchTypology('multistory_dual')}
  className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
  typology === 'multistory_dual'
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
  }`}
  >
@@ -736,7 +736,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => switchTypology('industrial_shed_crane')}
  className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
  typology === 'industrial_shed_crane'
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
  }`}
  >
@@ -755,7 +755,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                     ? 'دهانه آزاد سوله (m)'
                     : 'Clear Portal Span (m)'}
                 </span>
-                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                   {storiesOrSpans} {typology === 'multistory_dual' ? (isFa ? 'طبقه' : 'st') : 'm'}
                 </span>
               </div>
@@ -773,7 +773,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-bold">
                 <span>{isFa ? 'عرض دهانه / فاصله قاب‌ها' : 'Bay Width / Frame Spacing'}</span>
-                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                   {bayWidthM.toFixed(1)} m
                 </span>
               </div>
@@ -791,7 +791,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-bold">
                 <span>{isFa ? 'ارتفاع طبقه / ستون کناری' : 'Story / Eave Height'}</span>
-                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                   {storyHeightM.toFixed(1)} m
                 </span>
               </div>
@@ -809,7 +809,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-bold">
                 <span>{isFa ? 'بار ثقلی / برف کل (kN/m²)' : 'Total Gravity / Snow Load'}</span>
-                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                   {gravityLoadKpa.toFixed(1)} kPa
                 </span>
               </div>
@@ -820,14 +820,14 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                 step={0.2}
                 value={gravityLoadKpa}
                 onChange={(e) => setGravityLoadKpa(Number(e.target.value))}
-                className="w-full accent-[#D49A42]"
+                className="w-full accent-[#007AFF]"
               />
             </div>
 
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-bold">
                 <span>{isFa ? 'ضریب زلزله / باد جانبی Cs' : 'Lateral Seismic/Wind Coeff Cs'}</span>
-                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                   {lateralCoeffCs.toFixed(2)}
                 </span>
               </div>
@@ -838,7 +838,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                 step={0.01}
                 value={lateralCoeffCs}
                 onChange={(e) => setLateralCoeffCs(Number(e.target.value))}
-                className="w-full accent-[#D49A42]"
+                className="w-full accent-[#007AFF]"
               />
             </div>
 
@@ -852,7 +852,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
  onClick={() => setSizingTier(tier)}
  className={`py-1.5 rounded-md text-xs font-bold border ${
  sizingTier === tier
- ? 'bg-[#0A6CFF] text-white border-[#5AA9FF]'
+ ? 'bg-[#173B59] text-white border-[#64B5FF]'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-[#647783]/25'
  }`}
  >
@@ -925,7 +925,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                     <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                       {isFa ? k.fa : k.en}
                     </div>
-                    <div dir="ltr" className="text-xs font-extrabold font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F] mt-1">
+                    <div dir="ltr" className="text-xs font-extrabold font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF] mt-1">
                       {k.val}
                     </div>
                   </div>
@@ -955,8 +955,8 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                     {/* Chevron braces in center bay */}
                     {[66, 96, 126, 156].map((y) => (
                       <g key={`br-${y}`}>
-                        <line x1="84" y1={y} x2="107" y2={y - 30} stroke="#D49A42" strokeWidth="2.2" />
-                        <line x1="130" y1={y} x2="107" y2={y - 30} stroke="#D49A42" strokeWidth="2.2" />
+                        <line x1="84" y1={y} x2="107" y2={y - 30} stroke="#007AFF" strokeWidth="2.2" />
+                        <line x1="130" y1={y} x2="107" y2={y - 30} stroke="#007AFF" strokeWidth="2.2" />
                       </g>
                     ))}
                     <text x="107" y="170" textAnchor="middle" className="fill-[#647783] dark:fill-slate-300 text-[9px] font-bold">
@@ -970,7 +970,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                     <line x1="178" y1="74" x2="178" y2="156" stroke="#173B59" strokeWidth="4" />
                     <path d="M 36 74 L 107 42 L 178 74" fill="none" stroke="#173B59" strokeWidth="3.5" />
                     {/* Crane runway girder & bridge */}
-                    <line x1="36" y1="104" x2="178" y2="104" stroke="#D49A42" strokeWidth="3.2" />
+                    <line x1="36" y1="104" x2="178" y2="104" stroke="#007AFF" strokeWidth="3.2" />
                     <rect x="92" y="96" width="30" height="8" rx="2" fill="#B91C1C" />
                     <text x="107" y="170" textAnchor="middle" className="fill-[#647783] dark:fill-slate-300 text-[9px] font-bold">
                       Portal Shed ({storiesOrSpans} m + Crane)
@@ -990,7 +990,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                   const y = 30 + idx * 28;
                   const ratio = Math.min(1.3, item.val);
                   const w = Math.max(4, (ratio / 1.3) * 165);
-                  const fill = item.val > 1.0 ? '#B91C1C' : item.val > 0.9 ? '#D49A42' : '#173B59';
+                  const fill = item.val > 1.0 ? '#B91C1C' : item.val > 0.9 ? '#007AFF' : '#173B59';
                   return (
                     <g key={item.lbl}>
                       <text x="330" y={y + 11} textAnchor="end" className="fill-slate-700 dark:fill-slate-200 text-[9px] font-bold">
@@ -998,7 +998,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                       </text>
                       <rect x="338" y={y + 1} width="165" height="13" rx="3" className="fill-slate-200 dark:fill-slate-800" />
                       <rect x="338" y={y + 1} width={w} height="13" rx="3" fill={fill} />
-                      <text x="510" y={y + 11} className="fill-[#173B59] dark:fill-[#E1AE5F] text-[9.5px] font-mono font-bold">
+                      <text x="510" y={y + 11} className="fill-[#173B59] dark:fill-[#64B5FF] text-[9.5px] font-mono font-bold">
                         {item.val.toFixed(2)}
                       </text>
                     </g>
@@ -1017,7 +1017,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               </svg>
 
               <div className="rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/25 p-3 text-xs text-slate-700 dark:text-slate-200">
-                <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+                <strong className="text-[#173B59] dark:text-[#64B5FF]">
                   {isFa ? 'زیرسیستم حاکم بر طراحی: ' : 'Governing Subsystem: '}
                 </strong>
                 <span>{isFa ? integrated.governingSystemFa : integrated.governingSystemEn}</span>
@@ -1036,20 +1036,20 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
         <div className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#122333] p-3.5 rounded-xl border border-[#647783]/25">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+              <span className="text-xs font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                 {isFa ? 'سناریوهای آماده ممیزی:' : 'Audit Presets:'}
               </span>
               <button
  type="button"
  onClick={() => applyTriplePreset('aligned')}
- className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#0A6CFF] text-white"
+ className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#173B59] text-white"
  >
                 {isFa ? 'مدل سالم (≤ ۵٪)' : 'Aligned Benchmark (≤ 5%)'}
               </button>
               <button
  type="button"
  onClick={() => applyTriplePreset('warning')}
- className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#0A6CFF] text-white"
+ className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#173B59] text-white"
  >
                 {isFa ? 'اختلاف ناحیه صلب (۷٪)' : 'Rigid-Offset Drift (7%)'}
               </button>
@@ -1063,7 +1063,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             </div>
             <div className="flex items-center gap-2 text-xs font-bold">
               <span>{isFa ? 'بیشینه انحراف:' : 'Max Variance:'}</span>
-              <span dir="ltr" className="font-mono tabular-nums text-sm font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+              <span dir="ltr" className="font-mono tabular-nums text-sm font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                 {tripleAudit.overallMaxDiscrepancyPct}%
               </span>
               {renderStatusLabel(
@@ -1136,7 +1136,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             </table>
 
             <div className="mt-4 rounded-lg bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/25 p-3 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-              <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+              <strong className="text-[#173B59] dark:text-[#64B5FF]">
                 {isFa ? 'تحلیل ممیزی سه‌گانه: ' : 'Triple-Audit Verdict: '}
               </strong>
               {isFa ? tripleAudit.diagnosticFa : tripleAudit.diagnosticEn}
@@ -1151,11 +1151,11 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
           {/* Left 100-Point Rubric */}
           <div className="lg:col-span-6 bg-white dark:bg-[#122333] rounded-xl border border-[#647783]/25 p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[#173B59] dark:text-[#E1AE5F]">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#173B59] dark:text-[#64B5FF]">
                 <ClipboardCheck className="w-4 h-4" />
                 <span>{isFa ? 'ماتریس داوری ۱۰۰ امتیازی پروژه جامع' : '100-Point Capstone Quality Rubric'}</span>
               </div>
-              <div dir="ltr" className="text-lg font-extrabold font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+              <div dir="ltr" className="text-lg font-extrabold font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                 {report.totalScore} / 100
               </div>
             </div>
@@ -1204,7 +1204,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
                 >
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span>{isFa ? cr.labelFa : cr.labelEn}</span>
-                    <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">
+                    <span dir="ltr" className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">
                       {cr.earnedPoints} / {cr.maxPoints}
                     </span>
                   </div>
@@ -1230,7 +1230,7 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
               <button
  type="button"
  onClick={handleCopySummary}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A6CFF] text-white hover:bg-[#005CE6]"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] text-white hover:bg-[#1F4E75]"
  >
                 <Copy className="w-3.5 h-3.5" />
                 <span>
@@ -1250,8 +1250,8 @@ export const SteelCapstoneProjectsLab: React.FC<SteelCapstoneProjectsLabProps> =
             </pre>
 
             {/* Mandatory Educational Disclaimer */}
-            <div className="rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-[#D49A42]/60 p-3 flex items-start gap-2.5 text-xs text-amber-950 dark:text-amber-200">
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#B57D2A]" />
+            <div className="rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-[#007AFF]/60 p-3 flex items-start gap-2.5 text-xs text-amber-950 dark:text-amber-200">
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#0066D6]" />
               <p className="leading-relaxed">
                 {isFa ? report.disclaimerFa : report.disclaimerEn}
               </p>

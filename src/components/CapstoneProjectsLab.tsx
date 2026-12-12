@@ -145,7 +145,7 @@ const CapstoneSchematicSvg: React.FC<{
         <circle cx={xB - 4} cy={yBase + dBPx + 20} r="2.6" fill="#0284c7" />
         <circle cx={xB + 4} cy={yBase + dBPx + 20} r="2.6" fill="#0284c7" />
         {Math.abs(dB) > 0.1 && (
-          <text x={xB + 12} y={yBase + dBPx + 14} fontSize="8.5" fontWeight="700" fill="#d97706">
+          <text x={xB + 12} y={yBase + dBPx + 14} fontSize="8.5" fontWeight="700" fill="#007AFF">
             ΔB={dB}mm
           </text>
         )}

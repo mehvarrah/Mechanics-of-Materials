@@ -62,7 +62,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
         <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-[#D49A42]" />
+              <BarChart3 className="w-4 h-4 text-[#007AFF]" />
               <span>
                 {isEnOnly
                   ? 'Real Skill-by-Skill Accuracy (Zero Fabricated Scores)'
@@ -97,7 +97,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
                       item.status === 'strong'
                         ? 'bg-emerald-600'
                         : item.status === 'developing'
-                          ? 'bg-[#D49A42]'
+                          ? 'bg-[#007AFF]'
                           : item.status === 'needs_focus'
                             ? 'bg-rose-600'
                             : 'bg-slate-300 dark:bg-slate-700'
@@ -113,7 +113,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
         {/* Real Strengths, Focus Areas & Frequent Mistakes */}
         <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#D49A42]" />
+            <TrendingUp className="w-4 h-4 text-[#007AFF]" />
             <span>
               {isEnOnly
                 ? 'Strengths, Weaknesses & Error Patterns'
@@ -189,7 +189,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 text-[#D49A42]" />
+                <CalendarDays className="w-4 h-4 text-[#007AFF]" />
                 <span>{isEnOnly ? '7-Day Real Study Log' : 'روند واقعی ۷ روز اخیر'}</span>
               </h3>
               <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -212,7 +212,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
                         d.metGoal
                           ? 'bg-emerald-600'
                           : d.xp > 0
-                            ? 'bg-[#D49A42]'
+                            ? 'bg-[#007AFF]'
                             : 'bg-slate-200 dark:bg-slate-700'
                       }`}
                       style={{ height: `${heightPct}%` }}
@@ -239,7 +239,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
  onClick={() => onChangeDailyGoalXp(goal)}
  className={`px-2.5 py-1 rounded-md font-mono font-semibold cursor-pointer ${
  learner.dailyGoalXp === goal
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -254,14 +254,14 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
         <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[#D49A42]" />
+              <Compass className="w-4 h-4 text-[#007AFF]" />
               <span>
                 {isEnOnly
                   ? 'Personalized Daily Plan & Realistic Forecast'
                   : 'برنامه عملی روزانه و پیش‌بینی واقع‌بینانه مسیر'}
               </span>
             </h3>
-            <span className="text-xs font-mono text-[#173B59] dark:text-[#E1AE5F] font-semibold tabular-nums">
+            <span className="text-xs font-mono text-[#173B59] dark:text-[#64B5FF] font-semibold tabular-nums">
               {forecast.completedNodes}/{forecast.totalActiveNodes} ({forecast.progressPercent}%)
             </span>
           </div>
@@ -283,7 +283,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
                 <button
  type="button"
  onClick={() => onNavigateTab(act.targetTab)}
- className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+ className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#173B59] hover:bg-[#1F4E75] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
  >
                   {isEnOnly ? 'Start' : 'شروع'}
                 </button>
@@ -291,7 +291,7 @@ export const EnglishAnalyticsPanel: React.FC<EnglishAnalyticsPanelProps> = ({
             ))}
           </div>
 
-          <p className="text-xs text-slate-600 dark:text-slate-300 bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/35 rounded-xl p-3 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-300 bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 rounded-xl p-3 leading-relaxed">
             {isEnOnly ? forecast.noteEn : forecast.noteFa}
           </p>
         </div>

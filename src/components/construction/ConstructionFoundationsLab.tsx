@@ -516,7 +516,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#647783]/15 dark:border-[#243B4E]">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#647783] dark:text-[#94A8B6]">
-            <span className="font-semibold text-[#986921] dark:text-[#E1AE5F]">
+            <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
               {t('استودیو تعاملی محور A · مبانی مدیریت ساخت', 'Track A Interactive Foundations Lab')}
             </span>
             <span aria-hidden="true">·</span>
@@ -548,7 +548,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  onClick={() => setActiveTab(tab.id)}
  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-[#4A6170] dark:text-[#94A8B6] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -567,7 +567,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#D49A42]" />
+                <Users className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('کاوشگر چرخه عمر پروژه و مسئولیت ارکان (۲۵۲۵۴ و PMBOK)', 'Lifecycle Stage Gates & Actor Responsibilities')}</span>
               </div>
               <span className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
@@ -585,11 +585,11 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  onClick={() => setSelectedStageId(st.id)}
  className={`text-start rounded-xl border p-2.5 transition-colors cursor-pointer space-y-1 ${
  selected
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
- : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
-                    <div className={`text-[11px] font-mono-tabular font-bold ${selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
+                    <div className={`text-[11px] font-mono-tabular font-bold ${selected ? 'text-[#64B5FF]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                       {st.num}
                     </div>
                     <div className="text-xs font-semibold leading-snug">
@@ -606,12 +606,12 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                 <div className="font-bold text-sm text-[#173B59] dark:text-white">
                   {selectedStage.num} · {uiLang === 'fa' ? selectedStage.titleFa : selectedStage.titleEn}
                 </div>
-                <span className="font-mono-tabular text-[11px] text-[#986921] dark:text-[#E1AE5F] font-semibold">
+                <span className="font-mono-tabular text-[11px] text-[#0066D6] dark:text-[#64B5FF] font-semibold">
                   {uiLang === 'fa' ? selectedStage.regBasisFa : selectedStage.regBasisEn}
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#D49A42]/30 bg-[#FDF9F1] dark:bg-[#182633] p-3 text-[#4A6170] dark:text-[#D5DFE6]">
+              <div className="rounded-lg border border-[#007AFF]/30 bg-[#F2F8FF] dark:bg-[#182633] p-3 text-[#4A6170] dark:text-[#D5DFE6]">
                 <strong className="text-[#173B59] dark:text-white">
                   {t('دروازه خروج مرحله (Stage Gate): ', 'Stage-Gate Deliverable: ')}
                 </strong>
@@ -620,7 +620,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="rounded-lg border border-[#647783]/20 dark:border-[#243B4E] bg-white dark:bg-[#122333] p-3 space-y-1">
-                  <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                  <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                     {t('۱. کارفرما (رکن اول)', '1. Employer / Owner')}
                   </div>
                   <p className="text-[#4A6170] dark:text-[#B9C8D3] leading-relaxed">
@@ -652,7 +652,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
             {/* Delivery Matrix */}
             <div className="lg:col-span-6 space-y-3">
               <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#D49A42]" />
+                <ShieldCheck className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('مقایسه‌گر روش‌های تحویل و توزیع ریسک پیمان', 'Project Delivery & Risk Allocation Matrix')}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -665,7 +665,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  onClick={() => setSelectedDeliveryId(dm.id)}
  className={`text-start px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
  active
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
  : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white'
  }`}
  >
@@ -676,7 +676,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
               </div>
               <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 space-y-2 text-xs">
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">
                     {t('بلوغ طراحی پیش از مناقصه: ', 'Required Design Readiness: ')}
                   </strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">
@@ -684,7 +684,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                   </span>
                 </div>
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">
                     {t('توزیع ریسک هزینه/مقدار: ', 'Cost & Quantity Risk Owner: ')}
                   </strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">
@@ -692,7 +692,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                   </span>
                 </div>
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">
                     {t('اسناد حاکم نمونه (ایران / بین‌المللی): ', 'Reference Contract Forms: ')}
                   </strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">
@@ -700,7 +700,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                   </span>
                 </div>
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">
                     {t('بهترین کاربرد: ', 'Optimal Use Case: ')}
                   </strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">
@@ -714,7 +714,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
             <div className="lg:col-span-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                  <Calculator className="w-4 h-4 text-[#D49A42]" />
+                  <Calculator className="w-4 h-4 text-[#007AFF]" />
                   <span>{t('موازنه‌گر زمان–هزینه (مثال آموزشی فرضی)', 'Time–Cost Crashing Sandbox (Educational)')}</span>
                 </div>
                 <span className="text-[11px] font-mono-tabular text-[#647783] dark:text-[#94A8B6]">
@@ -843,7 +843,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
           <div className="lg:col-span-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <GitFork className="w-4 h-4 text-[#D49A42]" />
+                <GitFork className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('ساختار شکست کار (WBS) و قانون ۱۰۰٪', 'WBS Hierarchy & 100% Rule')}</span>
               </div>
               <span className="font-mono-tabular text-xs font-bold text-emerald-700 dark:text-emerald-400">
@@ -862,13 +862,13 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  onClick={() => setSelectedBranchId(br.id)}
  className={`w-full text-start rounded-xl border p-3 transition-colors cursor-pointer space-y-1.5 ${
  selected
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
- : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#0A6CFF]/60'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
+ : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white hover:border-[#007AFF]/65'
  }`}
  >
                     <div className="flex items-center justify-between text-xs font-mono-tabular">
                       <span className="font-bold">WBS {br.code}</span>
-                      <span className={selected ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}>
+                      <span className={selected ? 'text-[#64B5FF]' : 'text-[#647783] dark:text-[#94A8B6]'}>
                         {br.weightPct}% (Σ packages = {pkgSum}%)
                       </span>
                     </div>
@@ -890,7 +890,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                   className="flex items-center justify-between gap-2 rounded-lg bg-white dark:bg-[#122333] border border-[#647783]/15 dark:border-[#243B4E] px-3 py-2 text-xs"
                 >
                   <span className="font-medium text-[#173B59] dark:text-slate-200">
-                    <span className="font-mono-tabular font-bold text-[#986921] dark:text-[#E1AE5F] me-2">
+                    <span className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF] me-2">
                       {pkg.code}
                     </span>
                     {uiLang === 'fa' ? pkg.titleFa : pkg.titleEn}
@@ -907,7 +907,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
           <div className="lg:col-span-7 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-                <ClipboardCheck className="w-4 h-4 text-[#D49A42]" />
+                <ClipboardCheck className="w-4 h-4 text-[#007AFF]" />
                 <span>{t('ممیزی تعاملی ماتریس مسئولیت RACI', 'Interactive RACI Governance Auditor')}</span>
               </div>
               <span className="text-[11px] text-[#647783] dark:text-[#94A8B6]">
@@ -928,7 +928,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  }}
  className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
  active
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
  : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#4A6170] dark:text-[#B9C8D3]'
  }`}
  >
@@ -968,9 +968,9 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  className={`py-1 rounded text-xs font-mono-tabular font-bold cursor-pointer ${
  val === code
  ? code === 'A'
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white'
  : code === 'R'
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'bg-[#647783] text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#647783] dark:text-[#94A8B6]'
  }`}
@@ -1023,7 +1023,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
           {/* Project Typology Table */}
           <div className="space-y-2.5">
             <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[#D49A42]" />
+              <Building2 className="w-4 h-4 text-[#007AFF]" />
               <span>{t('تفاوت مهندسی و قراردادی پروژه‌های ساختمانی، عمرانی و صنعتی', 'Typology Matrix: Building vs. Civil Infrastructure vs. Heavy Industrial')}</span>
             </div>
             <div className="overflow-x-auto">
@@ -1038,7 +1038,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                 </thead>
                 <tbody className="text-[#1A242D] dark:text-slate-200">
                   <tr className="border-b border-[#647783]/15 dark:border-[#243B4E]">
-                    <td className="py-2.5 pe-3 font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <td className="py-2.5 pe-3 font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {t('توزیع ریسک و هزینه غالب', 'Dominant Cost & Risk')}
                     </td>
                     <td className="py-2.5 px-3">{t('تداخل معماری–سازه–MEP و تغییر سلیقه کارفرما', 'Arch/Struct/MEP clashes & finishes scope')}</td>
@@ -1046,7 +1046,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                     <td className="py-2.5 ps-3">{t('تجهیزات مکانیکی/ابزاردقیق (Long-Lead) و P&ID', 'Long-lead process equipment & piping loops')}</td>
                   </tr>
                   <tr className="border-b border-[#647783]/15 dark:border-[#243B4E]">
-                    <td className="py-2.5 pe-3 font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <td className="py-2.5 pe-3 font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {t('فرمت متداول پیمان (ایران)', 'Typical Contract Form')}
                     </td>
                     <td className="py-2.5 px-3">{t('فهرست‌بهای ابنیه ۴۳۱۱ یا پیمان مقطوع سرجمع', 'Building 1404 Price List (4311) or Lump Sum')}</td>
@@ -1054,7 +1054,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
                     <td className="py-2.5 ps-3">{t('همسان جدید EPC (۱۴۰۳/۳۷۰۳۰۹) / FIDIC Silver', 'Updated EPC (1403/370309) / FIDIC Silver')}</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 pe-3 font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                    <td className="py-2.5 pe-3 font-bold text-[#173B59] dark:text-[#64B5FF]">
                       {t('تمرکز راه‌اندازی (Commissioning)', 'Commissioning Focus')}
                     </td>
                     <td className="py-2.5 px-3">{t('آسانسور، چیلر/BMS و اعلام حریق', 'HVAC, elevators, fire/BMS systems')}</td>
@@ -1069,7 +1069,7 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
           {/* Site Correspondence Explorer */}
           <div className="space-y-3 pt-2 border-t border-[#647783]/15 dark:border-[#243B4E]">
             <div className="text-xs font-bold text-[#173B59] dark:text-white flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-[#D49A42]" />
+              <FileText className="w-4 h-4 text-[#007AFF]" />
               <span>{t('نظام مکاتبات مهندسی کارگاه (RFI، دستورکار، صورت‌جلسه و گزارش روزانه)', 'Site Correspondence & Record Discipline')}</span>
             </div>
 
@@ -1083,11 +1083,11 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
  onClick={() => setSelectedDocId(doc.id)}
  className={`text-start rounded-xl border p-2.5 cursor-pointer transition-colors space-y-0.5 ${
  active
- ? 'border-[#173B59] dark:border-[#5AA9FF] bg-[#0A6CFF] text-white'
+ ? 'border-[#173B59] dark:border-[#64B5FF] bg-[#173B59] text-white'
  : 'border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/60 dark:bg-[#0B1722] text-[#173B59] dark:text-white'
  }`}
  >
-                    <div className={`text-[11px] font-mono-tabular font-bold ${active ? 'text-[#E1AE5F]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
+                    <div className={`text-[11px] font-mono-tabular font-bold ${active ? 'text-[#64B5FF]' : 'text-[#647783] dark:text-[#94A8B6]'}`}>
                       {doc.code}
                     </div>
                     <div className="text-xs font-semibold truncate">
@@ -1101,15 +1101,15 @@ export const ConstructionFoundationsLab: React.FC<ConstructionFoundationsLabProp
             <div className="rounded-xl border border-[#647783]/20 dark:border-[#243B4E] bg-[#F4F6F8]/50 dark:bg-[#0B1722] p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="space-y-1.5">
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">{t('صادرکننده: ', 'Initiated By: ')}</strong>
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">{t('صادرکننده: ', 'Initiated By: ')}</strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">{uiLang === 'fa' ? selectedDoc.initiatorFa : selectedDoc.initiatorEn}</span>
                 </div>
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">{t('مرجع تأیید/تصویب: ', 'Approved By: ')}</strong>
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">{t('مرجع تأیید/تصویب: ', 'Approved By: ')}</strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">{uiLang === 'fa' ? selectedDoc.approverFa : selectedDoc.approverEn}</span>
                 </div>
                 <div>
-                  <strong className="text-[#173B59] dark:text-[#E1AE5F]">{t('وزن قراردادی و مالی: ', 'Contractual Weight: ')}</strong>
+                  <strong className="text-[#173B59] dark:text-[#64B5FF]">{t('وزن قراردادی و مالی: ', 'Contractual Weight: ')}</strong>
                   <span className="text-[#4A6170] dark:text-[#B9C8D3]">{uiLang === 'fa' ? selectedDoc.legalWeightFa : selectedDoc.legalWeightEn}</span>
                 </div>
               </div>

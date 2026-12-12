@@ -707,7 +707,7 @@ export const ConcreteMixFreshLab: React.FC<ConcreteMixFreshLabProps> = ({
                           { key: 'scm', v: mixResult.vScm_m3, color: '#6366f1', label: 'SCM' },
                           { key: 'water', v: mixResult.vWater_m3, color: '#0284c7', label: 'H₂O' },
                           { key: 'air', v: mixResult.vAir_m3, color: '#94a3b8', label: 'Air' },
-                          { key: 'ca', v: mixResult.vCoarse_m3, color: '#d97706', label: 'CA' },
+                          { key: 'ca', v: mixResult.vCoarse_m3, color: '#007AFF', label: 'CA' },
                           { key: 'fa', v: mixResult.vFine_m3, color: '#0f766e', label: 'FA' },
                         ];
                         let x = 0;
@@ -1015,8 +1015,8 @@ export const ConcreteMixFreshLab: React.FC<ConcreteMixFreshLabProps> = ({
                         {/* Live slumped mass */}
                         {slumpResult.slumpProfile === 'shear' ? (
                           <>
-                            <polygon points={`152,156 164,${coneTopY} 190,${coneTopY + 6} 186,156`} fill="#d97706" fillOpacity="0.86" />
-                            <polygon points={`186,156 196,${coneTopY + 26} ${228 + coneSpread * 0.3},138 ${224 + coneSpread * 0.3},156`} fill="#f59e0b" fillOpacity="0.88" />
+                            <polygon points={`152,156 164,${coneTopY} 190,${coneTopY + 6} 186,156`} fill="#007AFF" fillOpacity="0.86" />
+                            <polygon points={`186,156 196,${coneTopY + 26} ${228 + coneSpread * 0.3},138 ${224 + coneSpread * 0.3},156`} fill="#007AFF" fillOpacity="0.88" />
                           </>
                         ) : (
                           <path

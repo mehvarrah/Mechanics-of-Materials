@@ -456,7 +456,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
         actions={
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1 text-[#647783] dark:text-[#94A8B6]">
-              <Volume2 className="w-3.5 h-3.5 text-[#D49A42]" />
+              <Volume2 className="w-3.5 h-3.5 text-[#007AFF]" />
               {isEnOnly ? 'Voice:' : 'لهجه تلفظ:'}
             </span>
             <div className="inline-flex p-1 rounded-xl bg-[#F4F6F8] dark:bg-[#0B1722] border border-[#647783]/20 dark:border-[#243B4E]">
@@ -467,7 +467,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
  onClick={() => handleSpeechPrefChange({ accentPreference: acc })}
  className={`ios-tab-press min-h-[34px] px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
  learner.accentPreference === acc
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -483,7 +483,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
  onClick={() => handleSpeechPrefChange({ speechRate: rate })}
  className={`ios-tab-press min-h-[34px] px-2 py-1 rounded-lg font-mono-tabular font-semibold transition-colors cursor-pointer whitespace-nowrap ${
  learner.speechRate === rate
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'text-[#647783] dark:text-[#CBD6DF] hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -518,7 +518,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {isEnOnly ? 'Estimated CEFR Level' : 'سطح فعلی CEFR'}
               </div>
-              <div className="text-2xl font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">
+              <div className="text-2xl font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">
                 {learner.placementResult
                   ? learner.placementResult.overallLevel
                   : isEnOnly
@@ -547,7 +547,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div
-                    className="h-full bg-[#D49A42] rounded-full"
+                    className="h-full bg-[#007AFF] rounded-full"
                     style={{ width: `${summary.dailyGoalPercent}%` }}
                   />
                 </div>
@@ -556,7 +556,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
 
             <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 space-y-1.5">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[#D49A42]" />
+                <Flame className="w-3.5 h-3.5 text-[#007AFF]" />
                 <span>{isEnOnly ? 'Active Study Streak' : 'استمرار روزانه (Streak)'}</span>
               </div>
               <div className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
@@ -592,7 +592,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div className="lg:col-span-7 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 flex flex-col justify-between gap-5">
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                   <Target className="w-4 h-4" />
                   <span>
                     {learner.placementResult
@@ -669,7 +669,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
             <div className="lg:col-span-5 bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#D49A42]" />
+                  <Sparkles className="w-4 h-4 text-[#007AFF]" />
                   <span>{isEnOnly ? 'Daily Quests' : 'مأموریت‌های روزانه'}</span>
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -696,7 +696,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                       <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            quest.completed ? 'bg-emerald-600' : 'bg-[#173B59] dark:bg-[#E1AE5F]'
+                            quest.completed ? 'bg-emerald-600' : 'bg-[#173B59] dark:bg-[#0A84FF]'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -721,7 +721,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
           <div className="bg-white dark:bg-[#122333] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#D49A42]" />
+                <Award className="w-4 h-4 text-[#007AFF]" />
                 <span>{isEnOnly ? 'Progress Achievements' : 'نشان‌های پیشرفت واقعی'}</span>
               </h3>
               <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -737,7 +737,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
                     key={ach.id}
                     className={`rounded-xl border p-3.5 space-y-1 ${
                       isUnlocked
-                        ? 'border-[#D49A42]/70 bg-[#FDF9F0] dark:bg-[#1A2D3F]'
+                        ? 'border-[#007AFF]/70 bg-[#F2F8FF] dark:bg-[#1A2D3F]'
                         : 'border-[#647783]/22 dark:border-[#243B4E] bg-slate-50/60 dark:bg-[#0D1C29] opacity-75'
                     }`}
                   >
@@ -759,7 +759,7 @@ export const EnglishCoreHub: React.FC<EnglishCoreHubProps> = ({
           {/* All 7 Phases Complete Status Note */}
           <div className="bg-slate-50 dark:bg-[#0D1C29] border border-[#647783]/22 dark:border-[#243B4E] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-              <BookOpen className="w-4 h-4 text-[#173B59] dark:text-[#E1AE5F] mt-0.5 shrink-0" />
+              <BookOpen className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF] mt-0.5 shrink-0" />
               <span>
                 {isEnOnly
                   ? 'All 7 Phases Complete (100% Static-Host & Offline Ready): General English (Pre-A1–C2), 7 Civil ESP Domains, 70-Term Technical Glossary, SM-2 Smart Review & Mistake Notebook, Civil M.Sc. (1264) Timed Mock Exams, Real Analytics, and the Zero-API Smart Coach are fully active.'

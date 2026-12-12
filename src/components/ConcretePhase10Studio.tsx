@@ -335,12 +335,12 @@ export const ConcretePhase10Studio: React.FC<ConcretePhase10StudioProps> = ({
                 {/* Milestone markers */}
                 <circle cx={poSvgData.xY} cy={poSvgData.yY} r="3.5" fill="#0f766e" />
                 <circle cx={poSvgData.xIO} cy={poSvgData.yIO} r="4" fill="#10b981" />
-                <circle cx={poSvgData.xLS} cy={poSvgData.yLS} r="4" fill="#d97706" />
+                <circle cx={poSvgData.xLS} cy={poSvgData.yLS} r="4" fill="#007AFF" />
                 <circle cx={poSvgData.xCP} cy={poSvgData.yCP} r="4" fill="#dc2626" />
                 <circle cx={poSvgData.xT} cy={poSvgData.yT} r="5" fill="#2563eb" stroke="#fff" strokeWidth="1.5" />
 
                 <text x={poSvgData.xIO} y={poSvgData.yIO - 9} textAnchor="middle" fill="#059669" className="text-[8px] font-bold">IO</text>
-                <text x={poSvgData.xLS} y={poSvgData.yLS - 9} textAnchor="middle" fill="#b45309" className="text-[8px] font-bold">LS</text>
+                <text x={poSvgData.xLS} y={poSvgData.yLS - 9} textAnchor="middle" fill="#0066D6" className="text-[8px] font-bold">LS</text>
                 <text x={poSvgData.xCP} y={poSvgData.yCP - 9} textAnchor="middle" fill="#dc2626" className="text-[8px] font-bold">CP</text>
                 <text x={Math.min(358, poSvgData.xT + 5)} y="38" fill="#1d4ed8" className="text-[8.5px] font-bold">
                   δt = {poRes.deltaTarget_mm.toFixed(0)} mm
@@ -472,7 +472,7 @@ export const ConcretePhase10Studio: React.FC<ConcretePhase10StudioProps> = ({
                   const demandX = 132 + wOf(retPu);
                   const rows = [
                     { label: uiLang === 'fa' ? 'ستون موجود' : 'Existing Col', val: retRes.phiPnOriginal_kN, fill: retRes.existingAxialDcr <= 1 ? '#10b981' : '#dc2626', y: 34 },
-                    { label: `CFRP (${retFrpPlies} ply)`, val: retRes.phiPnFrp_kN, fill: retRes.frpPassesAxial ? '#0284c7' : '#d97706', y: 74 },
+                    { label: `CFRP (${retFrpPlies} ply)`, val: retRes.phiPnFrp_kN, fill: retRes.frpPassesAxial ? '#0284c7' : '#007AFF', y: 74 },
                     { label: `RC Jacket (+${retJacketThick}mm)`, val: retRes.phiPnJacket_kN, fill: '#059669', y: 114 },
                   ];
                   return (

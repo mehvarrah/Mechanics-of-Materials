@@ -893,9 +893,9 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
                         y="42"
                         width={sbeW}
                         height="36"
-                        fill={showSbe ? '#f59e0b' : '#10b981'}
+                        fill={showSbe ? '#007AFF' : '#10b981'}
                         fillOpacity="0.38"
-                        stroke={showSbe ? '#d97706' : '#059669'}
+                        stroke={showSbe ? '#007AFF' : '#059669'}
                         strokeWidth="1.6"
                       />
                       <rect
@@ -903,9 +903,9 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
                         y="42"
                         width={sbeW}
                         height="36"
-                        fill={showSbe ? '#f59e0b' : '#10b981'}
+                        fill={showSbe ? '#007AFF' : '#10b981'}
                         fillOpacity="0.38"
-                        stroke={showSbe ? '#d97706' : '#059669'}
+                        stroke={showSbe ? '#007AFF' : '#059669'}
                         strokeWidth="1.6"
                       />
                       <line x1={24 + cW} y1="34" x2={24 + cW} y2="88" stroke="#dc2626" strokeWidth="1.8" strokeDasharray="3 2" />
@@ -939,7 +939,7 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
                 </text>
                 <rect x="262" y="42" width="38" height="110" fill="#cbd5e1" stroke="#475569" strokeWidth="1.3" />
                 <rect x="406" y="42" width="38" height="110" fill="#cbd5e1" stroke="#475569" strokeWidth="1.3" />
-                <rect x="300" y="68" width="106" height="52" fill={res18B.cbDiagonalMandatory ? '#fef3c7' : '#e0f2fe'} stroke="#0284c7" strokeWidth="1.4" />
+                <rect x="300" y="68" width="106" height="52" fill={res18B.cbDiagonalMandatory ? '#F2F8FF' : '#e0f2fe'} stroke="#0284c7" strokeWidth="1.4" />
                 {res18B.cbDiagonalMandatory ? (
                   <>
                     <line x1="304" y1="73" x2="402" y2="115" stroke="#dc2626" strokeWidth="2.8" />
@@ -1529,9 +1529,9 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
                     <>
                       <polygon
                         points={`402,40 ${xTop.toFixed(1)},40 ${xBot.toFixed(1)},136 402,136`}
-                        fill={ok ? '#059669' : '#f59e0b'}
+                        fill={ok ? '#059669' : '#007AFF'}
                         fillOpacity="0.28"
-                        stroke={ok ? '#059669' : '#d97706'}
+                        stroke={ok ? '#059669' : '#007AFF'}
                         strokeWidth="1.8"
                       />
                       <text x="402" y="34" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[8px] font-mono">
@@ -1543,7 +1543,7 @@ export const ConcreteRcAdvancedLab: React.FC<ConcreteRcAdvancedLabProps> = ({
                     </>
                   );
                 })()}
-                <text x="402" y="170" textAnchor="middle" fill={res19.passesServiceClassU ? '#047857' : '#b45309'} className="text-[8px] font-bold">
+                <text x="402" y="170" textAnchor="middle" fill={res19.passesServiceClassU ? '#047857' : '#0066D6'} className="text-[8px] font-bold">
                   {res19.serviceClass.replace('_', ' ')}
                 </text>
               </svg>

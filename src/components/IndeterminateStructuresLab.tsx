@@ -548,19 +548,19 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
               ) : (
                 <>
                   <polygon points="46,68 39,80 53,80" fill="#0f766e" />
-                  <circle cx="195" cy="75" r="5.5" fill="#d97706" />
-                  <circle cx="345" cy="75" r="5.5" fill="#d97706" />
+                  <circle cx="195" cy="75" r="5.5" fill="#007AFF" />
+                  <circle cx="345" cy="75" r="5.5" fill="#007AFF" />
                   <circle cx="494" cy="75" r="5.5" fill="#0284c7" />
-                  <text x="195" y="96" textAnchor="middle" fontSize="9" fontWeight="700" fill="#d97706">
+                  <text x="195" y="96" textAnchor="middle" fontSize="9" fontWeight="700" fill="#007AFF">
                     {`X₁=${fmRes.redundantX1_kN.toFixed(1)}`}
                   </text>
-                  <text x="345" y="96" textAnchor="middle" fontSize="9" fontWeight="700" fill="#d97706">
+                  <text x="345" y="96" textAnchor="middle" fontSize="9" fontWeight="700" fill="#007AFF">
                     {`X₂=${(fmRes.redundantX2_kN ?? 0).toFixed(1)}`}
                   </text>
                 </>
               )}
               {fmW > 0 && (
-                <rect x="46" y="54" width="448" height="12" fill="#fef3c7" fillOpacity="0.65" stroke="#d97706" strokeWidth="1" />
+                <rect x="46" y="54" width="448" height="12" fill="#F2F8FF" fillOpacity="0.65" stroke="#007AFF" strokeWidth="1" />
               )}
               {fmP > 0 && (
                 <>
@@ -866,7 +866,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   <path
                     d={`M 135 190 C 135 140 ${135 + swayPx * 0.65} 115 ${135 + swayPx} 70`}
                     fill="none"
-                    stroke={selectedPfSeg === 'left_col' ? '#d97706' : '#0f766e'}
+                    stroke={selectedPfSeg === 'left_col' ? '#007AFF' : '#0f766e'}
                     strokeWidth={selectedPfSeg === 'left_col' ? 5 : 3.5}
                     onClick={() => setSelectedPfSeg('left_col')}
                     style={{ cursor: 'pointer' }}
@@ -874,7 +874,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   <path
                     d={`M ${135 + swayPx} 70 Q ${270 + swayPx} ${70 + (pfW > 0 ? 18 : 0) + settlePx * 0.5} ${405 + swayPx} ${70 + settlePx}`}
                     fill="none"
-                    stroke={selectedPfSeg === 'girder' ? '#d97706' : '#0284c7'}
+                    stroke={selectedPfSeg === 'girder' ? '#007AFF' : '#0284c7'}
                     strokeWidth={selectedPfSeg === 'girder' ? 5 : 3.8}
                     onClick={() => setSelectedPfSeg('girder')}
                     style={{ cursor: 'pointer' }}
@@ -882,7 +882,7 @@ export const IndeterminateStructuresLab: React.FC<IndeterminateStructuresLabProp
                   <path
                     d={`M 405 ${190 + settlePx} C 405 ${140 + settlePx} ${405 + swayPx * 0.65} ${115 + settlePx} ${405 + swayPx} ${70 + settlePx}`}
                     fill="none"
-                    stroke={selectedPfSeg === 'right_col' ? '#d97706' : '#0f766e'}
+                    stroke={selectedPfSeg === 'right_col' ? '#007AFF' : '#0f766e'}
                     strokeWidth={selectedPfSeg === 'right_col' ? 5 : 3.5}
                     onClick={() => setSelectedPfSeg('right_col')}
                     style={{ cursor: 'pointer' }}

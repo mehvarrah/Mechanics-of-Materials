@@ -180,8 +180,8 @@ export const SciLineChart: React.FC<SciLineChartProps> = ({
           const px = sx(rv.x);
           return (
             <g key={`rv-${i}`}>
-              <line x1={px} y1={padT} x2={px} y2={H - padB} stroke={rv.color || '#D49A42'} strokeDasharray="4 3" strokeWidth="1.3" />
-              <text x={px + 3} y={padT + 10} fontSize="8.5" fontWeight="700" fill={rv.color || '#D49A42'} className="font-mono">
+              <line x1={px} y1={padT} x2={px} y2={H - padB} stroke={rv.color || '#007AFF'} strokeDasharray="4 3" strokeWidth="1.3" />
+              <text x={px + 3} y={padT + 10} fontSize="8.5" fontWeight="700" fill={rv.color || '#007AFF'} className="font-mono">
                 {rv.label}
               </text>
             </g>
@@ -246,7 +246,7 @@ export const SciLineChart: React.FC<SciLineChartProps> = ({
             y1={padT}
             x2={sx(cursorX)}
             y2={H - padB}
-            stroke="#D49A42"
+            stroke="#007AFF"
             strokeWidth="1.8"
           />
         )}

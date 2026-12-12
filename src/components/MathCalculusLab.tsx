@@ -182,8 +182,8 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#E1AE5F]">
-            <FlaskConical className="w-4 h-4 text-[#D49A42]" />
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#173B59] dark:text-[#64B5FF]">
+            <FlaskConical className="w-4 h-4 text-[#007AFF]" />
             <span>
               {t('آزمایشگاه مجازی تعاملی حسابان و ریاضیات مهندسی عمران', 'Interactive Calculus & Civil Math Virtual Lab')}
             </span>
@@ -200,7 +200,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
           <button
  type="button"
  onClick={() => setPlaying((p) => !p)}
- className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0A6CFF] hover:bg-[#005CE6] text-white inline-flex items-center gap-1.5 cursor-pointer"
+ className="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white inline-flex items-center gap-1.5 cursor-pointer"
  >
             {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{playing ? t('توقف', 'Pause') : t('انیمیشن', 'Animate')}</span>
@@ -242,7 +242,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
  }}
  className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
  tab === item.id
- ? 'bg-[#0A6CFF] text-white shadow-xs'
+ ? 'bg-[#173B59] text-white shadow-xs'
  : 'text-slate-600 dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -317,7 +317,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
                   step={0.02}
                   value={dx}
                   onChange={(e) => setDx(Number(e.target.value))}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </div>
             </div>
@@ -378,13 +378,13 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
                     derivRes.y0 +
                       derivRes.secantSlope * (Math.min(derivSvg.xMax, derivRes.x1) - derivRes.x0)
                   )}
-                  stroke="#D49A42"
+                  stroke="#007AFF"
                   strokeWidth="2.2"
                   strokeDasharray="6 4"
                 />
                 <circle cx={derivSvg.sx(derivRes.x0)} cy={derivSvg.sy(derivRes.y0)} r="5" fill="#0F766E" />
                 {derivRes.x1 <= derivSvg.xMax && (
-                  <circle cx={derivSvg.sx(derivRes.x1)} cy={derivSvg.sy(derivRes.y1)} r="4.5" fill="#D49A42" />
+                  <circle cx={derivSvg.sx(derivRes.x1)} cy={derivSvg.sy(derivRes.y1)} r="4.5" fill="#007AFF" />
                 )}
                 <text x={derivSvg.W / 2} y={derivSvg.H - 8} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[11px]">
                   {activeDerivPreset.xLabelFa}
@@ -396,13 +396,13 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
               <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] pt-1 text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#173B59] inline-block" />{t('منحنی تابع', 'Function')}</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#0F766E] inline-block" />{t('خط مماس دقیق', 'Exact Tangent')}</span>
-                <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#D49A42] inline-block border-b border-dashed" />{t('خط قاطع Δx', 'Secant Δx')}</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#007AFF] inline-block border-b border-dashed" />{t('خط قاطع Δx', 'Secant Δx')}</span>
               </div>
             </div>
 
             {showSteps && (
               <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-3.5 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('محاسبه گام‌به‌گام و تفسیر عمران:', 'Step-by-Step & Civil Interpretation:')}
                 </div>
                 <p dir="ltr" className="font-mono-tabular text-[11.5px]">
@@ -463,7 +463,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
  onClick={() => setIntMethod(m.id)}
  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
  intMethod === m.id
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
  : 'bg-slate-50 dark:bg-[#0B1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
  }`}
  >
@@ -503,7 +503,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
                   step={0.5}
                   value={intB}
                   onChange={(e) => setIntB(Number(e.target.value))}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </div>
             </div>
@@ -583,7 +583,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
 
             {showSteps && (
               <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-3.5 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('مقایسه همزمان تمام روش‌ها در n جاری:', 'Simultaneous Method Comparison:')}
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 font-mono-tabular text-[11px]" dir="ltr">
@@ -648,7 +648,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
                   <span>{t('زاویه جهت حرکت θ (مشتق جهت‌دار)', 'Direction Angle θ')}</span>
                   <span className="font-mono-tabular" dir="ltr">{mvTheta}°</span>
                 </div>
-                <input type="range" min={0} max={360} step={5} value={mvTheta} onChange={(e) => setMvTheta(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+                <input type="range" min={0} max={360} step={5} value={mvTheta} onChange={(e) => setMvTheta(Number(e.target.value))} className="w-full accent-[#007AFF]" />
               </div>
             </div>
 
@@ -709,7 +709,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
                   return (
                     <>
                       <line x1={px} y1={py} x2={gx} y2={gy} stroke="#0F766E" strokeWidth="3.2" />
-                      <line x1={px} y1={py} x2={uxEnd} y2={uyEnd} stroke="#D49A42" strokeWidth="2.4" strokeDasharray="4 3" />
+                      <line x1={px} y1={py} x2={uxEnd} y2={uyEnd} stroke="#007AFF" strokeWidth="2.4" strokeDasharray="4 3" />
                       <circle cx={px} cy={py} r="5.5" fill="#173B59" stroke="#FFFFFF" strokeWidth="1.5" />
                     </>
                   );
@@ -720,13 +720,13 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
               </svg>
               <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] pt-1 text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5"><span className="w-3 h-1 bg-[#0F766E] inline-block" />{t('بردار گرادیان ∇f', 'Gradient ∇f')}</span>
-                <span className="inline-flex items-center gap-1.5"><span className="w-3 h-1 bg-[#D49A42] inline-block" />{t('بردار یکه جهت u(θ)', 'Unit Direction u(θ)')}</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-3 h-1 bg-[#007AFF] inline-block" />{t('بردار یکه جهت u(θ)', 'Unit Direction u(θ)')}</span>
               </div>
             </div>
 
             {showSteps && (
               <div className="rounded-xl bg-slate-50 dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800 p-3.5 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-                <div className="font-bold text-[#173B59] dark:text-[#E1AE5F]">
+                <div className="font-bold text-[#173B59] dark:text-[#64B5FF]">
                   {t('محاسبه گرادیان و مشتق جهت‌دار:', 'Gradient & Directional Derivative:')}
                 </div>
                 <p dir="ltr" className="font-mono-tabular text-[11.5px]">
@@ -741,7 +741,7 @@ export const MathCalculusLab: React.FC<MathCalculusLabProps> = ({
 
       {/* Guiding Inquiry Question */}
       <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/60 p-3.5 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
-        <HelpCircle className="w-4 h-4 text-[#D49A42] shrink-0 mt-0.5" />
+        <HelpCircle className="w-4 h-4 text-[#007AFF] shrink-0 mt-0.5" />
         <div className="space-y-1">
           <div className="font-bold">{t('پرسش راهنما برای تعمیق یادگیری:', 'Guiding Discovery Question:')}</div>
           <p className="leading-relaxed">

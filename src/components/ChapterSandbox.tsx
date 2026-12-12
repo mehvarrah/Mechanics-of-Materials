@@ -796,7 +796,7 @@ export const ChapterSandbox: React.FC<ChapterSandboxProps> = memo(({ chapterId, 
  tint={0.35}
  onClick={resetDefaults}
  >
-          <RotateCcw className="w-3.5 h-3.5 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#173B59] dark:text-[#64B5FF]" />
           <span>{resetText}</span>
         </UniversityGlassButton>
       </div>

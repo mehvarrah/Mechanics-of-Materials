@@ -62,8 +62,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       : this.props.fallbackTitleFa || 'در نمایش این بخش خطای غیرمنتظره رخ داد';
 
     return (
-      <div className="bg-white dark:bg-[#122333] border border-[#D49A42]/40 dark:border-[#D49A42]/30 rounded-2xl p-6 text-center space-y-4 my-4 shadow-sm">
-        <AlertTriangle className="w-8 h-8 text-[#D49A42] mx-auto" />
+      <div className="bg-white dark:bg-[#122333] border border-[#007AFF]/40 dark:border-[#007AFF]/30 rounded-2xl p-6 text-center space-y-4 my-4 shadow-sm">
+        <AlertTriangle className="w-8 h-8 text-[#007AFF] mx-auto" />
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-[#173B59] dark:text-white">{title}</h2>
           <p className="text-xs text-[#647783] dark:text-slate-400 max-w-lg mx-auto">
@@ -77,9 +77,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         <button
  type="button"
  onClick={this.handleReset}
- className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0A6CFF] hover:bg-[#005CE6] text-white inline-flex items-center gap-1.5 cursor-pointer"
+ className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#173B59] hover:bg-[#1F4E75] text-white inline-flex items-center gap-1.5 cursor-pointer"
  >
-          <RotateCcw className="w-3.5 h-3.5 text-[#D49A42]" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#007AFF]" />
           <span>
             {chunkErr
               ? isEn

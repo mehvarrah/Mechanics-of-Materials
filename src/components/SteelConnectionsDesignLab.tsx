@@ -199,7 +199,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
       {/* Header Bar */}
       <div className="bg-[#173B59] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold tracking-wide text-[#E1AE5F]">
+          <p className="text-[11px] font-semibold tracking-wide text-[#64B5FF]">
             {t(
               'آزمایشگاه مجازی طراحی اتصالات فولادی · ANSI/AISC 360-22 (فصل J و Design Guide 1)',
               'Virtual Steel Connections Design Lab · ANSI/AISC 360-22 (Chapter J & Design Guide 1)'
@@ -221,7 +221,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  onClick={() => setFormat(fmt)}
  className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
  format === fmt
- ? 'bg-[#0A6CFF] text-[#0F2537]'
+ ? 'bg-[#173B59] text-[#0F2537]'
  : 'text-slate-200 hover:text-white'
  }`}
  >
@@ -251,7 +251,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  onClick={() => setTab(item.id)}
  className={`flex items-center justify-center gap-2 px-3 py-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
  active
- ? 'border-[#D49A42] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#E1AE5F]'
+ ? 'border-[#007AFF] bg-white dark:bg-[#122333] text-[#173B59] dark:text-[#64B5FF]'
  : 'border-transparent text-[#647783] dark:text-slate-400 hover:text-[#173B59] dark:hover:text-slate-200'
  }`}
  >
@@ -277,7 +277,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <button
  type="button"
  onClick={() => setBolt(DEFAULT_BOLT)}
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('براکت ۶ پیچ برون‌مرکز', '6-Bolt Eccentric')}
               </button>
@@ -296,7 +296,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  appliedTensionTotal_T_kN: 140,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('اصطکاکی + کشش', 'Slip-Critical + Tension')}
               </button>
@@ -317,7 +317,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  appliedTensionTotal_T_kN: 0,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('وصله دوبرشی (پارگی)', 'Double-Shear Tearout')}
               </button>
@@ -405,7 +405,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ردیف‌ها', 'Rows')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.nRows}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.nRows}</span>
                   </div>
                   <input
                     type="range"
@@ -414,13 +414,13 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={1}
                     value={bolt.nRows}
                     onChange={(e) => setBolt({ ...bolt, nRows: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ستون‌ها', 'Columns')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.nCols}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.nCols}</span>
                   </div>
                   <input
                     type="range"
@@ -429,7 +429,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={1}
                     value={bolt.nCols}
                     onChange={(e) => setBolt({ ...bolt, nCols: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -438,7 +438,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('گام s (mm)', 'Pitch s (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.pitch_s_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.pitch_s_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -447,13 +447,13 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={5}
                     value={bolt.pitch_s_mm}
                     onChange={(e) => setBolt({ ...bolt, pitch_s_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('گیج g (mm)', 'Gauge g (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.gauge_g_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.gauge_g_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -462,7 +462,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={5}
                     value={bolt.gauge_g_mm}
                     onChange={(e) => setBolt({ ...bolt, gauge_g_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -470,7 +470,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <label className="block">
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>{t(`نیروی برشی P (${format === 'LRFD' ? 'Vu' : 'Va'})`, `Shear Force P (${format === 'LRFD' ? 'Vu' : 'Va'})`)}</span>
-                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.appliedShear_P_kN} kN</span>
+                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.appliedShear_P_kN} kN</span>
                 </div>
                 <input
                   type="range"
@@ -479,14 +479,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   step={10}
                   value={bolt.appliedShear_P_kN}
                   onChange={(e) => setBolt({ ...bolt, appliedShear_P_kN: Number(e.target.value) })}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
               <label className="block">
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>{t('برون‌مرکزی درون‌صفحه ex (mm)', 'In-Plane Eccentricity ex (mm)')}</span>
-                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.eccentricity_ex_mm} mm</span>
+                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.eccentricity_ex_mm} mm</span>
                 </div>
                 <input
                   type="range"
@@ -495,14 +495,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   step={10}
                   value={bolt.eccentricity_ex_mm}
                   onChange={(e) => setBolt({ ...bolt, eccentricity_ex_mm: Number(e.target.value) })}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
               <label className="block">
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>{t(`کشش مستقیم کل T (${format === 'LRFD' ? 'Tu' : 'Ta'})`, `Total Direct Tension T (${format === 'LRFD' ? 'Tu' : 'Ta'})`)}</span>
-                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.appliedTensionTotal_T_kN} kN</span>
+                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.appliedTensionTotal_T_kN} kN</span>
                 </div>
                 <input
                   type="range"
@@ -511,7 +511,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   step={10}
                   value={bolt.appliedTensionTotal_T_kN}
                   onChange={(e) => setBolt({ ...bolt, appliedTensionTotal_T_kN: Number(e.target.value) })}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
@@ -519,7 +519,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ضخامت ورق t (mm)', 'Plate t (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.plateThickness_t_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.plateThickness_t_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -528,13 +528,13 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={2}
                     value={bolt.plateThickness_t_mm}
                     onChange={(e) => setBolt({ ...bolt, plateThickness_t_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('فاصله پارگی Lc (mm)', 'Clear Edge Lc (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{bolt.clearEdge_Lc_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{bolt.clearEdge_Lc_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -543,7 +543,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={1}
                     value={bolt.clearEdge_Lc_mm}
                     onChange={(e) => setBolt({ ...bolt, clearEdge_Lc_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -579,8 +579,8 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                         {/* Eccentricity dimension & Load arrow P */}
                         {bolt.eccentricity_ex_mm > 0 ? (
                           <>
-                            <line x1={boltSvgGeometry.cx} y1="122" x2="348" y2="122" stroke="#D49A42" strokeWidth="1.5" strokeDasharray="4 2" />
-                            <text x="295" y="116" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                            <line x1={boltSvgGeometry.cx} y1="122" x2="348" y2="122" stroke="#007AFF" strokeWidth="1.5" strokeDasharray="4 2" />
+                            <text x="295" y="116" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9px] font-bold">
                               ex = {bolt.eccentricity_ex_mm} mm
                             </text>
                             <line x1="348" y1="62" x2="348" y2="148" stroke="#173B59" strokeWidth="3" />
@@ -588,7 +588,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                             <text x="358" y="84" className="fill-[#173B59] dark:fill-slate-100 text-[10px] font-bold">
                               P = {bolt.appliedShear_P_kN} kN
                             </text>
-                            <text x="358" y="99" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                            <text x="358" y="99" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9px] font-bold">
                               M = {boltRes.eccentricMoment_kNm.toFixed(1)} kN·m
                             </text>
                           </>
@@ -618,7 +618,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                                 cx={bx}
                                 cy={by}
                                 r={b.isCritical ? 8.5 : 6.5}
-                                fill={b.isCritical ? '#D49A42' : '#FFFFFF'}
+                                fill={b.isCritical ? '#007AFF' : '#FFFFFF'}
                                 stroke={b.isCritical ? '#173B59' : '#173B59'}
                                 strokeWidth={b.isCritical ? 2.2 : 1.5}
                               />
@@ -717,7 +717,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   <ul className="space-y-1.5 text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
                     {(isFa ? boltRes.warningsFa : boltRes.warningsEn).map((w, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D49A42]" />
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#007AFF]" />
                         <span>{w}</span>
                       </li>
                     ))}
@@ -743,7 +743,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <button
  type="button"
  onClick={() => setWeld(DEFAULT_WELD)}
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('جوش طولی ۸ میلی‌متری', '8 mm Longitudinal')}
               </button>
@@ -758,7 +758,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  appliedLoad_P_kN: 480,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('جوش عرضی ۹۰° (اثر زاویه)', '90° Transverse Uplift')}
               </button>
@@ -776,7 +776,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  appliedLoad_P_kN: 220,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('گروه جوش برون‌مرکز', 'Eccentric Bracket Weld')}
               </button>
@@ -818,7 +818,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ساق جوش w (mm)', 'Weld Leg w (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.weldLeg_w_mm} mm</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.weldLeg_w_mm} mm</span>
                   </div>
                   <input
                     type="range"
@@ -827,14 +827,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={1}
                     value={weld.weldLeg_w_mm}
                     onChange={(e) => setWeld({ ...weld, weldLeg_w_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('طول هر خط Lw (mm)', 'Line Length Lw (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.weldLength_Lw_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.weldLength_Lw_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -843,7 +843,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={10}
                     value={weld.weldLength_Lw_mm}
                     onChange={(e) => setWeld({ ...weld, weldLength_Lw_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -851,7 +851,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <label className="block">
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>{t('زاویه بار نسبت به محور جوش θ (درجه)', 'Load Angle θ (deg)')}</span>
-                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.loadAngle_theta_deg}°</span>
+                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.loadAngle_theta_deg}°</span>
                 </div>
                 <input
                   type="range"
@@ -860,7 +860,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   step={5}
                   value={weld.loadAngle_theta_deg}
                   onChange={(e) => setWeld({ ...weld, loadAngle_theta_deg: Number(e.target.value) })}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
@@ -868,7 +868,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('نیروی اعمالی P (kN)', 'Applied Load P (kN)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.appliedLoad_P_kN}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.appliedLoad_P_kN}</span>
                   </div>
                   <input
                     type="range"
@@ -877,14 +877,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={10}
                     value={weld.appliedLoad_P_kN}
                     onChange={(e) => setWeld({ ...weld, appliedLoad_P_kN: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('برون‌مرکزی ex (mm)', 'Eccentricity ex (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.eccentricity_ex_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.eccentricity_ex_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -893,7 +893,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={10}
                     value={weld.eccentricity_ex_mm}
                     onChange={(e) => setWeld({ ...weld, eccentricity_ex_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -902,7 +902,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ورق نازک‌تر t (mm)', 'Thinner Plate t (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.plateThickness_t_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.plateThickness_t_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -918,14 +918,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                         thickerPlate_tMax_mm: Math.max(val, weld.thickerPlate_tMax_mm),
                       });
                     }}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ورق ضخیم‌تر tmax (mm)', 'Thicker Plate tmax (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{weld.thickerPlate_tMax_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{weld.thickerPlate_tMax_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -934,7 +934,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={1}
                     value={weld.thickerPlate_tMax_mm}
                     onChange={(e) => setWeld({ ...weld, thickerPlate_tMax_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -960,7 +960,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     <rect x="28" y="42" width="22" height="148" fill="#173B59" />
                     <rect x="50" y="162" width="142" height="28" fill="#173B59" />
                     {/* Weld triangle scaled mildly by leg */}
-                    <polygon points="50,162 50,86 126,162" fill="#D49A42" fillOpacity="0.45" stroke="#173B59" strokeWidth="1.8" />
+                    <polygon points="50,162 50,86 126,162" fill="#007AFF" fillOpacity="0.45" stroke="#173B59" strokeWidth="1.8" />
                     {/* Effective throat 45-deg dashed line */}
                     <line x1="50" y1="162" x2="88" y2="124" stroke="#B91C1C" strokeWidth="2.4" strokeDasharray="4 2" />
                     <text x="95" y="116" className="fill-[#B91C1C] dark:fill-red-400 text-[9.5px] font-bold">
@@ -983,13 +983,13 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     <line x1="235" y1="182" x2="424" y2="182" stroke="#647783" strokeWidth="1.4" />
                     <line x1="235" y1="182" x2="235" y2="48" stroke="#647783" strokeWidth="1.4" />
                     <polyline points={angleCurvePoints} fill="none" stroke="#173B59" strokeWidth="2.6" />
-                    <circle cx={activeThetaX} cy={activeThetaY} r="5.5" fill="#D49A42" stroke="#173B59" strokeWidth="1.8" />
+                    <circle cx={activeThetaX} cy={activeThetaY} r="5.5" fill="#007AFF" stroke="#173B59" strokeWidth="1.8" />
                     <text x="235" y="196" textAnchor="middle" className="fill-[#647783] dark:fill-slate-400 text-[8.5px]">0°</text>
                     <text x="328" y="196" textAnchor="middle" className="fill-[#647783] dark:fill-slate-400 text-[8.5px]">45°</text>
                     <text x="420" y="196" textAnchor="middle" className="fill-[#647783] dark:fill-slate-400 text-[8.5px]">90°</text>
                     <text x="228" y="185" textAnchor="end" className="fill-[#647783] dark:fill-slate-400 text-[8.5px]">1.0</text>
                     <text x="228" y="85" textAnchor="end" className="fill-[#647783] dark:fill-slate-400 text-[8.5px]">1.5</text>
-                    <text x="330" y="212" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                    <text x="330" y="212" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9px] font-bold">
                       {weld.eccentricity_ex_mm > 0
                         ? t('در برون‌مرکزی، محافظه‌کارانه kθ = 1.00', 'Eccentric torsion: conservative kθ = 1.00')
                         : `kθ(${weld.loadAngle_theta_deg}°) = ${weldRes.angleFactor_kTheta.toFixed(3)}`}
@@ -1064,7 +1064,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   <ul className="space-y-1.5 text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
                     {(isFa ? weldRes.warningsFa : weldRes.warningsEn).map((w, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D49A42]" />
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#007AFF]" />
                         <span>{w}</span>
                       </li>
                     ))}
@@ -1090,7 +1090,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <button
  type="button"
  onClick={() => setJoint(DEFAULT_JOINT)}
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('اتصال خمشی داخلی', 'Interior Moment Joint')}
               </button>
@@ -1107,7 +1107,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  nFramingSides: 2,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('لرزه‌ای با نیاز مضاعف', 'Seismic Doubler Required')}
               </button>
@@ -1121,7 +1121,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  beamShear_Vr_kN: 220,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('اتصال ساده برشی', 'Simple Shear Tab')}
               </button>
@@ -1163,7 +1163,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <label className="block">
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>{t(`لنگر انتهای تیر Mr (${format === 'LRFD' ? 'Mu' : 'Ma'})`, `Beam End Moment Mr`)}</span>
-                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.beamMoment_Mr_kNm} kN·m</span>
+                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.beamMoment_Mr_kNm} kN·m</span>
                 </div>
                 <input
                   type="range"
@@ -1173,7 +1173,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   disabled={joint.jointType === 'simple_shear'}
                   value={joint.beamMoment_Mr_kNm}
                   onChange={(e) => setJoint({ ...joint, beamMoment_Mr_kNm: Number(e.target.value) })}
-                  className="w-full accent-[#D49A42] disabled:opacity-40"
+                  className="w-full accent-[#007AFF] disabled:opacity-40"
                 />
               </label>
 
@@ -1181,7 +1181,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('عمق تیر db (mm)', 'Beam db (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.beamDepth_db_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.beamDepth_db_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1190,14 +1190,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={20}
                     value={joint.beamDepth_db_mm}
                     onChange={(e) => setJoint({ ...joint, beamDepth_db_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('عمق ستون dc (mm)', 'Col. dc (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.colDepth_dc_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.colDepth_dc_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1206,7 +1206,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={20}
                     value={joint.colDepth_dc_mm}
                     onChange={(e) => setJoint({ ...joint, colDepth_dc_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -1215,7 +1215,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('بال ستون tfc (mm)', 'Col. Flange tfc')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.colFlangeThick_tfc_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.colFlangeThick_tfc_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1227,14 +1227,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                       const tfc = Number(e.target.value);
                       setJoint({ ...joint, colFlangeThick_tfc_mm: tfc, colFillet_kc_mm: Math.max(tfc + 15, joint.colFillet_kc_mm) });
                     }}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('جان ستون twc (mm)', 'Col. Web twc')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.colWebThick_twc_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.colWebThick_twc_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1243,7 +1243,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={0.5}
                     value={joint.colWebThick_twc_mm}
                     onChange={(e) => setJoint({ ...joint, colWebThick_twc_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -1252,7 +1252,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('نسبت محوری ستون Pr/Py', 'Column Pr/Py')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.colAxialRatio_PrPy.toFixed(2)}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.colAxialRatio_PrPy.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -1261,14 +1261,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={0.05}
                     value={joint.colAxialRatio_PrPy}
                     onChange={(e) => setJoint({ ...joint, colAxialRatio_PrPy: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('برش ستون Vcol (kN)', 'Col. Shear Vcol')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{joint.colStoryShear_Vcol_kN}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{joint.colStoryShear_Vcol_kN}</span>
                   </div>
                   <input
                     type="range"
@@ -1277,7 +1277,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={10}
                     value={joint.colStoryShear_Vcol_kN}
                     onChange={(e) => setJoint({ ...joint, colStoryShear_Vcol_kN: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -1306,9 +1306,9 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                       y="74"
                       width="64"
                       height="80"
-                      fill={jointRes.needsDoublerPlate ? '#B91C1C' : '#D49A42'}
+                      fill={jointRes.needsDoublerPlate ? '#B91C1C' : '#007AFF'}
                       fillOpacity={jointRes.needsDoublerPlate ? 0.28 : 0.16}
-                      stroke={jointRes.needsDoublerPlate ? '#B91C1C' : '#D49A42'}
+                      stroke={jointRes.needsDoublerPlate ? '#B91C1C' : '#007AFF'}
                       strokeWidth={jointRes.needsDoublerPlate ? 2.2 : 1.4}
                       strokeDasharray="4 2"
                     />
@@ -1325,7 +1325,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                       y="74"
                       width="64"
                       height="7"
-                      fill={jointRes.needsContinuityPlates ? '#D49A42' : 'transparent'}
+                      fill={jointRes.needsContinuityPlates ? '#007AFF' : 'transparent'}
                       stroke={jointRes.needsContinuityPlates ? '#173B59' : '#647783'}
                       strokeWidth={jointRes.needsContinuityPlates ? 1.3 : 0.8}
                       strokeDasharray={jointRes.needsContinuityPlates ? undefined : '3 2'}
@@ -1335,7 +1335,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                       y="147"
                       width="64"
                       height="7"
-                      fill={jointRes.needsContinuityPlates ? '#D49A42' : 'transparent'}
+                      fill={jointRes.needsContinuityPlates ? '#007AFF' : 'transparent'}
                       stroke={jointRes.needsContinuityPlates ? '#173B59' : '#647783'}
                       strokeWidth={jointRes.needsContinuityPlates ? 1.3 : 0.8}
                       strokeDasharray={jointRes.needsContinuityPlates ? undefined : '3 2'}
@@ -1364,16 +1364,16 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                           T = {jointRes.flangeForce_Ff_kN.toFixed(0)} kN
                         </text>
 
-                        <line x1="354" y1="166" x2="286" y2="166" stroke="#D49A42" strokeWidth="2.4" />
-                        <polygon points="282,166 291,162 291,170" fill="#D49A42" />
-                        <text x="322" y="179" textAnchor="middle" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[9px] font-bold">
+                        <line x1="354" y1="166" x2="286" y2="166" stroke="#007AFF" strokeWidth="2.4" />
+                        <polygon points="282,166 291,162 291,170" fill="#007AFF" />
+                        <text x="322" y="179" textAnchor="middle" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[9px] font-bold">
                           C = {jointRes.flangeForce_Ff_kN.toFixed(0)} kN
                         </text>
 
                         {joint.nFramingSides === 2 && (
                           <>
-                            <line x1="86" y1="64" x2="154" y2="64" stroke="#D49A42" strokeWidth="2.4" />
-                            <polygon points="158,64 149,60 149,68" fill="#D49A42" />
+                            <line x1="86" y1="64" x2="154" y2="64" stroke="#007AFF" strokeWidth="2.4" />
+                            <polygon points="158,64 149,60 149,68" fill="#007AFF" />
                             <line x1="154" y1="166" x2="86" y2="166" stroke="#173B59" strokeWidth="2.4" />
                             <polygon points="82,166 91,162 91,170" fill="#173B59" />
                           </>
@@ -1447,7 +1447,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   <ul className="space-y-1.5 text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
                     {(isFa ? jointRes.warningsFa : jointRes.warningsEn).map((w, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D49A42]" />
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#007AFF]" />
                         <span>{w}</span>
                       </li>
                     ))}
@@ -1473,7 +1473,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <button
  type="button"
  onClick={() => setBase(DEFAULT_BASE)}
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('مثال درس (400×400)', 'Lesson Example (400×400)')}
               </button>
@@ -1493,7 +1493,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
  sqrtA2OverA1: 2.0,
  })
  }
- className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#0A6CFF]/60 text-[#173B59] dark:text-slate-200"
+ className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 hover:border-[#007AFF]/65 text-[#173B59] dark:text-slate-200"
  >
                 {t('ستون سنگین (A992)', 'Heavy Column (A992)')}
               </button>
@@ -1503,7 +1503,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
               <label className="block">
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>{t(`بار فشاری ستون Pr (${format === 'LRFD' ? 'Pu' : 'Pa'})`, `Column Axial Load Pr`)}</span>
-                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.axialLoad_Pr_kN} kN</span>
+                  <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.axialLoad_Pr_kN} kN</span>
                 </div>
                 <input
                   type="range"
@@ -1512,7 +1512,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   step={50}
                   value={base.axialLoad_Pr_kN}
                   onChange={(e) => setBase({ ...base, axialLoad_Pr_kN: Number(e.target.value) })}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
@@ -1520,7 +1520,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('عمق ستون d (mm)', 'Col. d (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.colDepth_d_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.colDepth_d_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1532,14 +1532,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                       const d = Number(e.target.value);
                       setBase({ ...base, colDepth_d_mm: d, plateLength_N_mm: Math.max(d + 40, base.plateLength_N_mm) });
                     }}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('عرض بال bf (mm)', 'Col. bf (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.colFlangeWidth_bf_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.colFlangeWidth_bf_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1551,7 +1551,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                       const bf = Number(e.target.value);
                       setBase({ ...base, colFlangeWidth_bf_mm: bf, plateWidth_B_mm: Math.max(bf + 40, base.plateWidth_B_mm) });
                     }}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -1560,7 +1560,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('طول صفحه N (mm)', 'Plate N (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.plateLength_N_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.plateLength_N_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1569,14 +1569,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={20}
                     value={base.plateLength_N_mm}
                     onChange={(e) => setBase({ ...base, plateLength_N_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('عرض صفحه B (mm)', 'Plate B (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.plateWidth_B_mm}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.plateWidth_B_mm}</span>
                   </div>
                   <input
                     type="range"
@@ -1585,7 +1585,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={20}
                     value={base.plateWidth_B_mm}
                     onChange={(e) => setBase({ ...base, plateWidth_B_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -1594,7 +1594,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ضخامت انتخابی tp (mm)', 'Chosen tp (mm)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.plateThickness_tp_mm} mm</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.plateThickness_tp_mm} mm</span>
                   </div>
                   <input
                     type="range"
@@ -1603,14 +1603,14 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={2}
                     value={base.plateThickness_tp_mm}
                     onChange={(e) => setBase({ ...base, plateThickness_tp_mm: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
 
                 <label className="block">
                   <div className="flex justify-between text-xs font-semibold mb-1">
                     <span>{t('ضریب محصورشدگی √(A2/A1)', 'Confinement √(A2/A1)')}</span>
-                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#E1AE5F]">{base.sqrtA2OverA1.toFixed(2)}</span>
+                    <span className="font-mono tabular-nums text-[#173B59] dark:text-[#64B5FF]">{base.sqrtA2OverA1.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -1619,7 +1619,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     step={0.1}
                     value={base.sqrtA2OverA1}
                     onChange={(e) => setBase({ ...base, sqrtA2OverA1: Number(e.target.value) })}
-                    className="w-full accent-[#D49A42]"
+                    className="w-full accent-[#007AFF]"
                   />
                 </label>
               </div>
@@ -1686,19 +1686,19 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                         <g>
                           <rect x={px} y={py} width={pw} height={ph} rx="4" fill="#647783" fillOpacity="0.20" stroke="#173B59" strokeWidth="1.8" />
                           {/* 4 anchor bolts */}
-                          <circle cx={px + 12} cy={py + 12} r="3.2" fill="#D49A42" stroke="#173B59" strokeWidth="1" />
-                          <circle cx={px + pw - 12} cy={py + 12} r="3.2" fill="#D49A42" stroke="#173B59" strokeWidth="1" />
-                          <circle cx={px + 12} cy={py + ph - 12} r="3.2" fill="#D49A42" stroke="#173B59" strokeWidth="1" />
-                          <circle cx={px + pw - 12} cy={py + ph - 12} r="3.2" fill="#D49A42" stroke="#173B59" strokeWidth="1" />
+                          <circle cx={px + 12} cy={py + 12} r="3.2" fill="#007AFF" stroke="#173B59" strokeWidth="1" />
+                          <circle cx={px + pw - 12} cy={py + 12} r="3.2" fill="#007AFF" stroke="#173B59" strokeWidth="1" />
+                          <circle cx={px + 12} cy={py + ph - 12} r="3.2" fill="#007AFF" stroke="#173B59" strokeWidth="1" />
+                          <circle cx={px + pw - 12} cy={py + ph - 12} r="3.2" fill="#007AFF" stroke="#173B59" strokeWidth="1" />
                           {/* Effective bearing core 0.95d x 0.80bf */}
                           <rect
                             x={115 - coreW / 2}
                             y={112 - coreH / 2}
                             width={coreW}
                             height={coreH}
-                            fill="#D49A42"
+                            fill="#007AFF"
                             fillOpacity="0.18"
-                            stroke="#D49A42"
+                            stroke="#007AFF"
                             strokeWidth="1.2"
                             strokeDasharray="3 2"
                           />
@@ -1726,10 +1726,10 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                     {/* Column shaft */}
                     <rect x="304" y="42" width="60" height="72" fill="#173B59" fillOpacity="0.85" />
                     {/* Downward Pr */}
-                    <line x1="334" y1="26" x2="334" y2="48" stroke="#D49A42" strokeWidth="2.8" />
-                    <polygon points="334,54 329,44 339,44" fill="#D49A42" />
+                    <line x1="334" y1="26" x2="334" y2="48" stroke="#007AFF" strokeWidth="2.8" />
+                    <polygon points="334,54 329,44 339,44" fill="#007AFF" />
                     {/* Base plate */}
-                    <rect x="262" y="114" width="144" height="16" fill="#D49A42" stroke="#173B59" strokeWidth="1.5" />
+                    <rect x="262" y="114" width="144" height="16" fill="#007AFF" stroke="#173B59" strokeWidth="1.5" />
                     <text x="334" y="125" textAnchor="middle" className="fill-[#0F2537] text-[8.5px] font-extrabold">
                       tp = {base.plateThickness_tp_mm} mm (req {baseRes.requiredThickness_tmin_mm.toFixed(1)})
                     </text>
@@ -1802,7 +1802,7 @@ export const SteelConnectionsDesignLab: React.FC<SteelConnectionsDesignLabProps>
                   <ul className="space-y-1.5 text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
                     {(isFa ? baseRes.warningsFa : baseRes.warningsEn).map((w, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D49A42]" />
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#007AFF]" />
                         <span>{w}</span>
                       </li>
                     ))}

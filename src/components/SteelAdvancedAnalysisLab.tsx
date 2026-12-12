@@ -241,7 +241,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
         <button
  type="button"
  onClick={resetActiveTab}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#647783]/35 bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 hover:bg-[#0A6CFF] hover:text-white transition-colors whitespace-nowrap shrink-0"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#647783]/35 bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 hover:bg-[#173B59] hover:text-white transition-colors whitespace-nowrap shrink-0"
  >
           <RotateCcw className="w-3.5 h-3.5" />
           {isFa ? 'بازنشانی' : 'Reset'}
@@ -261,7 +261,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
  onClick={() => setActiveTab(tb.id)}
  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
  active
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'text-[#647783] dark:text-slate-300 hover:text-[#173B59] dark:hover:text-white'
  }`}
  >
@@ -290,7 +290,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
  setImperfectionDenom(500);
  setUseDirectAnalysis(true);
  }}
- className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 whitespace-nowrap"
+ className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 whitespace-nowrap"
  >
                 {isFa ? 'قاب صلب (B2 ≈ 1.19)' : 'Stiff Frame (B2 ≈ 1.19)'}
               </button>
@@ -304,7 +304,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
  setImperfectionDenom(300);
  setUseDirectAnalysis(true);
  }}
- className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#0A6CFF]/60 whitespace-nowrap"
+ className="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-[#647783]/35 text-[#173B59] dark:text-slate-200 hover:border-[#007AFF]/65 whitespace-nowrap"
  >
                 {isFa ? 'قاب لاغر بحرانی (B2 > 1.5)' : 'Slender Sway (B2 > 1.5)'}
               </button>
@@ -389,7 +389,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                   step={50}
                   value={imperfectionDenom}
                   onChange={(e) => setImperfectionDenom(Number(e.target.value))}
-                  className="w-full accent-[#D49A42]"
+                  className="w-full accent-[#007AFF]"
                 />
               </label>
 
@@ -503,14 +503,14 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                 {/* Curves */}
                 <path d={linearPath} fill="none" stroke="#647783" strokeWidth="1.5" strokeDasharray="3 2" />
                 <path d={gnaPath} fill="none" stroke="#173B59" strokeWidth="2.1" />
-                {gmniPath && <path d={gmniPath} fill="none" stroke="#D49A42" strokeWidth="2.7" />}
+                {gmniPath && <path d={gmniPath} fill="none" stroke="#007AFF" strokeWidth="2.7" />}
                 {/* GMNIA Peak Dot */}
                 {gmniPoints.length > 0 && (
                   <circle
                     cx={mapX1(gmniPoints[gmniPoints.length - 1].gmniDriftMm)}
                     cy={mapY1(gmniPoints[gmniPoints.length - 1].loadFactor)}
                     r="4.2"
-                    fill="#D49A42"
+                    fill="#007AFF"
                     stroke="#173B59"
                     strokeWidth="1.2"
                   />
@@ -529,8 +529,8 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                   <text x="18" y="3" className="fill-[#647783] dark:fill-slate-300">LA (1st)</text>
                   <line x1="62" y1="0" x2="76" y2="0" stroke="#173B59" strokeWidth="2.1" />
                   <text x="80" y="3" className="fill-[#173B59] dark:fill-[#93C0E0]">GNA (P–Δ)</text>
-                  <line x1="142" y1="0" x2="156" y2="0" stroke="#D49A42" strokeWidth="2.6" />
-                  <text x="160" y="3" className="fill-[#B57D2A] dark:fill-[#E1AE5F]">GMNIA (Peak λ={pDeltaRes.gmniPeakLoadFactor.toFixed(2)})</text>
+                  <line x1="142" y1="0" x2="156" y2="0" stroke="#007AFF" strokeWidth="2.6" />
+                  <text x="160" y="3" className="fill-[#0066D6] dark:fill-[#64B5FF]">GMNIA (Peak λ={pDeltaRes.gmniPeakLoadFactor.toFixed(2)})</text>
                 </g>
               </svg>
             </div>
@@ -551,7 +551,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                 <div className="text-base font-bold font-mono tabular-nums text-[#173B59] dark:text-white mt-0.5">
                   {pDeltaRes.secondOrderBaseMomentKnm.toFixed(1)} kN·m
                 </div>
-                <div className="text-[10px] text-[#B57D2A] dark:text-[#E1AE5F] font-mono tabular-nums">
+                <div className="text-[10px] text-[#0066D6] dark:text-[#64B5FF] font-mono tabular-nums">
                   M1 = {pDeltaRes.firstOrderBaseMomentKnm.toFixed(0)} (×{pDeltaRes.momentAmplificationRatio.toFixed(2)})
                 </div>
               </div>
@@ -623,7 +623,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <input type="range" min={80} max={480} step={20} value={gravityLoadWKn} onChange={(e) => setGravityLoadWKn(Number(e.target.value))} className="w-full accent-[#173B59]" aria-label="Gravity Load W" />
-                <input type="range" min={50} max={300} step={10} value={lateralLoadHKn} onChange={(e) => setLateralLoadHKn(Number(e.target.value))} className="w-full accent-[#D49A42]" aria-label="Lateral Load H" />
+                <input type="range" min={50} max={300} step={10} value={lateralLoadHKn} onChange={(e) => setLateralLoadHKn(Number(e.target.value))} className="w-full accent-[#007AFF]" aria-label="Lateral Load H" />
               </div>
             </label>
 
@@ -632,7 +632,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                 <span>{isFa ? 'وزن ثقلی P–Δ در تحلیل بارافزون (P_g)' : 'Pushover Gravity P–Δ Weight (P_g)'}</span>
                 <span className="font-mono tabular-nums">{pDeltaWeightKn} kN</span>
               </div>
-              <input type="range" min={0} max={5000} step={200} value={pDeltaWeightKn} onChange={(e) => setPDeltaWeightKn(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+              <input type="range" min={0} max={5000} step={200} value={pDeltaWeightKn} onChange={(e) => setPDeltaWeightKn(Number(e.target.value))} className="w-full accent-[#007AFF]" />
             </label>
 
             {/* 3 Collapse Mechanism Cards */}
@@ -656,7 +656,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                   >
                     <div className="text-[10px] opacity-85">{isFa ? m.labelFa : m.labelEn}</div>
                     <div className="text-sm font-bold font-mono tabular-nums mt-0.5">λ = {m.val.toFixed(2)}</div>
-                    {isGov && <div className="text-[9px] text-[#E1AE5F] font-bold">{isFa ? 'حاکم (کمترین λ)' : 'Governing'}</div>}
+                    {isGov && <div className="text-[9px] text-[#64B5FF] font-bold">{isFa ? 'حاکم (کمترین λ)' : 'Governing'}</div>}
                   </div>
                 );
               })}
@@ -722,7 +722,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
 
                 {/* Pushover Curves */}
                 <path d={pushNoPDeltaPath} fill="none" stroke="#173B59" strokeWidth="2" strokeDasharray="4 3" />
-                <path d={pushWithPDeltaPath} fill="none" stroke="#D49A42" strokeWidth="2.8" />
+                <path d={pushWithPDeltaPath} fill="none" stroke="#007AFF" strokeWidth="2.8" />
 
                 {/* Yield Point Marker */}
                 <circle cx={mapX2(plasticRes.yieldDriftMm)} cy={mapY2(plasticRes.plasticBaseShearVyKn)} r="4" fill="#173B59" />
@@ -739,8 +739,8 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                 <g transform="translate(56, 16)" className="text-[7.5px] font-semibold">
                   <line x1="0" y1="0" x2="14" y2="0" stroke="#173B59" strokeWidth="2" strokeDasharray="4 3" />
                   <text x="18" y="3" className="fill-[#173B59] dark:fill-[#93C0E0]">MNA (No P–Δ)</text>
-                  <line x1="106" y1="0" x2="120" y2="0" stroke="#D49A42" strokeWidth="2.8" />
-                  <text x="124" y="3" className="fill-[#B57D2A] dark:fill-[#E1AE5F]">GMNIA (With P–Δ)</text>
+                  <line x1="106" y1="0" x2="120" y2="0" stroke="#007AFF" strokeWidth="2.8" />
+                  <text x="124" y="3" className="fill-[#0066D6] dark:fill-[#64B5FF]">GMNIA (With P–Δ)</text>
                 </g>
               </svg>
             </div>
@@ -806,7 +806,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                 <span>{isFa ? 'شعاع پنجه جوش گوشه (r_n = 0 ⇒ گوشه تیز ۹۰°)' : 'Weld Toe Radius (r_n = 0 ⇒ Sharp 90°)'}</span>
                 <span className="font-mono tabular-nums">{notchRadiusMm.toFixed(1)} mm</span>
               </div>
-              <input type="range" min={0} max={8} step={0.5} value={notchRadiusMm} onChange={(e) => setNotchRadiusMm(Number(e.target.value))} className="w-full accent-[#D49A42]" />
+              <input type="range" min={0} max={8} step={0.5} value={notchRadiusMm} onChange={(e) => setNotchRadiusMm(Number(e.target.value))} className="w-full accent-[#007AFF]" />
             </label>
 
             <label className="flex items-center justify-between gap-2 pt-2 border-t border-[#647783]/20 cursor-pointer">
@@ -831,7 +831,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
  onClick={() => setFyMpa(grade)}
  className={`px-2.5 py-1 rounded-md text-xs font-mono font-bold ${
  fyMpa === grade
- ? 'bg-[#0A6CFF] text-white'
+ ? 'bg-[#173B59] text-white'
  : 'bg-[#F4F6F8] dark:bg-[#0B1722] text-[#647783] dark:text-slate-300 border border-[#647783]/30'
  }`}
  >
@@ -880,8 +880,8 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
                 <line x1="48" y1="26" x2="48" y2="172" stroke="#647783" strokeWidth="1.5" />
 
                 {/* 5% Plastic Strain Limit Line */}
-                <line x1="48" y1={mapY3Strain(5.0)} x2="336" y2={mapY3Strain(5.0)} stroke="#D49A42" strokeWidth="1.3" strokeDasharray="4 3" />
-                <text x="334" y={mapY3Strain(5.0) - 3} textAnchor="end" className="fill-[#B57D2A] dark:fill-[#E1AE5F] text-[7.5px] font-bold">
+                <line x1="48" y1={mapY3Strain(5.0)} x2="336" y2={mapY3Strain(5.0)} stroke="#007AFF" strokeWidth="1.3" strokeDasharray="4 3" />
+                <text x="334" y={mapY3Strain(5.0) - 3} textAnchor="end" className="fill-[#0066D6] dark:fill-[#64B5FF] text-[7.5px] font-bold">
                   EN 1993-1-5 Limit: εpl = 5.0%
                 </text>
 
@@ -968,8 +968,8 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
  onClick={() => setSelectedMethod(m.code)}
  className={`p-3 rounded-xl border text-start transition-colors ${
  active
- ? 'bg-[#0A6CFF] text-white border-[#173B59]'
- : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-[#647783]/30 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59]'
+ : 'bg-white dark:bg-[#122333] text-[#173B59] dark:text-slate-200 border-[#647783]/30 hover:border-[#007AFF]/65'
  }`}
  >
                   <div className="font-mono font-bold text-sm">{m.code}</div>
@@ -986,7 +986,7 @@ export const SteelAdvancedAnalysisLab: React.FC<SteelAdvancedAnalysisLabProps> =
               <h4 className="text-sm font-bold text-[#173B59] dark:text-white">
                 {activeMethodObj.code} — {isFa ? activeMethodObj.nameFa : activeMethodObj.nameEn}
               </h4>
-              <span className="font-mono text-[11px] font-semibold text-[#B57D2A] dark:text-[#E1AE5F]">
+              <span className="font-mono text-[11px] font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                 {activeMethodObj.imperfectionsIncluded
                   ? isFa
                     ? 'شامل نقص اولیه هندسی (Imperfections Included)'

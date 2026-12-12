@@ -221,7 +221,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
           </button>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#E1AE5F] whitespace-nowrap">
+            <span dir="ltr" className="font-mono font-bold text-[#173B59] dark:text-[#64B5FF] whitespace-nowrap">
               {lesson.code} · CEFR {lesson.cefrLevel}
             </span>
             <span aria-hidden="true">·</span>
@@ -267,7 +267,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
  onClick={() => switchStage(st.id)}
  className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'bg-slate-100/80 dark:bg-[#0D1C29] text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
  }`}
  >
@@ -284,7 +284,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
           {/* Objectives & Soft Prerequisites */}
           <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
             <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#D49A42]" />
+              <BookOpen className="w-4 h-4 text-[#007AFF]" />
               <span>{isEnOnly ? 'Learning Objectives' : 'هدف‌های یادگیری این درس'}</span>
             </h4>
             <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed list-disc pr-5 ltr:pl-5 ltr:pr-0">
@@ -339,7 +339,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                 {step.formulaLatex && (
                   <div
                     dir="ltr"
-                    className="rounded-xl bg-[#FDF9F0] dark:bg-[#1A2D3F] border border-[#D49A42]/35 px-4 py-2.5 text-xs sm:text-sm font-mono text-[#173B59] dark:text-[#E1AE5F] text-left overflow-x-auto"
+                    className="rounded-xl bg-[#F2F8FF] dark:bg-[#1A2D3F] border border-[#007AFF]/35 px-4 py-2.5 text-xs sm:text-sm font-mono text-[#173B59] dark:text-[#64B5FF] text-left overflow-x-auto"
                   >
                     {step.formulaLatex
                       .replace(/,\s*\\quad/g, '   |   ')
@@ -358,7 +358,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                   </div>
                 )}
                 {step.tipFa && !isEnOnly && (
-                  <p className="text-xs sm:text-sm text-[#9A6A1D] dark:text-[#E1AE5F] font-medium pt-1">
+                  <p className="text-xs sm:text-sm text-[#0066D6] dark:text-[#64B5FF] font-medium pt-1">
                     {step.tipFa}
                   </p>
                 )}
@@ -395,7 +395,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                     </p>
                   )}
                   {!isEnOnly && ex.noteFa && (
-                    <p className="text-xs text-[#9A6A1D] dark:text-[#E1AE5F]">{ex.noteFa}</p>
+                    <p className="text-xs text-[#0066D6] dark:text-[#64B5FF]">{ex.noteFa}</p>
                   )}
                 </div>
               ))}
@@ -454,7 +454,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
  aria-label={isSaved ? `Remove ${kw.term} from SRS` : `Save ${kw.term} to SRS`}
  className={`min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
  isSaved
- ? 'bg-[#FDF9F0] dark:bg-[#1A2D3F] border-[#D49A42] text-[#9A6A1D] dark:text-[#E1AE5F]'
+ ? 'bg-[#F2F8FF] dark:bg-[#1A2D3F] border-[#007AFF] text-[#0066D6] dark:text-[#64B5FF]'
  : 'bg-white dark:bg-[#122333] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
  }`}
  >
@@ -484,7 +484,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
             <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Mic className="w-4 h-4 text-[#D49A42]" />
+                  <Mic className="w-4 h-4 text-[#007AFF]" />
                   <span>{isEnOnly ? speakingPrompt.titleEn : speakingPrompt.titleFa}</span>
                 </h4>
                 {speechReady && (
@@ -524,7 +524,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                         onChange={(e) =>
                           setSpeakingChecks((prev) => ({ ...prev, [idx]: e.target.checked }))
                         }
-                        className="mt-1 rounded border-slate-300 text-[#173B59] focus:ring-[#D49A42]"
+                        className="mt-1 rounded border-slate-300 text-[#173B59] focus:ring-[#007AFF]"
                       />
                       <span>{item}</span>
                     </label>
@@ -567,7 +567,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
             <button
  type="button"
  onClick={() => switchStage('practice')}
- className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+ className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
  >
               {isEnOnly
                 ? `Continue to Interactive Drills (${lesson.exercises.length})`
@@ -600,7 +600,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
             <button
  type="button"
  onClick={() => switchStage('quiz')}
- className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+ className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
  >
               {isEnOnly
                 ? `Proceed to End-of-Lesson Quiz (${lesson.endQuiz.length})`
@@ -615,7 +615,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
         <div className="space-y-4">
           <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                 <ClipboardCheck className="w-4 h-4" />
                 <span>{isEnOnly ? 'End-of-Lesson Check' : 'آزمون کوتاه ارزیابی پایان درس'}</span>
               </div>
@@ -625,7 +625,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
                   : 'به هر ۳ سؤال زیر پاسخ دهید تا درس تکمیل شود، امتیاز یادگیری (+۳۵ XP) ثبت گردد و پیشنهاد گام بعدی دریافت کنید.'}
               </p>
             </div>
-            <span dir="ltr" className="font-mono text-sm font-bold text-[#173B59] dark:text-[#E1AE5F] tabular-nums">
+            <span dir="ltr" className="font-mono text-sm font-bold text-[#173B59] dark:text-[#64B5FF] tabular-nums">
               {Object.keys(quizAnswers).length}/{lesson.endQuiz.length}
             </span>
           </div>
@@ -657,8 +657,8 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
  }
  className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-left transition-colors ${
  isActive
- ? 'bg-[#0A6CFF] text-white border-[#173B59] dark:bg-[#0A6CFF] dark:text-white font-semibold'
- : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#0A6CFF]/60'
+ ? 'bg-[#173B59] text-white border-[#173B59] dark:bg-[#1F4E75] dark:text-white font-semibold'
+ : 'bg-slate-50 dark:bg-[#0D1C29] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]/65'
  } ${quizSubmitted ? 'cursor-default' : 'cursor-pointer'}`}
  >
                         <span className="font-mono text-xs opacity-75 mr-2">
@@ -680,7 +680,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
  onClick={handleSubmitEndQuiz}
  className={`min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap ${
  canSubmitQuiz && !quizSubmitted
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white cursor-pointer'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white cursor-pointer'
  : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
  }`}
  >
@@ -696,7 +696,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
           <div className="bg-white dark:bg-[#122333] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                   <Compass className="w-4 h-4" />
                   <span>
                     {isEnOnly
@@ -788,8 +788,8 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
  onClick={() => onSelectLesson(targetNext.id)}
  className={`min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
  targetNext.isPrimary
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white'
- : 'border border-[#173B59] text-[#173B59] dark:border-[#5AA9FF] dark:text-[#E1AE5F] hover:bg-slate-50 dark:hover:bg-slate-800'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white'
+ : 'border border-[#173B59] text-[#173B59] dark:border-[#64B5FF] dark:text-[#64B5FF] hover:bg-slate-50 dark:hover:bg-slate-800'
  }`}
  >
                     {isEnOnly
@@ -801,7 +801,7 @@ export const EnglishLessonReader: React.FC<EnglishLessonReaderProps> = ({
               <button
  type="button"
  onClick={() => switchStage('practice')}
- className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0A6CFF] hover:bg-[#005CE6] text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
+ className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#173B59] hover:bg-[#1F4E75] text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
  >
                 {isEnOnly ? 'Practice Drills Again' : 'تمرین دوباره این درس'}
               </button>

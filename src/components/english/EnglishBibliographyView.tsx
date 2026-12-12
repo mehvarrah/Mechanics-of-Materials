@@ -60,7 +60,7 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
     <div className="space-y-6">
       {/* Citation & Copyright Policy Notice */}
       <div className="bg-slate-50 dark:bg-[#0D1C29] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-[#E1AE5F]">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#173B59] dark:text-[#64B5FF]">
           <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>
             {isEnOnly
@@ -90,7 +90,7 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
  onClick={() => setTierFilter(t.id)}
  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
  active
- ? 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#0A6CFF] dark:hover:bg-[#005CE6] dark:text-white'
+ ? 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] dark:text-white'
  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
  }`}
  >
@@ -105,7 +105,7 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as 'all' | BibliographyCategory)}
               aria-label={isEnOnly ? 'Filter by subject category' : 'فیلتر بر اساس موضوع'}
-              className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#D49A42]"
+              className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#007AFF]"
             >
               <option value="all">{isEnOnly ? 'All Subjects' : 'همه موضوعات'}</option>
               {(Object.keys(CATEGORY_LABELS) as BibliographyCategory[]).map((cat) => (
@@ -123,7 +123,7 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label={isEnOnly ? 'Search bibliography' : 'جست‌وجو در منابع'}
                 placeholder={isEnOnly ? 'Author, title, ISBN...' : 'نویسنده، عنوان یا ISBN...'}
-                className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D49A42]"
+                className="w-full min-h-[40px] pr-9 pl-3 ltr:pl-9 ltr:pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1C29] text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#007AFF]"
               />
             </div>
           </div>
@@ -139,7 +139,7 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
           >
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-[#9A6A1D] dark:text-[#E1AE5F]">
+                <span className="font-semibold text-[#0066D6] dark:text-[#64B5FF]">
                   {item.tier} · {isEnOnly ? CATEGORY_LABELS[item.category].en : CATEGORY_LABELS[item.category].fa}
                 </span>
                 <span className="font-mono">{item.cefrRange}</span>
@@ -181,7 +181,7 @@ export const EnglishBibliographyView: React.FC<EnglishBibliographyViewProps> = (
                   href={item.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline whitespace-nowrap"
+                  className="inline-flex items-center gap-1 font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline whitespace-nowrap"
                 >
                   <span>{isEnOnly ? 'Official Site' : 'وب‌سایت رسمی'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />

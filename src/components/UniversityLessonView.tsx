@@ -93,6 +93,15 @@ const ChopraMultimediaStudio = lazy(() =>
 const ChopraCh01MasteryStudio = lazy(() =>
   import('./ChopraCh01MasteryStudio').then((m) => ({ default: m.ChopraCh01MasteryStudio }))
 );
+const ChopraCh02AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh02AudioPlayer }))
+);
+const ChopraCh03AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh03AudioPlayer }))
+);
+const ChopraCh04AudioPlayer = lazy(() =>
+  import('./ChopraCh01AudioPlayer').then((m) => ({ default: m.ChopraCh04AudioPlayer }))
+);
 const ChopraStudyPackStudio = lazy(() =>
   import('./ChopraStudyPackStudio').then((m) => ({ default: m.ChopraStudyPackStudio }))
 );
@@ -407,7 +416,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
             <button
  type="button"
  onClick={onBackToFaculty}
- className="font-semibold text-[#173B59] dark:text-[#E1AE5F] hover:underline cursor-pointer truncate max-w-[260px]"
+ className="font-semibold text-[#173B59] dark:text-[#64B5FF] hover:underline cursor-pointer truncate max-w-[260px]"
  >
               {langMode === 'en'
                 ? facultyTitleEn || 'Faculty Syllabus'
@@ -435,7 +444,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  onClick={onOpenMobileOutline}
  className="lg:hidden"
  >
-              <Menu className="w-4 h-4 text-[#0A6CFF] dark:text-[#5AA9FF]" />
+              <Menu className="w-4 h-4 text-[#173B59] dark:text-[#64B5FF]" />
               <span>{uiLang === 'fa' ? 'فهرست دروس' : 'Outline'}</span>
             </UniversityGlassButton>
           )}
@@ -476,7 +485,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  aria-label={uiLang === 'fa' ? 'نشان‌گذاری درس' : 'Bookmark lesson'}
  className={isBookmarked ? 'bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-bold' : ''}
  >
-              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-white' : 'text-[#0A6CFF] dark:text-[#5AA9FF]'}`} />
+              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'text-white' : 'text-[#173B59] dark:text-[#64B5FF]'}`} />
               <span className="hidden sm:inline">
                 {isBookmarked
                   ? uiLang === 'fa' ? 'نشان‌شده' : 'Saved'
@@ -546,7 +555,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  material="tinted"
  disabled={!nextNode}
  onClick={() => nextNode && onNavigateNode(nextNode)}
- className="bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#1A7BFF] dark:hover:bg-[#3B8EFF]"
+ className="bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391]"
  >
                   <span>{uiLang === 'fa' ? 'بعدی' : 'Next'}</span>
                   {isRtl ? <ChevronLeft className="w-3.5 h-3.5 text-white" /> : <ChevronRight className="w-3.5 h-3.5 text-white" />}
@@ -562,7 +571,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         <section className="bg-white dark:bg-[#122333] border border-[#173B59]/30 dark:border-[#243B4E] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#173B59] dark:text-slate-100 flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-[#D49A42]" />
+              <FileText className="w-3.5 h-3.5 text-[#007AFF]" />
               <span>{t('یادداشت شخصی برای این درس', 'Personal Lesson Note')}</span>
             </span>
             {noteSavedToast && (
@@ -580,13 +589,13 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
                 ? 'نکات کلیدی، فرمول‌ها یا یادآوری‌های خود را اینجا بنویسید...'
                 : 'Write key takeaways, formula notes, or reminders here...'
             }
-            className="w-full rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] p-3 text-base sm:text-sm text-[#1A242D] dark:text-slate-100 focus:outline-none focus:border-[#D49A42]"
+            className="w-full rounded-xl border border-[#647783]/30 dark:border-[#243B4E] bg-[#F4F6F8] dark:bg-[#0B1722] p-3 text-base sm:text-sm text-[#1A242D] dark:text-slate-100 focus:outline-none focus:border-[#007AFF]"
           />
           <div className="flex items-center justify-end gap-2">
             <button
  type="button"
  onClick={handleSaveNote}
- className="lg-btn-tinted min-h-[42px] px-4 py-2 rounded-full text-xs font-bold bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#1A7BFF] dark:hover:bg-[#3B8EFF] cursor-pointer"
+ className="lg-btn-tinted min-h-[42px] px-4 py-2 rounded-full text-xs font-bold bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391] cursor-pointer"
  >
               {uiLang === 'fa' ? 'ذخیره یادداشت' : 'Save Note'}
             </button>
@@ -628,7 +637,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-[#647783]/15 dark:border-[#243B4E]">
           <div className="space-y-2.5">
             <div className="text-xs font-bold text-[#173B59] dark:text-slate-200 flex items-center gap-1.5">
-              <Compass className="w-4 h-4 text-[#D49A42] shrink-0" />
+              <Compass className="w-4 h-4 text-[#007AFF] shrink-0" />
               <span>{t('۲. پیش‌نیازها', '2. Prerequisites')}</span>
             </div>
             <ul className="list-disc ps-5 space-y-1.5 text-[13.5px] sm:text-sm text-[#1A242D]/85 dark:text-slate-300 leading-[1.8]">
@@ -640,7 +649,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
 
           <div className="space-y-2.5">
             <div className="text-xs font-bold text-[#173B59] dark:text-slate-200 flex items-center gap-1.5">
-              <ListChecks className="w-4 h-4 text-[#D49A42] shrink-0" />
+              <ListChecks className="w-4 h-4 text-[#007AFF] shrink-0" />
               <span>{t('۳. اهداف یادگیری', '3. Learning Objectives')}</span>
             </div>
             <ul className="list-disc ps-5 space-y-1.5 text-[13.5px] sm:text-sm text-[#1A242D]/85 dark:text-slate-300 leading-[1.8]">
@@ -651,6 +660,34 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
           </div>
         </div>
       </section>
+
+      {/* Dedicated Flagship Liquid Glass Chopra Chapter 1 Structural Dynamics Lab */}
+      {lesson.subtopicId === 'f7_ch01' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh01MasteryStudio langMode={langMode} />
+        </Suspense>
+      )}
+
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 2 */}
+      {lesson.subtopicId === 'f7_ch02' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh02AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
+
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 3 */}
+      {lesson.subtopicId === 'f7_ch03' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh03AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
+
+      {/* Dedicated Liquid Glass Audio Podcast Player for Chopra Chapter 4 */}
+      {lesson.subtopicId === 'f7_ch04' && (
+        <Suspense fallback={<div className="h-64 rounded-3xl lg-card animate-pulse" />}>
+          <ChopraCh04AudioPlayer isFa={langMode !== 'en'} />
+        </Suspense>
+      )}
 
       {/* قبل از شروع این فصل چه چیزهایی باید بدانم؟ (تشخیص و آموزش جبرانی بدون سرزنش) */}
       {ext?.beforeYouStartPrereqs && ext.beforeYouStartPrereqs.length > 0 && (
@@ -921,15 +958,8 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
         </div>
       </section>
 
-      {/* Dedicated Ultra-Professional Chapter 1 Bespoke Animations & Studio Plates */}
-      {lesson.subtopicId === 'f7_ch01' && (
-        <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
-          <ChopraCh01MasteryStudio langMode={langMode} />
-        </Suspense>
-      )}
-
-      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 Seismic & Dynamics only) */}
-      {(lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
+      {/* Chopra Phase 7 Interactive 3D / 2D / Live Charts / Studio Plates (Fac07 chapters 2..23 & appendices) */}
+      {lesson.subtopicId !== 'f7_ch01' && (lesson.facultyId === 'fac07' || lesson.subtopicId.startsWith('f7_')) && (
         <Suspense fallback={<div className="h-48 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />}>
           <ChopraMultimediaStudio lessonId={lesson.subtopicId} langMode={langMode} />
         </Suspense>
@@ -2406,7 +2436,7 @@ export const UniversityLessonView: React.FC<UniversityLessonViewProps> = memo(({
  className={
  isCompleted
  ? 'bg-emerald-600 text-white'
- : 'bg-[#0A6CFF] hover:bg-[#005CE6] text-white dark:bg-[#1A7BFF] dark:hover:bg-[#3B8EFF]'
+ : 'bg-[#173B59] hover:bg-[#1F4E75] text-white dark:bg-[#1F4E75] dark:hover:bg-[#2A6391]'
  }
  >
             <CheckCircle2 className="w-4 h-4 text-white" />

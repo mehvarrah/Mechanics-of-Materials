@@ -32,7 +32,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <rect x="35" y="60" width="48" height="72" fill="#475569" />
         <rect x="83" y="60" width="66" height="72" fill="#0284c7" />
         <rect x="149" y="60" width="136" height="72" fill="#78716c" />
-        <rect x="285" y="60" width="90" height="72" fill="#d97706" fillOpacity="0.82" />
+        <rect x="285" y="60" width="90" height="72" fill="#007AFF" fillOpacity="0.82" />
         <rect x="375" y="60" width="12" height="72" fill="#e2e8f0" stroke="#94a3b8" />
         <text x="59" y="100" textAnchor="middle" className="fill-white text-[9px] font-bold">Cement</text>
         <text x="116" y="100" textAnchor="middle" className="fill-white text-[9px] font-bold">Water</text>
@@ -61,7 +61,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="58" y="51" textAnchor="middle" className="fill-slate-800 text-[8.5px] font-bold">CaCO₃ + Clay</text>
         <line x1="96" y1="48" x2="118" y2="48" stroke="#475569" strokeWidth="1.5" />
         <polygon points="118,45 124,48 118,51" fill="#475569" />
-        <rect x="124" y="34" width="108" height="28" rx="5" fill="#ea580c" fillOpacity="0.16" stroke="#c2410c" />
+        <rect x="124" y="34" width="108" height="28" rx="5" fill="#0066D6" fillOpacity="0.16" stroke="#0066D6" />
         <text x="178" y="47" textAnchor="middle" className="fill-orange-800 dark:fill-orange-300 text-[8.5px] font-bold">Rotary Kiln 1450°C</text>
         <text x="178" y="57" textAnchor="middle" className="fill-orange-700 dark:fill-orange-400 text-[7.5px]">C₃S · C₂S · C₃A · C₄AF</text>
         <line x1="232" y1="48" x2="254" y2="48" stroke="#475569" strokeWidth="1.5" />
@@ -96,7 +96,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="294" y="114" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.5px] font-bold">IV. Decel.</text>
         <text x="364" y="162" textAnchor="middle" className="fill-slate-500 text-[7.5px]">V. Steady</text>
         {/* Initial & Final Set annotations */}
-        <circle cx="158" cy="170" r="3.5" fill="#d97706" />
+        <circle cx="158" cy="170" r="3.5" fill="#007AFF" />
         <text x="164" y="201" textAnchor="middle" className="fill-amber-700 dark:fill-amber-400 text-[7.5px] font-bold">Initial Set (~2–4h)</text>
         <circle cx="222" cy="116" r="3.5" fill="#dc2626" />
         <text x="278" y="201" textAnchor="middle" className="fill-rose-700 dark:fill-rose-400 text-[7.5px] font-bold">Final Set (~5–8h)</text>
@@ -112,8 +112,8 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
           {lang === 'fa' ? 'چهار حالت رطوبتی سنگ‌دانه و اثر آن بر آب اختلاط (مبنا: SSD)' : 'Four Aggregate Moisture States & Effect on Mix Water'}
         </text>
         {[
-          { x: 24, label: '1. Oven-Dry (OD)', sub: 'Absorbs Full w_abs', fill: '#cbd5e1', ring: 'none', badge: '−Water', col: '#b45309' },
-          { x: 120, label: '2. Air-Dry (AD)', sub: 'Absorbs (w_abs−w)', fill: '#93c5fd', ring: 'none', badge: '−Water', col: '#b45309' },
+          { x: 24, label: '1. Oven-Dry (OD)', sub: 'Absorbs Full w_abs', fill: '#cbd5e1', ring: 'none', badge: '−Water', col: '#0066D6' },
+          { x: 120, label: '2. Air-Dry (AD)', sub: 'Absorbs (w_abs−w)', fill: '#93c5fd', ring: 'none', badge: '−Water', col: '#0066D6' },
           { x: 216, label: '3. SSD (Baseline)', sub: 'Zero Water Shift', fill: '#0284c7', ring: 'none', badge: 'ΔW = 0', col: '#047857' },
           { x: 312, label: '4. Wet / Damp', sub: 'Adds Free Water', fill: '#0284c7', ring: '#0ea5e9', badge: '+Water', col: '#dc2626' },
         ].map((st, idx) => (
@@ -145,7 +145,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         </text>
         {[
           { y: 54, label: 'Cl⁻ (Prestressed)', val: '≤ 500 ppm', w: 62, col: '#dc2626' },
-          { y: 88, label: 'Cl⁻ (Reinforced RC)', val: '≤ 1,000 ppm', w: 124, col: '#d97706' },
+          { y: 88, label: 'Cl⁻ (Reinforced RC)', val: '≤ 1,000 ppm', w: 124, col: '#007AFF' },
           { y: 122, label: 'SO₄²⁻ (Sulfates)', val: '≤ 3,000 ppm', w: 196, col: '#0284c7' },
           { y: 156, label: 'Alkalis (Na₂O eq)', val: '≤ 600 ppm', w: 74, col: '#059669' },
         ].map((bar, i) => (
@@ -347,7 +347,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="312" y="34" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
           {lang === 'fa' ? 'واکنش پوزولانی (SCM)' : 'Pozzolanic Pore Refinement'}
         </text>
-        <rect x="234" y="50" width="66" height="32" rx="5" fill="#fef3c7" stroke="#d97706" strokeWidth="1.3" />
+        <rect x="234" y="50" width="66" height="32" rx="5" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1.3" />
         <text x="267" y="64" textAnchor="middle" className="fill-amber-900 text-[8.5px] font-bold">Ca(OH)₂</text>
         <text x="267" y="76" textAnchor="middle" className="fill-amber-700 text-[7.5px]">
           {lang === 'fa' ? 'ضعیف و حل‌شونده' : 'Weak Portlandite'}
@@ -398,7 +398,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="208" y1="42" x2="224" y2="42" stroke="#64748b" strokeWidth="1.8" />
         <polygon points="224,38 230,42 224,46" fill="#64748b" />
 
-        <rect x="230" y="20" width="84" height="44" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+        <rect x="230" y="20" width="84" height="44" rx="6" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1.5" />
         <text x="272" y="38" textAnchor="middle" className="fill-amber-900 text-[9px] font-bold">3. min(w/cm)</text>
         <text x="272" y="52" textAnchor="middle" className="fill-amber-800 text-[8px]">{lang === 'fa' ? 'عیار کل سیمان' : 'Binder Mass'}</text>
 
@@ -438,7 +438,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <rect x="24" y="156" width="46" height="24" rx="3" fill="#475569" />
         <rect x="70" y="156" width="66" height="24" fill="#0284c7" />
         <rect x="136" y="156" width="14" height="24" fill="#cbd5e1" />
-        <rect x="150" y="156" width="148" height="24" fill="#d97706" />
+        <rect x="150" y="156" width="148" height="24" fill="#007AFF" />
         <rect x="298" y="156" width="98" height="24" rx="3" fill="#0f766e" />
         <text x="47" y="172" textAnchor="middle" className="fill-white text-[8px] font-bold">Binder</text>
         <text x="103" y="172" textAnchor="middle" className="fill-white text-[8px] font-bold">Water</text>
@@ -469,8 +469,8 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
 
         {/* 2. Shear Slump */}
         <polygon points="154,154 170,62 206,62 222,154" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
-        <polygon points="154,154 170,84 196,88 188,154" fill="#d97706" fillOpacity="0.82" />
-        <polygon points="188,154 198,108 232,126 226,154" fill="#f59e0b" fillOpacity="0.85" />
+        <polygon points="154,154 170,84 196,88 188,154" fill="#007AFF" fillOpacity="0.82" />
+        <polygon points="188,154 198,108 232,126 226,154" fill="#007AFF" fillOpacity="0.85" />
         <text x="188" y="172" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[9px] font-bold">
           {lang === 'fa' ? 'برشی (Shear — نامعتبر)' : 'Shear (Retest)'}
         </text>
@@ -520,9 +520,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
           {lang === 'fa' ? 'سنگ‌دانه' : 'Aggregate'}
         </text>
         {/* Porous ITZ Halo (20-50 um) */}
-        <path d="M 16 86 Q 92 58 122 118 Q 128 158 92 182 L 66 182 Q 104 160 96 124 Q 72 82 16 112 Z" fill="#fef3c7" fillOpacity="0.85" stroke="#d97706" strokeWidth="1.2" strokeDasharray="3 2" />
+        <path d="M 16 86 Q 92 58 122 118 Q 128 158 92 182 L 66 182 Q 104 160 96 124 Q 72 82 16 112 Z" fill="#F2F8FF" fillOpacity="0.85" stroke="#007AFF" strokeWidth="1.2" strokeDasharray="3 2" />
         {/* CH hexagonal crystals & capillary pores in ITZ */}
-        <polygon points="94,86 101,82 108,86 108,94 101,98 94,94" fill="#f59e0b" fillOpacity="0.8" />
+        <polygon points="94,86 101,82 108,86 108,94 101,98 94,94" fill="#007AFF" fillOpacity="0.8" />
         <circle cx="112" cy="118" r="5" fill="#0ea5e9" fillOpacity="0.55" />
         <circle cx="105" cy="144" r="4" fill="#0ea5e9" fillOpacity="0.55" />
         <path d="M 88 98 L 106 112 L 116 108" fill="none" stroke="#dc2626" strokeWidth="1.5" />
@@ -618,13 +618,13 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         </text>
         {/* Cube */}
         <rect x="305" y="76" width="32" height="32" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
-        <polygon points="305,76 337,76 321,92" fill="#f59e0b" fillOpacity="0.45" />
-        <polygon points="305,108 337,108 321,92" fill="#f59e0b" fillOpacity="0.45" />
+        <polygon points="305,76 337,76 321,92" fill="#007AFF" fillOpacity="0.45" />
+        <polygon points="305,108 337,108 321,92" fill="#007AFF" fillOpacity="0.45" />
         <text x="321" y="122" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[7.5px] font-bold">L/D = 1</text>
         {/* Cylinder */}
         <rect x="358" y="62" width="28" height="56" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
-        <polygon points="358,62 386,62 372,78" fill="#f59e0b" fillOpacity="0.4" />
-        <polygon points="358,118 386,118 372,102" fill="#f59e0b" fillOpacity="0.4" />
+        <polygon points="358,62 386,62 372,78" fill="#007AFF" fillOpacity="0.4" />
+        <polygon points="358,118 386,118 372,102" fill="#007AFF" fillOpacity="0.4" />
         <text x="372" y="130" textAnchor="middle" className="fill-teal-700 dark:fill-teal-300 text-[7.5px] font-bold">L/D = 2</text>
         <text x="349" y="150" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.4px]">
           {lang === 'fa' ? 'محدودیت فک در مکعب' : 'Platen restraint'}
@@ -695,9 +695,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
           {lang === 'fa' ? '۳. غیرمخرب (NDT)' : '3. NDT (C805 / C597)'}
         </text>
         {/* UPV Transducers & wave */}
-        <rect x="300" y="76" width="12" height="24" fill="#d97706" rx="2" />
-        <rect x="374" y="76" width="12" height="24" fill="#d97706" rx="2" />
-        <path d="M 314 88 Q 326 76 338 88 T 362 88 T 372 88" fill="none" stroke="#f59e0b" strokeWidth="2" />
+        <rect x="300" y="76" width="12" height="24" fill="#007AFF" rx="2" />
+        <rect x="374" y="76" width="12" height="24" fill="#007AFF" rx="2" />
+        <path d="M 314 88 Q 326 76 338 88 T 362 88 T 372 88" fill="none" stroke="#007AFF" strokeWidth="2" />
         <text x="343" y="116" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.8px] font-semibold">
           UPV (km/s) · Rebound R
         </text>
@@ -846,8 +846,8 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
           {lang === 'fa' ? '۷ روز مرطوب (~۹۰٪)' : '7-Day Moist'}
         </text>
         {/* 3-day moist */}
-        <path d="M 226 162 Q 248 112 268 108 L 388 104" fill="none" stroke="#d97706" strokeWidth="1.8" strokeDasharray="4 2" />
-        <text x="386" y="101" textAnchor="end" fill="#d97706" className="text-[7px] font-bold">
+        <path d="M 226 162 Q 248 112 268 108 L 388 104" fill="none" stroke="#007AFF" strokeWidth="1.8" strokeDasharray="4 2" />
+        <text x="386" y="101" textAnchor="end" fill="#007AFF" className="text-[7px] font-bold">
           {lang === 'fa' ? '۳ روز مرطوب (~۸۰٪)' : '3-Day Moist'}
         </text>
         {/* Air dry */}
@@ -920,7 +920,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
             cx={cx}
             cy={cy}
             r="3.2"
-            fill={cy > 118 ? '#f59e0b' : '#0f766e'}
+            fill={cy > 118 ? '#007AFF' : '#0f766e'}
           />
         ))}
 
@@ -966,14 +966,14 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         {/* Initiation flat then propagation ramp */}
         <polyline fill="none" stroke="#0f766e" strokeWidth="2.4" points="36,156 136,156" />
         <path d="M 136 156 Q 165 135 194 58" fill="none" stroke="#dc2626" strokeWidth="2.6" />
-        <line x1="36" y1="84" x2="198" y2="84" stroke="#b45309" strokeWidth="1.1" strokeDasharray="3 3" />
+        <line x1="36" y1="84" x2="198" y2="84" stroke="#0066D6" strokeWidth="1.1" strokeDasharray="3 3" />
         <text x="86" y="60" textAnchor="middle" fill="#047857" className="text-[8px] font-bold">
           {lang === 'fa' ? 'مرحله ۱: آغاز (t_i)' : 'Stage 1: Initiation (t_i)'}
         </text>
         <text x="167" y="60" textAnchor="middle" fill="#b91c1c" className="text-[8px] font-bold">
           {lang === 'fa' ? 'گسترش (t_p)' : 'Prop. (t_p)'}
         </text>
-        <text x="42" y="80" fill="#b45309" className="text-[7px] font-bold">
+        <text x="42" y="80" fill="#0066D6" className="text-[7px] font-bold">
           {lang === 'fa' ? 'آستانه ترک و پوسته‌شدن' : 'Spalling Limit State'}
         </text>
         <text x="136" y="175" textAnchor="middle" fill="#dc2626" className="text-[7.2px] font-bold">
@@ -984,9 +984,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <rect x="220" y="30" width="184" height="152" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.2" />
         <rect x="234" y="54" width="156" height="104" rx="4" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
         {/* Carbonated / Chloride front */}
-        <rect x="234" y="54" width="156" height="38" rx="2" fill="#f59e0b" opacity="0.28" />
-        <line x1="234" y1="92" x2="390" y2="92" stroke="#d97706" strokeWidth="1.6" strokeDasharray="4 2" />
-        <text x="312" y="70" textAnchor="middle" fill="#92400e" className="text-[7.6px] font-bold">
+        <rect x="234" y="54" width="156" height="38" rx="2" fill="#007AFF" opacity="0.28" />
+        <line x1="234" y1="92" x2="390" y2="92" stroke="#007AFF" strokeWidth="1.6" strokeDasharray="4 2" />
+        <text x="312" y="70" textAnchor="middle" fill="#0066D6" className="text-[7.6px] font-bold">
           {lang === 'fa' ? 'جبهه نفوذ کلرید Cl⁻ و کربناسیون CO₂' : 'Cl⁻ Diffusion & CO₂ Carbonation Front'}
         </text>
         {/* Rebars & rust expansion */}
@@ -1022,23 +1022,23 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
 
         {/* Box 1: Plastic Shrinkage (0.5-6h) */}
         <rect x="14" y="29" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.3" />
-        <text x="76" y="42" textAnchor="middle" fill="#b45309" className="text-[8px] font-bold">
+        <text x="76" y="42" textAnchor="middle" fill="#0066D6" className="text-[8px] font-bold">
           {lang === 'fa' ? 'جمع‌شدگی پلاستیک (۰.۵–۶h)' : 'Plastic Shrinkage (0.5–6h)'}
         </text>
-        <path d="M 32 54 L 46 68 M 52 52 L 68 72 M 78 55 L 95 75 M 102 56 L 116 70" stroke="#d97706" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M 32 54 L 46 68 M 52 52 L 68 72 M 78 55 L 95 75 M 102 56 L 116 70" stroke="#007AFF" strokeWidth="1.8" strokeLinecap="round" />
         <text x="76" y="94" textAnchor="middle" className="fill-slate-500 text-[7px]">
           {lang === 'fa' ? 'موازی کم‌عمق در دال بادخور' : 'Shallow parallel diagonal in slabs'}
         </text>
 
         {/* Box 2: Plastic Settlement (1-4h) */}
         <rect x="148" y="29" width="124" height="74" rx="7" className="fill-white dark:fill-slate-900 stroke-orange-400" strokeWidth="1.3" />
-        <text x="210" y="42" textAnchor="middle" fill="#c2410c" className="text-[8px] font-bold">
+        <text x="210" y="42" textAnchor="middle" fill="#0066D6" className="text-[8px] font-bold">
           {lang === 'fa' ? 'نشست پلاستیک (۱–۴h)' : 'Plastic Settlement (1–4h)'}
         </text>
         <circle cx="184" cy="72" r="5" fill="#475569" />
         <circle cx="236" cy="72" r="5" fill="#475569" />
-        <line x1="184" y1="50" x2="184" y2="66" stroke="#ea580c" strokeWidth="2" />
-        <line x1="236" y1="50" x2="236" y2="66" stroke="#ea580c" strokeWidth="2" />
+        <line x1="184" y1="50" x2="184" y2="66" stroke="#0066D6" strokeWidth="2" />
+        <line x1="236" y1="50" x2="236" y2="66" stroke="#0066D6" strokeWidth="2" />
         <text x="210" y="94" textAnchor="middle" className="fill-slate-500 text-[7px]">
           {lang === 'fa' ? 'دقیقاً روی امتداد میلگرد بالایی' : 'Directly along top rebar lines'}
         </text>
@@ -1121,7 +1121,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="78" y="148" textAnchor="middle" className="fill-slate-600 text-[7.1px]">
           {lang === 'fa' ? 'Δ J-Ring ≤ 25 mm | H₂/H₁ ≥ 0.80' : 'Δ J-Ring ≤ 25 mm | L-Box ≥ 0.80'}
         </text>
-        <text x="78" y="162" textAnchor="middle" fill="#b45309" className="text-[7px] font-semibold">
+        <text x="78" y="162" textAnchor="middle" fill="#0066D6" className="text-[7px] font-semibold">
           {lang === 'fa' ? 'VSI ≤ 1 و فشار کامل قالب' : 'VSI ≤ 1 & Full Fluid Head'}
         </text>
 
@@ -1188,10 +1188,10 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
 
         {/* Left: Mass concrete thermal dome */}
         <rect x="14" y="30" width="194" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
-        <text x="111" y="45" textAnchor="middle" fill="#b45309" className="text-[8.3px] font-bold">
+        <text x="111" y="45" textAnchor="middle" fill="#0066D6" className="text-[8.3px] font-bold">
           {lang === 'fa' ? 'پروفیل دمای بتن حجیم (ACI 207.1R)' : 'Mass Concrete Core vs Surface (ACI 207.1R)'}
         </text>
-        <rect x="36" y="58" width="150" height="84" rx="4" fill="#fef3c7" stroke="#b45309" strokeWidth="1.2" />
+        <rect x="36" y="58" width="150" height="84" rx="4" fill="#F2F8FF" stroke="#0066D6" strokeWidth="1.2" />
         <ellipse cx="111" cy="100" rx="46" ry="26" fill="#ef4444" opacity="0.32" />
         <text x="111" y="97" textAnchor="middle" fill="#991b1b" className="text-[7.8px] font-bold">Core T_max ≤ 70°C</text>
         <text x="111" y="109" textAnchor="middle" fill="#991b1b" className="text-[7px]">(DEF Safety Cap)</text>
@@ -1213,7 +1213,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <text x="386" y="72" textAnchor="end" fill="#fff" className="text-[7px] font-bold">~347</text>
         {/* 25% Fly Ash */}
         <text x="226" y="98" className="fill-slate-700 text-[7.5px] font-bold">25% FA</text>
-        <rect x="282" y="88" width="85" height="14" rx="3" fill="#f59e0b" opacity="0.85" />
+        <rect x="282" y="88" width="85" height="14" rx="3" fill="#007AFF" opacity="0.85" />
         <text x="363" y="98" textAnchor="end" fill="#fff" className="text-[7px] font-bold">~275</text>
         {/* 40% Slag */}
         <text x="226" y="124" className="fill-slate-700 text-[7.5px] font-bold">40% Slag</text>
@@ -1254,8 +1254,8 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="34" y1="166" x2="192" y2="166" stroke="#64748b" strokeWidth="1.2" />
         <line x1="34" y1="56" x2="34" y2="166" stroke="#64748b" strokeWidth="1.2" />
         <path d="M 34 166 L 56 128 L 116 78 C 145 72, 170 70, 188 73" fill="none" stroke="#0d9488" strokeWidth="2.4" />
-        <circle cx="56" cy="128" r="3.2" fill="#d97706" />
-        <text x="66" y="135" fill="#b45309" className="text-[7.3px] font-bold">M_cr (I→II)</text>
+        <circle cx="56" cy="128" r="3.2" fill="#007AFF" />
+        <text x="66" y="135" fill="#0066D6" className="text-[7.3px] font-bold">M_cr (I→II)</text>
         <circle cx="116" cy="78" r="3.2" fill="#2563eb" />
         <text x="116" y="68" textAnchor="middle" fill="#1d4ed8" className="text-[7.3px] font-bold">M_y (Yield)</text>
         <circle cx="188" cy="73" r="3.2" fill="#dc2626" />
@@ -1322,7 +1322,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
 
         {/* Right: Time-Dependent Multiplier lambda_Delta */}
         <rect x="214" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
-        <text x="310" y="45" textAnchor="middle" fill="#b45309" className="text-[8.1px] font-bold">
+        <text x="310" y="45" textAnchor="middle" fill="#0066D6" className="text-[8.1px] font-bold">
           {lang === 'fa' ? 'اثر آرماتور فشاری ρ\' بر خیز ۵ساله' : 'Compression Steel ρ\' Restraining Creep'}
         </text>
         <line x1="236" y1="168" x2="394" y2="168" stroke="#64748b" strokeWidth="1.2" />
@@ -1365,7 +1365,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <rect x="26" y="96" width="66" height="32" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
         <rect x="128" y="96" width="66" height="32" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
         {/* Joint core & diagonal compression strut */}
-        <rect x="92" y="96" width="36" height="32" fill="#fef3c7" stroke="#d97706" strokeWidth="1.3" />
+        <rect x="92" y="96" width="36" height="32" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1.3" />
         <line x1="94" y1="98" x2="126" y2="126" stroke="#dc2626" strokeWidth="2.4" strokeDasharray="3 2" />
         {/* Beam plastic hinge zones 2h */}
         <rect x="58" y="97" width="32" height="30" fill="#14b8a6" fillOpacity="0.28" stroke="#0d9488" strokeWidth="1.1" />
@@ -1390,10 +1390,10 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <rect x="230" y="56" width="56" height="114" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
         <rect x="334" y="56" width="56" height="114" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
         {/* SBE Boundary Zones at base */}
-        <rect x="230" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
-        <rect x="271" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
-        <rect x="334" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
-        <rect x="375" y="114" width="15" height="56" fill="#f59e0b" fillOpacity="0.38" stroke="#d97706" strokeWidth="1.3" />
+        <rect x="230" y="114" width="15" height="56" fill="#007AFF" fillOpacity="0.38" stroke="#007AFF" strokeWidth="1.3" />
+        <rect x="271" y="114" width="15" height="56" fill="#007AFF" fillOpacity="0.38" stroke="#007AFF" strokeWidth="1.3" />
+        <rect x="334" y="114" width="15" height="56" fill="#007AFF" fillOpacity="0.38" stroke="#007AFF" strokeWidth="1.3" />
+        <rect x="375" y="114" width="15" height="56" fill="#007AFF" fillOpacity="0.38" stroke="#007AFF" strokeWidth="1.3" />
         {/* Coupling Beams with X-bars */}
         <rect x="286" y="72" width="48" height="24" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.2" />
         <line x1="288" y1="74" x2="332" y2="94" stroke="#dc2626" strokeWidth="2" />
@@ -1402,7 +1402,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="288" y1="122" x2="332" y2="142" stroke="#dc2626" strokeWidth="2" />
         <line x1="288" y1="142" x2="332" y2="122" stroke="#dc2626" strokeWidth="2" />
         <text x="310" y="67" textAnchor="middle" fill="#dc2626" className="text-[7px] font-bold">X-Bars (Avd)</text>
-        <text x="258" y="108" textAnchor="middle" fill="#b45309" className="text-[7px] font-bold">SBE (l_be)</text>
+        <text x="258" y="108" textAnchor="middle" fill="#0066D6" className="text-[7px] font-bold">SBE (l_be)</text>
         <text x="310" y="180" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[7.1px]">
           c ≥ lw/[600(1.5δu/hw)] → SBE
         </text>
@@ -1428,7 +1428,7 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
 
         {/* Left Panel: Corbel STM */}
         <rect x="14" y="30" width="192" height="156" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
-        <text x="110" y="45" textAnchor="middle" fill="#b45309" className="text-[8.1px] font-bold">
+        <text x="110" y="45" textAnchor="middle" fill="#0066D6" className="text-[8.1px] font-bold">
           {lang === 'fa' ? 'کنسول کوتاه (av/d ≤ 1.0)' : 'Corbel STM (av/d ≤ 1.0)'}
         </text>
         {/* Column & Corbel outline */}
@@ -1439,9 +1439,9 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="146" y1="52" x2="146" y2="69" stroke="#dc2626" strokeWidth="2.2" />
         <polygon points="143,66 146,71 149,66" fill="#dc2626" />
         <text x="152" y="61" fill="#dc2626" className="text-[7.5px] font-bold">Vu</text>
-        <line x1="160" y1="73" x2="186" y2="73" stroke="#d97706" strokeWidth="1.8" />
-        <polygon points="183,70 189,73 183,76" fill="#d97706" />
-        <text x="172" y="69" fill="#b45309" className="text-[7px] font-bold">Nuc</text>
+        <line x1="160" y1="73" x2="186" y2="73" stroke="#007AFF" strokeWidth="1.8" />
+        <polygon points="183,70 189,73 183,76" fill="#007AFF" />
+        <text x="172" y="69" fill="#0066D6" className="text-[7px] font-bold">Nuc</text>
         {/* Tie Asc (blue solid) & Strut (red dashed) & Ah stirrups */}
         <line x1="56" y1="86" x2="150" y2="86" stroke="#2563eb" strokeWidth="2.6" />
         <line x1="146" y1="86" x2="74" y2="142" stroke="#dc2626" strokeWidth="2.8" strokeDasharray="4 2" />
@@ -1510,12 +1510,12 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
         <line x1="138" y1="50" x2="138" y2="168" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="4 2" />
         <circle cx="74" cy="78" r="3" fill="#0f766e" />
         <circle cx="106" cy="72" r="3.4" fill="#10b981" />
-        <circle cx="152" cy="65" r="3.4" fill="#d97706" />
+        <circle cx="152" cy="65" r="3.4" fill="#007AFF" />
         <circle cx="186" cy="61" r="3.4" fill="#dc2626" />
         <circle cx="138" cy="67" r="4" fill="#2563eb" />
         <text x="64" y="72" fill="#0f766e" className="text-[7px] font-bold">B (Vy)</text>
         <text x="106" y="62" textAnchor="middle" fill="#047857" className="text-[7.2px] font-bold">IO</text>
-        <text x="152" y="55" textAnchor="middle" fill="#b45309" className="text-[7.2px] font-bold">LS</text>
+        <text x="152" y="55" textAnchor="middle" fill="#0066D6" className="text-[7.2px] font-bold">LS</text>
         <text x="186" y="52" textAnchor="middle" fill="#dc2626" className="text-[7.2px] font-bold">CP</text>
         <text x="138" y="162" textAnchor="middle" fill="#1d4ed8" className="text-[7.2px] font-bold">δt</text>
         <text x="128" y="180" textAnchor="middle" className="fill-slate-500 text-[7px]">
@@ -1603,11 +1603,11 @@ export const ConcreteDiagram: React.FC<ConcreteDiagramProps> = ({
 
         {/* Right Panel: Integrated Capstone Chain */}
         <rect x="278" y="30" width="128" height="154" rx="8" className="fill-white dark:fill-slate-900 stroke-amber-400" strokeWidth="1.2" />
-        <text x="342" y="45" textAnchor="middle" fill="#b45309" className="text-[8px] font-bold">
+        <text x="342" y="45" textAnchor="middle" fill="#0066D6" className="text-[8px] font-bold">
           {lang === 'fa' ? '۳. پروژه جامع (A → B)' : '3. Capstone Flow (A → B)'}
         </text>
-        <rect x="292" y="56" width="100" height="24" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="1" />
-        <text x="342" y="71" textAnchor="middle" fill="#92400e" className="text-[7px] font-bold">
+        <rect x="292" y="56" width="100" height="24" rx="4" fill="#F2F8FF" stroke="#007AFF" strokeWidth="1" />
+        <text x="342" y="71" textAnchor="middle" fill="#0066D6" className="text-[7px] font-bold">
           {lang === 'fa' ? 'Track A: دوام، w/cm، f\'c' : 'Track A: Mix, w/cm, f\'c'}
         </text>
         <line x1="342" y1="80" x2="342" y2="94" stroke="#64748b" strokeWidth="1.4" />

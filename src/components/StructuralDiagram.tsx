@@ -69,11 +69,11 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         {/* Footings + Soil Pressure */}
         <rect x="34" y="168" width="50" height="16" rx="2" fill="#cbd5e1" stroke="#334155" strokeWidth="1.8" />
         <rect x="224" y="168" width="50" height="16" rx="2" fill="#cbd5e1" stroke="#334155" strokeWidth="1.8" />
-        <line x1="22" y1="185" x2="286" y2="185" stroke="#7A5316" strokeWidth="1.5" strokeDasharray="4 3" />
+        <line x1="22" y1="185" x2="286" y2="185" stroke="#0066D6" strokeWidth="1.5" strokeDasharray="4 3" />
         {[42, 59, 76, 232, 249, 266].map((x) => (
-          <line key={x} x1={x} y1="205" x2={x} y2="188" stroke="#D49A42" strokeWidth="1.8" markerEnd={`url(#${arrSky})`} />
+          <line key={x} x1={x} y1="205" x2={x} y2="188" stroke="#007AFF" strokeWidth="1.8" markerEnd={`url(#${arrSky})`} />
         ))}
-        <text x="154" y="179" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#7A5316">
+        <text x="154" y="179" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#0066D6">
           {lang === 'fa' ? '۴. پی و عکس‌العمل خاک (q)' : '4. Footing → Soil (q)'}
         </text>
 
@@ -238,8 +238,8 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <text x="304" y="116" fontSize="8.5" fill="#475569">Free: 0 DOF</text>
 
         {/* Internal Hinge + Stability Check */}
-        <rect x="14" y="132" width="412" height="98" rx="8" fill="#FBF5EA" stroke="#D49A42" />
-        <text x="26" y="150" fontSize="10" fontWeight="700" fill="#7A5316">
+        <rect x="14" y="132" width="412" height="98" rx="8" fill="#FBF5EA" stroke="#007AFF" />
+        <text x="26" y="150" fontSize="10" fontWeight="700" fill="#0066D6">
           {lang === 'fa' ? '۴. مفصل داخلی (c = n - 1) و مقایسه پایداری هندسی' : '4. Internal Hinge (c = n - 1) & Geometric Stability Check'}
         </text>
         <line x1="34" y1="184" x2="112" y2="184" stroke="#173B59" strokeWidth="3.5" />
@@ -277,10 +277,10 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         </text>
 
         {/* Top: Simple Beam with UDL + Point Load */}
-        <rect x="46" y="34" width="320" height="14" fill="#F7E8CC" fillOpacity="0.65" stroke="#D49A42" strokeWidth="1" />
+        <rect x="46" y="34" width="320" height="14" fill="#E5F2FF" fillOpacity="0.65" stroke="#007AFF" strokeWidth="1" />
         <line x1="206" y1="24" x2="206" y2="48" stroke="#e11d48" strokeWidth="2.2" markerEnd={`url(#${arrRed})`} />
         <text x="213" y="32" fontSize="9.5" fontWeight="700" fill="#e11d48">P</text>
-        <text x="80" y="44" fontSize="9" fontWeight="700" fill="#9A6B21">w (kN/m)</text>
+        <text x="80" y="44" fontSize="9" fontWeight="700" fill="#0066D6">w (kN/m)</text>
         <line x1="46" y1="50" x2="366" y2="50" stroke="#334155" strokeWidth="3.8" />
         <polygon points="46,50 40,61 52,61" fill="#173B59" />
         <circle cx="366" cy="56" r="5" fill="#2B5E86" />
@@ -544,7 +544,7 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <line x1="40" y1="88" x2="220" y2={88 + settlePx} stroke="#173B59" strokeWidth="3.5" />
         <line x1="220" y1={88 + settlePx} x2="380" y2="88" stroke="#2B5E86" strokeWidth="3.5" />
         {/* Roller B */}
-        <circle cx="220" cy={96 + settlePx} r="7" fill="#D49A42" />
+        <circle cx="220" cy={96 + settlePx} r="7" fill="#007AFF" />
         {Math.abs(dB) > 0.1 && (
           <>
             <line x1="220" y1="88" x2="220" y2={88 + settlePx} stroke="#e11d48" strokeWidth="2" markerEnd={`url(#${sdArr})`} />
@@ -576,7 +576,7 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <rect x="34" y="68" width="8" height="44" fill="#334155" />
         <rect x="378" y="68" width="8" height="44" fill="#334155" />
         <line x1="42" y1="90" x2="378" y2="90" stroke="#334155" strokeWidth="3.5" />
-        <polygon points="210,90 202,107 218,107" fill="#D49A42" />
+        <polygon points="210,90 202,107 218,107" fill="#007AFF" />
 
         {/* Distribution boxes around joint B */}
         <rect x="135" y="42" width="66" height="24" rx="5" fill="#EEF3F7" stroke="#2B5E86" />
@@ -791,8 +791,8 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <path d="M 44 98 Q 124 94 202 52" fill="none" stroke="#173B59" strokeWidth="1.6" strokeDasharray="4 3" />
         <text x="172" y="55" fontSize="8.5" fontWeight="700" fill="#173B59">U(v)</text>
         {/* Ω(v) downward */}
-        <line x1="44" y1="98" x2="202" y2="188" stroke="#D49A42" strokeWidth="1.6" strokeDasharray="4 3" />
-        <text x="172" y="186" fontSize="8.5" fontWeight="700" fill="#D49A42">Ω=-Pv</text>
+        <line x1="44" y1="98" x2="202" y2="188" stroke="#007AFF" strokeWidth="1.6" strokeDasharray="4 3" />
+        <text x="172" y="186" fontSize="8.5" fontWeight="700" fill="#007AFF">Ω=-Pv</text>
         {/* Π(v) minimum parabola */}
         <path d="M 44 98 Q 124 192 202 98" fill="none" stroke="#647783" strokeWidth="2.6" />
         <circle cx="123" cy="145" r="4.5" fill="#647783" />
@@ -1176,7 +1176,7 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <line x1="240" y1="178" x2="240" y2="58" stroke="#475569" strokeWidth="1.4" />
         <polyline fill="none" stroke="#e11d48" strokeWidth="2.4" points="240,142 264,78 312,78 345,112 396,154" />
         <polyline fill="none" stroke="#173B59" strokeWidth="1.7" strokeDasharray="3 2" points="240,142 264,96 312,96 345,126 396,160" />
-        <circle cx="312" cy="78" r="4" fill="#D49A42" />
+        <circle cx="312" cy="78" r="4" fill="#007AFF" />
         <text x="266" y="71" fontSize="7.8" fontWeight="700" fill="#be123c">Plateau (T₀..Tₛ)</text>
         <text x="326" y="102" fontSize="7.8" fontWeight="700" fill="#173B59">Higher ζ</text>
         <text x="244" y="195" fontSize="8" fontWeight="700" fill="#334155">V_b = (Sₐ/R_μ)·W (Ed. Concept)</text>
@@ -1205,7 +1205,7 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         <line x1="30" y1="168" x2="190" y2="168" stroke="#94a3b8" strokeWidth="1" />
         <path d="M 30 112 C 75 112, 130 168, 190 168" fill="none" stroke="#173B59" strokeWidth="2.2" />
         <path d="M 30 168 C 85 168, 145 112, 190 112" fill="none" stroke="#2B5E86" strokeWidth="2.2" />
-        <path d="M 30 168 C 68 124, 132 152, 190 168" fill="none" stroke="#D49A42" strokeWidth="1.7" strokeDasharray="3 2" />
+        <path d="M 30 168 C 68 124, 132 152, 190 168" fill="none" stroke="#007AFF" strokeWidth="1.7" strokeDasharray="3 2" />
         <text x="32" y="186" fontSize="8" fontWeight="700" fill="#173B59">H₁(ξ)   H₃(ξ)   H₂/L</text>
         <text x="28" y="198" fontSize="8" fill="#334155">[k]^(e) = ∫ Bᵀ D B dV</text>
 
@@ -1297,8 +1297,8 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
         </text>
 
         {/* Bottom-right node: Software & Report QA Gate */}
-        <rect x="250" y="102" width="164" height="46" rx="8" fill="#FBF5EA" stroke="#D49A42" strokeWidth="1.6" />
-        <text x="332" y="120" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#9A6B21">
+        <rect x="250" y="102" width="164" height="46" rx="8" fill="#FBF5EA" stroke="#007AFF" strokeWidth="1.6" />
+        <text x="332" y="120" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#0066D6">
           3. Engineering QA &amp; Report
         </text>
         <text x="332" y="136" textAnchor="middle" fontSize="7.8" fill="#334155">
@@ -1307,7 +1307,7 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
 
         {/* Connecting triangle lines */}
         <line x1="162" y1="74" x2="118" y2="102" stroke="#173B59" strokeWidth="1.8" />
-        <line x1="268" y1="74" x2="312" y2="102" stroke="#D49A42" strokeWidth="1.8" />
+        <line x1="268" y1="74" x2="312" y2="102" stroke="#007AFF" strokeWidth="1.8" />
         <line x1="180" y1="125" x2="250" y2="125" stroke="#2B5E86" strokeWidth="1.8" strokeDasharray="4 2" />
         <text x="215" y="119" textAnchor="middle" fontSize="8" fontWeight="700" fill="#173B59">
           |Δ| ≤ 1–2%
@@ -1347,10 +1347,10 @@ export const StructuralDiagram: React.FC<StructuralDiagramProps> = ({
       {/* 6-DOF triad at node */}
       <line x1="175" y1="103" x2="220" y2="103" stroke="#e11d48" strokeWidth="2" markerEnd={`url(#${spArr})`} />
       <line x1="175" y1="103" x2="175" y2="60" stroke="#173B59" strokeWidth="2" markerEnd={`url(#${spArr})`} />
-      <line x1="175" y1="103" x2="145" y2="128" stroke="#D49A42" strokeWidth="2" markerEnd={`url(#${spArr})`} />
+      <line x1="175" y1="103" x2="145" y2="128" stroke="#007AFF" strokeWidth="2" markerEnd={`url(#${spArr})`} />
       <text x="223" y="106" fontSize="10" fontWeight="700" fill="#e11d48">ux, θx</text>
       <text x="180" y="64" fontSize="10" fontWeight="700" fill="#173B59">uy, θy</text>
-      <text x="115" y="138" fontSize="10" fontWeight="700" fill="#D49A42">uz, θz</text>
+      <text x="115" y="138" fontSize="10" fontWeight="700" fill="#007AFF">uz, θz</text>
       <text x="20" y="194" fontSize="10.5" fontWeight="600" fill="#475569">
         {lang === 'fa' ? 'گره فضایی ۶ درجه آزادی (6 DOF/Node → ماتریس موضعی 12×12)' : '3D Frame Node: 6 DOFs/Node → 12×12 Element Stiffness'}
       </text>
