@@ -329,7 +329,7 @@ const SingleTimeChart: React.FC<SingleTimeChartProps> = ({
                 style={{ backgroundColor: active ? color : 'currentColor', opacity: active ? 1 : 0.4 }}
               />
               <span dir="ltr">
-                <TextbookMath expr={s.tex} size="xs" />
+                <TextbookMath expr={s.tex} displayMode={false} size="xs" />
               </span>
             </button>
           );

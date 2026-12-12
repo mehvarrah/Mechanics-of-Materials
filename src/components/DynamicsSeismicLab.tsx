@@ -7,6 +7,7 @@ import {
   type GroundMotionPresetId,
   type NewmarkSchemeId,
 } from '../lib/dynamics_seismic_engine';
+import { RichMathText } from './TextbookMath';
 
 export type DynamicsSeismicTab = 'sdof_freq_damping' | 'mdof_modal_rayleigh' | 'spectrum_newmark';
 
@@ -424,19 +425,25 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
-                  <div className="text-[10px] text-slate-500">{isFa ? 'دوره تناوب Tₙ' : 'Period Tₙ'}</div>
+                  <div className="text-[10px] text-slate-500">
+                    <RichMathText text={isFa ? 'دوره تناوب $T_n$' : 'Period $T_n$'} />
+                  </div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-teal-700 dark:text-teal-400">
                     {sdofRes.Tn_s.toFixed(3)} s
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
-                  <div className="text-[10px] text-slate-500">{isFa ? 'میرایی بحرانی c_cr' : 'Critical c_cr'}</div>
+                  <div className="text-[10px] text-slate-500">
+                    <RichMathText text={isFa ? 'میرایی بحرانی $c_{\\text{cr}}$' : 'Critical $c_{\\text{cr}}$'} />
+                  </div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">
                     {sdofRes.cCritical_kNsm.toFixed(1)} kN·s/m
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
-                  <div className="text-[10px] text-slate-500">{isFa ? 'نسبت فرکانس β' : 'Freq Ratio β'}</div>
+                  <div className="text-[10px] text-slate-500">
+                    <RichMathText text={isFa ? 'نسبت فرکانس $\\beta$' : 'Freq Ratio $\\beta$'} />
+                  </div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">
                     {sdofRes.betaRatio.toFixed(3)}
                   </div>
@@ -448,7 +455,9 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-800 p-2">
-                  <div className="text-[10px] text-slate-500">{isFa ? 'کاهش لگاریتمی δ' : 'Log Decr δ'}</div>
+                  <div className="text-[10px] text-slate-500">
+                    <RichMathText text={isFa ? 'کاهش لگاریتمی $\\delta$' : 'Log Decr $\\delta$'} />
+                  </div>
                   <div dir="ltr" className="font-mono-tabular font-bold text-slate-900 dark:text-white">
                     {sdofRes.logDecrement.toFixed(3)}
                   </div>
@@ -469,9 +478,13 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
               {/* Student Self-Check for Period Tn */}
               <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                  {isFa
-                    ? 'خودآزمایی زنده: دوره تناوب طبیعی Tₙ = 2π√(m/k) را بر حسب ثانیه وارد کنید:'
-                    : 'Live Check: Compute natural period Tₙ = 2π√(m/k) in seconds:'}
+                  <RichMathText
+                    text={
+                      isFa
+                        ? 'خودآزمایی زنده: دوره تناوب طبیعی $T_n = 2\\pi\\sqrt{m/k}$ را بر حسب ثانیه وارد کنید:'
+                        : 'Live Check: Compute natural period $T_n = 2\\pi\\sqrt{m/k}$ in seconds:'
+                    }
+                  />
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -498,7 +511,11 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
                       ) : (
                         <>
                           <HelpCircle className="w-3.5 h-3.5" />
-                          <span dir="ltr">Tₙ = 2π/√({sdofK}/{sdofM}) = {sdofRes.Tn_s.toFixed(3)} s</span>
+                          <span dir="ltr">
+                            <RichMathText
+                              text={`$T_n = 2\\pi/\\sqrt{${sdofK}/${sdofM}} = ${sdofRes.Tn_s.toFixed(3)}\\text{ s}$`}
+                            />
+                          </span>
                         </>
                       )}
                     </span>
@@ -513,10 +530,18 @@ export const DynamicsSeismicLab: React.FC<DynamicsSeismicLabProps> = ({
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0B1722] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                   <span className="font-bold text-slate-800 dark:text-slate-200">
-                    {isFa ? 'نمودار ارتعاش آزاد u(t) (میرا در برابر نامیرا)' : 'Free Vibration Response u(t): Damped vs. Undamped'}
+                    <RichMathText
+                      text={
+                        isFa
+                          ? 'نمودار ارتعاش آزاد $u(t)$ (میرا در برابر نامیرا)'
+                          : 'Free Vibration Response $u(t)$: Damped vs. Undamped'
+                      }
+                    />
                   </span>
-                  <span className="text-slate-500 dark:text-slate-400 font-mono-tabular">
-                    {sdofRes.dampingRegime.toUpperCase()} · u_st(F₀) = {sdofRes.uStatic_mm.toFixed(2)} mm · u_amp = {sdofRes.uHarmonicAmp_mm.toFixed(2)} mm
+                  <span dir="ltr" className="text-slate-500 dark:text-slate-400 font-mono-tabular">
+                    <RichMathText
+                      text={`${sdofRes.dampingRegime.toUpperCase()} · $u_{\\text{st}}(F_0) = ${sdofRes.uStatic_mm.toFixed(2)}\\text{ mm}$ · $u_{\\text{amp}} = ${sdofRes.uHarmonicAmp_mm.toFixed(2)}\\text{ mm}$`}
+                    />
                   </span>
                 </div>
                 <svg viewBox="0 0 410 198" className="w-full h-auto rounded-lg bg-white dark:bg-[#0B1722] border border-slate-200 dark:border-slate-800">

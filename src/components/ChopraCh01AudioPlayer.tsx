@@ -30,6 +30,7 @@ import {
   type ChopraAudioChapter,
   type ChopraAudioEpisode,
 } from '../lib/chopra_ch01_audio';
+import { RichMathText } from './TextbookMath';
 import { UniversityGlassButton, UniversityGlassSlider, notifyGlassToast } from './university-glass';
 
 export interface ChopraCh01AudioPlayerProps {
@@ -505,26 +506,26 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
 
             <div>
               <h3 className="text-base sm:text-lg font-black tracking-tight text-[#0F273B] dark:text-white leading-snug">
-                {isFa ? episode.titleFa : episode.titleEn}
+                <RichMathText text={isFa ? episode.titleFa : episode.titleEn} />
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {isFa ? (
                   <>
-                    {episode.subtitleFaPrefix}{' '}
-                    <span dir="ltr" className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
-                      {episode.subtitleFaCode}
+                    <RichMathText text={episode.subtitleFaPrefix} />{' '}
+                    <span dir="ltr" className="inline-block align-baseline font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text={episode.subtitleFaCode} />
                     </span>{' '}
-                    {episode.subtitleFaSuffix}
+                    <RichMathText text={episode.subtitleFaSuffix} />
                   </>
                 ) : (
-                  episode.subtitleEn
+                  <RichMathText text={episode.subtitleEn} />
                 )}
               </p>
             </div>
 
             {/* Active Chapter Pill */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 max-w-full overflow-hidden rounded-full bg-white/75 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 px-3 py-1 font-semibold text-[#0F273B] dark:text-slate-100">
+              <span className="inline-flex items-center gap-1.5 max-w-full overflow-hidden rounded-full bg-white/75 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 px-3 py-1 font-semibold text-[#0F273B] dark:text-slate-100 leading-normal">
                 <span
                   className={`w-1.5 h-1.5 shrink-0 rounded-full ${
                     isPlaying
@@ -539,7 +540,7 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
                   {activeChapter.sectionRef}
                 </span>
                 <span className="min-w-0 truncate">
-                  {isFa ? activeChapter.titleFa : activeChapter.titleEn}
+                  <RichMathText text={isFa ? activeChapter.titleFa : activeChapter.titleEn} />
                 </span>
               </span>
               {isBuffering && (
@@ -895,16 +896,16 @@ export const ChopraChapterAudioPlayer: React.FC<ChopraChapterAudioPlayerProps> =
 
                     <div className="flex-1 min-w-0 space-y-0.5">
                       <div
-                        className={`text-xs font-bold leading-snug ${
+                        className={`text-xs font-bold leading-relaxed ${
                           isActive
                             ? 'text-[#0066D6] dark:text-[#7CC4FF]'
                             : 'text-[#0F273B] dark:text-slate-100'
                         }`}
                       >
-                        {ch.index}. {isFa ? ch.titleFa : ch.titleEn}
+                        {ch.index}. <RichMathText text={isFa ? ch.titleFa : ch.titleEn} />
                       </div>
                       <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
-                        {isFa ? ch.summaryFa : ch.summaryEn}
+                        <RichMathText text={isFa ? ch.summaryFa : ch.summaryEn} />
                       </p>
                     </div>
                   </button>

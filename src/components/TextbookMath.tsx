@@ -43,12 +43,24 @@ const GREEK_TO_TEX: Record<string, string> = {
   δ: '\\delta',
   Δ: '\\Delta',
   θ: '\\theta',
+  Θ: '\\Theta',
   φ: '\\varphi',
   ρ: '\\rho',
   ν: '\\nu',
   α: '\\alpha',
+  β: '\\beta',
+  ζ: '\\zeta',
+  η: '\\eta',
+  κ: '\\kappa',
+  λ: '\\lambda',
+  Λ: '\\Lambda',
+  ξ: '\\xi',
+  ψ: '\\psi',
+  Ψ: '\\Psi',
   ω: '\\omega',
   π: '\\pi',
+  Π: '\\Pi',
+  Γ: '\\Gamma',
   Φ: '\\Phi',
   Ω: '\\Omega',
   μ: '\\mu',
@@ -135,9 +147,13 @@ function preNormalize(raw: string): string {
   else if (s.startsWith('\\(') && s.endsWith('\\)')) s = s.slice(2, -2).trim();
   else if (s.startsWith('\\[') && s.endsWith('\\]')) s = s.slice(2, -2).trim();
 
-  // Accent combining marks: ȳ -> @By, ỹ -> @Ty, Ī -> @BI
+  // Accent combining marks: ȳ -> @By, ỹ -> @Ty, u̇ -> @Du, ü/ü -> @Uu
   s = s.replace(/([A-Za-z])\u0304/g, '@B$1');
   s = s.replace(/([A-Za-z])\u0303/g, '@T$1');
+  s = s.replace(/([A-Za-z])\u0307/g, '@D$1');
+  s = s.replace(/([A-Za-z])\u0308/g, '@U$1');
+  s = s.replace(/\u00fc/g, '@Uu');
+  s = s.replace(/\u00dc/g, '@UU');
 
   // Common shorthands without underscore
   s = s.replace(/\bIxy\b/g, 'I_xy');
@@ -212,6 +228,36 @@ function tokenize(src: string): Token[] {
       i++;
       continue;
     }
+    if (ch === '→') {
+      tokens.push({ type: 'REL', val: '\\to' });
+      i++;
+      continue;
+    }
+    if (ch === '∝') {
+      tokens.push({ type: 'REL', val: '\\propto' });
+      i++;
+      continue;
+    }
+    if (ch === '≪') {
+      tokens.push({ type: 'REL', val: '\\ll' });
+      i++;
+      continue;
+    }
+    if (ch === '≫') {
+      tokens.push({ type: 'REL', val: '\\gg' });
+      i++;
+      continue;
+    }
+    if (ch === '∞') {
+      tokens.push({ type: 'ATOM', tex: '\\infty' });
+      i++;
+      continue;
+    }
+    if (ch === '%') {
+      tokens.push({ type: 'ATOM', tex: '\\%' });
+      i++;
+      continue;
+    }
     if (ch === '=' || ch === '<' || ch === '>') {
       tokens.push({ type: 'REL', val: ch });
       i++;
@@ -282,7 +328,7 @@ function tokenize(src: string): Token[] {
       continue;
     }
 
-    // Explicit exponent ^... (either {...}, digits only [0-9]+, or single letter)
+    // Explicit exponent ^... (either {...}, digits [0-9]+, single letter, or math marker */+/-)
     if (ch === '^') {
       i++;
       if (src[i] === '{') {
@@ -296,7 +342,7 @@ function tokenize(src: string): Token[] {
         while (j < src.length && /[0-9]/.test(src[j])) j++;
         tokens.push({ type: 'SUP', val: src.slice(i, j) });
         i = j;
-      } else if (i < src.length && /[A-Za-z]/.test(src[i])) {
+      } else if (i < src.length && /[A-Za-z*+\-]/.test(src[i])) {
         tokens.push({ type: 'SUP', val: src[i] });
         i++;
       }
@@ -312,9 +358,20 @@ function tokenize(src: string): Token[] {
       continue;
     }
 
-    // Accented variable marker @B or @T
-    if (ch === '@' && (src[i + 1] === 'B' || src[i + 1] === 'T') && i + 2 < src.length) {
-      const cmd = src[i + 1] === 'B' ? '\\bar' : '\\tilde';
+    // Accented variable marker @B (\bar), @T (\tilde), @D (\dot), @U (\ddot)
+    if (
+      ch === '@' &&
+      (src[i + 1] === 'B' || src[i + 1] === 'T' || src[i + 1] === 'D' || src[i + 1] === 'U') &&
+      i + 2 < src.length
+    ) {
+      const cmd =
+        src[i + 1] === 'B'
+          ? '\\bar'
+          : src[i + 1] === 'T'
+            ? '\\tilde'
+            : src[i + 1] === 'D'
+              ? '\\dot'
+              : '\\ddot';
       const base = src[i + 2];
       i += 3;
       let tex = `${cmd}{${base}}`;
@@ -632,64 +689,65 @@ function hasLeadingNeg(node: AstNode): boolean {
   return false;
 }
 
-function astToLatex(node: AstNode): string {
+function astToLatex(node: AstNode, inlineMode = false): string {
   switch (node.kind) {
     case 'atom':
       return `${node.tex}${formatSup(node.sup)}`;
 
     case 'unary':
-      return `${node.op}${astToLatex(node.right)}`;
+      return `${node.op}${astToLatex(node.right, inlineMode)}`;
 
     case 'prefix_op': {
       const inner = unwrapGroupForContainer(node.right);
       if (node.op === '\\sum' && node.right.kind === 'group' && node.right.open === '[') {
-        return `\\sum ${astToLatex(inner)}`;
+        return `\\sum ${astToLatex(inner, inlineMode)}`;
       }
-      return `${node.op} ${astToLatex(node.right)}`;
+      return `${node.op} ${astToLatex(node.right, inlineMode)}`;
     }
 
     case 'sqrt': {
       const inner = unwrapGroupForContainer(node.inner);
-      return `\\sqrt{${astToLatex(inner)}}${formatSup(node.sup)}`;
+      return `\\sqrt{${astToLatex(inner, inlineMode)}}${formatSup(node.sup)}`;
     }
 
     case 'abs':
-      return `\\left|${astToLatex(node.inner)}\\right|${formatSup(node.sup)}`;
+      return `\\left|${astToLatex(node.inner, inlineMode)}\\right|${formatSup(node.sup)}`;
 
     case 'func': {
       const fn = TRIG_FUNCS.has(node.name) ? `\\${node.name}` : `\\text{${node.name}}`;
       const sup = formatSup(node.sup);
       if (node.arg.kind === 'group' && !node.arg.sup && node.arg.inner.kind === 'atom' && !node.arg.inner.sup) {
-        return `${fn}${sup}\\,${astToLatex(node.arg.inner)}`;
+        return `${fn}${sup}\\,${astToLatex(node.arg.inner, inlineMode)}`;
       }
-      return `${fn}${sup}${astToLatex(node.arg)}`;
+      return `${fn}${sup}${astToLatex(node.arg, inlineMode)}`;
     }
 
     case 'group': {
       if (!node.sup && node.open === '(' && node.inner.kind === 'div' && !hasLeadingNeg(node.inner)) {
-        return astToLatex(node.inner);
+        return astToLatex(node.inner, inlineMode);
       }
       if (node.open === '[') {
-        return `\\left[${astToLatex(node.inner)}\\right]${formatSup(node.sup)}`;
+        return `\\left[${astToLatex(node.inner, inlineMode)}\\right]${formatSup(node.sup)}`;
       }
       if (node.open === '{') {
-        return `\\left\\{${astToLatex(node.inner)}\\right\\}${formatSup(node.sup)}`;
+        return `\\left\\{${astToLatex(node.inner, inlineMode)}\\right\\}${formatSup(node.sup)}`;
       }
-      return `\\left(${astToLatex(node.inner)}\\right)${formatSup(node.sup)}`;
+      return `\\left(${astToLatex(node.inner, inlineMode)}\\right)${formatSup(node.sup)}`;
     }
 
     case 'div': {
       const { neg, inner: cleanNum } = stripLeadingUnaryMinus(unwrapGroupForContainer(node.num));
       const finalNum = unwrapGroupForContainer(cleanNum);
       const finalDen = unwrapGroupForContainer(node.den);
-      const frac = `\\dfrac{${astToLatex(finalNum)}}{${astToLatex(finalDen)}}`;
+      const fracCmd = inlineMode ? '\\frac' : '\\dfrac';
+      const frac = `${fracCmd}{${astToLatex(finalNum, inlineMode)}}{${astToLatex(finalDen, inlineMode)}}`;
       return neg ? `-${frac}` : frac;
     }
 
     case 'mul': {
       return node.items
         .map((it, idx) => {
-          const piece = astToLatex(it.node);
+          const piece = astToLatex(it.node, inlineMode);
           if (idx === 0) return piece;
           if (!it.sep) {
             // Add thin space before differential d if inside integral expression
@@ -701,14 +759,14 @@ function astToLatex(node: AstNode): string {
     }
 
     case 'add': {
-      const headTex = astToLatex(node.head);
-      const tailTex = node.tail.map((t) => `${t.op} ${astToLatex(t.node)}`).join(' ');
+      const headTex = astToLatex(node.head, inlineMode);
+      const tailTex = node.tail.map((t) => `${t.op} ${astToLatex(t.node, inlineMode)}`).join(' ');
       return `${headTex} ${tailTex}`;
     }
 
     case 'rel': {
-      const headTex = astToLatex(node.head);
-      const tailTex = node.tail.map((t) => `${t.op} ${astToLatex(t.node)}`).join(' ');
+      const headTex = astToLatex(node.head, inlineMode);
+      const tailTex = node.tail.map((t) => `${t.op} ${astToLatex(t.node, inlineMode)}`).join(' ');
       return `${headTex} ${tailTex}`;
     }
   }
@@ -716,10 +774,11 @@ function astToLatex(node: AstNode): string {
 
 const LATEX_CMD_RE = /\\[A-Za-z]+/;
 
-export function expressionToLatex(raw: string): string {
+export function expressionToLatex(raw: string, inlineMode = false): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  const cached = latexCache.get(trimmed);
+  const cacheKey = `${inlineMode ? 'I' : 'D'}:${trimmed}`;
+  const cached = latexCache.get(cacheKey);
   if (cached !== undefined) return cached;
   const hasDelimiters =
     (trimmed.startsWith('$$') && trimmed.endsWith('$$')) ||
@@ -737,10 +796,10 @@ export function expressionToLatex(raw: string): string {
     } else {
       const parser = new Parser(tokens);
       const ast = parser.parse(false);
-      result = astToLatex(ast);
+      result = astToLatex(ast, inlineMode);
     }
   }
-  latexCache.set(trimmed, result);
+  latexCache.set(cacheKey, result);
   return result;
 }
 
@@ -759,7 +818,7 @@ function isFormulaAlreadyCached(expr: string, displayMode: boolean): boolean {
   const clauses = splitFormulaClauses(expr);
   if (clauses.length === 0) return true;
   for (const clause of clauses) {
-    const tex = latexCache.get(clause.trim());
+    const tex = latexCache.get(`${displayMode ? 'D' : 'I'}:${clause.trim()}`);
     if (tex === undefined) return false;
     if (getCachedKatexHtml(tex, displayMode) === undefined) return false;
   }
@@ -802,14 +861,43 @@ export const TextbookMath: React.FC<TextbookMathProps> = memo(({
     if (ready) return;
     const el = hostRef.current;
     if (!el) return;
-    return observeOnceNearViewport(el, () => setReady(true), '350px 0px');
+
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) setReady(true);
+    };
+
+    const stopObserve = observeOnceNearViewport(el, reveal, '600px 0px');
+
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      idleId = (
+        window as unknown as {
+          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback(reveal, { timeout: 450 });
+    } else {
+      timerId = setTimeout(reveal, 160);
+    }
+
+    return () => {
+      cancelled = true;
+      stopObserve();
+      if (idleId !== null && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+        (
+          window as unknown as { cancelIdleCallback: (id: number) => void }
+        ).cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, [defer, expr, displayMode, ready]);
 
   const renderedClauses = useMemo(() => {
     if (!ready) return null;
     const clauses = splitFormulaClauses(expr);
     return clauses.map((clause) => {
-      const tex = expressionToLatex(clause);
+      const tex = expressionToLatex(clause, !displayMode);
       return renderKatexCached(tex, displayMode);
     });
   }, [expr, displayMode, ready]);
@@ -872,7 +960,7 @@ TextbookMath.displayName = 'TextbookMath';
 // a printed textbook!
 // -----------------------------------------------------------------------------
 const DELIMITER_OR_SYM_RE =
-  /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n\\])+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|[A-Za-zσςτεγδΔθφρναωπΣΦΩμ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπ]+(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
+  /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n\\])+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<![A-Za-z0-9_])[A-Za-zσςτεγδΔθφρναωπΣΦΩμζβλκηψξ][\u0304\u0303′']*_[A-Za-z0-9,′σςτεγδΔθφρναωπζβλκηψξ]+(?![A-Za-z0-9]*_)(?:\^[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?|[yI][\u0304\u0303]′?|[A-Za-zσςτεγδΔθφρναωπζβλκηψξ]+[₀₁₂₃₄₅₆₇₈₉]+(?:,[₀₁₂₃₄₅₆₇₈₉]+)*)/g;
 
 type ProseSegment =
   | { kind: 'text'; val: string }
@@ -997,7 +1085,7 @@ function tokenizeMathAndVars(fragment: string): MathPart[] {
     }
     const tok = m[0];
     const isDisplay = tok.startsWith('$$') || tok.startsWith('\\[');
-    const tex = expressionToLatex(tok);
+    const tex = expressionToLatex(tok, !isDisplay);
     const html = renderKatexCached(tex, isDisplay);
     parts.push({ kind: 'math', html, isDisplay });
     last = m.index + tok.length;

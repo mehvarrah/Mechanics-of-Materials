@@ -288,7 +288,7 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
             >
               <span>{isFa ? 'تغییرمکان نسبی' : 'Normalized Drift'}</span>
               <span dir="ltr">
-                <TextbookMath expr="u/u_y" size="xs" />
+                <TextbookMath expr="u/u_y" displayMode={false} size="xs" />
               </span>
             </label>
             <output
@@ -323,8 +323,8 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
             className="w-full !rounded-xl text-xs"
           >
             <span>{isFa ? 'هل تا' : 'Push to'}</span>
-            <span dir="ltr" className="ms-1 font-mono-tabular">
-              +3uᵧ
+            <span dir="ltr" className="ms-1">
+              <TextbookMath expr="+3u_y" displayMode={false} size="xs" />
             </span>
           </UniversityGlassButton>
 
@@ -340,8 +340,8 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
             className="w-full !rounded-xl text-xs"
           >
             <span>{isFa ? 'باربرداری تا' : 'Unload to'}</span>
-            <span dir="ltr" className="ms-1 font-mono-tabular">
-              fₛ=0
+            <span dir="ltr" className="ms-1">
+              <TextbookMath expr="f_S = 0" displayMode={false} size="xs" />
             </span>
           </UniversityGlassButton>
 
@@ -357,8 +357,8 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
             className="w-full !rounded-xl text-xs"
           >
             <span>{isFa ? 'چرخهٔ کامل' : 'Full Cycle'}</span>
-            <span dir="ltr" className="ms-1 font-mono-tabular">
-              ±3uᵧ
+            <span dir="ltr" className="ms-1">
+              <TextbookMath expr="\pm 3u_y" displayMode={false} size="xs" />
             </span>
           </UniversityGlassButton>
 
@@ -378,7 +378,7 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
         <div className="grid grid-cols-2 gap-2" dir="ltr">
           <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1524]/80 px-3 py-2">
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              <TextbookMath expr="u/u_y" size="xs" />
+              <TextbookMath expr="u/u_y" displayMode={false} size="xs" />
             </div>
             <div
               data-testid="po-readout-u"
@@ -389,7 +389,7 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
           </div>
           <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1524]/80 px-3 py-2">
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              <TextbookMath expr="f_S/f_y" size="xs" />
+              <TextbookMath expr="f_S/f_y" displayMode={false} size="xs" />
             </div>
             <div
               data-testid="po-readout-f"
@@ -400,7 +400,7 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
           </div>
           <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1524]/80 px-3 py-2">
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              <TextbookMath expr="u_p/u_y" size="xs" />
+              <TextbookMath expr="u_p/u_y" displayMode={false} size="xs" />
             </div>
             <div
               data-testid="po-readout-up"
@@ -411,7 +411,7 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
           </div>
           <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1524]/80 px-3 py-2">
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              <TextbookMath expr="E_D/(f_y u_y)" size="xs" />
+              <TextbookMath expr="E_D/(f_y u_y)" displayMode={false} size="xs" />
             </div>
             <div
               data-testid="po-readout-ed"
@@ -426,14 +426,14 @@ export const ChopraCh01PushoverWidget: React.FC<ChopraCh01PushoverWidgetProps> =
           {isFa ? (
             <>
               در سیستم الاستوپلاستیک، پس از تسلیم، باربرداری موازی شیب اولیه{' '}
-              <span dir="ltr" className="font-mono-tabular font-semibold">k</span> انجام می‌شود، تغییرشکل ماندگار{' '}
-              <span dir="ltr" className="font-mono-tabular font-semibold">uₚ</span> در نیروی صفر باقی می‌ماند و سطح محصور در حلقه هیسترزیس برابر انرژی پلاستیک اتلاف‌شده است.
+              <span dir="ltr"><TextbookMath expr="k" displayMode={false} size="xs" /></span> انجام می‌شود، تغییرشکل ماندگار{' '}
+              <span dir="ltr"><TextbookMath expr="u_p" displayMode={false} size="xs" /></span> در نیروی صفر باقی می‌ماند و سطح محصور در حلقه هیسترزیس برابر انرژی پلاستیک اتلاف‌شده است.
             </>
           ) : (
             <>
               After yielding, unloading follows the initial elastic slope{' '}
-              <span className="font-mono-tabular font-semibold">k</span>, leaving permanent set{' '}
-              <span className="font-mono-tabular font-semibold">uₚ</span> at zero force while the enclosed hysteresis loop area equals dissipated plastic energy.
+              <span dir="ltr"><TextbookMath expr="k" displayMode={false} size="xs" /></span>, leaving permanent set{' '}
+              <span dir="ltr"><TextbookMath expr="u_p" displayMode={false} size="xs" /></span> at zero force while the enclosed hysteresis loop area equals dissipated plastic energy.
             </>
           )}
         </p>

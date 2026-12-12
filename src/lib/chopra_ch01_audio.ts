@@ -89,21 +89,21 @@ export const CHOPRA_CH01_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'ایده‌آل‌سازی سازه به سیستم یک‌درجه‌آزاد (SDOF)',
     titleEn: 'Idealizing Real Structures into an SDOF System',
     summaryFa:
-      'چگونه یک برج ۴۰ طبقه یا مخزن آب هوایی به یک جرم متمرکز روی فنر بدون جرم با یک مختصات جانبی ساده می‌شود.',
+      'چگونه یک برج ۴۰ طبقه یا مخزن آب هوایی به یک جرم متمرکز روی فنر بدون جرم با یک مختصات جانبی $u(t)$ ساده می‌شود.',
     summaryEn:
-      'Reducing a multi-story tower or elevated water tank to a lumped roof mass on massless elastic columns.',
+      'Reducing a multi-story tower or elevated water tank to a lumped roof mass on massless elastic columns along $u(t)$.',
   },
   {
     id: 'ch3',
     index: 3,
     timeSec: 264,
     sectionRef: 'Sec. 1.3–1.4',
-    titleFa: 'سه رکن اصلی: جرم، سختی (k) و میرایی لزج معادل (c)',
-    titleEn: 'Three Pillars: Mass, Stiffness (k) & Equivalent Viscous Damping (c)',
+    titleFa: 'سه رکن اصلی: جرم ($m$)، سختی ($k$) و میرایی لزج معادل ($c$)',
+    titleEn: 'Three Pillars: Mass ($m$), Stiffness ($k$) & Equivalent Viscous Damping ($c$)',
     summaryFa:
-      'قانون هوک در سختی جانبی و دلیل مهندسی مدل‌سازی اصطکاک خشک و ترک‌خوردگی با میرایی لزج معادل.',
+      'قانون هوک در سختی جانبی ($f_S = ku$) و دلیل مهندسی مدل‌سازی اصطکاک خشک و ترک‌خوردگی با میرایی لزج معادل ($f_D = c\\dot{u}$).',
     summaryEn:
-      'Hooke’s law for lateral stiffness and why dry friction and micro-cracking are modeled as viscous damping.',
+      'Hooke’s law for lateral stiffness ($f_S = ku$) and why dry friction and micro-cracking are modeled as viscous damping ($f_D = c\\dot{u}$).',
   },
   {
     id: 'ch4',
@@ -113,17 +113,17 @@ export const CHOPRA_CH01_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'معادله حرکت، قانون نیوتن و اصل تعادل دینامیکی دالامبر',
     titleEn: "Equation of Motion, Newton's Law & d'Alembert Equilibrium",
     summaryFa:
-      'تبدیل مسئله دینامیکی به تعادل لحظه‌ای نیروها با افزودن نیروی اینرسی و استخراج معادله m·ü + c·u̇ + k·u = p(t).',
+      'تبدیل مسئله دینامیکی به تعادل لحظه‌ای نیروها با افزودن نیروی اینرسی و استخراج معادله $m\\ddot{u} + c\\dot{u} + ku = p(t)$.',
     summaryEn:
-      'Turning dynamics into instantaneous equilibrium via inertial resistance to derive m·ü + c·u̇ + k·u = p(t).',
+      'Turning dynamics into instantaneous equilibrium via inertial resistance to derive $m\\ddot{u} + c\\dot{u} + ku = p(t)$.',
   },
   {
     id: 'ch5',
     index: 5,
     timeSec: 606,
     sectionRef: 'Sec. 1.7',
-    titleFa: 'تحریک زلزله، جابه‌جایی نسبی و نیروی مؤثر زلزله (−mü_g)',
-    titleEn: 'Earthquake Excitation, Relative Drift & Effective Force (−mü_g)',
+    titleFa: 'تحریک زلزله، جابه‌جایی نسبی و نیروی مؤثر زلزله ($-m\\ddot{u}_g$)',
+    titleEn: 'Earthquake Excitation, Relative Drift & Effective Force ($-m\\ddot{u}_g$)',
     summaryFa:
       'مثال کشیدن فرش از زیر پا، تفاوت شتاب کل و نسبی و علت نیروی زلزله بیشتر در سازه‌های بتنی سنگین‌تر.',
     summaryEn:
@@ -134,8 +134,8 @@ export const CHOPRA_CH01_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     index: 6,
     timeSec: 777,
     sectionRef: 'Sec. 1.8–1.9',
-    titleFa: 'نیروی استاتیکی معادل (f_S = ku_o) و اصل برهم‌نهی',
-    titleEn: 'Equivalent Static Force (f_S = ku_o) & Superposition',
+    titleFa: 'نیروی استاتیکی معادل ($f_S = ku_o$) و اصل برهم‌نهی',
+    titleEn: 'Equivalent Static Force ($f_S = ku_o$) & Superposition',
     summaryFa:
       'پل میان پاسخ دینامیکی و طراحی استاتیکی اعضا و مرز اعتبار اصل برهم‌نهی در برابر رفتار غیرخطی و ترک‌خوردگی.',
     summaryEn:
@@ -176,45 +176,45 @@ export const CHOPRA_CH02_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'مدل آبنبات‌چوبی (SDOF) و مخزن آب شیلی ۱۹۶۰',
     titleEn: 'The Lollipop SDOF Model & 1960 Chile Water Tank',
     summaryFa:
-      'آشنایی با مدل آبنبات‌چوبی برای سایه‌بان و مخزن آب زلزله ۹.۵ ریشتری شیلی ۱۹۶۰ و تفکیک سیستم به m، k و c.',
+      'آشنایی با مدل آبنبات‌چوبی برای سایه‌بان و مخزن آب زلزله ۹.۵ ریشتری شیلی ۱۹۶۰ و تفکیک سیستم به $m$، $k$ و $c$.',
     summaryEn:
-      'Idealizing a pergola and the 1960 M9.5 Valdivia water tank into a single lumped mass, elastic stem, and damper.',
+      'Idealizing a pergola and the 1960 M9.5 Valdivia water tank into a single lumped mass $m$, elastic stem $k$, and damper $c$.',
   },
   {
     id: 'ch3',
     index: 3,
     timeSec: 277,
     sectionRef: 'Sec. 2.1',
-    titleFa: 'نمودار جسم آزاد، اصل دالامبر و واحدهای مهندسی (m, c, k)',
-    titleEn: "Free-Body Diagram, d'Alembert Inertia & SI Units (m, c, k)",
+    titleFa: 'نمودار جسم آزاد، اصل دالامبر و واحدهای مهندسی ($m, c, k$)',
+    titleEn: "Free-Body Diagram, d'Alembert Inertia & SI Units ($m, c, k$)",
     summaryFa:
-      'تعادل نیروهای اینرسی، میرایی و فنر با تشبیه میراگر شیشه عسل و تدقیق واحدهای مهندسی SI برای m، c و k.',
+      'تعادل نیروهای اینرسی، میرایی و فنر با تشبیه میراگر شیشه عسل و تدقیق واحدهای مهندسی SI برای $m$، $c$ و $k$.',
     summaryEn:
-      'Dynamic free-body equilibrium, the honey-jar dashpot analogy, and verifying SI units (kg, N/m, N·s/m).',
+      'Dynamic free-body equilibrium, the honey-jar dashpot analogy, and verifying SI units ($\\text{kg}$, $\\text{N/m}$, $\\text{N}\\cdot\\text{s/m}$).',
   },
   {
     id: 'ch4',
     index: 4,
     timeSec: 508,
     sectionRef: 'Sec. 2.1–2.2',
-    titleFa: 'ارتعاش آزاد، فرکانس طبیعی (ω_n) و میرایی ویسکوز (ζ)',
-    titleEn: 'Free Vibration, Natural Frequency (ω_n) & Viscous Damping (ζ)',
+    titleFa: 'ارتعاش آزاد، فرکانس طبیعی ($\\omega_n$) و میرایی ویسکوز ($\\zeta$)',
+    titleEn: 'Free Vibration, Natural Frequency ($\\omega_n$) & Viscous Damping ($\\zeta$)',
     summaryFa:
-      'کشیدن و رها کردن سازه در ارتعاش آزاد، رابطه ω_n = √(k/m)، پرهیز از تشدید و میرایی نمایی دامنه با ζ زیر ۵ درصد.',
+      'کشیدن و رها کردن سازه در ارتعاش آزاد، رابطه $\\omega_n = \\sqrt{k/m}$، پرهیز از تشدید و میرایی نمایی دامنه با $\\zeta < 5\\%$.',
     summaryEn:
-      'Pull-and-release free vibration, natural frequency ω_n = √(k/m), avoiding resonance, and exponential decay for ζ < 5%.',
+      'Pull-and-release free vibration, natural frequency $\\omega_n = \\sqrt{k/m}$, avoiding resonance, and exponential decay for $\\zeta < 5\\%$.',
   },
   {
     id: 'ch5',
     index: 5,
     timeSec: 617,
     sectionRef: 'Sec. 1.7 / 2.2',
-    titleFa: 'تحریک زلزله، شتاب کل در برابر نسبی و نیروی مؤثر (−mü_g)',
-    titleEn: 'Earthquake Excitation, Total vs. Relative Acceleration & −mü_g',
+    titleFa: 'تحریک زلزله، شتاب کل در برابر نسبی و نیروی مؤثر ($-m\\ddot{u}_g$)',
+    titleEn: 'Earthquake Excitation, Total vs. Relative Acceleration & $-m\\ddot{u}_g$',
     summaryFa:
-      'تفکیک شتاب کل و شتاب نسبی، انتقال −mü_g به سمت راست معادله حرکت و علت جذب نیروی زلزله بیشتر در سازه‌های سنگین.',
+      'تفکیک شتاب کل و شتاب نسبی، انتقال $-m\\ddot{u}_g$ به سمت راست معادله حرکت و علت جذب نیروی زلزله بیشتر در سازه‌های سنگین.',
     summaryEn:
-      'Separating total from relative acceleration, shifting −mü_g to the RHS, and why heavier buildings draw higher seismic forces.',
+      'Separating total from relative acceleration, shifting $-m\\ddot{u}_g$ to the RHS, and why heavier buildings draw higher seismic forces.',
   },
   {
     id: 'ch6',
@@ -224,17 +224,17 @@ export const CHOPRA_CH02_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'نیروی استاتیکی معادل (مثال عددی مخزن ۱۰۰ تنی) و مثال قطار',
     titleEn: 'Equivalent Static Force (100-Ton Tank Example) & Train Analogy',
     summaryFa:
-      'حل عددی مخزن ۱۰۰ تنی (k = 4000 kN/m، H = 10 m، u₀ = 5 cm → برش ۲۰۰ kN و لنگر ۲۰۰۰ kN·m) و شهود مثال قطار.',
+      'حل عددی مخزن ۱۰۰ تنی ($k = 4000\\,\\text{kN/m}$، $H = 10\\,\\text{m}$، $u_0 = 5\\,\\text{cm}$ ← برش $200\\,\\text{kN}$ و لنگر $2000\\,\\text{kN}\\cdot\\text{m}$) و شهود مثال قطار.',
     summaryEn:
-      'Worked 100-ton elevated tank example (F_S = 200 kN, M = 2000 kN·m) plus the train analogy for relative vs. total drift.',
+      'Worked 100-ton elevated tank example ($F_S = 200\\,\\text{kN}$, $M = 2000\\,\\text{kN}\\cdot\\text{m}$) plus the train analogy for relative vs. total drift.',
   },
   {
     id: 'ch7',
     index: 7,
     timeSec: 935,
     sectionRef: 'Sec. 2.4–2.5',
-    titleFa: 'اثر گرانش پی–دلتا (P–Δ) و چالش اصطکاک کولمب',
-    titleEn: 'Gravity P–Δ Stiffness Reduction & Coulomb Friction Challenge',
+    titleFa: 'اثر گرانش پی–دلتا ($P\\text{–}\\Delta$) و چالش اصطکاک کولمب',
+    titleEn: 'Gravity $P\\text{–}\\Delta$ Stiffness Reduction & Coulomb Friction Challenge',
     summaryFa:
       'کاهش سختی جانبی مؤثر بر اثر لنگر ثانویه گرانش تا مرز کمانش و طرح پرسش ماندگاری جابه‌جایی در اصطکاک خشک کولمب.',
     summaryEn:
@@ -260,48 +260,48 @@ export const CHOPRA_CH03_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     index: 2,
     timeSec: 112,
     sectionRef: 'Sec. 3.1–3.2',
-    titleFa: 'معادله پاسخ هارمونیک، ضریب بزرگنمایی (R_d) و تشدید',
-    titleEn: 'Harmonic Response, Dynamic Magnification Factor (R_d) & Resonance',
+    titleFa: 'معادله پاسخ هارمونیک، ضریب بزرگنمایی ($R_d$) و تشدید',
+    titleEn: 'Harmonic Response, Dynamic Magnification Factor ($R_d$) & Resonance',
     summaryFa:
-      'رابطه u(t) = u_st,0 · R_d · sin(ωt − φ)، نسبت فرکانسی ω/ω_n و شهود تشدید در تاب بازی و رژه سربازان روی پل.',
+      'رابطه $u(t) = u_{\\text{st},0} R_d \\sin(\\omega t - \\varphi)$، نسبت فرکانسی $\\omega/\\omega_n$ و شهود تشدید در تاب بازی و رژه سربازان روی پل.',
     summaryEn:
-      'Steady-state response u(t) = u_st,0·R_d·sin(ωt − φ), frequency ratio ω/ω_n, and resonance intuition from playground swings to marching bridges.',
+      'Steady-state response $u(t) = u_{\\text{st},0} R_d \\sin(\\omega t - \\varphi)$, frequency ratio $\\omega/\\omega_n$, and resonance intuition from swings to marching bridges.',
   },
   {
     id: 'ch3',
     index: 3,
     timeSec: 230,
     sectionRef: 'Sec. 3.2',
-    titleFa: 'نقش میرایی (ζ) در مهار تشدید و راز اختلاف فاز ۹۰ درجه (φ)',
-    titleEn: 'Damping (ζ) Bounding Resonance & the 90° Phase-Lag Secret (φ)',
+    titleFa: 'نقش میرایی ($\\zeta$) در مهار تشدید و راز اختلاف فاز $90^\\circ$ ($\\varphi$)',
+    titleEn: 'Damping ($\\zeta$) Bounding Resonance & the $90^\\circ$ Phase-Lag Secret ($\\varphi$)',
     summaryFa:
-      'محدود شدن قله تشدید با میرایی (مثلاً ζ=20% → R_d=2.5 در شکل 3.2.5) و هم‌فازی نیرو با سرعت در φ=90° برای حداکثر تزریق توان F·v.',
+      'محدود شدن قله تشدید با میرایی (مثلاً $\\zeta = 20\\% \\Rightarrow R_d = 2.5$ در شکل 3.2.5) و هم‌فازی نیرو با سرعت در $\\varphi = 90^\\circ$ برای حداکثر توان $F\\cdot v$.',
     summaryEn:
-      'How damping caps resonance (ζ=20% → R_d=2.5) and why a 90° phase lag aligns force with velocity to pump maximum power F·v into the structure.',
+      'How damping caps resonance ($\\zeta = 20\\% \\Rightarrow R_d = 2.5$) and why a $90^\\circ$ phase lag aligns force with velocity to pump peak power $F\\cdot v$.',
   },
   {
     id: 'ch4',
     index: 4,
     timeSec: 408,
     sectionRef: 'Sec. 3.2',
-    titleFa: 'سه ضریب پاسخ (R_d, R_v, R_a) و نمودار لگاریتمی چهارگانه (شکل 3.2.8)',
-    titleEn: 'Response Factors (R_d, R_v, R_a) & Four-Way Log Plot (Fig. 3.2.8)',
+    titleFa: 'سه ضریب پاسخ ($R_d, R_v, R_a$) و نمودار لگاریتمی چهارگانه (شکل 3.2.8)',
+    titleEn: 'Response Factors ($R_d, R_v, R_a$) & Four-Way Log Plot (Fig. 3.2.8)',
     summaryFa:
-      'رابطه R_v = (ω/ω_n)R_d و R_a = (ω/ω_n)²R_d، جهش شتاب در فرکانس‌های بالا و خوانش یکپارچه نمودار لگاریتمی چهارگانه.',
+      'رابطه $R_v = (\\omega/\\omega_n)R_d$ و $R_a = (\\omega/\\omega_n)^2 R_d$، جهش شتاب در فرکانس‌های بالا و خوانش یکپارچه نمودار لگاریتمی چهارگانه.',
     summaryEn:
-      'Scaling displacement, velocity, and acceleration factors across frequency ratios and reading Chopra’s unified four-way logarithmic plot.',
+      'Scaling $R_v = (\\omega/\\omega_n)R_d$ and $R_a = (\\omega/\\omega_n)^2 R_d$ across frequency ratios and reading Chopra’s unified four-way log plot.',
   },
   {
     id: 'ch5',
     index: 5,
     timeSec: 545,
     sectionRef: 'Sec. 3.2–3.4',
-    titleFa: 'ناحیه کنترل‌شده با جرم (ω ≫ ω_n) و حل عددی مثال ۳.۱ (اندازه‌گیری ζ)',
-    titleEn: 'Mass-Controlled Regime (ω ≫ ω_n) & Worked Example 3.1 (Measuring ζ)',
+    titleFa: 'ناحیه کنترل‌شده با جرم ($\\omega \\gg \\omega_n$) و حل عددی مثال ۳.۱ (اندازه‌گیری $\\zeta$)',
+    titleEn: 'Mass-Controlled Regime ($\\omega \\gg \\omega_n$) & Worked Example 3.1 (Measuring $\\zeta$)',
     summaryFa:
-      'تسلط اینرسی در فرکانس‌های خیلی بالا، آزمایش لرزاننده بام و حل مثال ۳.۱ (u=5 in در تشدید و u=0.02 in در ω=5ω_n ← ζ=5%).',
+      'تسلط اینرسی در فرکانس‌های خیلی بالا، آزمایش لرزاننده بام و حل مثال ۳.۱ ($u = 5\\,\\text{in}$ در تشدید و $u = 0.02\\,\\text{in}$ در $\\omega = 5\\omega_n \\Rightarrow \\zeta = 5\\%$).',
     summaryEn:
-      'Inertia-dominated high-frequency response, roof shaker testing, and Example 3.1 yielding u_st,0 = 0.5 in, R_d = 10, and ζ = 5%.',
+      'Inertia-dominated high-frequency response, roof shaker testing, and Example 3.1 yielding $u_{\\text{st},0} = 0.5\\,\\text{in}$, $R_d = 10$, and $\\zeta = 5\\%$.',
   },
   {
     id: 'ch6',
@@ -323,9 +323,9 @@ export const CHOPRA_CH03_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'مثال ۳.۸ (موج مربعی و انفجار شتاب در هارمونیک‌های بالا) و پل به فصل ۴',
     titleEn: 'Example 3.8 (Square Wave High-Harmonic Acceleration Trap) & Bridge to Ch. 4',
     summaryFa:
-      'دام ضریب n² در شتاب هارمونیک‌های فرد موج مربعی برای تجهیزات حساس غیرسازه‌ای و گذار به زلزله تصادفی و انتگرال دوهامل در فصل ۴.',
+      'دام ضریب $n^2$ در شتاب هارمونیک‌های فرد موج مربعی برای تجهیزات حساس غیرسازه‌ای و گذار به زلزله تصادفی و انتگرال دوهامل در فصل ۴.',
     summaryEn:
-      'The n² acceleration spike from higher odd harmonics threatening sensitive equipment, and transitioning to Chapter 4 Duhamel’s integral.',
+      'The $n^2$ acceleration spike from higher odd harmonics threatening sensitive equipment, and transitioning to Chapter 4 Duhamel’s integral.',
   },
 ] as const;
 
@@ -347,8 +347,8 @@ export const CHOPRA_CH04_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     index: 2,
     timeSec: 96,
     sectionRef: 'Sec. 4.1–4.2',
-    titleFa: 'تابع دلتای دیراک، ضربه واحد (Impulse) و تشبیه رگبار باران',
-    titleEn: 'Dirac Delta Function, Unit Impulse & the Rainstorm Analogy',
+    titleFa: 'تابع دلتای دیراک ($\\delta(t)$)، ضربه واحد و تشبیه رگبار باران',
+    titleEn: 'Dirac Delta Function ($\\delta(t)$), Unit Impulse & the Rainstorm Analogy',
     summaryFa:
       'تعریف تابع دلتای دیراک با مساحت واحد (ضربه ۱) و تجزیه شتاب‌نگاشت آشوبناک زلزله به میلیاردها قطره ریز باران پیاپی.',
     summaryEn:
@@ -362,45 +362,45 @@ export const CHOPRA_CH04_AUDIO_CHAPTERS: readonly ChopraAudioChapter[] = [
     titleFa: 'انتگرال دوهامل (ماشین زمان ریاضی) و پاشنه‌آشیل رفتار خطی',
     titleEn: "Duhamel's Integral (Math Time Machine) & the Linearity Limit",
     summaryFa:
-      'جمع‌بندی اثر تمام ضربه‌های گذشته تا لحظه t در انتگرال کانولوشن دوهامل و شکست اصل برهم‌نهی پس از تسلیم و پلاستیک شدن ستون.',
+      'جمع‌بندی اثر تمام ضربه‌های گذشته تا لحظه $t$ در انتگرال کانولوشن دوهامل و شکست اصل برهم‌نهی پس از تسلیم و پلاستیک شدن ستون.',
     summaryEn:
-      'Summing past impulse responses via convolution up to time t, and why superposition fails once a steel column yields plastically.',
+      'Summing past impulse responses via convolution up to time $t$, and why superposition fails once a steel column yields plastically.',
   },
   {
     id: 'ch4',
     index: 4,
     timeSec: 328,
     sectionRef: 'Sec. 4.3–4.4',
-    titleFa: 'بار پله‌ای ناگهانی (\u2066R_d = 2\u2069) و اثر زمان صعود محدود (\u2066t_r/T_n\u2069)',
-    titleEn: 'Sudden Step Force (R_d = 2) & Finite Rise-Time Effect (t_r/T_n)',
+    titleFa: 'بار پله‌ای ناگهانی ($R_d = 2$) و اثر زمان صعود محدود ($t_r / T_n$)',
+    titleEn: 'Sudden Step Force ($R_d = 2$) & Finite Rise-Time Effect ($t_r / T_n$)',
     summaryFa:
-      'چرا افتادن ناگهانی گاوصندوق ۱۰ تنی روی تیر خیز را دو برابر استاتیک می‌کند (\u2066R_d = 2\u2069) و چگونه افزایش زمان صعود \u2066R_d\u2069 را به ۱ نزدیک می‌سازد.',
+      'چرا افتادن ناگهانی گاوصندوق ۱۰ تنی روی تیر خیز را دو برابر استاتیک می‌کند ($R_d = 2$) و چگونه افزایش زمان صعود $R_d$ را به $1$ نزدیک می‌سازد.',
     summaryEn:
-      'Why a sudden step load doubles static deflection via inertia symmetry, and how slow finite rise time t_r/T_n drives R_d → 1.',
+      'Why a sudden step load doubles static deflection ($R_d = 2$) via inertia symmetry, and how slow finite rise time $t_r / T_n$ drives $R_d \\to 1$.',
   },
   {
     id: 'ch5',
     index: 5,
     timeSec: 518,
     sectionRef: 'Sec. 4.5–4.7',
-    titleFa: 'طیف شوک پالس‌ها، تقریب ضربه خالص (\u2066t_d/T_n < 0.25\u2069) و مثال ۴.۲',
-    titleEn: 'Shock Spectra, Pure-Impulse Rule (t_d/T_n < 0.25) & Example 4.2',
+    titleFa: 'طیف شوک پالس‌ها، تقریب ضربه خالص ($t_d / T_n < 0.25$) و مثال ۴.۲',
+    titleEn: 'Shock Spectra, Pure-Impulse Rule ($t_d / T_n < 0.25$) & Example 4.2',
     summaryFa:
-      'ناپدید شدن شکل پالس برای بارهای کوتاه‌تر از یک‌چهارم پریود سازه و حل مثال ۴.۲ مخزن آب هوایی (\u2066T_n = 1.12 s\u2069 در برابر انفجار \u20660.08 s\u2069).',
+      'ناپدید شدن شکل پالس برای بارهای کوتاه‌تر از یک‌چهارم پریود سازه و حل مثال ۴.۲ مخزن آب هوایی ($T_n = 1.12\\,\\text{s}$ در برابر انفجار $0.08\\,\\text{s}$).',
     summaryEn:
-      'How pulse shape vanishes for short blasts under T_n/4 so only total impulse area governs, illustrated by Example 4.2 water tank.',
+      'How pulse shape vanishes for short blasts under $T_n/4$ so only total impulse area governs, illustrated by Example 4.2 water tank ($T_n = 1.12\\,\\text{s}$ vs. $0.08\\,\\text{s}$).',
   },
   {
     id: 'ch6',
     index: 6,
     timeSec: 639,
     sectionRef: 'Sec. 4.10',
-    titleFa: 'تحریک پایه، مثال ۴.۳ (خودرو روی سرعت‌گیر) و تله شتاب \u20661/t_d²\u2069',
-    titleEn: 'Base Excitation, Example 4.3 (Car Speed Bump) & 1/t_d² Trap',
+    titleFa: 'تحریک پایه، مثال ۴.۳ (خودرو روی سرعت‌گیر) و تله شتاب $1/t_d^2$',
+    titleEn: 'Base Excitation, Example 4.3 (Car Speed Bump) & $1/t_d^2$ Trap',
     summaryFa:
-      'هم‌ارزی تحریک پایه و حل مثال ۴.۳ عبور خودرو با ۵ مایل (حدود \u20661g\u2069) در برابر ۱۰ مایل (بیش از \u20662.3g\u2069) به‌دلیل چهار برابر شدن شتاب پایه با نصف شدن \u2066t_d\u2069.',
+      'هم‌ارزی تحریک پایه و حل مثال ۴.۳ عبور خودرو با ۵ مایل (حدود $1g$) در برابر ۱۰ مایل (بیش از $2.3g$) به‌دلیل چهار برابر شدن شتاب پایه با نصف شدن $t_d$.',
     summaryEn:
-      'Base-excitation equivalence and Example 4.3 showing why doubling car speed over a bump quadruples base acceleration via 1/t_d².',
+      'Base-excitation equivalence and Example 4.3 showing why doubling car speed over a bump ($\\approx 1g \\to >2.3g$) quadruples base acceleration via $1/t_d^2$.',
   },
   {
     id: 'ch7',
@@ -430,9 +430,9 @@ export const CHOPRA_CH01_AUDIO_EPISODE: ChopraAudioEpisode = {
   titleEn: "d'Alembert's Principle, Equations of Motion & Effective Earthquake Force",
   subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق و شهودی فصل اول — از ایده‌آل‌سازی',
   subtitleFaCode: 'SDOF',
-  subtitleFaSuffix: 'تا نیروی استاتیکی معادل و اصل برهم‌نهی.',
+  subtitleFaSuffix: 'تا نیروی استاتیکی معادل ($f_S = ku_o$) و اصل برهم‌نهی.',
   subtitleEn:
-    'Interactive two-host educational podcast walking through SDOF idealization, damping, dynamic equilibrium, seismic drift, and superposition.',
+    'Interactive two-host educational podcast walking through SDOF idealization, damping, dynamic equilibrium, seismic drift ($-m\\ddot{u}_g$), and superposition.',
   downloadAriaFa: 'دانلود فایل صوتی فصل ۱',
   downloadAriaEn: 'Download Chapter 1 audio',
   scrubberAriaFa: 'نوار زمان پادکست فصل ۱ چوپرا',
@@ -453,12 +453,12 @@ export const CHOPRA_CH02_AUDIO_EPISODE: ChopraAudioEpisode = {
   kickerFa: 'پادکست صوتی جامع · فصل ۲ چوپرا (ویرایش چهارم)',
   kickerEn: 'Deep-Dive Audio Lecture · Chopra 4e Chapter 2',
   titleFa: 'فیزیک سیستم یک‌درجه‌آزادی در زلزله، ارتعاش آزاد و اثر پی–دلتا',
-  titleEn: 'SDOF Seismic Physics, Free Vibration, Damping & Gravity P–Δ Effect',
+  titleEn: 'SDOF Seismic Physics, Free Vibration, Damping & Gravity $P\\text{–}\\Delta$ Effect',
   subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل دوم — از مدل آبنبات‌چوبی',
-  subtitleFaCode: 'SDOF / ω_n',
-  subtitleFaSuffix: 'و مثال عددی مخزن ۱۰۰ تنی تا میرایی ویسکوز، اثر P–Δ و اصطکاک کولمب.',
+  subtitleFaCode: '$\\text{SDOF} / \\omega_n$',
+  subtitleFaSuffix: 'و مثال عددی مخزن ۱۰۰ تنی تا میرایی ویسکوز ($\\zeta$)، اثر $P\\text{–}\\Delta$ و اصطکاک کولمب.',
   subtitleEn:
-    'Two-host educational deep dive into free vibration, natural frequency, viscous damping, the 100-ton water tank seismic example, P–Δ effects, and Coulomb friction.',
+    'Two-host educational deep dive into free vibration, natural frequency ($\\omega_n$), viscous damping ($\\zeta$), the 100-ton water tank seismic example, $P\\text{–}\\Delta$ effects, and Coulomb friction.',
   downloadAriaFa: 'دانلود فایل صوتی فصل ۲',
   downloadAriaEn: 'Download Chapter 2 audio',
   scrubberAriaFa: 'نوار زمان پادکست فصل ۲ چوپرا',
@@ -481,10 +481,10 @@ export const CHOPRA_CH03_AUDIO_EPISODE: ChopraAudioEpisode = {
   titleFa: 'پاسخ سازه‌ها به نیروهای هارمونیک و تناوبی، تشدید و سری فوریه',
   titleEn: 'Harmonic & Periodic Excitations, Resonance, Four-Way Log Plot & Fourier Series',
   subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل سوم — از ضریب بزرگنمایی',
-  subtitleFaCode: 'R_d / R_v / R_a',
-  subtitleFaSuffix: 'و راز فاز ۹۰ درجه تا مثال ۳.۱، میرایی لزج معادل و دام شتاب هارمونیک‌های بالا.',
+  subtitleFaCode: '$R_d / R_v / R_a$',
+  subtitleFaSuffix: 'و راز فاز $90^\\circ$ تا مثال ۳.۱، میرایی لزج معادل و دام شتاب هارمونیک‌های بالا.',
   subtitleEn:
-    'Two-host educational deep dive into dynamic magnification factors, 90° phase lag, four-way log plots, Example 3.1 shaker testing, equivalent viscous damping, and Fourier series.',
+    'Two-host educational deep dive into dynamic magnification factors ($R_d, R_v, R_a$), $90^\\circ$ phase lag, four-way log plots, Example 3.1 shaker testing, equivalent viscous damping, and Fourier series.',
   downloadAriaFa: 'دانلود فایل صوتی فصل ۳',
   downloadAriaEn: 'Download Chapter 3 audio',
   scrubberAriaFa: 'نوار زمان پادکست فصل ۳ چوپرا',
@@ -507,10 +507,10 @@ export const CHOPRA_CH04_AUDIO_EPISODE: ChopraAudioEpisode = {
   titleFa: 'انتگرال دوهامل، پاسخ ضربه‌ای و پالسی، طیف شوک و تحریک پایه',
   titleEn: "Duhamel's Integral, Step & Pulse Response, Shock Spectra & Base Excitation",
   subtitleFaPrefix: 'گفت‌وگوی آموزشی دو‌نفره برای درک عمیق فصل چهارم — از تابع دلتای دیراک و',
-  subtitleFaCode: 'Duhamel / t_d / T_n',
-  subtitleFaSuffix: 'تا بار پله‌ای (\u2066R_d = 2\u2069)، مثال ۴.۲ مخزن آب و تله شتاب سرعت‌گیر در مثال ۴.۳.',
+  subtitleFaCode: '$\\text{Duhamel} \\;/\\; t_d / T_n$',
+  subtitleFaSuffix: 'تا بار پله‌ای ($R_d = 2$)، مثال ۴.۲ مخزن آب و تله شتاب سرعت‌گیر در مثال ۴.۳.',
   subtitleEn:
-    "Two-host educational deep dive into Dirac delta impulse, Duhamel's integral, step loads (R_d = 2), shock spectra, Example 4.2 blast tank, and Example 4.3 speed-bump acceleration.",
+    "Two-host educational deep dive into Dirac delta impulse, Duhamel's integral, step loads ($R_d = 2$), shock spectra ($t_d / T_n$), Example 4.2 blast tank, and Example 4.3 speed-bump acceleration.",
   downloadAriaFa: 'دانلود فایل صوتی فصل ۴',
   downloadAriaEn: 'Download Chapter 4 audio',
   scrubberAriaFa: 'نوار زمان پادکست فصل ۴ چوپرا',

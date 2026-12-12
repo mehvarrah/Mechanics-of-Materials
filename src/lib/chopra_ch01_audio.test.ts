@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import katex from 'katex';
 import {
   CHOPRA_CH01_AUDIO_CHAPTERS,
   CHOPRA_CH01_AUDIO_DEFAULT_DURATION_SEC,
@@ -187,4 +188,46 @@ test('computeProgressRatio and generateWaveformBars produce bounded deterministi
   for (const v of a) {
     assert.ok(v >= 0.22 && v <= 1.0, `bar height ${v} out of range`);
   }
+});
+
+test('all Chopra Ch. 1–4 audio episode and chapter math expressions compile cleanly in KaTeX with zero raw underscore math', () => {
+  const episodes = [
+    CHOPRA_CH01_AUDIO_EPISODE,
+    CHOPRA_CH02_AUDIO_EPISODE,
+    CHOPRA_CH03_AUDIO_EPISODE,
+    CHOPRA_CH04_AUDIO_EPISODE,
+  ];
+  let formulaCount = 0;
+
+  for (const ep of episodes) {
+    const strings = [
+      ep.titleFa,
+      ep.titleEn,
+      ep.subtitleFaPrefix,
+      ep.subtitleFaCode,
+      ep.subtitleFaSuffix,
+      ep.subtitleEn,
+      ...ep.chapters.flatMap((c) => [c.titleFa, c.titleEn, c.summaryFa, c.summaryEn]),
+    ];
+
+    for (const str of strings) {
+      const dollarRe = /\$([^$\n]+)\$/g;
+      let m: RegExpExecArray | null;
+      while ((m = dollarRe.exec(str)) !== null) {
+        formulaCount++;
+        assert.doesNotThrow(
+          () => katex.renderToString(m![1], { throwOnError: true, strict: false }),
+          `KaTeX failed in ${ep.id} for formula: ${m[1]}`
+        );
+      }
+      const outsideMath = str.replace(/\$(?:\\.|[^$\n\\])+\$/g, '');
+      assert.equal(
+        /[A-Za-zωζβρ]_[A-Za-z0-9{]/.test(outsideMath),
+        false,
+        `Found raw un-delimited underscore math in ${ep.id}: ${outsideMath}`
+      );
+    }
+  }
+
+  assert.ok(formulaCount >= 40, `Expected rich KaTeX formulas across Ch. 1–4, got ${formulaCount}`);
 });

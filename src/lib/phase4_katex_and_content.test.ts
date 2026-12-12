@@ -63,3 +63,28 @@ test('expressionToLatex and splitFormulaClauses preserve engineering symbols and
   assert.ok(expressionToLatex(unitClauses[0]).includes('MPa'));
   assert.ok(expressionToLatex(unitClauses[1]).includes('GPa'));
 });
+
+test('expressionToLatex preserves t^*, inline compact fractions, Greek damping/frequency symbols, and dotted derivatives', () => {
+  // Single-character math exponent markers like t^* must stay superscripts rather than becoming \cdot
+  const tStar = expressionToLatex('t^*', true);
+  assert.equal(tStar, 't^*');
+
+  // Inline mode emits compact \frac while display mode keeps \dfrac
+  const inlineFrac = expressionToLatex('t = T_n / 2', true);
+  const displayFrac = expressionToLatex('t = T_n / 2', false);
+  assert.ok(inlineFrac.includes('\\frac{') && !inlineFrac.includes('\\dfrac{'), `Expected inline \\frac, got: ${inlineFrac}`);
+  assert.ok(displayFrac.includes('\\dfrac{'), `Expected display \\dfrac, got: ${displayFrac}`);
+
+  // Extended engineering Greek symbols (ζ, β) and dotted derivatives (u̇, ü)
+  const dampTex = expressionToLatex('ζ = c / (2 m ω_n)', true);
+  assert.ok(dampTex.includes('\\zeta'), `Expected \\zeta, got: ${dampTex}`);
+  assert.ok(dampTex.includes('\\omega'), `Expected \\omega, got: ${dampTex}`);
+
+  const betaTex = expressionToLatex('β = ω / ω_n', true);
+  assert.ok(betaTex.includes('\\beta'), `Expected \\beta, got: ${betaTex}`);
+
+  const eomTex = expressionToLatex('m ü + c u̇ + k u = p(t)', true);
+  assert.ok(eomTex.includes('\\ddot{u}'), `Expected \\ddot{u}, got: ${eomTex}`);
+  assert.ok(eomTex.includes('\\dot{u}'), `Expected \\dot{u}, got: ${eomTex}`);
+});
+

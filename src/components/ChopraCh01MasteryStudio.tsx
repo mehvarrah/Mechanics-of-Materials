@@ -56,18 +56,18 @@ export const CH01_BESPOKE_PLATES = [
     titleFa: 'نگاره ۱.۱ · ایده‌آل‌سازی سازه‌های واقعی (سوله و برج آب) به مدل جرم–فنر–میراگر (SDOF)',
     titleEn: 'Plate 1.1 · Idealizing Real Civil Structures (Portal Frame & Water Tower) to an SDOF System',
     captionFa:
-      'تبدیل قاب یک‌طبقه صنعتی و برج مخزن آب هوایی به یک درجه آزادی افقی u(t): کل جرم در تراز بام/مخزن متمرکز (m)، سختی خمشی ستون‌ها معادل فنر خطی (k) و اتلاف انرژی معادل میراگر ویسکوز (c) مدل می‌شود.',
+      'تبدیل قاب یک‌طبقه صنعتی و برج مخزن آب هوایی به یک درجه آزادی افقی $u(t)$: کل جرم در تراز بام/مخزن متمرکز ($m$)، سختی خمشی ستون‌ها معادل فنر خطی ($k$) و اتلاف انرژی معادل میراگر ویسکوز ($c$) مدل می‌شود.',
     captionEn:
-      'Translating a real one-story industrial portal frame and elevated water tower into a single horizontal coordinate u(t) with lumped mass m, equivalent elastic spring k, and viscous dashpot c.',
+      'Translating a real one-story industrial portal frame and elevated water tower into a single horizontal coordinate $u(t)$ with lumped mass $m$, equivalent elastic spring $k$, and viscous dashpot $c$.',
     calloutsFa: [
       'تمرکز جرم سقف و مخزن در تراز فوقانی و صرف‌نظر از جرم ناچیز ستون‌ها',
-      'معادل‌سازی سختی جانبی ستون‌ها با فنر خطی بدون جرم (f_S = ku)',
-      'تجمیع تمام مکانیزم‌های اتلاف انرژی در میراگر ویسکوز معادل (f_D = c u̇)',
+      'معادل‌سازی سختی جانبی ستون‌ها با فنر خطی بدون جرم ($f_S = ku$)',
+      'تجمیع تمام مکانیزم‌های اتلاف انرژی در میراگر ویسکوز معادل ($f_D = c\\dot{u}$)',
     ],
     calloutsEn: [
       'Mass lumped at roof/tank level; column mass & axial shortening neglected',
-      'Lateral column bending stiffness idealized as massless linear spring (f_S = ku)',
-      'Distributed energy dissipation condensed into viscous dashpot (f_D = c u̇)',
+      'Lateral column bending stiffness idealized as massless linear spring ($f_S = ku$)',
+      'Distributed energy dissipation condensed into viscous dashpot ($f_D = c\\dot{u}$)',
     ],
   },
   {
@@ -77,39 +77,39 @@ export const CH01_BESPOKE_PLATES = [
     titleFa: 'نگاره ۱.۲ · تعادل دینامیکی دالامبر، سختی خمشی و میراگر ویسکوز تحت جک دینامیکی',
     titleEn: "Plate 1.2 · d'Alembert Dynamic Equilibrium, Column Double-Curvature & Hydraulic Dashpot",
     captionFa:
-      'آزمایشگاه دینامیک سازه: جک هیدرولیک نیروی p(t) را به دال سقف وارد می‌کند و در هر لحظه تعادل دقیق میان نیروی اینرسی f_I = mü، نیروی میرایی ویسکوز f_D = cu̇ و نیروی بازگرداننده ستون‌ها f_S = ku برقرار است.',
+      'آزمایشگاه دینامیک سازه: جک هیدرولیک نیروی $p(t)$ را به دال سقف وارد می‌کند و در هر لحظه تعادل دقیق میان نیروی اینرسی $f_I = m\\ddot{u}$، نیروی میرایی ویسکوز $f_D = c\\dot{u}$ و نیروی بازگرداننده ستون‌ها $f_S = ku$ برقرار است.',
     captionEn:
-      'Dynamic testing rig: a horizontal actuator drives the heavy roof slab while columns flex in double curvature alongside a helical spring and cutaway viscous oil dashpot obeying f_I + f_D + f_S = p(t).',
+      'Dynamic testing rig: a horizontal actuator drives the heavy roof slab while columns flex in double curvature alongside a helical spring and cutaway viscous oil dashpot obeying $f_I + f_D + f_S = p(t)$.',
     calloutsFa: [
       'خمش دوگانه (S-شکل) ستون‌ها بین فونداسیون گیردار و دال صلب سقف',
       'مقاومت متناسب با سرعت پیستون سوراخ‌دار داخل سیال ویسکوز میراگر',
-      'تعادل لحظه‌ای بردارها: f_I(t) + f_D(t) + f_S(t) = p(t)',
+      'تعادل لحظه‌ای بردارها: $f_I(t) + f_D(t) + f_S(t) = p(t)$',
     ],
     calloutsEn: [
       'S-shaped double curvature in columns between rigid roof slab and fixed base',
       'Velocity-proportional resistance inside the hydraulic viscous dashpot',
-      'Instantaneous dynamic equilibrium: f_I(t) + f_D(t) + f_S(t) = p(t)',
+      'Instantaneous dynamic equilibrium: $f_I(t) + f_D(t) + f_S(t) = p(t)$',
     ],
   },
   {
     id: 'earthquake_peff',
     secTag: 'Sec. 1.7',
     src: new URL('../assets/images/ch01_earthquake_effective_force_1796384735676.webp', import.meta.url).href,
-    titleFa: 'نگاره ۱.۳ · تحریک زلزله روی میز لرزه، جابه‌جایی نسبی u(t) و نیروی زلزله مؤثر p_eff(t)',
-    titleEn: 'Plate 1.3 · Shake-Table Earthquake Excitation, Relative Drift u(t) & Effective Force p_eff(t)',
+    titleFa: 'نگاره ۱.۳ · تحریک زلزله روی میز لرزه، جابه‌جایی نسبی $u(t)$ و نیروی زلزله مؤثر $p_{\\text{eff}}(t)$',
+    titleEn: 'Plate 1.3 · Shake-Table Earthquake Excitation, Relative Drift $u(t)$ & Effective Force $p_{\\text{eff}}(t)$',
     captionFa:
-      'حرکت افقی میز لرزه u_g(t) به پای ستون‌ها وارد می‌شود؛ اما دال سنگین سقف به‌دلیل اینرسی عقب می‌ماند و تغییرشکل نسبی u = u^t - u_g ایجاد می‌کند که دقیقاً معادل اعمال نیروی −mü_g(t) به سازه پایه‌ثابت است.',
+      'حرکت افقی میز لرزه $u_g(t)$ به پای ستون‌ها وارد می‌شود؛ اما دال سنگین سقف به‌دلیل اینرسی عقب می‌ماند و تغییرشکل نسبی $u = u^t - u_g$ ایجاد می‌کند که دقیقاً معادل اعمال نیروی $-m\\ddot{u}_g(t)$ به سازه پایه‌ثابت است.',
     captionEn:
-      'Horizontal shake-table motion u_g(t) shifts the foundation while roof inertia creates relative column drift u = u^t - u_g — dynamically identical to applying p_eff(t) = -mü_g(t) on a fixed-base frame.',
+      'Horizontal shake-table motion $u_g(t)$ shifts the foundation while roof inertia creates relative column drift $u = u^t - u_g$ — dynamically identical to applying $p_{\\text{eff}}(t) = -m\\ddot{u}_g(t)$ on a fixed-base frame.',
     calloutsFa: [
-      'شتاب کل بام (ü^t = ü + ü_g) عامل تولید نیروی اینرسی در تراز سقف است',
-      'نیروهای داخلی ستون‌ها (f_S = ku) فقط تابع تغییرشکل نسبی u هستند نه u_g',
-      'هم‌ارزی بنیادین فصل ۱: p_eff(t) = −m ü_g(t)',
+      'شتاب کل بام ($\\ddot{u}^t = \\ddot{u} + \\ddot{u}_g$) عامل تولید نیروی اینرسی در تراز سقف است',
+      'نیروهای داخلی ستون‌ها ($f_S = ku$) فقط تابع تغییرشکل نسبی $u$ هستند نه $u_g$',
+      'هم‌ارزی بنیادین فصل ۱: $p_{\\text{eff}}(t) = -m\\ddot{u}_g(t)$',
     ],
     calloutsEn: [
-      'Total roof acceleration (ü^t = ü + ü_g) mobilizes roof inertial force',
-      'Column shear & bending depend strictly on relative drift u, never rigid-body u_g',
-      'Core Ch. 1 equivalence: p_eff(t) = −m ü_g(t)',
+      'Total roof acceleration ($\\ddot{u}^t = \\ddot{u} + \\ddot{u}_g$) mobilizes roof inertial force',
+      'Column shear & bending depend strictly on relative drift $u$, never rigid-body $u_g$',
+      'Core Ch. 1 equivalence: $p_{\\text{eff}}(t) = -m\\ddot{u}_g(t)$',
     ],
   },
   {
@@ -119,18 +119,18 @@ export const CH01_BESPOKE_PLATES = [
     titleFa: 'نگاره ۱.۴ · مقایسه آزمایشگاهی ضرایب سختی خمشی ضمیمه ۱ (پای گیردار، مفصلی و تیر انعطاف‌پذیر)',
     titleEn: 'Plate 1.4 · Appendix 1 Flexural Stiffness Comparison: Fixed Base, Pinned Base & Flexible Girder',
     captionFa:
-      'سه نمونه قاب تحت جابه‌جایی جانبی برابر: (چپ) پای گیردار با تیر صلب و انحنای دوگانه (12EI/h³)، (وسط) پای مفصلی با انحنای تک‌گانه و سختی یک‌چهارم (3EI/h³)، و (راست) تیر انعطاف‌پذیر با دوران گره‌های فوقانی (تابع ρ).',
+      'سه نمونه قاب تحت جابه‌جایی جانبی برابر: (چپ) پای گیردار با تیر صلب و انحنای دوگانه ($12EI/h^3$)، (وسط) پای مفصلی با انحنای تک‌گانه و سختی یک‌چهارم ($3EI/h^3$)، و (راست) تیر انعطاف‌پذیر با دوران گره‌های فوقانی (تابع $\\rho$).',
     captionEn:
-      'Three precision frame specimens under equal lateral sway: fixed-base double curvature (12EI/h³), pinned single curvature (3EI/h³ — 4× softer), and flexible-girder joint rotation governed by ρ.',
+      'Three precision frame specimens under equal lateral sway: fixed-base double curvature ($12EI/h^3$), pinned single curvature ($3EI/h^3$ — 4× softer), and flexible-girder joint rotation governed by $\\rho$.',
     calloutsFa: [
       'تبدیل پای گیردار به مفصلی، سختی جانبی قاب را دقیقاً به یک‌چهارم (۲۵٪) کاهش می‌دهد',
       'در قاب با تیر انعطاف‌پذیر، دوران گره بام نقطه عطف ستون را جابه‌جا و سختی را کم می‌کند',
-      'فرمول دقیق چوپرا: k = (24EI_c/h³)·(12ρ+1)/(12ρ+4)',
+      'فرمول دقیق چوپرا: $k = \\frac{24EI_c}{h^3}\\cdot\\frac{12\\rho+1}{12\\rho+4}$',
     ],
     calloutsEn: [
       'Changing fixed column bases to pins drops lateral stiffness by exactly 75% (factor of 1/4)',
-      'Flexible roof girder rotation reduces lateral stiffness continuously via ρ = (I_b/L)/(2I_c/h)',
-      'Exact Chopra formula: k = (24EI_c/h³)·(12ρ+1)/(12ρ+4)',
+      'Flexible roof girder rotation reduces lateral stiffness continuously via $\\rho = \\frac{I_b/L}{2I_c/h}$',
+      'Exact Chopra formula: $k = \\frac{24EI_c}{h^3}\\cdot\\frac{12\\rho+1}{12\\rho+4}$',
     ],
   },
 ] as const;
@@ -1333,15 +1333,15 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 <>
                   حل عددی واقعی معادله حرکت{' '}
                   <span dir="ltr" className="inline-flex mx-1 align-middle">
-                    <TextbookMath expr="m\ddot{u} + c\dot{u} + ku = p(t)" size="xs" />
+                    <TextbookMath expr="m\ddot{u} + c\dot{u} + ku = p(t)" displayMode={false} size="xs" />
                   </span>{' '}
                   روی سازه‌های اصیل کتاب (مخزن آب هوایی مثال ۲.۶ و ۲.۷ و ساختمان صنعتی مثال ۱.۲ و ۲.۱) با شتاب‌نگاشت واقعی{' '}
                   <span dir="ltr" className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
                     El Centro 1940 NS
                   </span>{' '}
                   و خطای تعادل لحظه‌ای کمتر از{' '}
-                  <span dir="ltr" className="font-mono-tabular">
-                    10⁻¹¹
+                  <span dir="ltr" className="inline-flex align-middle">
+                    <TextbookMath expr="10^{-11}" displayMode={false} size="xs" />
                   </span>
                   .
                 </>
@@ -1349,7 +1349,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 <>
                   Exact Newmark integration of{' '}
                   <span dir="ltr" className="inline-flex mx-1 align-middle">
-                    <TextbookMath expr="m\ddot{u} + c\dot{u} + ku = p(t)" size="xs" />
+                    <TextbookMath expr="m\ddot{u} + c\dot{u} + ku = p(t)" displayMode={false} size="xs" />
                   </span>{' '}
                   on authentic Chopra 4th Ed. structures (Elevated Water Tank Ex. 2.6–2.7 &amp; Industrial Building Ex. 1.2/2.1) under the real{' '}
                   <span dir="ltr" className="font-mono-tabular font-semibold text-[#0066D6] dark:text-[#7CC4FF]">
@@ -1733,7 +1733,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                     <div className="flex items-center justify-between text-xs mb-0.5">
                       <label htmlFor="ch01-slider-tn" className="text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
                         <span>{isFa ? 'دورهٔ تناوب' : 'Period'}</span>
-                        <span dir="ltr"><TextbookMath expr="T_n" size="xs" /></span>
+                        <span dir="ltr"><TextbookMath expr="T_n" displayMode={false} size="xs" /></span>
                       </label>
                       <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                         {Tn.toFixed(Tn < 0.3 && Math.round(Tn * 1000) % 10 !== 0 ? 3 : 2)} s
@@ -1758,7 +1758,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                     <div className="flex items-center justify-between text-xs mb-0.5">
                       <label htmlFor="ch01-slider-zeta" className="text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
                         <span>{isFa ? 'نسبت میرایی' : 'Damping'}</span>
-                        <span dir="ltr"><TextbookMath expr="\zeta" size="xs" /></span>
+                        <span dir="ltr"><TextbookMath expr="\zeta" displayMode={false} size="xs" /></span>
                       </label>
                       <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                         {zeta.toFixed(2)} %
@@ -1783,7 +1783,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                     <div className="flex items-center justify-between text-xs mb-0.5">
                       <label htmlFor="ch01-slider-w" className="text-slate-600 dark:text-slate-300 inline-flex items-center gap-1">
                         <span>{isFa ? 'وزن سازه' : 'Weight'}</span>
-                        <span dir="ltr"><TextbookMath expr="w" size="xs" /></span>
+                        <span dir="ltr"><TextbookMath expr="w" displayMode={false} size="xs" /></span>
                       </label>
                       <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                         {convertForce(w, units).toFixed(units === 'us' ? 2 : 1)} {unitLabels.forceShort}
@@ -1847,7 +1847,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                       <div className="flex items-center justify-between text-xs mb-0.5">
                         <label htmlFor="ch01-slider-p0" className="text-slate-700 dark:text-slate-200 inline-flex items-center gap-1">
                           <span>{isFa ? 'نیروی پله' : 'Step Force'}</span>
-                          <span dir="ltr"><TextbookMath expr="p_0" size="xs" /></span>
+                          <span dir="ltr"><TextbookMath expr="p_0" displayMode={false} size="xs" /></span>
                         </label>
                         <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                           {convertForce(p0, units).toFixed(1)} {unitLabels.forceShort}
@@ -1869,7 +1869,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                       <div className="flex items-center justify-between text-xs mb-0.5">
                         <label htmlFor="ch01-slider-u0" className="text-slate-700 dark:text-slate-200 inline-flex items-center gap-1">
                           <span>{isFa ? 'کشش اولیه' : 'Initial Pull'}</span>
-                          <span dir="ltr"><TextbookMath expr="u_0" size="xs" /></span>
+                          <span dir="ltr"><TextbookMath expr="u_0" displayMode={false} size="xs" /></span>
                         </label>
                         <output dir="ltr" className="font-mono-tabular font-bold text-[#0066D6] dark:text-[#64B5FF]">
                           {convertDisp(u0, units).toFixed(2)} {unitLabels.disp}
@@ -1980,11 +1980,11 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                       { key: 'grid', fa: 'شبکه مهندسی', en: 'Grid' },
                       { key: 'trail', fa: 'مسیر حرکت', en: 'Motion Trail' },
                       { key: 'loop', fa: 'پخش پیوسته', en: 'Loop' },
-                      { key: 'vS', fa: 'fS = ku', en: 'fS = ku', tone: 'text-indigo-700 dark:text-violet-300' },
-                      { key: 'vD', fa: 'fD = cu̇', en: 'fD = cu̇', tone: 'text-emerald-700 dark:text-emerald-300' },
-                      { key: 'vI', fa: 'fI = mü', en: 'fI = mü', tone: 'text-rose-700 dark:text-rose-300' },
-                      { key: 'vP', fa: 'p / p_eff', en: 'p / p_eff', tone: 'text-[#0F273B] dark:text-slate-100' },
-                    ] as Array<{ key: keyof LabDisplayFlags; fa: string; en: string; tone?: string }>
+                      { key: 'vS', fa: 'fS = ku', en: 'fS = ku', math: 'f_S = ku', tone: 'text-indigo-700 dark:text-violet-300' },
+                      { key: 'vD', fa: 'fD = cu', en: 'fD = cu', math: 'f_D = c\\dot{u}', tone: 'text-emerald-700 dark:text-emerald-300' },
+                      { key: 'vI', fa: 'fI = mu', en: 'fI = mu', math: 'f_I = m\\ddot{u}', tone: 'text-rose-700 dark:text-rose-300' },
+                      { key: 'vP', fa: 'p / peff', en: 'p / peff', math: 'p / p_{\\text{eff}}', tone: 'text-[#0F273B] dark:text-slate-100' },
+                    ] as Array<{ key: keyof LabDisplayFlags; fa: string; en: string; math?: string; tone?: string }>
                   ).map((item) => {
                     const checked = flags[item.key];
                     return (
@@ -2006,7 +2006,13 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                           }}
                           className="accent-[#007AFF] w-3.5 h-3.5 rounded"
                         />
-                        <span className={item.tone ?? ''}>{isFa ? item.fa : item.en}</span>
+                        {item.math ? (
+                          <span dir="ltr" className={item.tone ?? ''}>
+                            <TextbookMath expr={item.math} displayMode={false} size="xs" />
+                          </span>
+                        ) : (
+                          <span className={item.tone ?? ''}>{isFa ? item.fa : item.en}</span>
+                        )}
                       </label>
                     );
                   })}
@@ -2091,9 +2097,9 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
         {/* 6 Live Quality-Control Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
           <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-[#007AFF] dark:border-t-[#38BDF8]">
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {isFa ? 'بیشینهٔ جابه‌جایی نسبی' : 'Peak Relative Drift'}{' '}
-              <span dir="ltr"><TextbookMath expr="u_o" size="xs" /></span>
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 flex-wrap">
+              <span>{isFa ? 'بیشینهٔ جابه‌جایی نسبی' : 'Peak Relative Drift'}</span>
+              <span dir="ltr"><TextbookMath expr="u_o" displayMode={false} size="xs" /></span>
             </div>
             <div
               dir="ltr"
@@ -2103,14 +2109,16 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
               {convertDisp(sim.uo, units).toFixed(2)} {unitLabels.disp}
             </div>
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              {isFa ? 'عامل خمش ستون‌ها تنها u نسبی است' : 'Only relative u bends columns'}
+              <RichMathText
+                text={isFa ? 'عامل خمش ستون‌ها تنها $u$ نسبی است' : 'Only relative $u$ bends columns'}
+              />
             </div>
           </div>
 
           <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-sky-500 dark:border-t-sky-400">
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {isFa ? 'لحظهٔ وقوع پیک' : 'Peak Time'}{' '}
-              <span dir="ltr"><TextbookMath expr="t^*" size="xs" /></span>
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 flex-wrap">
+              <span>{isFa ? 'لحظهٔ وقوع پیک' : 'Peak Time'}</span>
+              <span dir="ltr"><TextbookMath expr="t^*" displayMode={false} size="xs" /></span>
             </div>
             <div
               dir="ltr"
@@ -2125,9 +2133,9 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
           </div>
 
           <div className="lg-card rounded-2xl p-3.5 border-t-2 border-t-indigo-600 dark:border-t-violet-400">
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {isFa ? 'بیشینهٔ نیروی فنر' : 'Peak Restoring'}{' '}
-              <span dir="ltr"><TextbookMath expr="f_{S,\max}" size="xs" /></span>
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 flex-wrap">
+              <span>{isFa ? 'بیشینهٔ نیروی فنر' : 'Peak Restoring'}</span>
+              <span dir="ltr"><TextbookMath expr="f_{S,\max}" displayMode={false} size="xs" /></span>
             </div>
             <div
               dir="ltr"
@@ -2162,17 +2170,21 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
               {convertForce(sc === 'free' ? sim.k * u0 : sim.pmax, units).toFixed(2)} {unitLabels.force}
             </div>
             <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
-              {sc === 'eq'
-                ? isFa
-                  ? 'p_eff = -m·ü_g (متناسب با جرم)'
-                  : 'p_eff = -m·ü_g ∝ mass'
-                : sc === 'step'
-                  ? isFa
-                    ? 'بار ثابت ناگهانی (مثال ۱.۸)'
-                    : 'Sudden constant load'
-                  : isFa
-                    ? 'پیش از برش کابل (p=0 برای t>0)'
-                    : 'Before cable release'}
+              <RichMathText
+                text={
+                  sc === 'eq'
+                    ? isFa
+                      ? '$p_{\\text{eff}} = -m\\ddot{u}_g$ (متناسب با جرم)'
+                      : '$p_{\\text{eff}} = -m\\ddot{u}_g \\propto m$'
+                    : sc === 'step'
+                      ? isFa
+                        ? 'بار ثابت ناگهانی (مثال ۱.۸)'
+                        : 'Sudden constant load'
+                      : isFa
+                        ? 'پیش از برش کابل ($p = 0$ برای $t > 0$)'
+                        : 'Before cable release ($p = 0$ for $t > 0$)'
+                }
+              />
             </div>
           </div>
 
@@ -2258,7 +2270,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                   dir="ltr"
                   className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#08101C]/85 px-3 py-2 text-center overflow-x-auto text-[#0F273B] dark:text-slate-100"
                 >
-                  <TextbookMath expr={ep.formulaLatex} displayMode size="sm" defer />
+                  <TextbookMath expr={ep.formulaLatex} displayMode size="sm" />
                 </div>
                 <div className="pt-1">
                   <UniversityGlassButton
@@ -2364,43 +2376,43 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
                 <tbody className="divide-y divide-slate-200/70 dark:divide-white/10 text-slate-700 dark:text-slate-300">
                   <tr>
                     <td className="py-2 font-semibold">{isFa ? 'مخزن آب خالی' : 'Tank Empty'}</td>
-                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
-                      k=8.2 k/in, w=20.03k, Tn=0.50s, ζ=2.76%
+                    <td dir="ltr" className="py-2 text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text="$k=8.2\text{ k/in},\; w=20.03\text{ k},\; T_n=0.50\text{ s},\; \zeta=2.76\%$" />
                     </td>
                     <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 2.6</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold">{isFa ? 'مخزن آب پر' : 'Tank Full'}</td>
-                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
-                      w=100.03k, m=0.2591, Tn=1.12s, ζ=1.23%
+                    <td dir="ltr" className="py-2 text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text="$w=100.03\text{ k},\; m=0.2591,\; T_n=1.12\text{ s},\; \zeta=1.23\%$" />
                     </td>
                     <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 2.7</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold">{isFa ? 'ساختمان صنعتی' : 'Ind. Bldg'}</td>
-                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
-                      w=18k, k_NS=38.58 (0.219s), k_EW=119.6 (0.124s)
+                    <td dir="ltr" className="py-2 text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text="$w=18\text{ k},\; k_{\text{NS}}=38.58\;(0.219\text{ s}),\; k_{\text{EW}}=119.6\;(0.124\text{ s})$" />
                     </td>
                     <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 1.2, 2.1</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold">{isFa ? 'قاب یک‌دهانه' : 'Portal Frame'}</td>
-                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
-                      L=2h, EIb=EIc, ρ=¼ ⇒ k=(96/7)EIc/h³
+                    <td dir="ltr" className="py-2 text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text="$L=2h,\; EI_b=EI_c,\; \rho=\frac{1}{4}\Rightarrow k=\frac{96}{7}EI_c/h^3$" />
                     </td>
                     <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 1.1</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold">{isFa ? 'پل جعبه‌ای' : 'Box Bridge'}</td>
-                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
-                      w=6,919k, k=25,880 k/ft ⇒ Tn=0.573s
+                    <td dir="ltr" className="py-2 text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text="$w=6{,}919\text{ k},\; k=25{,}880\text{ k/ft}\Rightarrow T_n=0.573\text{ s}$" />
                     </td>
                     <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 1.3, 2.2</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold">{isFa ? 'مدل پلکسی‌گلس' : 'Plexiglas'}</td>
-                    <td dir="ltr" className="py-2 font-mono-tabular text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
-                      TD=0.273s, ζ=3.96%
+                    <td dir="ltr" className="py-2 text-[10.5px] text-[#0066D6] dark:text-[#7CC4FF]">
+                      <RichMathText text="$T_D=0.273\text{ s},\; \zeta=3.96\%$" />
                     </td>
                     <td dir="ltr" className="py-2 text-end font-mono-tabular text-[10.5px]">Ex 2.5</td>
                   </tr>
@@ -2443,14 +2455,14 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
             <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1.5">
                 <span className="font-semibold">{isFa ? 'الگوریتم انتگرال‌گیری' : 'Integrator'}</span>
-                <span dir="ltr" className="font-mono-tabular text-[#0066D6] dark:text-[#7CC4FF]">
-                  Newmark β=¼, γ=½, Δt=4ms
+                <span dir="ltr" className="text-[#0066D6] dark:text-[#7CC4FF]">
+                  <RichMathText text="Newmark $\beta = \frac{1}{4},\; \gamma = \frac{1}{2},\; \Delta t = 4\text{ ms}$" />
                 </span>
               </div>
               <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1.5">
                 <span className="font-semibold">{isFa ? 'اتحاد سینماتیکی' : 'Kinematic Identity'}</span>
-                <span dir="ltr" className="font-mono-tabular text-emerald-700 dark:text-emerald-400">
-                  uᵗ = u + ug ✓
+                <span dir="ltr" className="text-emerald-700 dark:text-emerald-400">
+                  <RichMathText text="$u^t = u + u_g$ ✓" />
                 </span>
               </div>
               <div className="flex justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-1.5">
@@ -2523,16 +2535,16 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
               </div>
               <figcaption className="p-4 space-y-2 flex-1 flex flex-col">
                 <h4 className="text-xs sm:text-sm font-bold text-[#0F273B] dark:text-white leading-snug">
-                  {isFa ? plate.titleFa : plate.titleEn}
+                  <RichMathText text={isFa ? plate.titleFa : plate.titleEn} />
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isFa ? plate.captionFa : plate.captionEn}
+                  <RichMathText text={isFa ? plate.captionFa : plate.captionEn} />
                 </p>
                 <ul className="space-y-1 pt-1.5 border-t border-slate-200/70 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-300">
                   {(isFa ? plate.calloutsFa : plate.calloutsEn).map((c, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#007AFF] dark:bg-[#64B5FF] mt-1.5 shrink-0" />
-                      <span>{c}</span>
+                      <span><RichMathText text={c} /></span>
                     </li>
                   ))}
                 </ul>
@@ -2547,7 +2559,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+          aria-label={(isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn).replace(/\$/g, '')}
           className="fixed inset-0 z-50 bg-[#08101C]/80 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setZoomPlateId(null)}
         >
@@ -2557,7 +2569,7 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200/75 dark:border-white/10">
               <div className="text-sm font-bold text-[#0F273B] dark:text-white truncate">
-                {isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+                <RichMathText text={isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn} />
               </div>
               <button
                 type="button"
@@ -2570,11 +2582,11 @@ export const ChopraCh01MasteryStudio: React.FC<ChopraCh01MasteryStudioProps> = (
             </div>
             <img
               src={activeZoomPlate.src}
-              alt={isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn}
+              alt={(isFa ? activeZoomPlate.titleFa : activeZoomPlate.titleEn).replace(/\$/g, '')}
               className="w-full max-h-[72vh] object-contain bg-slate-100 dark:bg-[#08101C]"
             />
             <div className="p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {isFa ? activeZoomPlate.captionFa : activeZoomPlate.captionEn}
+              <RichMathText text={isFa ? activeZoomPlate.captionFa : activeZoomPlate.captionEn} />
             </div>
           </div>
         </div>
